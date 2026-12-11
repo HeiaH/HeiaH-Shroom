@@ -1,0 +1,108 @@
+# HeiaH-Shroom – Entwicklungsstand
+
+## Stand und Umfang
+
+Die [Roadmap](ROADMAP.md) beschreibt den Gesamtplan. Dieser Arbeitsstand umfasst die technische Referenz aus Phase 0 und die erste PAD-Etappe aus Phase 1. Der PAD-Commit `531b55b` entstand vor der vollständigen Roadmap. Die Referenz wurde deshalb separat aus dem unveränderten Fork-`main` aufgebaut. KEYS und weitere Ansichten sind eigene Schritte.
+
+| Referenz | Version |
+| --- | --- |
+| Fork-`main` | `b34c0c8a4891f36f0738fbb8070d7857dfc1fa5f` |
+| PAD-Implementierung | `531b55b8a1d114c17b3828b2c620ff13053b8427` |
+| fm1-base, `base/` | `56d998ee08edf456e52baa501ff2e2a6b1829c6e` |
+| felucca-bsp, `base/bsp/` | `eb01a61b0a0fb0a356aadd34838ae6f215f1654b` |
+| AC79 SDK für Paketdaten | `d179b4484759423312073f5fbb232501aa491047` |
+| Build-Werkzeuge | Host-C-Compiler, Python/Pillow mit libraqm, pi32v2 LLVM `23.1.6-2`, Emscripten `6.0.10` |
+| Optionaler Screenreader des Emulators | fm1-reader `2f49d91c142b1304fc5654496b35d40607d8511e` |
+
+## Phase 0 – Technische Bestandsaufnahme
+
+### Quellcode, Daten und Ausführung
+
+| Bereich | Aktuelle Implementierung und Relevanz |
+| --- | --- |
+| Plattform | [app/app.h](app/app.h) und [app/app.c](app/app.c) verbinden die App mit fm1-base. Das Gerät baut die UI in `base/device/unity.c` ein, der native Host in `base/host/plat_host.c`. Die hardwareabhängigen Zusätze liegen in [app/plat_loom.c](app/plat_loom.c). |
+| UI- und Eingabezustand | [app/pages.c](app/pages.c) enthält `ui`, Seiten- und Gruppentabellen, Labels und Renderer. [app/ui.c](app/ui.c) verarbeitet Tasten, Modifier, Encoder, Menüs, Transport und UI-Aktionen. `ui.kmode[]` und `ui.knote[]` speichern die Rolle und Note einer gedrückten Taste für ihr Loslassen. `ui.pad_mode` ist flüchtiger UI-Zustand. |
+| Zwei Eingabepfade | `app_tick()` liest die Tastatur mit 1 kHz und schickt Note-On/Off aus `tk_route[]` und `tk_on[]` früh an die Engine. `key_plays()` prognostiziert die Route. `key_down()` entscheidet im UI-Loop über die Aktion, `keyboard_down()` übernimmt Spielaktionen und Schrittaufnahme. `tk_take()` vermeidet doppelte Noten. `tk_settle()` korrigiert eine abweichend prognostizierte Route. |
+| Sequencer und Pattern | [app/seq/pattern.h](app/seq/pattern.h), [pattern.c](app/seq/pattern.c), [seq.h](app/seq/seq.h) und [seq.c](app/seq/seq.c) definieren gemeinsame Pattern für Anzeige, Bearbeitung und Wiedergabe. `step_t` besteht aus 12 Bytes und enthält Noten oder eine Drum-Bitmaske, Velocity, Länge, Nudge, bis zu zwei Tricks und eine Bedingung. `tpat_t` verweist auf gepoolte Step-Seiten und hat bis zu 256 Steps. `pat_st()` liest, `pat_stw()` weist bei Bedarf Speicher zu. Locks und Drumsound-spezifische Werte nutzen Lanes. Scenes wählen Track-Pattern. Weave und Conductor transformieren bei der Wiedergabe. |
+| Recording und Audio | `rec_down()`, `rec_up()`, `rec_tap()` und `rec_begin()` steuern Aufnahmestatus und Undo. Schrittaufnahme im Stillstand läuft mit `step_rec_key()` in der UI. [app/engine.c](app/engine.c) übernimmt `C_KEY` aus der Queue und reicht ihn an `seq_key()` für Timing, Live-Spiel und Aufnahme weiter. Auto, Overdub, Replace und Extend existieren bereits. [app/dsp/](app/dsp/) implementiert Sound Engines und FX. |
+| Display | `draw_steps_as()` zeichnet die 240 × 240-LCD-Ansicht mit 16 Steps pro Takt und übernimmt den Playhead aus `eng_step[]`. `draw_tag()` und der Steps-Kopf ergänzen Takt und Klang. `begin_main()` und die Panel-Signaturen überspringen unveränderte Regionen. [app/gfx_loom.c](app/gfx_loom.c) zeichnet Text und UI-Elemente und unterstützt den Layout-Audit. |
+| Web und Export | fm1-base erzeugt WASM, Panel und AudioWorklet. [tools/emu_page.py](tools/emu_page.py) ergänzt die Fork-Hilfe aus [app/web/emu/page.html](app/web/emu/page.html). [app/web/emu/app.js](app/web/emu/app.js) ergänzt die Browser-Eingaben. [app/render.c](app/render.c) dient dem WAV-Export aus einer Szene oder einem Song im Browser. Der LCD-Renderer liegt in `app/pages.c` und `app/gfx_loom.c`. |
+| Speicherung und MIDI | [app/project.c](app/project.c) serialisiert versionierte Projekte, Pattern und Presets und migriert alte Stände. [app/lz.c](app/lz.c) komprimiert deren Daten und [app/midicc.c](app/midicc.c) behandelt CC und Program Change. [app/samples.c](app/samples.c) pflegt den getrennten Samplespeicher. PAD schreibt über die vorhandene Aufnahme und hat kein eigenes Dateiformat. |
+| Build und Lizenz | [build.sh](build.sh) und [app/fm1.toml](app/fm1.toml) konfigurieren Host, Web, Standard- und SD-Firmware. [.github/workflows/release.yml](.github/workflows/release.yml) verwendet den geteilten Builder, initialisiert Submodule und baut Test-Artefakte bei manuellem Start sowie Releases für Versions-Tags. Der Workflow testet, prüft Prüfsummen und attestiert Pakete. [LICENSING.md](LICENSING.md) listet die Ursprünge und Lizenzen. Firmware und Emulator als Ganzes stehen unter GPL-3.0-only. |
+
+### Tasten und Modifier
+
+Das [Handbuch](docs/MANUAL.md#the-buttons) führt die Bedienung pro Seite. Die Zuordnung unten fasst die physischen Bedienelemente und die für Performance-Eingaben relevanten Vorränge aus `input()`, `key_down()`, `button_up()`, `knob()` und `holds()` zusammen.
+
+| Steuerung | Normal | Kontext und Modifier |
+| --- | --- | --- |
+| HOME | Arrange, dort Song | Anfrage abbrechen bzw. Liste schließen. Gehalten mit REC Undo, PLAY Redo, SELECT Tempo, PRESETS Szenen und Drehreglern Standardwerte auf geeigneten Seiten. Unterdrückt normale Klaviaturaktionen. |
+| SEQ | Steps, auf MOD Lanes | Gehalten temporäre Klaviatur und Soundwahl. Bei Kit und schwarzer Taste im STEP-Modus klangloses Anwählen. Mit PLAY vom angezeigten Takt starten bzw. Song-Wechsel loopen. Mit OCT Pattern oktavieren und mit PRESETS Sound wählen. Gehaltener melodischer Step und SEQ aktiviert Chord Editing. |
+| SEL | Seitenliste, Zeile ausführen oder bestätigen | Gehaltener Step und SEL öffnet seine Liste. Gehalten und Drehregler löscht Locks bzw. Automation, auf Mix mit schwarzer Taste Wet-only und mit PLAY All Notes Off. SEQ gehalten und SEL gedrückt wechselt STEP/PAD auf Kit-Steps ohne gehaltenen Step oder offene Liste. |
+| PLAY | Transport starten oder stoppen | Mit REC Live-Aufnahme, mit SEQ Taktstart oder Song-Loop, mit HOME Redo, mit SEL All Notes Off. |
+| REC | Gestoppt Schrittaufnahme. Laufend gedrückt Momentaufnahme oder als Tap eingerastet. | PLAY startet eine Aufnahme. REC plus Regler sind je nach Seite und Transport Aufnahmeoptionen oder aufgenommene Reglerbewegungen. In Schrittaufnahme mit OCT Step leeren oder Cursor versetzen. |
+| EDIT | Engine und Sound-Seiten | Gehaltener Step plus EDIT öffnet Engine-Locks. Auf der Sound-Seite spielt gehaltenes EDIT die Klaviatur und ALGORITHM wählt die Engine. |
+| ENV, FX, LFO | Envelope/Filter, Effekte/Sends/Throws und LFO | Mit gehaltenem Step öffnen sie die passenden Lock-Seiten. Gehalten zeigen die Seitentasten ihre Hilfe. |
+| ARP | Players und Weave | Mit gehaltenem Step öffnet ARP die Tricks. |
+| GLO | Mix, globale FX/Master, globaler LFO und Setup | SELECT navigiert zwischen den Seiten. Die schwarze Klaviatur schaltet u. a. Track-Routing im globalen LFO. |
+| SAVE | Speichern | Mit weißer Taste Projekt-Slot oder User-Preset. Die Speicherfunktion übernimmt den Tastendruck vor dem Spielmodus. |
+| OCT− / OCT+ | Spieloktave auf Sound-Seiten, Takt auf Steps, Szenenbank auf Arrange/Song | Chord Editing nutzt die Spieloktave. Gehaltener Step nudgt. REC bewegt oder leert den Schrittaufnahme-Cursor. SEQ transponiert das Pattern. Slices verarbeiten Split/Merge im eigenen Kontext. Der Geräte-Update-Modus ist ein separater Plattform-Shortcut. |
+| SELECT | Seite wechseln | In Listen Zeile wählen, in Lock-Ansicht Lock-Seite wechseln, mit HOME Tempo setzen. |
+| ALGORITHM | Track auswählen | In Listen Wert setzen, bei gehaltenem EDIT Engine wählen, auf MOD Lanes auswählen. |
+| PRESETS | Kontextabhängig Preset, Sample, Pattern oder Drum-Sound wählen | HOME wählt Szenen. Auf Kit-Steps wechselt PRESETS bei gehaltenem Step zwischen seinen Drum-Sounds, sodass Chance und Tricks deren jeweilige Werte erreichen. |
+| KNOB 1–4 | Angezeigte Werte bearbeiten | HOME setzt geeignete Parameter zurück, SEL löscht Locks/Automation, REC steuert Aufnahmeoptionen bzw. nimmt auf, ein gehaltener Step priorisiert Step- oder Lock-Werte. |
+| Weiße und schwarze Tasten | Weiß editiert Steps im STEP-Modus, Schwarz bedient auf Kit-Steps Klangwahl/Vorhören und bei gehaltenem Step die Sound-Bits | PAD spielt beide Reihen. Temporäres SEQ, Chord Editing und Aufnahme haben eigene Kontexte. Arrange/Song nutzt Szenen und Mutes, Mix nutzt Mute/Solo und Drum-Key-Mutes, MOD und Weave eigene Steps, Throws eigene Effekttriggers. Dialog, SAVE und offene Menüs haben Vorrang. |
+
+### Konflikte für STEP, PAD und KEYS
+
+- Das Tick-Routing muss genau die Fälle vorhersagen, in denen der UI-Loop über `keyboard_down()` spielt. Ausnahmen wie die klanglose schwarze Kit-Taste mit SEQ auf Steps sind in beiden Funktionen abgebildet. Der PAD-Zweig geht auf beiden Wegen vor dieser STEP-Ausnahme. `tkmiss` prüft falsche Vorhersagen. Loslassen muss nach Route und Note des Drückens geschehen, besonders bei einem Modus-, Track- oder Engine-Wechsel.
+- Auf Steps schreibt SEQ mit gehaltenem melodischem Step bereits Chords oder den Random-Pool. Das muss vor einer zukünftigen KEYS-Route bleiben. Auf den Aux-Tracks gelten Conductor-, Weave-, Throw- oder MOD-Aktionen. Eine zukünftige KEYS-Freigabe muss Instrumententracks und diese Sonderrollen explizit unterscheiden.
+- OCT verändert auf Steps normalerweise den angezeigten Takt. Mit SEQ kann es die gespeicherten Pattern-Noten transponieren. Mit gehaltenem Step nudgt es, und in Schrittaufnahme steuert es den Cursor. KEYS braucht einen klar erkennbaren Oktavkontext, der vorhandene Funktionen erreichbar hält. Die Tastenwahl für KEYS ist noch offen.
+- `REC` und Zeichnen verwenden gemeinsame Pattern-Daten. Live-Spiel darf bei deaktivierter Aufnahme keinen Step verändern. Overdub soll bestehende Sounds behalten. Für Drum Grid, Piano Roll und Automation sind dieselben Datenquellen vorgesehen. Der PAD-Inkrement verwendet die bestehende Steps-Ansicht.
+- PAD gilt auf Steps und Steps 2 des gewählten Kit-Tracks. Der Modus bleibt nach Loslassen von SEQ erhalten und bei einem Patternwechsel aktiv. Track- oder Projektwechsel sowie das Verlassen der Steps-Seiten setzen ihn zurück. Diese frühe Lebensdauer ist eine UI-Entscheidung und kann bei einer späteren gemeinsamen Eingabezustandsstruktur überprüft werden.
+
+## Phase 1 – PAD-Inkrement
+
+- [x] STEP als Standard. PAD auf Kit-Steps mit gehaltenem SEQ und SEL umschalten.
+- [x] Weiße und schwarze Tasten mit dem bestehenden Live-Eingabepfad spielen. Die Step-Lane zeigt den gewählten Klang und folgt bei laufendem PAD-Modus dem Playhead über Taktgrenzen.
+- [x] Gespielte Tasten verwenden den vorhandenen LED-Pfad. Bei eingeschaltetem Key-Licht zeigt Schwarz den zuletzt gewählten Drumsound. Im Browser erscheint der gedrückte Key auf dem Panel.
+- [x] REC übernimmt den vorhandenen Aufnahmezustand. Die Regression prüft Overdub auf einem belegten Step, damit der vorhandene Sound erhalten bleibt.
+- [x] Rückkehr zu STEP bei laufendem Transport und gehaltener Taste, unveränderte Step-Bearbeitung und Parameter Locks. Das Testszenario prüft außerdem Pattern- und Track-Wechsel.
+- [ ] Hardwareprüfung von Note-Off, Scan-Timing, LEDs, Schnelligkeit der Geste und Overdub. Auf echtem iPhone Safari ebenfalls noch prüfen.
+- [ ] KEYS als separater Inkrement. Scale Mapping, Conductor, Akkorde, Oktav-/Bar-Navigation und Note-Off mit mehreren gehaltenen Stimmen gezielt testen.
+- [ ] Pull Request gegen `main`. Cloud-Shell und GitHub-Schreib-API lieferten HTTP 403. Der erneute Zugriffscheck konnte den Schreibzugriff nicht bestätigen. Der lokale Branch und die reproduzierbaren Artefakte sind vorhanden.
+
+## Referenzmessungen
+
+| Messung | Unverändertes `main` | PAD-Implementierung |
+| --- | ---: | ---: |
+| Standard-Firmware, App-Image mit Release-Konfiguration | 594.740 B | 595.000 B |
+| Freier Platz im App-Slot, 597.948 B | 3.208 B | 2.948 B |
+| Standard-Firmware, SRAM belegt von 487.168 B | 483.944 B | 483.944 B |
+| Standard-Firmware, SRAM frei | 3.224 B | 3.224 B |
+| Browser-WASM, Emscripten 6.0.10 | 1.353.178 B | 1.353.755 B |
+| Host-Lastmodell, identischer zweisekündiger Kit-Loop | Ø 14,6 %, Spitze 35,0 % | Ø 14,6 %, Spitze 35,0 % |
+
+Der Lastvergleich nutzt Kick auf 1/5/9/13, Snare auf 5/13 und Hi-Hat auf den ungeraden Steps bei 120 BPM. Er prüft dieselbe Sequencer-Wiedergabe im Host und ersetzt keine Messung von CPU-Last, Audio-Aussetzern oder Eingabelatenz auf dem Gerät. Der PAD-Entwicklungsbuild mit Diagnosefunktionen lag 724 B über dem App-Slot. Der Standard-Release-Build ohne Diagnostik bestand die Größenprüfungen. `0.0.1` ist die Kennung des privaten Testbuilds, kein veröffentlichter Release.
+
+## Testergebnisse
+
+| Prüfpunkt | Ergebnis |
+| --- | --- |
+| Native Host-Szenarien | 130 von 130 auf der Referenz, 131 von 131 auf PAD. Der zusätzliche PAD-Test prüft die tatsächliche Pattern-Umschaltung. |
+| DSP-Fingerabdrücke | 1.603 Fälle aus `tests/host/dsp_hash.sh` sind zwischen Referenz und PAD identisch. |
+| Browser-Audio und AudioWorklet | WASM-Soundtest und Worklet-Zeitbasis bei 48 kHz bestanden auf beiden Ständen. |
+| Web-Tests mit Unterprozessen | `presets-web`, `convert-web`, `install-web` und `export-web` wurden in der Shell-Sandbox durch `spawnSync python3` mit `EPERM` blockiert. Alle vier bestanden auf beiden Ständen im separaten Lauf mit zugelassenen lokalen Unterprozessen. |
+| Slice-Stresstest | ASan/UBSan und der geschützte TSan-Teil bestanden auf der Referenz. In der absichtlich ungeschützten Negativkontrolle beobachtete der Host-Lauf ohne TSan keine teilweise geschriebene Änderung und das Testskript meldete `FAIL: not noticed`. Auf PAD bestand der Stresstest einschließlich Negativkontrolle. |
+| Update-Simulation | OTA- und Loader-Simulation bestanden für beide Standard-Firmware-Pakete `loom-0.0.1.fwsc`. Die Testsuite selbst sucht an dieser Stelle standardmäßig nach der Entwicklungsdatei `loom.fwsc`. |
+| Ausgelassene optionale Checks | Der separate Browser-Slice-Editor-Test braucht Playwright und axe-core im erwarteten fm1-reader-Nebenrepo. LeakSanitizer wurde für die Shell-Suite wegen der Einschränkung unter Ptrace deaktiviert. Hardware, echtes iPhone-Safari und ein stabiler Release bleiben offen. |
+
+Die Gesamtläufe von `tests/run_tests.sh` waren wegen der protokollierten Abweichungen rot. Die einzeln wiederholten Web-Tests, DSP-Fingerabdrücke und Update-Simulationen ergänzen das Ergebnis.
+
+## Vorschau und Regression
+
+- Referenz und PAD-Stand wurden als nativer Host und Browser-WASM gebaut. Die Standard-Firmware beider Stände wurde mit gepinnten Werkzeugen gebaut.
+- Die gezielte Regression [tests/scenarios/padmode.xy](tests/scenarios/padmode.xy) prüft Live-Spiel ohne Step-Änderung, Playhead über zwei Takte, Overdub, Note-Off, Track-/Patternwechsel, STEP-Eingabe und Parameter Locks. Der Simulator schreibt `step_before.png`, `pad_bar1.png`, `pad_bar2.png` und `step_after.png`.
+- Bestehende Projektmigrationen und Speicherformate bleiben in der Host-Suite abgedeckt. Der Geräte-Ladepfad wurde zusätzlich mit dem Firmware-Paket in `base/tests/ota_test.c` und `base/tests/ldr_test.c` simuliert.
+- Die private Cloud-Vorschau wurde mit Chromium bei 844 × 390 CSS-Pixeln und Multi-Touch geprüft. STEP → PAD → STEP, die sichtbare Playhead-Bewegung und die Auswahl der Snare per Touch waren erfolgreich. LCD-Aufnahmen [STEP](docs/img/shroom-step.png) und [PAD bei Wiedergabe](docs/img/shroom-pad.png).
+- Browser-Build lokal im Repo mit `./build.sh --web` erzeugen und `app/build/emu/` über HTTP oder HTTPS bereitstellen. Auf dem iPhone das Panel quer öffnen, **Switch on** antippen, auf dem Kit-Track **SEQ** antippen und danach mit zwei Fingern **SEQ halten und SEL tippen**. PLAY startet den sichtbaren Playhead.
