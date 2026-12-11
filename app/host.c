@@ -507,6 +507,8 @@ int app_expect(const char *what, int *got)
     }
     if (!strcmp(what, "playing"))
         *got = seq.playing;
+    else if (!strcmp(what, "padmode"))
+        *got = ui.pad_mode;
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */
         *got = seq.rec != 0;
     else if (!strcmp(what, "scene"))

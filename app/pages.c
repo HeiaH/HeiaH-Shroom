@@ -242,6 +242,7 @@ static struct {
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
+    uint8_t pad_mode;                                /* kit Steps: play the keys while showing the lane */
     int8_t oct;                                      /* the keys' octave -4..4 */
     uint8_t rem[SN], nrem;                           /* the remembered notes (the last keys held together) */
     uint8_t rem_fx;                                  /* PUNCH: the remembered effect + 1 */
@@ -3048,14 +3049,16 @@ static void page_footer(char *t)
             s_cat(t, "KEYS write|OCT move|REC+OCT clear|REC done");
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
+        else if (ui.pad_mode && is_drum(trk))
+            s_cat(t, "KEYS play|REC record|SEQ+SEL Step");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
                                                       * in SEL's list for the second) */
-            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ hold to choose sound"
+            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ+SEL Pad"
                                   : "WHITE steps|OCT bars|SEQ hold to choose notes");
         else if (is_drum(trk))
-            s_cat(t, "WHITE steps|BLACK sound|SEQ hold to choose sound");
+            s_cat(t, "WHITE steps|BLACK sound|SEQ+SEL Pad");
         else
             s_cat(t, "WHITE steps|SEQ hold to choose notes");
         break;
@@ -4895,7 +4898,7 @@ static void steps_head(int trk, char *nm, char *t)
         if (!nm[0])
             s_cat(nm, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
         if (is_drum(trk)) {
-            s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_cat(t, ui.pad_mode ? "PAD " : "STEP "), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
             return;
         }
     } else if (trk == AUX_PUNCH) {
@@ -4936,7 +4939,7 @@ static void draw_steps_as(void)
     char t[40];
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
-    h = hash_u(h, ui.trickpg | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
+    h = hash_u(h, ui.trickpg | (uint32_t)ui.pad_mode << 8 | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
     h = hash_pat(h, tp);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)

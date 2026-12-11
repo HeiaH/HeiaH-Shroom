@@ -1,0 +1,85 @@
+# A kit plays live on the Steps lane, with or without recording. Returning to STEP
+# restores its step keys and lock editor, even if a pad is still held.
+wait 300
+bpm 120
+expect trk 1
+tap SEQ
+expect page Steps
+expect padmode 0
+pat 1 1 32
+step 1 1 1 1 100
+lock 1 1 1 d1.k1 40
+wait 30
+shot step_before.png
+tap PLAY
+wait 200
+press SEQ
+tap SEL
+release SEQ
+expect page Steps
+expect padmode 1
+expect playing 1
+key w6 down
+wait 30
+key w6 up
+tapkey b1
+wait 50
+expect drumhits 3
+expect note 1 1 7 0
+expect rec 0
+shot pad_bar1.png
+wait 1700
+expect bar 2
+expect step 1 17
+shot pad_bar2.png
+
+# REC uses the same keys to add a hit to the playing pattern.
+tap REC
+expect rec 1
+tapkey w0
+wait 40
+tap REC
+expect rec 0
+expect note 1 1 20 1
+
+key b2 down
+wait 30
+press SEQ
+tap SEL
+release SEQ
+expect page Steps
+expect padmode 0
+expect playing 1
+key b2 up
+wait 20
+expect keysheld 0
+expect tkmiss 0
+tap PLAY
+expect playing 0
+tap OCT-
+expect bar 1
+expect lock 1 1 1 d1.k1 40
+key w0 down
+wait 30
+press EDIT
+turn K1 5
+release EDIT
+key w0 up
+wait 30
+expect lock 1 1 1 d1.k1 45
+expect note 1 1 1 1
+tapkey w6
+expect note 1 1 7 1
+shot step_after.png
+
+# Switching away ends PAD and the shortcut only applies to kit tracks.
+press SEQ
+tap SEL
+release SEQ
+expect padmode 1
+turn ALGO 1
+expect padmode 0
+press SEQ
+tap SEL
+release SEQ
+expect padmode 0

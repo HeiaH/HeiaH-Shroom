@@ -300,6 +300,14 @@ next bar.
 - **Hold a step and press ARP** for its tricks (below).
 - **Hold a step and tap SEQ** to play a new chord into it on a melodic track. The screen shows the keys with the step's notes lit. The keys you play together become the step's notes and replace what it held. Its length, tricks and locks stay. You can let go of the step, and it stays in this mode until you tap **SEQ** again. In this mode, press **OCT−** or **OCT+** to change the keys' octave.
 
+### Drum pads
+
+On a kit track's Steps page, hold **SEQ** and tap **SEL** to switch between **STEP** and **PAD**.
+**STEP** is the default. In **PAD**, the keys play the kit while the step lane stays on screen
+and follows the playhead across bars. Use **REC** as usual to record the hits.
+Switch back to **STEP** to edit steps and parameter locks. Selecting another track or leaving
+the Steps pages returns to **STEP**.
+
 ### Tricks
 
 A trick changes what a step does as it plays. To give a step tricks, hold it and press **ARP**. The knob strip shows the step's two tricks. Turn **KNOB 1** to choose the first trick and **KNOB 2** to set its value, and use **KNOB 3** and **KNOB 4** the same way for the second. Turn a trick back to "-" to remove it. If you hold several steps, each turn changes them all the same way. Let go of the steps when you are done.
