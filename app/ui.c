@@ -1705,7 +1705,7 @@ static void track_select(int t)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
-    ui.pad_mode = 0;
+    ui.input_mode = INPUT_STEP;
     proj.trk_sel = (uint8_t)t;
     if (!is_aux(t))
         ui.last_inst = (uint8_t)t;
@@ -1785,6 +1785,14 @@ static void solo_end(void)
     ui.solo = 0;
 }
 #define SOLO_TWICE_MS 350u                       /* Mix: a track's key pressed again this soon after a tap: a double tap */
+/* A performance mode belongs to an instrument's Steps pages. */
+static int steps_keyboard_mode(int trk)
+{
+    if (!steps_page(ui.page) || is_aux(trk))
+        return INPUT_STEP;
+    return is_drum(trk) ? INPUT_PAD : INPUT_KEYS;
+}
+
 /* the keys as a keyboard for the selected track (the play pages; Steps with SEQ held or while recording): they
  * play it and set what a step press writes; step record writes the cursor step */
 static void weave_key(int k, int on);           /* (below: the weave) */
@@ -2079,7 +2087,7 @@ static void key_down(int k)
                 step_chord_key(note);
             return;
         }
-        if (ui.pad_mode && is_drum(trk)) {
+        if (ui.input_mode != INPUT_STEP && ui.input_mode == steps_keyboard_mode(trk)) {
             keyboard_down(k);
             return;
         }
@@ -2256,7 +2264,7 @@ static int key_plays(int k, int *tr, int *nt)
             return 0;
         if (steps_page(p) && trk == AUX_WEAVE)
             return 0;
-        if (steps_page(p) && !(ui.pad_mode && is_drum(trk))) {
+        if (steps_page(p) && !(ui.input_mode != INPUT_STEP && ui.input_mode == steps_keyboard_mode(trk))) {
             if (!is_seqt(trk) || (p == P_STEPS && ui.chordmode && !is_drum(trk)) || !recording)
                 return 0;
             if (b >= 0 && is_drum(trk) && (ui.btn >> B_SEQ & 1u) && !ui.held && !ui.rec_armed && !seq.rec &&
@@ -2480,6 +2488,16 @@ static void button_down(int b)
     if (b == B_PLAY)
         play_press();
 }
+static void keyboard_octave(int d)
+{
+    char t[4];
+    ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
+    t[0] = ui.oct < 0 ? '-' : '+';
+    t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
+    t[2] = 0;
+    say("OCTAVE", t);
+}
+
 static void button_up(int b)
 {
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
@@ -2537,11 +2555,7 @@ static void button_up(int b)
         int d = b == B_OCTUP ? 1 : -1;
         char t[12];
         if (ui.chordmode && ui.page == P_STEPS) {   /* chord mode: the keyboard's octave, not the step's nudge or bar */
-            ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
-            t[0] = ui.oct < 0 ? '-' : '+';
-            t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
-            t[2] = 0;
-            say("OCTAVE", t);
+            keyboard_octave(d);
             break;
         }
         if (ui.held && steps_page(ui.page) && is_seqt(sel_trk())) {   /* a step held: its nudge */
@@ -2568,6 +2582,10 @@ static void button_up(int b)
             say(d > 0 ? "SKIP" : "BACK", t);
             break;
         }
+        if (ui.input_mode == INPUT_KEYS && steps_keyboard_mode(sel_trk()) == INPUT_KEYS) {
+            keyboard_octave(d);
+            break;
+        }
         if (steps_page(ui.page) && (ui.btn >> B_SEQ & 1u) && !home_held()) {
             pattern_octave(sel_trk(), d);           /* SEQ held: the pattern's notes an octave down or up */
             break;
@@ -2587,11 +2605,7 @@ static void button_up(int b)
             say("BAR", t);
             break;
         }
-        ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
-        t[0] = ui.oct < 0 ? '-' : '+';
-        t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
-        t[2] = 0;
-        say("OCTAVE", t);
+        keyboard_octave(d);
         break;
     }
     default:
@@ -4973,7 +4987,7 @@ static void after_load(void)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
-    ui.pad_mode = 0;
+    ui.input_mode = INPUT_STEP;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -5598,9 +5612,9 @@ static void input(void)
                 continue;
             }
 
-            if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_page(ui.page) && is_drum(sel_trk()) &&
-                !ui.held && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
-                ui.pad_mode ^= 1u;
+            if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_keyboard_mode(sel_trk()) != INPUT_STEP &&
+                !ui.held && !ui.chordmode && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
+                ui.input_mode = ui.input_mode == INPUT_STEP ? (uint8_t)steps_keyboard_mode(sel_trk()) : INPUT_STEP;
                 ui.btn_used |= m | 1u << B_SEQ;
                 continue;
             }
@@ -5783,7 +5797,7 @@ static void leds(void)
                     k |= 1u << WHITE_K[i];
             }
             k |= ui.keys;
-            if (ui.pad_mode) {
+            if (ui.input_mode == INPUT_PAD) {
                 mid |= 1u << BLACK_K[ui.dsound % NDRUM];
                 for (i = 0; i < NDRUM; i++) {
                     uint32_t key = 1u << BLACK_K[i];
@@ -6702,8 +6716,8 @@ void ui_frame(void)
 #endif
 #endif
     input();
-    if (!steps_page(ui.page) || !is_drum(sel_trk()))
-        ui.pad_mode = 0;
+    if (ui.input_mode != steps_keyboard_mode(sel_trk()))
+        ui.input_mode = INPUT_STEP;
     sl_tick();
     tk_predict();
     bt_poll();
@@ -6734,7 +6748,7 @@ void ui_frame(void)
     eng_midi_trk = (uint8_t)inst_trk();          /* channels 12-16's track, for midi_track() in the interrupt */
     cc_in_drain();                               /* MIDI in: the CC map, the scenes (midicc.c) */
     sl_tick();                                   /* (a Program Change may have taken the Slices page away) */
-    if ((seq.rec || ui.pad_mode) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
+    if ((seq.rec || ui.input_mode != INPUT_STEP) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
         eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording and pads follow the playhead across bars */
         ui.bar = ui.bar_want = (uint8_t)(eng_step[sel_trk()] / 16);
         ui.bar_cut = 0xFF;
@@ -6781,8 +6795,8 @@ uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
     input();
-    if (!steps_page(ui.page) || !is_drum(sel_trk()))
-        ui.pad_mode = 0;
+    if (ui.input_mode != steps_keyboard_mode(sel_trk()))
+        ui.input_mode = INPUT_STEP;
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */
 }

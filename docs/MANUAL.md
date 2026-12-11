@@ -309,6 +309,13 @@ Use **REC** as usual to record the hits.
 Switch back to **STEP** to edit steps and parameter locks. Selecting another track or leaving
 the Steps pages returns to **STEP**.
 
+### KEYS on melodic tracks
+
+On a melodic track's Steps page, hold **SEQ** and tap **SEL** to switch between **STEP** and **KEYS**.
+In **KEYS**, play notes and chords while the step lane follows the playhead. **OCT−** and **OCT+**
+change the keyboard octave. Use **REC** to overdub. Return to **STEP** to edit the pattern or
+browse bars with **OCT−** and **OCT+**. A track change or leaving the Steps pages resets the mode.
+
 ### Tricks
 
 A trick changes what a step does as it plays. To give a step tricks, hold it and press **ARP**. The knob strip shows the step's two tricks. Turn **KNOB 1** to choose the first trick and **KNOB 2** to set its value, and use **KNOB 3** and **KNOB 4** the same way for the second. Turn a trick back to "-" to remove it. If you hold several steps, each turn changes them all the same way. Let go of the steps when you are done.

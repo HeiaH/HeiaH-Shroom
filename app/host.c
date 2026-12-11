@@ -514,7 +514,9 @@ int app_expect(const char *what, int *got)
                 *got |= 1 << i;
     }
     else if (!strcmp(what, "padmode"))
-        *got = ui.pad_mode;
+        *got = ui.input_mode == INPUT_PAD;
+    else if (!strcmp(what, "keysmode"))
+        *got = ui.input_mode == INPUT_KEYS;
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */
         *got = seq.rec != 0;
     else if (!strcmp(what, "scene"))

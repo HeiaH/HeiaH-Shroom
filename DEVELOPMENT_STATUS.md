@@ -69,8 +69,10 @@ Das [Handbuch](docs/MANUAL.md#the-buttons) führt die Bedienung pro Seite. Die Z
 - [x] REC übernimmt den vorhandenen Aufnahmezustand. Die Regression prüft Overdub auf einem belegten Step, damit der vorhandene Sound erhalten bleibt.
 - [x] Rückkehr zu STEP bei laufendem Transport und gehaltener Taste, unveränderte Step-Bearbeitung und Parameter Locks. Das Testszenario prüft außerdem Pattern- und Track-Wechsel.
 - [x] Der Projektinhaber hat den PAD-Wechsel sowie den anschließenden Aufnahme- und STEP-Test auf seinem FM-1 bestätigt.
-- [ ] Die neuen schwarzen LED-Pulse und deren Timing auf echter FM-1-Hardware prüfen. Auf echtem iPhone Safari ebenfalls noch prüfen.
-- [ ] KEYS als separater Inkrement. Scale Mapping, Conductor, Akkorde, Oktav-/Bar-Navigation und Note-Off mit mehreren gehaltenen Stimmen gezielt testen.
+- [x] Der Projektinhaber hat die schwarzen LED-Pulse auf seinem FM-1 bestätigt.
+- [ ] iPhone-Safari separat prüfen.
+- [x] KEYS als separate Etappe auf `feature/keys-mode`. Sie nutzt die vorhandene Klaviatur- und Aufnahme-Route und behält die Steps-Ansicht bei.
+- [ ] KEYS auf dem echten FM-1 prüfen. Scale Mapping und Conductor verwenden weiterhin den vorhandenen Sequencer-Pfad.
 - [x] Nach Installation des Codex-Connectors wurde [Pull Request #1](https://github.com/HeiaH/HeiaH-Shroom/pull/1) gegen `main` geöffnet.
 
 ## Referenzmessungen
@@ -112,4 +114,11 @@ Die Gesamtläufe von `tests/run_tests.sh` waren wegen der protokollierten Abweic
 
 In PAD leuchtet die schwarze Taste des erklingenden Kit-Sounds für ungefähr 100 ms. Die Trigger kommen aus demselben Pfad wie die EDIT-Pad-Anzeige. `padleds.xy` prüft die Zuordnung mit einer weißen Taste, einen leisen Hit, gleichzeitige Sequencer-Hits, das Erlöschen und die Rückkehr zur STEP-Beleuchtung. Alle 132 Host-Szenarien bestanden. Die OTA- und Loader-Simulationen bestanden für das Update von 0.0.1 auf 0.0.2.
 
-Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD 0.0.1 sind das 124 B mehr Flash und 96 B mehr SRAM. Der neue LED-Testbuild wartet auf den Test am echten FM-1.
+Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD 0.0.1 sind das 124 B mehr Flash und 96 B mehr SRAM. Der Projektinhaber hat den LED-Testbuild 0.0.2 auf seinem FM-1 bestätigt.
+
+
+### KEYS-Browsertest
+
+Auf einem Instrumententrack schaltet **SEQ + SEL** zwischen STEP und KEYS, auf einem Kit weiterhin zwischen STEP und PAD. In KEYS ändern **OCT−** und **OCT+** die Spieloktave. Im gestoppten Step-Recording behalten sie die Cursor-Funktion. Pattern-Transposition und manuelle Taktnavigation bleiben in STEP erreichbar.
+
+`keysmode.xy` prüft einen Akkord-Overdub auf einem belegten Step, unveränderte gespeicherte Noten bei Oktavwechsel, sichtbaren Taktwechsel und Loslassen gehaltener Noten nach dem Moduswechsel. Alle 133 Host-Szenarien, der WASM-Soundtest und der AudioWorklet-Test bestanden. Die Firmware für den FM-1 bleibt bis zum Browser-Feedback beim bestätigten PAD-Teststand.

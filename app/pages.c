@@ -212,6 +212,7 @@ static const char *const BRAIN_KNOB[4] = {"key", "scale", "keys to", "snap"};
 static const uint8_t WHITE_K[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 static const uint8_t BLACK_K[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 #define KEY_BASE 53                                  /* F3 at octave 0 */
+enum { INPUT_STEP, INPUT_PAD, INPUT_KEYS };
 enum { KM_NONE, KM_PLAY, KM_STEP, KM_SCENE, KM_MUTE, KM_PUNCH, KM_BRAIN, KM_SOUND,
        KM_TRACK, KM_SAVE, KM_SOLO, KM_SCALE, KM_ROUTE, KM_STEPSOUND, KM_IDLE, KM_WEAVE, KM_BARK,
        KM_STEPCHORD };   /* KM_IDLE: does nothing */   /* what a held key does */
@@ -242,7 +243,7 @@ static struct {
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
-    uint8_t pad_mode;                                /* kit Steps: play the keys while showing the lane */
+    uint8_t input_mode;                              /* Steps input, independent of the visible step lane */
     int8_t oct;                                      /* the keys' octave -4..4 */
     uint8_t rem[SN], nrem;                           /* the remembered notes (the last keys held together) */
     uint8_t rem_fx;                                  /* PUNCH: the remembered effect + 1 */
@@ -3049,18 +3050,21 @@ static void page_footer(char *t)
             s_cat(t, "KEYS write|OCT move|REC+OCT clear|REC done");
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
-        else if (ui.pad_mode && is_drum(trk))
+        else if (ui.input_mode == INPUT_PAD)
             s_cat(t, "KEYS play|REC record|SEQ+SEL Step");
+        else if (ui.input_mode == INPUT_KEYS)
+            s_cat(t, "KEYS play|OCT shift octave|SEQ+SEL Step");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
                                                       * in SEL's list for the second) */
             s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ+SEL Pad"
-                                  : "WHITE steps|OCT bars|SEQ hold to choose notes");
+                                  : is_aux(trk) ? "WHITE steps|OCT bars|SEQ hold to choose notes"
+                                                : "WHITE steps|OCT bars|SEQ+SEL Keys");
         else if (is_drum(trk))
             s_cat(t, "WHITE steps|BLACK sound|SEQ+SEL Pad");
         else
-            s_cat(t, "WHITE steps|SEQ hold to choose notes");
+            s_cat(t, is_aux(trk) ? "WHITE steps|SEQ hold to choose notes" : "WHITE steps|SEQ+SEL Keys");
         break;
     case P_MIX:
         for (int i = 0; i < NKEYS; i++)             /* a kit's black key held: its keys' audio on the white keys */
@@ -4898,7 +4902,11 @@ static void steps_head(int trk, char *nm, char *t)
         if (!nm[0])
             s_cat(nm, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
         if (is_drum(trk)) {
-            s_cat(s_cat(t, ui.pad_mode ? "PAD " : "STEP "), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_cat(t, ui.input_mode == INPUT_PAD ? "PAD " : "STEP "), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            return;
+        }
+        if (ui.input_mode == INPUT_KEYS) {
+            s_cat(t, "KEYS");
             return;
         }
     } else if (trk == AUX_PUNCH) {
@@ -4939,7 +4947,7 @@ static void draw_steps_as(void)
     char t[40];
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
-    h = hash_u(h, ui.trickpg | (uint32_t)ui.pad_mode << 8 | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
+    h = hash_u(h, ui.trickpg | (uint32_t)ui.input_mode << 8 | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
     h = hash_pat(h, tp);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
@@ -6124,14 +6132,14 @@ static void pad_fade(int trk)
     static int prev_trk = -1;
     uint32_t now = plat_ms(), elapsed = now - fade_ms;
     fade_ms = now;
-    fade_acc += (elapsed > 1000u ? 1000u : elapsed) * (ui.pad_mode ? 12u : 3u);
+    fade_acc += (elapsed > 1000u ? 1000u : elapsed) * (ui.input_mode == INPUT_PAD ? 12u : 3u);
     uint32_t decay = fade_acc / 5u;
     fade_acc %= 5u;
     for (int k = 0; k < NDRUM; k++) {
         uint32_t hit = eng_drum_hit[k];
         unsigned level = trk == prev_trk ? pad_lvl[k] : 0u;
         if (hit != seen[k] && (int)(hit >> 8 & 15u) == trk)
-            level = ui.pad_mode ? 255u : (uint8_t)hit;
+            level = ui.input_mode == INPUT_PAD ? 255u : (uint8_t)hit;
         pad_lvl[k] = (uint8_t)(level > decay ? level - decay : 0u);
         seen[k] = hit;
     }
