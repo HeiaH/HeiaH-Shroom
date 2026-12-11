@@ -507,6 +507,12 @@ int app_expect(const char *what, int *got)
     }
     if (!strcmp(what, "playing"))
         *got = seq.playing;
+    else if (!strcmp(what, "padleds")) {            /* bright black key LEDs as an 11-bit kit sound mask */
+        *got = 0;
+        for (int i = 0; i < NDRUM; i++)
+            if (lit_keys >> BLACK_K[i] & 1u)
+                *got |= 1 << i;
+    }
     else if (!strcmp(what, "padmode"))
         *got = ui.pad_mode;
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */

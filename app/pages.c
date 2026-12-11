@@ -6116,7 +6116,27 @@ static void pic_slice(int32_t x0, int32_t y0, int32_t h, const uint8_t *p, const
 }
 
 /* the drumline: eleven pads, each key's model, the shown one ringed, hits flashing */
-static uint8_t pad_lvl[NDRUM];                       /* each pad's flash as draw_engine last eased it */
+static uint8_t pad_lvl[NDRUM];                       /* each pad's flash after the last decay */
+/* The selected kit's hit levels also drive the physical key lights in PAD. */
+static void pad_fade(int trk)
+{
+    static uint32_t fade_ms, fade_acc, seen[NDRUM];
+    static int prev_trk = -1;
+    uint32_t now = plat_ms(), elapsed = now - fade_ms;
+    fade_ms = now;
+    fade_acc += (elapsed > 1000u ? 1000u : elapsed) * (ui.pad_mode ? 12u : 3u);
+    uint32_t decay = fade_acc / 5u;
+    fade_acc %= 5u;
+    for (int k = 0; k < NDRUM; k++) {
+        uint32_t hit = eng_drum_hit[k];
+        unsigned level = trk == prev_trk ? pad_lvl[k] : 0u;
+        if (hit != seen[k] && (int)(hit >> 8 & 15u) == trk)
+            level = ui.pad_mode ? 255u : (uint8_t)hit;
+        pad_lvl[k] = (uint8_t)(level > decay ? level - decay : 0u);
+        seen[k] = hit;
+    }
+    prev_trk = trk;
+}
 static uint32_t pad_a(int k) { return pad_lvl[k] >= 200u ? 16u : pad_lvl[k] * 16u / 200u; }   /* its ink, of 16 */
 #define PIC_VEILED 0xFFFFFFFFu                      /* pic_drumline's f: a silent kit's faint pads */
 static void pic_drumline(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t *p, uint32_t f)
@@ -6289,21 +6309,9 @@ static void draw_engine(void)
         h = hash_u(h, (uint32_t)p[TP_X1] | (uint32_t)p[TP_X2] << 8 | (uint32_t)ui.page << 16);
     if (eg == EG_SLICE)                              /* (its cuts, what plays and where, the Slices page's view) */
         h = hash_u(h, slv_make(&slv, p, trk));
-    if (eg == EG_DRUMLINE) {                         /* the flashes ease out by 0.6 a millisecond (10 a frame at 60
-                                                      * frames a second), however often this runs */
-        static uint32_t fade_ms, fade_acc;
-        uint32_t now = plat_ms(), el = now - fade_ms, d;
-        fade_ms = now;
-        fade_acc += (el > 1000u ? 1000u : el) * 3u;
-        d = fade_acc / 5u;
-        fade_acc %= 5u;
-        for (int k = 0; k < DL_NSOUND; k++) {
-            uint32_t v = eng_drum_hit[k];
-            eng_drum_hit[k] = (uint8_t)(v > d ? v - d : 0u);
-            pad_lvl[k] = eng_drum_hit[k];            /* (what the pads draw: the engine may hit again meanwhile) */
+    if (eg == EG_DRUMLINE)
+        for (int k = 0; k < DL_NSOUND; k++)
             h = hash_u(h, p[TP_DRUM(k, DP_MODEL)] | pad_a(k) << 8);
-        }
-    }
     if (eg == EG_TARTAN)                             /* (its Morph page is drawn too: the voices' levels and places) */
         h = hash_u(h, (uint32_t)p[TP_KSYNC] | (uint32_t)p[TP_KSWEEP] << 8 | (uint32_t)p[TP_KCROSS] << 16 |
                           (uint32_t)p[TP_KSUB] << 24);

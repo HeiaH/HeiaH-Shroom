@@ -5782,9 +5782,17 @@ static void leds(void)
                 if (playing() && s == ph)
                     k |= 1u << WHITE_K[i];
             }
-            if (is_drum(trk))
-                k |= 1u << BLACK_K[ui.dsound % 11];
             k |= ui.keys;
+            if (ui.pad_mode) {
+                mid |= 1u << BLACK_K[ui.dsound % NDRUM];
+                for (i = 0; i < NDRUM; i++) {
+                    uint32_t key = 1u << BLACK_K[i];
+                    k &= ~key;                 /* black keys show actual hits, even if a key is held */
+                    if (pad_lvl[i])
+                        k |= key;
+                }
+            } else if (is_drum(trk))
+                k |= 1u << BLACK_K[ui.dsound % NDRUM];
         } else if (ui.page == P_MOD) {           /* the MOD page: the steps the lane picked has a value on, the playhead */
             const int l = mod_lane_now(), pt = mod_pat_now(), len = md_len(&pats.mod[pt]);
             for (i = 0; i < 16; i++) {
@@ -6754,6 +6762,7 @@ void ui_frame(void)
     }
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
+    pad_fade(sel_trk());                             /* snapshot the audio thread’s hits before drawing and lights */
     draw_header();
     draw_page();
     draw_rec_strip();

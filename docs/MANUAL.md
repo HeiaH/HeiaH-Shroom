@@ -304,7 +304,8 @@ next bar.
 
 On a kit track's Steps page, hold **SEQ** and tap **SEL** to switch between **STEP** and **PAD**.
 **STEP** is the default. In **PAD**, the keys play the kit while the step lane stays on screen
-and follows the playhead across bars. Use **REC** as usual to record the hits.
+and follows the playhead across bars. Black key LEDs flash for the kit sounds as they play.
+Use **REC** as usual to record the hits.
 Switch back to **STEP** to edit steps and parameter locks. Selecting another track or leaving
 the Steps pages returns to **STEP**.
 

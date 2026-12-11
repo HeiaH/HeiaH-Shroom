@@ -65,12 +65,13 @@ Das [Handbuch](docs/MANUAL.md#the-buttons) führt die Bedienung pro Seite. Die Z
 
 - [x] STEP als Standard. PAD auf Kit-Steps mit gehaltenem SEQ und SEL umschalten.
 - [x] Weiße und schwarze Tasten mit dem bestehenden Live-Eingabepfad spielen. Die Step-Lane zeigt den gewählten Klang und folgt bei laufendem PAD-Modus dem Playhead über Taktgrenzen.
-- [x] Gespielte Tasten verwenden den vorhandenen LED-Pfad. Bei eingeschaltetem Key-Licht zeigt Schwarz den zuletzt gewählten Drumsound. Im Browser erscheint der gedrückte Key auf dem Panel.
+- [x] Bei eingeschaltetem Key-Licht blinken in PAD die schwarzen Tasten der tatsächlich ausgelösten Sounds. Das gilt auch für Anschläge auf weißen Tasten, leise Hits und gleichzeitig abgespielte Sounds. Die zuletzt gespielte Drum-Lane bleibt in der Anzeige ausgewählt.
 - [x] REC übernimmt den vorhandenen Aufnahmezustand. Die Regression prüft Overdub auf einem belegten Step, damit der vorhandene Sound erhalten bleibt.
 - [x] Rückkehr zu STEP bei laufendem Transport und gehaltener Taste, unveränderte Step-Bearbeitung und Parameter Locks. Das Testszenario prüft außerdem Pattern- und Track-Wechsel.
-- [ ] Hardwareprüfung von Note-Off, Scan-Timing, LEDs, Schnelligkeit der Geste und Overdub. Auf echtem iPhone Safari ebenfalls noch prüfen.
+- [x] Der Projektinhaber hat den PAD-Wechsel sowie den anschließenden Aufnahme- und STEP-Test auf seinem FM-1 bestätigt.
+- [ ] Die neuen schwarzen LED-Pulse und deren Timing auf echter FM-1-Hardware prüfen. Auf echtem iPhone Safari ebenfalls noch prüfen.
 - [ ] KEYS als separater Inkrement. Scale Mapping, Conductor, Akkorde, Oktav-/Bar-Navigation und Note-Off mit mehreren gehaltenen Stimmen gezielt testen.
-- [ ] Pull Request gegen `main`. Cloud-Shell und GitHub-Schreib-API lieferten HTTP 403. Der erneute Zugriffscheck konnte den Schreibzugriff nicht bestätigen. Der lokale Branch und die reproduzierbaren Artefakte sind vorhanden.
+- [x] Nach Installation des Codex-Connectors wurde [Pull Request #1](https://github.com/HeiaH/HeiaH-Shroom/pull/1) gegen `main` geöffnet.
 
 ## Referenzmessungen
 
@@ -106,3 +107,9 @@ Die Gesamtläufe von `tests/run_tests.sh` waren wegen der protokollierten Abweic
 - Bestehende Projektmigrationen und Speicherformate bleiben in der Host-Suite abgedeckt. Der Geräte-Ladepfad wurde zusätzlich mit dem Firmware-Paket in `base/tests/ota_test.c` und `base/tests/ldr_test.c` simuliert.
 - Die private Cloud-Vorschau wurde mit Chromium bei 844 × 390 CSS-Pixeln und Multi-Touch geprüft. STEP → PAD → STEP, die sichtbare Playhead-Bewegung und die Auswahl der Snare per Touch waren erfolgreich. LCD-Aufnahmen [STEP](docs/img/shroom-step.png) und [PAD bei Wiedergabe](docs/img/shroom-pad.png).
 - Browser-Build lokal im Repo mit `./build.sh --web` erzeugen und `app/build/emu/` über HTTP oder HTTPS bereitstellen. Auf dem iPhone das Panel quer öffnen, **Switch on** antippen, auf dem Kit-Track **SEQ** antippen und danach mit zwei Fingern **SEQ halten und SEL tippen**. PLAY startet den sichtbaren Playhead.
+
+### LED-Testbuild 0.0.2
+
+In PAD leuchtet die schwarze Taste des erklingenden Kit-Sounds für ungefähr 100 ms. Die Trigger kommen aus demselben Pfad wie die EDIT-Pad-Anzeige. `padleds.xy` prüft die Zuordnung mit einer weißen Taste, einen leisen Hit, gleichzeitige Sequencer-Hits, das Erlöschen und die Rückkehr zur STEP-Beleuchtung. Alle 132 Host-Szenarien bestanden. Die OTA- und Loader-Simulationen bestanden für das Update von 0.0.1 auf 0.0.2.
+
+Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD 0.0.1 sind das 124 B mehr Flash und 96 B mehr SRAM. Der neue LED-Testbuild wartet auf den Test am echten FM-1.
