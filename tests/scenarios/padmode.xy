@@ -8,9 +8,13 @@ expect page Steps
 expect padmode 0
 pat 1 1 32
 step 1 1 1 1 100
+step 1 1 20 2 100
 lock 1 1 1 d1.k1 40
 wait 30
 shot step_before.png
+press REC
+turn K4 1
+release REC
 tap PLAY
 wait 200
 press SEQ
@@ -33,7 +37,7 @@ expect bar 2
 expect step 1 17
 shot pad_bar2.png
 
-# REC uses the same keys to add a hit to the playing pattern.
+# In Overdub mode, REC adds a kick to a step that already contains a snare.
 tap REC
 expect rec 1
 tapkey w0
@@ -56,6 +60,12 @@ expect keysheld 0
 expect tkmiss 0
 tap PLAY
 expect playing 0
+# In STEP, remove just the recorded kick and verify the snare survived.
+key w3 down
+wait 30
+tapkey b0
+key w3 up
+expect note 1 1 20 2
 tap OCT-
 expect bar 1
 expect lock 1 1 1 d1.k1 40
@@ -77,7 +87,12 @@ press SEQ
 tap SEL
 release SEQ
 expect padmode 1
+turn K1 1
+wait 40
+expect padmode 1
+expect spat1.1 2
 turn ALGO 1
+expect trk 2
 expect padmode 0
 press SEQ
 tap SEL
