@@ -4916,7 +4916,9 @@ static void steps_head(int trk, char *nm, char *t)
             return;
         }
         if (steps_input_mode(trk) == INPUT_KEYS) {
-            s_cat(t, "KEYS");
+            int low = KEY_BASE + ui.oct * 12;
+            e = note_name(low, s_cat(t, "KEYS "));
+            note_name(low + NKEYS - 1, s_cat(e, "-"));
             return;
         }
     } else if (trk == AUX_PUNCH) {
@@ -4958,7 +4960,7 @@ static void draw_steps_as(void)
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
     h = hash_u(h, ui.trickpg | (uint32_t)steps_input_mode(trk) << 8 | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
-    h = hash_pat(h, tp);
+    h = hash_u(hash_pat(h, tp), (uint32_t)ui.oct);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
         h = hash_u(h, ui.rem[i]);

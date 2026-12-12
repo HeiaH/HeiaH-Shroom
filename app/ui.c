@@ -5838,6 +5838,19 @@ static uint32_t keys_note_lights(int trk)
     return lights;
 }
 
+/* Follow the transport beat even when a pattern has an odd length.
+ * When stopped, pulse at the displayed tempo. */
+static int keys_seq_pulse(void)
+{
+    if (playing())
+        return (((seq.count_in ? seq.bar16 : seq.step_tick) - 1u) & 3u) < 2u;
+    float bpm = seq_tempo(&seq);
+    if (bpm <= 0.0f)
+        bpm = seq.bpm;
+    uint32_t beat_ms = (uint32_t)(60000.0f / bpm + 0.5f);
+    return plat_ms() % beat_ms < beat_ms / 2u;
+}
+
 static void leds(void)
 {
     uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
@@ -5853,7 +5866,7 @@ static void leds(void)
     if (proj.lights) {
         if (mode == INPUT_KEYS) {
             k = note_lights;
-            if (plat_ms() / 250u & 1u)
+            if (!keys_seq_pulse())
                 b &= ~(1u << B_SEQ);
         } else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);

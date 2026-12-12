@@ -139,3 +139,10 @@ Der Conductor startet auf Steps in KEYS. Die LEDs zeigen den aktiven Akkord nach
 Zwei kurze SEQ-Tipps innerhalb von 300 ms wechseln zwischen STEP und dem Spielmodus der Spur. Gehaltenes SEQ + SEL funktioniert weiterhin. Der Einzel-Tipp öffnet weiterhin Steps. Andere Eingaben zwischen den Tipps brechen die Geste ab. Die Layout- und Sequencer-Daten bleiben unverändert.
 
 Alle 135 Host-Szenarien und die Sequencer-Unit-Tests bestanden. `conductorinput.xy` prüft den Doppeltipp, die Modus-LED, live und sequenziert ausgelöste Akkorde, Oktavwechsel und den Wechsel beim Kit. Die OTA- und Loader-Simulation von 0.0.4 auf 0.0.5 bestand. Der neue Build wartet auf den FM-1-Hardwaretest.
+
+### Tempo-Anzeige und A4-Prüfung in 0.0.6
+
+- Die SEQ-LED folgt im KEYS-Modus auf Instrumentenspuren und dem Conductor dem Viertelpuls des Transports. Bei gestopptem Transport pulsiert sie im eingestellten Tempo. Die Pattern-Länge bestimmt den Puls nicht.
+- Die melodische Steps-Ansicht zeigt im KEYS-Modus den aktuellen Tonbereich der Klaviatur. Bei Standardoktave reicht er von F3 bis G5.
+- `keysbeat.xy` prüft auf T2 Pattern 1 mit 64 Steps und A4 auf den Steps 1 und 49. Im Simulator blinkt dieselbe Taste wie beim direkten Anschlagen von A4. Nach OCT+ erhält A4 die zwölf Halbtöne weiter links liegende LED. Der Test prüft zudem den SEQ-Puls bei 60 BPM mit ungerader Pattern-Länge auf T1.
+- Der gemeldete LED-Versatz ließ sich im Simulator mit diesen Einstellungen nicht reproduzieren. Die physische LED-Zuordnung bleibt am FM-1 zu prüfen.
