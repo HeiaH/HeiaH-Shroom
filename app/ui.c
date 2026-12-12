@@ -1794,9 +1794,12 @@ static int page_btn_held(int b)
     return (ui.btn >> b & 1u) && PAGE_BTN[page_group(ui.page)].btn == b;
 }
 static int tk_take(int k, int trk, int note);   /* (below: the keys on time) */
+static uint32_t keys_input_lights;
 static void keyboard_down(int k)
 {
     int trk = sel_trk(), b = ordinal(BLACK_K, 11, k), srec = ui.rec_armed && !playing();
+    if (steps_input_mode(trk) == INPUT_KEYS)
+        keys_input_lights |= 1u << k;
     if (trk == AUX_BRAIN) {
         ui.kmode[k] = KM_BRAIN;
         ui.knote[k] = (uint8_t)key_note(k);
@@ -5796,11 +5799,13 @@ static uint32_t keys_note_lights(int trk)
 {
     static uint32_t last, last_brain_hit;
     static int prev_trk = -1, prev_oct;
-    static uint8_t pulse[NKEYS];
-    uint32_t hits[4], lights = 0, now, elapsed;
+    static uint8_t pulse[NKEYS], physical[NKEYS];
+    uint32_t hits[4], lights = 0, pressed = 0, now, elapsed, inputs = keys_input_lights;
+    keys_input_lights = 0;
     int switched = trk != prev_trk;
     if (switched || ui.oct != prev_oct) {
         memset(pulse, 0, sizeof pulse);
+        memset(physical, 0, sizeof physical);
         prev_trk = trk;
         prev_oct = ui.oct;
     }
@@ -5828,6 +5833,12 @@ static uint32_t keys_note_lights(int trk)
     last = now;
     for (int k = 0; k < NKEYS; k++) {
         int n = key_note(k);
+        if (inputs >> k & 1u)
+            physical[k] = 100;
+        else
+            physical[k] = (uint8_t)(physical[k] > elapsed ? physical[k] - elapsed : 0u);
+        if (physical[k])
+            pressed |= 1u << k;
         if (n >= 0 && n < 128 && (hits[n >> 5] >> (n & 31) & 1u))
             pulse[k] = 100;
         else
@@ -5835,7 +5846,8 @@ static uint32_t keys_note_lights(int trk)
         if (pulse[k])
             lights |= 1u << k;
     }
-    return lights;
+    /* A physical press has priority over simultaneous sequencer or player output. */
+    return pressed ? pressed : lights;
 }
 
 /* Follow the transport beat even when a pattern has an odd length.

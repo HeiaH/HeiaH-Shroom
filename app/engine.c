@@ -618,8 +618,11 @@ static void s_note_on(void *x, int trk, int note, int vel, int glide_ms, uint32_
     PROF_T(pn);
     if (trk < 0 || trk >= NTRK || eng_drum[trk])
         return;
-    if (trk == note_lights_trk && (unsigned)note < 128)
-        note_lights_pending[note >> 5] |= 1u << (note & 31);
+    if (trk == note_lights_trk) {
+        int lit_note = (tag & ~0x7Fu) == SEQ_TAG_KEY ? (int)(tag & 0x7Fu) : note;
+        if ((unsigned)lit_note < 128)
+            note_lights_pending[lit_note >> 5] |= 1u << (lit_note & 31);
+    }
     DSP_FAR(synth_note_on)(SY, trk, note, vel, glide_ms, tag);   /* (in RAM: tools/size_fns.py RAM_SETS) */
 #ifdef PLAT_HOST
     host_note_ons++;                                   /* (the host's load model: a note's set-up) */
@@ -1108,6 +1111,7 @@ static void drain(void)
                     drumline_choke(DL(t));
                 bend_c[t] = 0;
             }
+            seq_key_all_off(&seq, AUX_BRAIN);          /* forget the chord keys held before panic / project load */
             seq_midi_notes_off(&seq);                /* (after the keys' offs: whatever is still on out there) */
             break;
         }
