@@ -21,7 +21,7 @@ Die [Roadmap](ROADMAP.md) beschreibt den Gesamtplan. Dieser Arbeitsstand umfasst
 | Bereich | Aktuelle Implementierung und Relevanz |
 | --- | --- |
 | Plattform | [app/app.h](app/app.h) und [app/app.c](app/app.c) verbinden die App mit fm1-base. Das Gerät baut die UI in `base/device/unity.c` ein, der native Host in `base/host/plat_host.c`. Die hardwareabhängigen Zusätze liegen in [app/plat_loom.c](app/plat_loom.c). |
-| UI- und Eingabezustand | [app/pages.c](app/pages.c) enthält `ui`, Seiten- und Gruppentabellen, Labels und Renderer. [app/ui.c](app/ui.c) verarbeitet Tasten, Modifier, Encoder, Menüs, Transport und UI-Aktionen. `ui.kmode[]` und `ui.knote[]` speichern die Rolle und Note einer gedrückten Taste für ihr Loslassen. `ui.pad_mode` ist flüchtiger UI-Zustand. |
+| UI- und Eingabezustand | [app/pages.c](app/pages.c) enthält `ui`, Seiten- und Gruppentabellen, Labels und Renderer. [app/ui.c](app/ui.c) verarbeitet Tasten, Modifier, Encoder, Menüs, Transport und UI-Aktionen. `ui.kmode[]` und `ui.knote[]` speichern die Rolle und Note einer gedrückten Taste für ihr Loslassen. `ui.step_mode_mask` speichert die manuell auf STEP gestellten Spuren als flüchtigen UI-Zustand. |
 | Zwei Eingabepfade | `app_tick()` liest die Tastatur mit 1 kHz und schickt Note-On/Off aus `tk_route[]` und `tk_on[]` früh an die Engine. `key_plays()` prognostiziert die Route. `key_down()` entscheidet im UI-Loop über die Aktion, `keyboard_down()` übernimmt Spielaktionen und Schrittaufnahme. `tk_take()` vermeidet doppelte Noten. `tk_settle()` korrigiert eine abweichend prognostizierte Route. |
 | Sequencer und Pattern | [app/seq/pattern.h](app/seq/pattern.h), [pattern.c](app/seq/pattern.c), [seq.h](app/seq/seq.h) und [seq.c](app/seq/seq.c) definieren gemeinsame Pattern für Anzeige, Bearbeitung und Wiedergabe. `step_t` besteht aus 12 Bytes und enthält Noten oder eine Drum-Bitmaske, Velocity, Länge, Nudge, bis zu zwei Tricks und eine Bedingung. `tpat_t` verweist auf gepoolte Step-Seiten und hat bis zu 256 Steps. `pat_st()` liest, `pat_stw()` weist bei Bedarf Speicher zu. Locks und Drumsound-spezifische Werte nutzen Lanes. Scenes wählen Track-Pattern. Weave und Conductor transformieren bei der Wiedergabe. |
 | Recording und Audio | `rec_down()`, `rec_up()`, `rec_tap()` und `rec_begin()` steuern Aufnahmestatus und Undo. Schrittaufnahme im Stillstand läuft mit `step_rec_key()` in der UI. [app/engine.c](app/engine.c) übernimmt `C_KEY` aus der Queue und reicht ihn an `seq_key()` für Timing, Live-Spiel und Aufnahme weiter. Auto, Overdub, Replace und Extend existieren bereits. [app/dsp/](app/dsp/) implementiert Sound Engines und FX. |
@@ -59,11 +59,11 @@ Das [Handbuch](docs/MANUAL.md#the-buttons) führt die Bedienung pro Seite. Die Z
 - Auf Steps schreibt SEQ mit gehaltenem melodischem Step bereits Chords oder den Random-Pool. Das muss vor einer zukünftigen KEYS-Route bleiben. Auf den Aux-Tracks gelten Conductor-, Weave-, Throw- oder MOD-Aktionen. Eine zukünftige KEYS-Freigabe muss Instrumententracks und diese Sonderrollen explizit unterscheiden.
 - OCT verändert auf Steps normalerweise den angezeigten Takt. Mit SEQ kann es die gespeicherten Pattern-Noten transponieren. Mit gehaltenem Step nudgt es, und in Schrittaufnahme steuert es den Cursor. KEYS braucht einen klar erkennbaren Oktavkontext, der vorhandene Funktionen erreichbar hält. Die Tastenwahl für KEYS ist noch offen.
 - `REC` und Zeichnen verwenden gemeinsame Pattern-Daten. Live-Spiel darf bei deaktivierter Aufnahme keinen Step verändern. Overdub soll bestehende Sounds behalten. Für Drum Grid, Piano Roll und Automation sind dieselben Datenquellen vorgesehen. Der PAD-Inkrement verwendet die bestehende Steps-Ansicht.
-- PAD gilt auf Steps und Steps 2 des gewählten Kit-Tracks. Der Modus bleibt nach Loslassen von SEQ erhalten und bei einem Patternwechsel aktiv. Track- oder Projektwechsel sowie das Verlassen der Steps-Seiten setzen ihn zurück. Diese frühe Lebensdauer ist eine UI-Entscheidung und kann bei einer späteren gemeinsamen Eingabezustandsstruktur überprüft werden.
+- PAD und KEYS gelten auf Steps und Steps 2. Die manuelle Wahl von STEP bleibt pro Spur über Spur-, Seiten- und Pattern-Wechsel erhalten. Projektwechsel oder Neustart stellen die Performance-Defaults wieder her.
 
 ## Phase 1 – PAD-Inkrement
 
-- [x] STEP als Standard. PAD auf Kit-Steps mit gehaltenem SEQ und SEL umschalten.
+- [x] PAD als Standard auf Kit-Steps und KEYS auf melodischen Steps. Gehaltenes SEQ + SEL wechselt zu STEP und zurück.
 - [x] Weiße und schwarze Tasten mit dem bestehenden Live-Eingabepfad spielen. Die Step-Lane zeigt den gewählten Klang und folgt bei laufendem PAD-Modus dem Playhead über Taktgrenzen.
 - [x] Bei eingeschaltetem Key-Licht blinken in PAD die schwarzen Tasten der tatsächlich ausgelösten Sounds. Das gilt auch für Anschläge auf weißen Tasten, leise Hits und gleichzeitig abgespielte Sounds. Die zuletzt gespielte Drum-Lane bleibt in der Anzeige ausgewählt.
 - [x] REC übernimmt den vorhandenen Aufnahmezustand. Die Regression prüft Overdub auf einem belegten Step, damit der vorhandene Sound erhalten bleibt.
@@ -121,4 +121,13 @@ Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD
 
 Auf einem Instrumententrack schaltet **SEQ + SEL** zwischen STEP und KEYS, auf einem Kit weiterhin zwischen STEP und PAD. In KEYS ändern **OCT−** und **OCT+** die Spieloktave. Im gestoppten Step-Recording behalten sie die Cursor-Funktion. Pattern-Transposition und manuelle Taktnavigation bleiben in STEP erreichbar.
 
-`keysmode.xy` prüft einen Akkord-Overdub auf einem belegten Step, unveränderte gespeicherte Noten bei Oktavwechsel, sichtbaren Taktwechsel und Loslassen gehaltener Noten nach dem Moduswechsel. Alle 133 Host-Szenarien, der WASM-Soundtest und der AudioWorklet-Test bestanden. Die Firmware für den FM-1 bleibt bis zum Browser-Feedback beim bestätigten PAD-Teststand.
+`keysmode.xy` prüft einen Akkord-Overdub auf einem belegten Step, unveränderte gespeicherte Noten bei Oktavwechsel, sichtbaren Taktwechsel und Loslassen gehaltener Noten nach dem Moduswechsel. Alle 133 Host-Szenarien, der WASM-Soundtest und der AudioWorklet-Test bestanden. Test-Firmware 0.0.3 enthält PAD und KEYS.
+
+
+### Performance-Defaults und Noten-LEDs in 0.0.4
+
+Die Steps-Seite startet in PAD auf Kit-Spuren und in KEYS auf melodischen Instrumentenspuren. **SEQ + SEL** schaltet die aktuelle Spur auf STEP oder zurück. Der Modus bleibt pro Spur für die laufende Projektsitzung erhalten.
+
+In KEYS blinken die Tasten vom tatsächlichen Note-on für etwa 100 ms. Ein Akkord beleuchtet mehrere Tasten. Nur Noten im aktuell sichtbaren Klaviaturbereich haben eine zugehörige LED. Der Playhead bleibt im Display sichtbar. Die Licht-Einstellung bleibt wirksam.
+
+Alle 134 Host-Szenarien wurden geprüft. Bestehende STEP-Fixtures wählen für ihre Bearbeitungstests den bisherigen Startzustand. Die neue Regression `performancelights.xy` prüft die tatsächlichen Defaults, Live-Hits, Sequencer-Akkorde nach Oktavwechsel und das Merken des Modus pro Spur. Die OTA- und Loader-Simulation von 0.0.3 auf 0.0.4 bestand. Das Standard-App-Image belegt 595.584 B Flash und 484.104 B SRAM. Die neuen Funktionen warten auf den Test am echten FM-1.

@@ -513,10 +513,12 @@ int app_expect(const char *what, int *got)
             if (lit_keys >> BLACK_K[i] & 1u)
                 *got |= 1 << i;
     }
+    else if (!strcmp(what, "noteleds"))
+        *got = (int)lit_keys;
     else if (!strcmp(what, "padmode"))
-        *got = ui.input_mode == INPUT_PAD;
+        *got = steps_input_mode(sel_trk()) == INPUT_PAD;
     else if (!strcmp(what, "keysmode"))
-        *got = ui.input_mode == INPUT_KEYS;
+        *got = steps_input_mode(sel_trk()) == INPUT_KEYS;
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */
         *got = seq.rec != 0;
     else if (!strcmp(what, "scene"))
