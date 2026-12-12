@@ -513,6 +513,8 @@ int app_expect(const char *what, int *got)
             if (lit_keys >> BLACK_K[i] & 1u)
                 *got |= 1 << i;
     }
+    else if (!strcmp(what, "seqled"))
+        *got = (int)(lit_btn >> B_SEQ & 1u);
     else if (!strcmp(what, "noteleds"))
         *got = (int)lit_keys;
     else if (!strcmp(what, "padmode"))

@@ -243,7 +243,7 @@ static struct {
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
-    uint8_t step_mode_mask;                          /* instruments switched from their performance mode to STEP */
+    uint16_t step_mode_mask;                         /* tracks switched from their performance mode to STEP */
     int8_t oct;                                      /* the keys' octave -4..4 */
     uint8_t rem[SN], nrem;                           /* the remembered notes (the last keys held together) */
     uint8_t rem_fx;                                  /* PUNCH: the remembered effect + 1 */
@@ -277,7 +277,7 @@ static struct {
     uint8_t rec_held, rec_latched;                   /* REC down while playing (momentary); REC + PLAY latched it */
     uint8_t kmode[NKEYS], knote[NKEYS];              /* each held key: KM_*, its note / scene / fx */
     uint32_t key_t[NKEYS];
-    uint32_t play_t;
+    uint32_t play_t, seq_tap;
     uint32_t punch_latched;
     uint8_t last_inst;                               /* the instrument track selected last (the FX pages audition it) */
     uint16_t solo;                                   /* the black keys held on Mix: the tracks soloed at the mixer (bit t) */
@@ -726,7 +726,7 @@ static int steps_page(int p) { return p == P_STEPS || p == P_BAR; }   /* SEQ's p
 static int is_drum(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_DRUMLINE; }
 static int steps_keyboard_mode(int trk)
 {
-    if (!steps_page(ui.page) || is_aux(trk))
+    if (!steps_page(ui.page) || (is_aux(trk) && trk != AUX_BRAIN))
         return INPUT_STEP;
     return is_drum(trk) ? INPUT_PAD : INPUT_KEYS;
 }
@@ -3061,20 +3061,20 @@ static void page_footer(char *t)
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
         else if (steps_input_mode(trk) == INPUT_PAD)
-            s_cat(t, "KEYS play|REC record|SEQ+SEL Step");
+            s_cat(t, "KEYS play|REC record|SEQ x2 Step");
         else if (steps_input_mode(trk) == INPUT_KEYS)
-            s_cat(t, "KEYS play|OCT shift octave|SEQ+SEL Step");
+            s_cat(t, "KEYS play|OCT shift octave|SEQ x2 Step");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
                                                       * in SEL's list for the second) */
-            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ+SEL Pad"
-                                  : is_aux(trk) ? "WHITE steps|OCT bars|SEQ hold to choose notes"
-                                                : "WHITE steps|OCT bars|SEQ+SEL Keys");
+            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ x2 Pad"
+                                  : steps_keyboard_mode(trk) == INPUT_STEP ? "WHITE steps|OCT bars|SEQ hold to choose notes"
+                                                : "WHITE steps|OCT bars|SEQ x2 Keys");
         else if (is_drum(trk))
-            s_cat(t, "WHITE steps|BLACK sound|SEQ+SEL Pad");
+            s_cat(t, "WHITE steps|BLACK sound|SEQ x2 Pad");
         else
-            s_cat(t, is_aux(trk) ? "WHITE steps|SEQ hold to choose notes" : "WHITE steps|SEQ+SEL Keys");
+            s_cat(t, steps_keyboard_mode(trk) == INPUT_STEP ? "WHITE steps|SEQ hold to choose notes" : "WHITE steps|SEQ x2 Keys");
         break;
     case P_MIX:
         for (int i = 0; i < NKEYS; i++)             /* a kit's black key held: its keys' audio on the white keys */
@@ -4927,7 +4927,7 @@ static void steps_head(int trk, char *nm, char *t)
             s_cat(e, "play a key on EDIT first");
         return;
     } else
-        e = s_cat(t, "chord: ");
+        e = s_cat(t, steps_input_mode(trk) == INPUT_KEYS ? "KEYS " : "chord: ");
     for (int i = 0; i < ui.nrem && i < SN && (is_aux(trk) || pl_type(trk) != PL_RAND); i++) {   /* (the random
                                                      * player: no notes held for its steps) */
         if (i)

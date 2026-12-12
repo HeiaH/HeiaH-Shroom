@@ -596,6 +596,7 @@ static void brain_set_chord(seq_t *s, const uint8_t *nt, int n)
         brain_chord_of_root(s, root);
     else
         s->brain_chord = chord_word(nt, n);
+    s->brain_hit++;
 }
 
 /* harmony: a note onto the active chord */

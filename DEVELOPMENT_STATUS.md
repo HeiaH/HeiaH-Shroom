@@ -131,3 +131,11 @@ Die Steps-Seite startet in PAD auf Kit-Spuren und in KEYS auf melodischen Instru
 In KEYS blinken die Tasten vom tatsächlichen Note-on für etwa 100 ms. Ein Akkord beleuchtet mehrere Tasten. Nur Noten im aktuell sichtbaren Klaviaturbereich haben eine zugehörige LED. Der Playhead bleibt im Display sichtbar. Die Licht-Einstellung bleibt wirksam.
 
 Alle 134 Host-Szenarien wurden geprüft. Bestehende STEP-Fixtures wählen für ihre Bearbeitungstests den bisherigen Startzustand. Die neue Regression `performancelights.xy` prüft die tatsächlichen Defaults, Live-Hits, Sequencer-Akkorde nach Oktavwechsel und das Merken des Modus pro Spur. Die OTA- und Loader-Simulation von 0.0.3 auf 0.0.4 bestand. Das Standard-App-Image belegt 595.584 B Flash und 484.104 B SRAM. Die neuen Funktionen warten auf den Test am echten FM-1.
+
+### Conductor und Modus-Anzeige in 0.0.5
+
+Der Conductor startet auf Steps in KEYS. Die LEDs zeigen den aktiven Akkord nach Live-Eingabe, bei einem Conductor-Step oder durch dessen Follow-Quelle. In KEYS pulsiert die SEQ-LED bei eingeschalteten Lichtern. In STEP leuchtet sie auf der Steps-Seite konstant.
+
+Zwei kurze SEQ-Tipps innerhalb von 300 ms wechseln zwischen STEP und dem Spielmodus der Spur. Gehaltenes SEQ + SEL funktioniert weiterhin. Der Einzel-Tipp öffnet weiterhin Steps. Andere Eingaben zwischen den Tipps brechen die Geste ab. Die Layout- und Sequencer-Daten bleiben unverändert.
+
+Alle 135 Host-Szenarien und die Sequencer-Unit-Tests bestanden. `conductorinput.xy` prüft den Doppeltipp, die Modus-LED, live und sequenziert ausgelöste Akkorde, Oktavwechsel und den Wechsel beim Kit. Die OTA- und Loader-Simulation von 0.0.4 auf 0.0.5 bestand. Der neue Build wartet auf den FM-1-Hardwaretest.

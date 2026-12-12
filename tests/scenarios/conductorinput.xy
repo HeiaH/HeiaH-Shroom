@@ -1,0 +1,68 @@
+# The Conductor starts in KEYS. Its SEQ light pulses even with transport stopped.
+wait 300
+turn ALGO 8
+expect trk 9
+expect page Steps
+expect keysmode 1
+expect seqled 0
+wait 250
+expect seqled 1
+
+# One tap stays in KEYS. A second quick tap switches to STEP.
+tap SEQ
+expect keysmode 1
+tap SEQ
+expect keysmode 0
+wait 360
+expect seqled 1
+
+# Double tap returns to KEYS without opening the SEL menu.
+tap SEQ
+tap SEQ
+expect keysmode 1
+expect page Steps
+key 0 down
+key 4 down
+key 7 down
+wait 35
+expect noteleds 145
+key 0 up
+key 4 up
+key 7 up
+wait 140
+expect noteleds 0
+
+# OCT changes the playing range, and sequenced Conductor chords light up too.
+bpm 120
+notes 9 1 1 1 100 65 69 76
+tap OCT+
+expect note 9 1 1 65
+press PLAY
+wait 25
+expect noteleds 2065
+release PLAY
+wait 140
+expect noteleds 0
+tap PLAY
+expect playing 0
+
+# A key press between SEQ taps breaks the double-tap gesture.
+tap SEQ
+tapkey w0
+tap SEQ
+expect keysmode 1
+
+# The same double tap switches the kit between PAD and STEP.
+turn ALGO -8
+expect trk 1
+expect padmode 1
+tap SEQ
+tap SEQ
+expect padmode 0
+tap EDIT
+expect page Engine
+tap SEQ
+expect page Steps
+expect padmode 0
+tap SEQ
+expect padmode 1

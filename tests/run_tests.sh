@@ -113,11 +113,12 @@ export LOOM_TEST_START_IN_STEP=1
 for s in tests/scenarios/*.xy; do
     n=$(basename "$s" .xy)
     rm -rf "$B/scenarios/$n" && mkdir -p "$B/scenarios/$n"
-    if [ "$n" = performancelights ]; then
-        run "scenario-$n" env -u LOOM_TEST_START_IN_STEP "$B/host/loom_host" "$s" "$B/scenarios/$n"
-    else
-        run "scenario-$n" "$B/host/loom_host" "$s" "$B/scenarios/$n"
-    fi
+    case "$n" in
+        performancelights|conductorinput)
+            run "scenario-$n" env -u LOOM_TEST_START_IN_STEP "$B/host/loom_host" "$s" "$B/scenarios/$n";;
+        *)
+            run "scenario-$n" "$B/host/loom_host" "$s" "$B/scenarios/$n";;
+    esac
 done
 # the WAV export page's render in the browser build: the fixture's backup (export_fixture.xy) restored, its song and a
 # scene played to their ends

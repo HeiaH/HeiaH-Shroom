@@ -1705,6 +1705,7 @@ static void track_select(int t)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
+    ui.seq_tap = 0;
     proj.trk_sel = (uint8_t)t;
     if (!is_aux(t))
         ui.last_inst = (uint8_t)t;
@@ -2489,12 +2490,23 @@ static void keyboard_octave(int d)
     say("OCTAVE", t);
 }
 
+#define SEQ_DOUBLE_MS 300u
 static void button_up(int b)
 {
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
         ui.ask = 0;
         lst.open = 0;
         return;
+    }
+    if (b == B_SEQ && !ui.btn && !ui.ask && !lst.open && !ui.held && !ui.chordmode &&
+        plat_ms() - ui.btn_t[B_SEQ] <= SEQ_DOUBLE_MS) {
+        uint32_t now = plat_ms();
+        if (steps_keyboard_mode(sel_trk()) != INPUT_STEP && ui.seq_tap && now - ui.seq_tap <= SEQ_DOUBLE_MS) {
+            ui.step_mode_mask ^= (uint16_t)(1u << sel_trk());
+            ui.seq_tap = 0;
+            return;
+        }
+        ui.seq_tap = now;
     }
     if (b != B_HOME && b != B_SEL && b != B_SAVE && b != B_REC && b != B_PLAY && b != B_OCTDN && b != B_OCTUP) {
         ui.ask = 0;
@@ -4962,12 +4974,12 @@ static void act_save_slot(int slot)
     } else
         do_save_slot();
 }
-static uint8_t initial_step_mode_mask(void)
+static uint16_t initial_step_mode_mask(void)
 {
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     /* Existing simulator fixtures start in STEP unless they exercise the new default. */
     if (getenv("LOOM_TEST_START_IN_STEP"))
-        return (uint8_t)((1u << NTRK) - 1u);
+        return (uint16_t)((1u << (AUX_BRAIN + 1)) - 1u);
 #endif
     return 0;
 }
@@ -4988,6 +5000,7 @@ static void after_load(void)
     ui.lockpg = 0;
     ui.chordmode = 0;
     ui.step_mode_mask = initial_step_mode_mask();
+    ui.seq_tap = 0;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -5581,6 +5594,8 @@ static void input(void)
     int32_t e, ev[NE];
     ch = btn ^ ui.btn;
     ui.btn = btn;
+    if ((ch & ~(1u << B_SEQ)) || keys != ui.keys)
+        ui.seq_tap = 0;
     if (ch || keys != ui.keys)
         sp_in_t = plat_ms();
     for (i = 0; i < NB; i++) {
@@ -5614,7 +5629,7 @@ static void input(void)
 
             if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_keyboard_mode(sel_trk()) != INPUT_STEP &&
                 !ui.held && !ui.chordmode && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
-                ui.step_mode_mask ^= (uint8_t)(1u << sel_trk());
+                ui.step_mode_mask ^= (uint16_t)(1u << sel_trk());
                 ui.btn_used |= m | 1u << B_SEQ;
                 continue;
             }
@@ -5681,6 +5696,8 @@ static void input(void)
             }
             if (hold && !(ui.btn_used & m))
                 button_up((int)i);
+            else if (i == B_SEQ)
+                ui.seq_tap = 0;
         }
     }
     if ((btn & (1u << B_OCTDN | 1u << B_OCTUP)) == (1u << B_OCTDN | 1u << B_OCTUP))
@@ -5705,6 +5722,7 @@ static void input(void)
         }
     for (i = 0; i < NE; i++)
         if ((ev[i] = plat_enc((int)i)) != 0) {
+            ui.seq_tap = 0;
             sp_in_t = plat_ms();
             ui.card = 0;
             ui.btn_used |= btn;
@@ -5776,16 +5794,33 @@ static void input(void)
 /* The LCD keeps showing the playhead. In KEYS, the physical LEDs show notes. */
 static uint32_t keys_note_lights(int trk)
 {
-    static uint32_t last;
+    static uint32_t last, last_brain_hit;
     static int prev_trk = -1, prev_oct;
     static uint8_t pulse[NKEYS];
     uint32_t hits[4], lights = 0, now, elapsed;
-    if (trk != prev_trk || ui.oct != prev_oct) {
+    int switched = trk != prev_trk;
+    if (switched || ui.oct != prev_oct) {
         memset(pulse, 0, sizeof pulse);
         prev_trk = trk;
         prev_oct = ui.oct;
     }
-    note_lights_take(trk, hits);
+    if (trk == AUX_BRAIN) {
+        note_lights_take(-1, hits);
+        memset(hits, 0, sizeof hits);
+        uint32_t flags = plat_lock();
+        uint32_t count = seq.brain_hit, chord = seq.brain_chord;
+        plat_unlock(flags);
+        if (!switched && count != last_brain_hit && count) {
+            memset(pulse, 0, sizeof pulse);
+            for (int i = 0; i < SN; i++, chord >>= 8) {
+                unsigned n = chord & 0xFFu;
+                if (n > 0 && n < 128)
+                    hits[n >> 5] |= 1u << (n & 31);
+            }
+        }
+        last_brain_hit = count;
+    } else
+        note_lights_take(trk, hits);
     if (trk < 0)
         return 0;
     now = plat_ms();
@@ -5816,9 +5851,11 @@ static void leds(void)
         b |= 1u << B_SAVE;
     b |= 1u << PAGE_BTN[page_group(ui.page)].btn;
     if (proj.lights) {
-        if (mode == INPUT_KEYS)
+        if (mode == INPUT_KEYS) {
             k = note_lights;
-        else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
+            if (plat_ms() / 250u & 1u)
+                b &= ~(1u << B_SEQ);
+        } else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);
             int ph = eng_step[trk];
             for (i = 0; i < 16; i++) {

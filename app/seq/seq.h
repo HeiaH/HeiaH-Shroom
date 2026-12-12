@@ -263,6 +263,7 @@ typedef struct {
     uint32_t brain_phys[4];           /* the brain's keys down (bit note): the lowest is the chord's root */
     volatile uint32_t brain_chord;    /* the active chord: up to SN (4) MIDI notes in its bytes, ascending, 0 = none.
                                        * One aligned word, so the interrupt reads it whole (see pattern.h) */
+    volatile uint32_t brain_hit;      /* advances on a live or sequenced chord event, including repeated chords */
     /* punch-in */
     uint32_t punch_keys;              /* bits NPUNCH_FX: held keys (set from the key ring, in the interrupt) */
     uint8_t punch_tgt[NPUNCH_FX];     /* each held key's target: 0xFF = its octave's group, else one track */
