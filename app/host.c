@@ -525,6 +525,10 @@ int app_expect(const char *what, int *got)
                     break;
                 }
     }
+    else if (!strcmp(what, "seqhelp"))
+        *got = seq_help_visible(sel_trk());
+    else if (!strcmp(what, "barhold"))
+        *got = ui.bar_view == BAR_HOLD;
     else if (!strcmp(what, "seqled"))
         *got = (int)(lit_btn >> B_SEQ & 1u);
     else if (!strcmp(what, "noteleds"))

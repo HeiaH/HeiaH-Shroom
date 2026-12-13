@@ -1,0 +1,52 @@
+wait 300
+expect padmode 1
+pat 1 1 64
+bpm 120
+tap PLAY
+press SEQ
+wait 200
+expect seqhelp 0
+wait 100
+expect seqhelp 1
+expect playing 1
+shot seq-shortcuts-pad.png
+release SEQ
+expect seqhelp 0
+expect padmode 1
+
+press SEQ
+turn SELECT 2
+release SEQ
+expect bar 3
+expect barhold 1
+wait 2200
+expect bar 3
+expect playing 1
+press OCT-
+press OCT+
+release OCT+
+release OCT-
+wait 80
+expect barhold 0
+expect bar 2
+
+turn ALGO 1
+expect keysmode 1
+press SEQ
+wait 300
+expect seqhelp 1
+shot seq-shortcuts-keys.png
+release SEQ
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 0
+tap PLAY
+spin ALGO 7
+expect trk 9
+press SEQ
+wait 300
+expect seqhelp 1
+shot seq-shortcuts-conductor.png
+release SEQ
+expect seqhelp 0

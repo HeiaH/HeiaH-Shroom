@@ -107,6 +107,7 @@ static uint16_t col_mix(uint16_t a, uint16_t b, uint32_t s)   /* a moved s/16 of
  * Play, Play 2; knit: Engine, Osc 2 (osc 2's interval, fine, wave, shape), Mod (P_KMOD: sync, sweep, cross, the sub's
  * type), Levels (the Sub page: osc 2's level, sub, noise, analog), Play, Play 2; a kit or an FX track
  * Engine and Play; the conductor Engine, Play (routing), Sub (Follow) */
+enum { BAR_DEFAULT, BAR_HOLD, BAR_FOLLOW };
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
        P_VOICES, P_STATUS, P_MOD, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked) */
@@ -240,6 +241,7 @@ static struct {
     uint8_t ask_arg;
     uint8_t dirty;                                   /* the project changed since it was saved */
     uint8_t bar;                                     /* Steps: the bar shown 0..3 */
+    uint8_t bar_view;
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
@@ -8754,13 +8756,16 @@ static void draw_seq_help(int trk)
     const int from_bar = !playing() && ui.bar && !seq.rec && !seq.rec_wait;
     if (!begin_main(hash_u(0x53455148u, (uint32_t)trk | (uint32_t)mode << 4 | (uint32_t)from_bar << 8)))
         return;
-    cv_text(8, 0, &LFONT_B, "SEQ shortcuts", K_TEXT);
+    cv_text(8, 0, &LFONT_B, trk == AUX_BRAIN ? "Conductor shortcuts" : "SEQ shortcuts", K_TEXT);
     cv_text(8, 19, &LFONT_XS, mode == INPUT_STEP ? "SEL   open performance mode" : "SEL   open STEP editor", K_TEXT);
     if (mode == INPUT_STEP)
         cv_text(8, 33, &LFONT_XS, is_drum(trk) ? "BLACK   select a sound" : "KEYS   play notes", K_TEXT);
-    cv_text(8, 47, &LFONT_XS, mode == INPUT_KEYS ? "OCT +/-   shift keyboard octave" : "OCT +/-   transpose pattern", K_TEXT);
+    if (!is_drum(trk))
+        cv_text(8, 47, &LFONT_XS, mode == INPUT_KEYS ? "OCT +/-   shift keyboard octave" : "OCT +/-   transpose pattern", K_TEXT);
     if (from_bar)
         cv_text(8, 61, &LFONT_XS, "PLAY   start at displayed bar", K_TEXT);
+    cv_text(8, 72, &LFONT_XS, "SELECT dial   hold bar", K_TEXT);
+    cv_text(120, 72, &LFONT_XS, "Both OCT alone   follow", K_TEXT);
     main_blit();
 }
 
