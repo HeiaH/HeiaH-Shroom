@@ -201,3 +201,9 @@ Die Firmware 0.0.12 belegt 595.596 von 597.948 Bytes im App-Slot, mit 2.352 Byte
 Auf drum-, melodischen und Conductor-Steps zeigt SEQ nach 250 ms eine temporäre Shortcut-Hilfe. Beim Loslassen kehrt die Ansicht zurück. Die Eingabepfade bleiben während der Wartezeit aktiv.
 
 SEQ halten und am SELECT-Encoder drehen wählt den angezeigten Takt und hält ihn fest. Auf PAD und STEP kann man den Takt wie bisher auch mit OCT ± wählen. In KEYS bleibt OCT ± der Spieloktave zugeordnet. Beide OCT-Tasten zusammen, ohne SEQ, aktivieren Follow und holen während des Spielens den laufenden Takt ins Display. Gehaltene Steps und die Cursor-Eingabe im gestoppten Step Recording behalten Vorrang.
+
+### Integrationsstand LOOM-8 v0.35
+
+Der Integrationsbranch `integration/loom-8-v0.35` baut auf Shroom 0.0.13 und dem offiziellen LOOM-8-Tag `v0.35` auf. Die Integration verwendet den übernommenen Conductor-Fix. Shrooms Eingabemodi und SEQ-Hilfe bleiben erhalten. Die zweite SEQ-Seite heißt wie im Upstream jetzt Feel. Die bestehenden Shroom-Szenarien verwenden diesen Seitennamen.
+
+Der Host-Build ist verfügbar. Der Gerätebuild misst 601.892 Bytes bei 597.948 Bytes Platz im App-Slot, also 3.944 Bytes Überhang. Der Speichercheck verhindert ein installierbares Paket. Das Drum Grid verwendet in diesem Integrationsstand weiterhin den Pattern-Playhead. Eine separate Playhead-Anzeige pro Drum-Lane und die unabhängige Pattern-Bearbeitung stehen noch aus.

@@ -3,6 +3,11 @@
  * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
 #pragma once
 #include <stdint.h>
+#define GET_SOUNDS "install sounds: bit.ly/fm1-loom8"   /* (our site: its installer adds LOOM-8's own sounds and what
+                                                  * the resource region lacks; the hub's writes the package alone. From its
+                                                  * ninth letter on, "sounds: ...": jacquard's picture in large type) */
+#define AUD_ALWAYS 4u                            /* proj.rsv[9]: AUDITION on, 8: off; neither: when stopped (pages.c audition) */
+#define AUD_NEVER 8u
 #include "plat.h"
 #include "diag.h"                             /* LOOM_DIAG: the diagnostics, development builds only */
 #include "seq/pattern.h"
@@ -69,10 +74,19 @@ enum { OBJ_PANEL, OBJ_PRESETS, OBJ_PROJ0, OBJ_UP0 = OBJ_PROJ0 + NPROJ * PROJ_NOB
 #endif
 #define APP_BACKUP_ELSEWHERE                     /* backup and restore: the projects not open are files on the card (lproj.c) */
 void lproj_mount(void);                          /* the card read: its projects (lproj.c) */
+void lproj_gone(void);                           /* the card gone: its projects out of reach */
+#define DRIVE_USB 1u                             /* proj.rsv[9]: CARD is a USB drive (fm1.toml usb_drive: the FM-1's own
+                                                  * setting, project.c DEV_BITS9; rsv[3] is full); the port a host */
+#define USB_HOST_ON 2u                           /* proj.rsv[9]: USB PORT host (CARD on the m-card: MIDI devices on the
+                                                  * port). DRIVE_USB alone (saved before 0.31): host too */
+void app_usb_port(void);                         /* USB PORT or CARD changed (app.c) */
 int app_backup_get(uint32_t obj, uint32_t *len, uint32_t *crc);
 int app_backup_read(uint32_t obj, uint32_t off, void *dst, uint32_t n);
 int app_backup_put(uint32_t obj, const void *src, uint32_t len);
 #if LOOM_CARD
+#define APP_USB_HOST_NO_RAW                      /* (the USB drive's host: no raw MIDI input, its 256 B) */
+/* (USB-MIDI devices on the host since 0.31: USB PORT host with CARD on the m-card; hubs: a drive or a MIDI device
+ * behind a powered hub, one at a time) */
 #define APP_USB_STATS 1                          /* (card_stat: USB audio's counters, base plat_usb_audio_stats) */
 #endif
 #if LOOM_CARD
@@ -176,6 +190,7 @@ void app_init(void);                    /* boot: the user bank, the project, the
 void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12);   /* audio interrupt: n stereo frames, 24-bit */
 void app_panic(void);                   /* silence now (before an update rewrites the flash) */
 void app_ui_init(void);
+
 void app_frame(void);
 void app_input_only(void);
 #define APP_TICK                        /* 1 kHz, the timer interrupt: the keys read and their notes played on time (ui.c
@@ -229,6 +244,15 @@ int plat_last_crash(uint32_t v[5]);     /* 1: a crash since power-on (vec, pc, e
 void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red);
 
 /* a debug build (not tools/build.py --release): GLO's last page, Debug, with the load, the voices and CORES */
+/* GLO's Debug page: development builds', but for the standard one's (its flash went to the drums' own lengths, 2026-12-13:
+ * tools/perf_read.py reads the same over USB). The card build's and the simulator's */
+#ifndef LOOM_DEBUGPG
+#if defined(PLAT_HOST) || (defined(LOOM_CARD) && LOOM_CARD)
+#define LOOM_DEBUGPG LOOM_DIAG
+#else
+#define LOOM_DEBUGPG 0
+#endif
+#endif
 #define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
                      (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
 #define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */
@@ -317,10 +341,11 @@ typedef struct {
     uint8_t rsv[10];                    /* (format 4 had 14: its last four are master[0..3] now); rsv[0] the count-in,
                                          * [1] the theme, [2] bits (pages.c): 1 REC's mode, 2 SCENES SWITCH
                                          * (SCENES_AT_END), 4 AUTOSAVE_OFF, 8 LOOP_FREE, 16 CC_OUT_OFF, 32 SCENES_OUT, 64 BT_AUDIO_ON, 128 BT_MIDI_OFF (bt.c);
-                                         * [3] bits: 1 CC_IN_ENDLESS, 2 MOD_VIEW_OFF;
+                                         * [3] bits: 1 CC_IN_ENDLESS, 2 MOD_VIEW_OFF, 128 OTHER_CH_OFF;
                                          * [4..7] the save count (project.c: the slot saved or loaded last opens at
                                          * power-on); [8] the scenes used, written by every save (GLO's list shows
-                                         * it without unpacking the patterns) */
+                                         * it without unpacking the patterns); [9] bits: 1 DRIVE_USB, 2 USB_HOST_ON,
+                                         * 4 AUD_ALWAYS, 8 AUD_NEVER */
     uint8_t master[NMS];                /* fx.h MS_*: format 4's twelve end where these sixteen end (MS_NMS29; the
                                          * slot's five more since 30, MS_NMS30; the filter's four since 31) */
     trk_t trk[NALLTRK];

@@ -312,6 +312,73 @@ Measured on the FM-1 the same day (temporary counters, then taken out), the kit'
   longer ring would not help a rate the card can't keep up with anyway. What would: a half-rate (or quarter-rate)
   copy on the card for notes well above the root, like a mipmap, which also aliases less.
 
+## High Speed and the read bench (2026-12-10)
+
+The user's FM-1 with the m-card (Lexar 32 GB SDHC), measured with a test build's bench (`FM1B_SD_PROF=1
+FM1B_SD_CHECK=1 ./build.sh --card --dev`, then `tools/card_stat.py bench seq|rand K N [multi]`) and the Voices page.
+
+- **The clock.** At default speed the card's data comes out on SCK's falling edge and SPI1 reads it on the next
+  rising one: half a period, so 15 MHz failed and 12 gave CRC errors under audio load (falling to 10). fm1-base now
+  puts the card in High Speed (CMD6) when it offers it: its data on the rising edge, a whole period. The Lexar takes
+  it and reads 20 MHz with no CRC error, nor a wrong block, under load. In one run under load 20 MHz gave garbled start
+  tokens (115 in 90 s; none in five other runs, none at 15 or 12): a garbled token now counts as a damaged block, and
+  16 in a minute step the clock down (fm1-base sd.c sd_slower).
+- **Driving SCK hard** (`sd_sck_hd`) changed nothing: 15 MHz still failed at default speed.
+- **A read's parts at 20 MHz, at rest:** the command 12 us; the first block's wait (the card's access) 0.15-0.3 ms,
+  a random place 0.1 ms more than the next sector; one byte between blocks; a block's DMA 275 us where the clock
+  alone is 205 (SPI1's DMA leaves gaps); its CRC16 by table 25-40 us. The chip's CRC unit (0x13500) gave other sums
+  and saved ~7 us: not used.
+
+| Reads, at rest | 1 sector | 4 | 8 | 16 | 32 |
+| --- | --- | --- | --- | --- | --- |
+| one after another | 957 KB/s | 1381 | 1482 | 1541 | 1588 |
+| at random places | 782 KB/s | 1269 | 1414 | 1520 | |
+
+- **Random reads are cheap on this card:** tulle's grains and slice starts lose little to the places they jump to.
+- **Under the song's render** a block takes 400-550 us: the render interrupt runs between blocks and the bus waits.
+  16 sectors a read then gives 865 KB/s. One DMA for every block after the first token (the blocks found in the
+  buffer afterwards, `multi`) keeps the bus going through the interrupt: 1364 KB/s (1692 at rest); at 4 sectors a
+  read it gains little (880 to 943). Not built into the pump: it needs a buffer of 16 sectors (four pool blocks, a
+  card voice's rings) and packed voices don't need the bandwidth.
+- **What limits card voices.** The card has bandwidth to spare (a DD4 mono note reads ~25 KB/s, a stereo one ~50),
+  but the pump delivers it only between the main loop's other work, in passes up to 82 ms apart (the screen's
+  frames): a fast note's ring drains meanwhile. The budget (`CS_CARD_BUDGET`, 14 channels) stands for that. Counting a
+  DD4 note at 0.4 of a 16-bit one let 2.6 times the data through over the song (track 1 on the 4.6 MB break, 3 min)
+  and ran 140k frames dry where the old count ran none: kept at 1 (`CS_DD4_COST`). What does hold: DD4 rings sized to
+  190 ms of their note (`CS_RING_MS`: 3 blocks for a mono note at its rate instead of 5, 5 for a stereo one, up to 8
+  fast; down to 2 rather than a note cut when the pool is short): the same song 0 dry, as with 5 blocks, and the pool's
+  blocks go further. More card voices would need the pump to read during the main loop's long passes (the screen's
+  frames), or reads that go on without it (one DMA a read, read ahead).
+- **Long stalls** (a read of ~300 ms, the card silent) came only in runs with the read check reading nonstop beside
+  the song; in plain play the longest read was 10-12 ms.
+
+## A USB drive as the card (2026-12-11)
+
+USB PORT (in SETTINGS, on every GLO page's SEL list) chooses the m-card (standard) or a USB drive (host) (a stick or a card reader on an OTG cable that powers it; fm1-base
+`usb_drive`, base/docs/SD.md). The choice is the FM-1's own setting (`proj.rsv[3]` `DRIVE_USB`). The FM-1 always
+starts as a computer's device, so the installer and the card files work; with CARD on the USB drive and no computer
+after 3 s, the port becomes the drive's host (app.c `drive_poll`). A drive found reads its files as a card at boot;
+pulled, its samples go silent until it is back. The card build's RAM spare went from 1656 B to 1000 B for it.
+
+The USB drive's reads wait on the main loop, as the m-card's do: a block's eight 64-byte packets. How fast it streams
+and what it costs the main loop is not measured yet. If the pump starves, the next step is reads that move in the USB
+interrupt; USB doesn't share SPI1 with the screen, so those could go on while it draws. Tests: tests/card/drive.xy.
+
+If they're needed, reads in the USB interrupt (not built; from the AC79 SDK's apps/common/usb/usb_host_config.c):
+the controller's interrupt is index 9 (IRQ_USB_CTRL_IDX; 8 is SOF), with per-endpoint enables in the SIE's
+INTRRX1E / INTRTX1E (the SDK's handler reads INTRUSB/INTRTX/INTRRX, masks them with the enables and calls each
+endpoint's handler). fm1-base attaches a vector the way sd_ahead.h does SPI1's (fm1_irq_attach at boot, before the
+guard locks the vectors). The plan: EP1's RX enable on only while a mass-storage session reads; the handler takes a
+packet, points the DMA at the next 64 bytes of a ring of blocks and asks for the next packet, a few blocks ahead of
+plat_sd_read_next, as the m-card's read-ahead does; the CBW and CSW stay the main loop's. Device mode keeps polling
+(its enables stay off). What to measure first tonight: tools/card_stat.py bench seq 16 64, bench rand 1 64, then
+stat while samples play (the USB drive line: the longest block held the loop, the longest first packet).
+
+Later, USB audio through the same host: MDJ's patch also plays to a USB Audio Class 1.0 dongle (left out of the
+port), and sampling from a USB microphone or interface would be the same stream inward (48 kHz stereo 16-bit is ~192
+KB/s, within full speed). A drive and an audio device at once need two devices behind a hub, which the host does not
+run yet; recording straight to the drive needs batched writes (now a WRITE(10) a block).
+
 ## What the first card must measure
 
 1. `fm1-base/examples/sd` on the FM-1 with the board: the clock it settles on, DMA, CRC errors, the speed test.

@@ -217,6 +217,9 @@ enum {
  * 0 on any other engine's, so old projects and presets are knit as before): osc 1 turned down (0 full .. 127 silent: a
  * synced patch's master quiet), the sweep (TP_KSWEEP) on osc 1's pulse width instead of osc 2's pitch (0 / 1) */
 enum { TP_K1CUT = TP_RDEPTH, TP_KSWTO = TP_RFB };
+/* slice's PLAY MODE (its SEL list, 2026-12-12; in the same bytes): 0 one-shot, the slice plays its length whatever the
+ * key does, as before; 1 gated: the key let go (a step's note ended) releases it, by the amp's release */
+enum { TP_SLGATED = TP_RDEPTH };
 /* the mod envelopes (ENV's Mod env 1 and 2; docs/superpowers/specs/2026-11-27-mod-envelopes-design.md): on each voice
  * from its note, each moving one target (ME_TGT: 0 off, else 1 + an index of ME_TARGET[], synth.c) by AMOUNT (64 = 0,
  * +-100 % of its range; pitch +-12 semitones); LOOP: attack and decay again while the key is held */
@@ -269,6 +272,10 @@ enum { BM_NO, BM_DIATONIC, BM_TRANSPOSE, BM_HARMONY, BM_DEGREE, NBM };
 #define TP_DRUMX(s, j) (TP_DRUMX0 + (s) * DPX_N + (j))
 static inline int tp_is_dkey(int p) { return p >= TP_DRUM0 && p < TP_DRUMX0; }   /* a key's DP_* */
 static inline int tp_is_dknob2(int p) { return p >= TP_DRUMX0 && p < TP_O2FINE; }   /* a key's knob 5..8 */
+static inline int tp_dkey(int p)                     /* the kit's key (0..10) a parameter is of, -1 none */
+{
+    return tp_is_dkey(p) ? (p - TP_DRUM0) / DP_N : tp_is_dknob2(p) ? (p - TP_DRUMX0) / DPX_N : -1;
+}
 /* the MIDI engine (EG_MIDI): its knob k 0..7 (TP_E1..E4, TP_X1..X4) from a parameter, -1 none; the parameter
  * holding knob k's CC number (TP_A..TP_R, TP_FA..TP_FR) */
 static inline int midi_knob(int p)
@@ -505,6 +512,8 @@ int synth_slot_wait(const synth_t *s, int i);   /* the blocks slot i (track * 2 
                                                  * needs none) */
 #if FM1B_SD
 void synth_cs_mark(efx_mask_t *m);               /* the card streams' rings' blocks into m */
+int synth_cs_lend(const synth_t *s, int nb);      /* nb pool blocks held out of the audio path: the first, -1 */
+void synth_cs_unlend(int at, int nb);             /* (and given back) */
 void synth_cs_rings_new(synth_t *s);             /* (the render, after the voices) a ring for each card voice begun this block */
 /* the card streams (synth.c smp_cs): one per synth voice, then one per kit sample cache (engine.c's NDL kits, drumline.c's
  * NDSC caches each: a cache's stream goes with it to the voice that holds it) */

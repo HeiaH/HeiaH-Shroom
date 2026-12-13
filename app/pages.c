@@ -64,6 +64,13 @@ static const theme_t *theme = &THEMES[THEME_BW];
                                                         * (midicc.c cc_delta; absolute by default) */
 #define REC_EXTEND 32u                                 /* proj.rsv[3]: REC's MODE extend (rsv[2] bit 0 replace; seq.rec_extend) */
 #define REC_OVERDUB 64u                                /* proj.rsv[3]: REC's MODE overdub (none of the three: auto) */
+#define OTHER_CH_OFF 128u                              /* proj.rsv[3]: MIDI on channels no track, FX or master is
+                                                        * on is ignored (Setup's OTHER CHANNELS; issue #68) */
+static const char *const AUDITION_TEXT[3] = {"off", "when stopped", "on"};
+static __attribute__((noinline)) int audition(void)                              /* SETTINGS > PLAYING: 0 off, 1 when stopped (the default), 2 on */
+{
+    return (int)((proj.rsv[9] / AUD_ALWAYS & 3u) + 1u) % 3;   /* (its two bits: 0 when stopped, AUD_ALWAYS, AUD_NEVER) */
+}
 #define MOD_VIEW_OFF 2u                                /* proj.rsv[3]: no MOD VIEW (on by default, old FM-1s too) */
 #define K_BG theme->bg
 #define K_PANEL theme->panel
@@ -111,7 +118,7 @@ enum { BAR_DEFAULT, BAR_HOLD, BAR_FOLLOW };
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
        P_VOICES, P_STATUS, P_MOD, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked) */
-static const char *const PAGE_NAME[NPAGES] = {"Arrange", "Song", "Steps", "Steps 2", "Engine", "Play", "Play 2", "Sub", "Osc 2", "Mod",
+static const char *const PAGE_NAME[NPAGES] = {"Arrange", "Song", "Steps", "Feel", "Engine", "Notes", "Output", "Sub", "Osc 2", "Mod",
                                               "Envelope",
                                               "Filter", "Filter env", "Kit filter", "Mod env 1", "Mod env 2", "Insert 1", "Insert 2", "Sends", "FX I",
                                               "FX II", "Throws", "LFO", "LFO 2", "Players", "Players 2", "Hold", "Weave", "Mix",
@@ -170,6 +177,7 @@ static int page_group(int p)
             return (int)i;
     return 0;
 }
+#define DEBUG_PAGE (DEBUG_BUILD && LOOM_DEBUGPG)
 static int group_n(int g);                           /* the pages a button has now (the track decides) */
 static const char *const BTN_LABEL[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ",
                                           "PLAY", "REC", "OCT-", "OCT+"};
@@ -200,7 +208,6 @@ static const char *const LIGHTS_NAME[3] = {"off", "on", "keys"};
 static const char *const CLOCK_NAME[SEQ_NCLK] = {"internal", "receive", "send"};
 static const uint8_t CLOCK_POS[SEQ_NCLK] = {0, 2, 1};                  /* SEQ_CLK_* -> the knob's position */
 static const uint8_t CLOCK_AT[SEQ_NCLK] = {SEQ_CLK_INTERNAL, SEQ_CLK_RECEIVE, SEQ_CLK_SEND};
-static const char *const CLOCK_ROW[SEQ_NCLK] = {"internal", "sends", "receive"};
 static const char *const METRO_NAME[3] = {"off", "rec only", "on"};
 static const char *const ONOFF[2] = {"off", "on"};
 static const char *const LINK_NAME[9] = {"off", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"};
@@ -253,6 +260,7 @@ static struct {
     uint16_t held;                                   /* Steps: the white keys down as steps (bit = cell) */
     uint8_t held_first;                              /* the first held step (the one edited) */
     uint8_t held_used;                               /* a held step was edited: its release toggles nothing */
+    uint8_t held_pg;                                 /* the held step's page of knobs (SELECT): 0, or 1 its nudge */
     uint8_t held_multi;                              /* more than one step has been held since the first: no release
                                                       * toggles a step */
     uint8_t len_key;                                 /* a later step held with the first alone, + 1: let go with
@@ -327,9 +335,10 @@ static struct {
 } ui;
 
 /* SEL: the screen as a list: the page's knobs, then its actions */
-enum { LK_KNOB, LK_MORE, LK_ACTION, LK_PICK, LK_NOTE, LK_HEAD };   /* LK_NOTE: a line that says what to do; LK_HEAD:
-                                                                    * a section's name (neither ever picked) */
-enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_ROT_FWD, A_ROT_BACK, A_DUP_BAR,
+enum { LK_KNOB, LK_MORE, LK_ACTION, LK_PICK, LK_NOTE, LK_HEAD, LK_MENU };   /* LK_NOTE: a line that says what to do;
+                                                                    * LK_HEAD: a section's name (neither ever picked);
+                                                                    * LK_MENU: a submenu (its id an SM_*), SEL opens it */
+enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DUP_BAR,
        A_ENGINE, A_PRESET, A_SCRAMBLE, A_SAVE_PRESET, A_INIT, A_FOLLOW, A_INSERT_SLOT, A_DELETE_SLOT, A_CLEAR_SONG,
        A_PLAY_SONG, A_NEW_PROJ, A_USB_AUDIO, A_CLEAR_SCENE, A_PANIC, A_EFFECT, A_REMOVE_NOTE,
        A_COUNT_IN, A_PLAYMODE, A_FTYPE, A_FX_HP, A_FX_LP, A_FX_SEND, A_WEAVE, A_THEME, A_PUMP_BY, A_PUMP_REL,
@@ -338,28 +347,38 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_RO
        A_KIT, A_SAVE_KIT, A_MIDI_CC, A_USB_HOST, A_BT_MIDI, A_BT_AUDIO, A_BT_ADEV, A_BT_DEVICE, A_BT_DEV, A_BT_LOOK,
        A_BT_FORGET, A_BT_DISCONNECT, A_CLEAR, A_ROTATE, A_PASTE, A_COPY_EMPTY, A_CLEAR_BAR,
        A_COPY_SOUND, A_PASTE_SOUND, A_COPY_KEY, A_PASTE_KEY, A_COPY_SCENE, A_PASTE_SCENE, A_DUP_SLOT, A_KIT_FILTER,
-       A_SHIFT, A_LARGE_TYPE, A_CC_IN, A_MOD_VIEW, A_CPU, A_PROJ1, A_PROJ2, A_PROJ3,
+       A_SHIFT, A_LARGE_TYPE, A_CC_IN, A_OTHER_CH, A_MOD_VIEW, A_CPU, A_PROJ1, A_PROJ2, A_PROJ3,
        A_MOD_LANE, A_MOD_REMOVE, A_MOD_CLEAR, A_MOD_TRK, A_MOD_PG, A_MOD_KNOB, A_MOD_ADD, A_MOD_LEARN,
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
-       A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_TEMPO, A_DEL_BAR, A_CLEAR_STEP, NACTIONS };   /* (A_ME_*: the mod envelopes' rows,
+       A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
+       A_AUDITION,
+#if FM1B_USB_DRIVE
+       A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
+#endif
+       NACTIONS };   /* (A_ME_*: the mod envelopes' rows,
                                                      * set as A_SLOT_X* are) */   /* (A_SLOT_X*: a slot page's
                                                      * extras; A_GO_FX*: Sends' way to GLO's FX I, FX II) */
 static const char *const ACTION_NAME[NACTIONS] = {
-    "CLEAR NOTES", "CLEAR LOCKS", "CLEAR NOTES AND LOCKS", "COPY PATTERN", "PASTE PATTERN", "ROTATE FORWARD",
-    "ROTATE BACK", "DUPLICATE BAR", "ENGINE", "PRESET", "SCRAMBLE", "SAVE AS PRESET", "RESET SOUND", "FOLLOWS CONDUCTOR",
+    "CLEAR NOTES", "CLEAR LOCKS", "CLEAR NOTES AND LOCKS", "COPY PATTERN", "PASTE PATTERN",
+    "DUPLICATE BAR", "ENGINE", "PRESET", "RANDOMIZE SOUND", "SAVE AS PRESET", "RESET SOUND", "FOLLOWS CONDUCTOR",
     "INSERT SLOT", "DELETE SLOT", "CLEAR SONG", "PLAY SONG", "NEW PROJECT", "USB AUDIO", "CLEAR SCENE",
     "ALL NOTES OFF", "EFFECT", "REMOVE", "COUNT-IN", "PLAY MODE", "FILTER TYPE", "HIGH-PASS", "LOW-PASS",
     "SEND TO FX II", "KEEP AS PATTERN", "THEME", "PUMP SOURCE", "RELEASE", "ACCENT", "MASTER LEVEL", "SWITCH SCENES AT", "SAVE TO", "AUTOSAVE",
-    "RANDOMIZE SOUNDS", "MIDI OUT", "LOOP THROWS", "COPY BAR", "COPY STEP", "PASTE BAR", "PASTE STEP",
+    "RANDOMIZE T2 TO T8", "MIDI OUT", "LOOP THROWS", "COPY BAR", "COPY STEP", "PASTE BAR", "PASTE STEP",
     "PASTE LOCKS ONLY", "DOUBLE PATTERN", "CLEAR LOCKS", "CC OUT", "PROGRAM CHANGE OUT", "KIT", "SAVE KIT", "KNOB CC",
     "USB PORT", "BT MIDI", "BT AUDIO", "AUDIO DEVICE", "MIDI DEVICE", "DEVICE", "LOOK AGAIN", "FORGET", "DISCONNECT",
-    "CLEAR", "ROTATE", "PASTE", "COPY TO EMPTY", "CLEAR BAR", "COPY SOUND", "PASTE SOUND", "COPY DRUM", "PASTE DRUM",
-    "COPY SCENE", "PASTE SCENE", "DUPLICATE SLOT", "KIT FILTER", "SHIFT NOTES", "LARGE TYPE", "CC IN",
-    "MOD VIEW", "CPU", "PROJ 1", "PROJ 2", "PROJ 3", "LANE", "REMOVE LANE", "CLEAR LANE", "TRACK", "PAGE", "KNOB",
+    "CLEAR", "ROTATE", "PASTE", "COPY TO EMPTY", "CLEAR BAR", "COPY SOUND", "PASTE SOUND", "COPY KIT", "PASTE KIT",
+    "COPY SCENE", "PASTE SCENE", "DUPLICATE SLOT", "KIT FILTER", "SHIFT NOTES", "LARGE TYPE", "CC IN", "OTHER CHANNELS",
+    "SHOW MODULATION", "CPU", "PROJ 1", "PROJ 2", "PROJ 3", "LANE", "REMOVE LANE", "CLEAR LANE", "TRACK", "PAGE", "KNOB",
     "ADD LANE", "LEARN", "SHAPE", "TARGET TRACK", "TARGET PAGE", "TARGET KNOB", "LEARN TARGET", "FX I", "FX II", "OSC 1 LEVEL", "SWEEP TO", "EXTRA 1", "EXTRA 2", "EXTRA 3", "EXTRA 4",
     "TARGET", "RELEASE", "LOOP", "TARGET", "RELEASE", "LOOP", "SPLIT SLICE", "MERGE SLICE", "EVEN SLICES",
-    "USE SAMPLE'S SLICES", "MIDI CHANNEL", "LOOP LEAD-IN", "RISER", "RISER TAIL", "TEMPO", "DELETE BAR", "CLEAR STEP"};
+    "USE SAMPLE'S SLICES", "MIDI CHANNEL", "LOOP LEAD-IN", "RISER", "RISER TAIL", "DELETE BAR", "CLEAR STEP",
+    "AUDITION",
+#if FM1B_USB_DRIVE
+    "CARD",
+#endif
+};
 _Static_assert(NPROJ == 3, "GLO's list: an action a slot (A_PROJ1..A_PROJ3)");
 static const char *const CLEAR_WHAT[3] = {"notes", "locks", "notes and locks"};
 /* a pick ALGORITHM sets at once (a setting: SEL only leaves the list), as against a choice SEL then carries out */
@@ -372,9 +391,12 @@ static int pick_sets(int a)
     case A_FOLLOW: case A_USB_AUDIO: case A_COUNT_IN: case A_THEME: case A_LARGE_TYPE: case A_PLAYMODE: case A_FTYPE:
     case A_FX_HP: case A_FX_LP: case A_FX_SEND: case A_PUMP_BY: case A_PUMP_REL: case A_PUMP_ACC: case A_LEVEL:
     case A_SCENE_AT: case A_AUTOSAVE: case A_MIDI_OUT: case A_MIDI_CH: case A_LOOP_FREE: case A_CC_OUT: case A_SCENES_OUT: case A_MIDI_CC:
-    case A_USB_HOST: case A_KIT_FILTER: case A_CC_IN: case A_MOD_VIEW: case A_CPU:
+    case A_USB_HOST: case A_KIT_FILTER: case A_CC_IN: case A_OTHER_CH: case A_MOD_VIEW: case A_CPU:
     case A_MOD_TRK: case A_MOD_PG: case A_MOD_KNOB: case A_MOD_KIND: case A_MOD_TTRK: case A_MOD_TPG: case A_MOD_TKNOB:
-    case A_K1LEVEL: case A_KSWTO: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_TEMPO:
+    case A_K1LEVEL: case A_KSWTO: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_AUDITION:
+#if FM1B_USB_DRIVE
+    case A_CARD:
+#endif
         return 1;
     default:
         return 0;
@@ -431,15 +453,25 @@ static const char *fb_dir_name(void)              /* the open folder's own name 
 #endif
 static struct {
     uint8_t open, n, sel, top;
-    uint8_t bt;                                      /* a Bluetooth list instead of the page's: 1 audio, 2 MIDI devices */
-    struct { const char *name; char val[24]; uint8_t kind, id; } row[LIST_ROWS];
+    uint8_t bt;                                      /* a Bluetooth list instead of the page's: 1 audio, 2 MIDI devices
+                                                      * (BLUETOOTH's: HOME goes back there) */
+    uint8_t sub;                                     /* the submenu open (SM_*), SM_TOP: the button's own list */
+    struct { const char *name; char val[24]; uint8_t kind, id, off; } row[LIST_ROWS];   /* off: shown dimmed, its
+                                                      * place kept (PASTE before a copy); SEL says why */
 } lst LOOM_CR;
+/* the submenus: GLO's PROJECTS and SETTINGS (BLUETOOTH, MIDI, SCREEN, PLAYING; ADVANCED in a debug build) and a
+ * page's knobs (SM_PAGE + the page) under a list's actions. HOME goes up one */
+enum { SM_TOP, SM_PROJECTS, SM_SETTINGS, SM_BT, SM_MIDI, SM_SCREEN, SM_PLAYING, SM_ADVANCED, SM_PAGE = 64 };
+static const char *const SM_NAME[SM_ADVANCED + 1] = {"", "Projects", "Settings", "Bluetooth", "MIDI", "Screen",
+                                                     "Playing", "Advanced"};
+static int sm_parent(int s) { return s >= SM_BT && s <= SM_ADVANCED ? SM_SETTINGS : SM_TOP; }
+static const char *list_title(void);                /* (below: the list's name, in the header) */
 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
 enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS };
-#define UNDO_LANES 13                     /* (a pattern's 12 locks and its random pool) */
+#define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
     uint32_t t;
@@ -453,6 +485,17 @@ static struct {
         struct { song_t song; scene_t scene[NSCENE]; wvpat_t weave[NPATT]; } a;
     } u;
 } undo LOOM_CR;
+/* steps being moved (a step held, OCT-/OCT+: ui.c step_move) or just pasted: where they came from and how far they are.
+ * The undo's stage holds the pattern as it was before, so each press puts back what they were over */
+static struct {
+    uint8_t on, copy;                                /* copy: PASTE STEP's, from src of track strk's pattern spt */
+    uint8_t rot;                                     /* ROTATE: the pattern's every step, not set's */
+    uint8_t snd;                                     /* a kit: the sound moved, 0xFF the whole step */
+    uint8_t base, first;                             /* the bar's first step they were held on, the first key */
+    uint8_t src, strk, spt;
+    uint16_t set, keys;                              /* the keys held then (bits); keys: those still down */
+    int16_t d;                                       /* steps moved so far */
+} smv;
 enum { CK_PAT, CK_BAR, CK_STEP };
 static const char *const RISE_NAME[NRISE] = {"off", "1 bar", "2 bars", "4 bars"};   /* a song slot's riser (seq.c) */
 static const char *const TAIL_NAME[NTAIL] = {"cut", "1 beat", "1 bar", "2 bars"};
@@ -606,6 +649,13 @@ static uint32_t s_find_sp(const char *s)            /* the first space's place (
     while (s[i] && s[i] != ' ')
         i++;
     return i;
+}
+static uint32_t s_find_c(const char *s, char c)    /* the first c's place past the first letter (0: none) */
+{
+    for (uint32_t i = 1; s[0] && s[i]; i++)
+        if (s[i] == c)
+            return i;
+    return 0;
 }
 static int upper_only(const char *s)
 {
@@ -771,6 +821,7 @@ static int sl_now(sl_t *v)                           /* 0: no such sample */
     return 1;
 }
 /* a page's name: a drum track's Play page is its Key page, its Filter env page the kit's envelope */
+static int step_held(void) { return steps_page(ui.page) && ui.held && is_seqt(sel_trk()); }   /* the knobs: the step's */
 static const char *page_name_of(int p, int trk)
 {
     if (is_drum(trk) && p == P_PLAY)
@@ -830,6 +881,19 @@ static int kit_edit_steps(void)
     return is_drum(t) && PAGE_BTN[page_group(ui.page)].btn == B_EDIT && !recording() && !page_btn_held(B_EDIT);
 }
 static int step_shown(int i) { return ui.bar * 16 + i; }
+/* the page shown, by what its knobs edit: "Step 5" or "3 steps" while held (the knobs show the first's) */
+static const char *page_title(void)
+{
+    static char t[12];
+    const int n = __builtin_popcount(ui.held);
+    if (!step_held())
+        return page_name_of(ui.page, sel_trk());
+    if (n > 1)
+        s_cat(num_s((uint32_t)n, t), " steps");
+    else
+        num_s((uint32_t)step_shown(ui.held_first) + 1u, s_cat(t, "Step "));
+    return t;
+}
 static step_t *chord_step(int t, int i)              /* chord mode's held cell i: in the bar and pattern it began in */
 {
     return pat_stw(&pats, &pats.pat[is_seqt(t) ? t : 0][ui.chord_pat % NPATT], (ui.chord_bar * 16 + i) % NSTEP);
@@ -934,9 +998,9 @@ static int group_n(int g)
                                                       * throws alone) */
     if (b == B_GLO)
 #if FM1B_SD
-        return DEBUG_BUILD ? 11 : 10;                /* Debug last, in a debug build only; Voices the card build's */
+        return DEBUG_PAGE ? 10 : 9;                 /* Debug last, in a debug build only; Voices the card build's */
 #else
-        return DEBUG_BUILD ? 10 : 9;
+        return DEBUG_PAGE ? 9 : 8;
 #endif
     return PAGE_BTN[g].n;
 }
@@ -1004,11 +1068,12 @@ static int grp_page(int g, int i)
     if (PAGE_BTN[g].btn == B_GLO) {                  /* Mix, the two effects, the master's, the LFO, Setup, Voices,
                                                       * Debug */
 #if FM1B_SD
-        static const uint8_t GLP[11] = {P_MIX, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
-                                        P_VOICES, P_STATUS};
+        static const uint8_t GLP[10] = {P_MIX, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_VOICES,
+                                        P_STATUS};
 #else
-        static const uint8_t GLP[10] = {P_MIX, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
-                                        P_STATUS};   /* (Voices: the card build's) */
+        static const uint8_t GLP[9] = {P_MIX, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO,
+                                       P_STATUS};   /* (Voices: the card build's; Setup's settings are SETTINGS in every
+                                                     * GLO page's SEL list since 2026-12-12) */
 #endif
         return GLP[i >= 0 && i < (int)sizeof GLP ? i : 0];
     }
@@ -1297,12 +1362,13 @@ static void draw_header(void)
     int mh = 0;
     int msg = plat_ms() < ui.msg_until, rec = recording(), ext = seq.ext, ask = ui.ask, cnt = seq.count_in;
     int pk = BT_PASSKEY();                     /* a pairing's code, waiting to be typed on the phone */
-    uint32_t h = hash_u(2166136261u + (uint32_t)(pk + 1) + ((uint32_t)lst.bt << 24), ui.page | (uint32_t)msg << 8 | (uint32_t)ui.dirty << 9 | (uint32_t)rec << 11 |
+    uint32_t h = hash_u(2166136261u + (uint32_t)(pk + 1) + ((uint32_t)lst.bt << 24) + ((uint32_t)(lst.open ? lst.sub : 0) << 16), ui.page | (uint32_t)msg << 8 | (uint32_t)ui.dirty << 9 | (uint32_t)rec << 11 |
                                          (uint32_t)ext << 12 | (uint32_t)ask << 14 | (uint32_t)proj.tempo_x10 << 16);
     h = hash_u(h, (uint32_t)(plat_battery() + 1));
     h = hash_u(h, (uint32_t)cnt | (uint32_t)playing() << 8 | (uint32_t)is_drum(sel_trk()) << 9 |
                       (uint32_t)page_trk(ui.page) << 10 | (uint32_t)trk_ink(page_trk(ui.page)) << 16);
-    h = hash_u(h, (uint32_t)cur_scene() | (uint32_t)seq.rec_wait << 8);
+    h = hash_u(h, (uint32_t)cur_scene() | (uint32_t)seq.rec_wait << 8 | (uint32_t)ui.held << 16);   /* (held: page_title) */
+    h = hash_u(h, ui.bar);
     if (msg)
         h = hash_u(h, ui.msg_until ^ (uint32_t)ui.msg_no << 31);
     if (ask)
@@ -1388,7 +1454,7 @@ static void draw_header(void)
     } else {
         int32_t r = 232, x = 8, py = LARGE ? 3 : 4, ph = LARGE ? 24 : 17;   /* (large type: taller pills, 30 px) */
         const char *bn = BTN_LABEL[PAGE_BTN[page_group(ui.page)].btn];
-        const char *pn = lst.open && lst.bt ? (lst.bt == 1 ? "Audio devices" : "MIDI devices") : page_name_of(ui.page, sel_trk());
+        const char *pn = lst.open ? list_title() : page_title();
 #if LOOM_CARD
         if (cfb.on)
             pn = cfb.dir[0] ? fb_dir_name() : cfb.sfz ? "instruments" : "samples";   /* (the folder open) */
@@ -1537,6 +1603,8 @@ typedef struct {
     int32_t mod;                                     /* (max > 0) MOD VIEW: 1 + an LFO's value now, as num; 0 none: a tick */
     uint8_t ctr;                                     /* the bar from its centre (a master filter's: LP to the left, HP
                                                       * to the right, off a mark at the centre) */
+    uint8_t file;                                    /* its value a file's name (a sample, an instrument): never split at a
+                                                      * hyphen ("Zero-" / "G_Deep" ran into "sample"), at a space as before */
 } knob_t;
 static void kv(knob_t *k, const char *name, const char *val, int32_t num, int32_t max)
 {
@@ -1648,6 +1716,7 @@ static void kpar_val(knob_t *k, const uint8_t *par, int p, int v)
     }
     kv(k, short_name(in->name), val, v - in->lo,
        in->kind == PK_NAMES || in->kind == PK_SWITCH || in->kind == PK_SAMPLE || in->kind == PK_INST ? 0 : in->hi - in->lo);
+    k->file = in->kind == PK_SAMPLE || in->kind == PK_INST;
 }
 static void ktp(knob_t *k, int trk, int p)
 {
@@ -2115,6 +2184,11 @@ static void step_knobs(knob_t *k)
         kn(&k[0], "VELOCITY", own ? own : st->vel, 127);
     } else
         kn(&k[0], "VELOCITY", st->vel, 127);
+    if (ui.held_pg) {                                 /* its second page */
+        num_i(st->nudge, st->nudge > 0 ? s_cat(t, "+") : t);
+        kv(&k[0], "NUDGE", t, st->nudge + 12, 24);
+        return;
+    }
     t[0] = 0;
     step_len_text(st->len, t, tp->nlen);
     kv(&k[1], "LENGTH", t, st->len, step_len_code(tp_len(tp) * 4));
@@ -2266,7 +2340,7 @@ static void mod_knobs(knob_t *k)
     }
     if (!sm)                                         /* (none: KNOB 1 alone) */
         return;
-    kn(&k[1], "LENGTH", md_len(mp), MOD_STEPS);
+    kn(&k[1], "PAT LEN", md_len(mp), MOD_STEPS);
     kname(&k[2], "SCALE", TS_NAME, mp->scale, NTS);
     if (l >= 0 && !(seq.rec && playing())) {         /* KNOB 4 sets the lane's value on the step last tapped ("-" none
                                                       * there; "STEP -": none tapped) */
@@ -2327,6 +2401,47 @@ static void sl_knobs(knob_t *k)
     }
     num_s(1u << ui.sl_zoom, s_cat(t, "x"));
     kv(&k[3], NM[3], t, ui.sl_zoom, SL_ZOOM);
+}
+/* the steps the notes shown go round after, and where they are: the pattern's, or the drum shown's own (drum_len) */
+static int shown_own(int trk)
+{
+    return is_drum(trk) ? drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), ui.dsound % NDRUM), tpat(trk)) : 0;
+}
+static int shown_len(int trk) { const int n = shown_own(trk); return n ? n : tp_len(tpat(trk)); }
+static int shown_pos(int trk)
+{
+    const int n = shown_own(trk);
+    return n && !seq.t[trk].wv_on ? (int)(seq.t[trk].nstep % (uint32_t)n) : eng_step[trk];
+}
+static int drum_held(void)                           /* a kit's black key held on Steps or Feel: KNOB 2 its length */
+{
+    for (int k = 0; steps_page(ui.page) && !ui.held && is_drum(sel_trk()) && k < NKEYS; k++)
+        if (ui.kmode[k] == KM_SOUND && (ui.keys >> k & 1u))
+            return 1;
+    return 0;
+}
+static void knob_drum_len(knob_t *k)                 /* a number, or past the highest PAT: the pattern's, whatever it is */
+{
+    const int n = drum_len(pats.lane, sel_trk(), cur_pat(sel_trk()), ui.dsound % NDRUM), top = tp_len(tpat(sel_trk())) + 1;
+    char t[8];
+    if (n)
+        num_s((uint32_t)n, t);
+    kv(k, "DRM LEN", n ? t : "PAT", n ? n : top, top);
+}
+/* what ROTATE moves: a kit's sound shown alone, else (0xFF) the whole pattern */
+static int rot_snd(void) { return is_drum(sel_trk()) ? ui.dsound % NDRUM : 0xFF; }
+/* its count for that pattern and sound: kept through other edits (the pattern's length changed: on from there), 0 for
+ * another. smv.d is the part of it the undo's stage can take back exactly (rot_now; recording: none, each click goes
+ * from the pattern as it is, with what was recorded since) */
+static int16_t rot_c;
+static uint16_t rot_k;
+static uint16_t rot_key(void) { return (uint16_t)((sel_trk() * NPATT + cur_pat(sel_trk())) << 8 | rot_snd()); }
+static int rot_now(void) { return smv.on && smv.rot && !seq.rec && smv.snd == rot_snd() && rot_k == rot_key() ? smv.d : 0; }
+static void mv_end(void)                              /* an edit: steps moved stay where they are, ROTATE's count too */
+{
+    if (smv.on && smv.rot)
+        rot_c = (int16_t)(rot_c + smv.d);
+    smv.on = 0;
 }
 static void page_knobs(knob_t *k)
 {
@@ -2421,7 +2536,7 @@ static void page_knobs(knob_t *k)
             if (ui.wv_step < WV_NSTEP)
                 kn(&k[1], "STEP LEN", wp->st[ui.wv_step].len ? wp->st[ui.wv_step].len : 1, WV_NSTEP);
             else
-                kn(&k[1], "LENGTH", wp->len, WV_NSTEP);
+                kn(&k[1], "PAT LEN", wp->len, WV_NSTEP);
             break;
         }
         if (!is_seqt(trk))
@@ -2433,19 +2548,31 @@ static void page_knobs(knob_t *k)
             kv(&k[0], "NEXT", c, seq.pcue[trk] + 1, NPATT);
         } else
             kn(&k[0], "PATTERN", cur_pat(trk) + 1, NPATT);
-        kn(&k[1], "LENGTH", tp_len(tp), NSTEP);
+        kn(&k[1], "PAT LEN", tp_len(tp), NSTEP);
+        if (drum_held())
+            knob_drum_len(&k[1]);
         kname(&k[2], "SCALE", TS_NAME, tp->scale, NTS);
         kn(&k[3], "GROOVE", tp->groove, 0);
         break;
     case P_BAR:
         if (!is_seqt(trk))
             break;
-        kn(&k[0], "QUANT", tp->quant, 100);
+        kn(&k[0], "GROOVE", tp->groove, 0);
         e = num_s(tp->nlen, t);
         s_cat(e, "%");
         kv(&k[1], "GATE", t, tp->nlen, 100);   /* (the note length of steps with none of their own) */
-        kn(&k[2], "GROOVE", tp->groove, 0);
-        kn(&k[3], "SHAPE", tp->shape, 100);
+        if (drum_held())
+            knob_drum_len(&k[1]);
+        if (lst.open)                                /* (the SEL list's alone: it only matters to a recording, and REC
+                                                      * held has it) */
+            kn(&k[2], "QUANT", tp->quant, 100);
+        else {                                       /* how far it has been turned */
+            char q[8];
+            const int n = shown_len(trk), d = rot_k == rot_key() ? (rot_c + (smv.on && smv.rot ? smv.d : 0)) % n : 0;
+            num_i(d, d > 0 ? s_cat(q, "+") : q);
+            kv(&k[2], "ROTATE", q, d + n, 2 * n);
+        }
+        kn(&k[3], "RAMP", tp->shape, 100);
         break;
     case P_ENGINE:
         if (is_aux(trk))
@@ -2537,7 +2664,7 @@ static void page_knobs(knob_t *k)
     case P_SETUP:
         kname(&k[0], "LIGHTS", LIGHTS_NAME, proj.lights, 3);
         kname(&k[1], "CLOCK", CLOCK_NAME, CLOCK_POS[proj.clock % SEQ_NCLK], SEQ_NCLK);
-        kname(&k[2], "NOTES", ONOFF, proj.send_notes != 0, 2);
+        kname(&k[2], "NOTES OUT", ONOFF, proj.send_notes != 0, 2);
         kv(&k[3], "THEME", THEME_OF_PROJ()->name, 0, 0);
         break;
     case P_VOICES:
@@ -2697,10 +2824,14 @@ static void knobs_paint(const knob_t *k, int now_touch)   /* the knob band (draw
             text_c(cx, cap_y(12, 28, &FONT_B), &FONT_B, k[i].val, vc);
         else if (text_w(&FONT_XS, k[i].val) <= 48)
             text_c(cx, cap_y(12, 28, &FONT_XS), &FONT_XS, k[i].val, vc);
-        else if (k[i].val[s_find_sp(k[i].val)]) {   /* two words: two lines ("ramp" / "down") */
+        else if (k[i].val[s_find_sp(k[i].val)] || (!k[i].file && s_find_c(k[i].val, '-'))) {   /* two words: two lines ("ramp" /
+                                                  * "down"; "ping-" / "pong": a hyphen stays on the first) */
             char a[24];
             const char *sp = k[i].val + s_find_sp(k[i].val);
-            uint32_t n = (uint32_t)(sp - k[i].val) < sizeof a - 1u ? (uint32_t)(sp - k[i].val) : sizeof a - 1u;
+            if (!*sp)
+                sp = k[i].val + s_find_c(k[i].val, '-');   /* (sp + 1, after the hyphen, starts the second line) */
+            uint32_t n = (uint32_t)(sp - k[i].val) + (*sp == '-');
+            n = n < sizeof a - 1u ? n : sizeof a - 1u;
             for (uint32_t j = 0; j < n; j++)
                 a[j] = k[i].val[j];
             a[n] = 0;
@@ -2770,6 +2901,10 @@ static void page_tag(char *t)
 {
     char *e;
     *t = 0;
+    if (rec_settings()) {                            /* (REC held: not the page's knobs) */
+        s_cat(t, "record settings");
+        return;
+    }
     if (ui.page == P_MOD) {                          /* MOD>P2>S3>T2 cutoff (a step held: >step 5) */
         int l = mod_lane_now();
         e = mod_none() ? s_cat(t, "MOD>none") : num_s((uint32_t)mod_pat_now() + 1u, s_cat(t, "MOD>P"));
@@ -2793,19 +2928,15 @@ static void page_tag(char *t)
         track_crumb(t);
         if (ui.lockpg) {
             int lp = ui.lockpg - 1;
-            e = num_s((uint32_t)step_shown(ui.held_first) + 1u, s_cat(t + s_len(t), ">step "));
+            e = t + s_len(t);
             if (is_drum(sel_trk()) && (lp == P_ENGINE || lp == P_SUB || lp == P_PLAY || lp == P_PLAY2 || lp == P_ENV ||
                                        lp == P_FILTER || lp == P_SENDS))
                 e = s_cat(s_cat(e, ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);   /* the key the locks reach (its
                                                       * sends too: on a step with two sounds, PRESETS picks) */
             s_cat(s_cat(e, ">"), page_name_of(lp, sel_trk()));
-        } else if (ui.held & (ui.held - 1u))     /* several held: how many (the knobs show the first's values) */
-            s_cat(num_s((uint32_t)__builtin_popcount(ui.held), s_cat(t + s_len(t), ">")), " steps");
-        else if (ui.held) {
-            e = num_s((uint32_t)step_shown(ui.held_first) + 1u, s_cat(t + s_len(t), ">step "));
-            if (hit_edits(sel_trk(), step_shown(ui.held_first)))   /* a kit: the sound its knobs reach */
-                s_cat(s_cat(e, ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
-        }
+        } else if (step_held() && hit_edits(sel_trk(), step_shown(ui.held_first)))   /* a kit: the sound its knobs
+                                                  * reach (the step: the page's title) */
+            s_cat(s_cat(t + s_len(t), ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
@@ -2900,13 +3031,17 @@ static void draw_tag(void)
     int g = page_group(ui.page), n = group_n(g), d = grp_index(ui.page);
     int32_t r = 232, x, w;
     uint32_t h;
+    if (step_held())                                 /* (the held step's two pages) */
+        n = 2, d = ui.held_pg;
+    if (rec_settings())                              /* (REC held: its four knobs alone) */
+        n = 1;
     int big = LARGE, st = big && steps_page(ui.page) && is_seqt(sel_trk()) && sel_trk() != AUX_WEAVE;
     int grid = ui.page == P_STEPS && steps_input_mode(sel_trk()) == INPUT_PAD;
     char nm[NAME_LEN + 2], hd[48];
     int nb = 0, pb = -1;
     brain_steps_head_t harmony;
     page_tag(t);
-    h = hash_s(hash_u(2166136261u, ui.page | (uint32_t)n << 8 | (uint32_t)big << 7), t);
+    h = hash_s(hash_u(2166136261u, ui.page | (uint32_t)n << 8 | (uint32_t)big << 7 | (uint32_t)(d + 1) << 16), t);
     if (big && ui.page == P_ARRANGE) {               /* (the scenes there: which, cued, their use) */
         h = hash_u(h, (uint32_t)cur_scene() | (uint32_t)seq.cue << 8 | (uint32_t)(seq_cue_left(&seq) + 1) << 16 |
                           (uint32_t)seq.cue_end << 31 | (uint32_t)(ui.scene_pg & 1) << 30);
@@ -3060,8 +3195,12 @@ static void page_footer(char *t)
             s_cat(t, "SEL connect|HOME back");
             return;
         }
-        if (k == LK_NOTE) {
+        if (k == LK_NOTE || lst.row[lst.sel].off) {
             s_cat(t, "HOME back");
+            return;
+        }
+        if (k == LK_MENU) {
+            s_cat(t, "SEL open|HOME back");
             return;
         }
         if (lst.row[lst.sel].id == A_MOD_LANE) {   /* (a MOD lane's row: SEL picks it) */
@@ -3117,11 +3256,11 @@ static void page_footer(char *t)
         else if (ui.len_key && (ui.held >> (ui.len_key - 1) & 1u))
             s_cat(t, "let go to set length|KNOBS both steps");
         else if (ui.held && is_drum(trk))
-            s_cat(t, "BLACK add sound|ARP tricks|EDIT ENV FX LFO lock");
+            s_cat(t, "OCT move|BLACK add sound|ARP tricks|EDIT ENV FX LFO lock");
         else if (ui.held & (ui.held - 1u))
             s_cat(t, "WHITE add steps|ARP tricks|EDIT ENV FX LFO lock|SEQ notes");
         else if (ui.held)
-            s_cat(t, "WHITE set length|ARP tricks|EDIT ENV FX LFO lock|SEQ notes");
+            s_cat(t, "OCT move|WHITE length|ARP tricks|EDIT ENV FX LFO lock|SEQ notes");
         else if (ui.rec_armed)
             s_cat(t, "KEYS write|OCT move|REC+OCT clear|REC done");
         else if (seq.rec || seq.rec_wait)
@@ -3169,9 +3308,6 @@ static void page_footer(char *t)
         break;
     case P_GLFO:
         s_cat(t, "BLACK choose tracks|WHITE kit sound, 12 for all");
-        break;
-    case P_SETUP:
-        s_cat(t, "SEL Bluetooth|KEYS play");
         break;
     case P_MASTER: case P_MFILT: case P_VOICES: case P_STATUS:
         s_cat(t, "KEYS play");
@@ -3239,7 +3375,7 @@ static void enc_line(char *t)
     }
     if (p == P_ARRANGE)                              /* (ALGO track: with its own hints, page_footer) */
         return;
-    if (n > 1)                        /* SELECT names what it turns to where that is the point of the page */
+    if (n > 1 && !rec_settings())     /* SELECT names what it turns to where that is the point of the page */
         e = s_cat(t, p == P_CHARACTER ? "SELECT insert 2" : p == P_INSERT ? "SELECT sends" : p == P_SENDS ? "SELECT throws" : p == P_ENV ? "SELECT filter"
                      : p == P_LFO ? "SELECT more knobs" : "SELECT page");
     if (p != P_SONG && p != P_THROWS && p < P_MASTER && !sl_page())   /* (Slices: no room; Arrange: its chip) */
@@ -3531,9 +3667,9 @@ static const struct { uint8_t btn; uint64_t pages; const char *title, *l1, *l2; 
      "Stopped: tap REC to write steps, or hold it to set up recording."},
     {B_PLAY, PG(P_SONG), "Play", "Press to play the song from the chosen slot. Press again to stop.", "Hold SEQ and press PLAY to loop the change into the slot."},
     {B_PLAY, PG_ANY, "Play", "Press to start or stop. Press twice quickly to play from the top.", "Hold HOME and press PLAY to redo."},
-    {B_OCTDN, PG_STEPS, "Bar", "Navigate to previous bar. Hold a step and tap to nudge earlier.",
+    {B_OCTDN, PG_STEPS, "Bar", "Navigate to previous bar. Hold a step and tap to move it back.",
      "In step record, press to go back."},
-    {B_OCTUP, PG_STEPS, "Bar", "Navigate to next bar. Hold a step and tap to nudge later.",
+    {B_OCTUP, PG_STEPS, "Bar", "Navigate to next bar. Hold a step and tap to move it on.",
      "In step record, press to go forward."},
     {B_OCTDN, PG_SLICES, "Octave", "Press to move the keys down an octave.", "Hold a slice's key and press to merge it back."},
     {B_OCTUP, PG_SLICES, "Octave", "Press to move the keys up an octave.", "Hold a slice's key and press to split it."},
@@ -3625,7 +3761,20 @@ static void list_add(const char *name, const char *val, int kind, int id)
             lst.row[lst.n].val[i] = val[i], lst.row[lst.n].val[i + 1] = 0;
     lst.row[lst.n].kind = (uint8_t)kind;
     lst.row[lst.n].id = (uint8_t)id;
+    lst.row[lst.n].off = 0;
     lst.n++;
+}
+static void list_off(void) { if (lst.n) lst.row[lst.n - 1].off = 1; }   /* the row just added: there, not usable now */
+static void list_menu(const char *name, const char *val, int sm) { list_add(name, val, LK_MENU, sm); }
+static const char *list_title(void)               /* the header's name for the list open (and the reader's) */
+{
+    if (lst.bt)
+        return lst.bt == 1 ? "Audio devices" : "MIDI devices";
+    if (lst.sub >= SM_PAGE)
+        return page_name_of(lst.sub - SM_PAGE, sel_trk());
+    if (lst.sub)
+        return SM_NAME[lst.sub];
+    return page_name_of(ui.page, sel_trk());
 }
 static void proj_slot_text(int slot, char *t)     /* "Proj 2", "Proj 3 (open)", "Proj 1 (empty)": a project is its slot
                                                    * (no names) */
@@ -3673,9 +3822,14 @@ static void list_clip_step(void)                   /* a held step's list, after 
 {
     list_add(ACTION_NAME[A_CLEAR_STEP], 0, LK_ACTION, A_CLEAR_STEP);
     list_add(ACTION_NAME[A_COPY_STEP], 0, LK_ACTION, A_COPY_STEP);
-    if (clip_ok && clip_kind == CK_STEP) {
-        list_add(ACTION_NAME[A_PASTE_STEP], 0, LK_ACTION, A_PASTE_STEP);
-        list_add(ACTION_NAME[A_PASTE_LOCKS], 0, LK_ACTION, A_PASTE_LOCKS);
+    {
+        const int ok = clip_ok && clip_kind == CK_STEP;
+        list_add(ACTION_NAME[A_PASTE_STEP], ok ? 0 : "no copy", LK_ACTION, A_PASTE_STEP);
+        if (!ok)
+            list_off();
+        list_add(ACTION_NAME[A_PASTE_LOCKS], ok ? 0 : "no copy", LK_ACTION, A_PASTE_LOCKS);
+        if (!ok)
+            list_off();
     }
     list_add(ACTION_NAME[A_CLEAR_STEP_LOCKS], 0, LK_ACTION, A_CLEAR_STEP_LOCKS);
 }
@@ -3774,7 +3928,6 @@ static void proj_summary(int slot, char *t)        /* "122 bpm, 4 scenes", "98.5
 static void list_projects(void)
 {
     static char val[NPROJ][24], save_t[24];
-    list_head("projects");
     for (int s = 0; s < NPROJ; s++) {
         proj_summary(s, val[s]);
         list_add(PROJ_ROW[s == proj_slot][s], val[s], LK_ACTION, A_PROJ1 + s);
@@ -3801,6 +3954,14 @@ static void list_page_knobs(int p, uint32_t mask)  /* page P's knobs (bit i: kno
         if (!seen)
             list_add(k[i].name, k[i].val, LK_KNOB, p << 2 | i);
     }
+}
+static void list_sample_row(int trk)              /* the sound's sample (or instrument), high in EDIT's list: ALGORITHM
+                                                   * changes it, SEL browses the card. It is always the Engine page's
+                                                   * first knob (synth.c tp_info: k == 0) */
+{
+    const int p = tp_page_param(P_ENGINE, 0, trk), kd = p >= 0 ? tp_info_par(p, proj.trk[trk].par)->kind : -1;
+    if (kd == PK_SAMPLE || kd == PK_INST)
+        list_page_knobs(P_ENGINE, 1u);
 }
 static void list_page_section(int p)              /* a page's knobs under its name (none new: no name) */
 {
@@ -3880,6 +4041,13 @@ static void list_mod(void)
     list_add(ACTION_NAME[A_MOD_ADD], p < 0 ? "none on that knob" : n >= NMODL ? "all eight used" : at, LK_ACTION, A_MOD_ADD);
     list_add(ACTION_NAME[A_MOD_LEARN], ui.mod_learn == 1 ? "turn a knob" : "from a knob", LK_ACTION, A_MOD_LEARN);
 }
+static void list_paste(int ok, const char *what)   /* PASTE: whole or its locks only; nothing of the kind copied: dimmed */
+{
+    list_add(ACTION_NAME[A_PASTE], !ok ? "nothing copied" : ui.pick_paste & 1u ? "locks only" : what,
+             ok ? LK_PICK : LK_ACTION, A_PASTE);
+    if (!ok)
+        list_off();
+}
 /* Steps and Bar: the pattern's actions, then the bar's */
 static void list_steps(int trk)
 {
@@ -3892,8 +4060,7 @@ static void list_steps(int trk)
         s_cat(empty_t, "all full");
     list_add(ACTION_NAME[A_COPY_EMPTY], empty_t, LK_ACTION, A_COPY_EMPTY);
     list_add(ACTION_NAME[A_COPY_PAT], 0, LK_ACTION, A_COPY_PAT);
-    if (paste && clip_kind == CK_PAT)
-        list_add(ACTION_NAME[A_PASTE], ui.pick_paste & 1u ? "locks only" : "pattern", LK_PICK, A_PASTE);
+    list_paste(paste && clip_kind == CK_PAT, "pattern");
     list_add(ACTION_NAME[A_CLEAR], CLEAR_WHAT[ui.pick_clear % 3u], LK_PICK, A_CLEAR);
     {
         int r = pick_amount(ui.pick_rot);
@@ -3909,8 +4076,7 @@ static void list_steps(int trk)
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);
     list_add(ACTION_NAME[A_COPY_BAR], 0, LK_ACTION, A_COPY_BAR);
-    if (paste && clip_kind == CK_BAR)
-        list_add(ACTION_NAME[A_PASTE], ui.pick_paste & 1u ? "locks only" : "bar", LK_PICK, A_PASTE);
+    list_paste(paste && clip_kind == CK_BAR, "bar");
     list_add(ACTION_NAME[A_CLEAR_BAR], 0, LK_ACTION, A_CLEAR_BAR);
     list_add(ACTION_NAME[A_DUP_BAR], 0, LK_ACTION, A_DUP_BAR);
     list_add(ACTION_NAME[A_DEL_BAR], 0, LK_ACTION, A_DEL_BAR);
@@ -3926,11 +4092,15 @@ static void list_home(int keep)
             list_add(ACTION_NAME[A_PLAY_SONG], 0, LK_ACTION, A_PLAY_SONG);
             list_add(ACTION_NAME[A_LOOP_LEAD], loop_lead == 2 ? "2 bars" : loop_lead == 8 ? "8 bars" : "4 bars", LK_PICK,
                      A_LOOP_LEAD);
-            if (ui.name_slot < pats.song.len) {      /* the slot picked: a riser into it, its tail after */
-                const song_slot_t *sl = &pats.song.slot[ui.name_slot];
-                list_add(ACTION_NAME[A_RISE], RISE_NAME[sl->rise], LK_PICK, A_RISE);
-                if (sl->rise)
-                    list_add(ACTION_NAME[A_TAIL], TAIL_NAME[slot_tail(sl)], LK_PICK, A_TAIL);
+            {                                        /* the slot picked: a riser into it, its tail after (none:
+                                                      * "-", the rows in their places) */
+                const song_slot_t *sl = ui.name_slot < pats.song.len ? &pats.song.slot[ui.name_slot] : 0;
+                list_add(ACTION_NAME[A_RISE], sl ? RISE_NAME[sl->rise] : "-", LK_PICK, A_RISE);
+                if (!sl)
+                    list_off();
+                list_add(ACTION_NAME[A_TAIL], sl && sl->rise ? TAIL_NAME[slot_tail(sl)] : "-", LK_PICK, A_TAIL);
+                if (!sl || !sl->rise)
+                    list_off();
             }
             list_add(ACTION_NAME[A_INSERT_SLOT], 0, LK_ACTION, A_INSERT_SLOT);
             list_add(ACTION_NAME[A_DUP_SLOT], 0, LK_ACTION, A_DUP_SLOT);
@@ -3941,15 +4111,32 @@ static void list_home(int keep)
             list_add(ACTION_NAME[A_SCENE_AT], proj.rsv[2] & SCENES_AT_END ? "T1 end" : "next bar", LK_PICK,
                      A_SCENE_AT);
             list_add(ACTION_NAME[A_COPY_SCENE], 0, LK_ACTION, A_COPY_SCENE);
+            scl_t[0] = 0;
             if (scene_clip && scene_clip - 1 != cur_scene() && pats.scene[scene_clip - 1].used) {
                 num_s((uint32_t)scene_clip, s_cat(scl_t, "from S"));
                 list_add(ACTION_NAME[A_PASTE_SCENE], scl_t, LK_ACTION, A_PASTE_SCENE);
+            } else {
+                list_add(ACTION_NAME[A_PASTE_SCENE], scene_clip ? "copied from here" : "nothing copied", LK_ACTION,
+                         A_PASTE_SCENE);
+                list_off();
             }
             list_add(ACTION_NAME[A_CLEAR_SCENE], 0, LK_ACTION, A_CLEAR_SCENE);
         }
     list_head("other");
     list_add(ACTION_NAME[A_RANDOM_SOUNDS], 0, LK_ACTION, A_RANDOM_SOUNDS);
     list_add(ACTION_NAME[A_PANIC], 0, LK_ACTION, A_PANIC);
+}
+/* PASTE SOUND, from the track copied (none, or another kind: there, dimmed) */
+static void list_paste_sound(int paste, int sc, char *from_t, const char *nm)   /* (nm: PASTE SOUND, a kit's PASTE KIT) */
+{
+    from_t[0] = 0;
+    if (paste) {
+        num_s((uint32_t)sc + 1u, s_cat(from_t, "from T"));
+        list_add(nm, from_t, LK_ACTION, A_PASTE_SOUND);
+        return;
+    }
+    list_add(nm, snd_clip && sc == sel_trk() ? "copied from here" : "nothing copied", LK_ACTION, A_PASTE_SOUND);
+    list_off();
 }
 /* EDIT: the sound's actions (EDIT only: the other buttons' lists are their knobs) */
 static void list_sound(int trk)
@@ -3962,38 +4149,46 @@ static void list_sound(int trk)
             s_cat(num_s((uint32_t)t + 1u, s_cat(nm[t], "T")), " FOLLOWS");
             list_add(nm[t], FOLLOW_NAME[proj.trk[t].par[TP_BRAIN] % NBM], LK_PICK, A_FOLLOW);
         }
-    } else if (is_drum(trk)) {                     /* the key's play mode, then the kit's */
-        list_head("key");
-        list_add(ACTION_NAME[A_PLAYMODE], PM_NAME[proj.trk[trk].par[TP_DRUM(ui.dsound % DL_NSOUND, DP_MODE)] % NPM],
-                 LK_PICK, A_PLAYMODE);
-        list_add(ACTION_NAME[A_COPY_KEY], DL_SOUND_NAME[ui.dsound % DL_NSOUND], LK_ACTION, A_COPY_KEY);
-        if (key_clip && key_clip - 1 < NTRK && is_drum(key_clip - 1) &&
-            (key_clip - 1 != trk || key_clip_k != ui.dsound % DL_NSOUND)) {
+    } else if (is_drum(trk)) {                     /* the drum shown first (edited most: its sample, its play mode,
+                                                    * COPY SOUND for that drum), then the kit (COPY KIT for all
+                                                    * eleven), then MIDI */
+        const int k = ui.dsound % DL_NSOUND;
+        list_head(DL_SOUND_NAME[k]);
+        list_sample_row(trk);                      /* (the drum's sample, on the sample model) */
+        list_add(ACTION_NAME[A_PLAYMODE], PM_NAME[proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM], LK_PICK, A_PLAYMODE);
+        list_add(ACTION_NAME[A_COPY_SOUND], 0, LK_ACTION, A_COPY_KEY);
+        if (key_clip && key_clip - 1 < NTRK && is_drum(key_clip - 1) && (key_clip - 1 != trk || key_clip_k != k)) {
             char *e = s_cat(key_t, "from ");
             if (key_clip - 1 != trk)
                 e = s_cat(num_s((uint32_t)key_clip, s_cat(e, "T")), " ");
             s_cat(e, DL_SOUND_NAME[key_clip_k % DL_NSOUND]);
-            list_add(ACTION_NAME[A_PASTE_KEY], key_t, LK_ACTION, A_PASTE_KEY);
+            list_add(ACTION_NAME[A_PASTE_SOUND], key_t, LK_ACTION, A_PASTE_KEY);
+        } else {
+            list_add(ACTION_NAME[A_PASTE_SOUND], key_clip ? "copied from here" : "nothing copied", LK_ACTION,
+                     A_PASTE_KEY);
+            list_off();
         }
         list_head("kit");
         kit_label(ui.pick_kit % NKITS, kit_t);
         list_add(ACTION_NAME[A_KIT], kit_t, LK_PICK, A_KIT);
+        list_add(ACTION_NAME[A_ENGINE], EG_NAME[ui.pick_engine % NENGINE], LK_PICK, A_ENGINE);
         kit_label(NFKITS + ui.pick_kslot % NUSER_KITS, slot_t);
         list_add(ACTION_NAME[A_SAVE_KIT], slot_t, LK_PICK, A_SAVE_KIT);
-        list_add(ACTION_NAME[A_SCRAMBLE], 0, LK_ACTION, A_SCRAMBLE);
-        list_add(ACTION_NAME[A_COPY_SOUND], 0, LK_ACTION, A_COPY_SOUND);
-        if (paste) {
-            num_s((uint32_t)sc + 1u, s_cat(from_t, "from T"));
-            list_add(ACTION_NAME[A_PASTE_SOUND], from_t, LK_ACTION, A_PASTE_SOUND);
-        }
-        list_add(ACTION_NAME[A_ENGINE], EG_NAME[ui.pick_engine % NENGINE], LK_PICK, A_ENGINE);
+        list_add("RANDOMIZE KIT", 0, LK_ACTION, A_SCRAMBLE);
+        list_add(ACTION_NAME[A_COPY_KEY], 0, LK_ACTION, A_COPY_SOUND);   /* (A_COPY_KEY's name is COPY KIT: a
+                                                    * kit's COPY SOUND, all eleven; the drum's own is COPY SOUND) */
+        list_paste_sound(paste, sc, from_t, ACTION_NAME[A_PASTE_KEY]);   /* (PASTE KIT) */
         list_midi_out(trk);
     } else if (!is_aux(trk)) {
-        list_head("sound");
+        list_head("sound");                          /* (the engine first: it decides the presets, and a sample) */
+        list_add(ACTION_NAME[A_ENGINE], EG_NAME[ui.pick_engine % NENGINE], LK_PICK, A_ENGINE);
         if (NPRESETS > 0)
             list_add(ACTION_NAME[A_PRESET], PRESETS[ui.pick_preset % NPRESETS].name, LK_PICK, A_PRESET);
-        list_add(ACTION_NAME[A_ENGINE], EG_NAME[ui.pick_engine % NENGINE], LK_PICK, A_ENGINE);
-        list_add(ACTION_NAME[A_SCRAMBLE], 0, LK_ACTION, A_SCRAMBLE);
+        list_sample_row(trk);
+        if (proj.trk[trk].par[TP_ENGINE] == EG_SLICE)   /* (one-shot or gated: synth.h TP_SLGATED) */
+            list_add(ACTION_NAME[A_PLAYMODE], PM_NAME[proj.trk[trk].par[TP_SLGATED] ? PM_GATED : PM_ONESHOT], LK_PICK,
+                     A_PLAYMODE);
+        list_head("edit");                           /* (what is done to the sound, apart from what it is) */
         {                                            /* "U3 BASS 2", "U4 (empty)": as the kits' */
             int u = ui.pick_slot % NUSER_PRESETS;
             char *e = num_s((uint32_t)u + 1u, s_cat(slot_t, "U"));
@@ -4004,11 +4199,9 @@ static void list_sound(int trk)
         }
         list_add(ACTION_NAME[A_SAVE_PRESET], slot_t, LK_PICK, A_SAVE_PRESET);
         list_add(ACTION_NAME[A_INIT], 0, LK_ACTION, A_INIT);
+        list_add(ACTION_NAME[A_SCRAMBLE], 0, LK_ACTION, A_SCRAMBLE);
         list_add(ACTION_NAME[A_COPY_SOUND], 0, LK_ACTION, A_COPY_SOUND);
-        if (paste) {
-            num_s((uint32_t)sc + 1u, s_cat(from_t, "from T"));
-            list_add(ACTION_NAME[A_PASTE_SOUND], from_t, LK_ACTION, A_PASTE_SOUND);
-        }
+        list_paste_sound(paste, sc, from_t, ACTION_NAME[A_PASTE_SOUND]);
         s_cat(fol_t, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
         list_add(ACTION_NAME[A_FOLLOW], fol_t, LK_PICK, A_FOLLOW);
         if (is_midi(trk)) {                          /* its knobs' CCs (its notes always go out: no MIDI OUT) */
@@ -4079,77 +4272,118 @@ static void list_slot(int pg)
         }
     }
 }
-/* GLO's pages but Setup: their knobs, page by page; Master out's settings with its knobs (Master FX's own list:
- * list_slot) */
-static void list_mix(int g)
+/* a GLO page's own rows under PROJECTS and SETTINGS: its knobs (Master out: the pump and the level too; Voices,
+ * Debug: none here, Debug's under ADVANCED) */
+static void list_glo_page(int p)
 {
-    static char by[8], rel[12], lev[8];
-    for (int gi = 0; gi < group_n(g); gi++) {
-        int p = grp_page(g, gi);
-        if (p == P_SETUP || p == P_VOICES || p == P_STATUS || fx_page(p))   /* (FX I and FX II: their own lists, the effects) */
-            continue;
-        list_page_section(p);
-        if (p == P_MASTER3) {
-            char *e = num_i((int32_t)(master_pump_ms(proj.master[MS_PUMP_REL]) + 0.5f), rel);
-            s_cat(e, " ms");
-            num_i(proj.master[MS_LEVEL], lev);
-            list_add(ACTION_NAME[A_PUMP_BY], pump_by_text(proj.master[MS_PUMP_BY], by), LK_PICK, A_PUMP_BY);
-            list_add(ACTION_NAME[A_PUMP_REL], rel, LK_PICK, A_PUMP_REL);
-            list_add(ACTION_NAME[A_PUMP_ACC], proj.master[MS_PUMP_ACC] ? "on" : "off", LK_PICK, A_PUMP_ACC);
-            list_add(ACTION_NAME[A_LEVEL], lev, LK_PICK, A_LEVEL);
-        }
+    char by[8], rel[12], lev[8];                     /* (list_add copies a value) */
+    if (p == P_VOICES || p == P_STATUS)
+        return;
+    list_page_section(p);
+    if (p == P_MASTER3) {
+        char *e = num_i((int32_t)(master_pump_ms(proj.master[MS_PUMP_REL]) + 0.5f), rel);
+        s_cat(e, " ms");
+        num_i(proj.master[MS_LEVEL], lev);
+        list_add(ACTION_NAME[A_PUMP_BY], pump_by_text(proj.master[MS_PUMP_BY], by), LK_PICK, A_PUMP_BY);
+        list_add(ACTION_NAME[A_PUMP_REL], rel, LK_PICK, A_PUMP_REL);
+        list_add(ACTION_NAME[A_PUMP_ACC], proj.master[MS_PUMP_ACC] ? "on" : "off", LK_PICK, A_PUMP_ACC);
+        list_add(ACTION_NAME[A_LEVEL], lev, LK_PICK, A_LEVEL);
     }
 }
-/* GLO's Setup and Debug: the FM-1's own settings, Bluetooth first */
-static void list_setup(int g)
+/* SETTINGS and its submenus: the FM-1's own settings (project.c DEV_BITS: kept across projects) */
+static void list_settings(int sm)
 {
-    static char bmid_t[24], baud_t[24];
-    list_add("VERSION " APP_VERSION, 0, LK_NOTE, 0);   /* (first, seen on opening: large type has no room for it on
-                                                      * the page) */
-    {                                                /* the project's tempo, where a tester looked for it first
-                                                      * (2026-12-04; HOME's KNOB 1 too) */
-        static char tt[16];
-        const char tenth[2] = {(char)('0' + proj.tempo_x10 % 10u), 0};
-        s_cat(s_cat(s_cat(num_i((int32_t)(proj.tempo_x10 / 10u), tt), "."), tenth), " BPM");
-        list_add(ACTION_NAME[A_TEMPO], tt, LK_PICK, A_TEMPO);
+    char bt_t[24], bmid_t[24], baud_t[24];           /* (list_add copies a value) */
+    switch (sm) {
+    case SM_SETTINGS:
+#if FM1B_USB_DRIVE                                  /* (the card build: host is for a USB drive, the card; CARD says
+                                                     * which card is in use: a choice once a host takes MIDI devices too) */
+    {
+        const int host = (proj.rsv[9] & (USB_HOST_ON | DRIVE_USB)) != 0;   /* (app.c want_host) */
+        list_add(ACTION_NAME[A_USB_HOST], host ? "host" : "standard", LK_PICK, A_USB_HOST);
+        list_add(ACTION_NAME[A_CARD], host ? (proj.rsv[9] & DRIVE_USB ? "USB drive" : "m-card")
+                                           : plat_sd_state() == 1 ? "m-card" : "not detected", LK_PICK, A_CARD);
+        if (!host)                                   /* (standard: the m-card's alone, a drive needs the host) */
+            list_off();
     }
-    list_head("Bluetooth");
-    list_add(ACTION_NAME[A_BT_MIDI], bt.midi ? "on" : "off", LK_PICK, A_BT_MIDI);   /* (two pairs: on / off, then
-                                                                                  * where devices are chosen) */
-    bt_dev_text(bmid_t, "choose", "BT MIDI off");
-    list_add(ACTION_NAME[A_BT_DEVICE], bmid_t, LK_ACTION, A_BT_DEVICE);
-    list_add(ACTION_NAME[A_BT_AUDIO], bt.want ? "on" : "off", LK_PICK, A_BT_AUDIO);
-    bt_adev_text(baud_t);
-    list_add(ACTION_NAME[A_BT_ADEV], baud_t, LK_ACTION, A_BT_ADEV);
-    list_head("USB and MIDI");
-    list_add(ACTION_NAME[A_USB_AUDIO], USBA_NAME[proj.usb_full < 3u ? proj.usb_full : 0u], LK_PICK, A_USB_AUDIO);
-#if FM1B_USB_HOST
-    list_add(ACTION_NAME[A_USB_HOST], plat_usb_host_state() ? "MIDI host" : "computer", LK_PICK, A_USB_HOST);
+#elif FM1B_USB_HOST
+        list_add(ACTION_NAME[A_USB_HOST], plat_usb_host_state() ? "host" : "standard", LK_PICK, A_USB_HOST);
 #endif
-    list_page_knobs(P_SETUP, 6u);                    /* CLOCK, NOTES */
-    list_add(ACTION_NAME[A_CC_IN], proj.rsv[3] & CC_IN_ENDLESS ? "relative" : "absolute", LK_PICK, A_CC_IN);
-    list_add(ACTION_NAME[A_CC_OUT], proj.rsv[2] & CC_OUT_OFF ? "off" : "on", LK_PICK, A_CC_OUT);
-    list_add(ACTION_NAME[A_SCENES_OUT], proj.rsv[2] & SCENES_OUT ? "on" : "off", LK_PICK, A_SCENES_OUT);
-    list_head("LOOM-8");
-    list_page_knobs(P_SETUP, 9u);                    /* LIGHTS, THEME */
-    list_add(ACTION_NAME[A_LARGE_TYPE], !large_type() ? "off" : loom_l ? "on" : "on (reinstall)", LK_PICK, A_LARGE_TYPE);
-    list_add(ACTION_NAME[A_AUTOSAVE], proj.rsv[2] & AUTOSAVE_OFF ? "off" : "on", LK_PICK, A_AUTOSAVE);
-    list_add(ACTION_NAME[A_LOOP_FREE], proj.rsv[2] & LOOP_FREE ? "drift" : "in time", LK_PICK, A_LOOP_FREE);
-    list_add(ACTION_NAME[A_MOD_VIEW], proj.rsv[3] & MOD_VIEW_OFF ? "off" : "on", LK_PICK, A_MOD_VIEW);
-    {                                                /* the CPU's clock from the next start (project.c app_cpu_396): as
+        bt_t[0] = 0;
+        s_cat(s_cat(s_cat(bt_t, "MIDI "), bt.midi ? "on" : "off"), bt.want ? ", audio on" : ", audio off");
+        list_menu(SM_NAME[SM_BT], bt_t, SM_BT);   /* (a row's name is drawn in capitals) */
+        list_add(ACTION_NAME[A_USB_AUDIO], USBA_NAME[proj.usb_full < 3u ? proj.usb_full : 0u], LK_PICK, A_USB_AUDIO);
+        list_menu(SM_NAME[SM_MIDI], 0, SM_MIDI);
+        list_menu(SM_NAME[SM_SCREEN], 0, SM_SCREEN);
+        list_menu(SM_NAME[SM_PLAYING], 0, SM_PLAYING);
+        if (DEBUG_BUILD)
+            list_menu(SM_NAME[SM_ADVANCED], 0, SM_ADVANCED);
+        list_add("VERSION " APP_VERSION, 0, LK_NOTE, 0);
+        break;
+    case SM_BT:                                      /* (two pairs: on / off, then where devices are chosen) */
+        list_add(ACTION_NAME[A_BT_MIDI], bt.midi ? "on" : "off", LK_PICK, A_BT_MIDI);
+        bt_dev_text(bmid_t, "choose", "BT MIDI off");
+        list_add(ACTION_NAME[A_BT_DEVICE], bmid_t, LK_ACTION, A_BT_DEVICE);
+        list_add(ACTION_NAME[A_BT_AUDIO], bt.want ? "on" : "off", LK_PICK, A_BT_AUDIO);
+        bt_adev_text(baud_t);
+        list_add(ACTION_NAME[A_BT_ADEV], baud_t, LK_ACTION, A_BT_ADEV);
+        break;
+    case SM_MIDI:
+        list_page_knobs(P_SETUP, 6u);                /* CLOCK, NOTES OUT */
+        list_add(ACTION_NAME[A_CC_OUT], proj.rsv[2] & CC_OUT_OFF ? "off" : "on", LK_PICK, A_CC_OUT);
+        list_add(ACTION_NAME[A_SCENES_OUT], proj.rsv[2] & SCENES_OUT ? "on" : "off", LK_PICK, A_SCENES_OUT);
+        list_add(ACTION_NAME[A_CC_IN], proj.rsv[3] & CC_IN_ENDLESS ? "relative" : "absolute", LK_PICK, A_CC_IN);
+        list_add(ACTION_NAME[A_OTHER_CH], proj.rsv[3] & OTHER_CH_OFF ? "ignore" : "play selected", LK_PICK, A_OTHER_CH);
+        break;
+    case SM_SCREEN:
+        list_page_knobs(P_SETUP, 9u);                /* LIGHTS, THEME */
+        list_add(ACTION_NAME[A_LARGE_TYPE], !large_type() ? "off" : loom_l ? "on" : "on (reinstall)", LK_PICK, A_LARGE_TYPE);
+        list_add(ACTION_NAME[A_MOD_VIEW], proj.rsv[3] & MOD_VIEW_OFF ? "off" : "on", LK_PICK, A_MOD_VIEW);
+        break;
+    case SM_PLAYING:
+        list_add(ACTION_NAME[A_AUTOSAVE], proj.rsv[2] & AUTOSAVE_OFF ? "off" : "on", LK_PICK, A_AUTOSAVE);
+        list_add(ACTION_NAME[A_LOOP_FREE], proj.rsv[2] & LOOP_FREE ? "where it left" : "back in time", LK_PICK,
+                 A_LOOP_FREE);
+        list_add(ACTION_NAME[A_AUDITION], AUDITION_TEXT[audition()], LK_PICK, A_AUDITION);
+        break;
+    case SM_ADVANCED:                                /* (a debug build's: releases run at 360 MHz, project.c) */
+        if (DEBUG_BUILD) {                           /* the CPU's clock from the next start (project.c app_cpu_396): as
                                                       * chosen, "(restart)" while this start runs at the other */
-        static const char *const CPU_TEXT[4] = {"360 MHz", "396 MHz", "360 MHz (restart)", "396 MHz (restart)"};
-        const int want = (proj.rsv[3] & CPU_396) != 0;
-        list_add(ACTION_NAME[A_CPU], CPU_TEXT[want | (want != plat_cpu_396()) << 1], LK_PICK, A_CPU);
+            static const char *const CPU_TEXT[4] = {"360 MHz", "396 MHz", "360 MHz (restart)", "396 MHz (restart)"};
+            const int want = (proj.rsv[3] & CPU_396) != 0;
+            list_add(ACTION_NAME[A_CPU], CPU_TEXT[want | (want != plat_cpu_396()) << 1], LK_PICK, A_CPU);
+            list_page_knobs(P_STATUS, 15u);
+        }
+        break;
     }
-    if (group_n(g) > 6)
-        list_page_knobs(P_STATUS, 15u);
-    list_add(ACTION_NAME[A_PANIC], 0, LK_ACTION, A_PANIC);
 }
-static int list_is_setup(int p) { return p == P_SETUP || p == P_STATUS; }
+static int page_has_knobs(int p)                  /* page P shows a knob */
+{
+    knob_t k[4];
+    uint8_t keep = ui.page;
+    int n = 0;
+    ui.page = (uint8_t)p;
+    page_knobs(k);
+    ui.page = keep;
+    for (int i = 0; i < 4; i++)
+        n += k[i].name != 0;
+    return n;
+}
+static void list_knit_extras(void)                /* knit's Mod page extras (the Prophet's: a synced patch's master
+                                                   * quiet, the sweep on the pulse's width): no knob of their own */
+{
+    char lv[8];
+    const uint8_t *par = proj.trk[sel_trk()].par;
+    lv[0] = 0;
+    s_cat(num_s((uint32_t)((127 - par[TP_K1CUT] % 128) * 100 + 63) / 127u, lv), "%");
+    list_head("more knobs");
+    list_add(ACTION_NAME[A_K1LEVEL], lv, LK_PICK, A_K1LEVEL);
+    list_add(ACTION_NAME[A_KSWTO], par[TP_KSWTO] ? "osc 1 width" : "osc 2 pitch", LK_PICK, A_KSWTO);
+}
+static void list_tidy(void);
 static void list_build(void)
 {
-    int keep = ui.page, g = page_group(keep), trk = sel_trk(), b = PAGE_BTN[g].btn, knobs = 1, heads, i, j;
+    int keep = ui.page, g = page_group(keep), trk = sel_trk(), b = PAGE_BTN[g].btn, knobs = 1;
     static char rm[NDRUM][16], keep_t[12];
     lst.n = 0;
     if (lst.bt) {
@@ -4161,6 +4395,26 @@ static void list_build(void)
             lst.sel = (uint8_t)(lst.n ? lst.n - 1 : 0);
         if (lst.row[lst.sel].kind == LK_NOTE && lst.n > 1)
             lst.sel = 1;                             /* (the note is never picked) */
+        return;
+    }
+    if (lst.sub >= SM_PAGE) {                        /* a page's knobs, and what goes with them */
+        const int p = lst.sub - SM_PAGE;
+        list_page_knobs(p, 15u);
+        if (b == B_ENV && (p == P_MENV1 || p == P_MENV2))   /* (its target, sustain, loop) */
+            list_menv(p - P_MENV1);
+        if (p == P_KMOD && is_knit(trk))
+            list_knit_extras();
+        list_tidy();
+        return;
+    }
+    if (lst.sub == SM_PROJECTS) {
+        list_projects();
+        list_tidy();
+        return;
+    }
+    if (lst.sub) {
+        list_settings(lst.sub);
+        list_tidy();
         return;
     }
     if (steps_page(keep) && ui.held && is_seqt(trk)) {   /* a step held + SEL: its notes, to remove */
@@ -4198,6 +4452,7 @@ static void list_build(void)
         if (is_seqt(trk))
             list_steps(trk);
     } else if (keep == P_WEAVE) {
+        keep_t[0] = 0;
         if (wv_from(trk)) {
             int to = pat_first_empty(trk);
             if (to >= 0)
@@ -4205,9 +4460,26 @@ static void list_build(void)
             else
                 s_cat(keep_t, "all full");
             list_add(ACTION_NAME[A_WEAVE], keep_t, LK_ACTION, A_WEAVE);
+        } else {
+            list_add(ACTION_NAME[A_WEAVE], "no weave", LK_ACTION, A_WEAVE);
+            list_off();
         }
     } else if (keep == P_ARRANGE || keep == P_SONG) {
         list_home(keep);
+    } else if (b == B_GLO) {                         /* PROJECTS and SETTINGS from every GLO page, then the page's own */
+        char pj[24];                                 /* (list_add copies a value) */
+        pj[0] = 0;
+        if (proj_slot < NPROJ)
+            s_cat(num_s((uint32_t)proj_slot + 1u, s_cat(pj, "Project ")), " open");
+        else
+            s_cat(pj, "not saved");
+        list_menu(SM_NAME[SM_PROJECTS], pj, SM_PROJECTS);
+        list_menu(SM_NAME[SM_SETTINGS], 0, SM_SETTINGS);
+        if (slot_pg(keep) >= 0)
+            list_slot(keep);
+        else
+            list_glo_page(keep);
+        knobs = 0;
     } else if (slot_pg(keep) >= 0 || (b == B_EDIT && is_fx(trk))) {
         list_slot(slot_pg(keep) >= 0 ? keep : fx_pg(trk));
         knobs = 0;
@@ -4237,13 +4509,6 @@ static void list_build(void)
         knobs = 0;
     } else if (b == B_EDIT) {
         list_sound(trk);
-    } else if (b == B_GLO) {
-        list_projects();
-        if (list_is_setup(keep))
-            list_setup(g);
-        else
-            list_mix(g);
-        knobs = 0;
     }
     if (knobs) {                                     /* the button's knobs, page by page (FX: the page's own) */
         if (b == B_FX) {
@@ -4253,7 +4518,15 @@ static void list_build(void)
             }
             list_page_section(keep);
         }
-        else {
+        else if (lst.n) {                            /* actions above: each page's knobs one level down */
+            list_head("knobs");
+            for (int gi = 0; gi < group_n(g); gi++) {
+                const int pg = grp_page(g, gi);
+                if ((pg == P_SUB && slices_on(trk)) || !page_has_knobs(pg))   /* (Sub: its knobs are Slices') */
+                    continue;
+                list_menu(page_name_of(pg, trk), 0, SM_PAGE + pg);
+            }
+        } else {                                     /* knobs alone (LFO, ARP): page by page, as they are */
             int kmod = 0;
             for (int gi = 0; gi < group_n(g); gi++) {
                 const int pg = grp_page(g, gi);
@@ -4264,24 +4537,18 @@ static void list_build(void)
                 if (b == B_ENV && (pg == P_MENV1 || pg == P_MENV2))   /* (its target, sustain, loop) */
                     list_menv(pg - P_MENV1);
             }
-            if (kmod && is_knit(trk)) {          /* knit's extras (the Prophet's: a synced patch's master quiet, the
-                                                  * sweep on the pulse's width): no knob of their own */
-                static char lv[8];
-                const uint8_t *par = proj.trk[trk].par;
-                s_cat(num_s((uint32_t)((127 - par[TP_K1CUT] % 128) * 100 + 63) / 127u, lv), "%");
-                list_head("more knobs");
-                list_add(ACTION_NAME[A_K1LEVEL], lv, LK_PICK, A_K1LEVEL);
-                list_add(ACTION_NAME[A_KSWTO], par[TP_KSWTO] ? "osc 1 width" : "osc 2 pitch", LK_PICK, A_KSWTO);
-            }
+            if (kmod && is_knit(trk))
+                list_knit_extras();
         }
     }
+    list_tidy();
+}
+/* the sections' names where they head something (a name with nothing under it goes); the picked row in the list */
+static void list_tidy(void)
+{
+    int i, j;
     for (i = j = 0; i < lst.n; i++)
-        j += lst.row[i].kind != LK_HEAD;
-    heads = j > LIST_SHOWN || keep == P_MOD;         /* the sections' names only where the list is longer than the
-                                                      * screen (and none with nothing under it); the MOD page's always
-                                                      * (its "this lane" names the lane picked) */
-    for (i = j = 0; i < lst.n; i++)
-        if (lst.row[i].kind != LK_HEAD || (heads && i + 1 < lst.n && lst.row[i + 1].kind != LK_HEAD))
+        if (lst.row[i].kind != LK_HEAD || (i + 1 < lst.n && lst.row[i + 1].kind != LK_HEAD))
             lst.row[j++] = lst.row[i];
     lst.n = (uint8_t)j;
     if (lst.sel >= lst.n)
@@ -4294,6 +4561,13 @@ static void glyph_enter(int32_t x, int32_t y, uint16_t c)
     cv_rect(x + 2, y + 3, 1, 6, c);
     cv_rect(x + 1, y + 4, 1, 4, c);
     cv_rect(x, y + 5, 1, 2, c);
+}
+static void glyph_menu(int32_t x, int32_t y, uint16_t c)   /* a submenu: a chevron, 6 by 11 */
+{
+    for (int j = 0; j < 6; j++) {
+        cv_rect(x + j, y + j, 2, 1, c);
+        cv_rect(x + j, y + 10 - j, 2, 1, c);
+    }
 }
 static void glyph_pick(int32_t x, int32_t y, uint16_t c)
 {
@@ -4334,8 +4608,8 @@ static void list_paint(int32_t oy)
         int32_t ty = cap_y(y, LIST_RH - 1, &FONT_S) - 1;   /* (descenders clear the foot) */
         int on = i == lst.sel, k = lst.row[i].kind;
         const char *v = lst.row[i].val;
-        const int no = k == LK_ACTION && lst.row[i].id == A_EFFECT && v[0] == 'n';   /* (an effect with no memory there:
-                                                  * dimmed, SEL refuses it) */
+        const int no = (k == LK_ACTION && lst.row[i].id == A_EFFECT && v[0] == 'n') || lst.row[i].off;   /* (an effect
+                                                  * with no memory there, a row not usable now: dimmed, SEL refuses it) */
         uint16_t fg = on ? K_BG : no ? K_DIM : K_TEXT;
         if (k == LK_HEAD) {                          /* a section's name: small, a rule after it */
             int32_t e = cv_text(10, cap_y(y, LIST_HH, &FONT_XS) - 1, &FONT_XS, lst.row[i].name, K_DIM);
@@ -4368,9 +4642,13 @@ static void list_paint(int32_t oy)
                                                       : ty,
                          vf, v, room, fg);
             }
-            if (now)
+            if (no)
+                ;
+            else if (k == LK_MENU)
+                glyph_menu(212, ty + 2, fg);
+            else if (now)
                 glyph_pick(213, ty + 3, fg);
-            else if (!no)
+            else
                 glyph_enter(208, ty + 3, fg);
         }
     }
@@ -4979,6 +5257,8 @@ static void steps_head(int trk, char *nm, char *t)
             s_cat(nm, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
         if (is_drum(trk)) {
             s_cat(s_cat(t, steps_input_mode(trk) == INPUT_PAD ? "PAD " : "STEP "), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            if (shown_own(trk))
+                num_s((uint32_t)shown_own(trk), s_cat(t + s_len(t), " "));
             return;
         }
         if (steps_input_mode(trk) == INPUT_KEYS) {
@@ -5183,7 +5463,8 @@ static void draw_steps_as(void)
         return;
     }
     {
-    int trk = sel_trk(), drum = is_drum(trk), pt = cur_pat(trk), ph = eng_step[trk];
+    int trk = sel_trk(), drum = is_drum(trk), pt = cur_pat(trk), ph = shown_pos(trk);
+    const int slen = shown_len(trk);
     const tpat_t *tp = tpat(trk);
     uint32_t h = hash_u(hash_u(2166136261u, 0x57u), (uint32_t)trk | (uint32_t)pt << 4 | (uint32_t)ui.bar << 8 |
                                           (uint32_t)ui.held << 10 | (uint32_t)ui.dsound << 26);
@@ -5195,7 +5476,7 @@ static void draw_steps_as(void)
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
         h = hash_u(h, ui.rem[i]);
-    h = hash_u(h, lane_count(pats.lane));
+    h = hash_u(h, lane_count(pats.lane) | (uint32_t)slen << 8);
     if (!is_seqt(trk)) {
         h = hash_u(h, 0xFEu);
         if (!begin_main(h))
@@ -5228,7 +5509,7 @@ static void draw_steps_as(void)
     if (!LARGE)
         draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
     for (int i = 0; i < 16; i++) {
-        int s = ui.bar * 16 + i, in = s < tp_len(tp), held = ui.held >> i & 1u, on, implicit;
+        int s = ui.bar * 16 + i, in = s < slen, held = ui.held >> i & 1u, on, implicit;
         const step_t *st = pat_st(&pats, tp, s);
         int32_t x = ST_X + (i % 8) * ST_CW;
         int32_t y = ST_Y + (i / 8) * (ST_CH + 4) + (!LARGE && trk == AUX_BRAIN ? 2 : 0);
@@ -5423,7 +5704,7 @@ static void pic_wave(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
     int32_t dx = 40, dy = 22, ww = w - dx;
     float amp = (float)(h - dy - 6) / 2.0f, cy0 = (float)(y0 + h) - amp - 3.0f;
     if (wt_missing(t)) {                             /* (the installer writes them after an update) */
-        text_c(x0 + w / 2, y0 + h / 2 - 8, &FONT_XS, "reinstall LOOM-8", K_DIM);
+        text_c(x0 + w / 2, y0 + h / 2 - 8, &FONT_XS, GET_SOUNDS + (LARGE ? 8 : 0), K_DIM);
         return;
     }
     for (int fr = WT_PIC - 1; fr >= 0; fr--) {    /* (16 waves in the stack: the table's 8 frames and the crossfades
@@ -5862,11 +6143,11 @@ static const char *smp_missing(int idx)
     if (plat_sd_state() != 1)
         return "no card in the FM-1";
     return idx >= smp_factory() ? "put WAVs in /samples on the card"   /* (the samples page is the standard build's) */
-                                : "reinstall LOOM-8 for its sounds";   /* (the web installer copies them to the card) */
+                                : GET_SOUNDS;   /* (our installer copies them to the card) */
 #endif
     return idx >= smp_factory() ? "load a sample on the samples page"
          : idx >= SMP_BREAK && idx < SMP_BREAK + SMP_NBREAK ? "add the breaks on the samples page"
-         : "add sounds on the samples page";
+         : GET_SOUNDS;
 }
 static __attribute__((noinline)) void smp_col(int32_t x0, int32_t x, int32_t cy, int32_t wh, uint16_t c)
 {                                                /* (the waveform's column x, in color c) */
@@ -8268,41 +8549,7 @@ static void draw_glfo(void)
     }
     main_blit();
 }
-static void draw_setup(void)
-{
-    char ta[24], td[24];
-    uint32_t h = hash_u(2166136261u + proj.clock, 0x5E700u | (uint32_t)proj_slot | (uint32_t)proj.usb_full << 4 | (uint32_t)seq.ext << 8 |
-                                          (uint32_t)proj.rsv[0] << 12 | (uint32_t)proj.send_notes << 17 |
-                                          (uint32_t)proj.rsv[1] << 20 | (uint32_t)(proj.rsv[2] & AUTOSAVE_OFF) << 26);
-    bt_audio_text(ta);
-    bt_dev_text(td, "on", "off");
-    h = hash_s(hash_s(h, ta), td);
-    if (!begin_main(h))
-        return;
-    if (LARGE) {                                     /* large type: the rows the knobs under them do not show (clock,
-                                                      * notes, theme: their values right there), at 15 px */
-        setup_f = &LFONT_S;
-        setup_row(1, "tempo from", seq.ext ? "MIDI clock in" : "LOOM-8");
-        setup_row(17, "USB audio", USBA_NAME[proj.usb_full < 3u ? proj.usb_full : 0u]);
-        setup_row(33, "autosave", proj.rsv[2] & AUTOSAVE_OFF ? "off, press SAVE" : "on");
-        setup_row(49, "BT audio", ta);
-        setup_row(65, "BT MIDI", td);
-        setup_f = 0;
-        main_blit();
-        return;
-    }
-    setup_row(2, "tempo from", seq.ext ? "MIDI clock in" : "LOOM-8");
-    setup_row(16, "clock", CLOCK_ROW[proj.clock % SEQ_NCLK]);
-    setup_row(30, "notes out", proj.send_notes ? "yes" : "no");
-    setup_row(44, "USB audio", USBA_NAME[proj.usb_full < 3u ? proj.usb_full : 0u]);
-    setup_row(58, "autosave", proj.rsv[2] & AUTOSAVE_OFF ? "off, press SAVE" : "on");
-    setup_row(72, "BT audio", ta);
-    setup_row(86, "BT MIDI", td);
-    setup_row(100, "version", APP_VERSION);   /* (2026-11-27: in the theme's place, the THEME knob under it says it; the
-                                                * version was the Debug page's alone, a release without it) */
-    main_blit();
-}
-/* Voices (GLO, after Setup): the notes sounding of the most at once (16, fewer while the guard holds them), in the
+/* Voices (GLO, after LFO): the notes sounding of the most at once (16, fewer while the guard holds them), in the
  * card build the card's voices of CS_CARD_BUDGET (a dot a stereo voice: a mono one half, a fast one more), and the
  * notes cut for new ones by what was full: a track's six, all sixteen, the card */
 #if FM1B_SD
@@ -8355,7 +8602,7 @@ static uint32_t status_peak;                          /* the highest peak shown 
 static void draw_status(void)
 {
     char t[24], *e;
-    if (!LOOM_DIAG)                                  /* (a release has no Debug page: diag.h) */
+    if (!LOOM_DEBUGPG)                               /* (a release has no Debug page: diag.h) */
         return;
     uint32_t cpu = plat_cpu_pct(), peak = plat_cpu_peak_pct(), xr = plat_xruns();
     if (peak > status_peak)
@@ -8386,7 +8633,7 @@ static void draw_status(void)
         setup_row(66, "dropouts", t);
     }
     setup_row(LY(82, 53), "version", APP_VERSION);
-    setup_row(LY(98, 66), "909 cymbals", CYMBALS_OK() ? "installed" : "reinstall LOOM-8");
+    setup_row(LY(98, 66), "909 cymbals", CYMBALS_OK() ? "installed" : "missing");
     setup_f = 0;   /* (the resource region: the
                                                                                      * installer writes them) */
     main_blit();
@@ -8867,7 +9114,6 @@ static void draw_main(int trk)
     case P_MFILT: draw_mfilt(); break;
     case P_MASTER2: draw_slot(P_MASTER2); break;
     case P_GLFO: draw_glfo(); break;
-    case P_SETUP: draw_setup(); break;
 #if FM1B_SD
     case P_VOICES: draw_voices(); break;
 #endif

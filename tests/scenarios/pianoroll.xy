@@ -49,7 +49,7 @@ wait 50
 shot piano-roll-large.png
 large 0
 turn SELECT 1
-expect page Steps_2
+expect page Feel
 expect keysmode 1
 turn SELECT -1
 tap SEQ

@@ -13,6 +13,7 @@ discipline and Polly's menu paradigm.
 - **Read the manual**: [docs/MANUAL.md](docs/MANUAL.md), with a ten-minute quick start, every page and gesture, and screenshots
 - **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-loom/emu/>
 - **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-loom/install/>
+- **LOOM-8 SD**, for samples from a card: <https://charlesvestal.github.io/fm1-loom/install/card/>. It needs a FAT32 card of 32 GB or less, in the m-card mod or as a USB drive.
 - **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-loom/releases)
 
 Installing is at your own risk, though it's hard to get stuck: the web installer can put M-VAVE's
@@ -41,7 +42,10 @@ Orchestra 2 Community Edition (CC0). The fonts: Barlow and Terminus (SIL OFL 1.1
 Bluetooth MIDI and Bluetooth audio: Optimist's own stack by Henri David (MPL-2.0, in fm1-base), with Android's SBC
 encoder (Apache-2.0) and micro-ecc by Kenneth MacKay (BSD-2-Clause); the radio's start-up tables and calibration
 after JieLi's AC79 SDK (Apache-2.0).
+LOOM-8 SD's USB drives: the USB host's mass-storage code in felucca-bsp follows MDJ by Midlife Crisis Management
+(<https://mdj.mlcmgmt.workers.dev>, MPL-2.0).
 The idea of a browser emulator: Groove OS.
+The conductor's chord kept across a song's bar lines: a fix from [HeiaH-Shroom](https://github.com/HeiaH/HeiaH-Shroom), Lucien Kreiser's fork of LOOM-8.
 
 LOOM-8's way of working owes a great deal to teenage engineering's OP-XY; LOOM-8 is not affiliated with
 teenage engineering.

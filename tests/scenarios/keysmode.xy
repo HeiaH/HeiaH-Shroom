@@ -81,7 +81,7 @@ expect bar 2
 expect note 2 1 1 60
 tap PLAY
 turn SELECT 1
-expect page Steps_2
+expect page Feel
 expect keysmode 1
 tap EDIT
 expect keysmode 0

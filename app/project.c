@@ -432,14 +432,22 @@ void project_random_sounds(uint32_t seed)
                                                         * bt.c BT_AUDIO_ON, BT_MIDI_OFF */
 #define CPU_396 4u                                     /* rsv[3]: the CPU at 396 MHz from the next start (Setup's CPU:
                                                         * app_cpu_396 below; 360 by default) */
-#define DEV_BITS3 (1u | 2u | CPU_396)                  /* rsv[3]: pages.c CC_IN_ENDLESS, MOD_VIEW_OFF, CPU_396 (8, 16:
+#define DEV_BITS3 (1u | 2u | CPU_396 | 128u)                 /* rsv[3]: pages.c CC_IN_ENDLESS, MOD_VIEW_OFF, CPU_396, OTHER_CH_OFF (8, 16:
                                                         * free; LACE MODES had them for an evening: cleared at a load) */
-static struct { uint8_t theme, bits, bits3, lights, clock, notes, usb; } dev;
+#ifndef DRIVE_USB
+#define DRIVE_USB 0u                                   /* (a build without the card) */
+#endif
+#ifndef USB_HOST_ON
+#define USB_HOST_ON 0u
+#endif
+#define DEV_BITS9 (DRIVE_USB | USB_HOST_ON | AUD_ALWAYS | AUD_NEVER)   /* rsv[9]: app.h DRIVE_USB, USB_HOST_ON, AUDITION */
+static struct { uint8_t theme, bits, bits3, bits9, lights, clock, notes, usb; } dev;
 void project_device_get(void)
 {
     dev.theme = proj.rsv[1];
     dev.bits = (uint8_t)(proj.rsv[2] & DEV_BITS);
     dev.bits3 = (uint8_t)(proj.rsv[3] & DEV_BITS3);
+    dev.bits9 = (uint8_t)(proj.rsv[9] & DEV_BITS9);
     dev.lights = proj.lights;
     dev.clock = proj.clock;                               /* (Setup sets them and seq's together) */
     dev.notes = proj.send_notes;
@@ -450,6 +458,7 @@ void project_device_put(void)
     proj.rsv[1] = dev.theme;
     proj.rsv[2] = (uint8_t)((proj.rsv[2] & ~DEV_BITS) | dev.bits);
     proj.rsv[3] = (uint8_t)((proj.rsv[3] & ~DEV_BITS3) | dev.bits3);
+    proj.rsv[9] = (uint8_t)((proj.rsv[9] & ~DEV_BITS9) | dev.bits9);
     proj.lights = dev.lights;
     proj.clock = dev.clock;
     proj.send_notes = dev.notes;
@@ -1402,11 +1411,14 @@ int project_last_slot(void)
 }
 /* fm1-base's start (app.h APP_CPU_396), before anything of LOOM-8's: the CPU at 396 MHz when Setup's CPU says so in the
  * project that opens at power-on (the slot saved last: its header's save count, read raw as project_last_slot does) */
-int app_cpu_396(void)
+int app_cpu_396(void)                             /* a debug build's choice only: a release runs at 360 MHz, whatever
+                                                   * an earlier release saved (2026-12-12) */
 {
     uint8_t h[COUNT_AT + 4u];
     uint32_t best = 0, c;
     int on = 0;
+    if (!DEBUG_BUILD)
+        return 0;
     for (int s = 0; s < NPROJ; s++)
         if (plat_store_head(OBJ_PROJ(s, 0), h, sizeof h) == (int)sizeof h && get32(h) == PROJ_MAGIC &&
             FORMAT_OK(get32(h + 4)) && (c = get32(h + COUNT_AT)) > best) {
