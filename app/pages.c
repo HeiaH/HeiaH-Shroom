@@ -2886,6 +2886,11 @@ static __attribute__((noinline)) void draw_brain_steps_head(const brain_steps_he
 }
 
 static void draw_step_bar_tabs(int len, int playing_bar, int x, int large);
+static int piano_roll_page(int trk)
+{
+    return ui.page == P_STEPS && trk < NTRK && steps_input_mode(trk) == INPUT_KEYS &&
+           !ui.chordmode && pl_type(trk) != PL_RAND;
+}
 static void steps_head(int trk, char *nm, char *t);
 static void draw_tag(void)
 {
@@ -2912,6 +2917,9 @@ static void draw_tag(void)
             brain_steps_head(&harmony);
             h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
             nm[0] = hd[0] = 0;
+        } else if (piano_roll_page(sel_trk())) {
+            nm[0] = 0;
+            s_cat(hd, "Piano roll");
         } else
             steps_head(sel_trk(), nm, hd);
         nb = grid ? 0 : (tp_len(tp) + 15) / 16;
@@ -5081,6 +5089,78 @@ static void draw_drum_grid(int trk)
             cv_round(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, bg);
             if (col == cursor)
                 cv_frame(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, K_REC, bg);
+        }
+    }
+    main_blit();
+}
+
+/* The KEYS keyboard's pitch range and one bar of the existing pattern. */
+static void draw_piano_roll(int trk)
+{
+    const tpat_t *tp = tpat(trk);
+    const int first = ui.bar * 16;
+    const int end = clampi(tp_len(tp) - first, 0, 16);
+    const int low = KEY_BASE + ui.oct * 12;
+    const int play = playing() ? (int)eng_step[trk] - first : -1;
+    const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
+    const int x0 = 38, cw = 12, top = LARGE ? 4 : 24;
+    const int rh = (MAIN_H - top - 4) / NKEYS;
+    const int gate = cw * clampi(tp->nlen, 0, 100) / 100;
+    uint32_t hash = hash_u(2166136261u, 0xD7u);
+    char label[8];
+
+    if (!main_r0) {
+        hash = hash_u(hash, (uint32_t)trk | (uint32_t)ui.bar << 4 | (uint32_t)low << 8 |
+                            (uint32_t)LARGE << 16 | (uint32_t)cur_pat(trk) << 17);
+        hash = hash_u(hash_u(hash_u(hash, (uint32_t)play), (uint32_t)cursor), (uint32_t)gate);
+        hash = hash_u(hash, (uint32_t)tp_len(tp));
+        for (int step = 0; step < first + end; step++) {
+            const step_t *st = pat_st(&pats, tp, step);
+            uint32_t notes = 0;
+            for (int j = 0; j < SN; j++)
+                notes |= (uint32_t)st->note[j] << (8 * j);
+            if (notes)
+                hash = hash_u(hash_u(hash, notes), (uint32_t)step << 8 | st->len);
+        }
+    }
+    if (!begin_main(hash))
+        return;
+
+    if (!LARGE) {
+        cv_text(5, 0, &LFONT_XS, "KEYS / PIANO ROLL", K_TEXT);
+        draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
+    }
+    for (int row = 0; row < NKEYS; row++) {
+        const int pitch = low + NKEYS - 1 - row;
+        const int y = top + row * rh;
+        const int black = 0x54Au >> (pitch % 12) & 1u;
+        cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
+        if (pitch % 12 == 0) {
+            note_name(pitch, label);
+            cv_text(5, y - 4, &LFONT_XS, label, K_TEXT);
+        }
+        cv_rect(x0, y, end * cw, rh - 1, black ? K_BG : K_PANEL);
+    }
+    for (int col = 0; col < end; col += 4)
+        cv_rect(x0 + col * cw, top, 1, NKEYS * rh, K_LINE);
+    if (play >= 0 && play < end)
+        cv_rect(x0 + play * cw, top, cw, NKEYS * rh, K_NOW_T);
+    if (cursor >= 0 && cursor < end)
+        cv_rect(x0 + cursor * cw, top, 1, NKEYS * rh, K_REC);
+
+    for (int step = 0; step < first + end; step++) {
+        const step_t *st = pat_st(&pats, tp, step);
+        const int x = (step - first) * cw;
+        const int width = st->len ? step_len_q(st->len) * (cw / 4) : gate;
+        const int from = x < 0 ? 0 : x;
+        const int to = clampi(x + (width > 1 ? width : 2), 0, end * cw);
+        if (to <= from)
+            continue;
+        for (int j = 0; j < SN; j++) {
+            const int pitch = st->note[j] - low;
+            if ((unsigned)pitch < NKEYS)
+                cv_rect(x0 + from, top + (NKEYS - 1 - pitch) * rh, to - from, rh - 1,
+                        step - first == play ? K_NOW : K_SEL);
         }
     }
     main_blit();
@@ -8687,6 +8767,8 @@ static void draw_main(int trk)
     case P_STEPS: case P_BAR:
         if (ui.page == P_STEPS && steps_input_mode(trk) == INPUT_PAD)
             draw_drum_grid(trk);
+        else if (piano_roll_page(trk))
+            draw_piano_roll(trk);
         else if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
             if (ui.chord_pool)
                 draw_step_pool();

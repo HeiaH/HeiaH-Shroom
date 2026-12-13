@@ -12,7 +12,9 @@ case $0 in */*) cd -- "${0%/*}";; esac      # (the repository: this script's fol
 # ld.lld (the open toolchain, fm1.toml): strings that end another share its bytes (-O2), and functions of the same code
 # are kept once (--icf=safe: never one whose address is taken, -faddrsig's tables). 3.7 KB of flash (2026-12-04)
 : "${FM1B_OPEN_LDFLAGS=-O2 --icf=safe}" "${FM1B_OPEN_CFLAGS=-faddrsig}"
-export JIELI_TOOLCHAIN AC79_SDK FM1B_OPEN_LDFLAGS FM1B_OPEN_CFLAGS
+# Make more room in the app slot by outlining repeated code in the UI/platform unit.
+: "${FM1B_OPEN_UNITY_CFLAGS=-mllvm -enable-machine-outliner=always}"
+export JIELI_TOOLCHAIN AC79_SDK FM1B_OPEN_LDFLAGS FM1B_OPEN_CFLAGS FM1B_OPEN_UNITY_CFLAGS
 PY="${PYTHON:-python3}"
 # a release leaves the diagnostics out (app/diag.h LOOM_DIAG; tools/gen_build.py), DEVTEST keeps them
 LOOM_RELEASE=0; prev=
