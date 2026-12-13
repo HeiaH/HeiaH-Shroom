@@ -8735,6 +8735,35 @@ static void draw_mod(void)
     }
     main_blit();
 }
+static int seq_help_context(int trk)
+{
+    return steps_keyboard_mode(trk) != INPUT_STEP && !ui.held && !ui.chordmode &&
+           !ui.ask && !lst.open;
+}
+
+static int seq_help_visible(int trk)
+{
+    const uint32_t seq_button = 1u << B_SEQ;
+    return seq_help_context(trk) && ui.btn == seq_button && !(ui.btn_used & seq_button) &&
+           plat_ms() - ui.btn_t[B_SEQ] >= 250u;
+}
+
+static void draw_seq_help(int trk)
+{
+    const int mode = steps_input_mode(trk);
+    const int from_bar = !playing() && ui.bar && !seq.rec && !seq.rec_wait;
+    if (!begin_main(hash_u(0x53455148u, (uint32_t)trk | (uint32_t)mode << 4 | (uint32_t)from_bar << 8)))
+        return;
+    cv_text(8, 0, &LFONT_B, "SEQ shortcuts", K_TEXT);
+    cv_text(8, 19, &LFONT_XS, mode == INPUT_STEP ? "SEL   open performance mode" : "SEL   open STEP editor", K_TEXT);
+    if (mode == INPUT_STEP)
+        cv_text(8, 33, &LFONT_XS, is_drum(trk) ? "BLACK   select a sound" : "KEYS   play notes", K_TEXT);
+    cv_text(8, 47, &LFONT_XS, mode == INPUT_KEYS ? "OCT +/-   shift keyboard octave" : "OCT +/-   transpose pattern", K_TEXT);
+    if (from_bar)
+        cv_text(8, 61, &LFONT_XS, "PLAY   start at displayed bar", K_TEXT);
+    main_blit();
+}
+
 static void draw_main(int trk);
 static void draw_page(void)
 {
@@ -8761,6 +8790,10 @@ static void draw_page(void)
 }
 static void draw_main(int trk)
 {
+    if (seq_help_visible(trk)) {
+        draw_seq_help(trk);
+        return;
+    }
     switch (ui.page) {
     case P_ARRANGE: draw_arrange(); break;
     case P_SONG: draw_song(); break;

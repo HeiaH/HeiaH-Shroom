@@ -2501,6 +2501,10 @@ static void button_up(int b)
         lst.open = 0;
         return;
     }
+    if (b == B_SEQ && seq_help_context(sel_trk()) && plat_ms() - ui.btn_t[B_SEQ] >= 250u) {
+        ui.seq_tap = 0;
+        return;
+    }
     if (b == B_SEQ && !ui.btn && !ui.ask && !lst.open && !ui.held && !ui.chordmode &&
         plat_ms() - ui.btn_t[B_SEQ] <= SEQ_DOUBLE_MS) {
         uint32_t now = plat_ms();
@@ -2624,7 +2628,7 @@ static void holds(void)
 {
     uint32_t now = plat_ms();
     for (int b = 0; b < NB; b++)
-        if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
+        if (ui.btn == 1u << b && !ui.keys && b != B_HOME && (b != B_SEQ || !seq_help_context(sel_trk())) && !(ui.btn_used >> b & 1u) &&
             now - ui.btn_t[b] >= CARD_MS) {
             ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
