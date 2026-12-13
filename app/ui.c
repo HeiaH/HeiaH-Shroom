@@ -5865,7 +5865,7 @@ static int keys_seq_pulse(void)
 
 static void leds(void)
 {
-    uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
+    uint32_t b = 0, k = 0, mid = 0, i;
     int trk = sel_trk(), rec = recording(), mode = steps_input_mode(trk);
     uint32_t note_lights = keys_note_lights(proj.lights && mode == INPUT_KEYS ? trk : -1);
     if (playing())
@@ -5926,16 +5926,12 @@ static void leds(void)
                     k |= 1u << WHITE_K[i];
             k |= 1u << kit_mute_hold();
         } else if (ui.page == P_ARRANGE) {       /* the page of scenes on the white keys (scene_pg) */
-            int f = ui.scene_pg * 16;
-            for (i = 0; i < 16; i++)
-                if (pats.scene[f + i].used)
-                    dim |= 1u << WHITE_K[i];
             if (cur_scene() / 16 == ui.scene_pg)
                 k |= 1u << WHITE_K[cur_scene() % 16];
             if (playing() && seq.cue < NSCENE && seq.cue / 16 == ui.scene_pg && seq.cue != cur_scene() &&
                 (seq.step_tick & 3u) < 2u)
                 k |= 1u << WHITE_K[seq.cue % 16];        /* the scene cued blinks on the beat */
-            for (i = 0; i <= MOD_BIT; i++)           /* a track's black key: off muted, full the selected, mid the rest
+            for (i = 0; i <= MOD_BIT; i++)           /* a track's black key: dim muted, full the selected, mid the rest
                                                       * (11: the MOD track) */
                 if (!(seq.mute >> i & 1u)) {
                     if (i == MOD_BIT ? mod_sel() : (int)i == trk && !mod_sel())
@@ -5949,14 +5945,12 @@ static void leds(void)
                 if (!(mix_keys(t) >> i & 1))
                     k |= 1u << WHITE_K[i];
             k |= 1u << mix_kit_hold();
-        } else if (ui.page == P_MIX) {           /* Mix's black keys: T1-T8 off muted at the mixer (or out of a solo),
-                                                  * dim wet only, full the selected, mid the rest; then FX I and FX II */
+        } else if (ui.page == P_MIX) {           /* Mix's black keys: T1-T8 dim muted or wet-only, full the selected, mid the rest;
+                                                  * then FX I and FX II */
             static const uint8_t MT[10] = {0, 1, 2, 3, 4, 5, 6, 7, AUX_FX1, AUX_FX2};
             for (i = 0; i < 10; i++) {
                 const int st = MT[i] >= NTRK ? MIX_ON : eng_amix[MT[i]];   /* (as mix_send gave the engine) */
-                if (st == MIX_WET)
-                    dim |= 1u << BLACK_K[i];
-                else if (st == MIX_ON && MT[i] == trk)
+                if (st == MIX_ON && MT[i] == trk)
                     k |= 1u << BLACK_K[i];
                 else if (st == MIX_ON)
                     mid |= 1u << BLACK_K[i];
@@ -5988,7 +5982,8 @@ static void leds(void)
             }
         }
     }
-    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec);
+    const uint32_t key_glow = proj.lights ? (1u << NKEYS) - 1u : 0u;
+    loom_lights(b, k, proj.lights == 1, key_glow & ~k, rec);
     plat_lights_mid(0, mid & ~k);
 }
 

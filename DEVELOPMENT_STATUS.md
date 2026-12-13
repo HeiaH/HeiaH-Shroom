@@ -161,3 +161,7 @@ Die Transposition in LOOM-8 ist beabsichtigt. Bei C-Dur, Diatonic und Degree +5 
 Der ursprüngliche Projektstand mit dem Sprung auf +5 liegt hier nicht vor. Ein Conductor-Event nach vier Vierteln und ein Song-Scene-Abruf an der Taktgrenze sind reproduzierbare Ursachen mit unterschiedlichen Auslösern. Für den Abgleich am FM-1 sind die tatsächlich aktive Song-Scene, das aktive Conductor-Pattern, seine Schrittauflösung und der Follow-Quelltrack relevant.
 
 Der Host-Test `conductortranspose.xy` prüft neutrale Eingabe, aktive und ausgeschaltete Diatonic-Transposition, Notenende nach Degree-Wechsel, Overdub und Wiedergabe ohne doppelte Transposition, acht neutrale Takte, C–Am–F–G mit unveränderten Bassnoten, eine wiederholte Song-Scene und das Laden eines neutralen Projekts mit zuvor gehaltener Conductor-Taste. Alle 137 Host-Szenarien und die Sequencer-Unit-Tests bestanden. Der FM-1-Build 0.0.7 belegt 596.184 B Flash und 484.136 B SRAM. OTA und Loader wurden von 0.0.6 auf 0.0.7 simuliert.
+
+### Grundlicht in 0.0.8
+
+Bei `LIGHTS on` und `LIGHTS keys` leuchten alle 27 Klaviaturtasten auf der schwächsten regulären Stufe des FM-1 (DIM LO). Mittlere und helle Anzeigen bleiben darüber sichtbar. `LIGHTS off` schaltet die Klaviaturbeleuchtung aus. Die Hardware nutzt dieselbe Dimmstufe für das Grundlicht der Funktionstasten. In Arrange und Mix belegen inaktive Tasten jetzt ebenfalls die bisherige schwächste Stufe.
