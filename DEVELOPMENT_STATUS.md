@@ -187,3 +187,11 @@ Der öffentliche [SHRUB Operation Guide](https://shrub.audio/guide/#drums) besch
 Die Steps-Ansicht zeigt live Tonart und Skala, die aktive römische Stufe mit Referenznote (Dur groß, Moll klein) und den Follow-Modus der zuletzt gewählten Instrumentenspur. Ist sie selbst die Harmoniequelle, steht dort `source`. Im Transpose-Modus ist der Halbtonabstand sichtbar. In großer Schrift stehen dieselben Infos im Bereich unter den Steps. Der Test `conductorstatus.xy` prüft den Wechsel von I auf V beim Abspielen, die direkte Auswahl von VI per Live-Taste und die Darstellung mit anderer Spurrolle und Schriftgröße.
 
 Der FM-1-Build 0.0.11 belegt 597.940 von 597.948 Bytes im App-Slot. Im Simulator wurden 139 Host-Szenarien ausgeführt. Die OTA- und Loader-Simulation von 0.0.10 auf 0.0.11 ist bestanden. Die Lesbarkeit der beiden Zeilen bleibt am FM-1 zu prüfen.
+
+### Erste Piano Roll in 0.0.12
+
+Die erste SEQ-Seite zeigt bei melodischen Patterns im KEYS-Modus eine Piano Roll. Die 27 sichtbaren Halbtöne folgen der Spieloktave. Die Ansicht zeigt die gespeicherte Tonhöhe und Gate-Länge als Balken, Akkorde als mehrere gleichzeitige Balken und den Playhead als Spalte. Über die Taktgrenze gehaltene Noten bleiben im Folgetakt sichtbar. Live-Aufnahmen erscheinen aus denselben Pattern-Daten. SEQ doppelt wechselt zum Step-Editor. Steps 2, Chord-Editor und die speziellen Random-Pattern-Zellen bleiben erreichbar.
+
+Der Open-LLVM-Build verwendet Machine Outlining für die gemeinsame App- und Plattform-Einheit. Der Referenz-Build ohne Piano Roll schrumpfte von 597.940 auf 594.780 Bytes. Die separat kompilierten DSP- und Sequencer-Einheiten behalten ihre Optimierungseinstellungen. Auf dem FM-1 sind die Bildschirmlesbarkeit sowie Audio und Eingaben während einer längeren Session zu prüfen.
+
+Die Firmware 0.0.12 belegt 595.596 von 597.948 Bytes im App-Slot, mit 2.352 Bytes Reserve. Alle 140 Host-Szenarien bestanden. `pianoroll.xy` prüft laufenden Transport, den Taktwechsel, die Live-Aufnahme, OCT, große Schrift und den Wechsel zu STEP. OTA und Loader wurden beim Wechsel von 0.0.11 auf 0.0.12 simuliert.
