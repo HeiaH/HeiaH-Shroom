@@ -165,3 +165,11 @@ Der Host-Test `conductortranspose.xy` prüft neutrale Eingabe, aktive und ausges
 ### Grundlicht in 0.0.8
 
 Bei `LIGHTS on` und `LIGHTS keys` leuchten alle 27 Klaviaturtasten auf der schwächsten regulären Stufe des FM-1 (DIM LO). Mittlere und helle Anzeigen bleiben darüber sichtbar. `LIGHTS off` schaltet die Klaviaturbeleuchtung aus. Die Hardware nutzt dieselbe Dimmstufe für das Grundlicht der Funktionstasten. In Arrange und Mix belegen inaktive Tasten jetzt ebenfalls die bisherige schwächste Stufe.
+
+### Erstes Drum Grid in 0.0.9
+
+Die erste SEQ-Seite zeigt bei Drum-Tracks im PAD-Modus ein Grid mit 16 Steps pro Takt und sechs Drum-Lanes. Bei Large Type sind fünf Lanes sichtbar. Das zuletzt gespielte Pad wählt und markiert die Lane. Bei Pads außerhalb des sichtbaren Ausschnitts wechselt das Grid zum passenden Ausschnitt. Die Playhead-Spalte und der bestehende Taktwechsel bleiben sichtbar. Die Grid-Ansicht liest die vorhandenen Kit-Masken direkt aus dem Pattern. Dadurch erscheinen neue Hits während der Aufnahme ohne Kopie der Sequencer-Daten. SEQ doppelt wechselt zur gewohnten Step-Bearbeitung. SELECT öffnet Steps 2 mit der ursprünglichen Ansicht und den vorhandenen Taktreglern.
+
+`drumgrid.xy` prüft PAD, den Taktwechsel bei laufendem Transport, Live-Aufnahme, Steps 2 und den Wechsel zu STEP. Screenshots decken beide Lane-Ausschnitte und Large Type ab. Lautstärke, Parameter-Locks und Step Tricks sind in diesem ersten Grid noch ohne eigene Kennzeichnung. Die Detailansicht erreicht man weiter über STEP oder Steps 2. Anzeige und Bedienung am FM-1 stehen zum Test aus.
+
+Alle 138 Host-Szenarien bestanden. Der Firmware-Build 0.0.9 belegt 596.880 B im Flash und 484.136 B SRAM. OTA und Loader wurden beim Wechsel von 0.0.8 auf 0.0.9 simuliert.

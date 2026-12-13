@@ -4937,6 +4937,61 @@ static void steps_head(int trk, char *nm, char *t)
         e = note_name(ui.rem[i], e);
     }
 }
+/* One bar of the kit's existing pattern, shown as a lane per sound. */
+static void draw_drum_grid(int trk)
+{
+    const tpat_t *tp = tpat(trk);
+    const int first = ui.bar * 16;
+    const int len = tp_len(tp);
+    const int play = playing() ? (int)eng_step[trk] - first : -1;
+    const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
+    const int sound = ui.dsound % NDRUM;
+    const int rows = LARGE ? 5 : 6;
+    const int lane = clampi(sound / rows * rows, 0, NDRUM - rows);
+    const int x0 = 53, cw = 11, top = 25;
+    const int rh = (MAIN_H - top - 4) / rows;
+    uint16_t masks[16];
+    uint32_t h = hash_u(2166136261u, 0xD6u);
+    char t[20];
+
+    h = hash_u(h, (uint32_t)trk | (uint32_t)cur_pat(trk) << 4 | (uint32_t)ui.bar << 8 |
+                  (uint32_t)sound << 16 | (uint32_t)LARGE << 24);
+    h = hash_u(h, (uint32_t)len);
+    h = hash_u(hash_u(h, (uint32_t)play), (uint32_t)cursor);
+    for (int col = 0; col < 16; col++) {
+        masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
+        h = hash_u(h, masks[col]);
+    }
+    if (!begin_main(h))
+        return;
+
+    cv_text(5, 0, &LFONT_XS, "PAD GRID", K_TEXT);
+    num_s((uint32_t)((len + 15) / 16), s_cat(num_s(ui.bar + 1u, s_cat(t, "BAR ")), "/"));
+    text_r(232, 0, &LFONT_XS, t, K_DIM);
+    for (int col = 0; col < 16; col += 4) {
+        num_s((uint32_t)col + 1u, t);
+        text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, K_DIM);
+    }
+    for (int row = 0; row < rows; row++) {
+        const int drum = lane + row, y = top + row * rh;
+        if (drum == sound)
+            cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
+        text_fit(6, cap_y(y, rh, &LFONT_XS), &LFONT_XS, DL_SOUND_NAME[drum], x0 - 9,
+                 drum == sound ? K_SEL : K_DIM);
+        for (int col = 0; col < 16 && first + col < len; col++) {
+            const int x = x0 + col * cw;
+            const int hit = masks[col] >> drum & 1u;
+            const uint16_t bg = col == play ? (hit ? K_NOW : K_NOW_T) :
+                                hit ? (drum == sound ? K_SEL : K_TEXT) :
+                                col % 4 == 0 ? K_LINE : K_PANEL;
+            cv_round(x, y + 2, cw - 2, rh - 4, 2, bg);
+            if (col == cursor)
+                cv_frame(x, y + 2, cw - 2, rh - 4, 2, K_REC, bg);
+        }
+    }
+    main_blit();
+}
+
 static void draw_steps_as(void);
 static void draw_steps(void)                         /* large type: the cells in today's faces (eight across) */
 {
@@ -8538,8 +8593,10 @@ static void draw_main(int trk)
     switch (ui.page) {
     case P_ARRANGE: draw_arrange(); break;
     case P_SONG: draw_song(); break;
-    case P_STEPS: case P_BAR:                        /* (P_BAR: SEQ's second page of knobs, the same steps; 2026-12-04) */
-        if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
+    case P_STEPS: case P_BAR:
+        if (ui.page == P_STEPS && steps_input_mode(trk) == INPUT_PAD)
+            draw_drum_grid(trk);
+        else if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
             if (ui.chord_pool)
                 draw_step_pool();
             else
