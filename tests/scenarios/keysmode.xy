@@ -1,0 +1,95 @@
+# The melodic track plays through the same keyboard route while Steps stays visible.
+wait 300
+bpm 120
+turn ALGO 1
+expect trk 2
+tap SEQ
+expect page Steps
+expect keysmode 0
+pat 2 1 32
+step 2 1 1 60 100
+step 2 1 4 55 100
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 1
+expect padmode 0
+expect page Steps
+
+# Move the keyboard up an octave with a chord held. Releasing it must
+# release the pitches that were actually played and leave the pattern intact.
+key 0 down
+key 4 down
+key 7 down
+wait 40
+tap OCT+
+expect note 2 1 1 60
+key 0 up
+key 4 up
+key 7 up
+wait 50
+expect keysheld 0
+expect note 2 1 2 0
+
+# Overdub a chord using the existing recorder with the keyboard an octave up.
+press REC
+turn K4 1
+release REC
+tap PLAY
+wait 230
+tap REC
+expect rec 1
+key 0 down
+key 4 down
+key 7 down
+wait 40
+tap REC
+expect rec 0
+expect noteat 2 1 4 1 55
+expect noteat 2 1 4 2 65
+expect noteat 2 1 4 3 69
+expect noteat 2 1 4 4 72
+# Switch while notes are down, then release them normally in STEP.
+press SEQ
+tap SEL
+release SEQ
+expect playing 1
+expect page Steps
+expect keysmode 0
+key 0 up
+key 4 up
+key 7 up
+wait 50
+expect keysheld 0
+expect tkmiss 0
+tap PLAY
+expect playing 0
+expect note 2 1 1 60
+tapkey w7
+expect note 2 1 8 65
+
+# KEYS is local to the instrument's Steps pages, and the kit still uses PAD.
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 1
+tap PLAY
+wait 2100
+expect bar 2
+tap OCT-
+expect bar 2
+expect note 2 1 1 60
+tap PLAY
+turn SELECT 1
+expect page Steps_2
+expect keysmode 1
+tap EDIT
+expect keysmode 0
+tap SEQ
+turn ALGO -1
+expect trk 1
+press SEQ
+tap SEL
+release SEQ
+expect padmode 1
+expect keysmode 0

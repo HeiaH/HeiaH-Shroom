@@ -61,7 +61,7 @@ void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, i
         b = (b & ~play) | (buttons & play ? LED_PLAY_GREEN : 0u);
         dim = (dim & ~play) | (dim & play ? LED_PLAY_GREEN : 0u);
     }
-    plat_lights(b, keys, dim, dim_keys & ~keys, glow || dim_keys ? 2 : 0);
+    plat_lights(b, keys, dim, dim_keys & ~keys, glow || dim_keys ? 1 : 0);
 }
 
 /* what the resource region holds (res.c), found again: before the splash, and by app_ui_init (the installer may have

@@ -1705,7 +1705,7 @@ static void track_select(int t)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
-    ui.pad_mode = 0;
+    ui.seq_tap = 0;
     proj.trk_sel = (uint8_t)t;
     if (!is_aux(t))
         ui.last_inst = (uint8_t)t;
@@ -1794,9 +1794,12 @@ static int page_btn_held(int b)
     return (ui.btn >> b & 1u) && PAGE_BTN[page_group(ui.page)].btn == b;
 }
 static int tk_take(int k, int trk, int note);   /* (below: the keys on time) */
+static uint32_t keys_input_lights;
 static void keyboard_down(int k)
 {
     int trk = sel_trk(), b = ordinal(BLACK_K, 11, k), srec = ui.rec_armed && !playing();
+    if (steps_input_mode(trk) == INPUT_KEYS)
+        keys_input_lights |= 1u << k;
     if (trk == AUX_BRAIN) {
         ui.kmode[k] = KM_BRAIN;
         ui.knote[k] = (uint8_t)key_note(k);
@@ -2079,7 +2082,7 @@ static void key_down(int k)
                 step_chord_key(note);
             return;
         }
-        if (ui.pad_mode && is_drum(trk)) {
+        if (steps_input_mode(trk) != INPUT_STEP) {
             keyboard_down(k);
             return;
         }
@@ -2256,7 +2259,7 @@ static int key_plays(int k, int *tr, int *nt)
             return 0;
         if (steps_page(p) && trk == AUX_WEAVE)
             return 0;
-        if (steps_page(p) && !(ui.pad_mode && is_drum(trk))) {
+        if (steps_page(p) && steps_input_mode(trk) == INPUT_STEP) {
             if (!is_seqt(trk) || (p == P_STEPS && ui.chordmode && !is_drum(trk)) || !recording)
                 return 0;
             if (b >= 0 && is_drum(trk) && (ui.btn >> B_SEQ & 1u) && !ui.held && !ui.rec_armed && !seq.rec &&
@@ -2480,12 +2483,33 @@ static void button_down(int b)
     if (b == B_PLAY)
         play_press();
 }
+static void keyboard_octave(int d)
+{
+    char t[4];
+    ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
+    t[0] = ui.oct < 0 ? '-' : '+';
+    t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
+    t[2] = 0;
+    say("OCTAVE", t);
+}
+
+#define SEQ_DOUBLE_MS 300u
 static void button_up(int b)
 {
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
         ui.ask = 0;
         lst.open = 0;
         return;
+    }
+    if (b == B_SEQ && !ui.btn && !ui.ask && !lst.open && !ui.held && !ui.chordmode &&
+        plat_ms() - ui.btn_t[B_SEQ] <= SEQ_DOUBLE_MS) {
+        uint32_t now = plat_ms();
+        if (steps_keyboard_mode(sel_trk()) != INPUT_STEP && ui.seq_tap && now - ui.seq_tap <= SEQ_DOUBLE_MS) {
+            ui.step_mode_mask ^= (uint16_t)(1u << sel_trk());
+            ui.seq_tap = 0;
+            return;
+        }
+        ui.seq_tap = now;
     }
     if (b != B_HOME && b != B_SEL && b != B_SAVE && b != B_REC && b != B_PLAY && b != B_OCTDN && b != B_OCTUP) {
         ui.ask = 0;
@@ -2537,11 +2561,7 @@ static void button_up(int b)
         int d = b == B_OCTUP ? 1 : -1;
         char t[12];
         if (ui.chordmode && ui.page == P_STEPS) {   /* chord mode: the keyboard's octave, not the step's nudge or bar */
-            ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
-            t[0] = ui.oct < 0 ? '-' : '+';
-            t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
-            t[2] = 0;
-            say("OCTAVE", t);
+            keyboard_octave(d);
             break;
         }
         if (ui.held && steps_page(ui.page) && is_seqt(sel_trk())) {   /* a step held: its nudge */
@@ -2568,6 +2588,10 @@ static void button_up(int b)
             say(d > 0 ? "SKIP" : "BACK", t);
             break;
         }
+        if (steps_input_mode(sel_trk()) == INPUT_KEYS) {
+            keyboard_octave(d);
+            break;
+        }
         if (steps_page(ui.page) && (ui.btn >> B_SEQ & 1u) && !home_held()) {
             pattern_octave(sel_trk(), d);           /* SEQ held: the pattern's notes an octave down or up */
             break;
@@ -2587,11 +2611,7 @@ static void button_up(int b)
             say("BAR", t);
             break;
         }
-        ui.oct = (int8_t)clampi(ui.oct + d, -4, 4);
-        t[0] = ui.oct < 0 ? '-' : '+';
-        t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
-        t[2] = 0;
-        say("OCTAVE", t);
+        keyboard_octave(d);
         break;
     }
     default:
@@ -4957,6 +4977,15 @@ static void act_save_slot(int slot)
     } else
         do_save_slot();
 }
+static uint16_t initial_step_mode_mask(void)
+{
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+    /* Existing simulator fixtures start in STEP unless they exercise the new default. */
+    if (getenv("LOOM_TEST_START_IN_STEP"))
+        return (uint16_t)((1u << (AUX_BRAIN + 1)) - 1u);
+#endif
+    return 0;
+}
 static void after_load(void)
 {
     bt_keep(bt.want);                            /* (Bluetooth stays as it is, whichever project) */
@@ -4973,7 +5002,8 @@ static void after_load(void)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
-    ui.pad_mode = 0;
+    ui.step_mode_mask = initial_step_mode_mask();
+    ui.seq_tap = 0;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -5567,6 +5597,8 @@ static void input(void)
     int32_t e, ev[NE];
     ch = btn ^ ui.btn;
     ui.btn = btn;
+    if ((ch & ~(1u << B_SEQ)) || keys != ui.keys)
+        ui.seq_tap = 0;
     if (ch || keys != ui.keys)
         sp_in_t = plat_ms();
     for (i = 0; i < NB; i++) {
@@ -5598,9 +5630,9 @@ static void input(void)
                 continue;
             }
 
-            if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_page(ui.page) && is_drum(sel_trk()) &&
-                !ui.held && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
-                ui.pad_mode ^= 1u;
+            if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_keyboard_mode(sel_trk()) != INPUT_STEP &&
+                !ui.held && !ui.chordmode && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
+                ui.step_mode_mask ^= (uint16_t)(1u << sel_trk());
                 ui.btn_used |= m | 1u << B_SEQ;
                 continue;
             }
@@ -5667,6 +5699,8 @@ static void input(void)
             }
             if (hold && !(ui.btn_used & m))
                 button_up((int)i);
+            else if (i == B_SEQ)
+                ui.seq_tap = 0;
         }
     }
     if ((btn & (1u << B_OCTDN | 1u << B_OCTUP)) == (1u << B_OCTDN | 1u << B_OCTUP))
@@ -5691,6 +5725,7 @@ static void input(void)
         }
     for (i = 0; i < NE; i++)
         if ((ev[i] = plat_enc((int)i)) != 0) {
+            ui.seq_tap = 0;
             sp_in_t = plat_ms();
             ui.card = 0;
             ui.btn_used |= btn;
@@ -5759,10 +5794,80 @@ static void input(void)
 }
 
 /* ------------------------------------------------------------- lights --- */
+/* The LCD keeps showing the playhead. In KEYS, the physical LEDs show notes. */
+static uint32_t keys_note_lights(int trk)
+{
+    static uint32_t last, last_brain_hit;
+    static int prev_trk = -1, prev_oct;
+    static uint8_t pulse[NKEYS], physical[NKEYS];
+    uint32_t hits[4], lights = 0, pressed = 0, now, elapsed, inputs = keys_input_lights;
+    keys_input_lights = 0;
+    int switched = trk != prev_trk;
+    if (switched || ui.oct != prev_oct) {
+        memset(pulse, 0, sizeof pulse);
+        memset(physical, 0, sizeof physical);
+        prev_trk = trk;
+        prev_oct = ui.oct;
+    }
+    if (trk == AUX_BRAIN) {
+        note_lights_take(-1, hits);
+        memset(hits, 0, sizeof hits);
+        uint32_t flags = plat_lock();
+        uint32_t count = seq.brain_hit, chord = seq.brain_chord;
+        plat_unlock(flags);
+        if (!switched && count != last_brain_hit && count) {
+            memset(pulse, 0, sizeof pulse);
+            for (int i = 0; i < SN; i++, chord >>= 8) {
+                unsigned n = chord & 0xFFu;
+                if (n > 0 && n < 128)
+                    hits[n >> 5] |= 1u << (n & 31);
+            }
+        }
+        last_brain_hit = count;
+    } else
+        note_lights_take(trk, hits);
+    if (trk < 0)
+        return 0;
+    now = plat_ms();
+    elapsed = now - last;
+    last = now;
+    for (int k = 0; k < NKEYS; k++) {
+        int n = key_note(k);
+        if (inputs >> k & 1u)
+            physical[k] = 100;
+        else
+            physical[k] = (uint8_t)(physical[k] > elapsed ? physical[k] - elapsed : 0u);
+        if (physical[k])
+            pressed |= 1u << k;
+        if (n >= 0 && n < 128 && (hits[n >> 5] >> (n & 31) & 1u))
+            pulse[k] = 100;
+        else
+            pulse[k] = (uint8_t)(pulse[k] > elapsed ? pulse[k] - elapsed : 0u);
+        if (pulse[k])
+            lights |= 1u << k;
+    }
+    /* A physical press has priority over simultaneous sequencer or player output. */
+    return pressed ? pressed : lights;
+}
+
+/* Follow the transport beat even when a pattern has an odd length.
+ * When stopped, pulse at the displayed tempo. */
+static int keys_seq_pulse(void)
+{
+    if (playing())
+        return (((seq.count_in ? seq.bar16 : seq.step_tick) - 1u) & 3u) < 2u;
+    float bpm = seq_tempo(&seq);
+    if (bpm <= 0.0f)
+        bpm = seq.bpm;
+    uint32_t beat_ms = (uint32_t)(60000.0f / bpm + 0.5f);
+    return plat_ms() % beat_ms < beat_ms / 2u;
+}
+
 static void leds(void)
 {
-    uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
-    int trk = sel_trk(), rec = recording();
+    uint32_t b = 0, k = 0, mid = 0, i;
+    int trk = sel_trk(), rec = recording(), mode = steps_input_mode(trk);
+    uint32_t note_lights = keys_note_lights(proj.lights && mode == INPUT_KEYS ? trk : -1);
     if (playing())
         b |= 1u << B_PLAY;
     if (rec)
@@ -5771,7 +5876,11 @@ static void leds(void)
         b |= 1u << B_SAVE;
     b |= 1u << PAGE_BTN[page_group(ui.page)].btn;
     if (proj.lights) {
-        if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
+        if (mode == INPUT_KEYS) {
+            k = note_lights;
+            if (!keys_seq_pulse())
+                b &= ~(1u << B_SEQ);
+        } else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);
             int ph = eng_step[trk];
             for (i = 0; i < 16; i++) {
@@ -5783,7 +5892,7 @@ static void leds(void)
                     k |= 1u << WHITE_K[i];
             }
             k |= ui.keys;
-            if (ui.pad_mode) {
+            if (mode == INPUT_PAD) {
                 mid |= 1u << BLACK_K[ui.dsound % NDRUM];
                 for (i = 0; i < NDRUM; i++) {
                     uint32_t key = 1u << BLACK_K[i];
@@ -5817,16 +5926,12 @@ static void leds(void)
                     k |= 1u << WHITE_K[i];
             k |= 1u << kit_mute_hold();
         } else if (ui.page == P_ARRANGE) {       /* the page of scenes on the white keys (scene_pg) */
-            int f = ui.scene_pg * 16;
-            for (i = 0; i < 16; i++)
-                if (pats.scene[f + i].used)
-                    dim |= 1u << WHITE_K[i];
             if (cur_scene() / 16 == ui.scene_pg)
                 k |= 1u << WHITE_K[cur_scene() % 16];
             if (playing() && seq.cue < NSCENE && seq.cue / 16 == ui.scene_pg && seq.cue != cur_scene() &&
                 (seq.step_tick & 3u) < 2u)
                 k |= 1u << WHITE_K[seq.cue % 16];        /* the scene cued blinks on the beat */
-            for (i = 0; i <= MOD_BIT; i++)           /* a track's black key: off muted, full the selected, mid the rest
+            for (i = 0; i <= MOD_BIT; i++)           /* a track's black key: dim muted, full the selected, mid the rest
                                                       * (11: the MOD track) */
                 if (!(seq.mute >> i & 1u)) {
                     if (i == MOD_BIT ? mod_sel() : (int)i == trk && !mod_sel())
@@ -5840,14 +5945,12 @@ static void leds(void)
                 if (!(mix_keys(t) >> i & 1))
                     k |= 1u << WHITE_K[i];
             k |= 1u << mix_kit_hold();
-        } else if (ui.page == P_MIX) {           /* Mix's black keys: T1-T8 off muted at the mixer (or out of a solo),
-                                                  * dim wet only, full the selected, mid the rest; then FX I and FX II */
+        } else if (ui.page == P_MIX) {           /* Mix's black keys: T1-T8 dim muted or wet-only, full the selected, mid the rest;
+                                                  * then FX I and FX II */
             static const uint8_t MT[10] = {0, 1, 2, 3, 4, 5, 6, 7, AUX_FX1, AUX_FX2};
             for (i = 0; i < 10; i++) {
                 const int st = MT[i] >= NTRK ? MIX_ON : eng_amix[MT[i]];   /* (as mix_send gave the engine) */
-                if (st == MIX_WET)
-                    dim |= 1u << BLACK_K[i];
-                else if (st == MIX_ON && MT[i] == trk)
+                if (st == MIX_ON && MT[i] == trk)
                     k |= 1u << BLACK_K[i];
                 else if (st == MIX_ON)
                     mid |= 1u << BLACK_K[i];
@@ -5879,7 +5982,8 @@ static void leds(void)
             }
         }
     }
-    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec);
+    const uint32_t key_glow = proj.lights ? (1u << NKEYS) - 1u : 0u;
+    loom_lights(b, k, proj.lights == 1, key_glow & ~k, rec);
     plat_lights_mid(0, mid & ~k);
 }
 
@@ -6653,6 +6757,7 @@ void ui_init(void)
     cards_audit();
 #endif
     ui.page = P_STEPS;
+    ui.step_mode_mask = initial_step_mode_mask();
     ui.rem[0] = 60;
     ui.nrem = 1;
     ui.wv_step = 0xFF;
@@ -6702,8 +6807,6 @@ void ui_frame(void)
 #endif
 #endif
     input();
-    if (!steps_page(ui.page) || !is_drum(sel_trk()))
-        ui.pad_mode = 0;
     sl_tick();
     tk_predict();
     bt_poll();
@@ -6734,7 +6837,7 @@ void ui_frame(void)
     eng_midi_trk = (uint8_t)inst_trk();          /* channels 12-16's track, for midi_track() in the interrupt */
     cc_in_drain();                               /* MIDI in: the CC map, the scenes (midicc.c) */
     sl_tick();                                   /* (a Program Change may have taken the Slices page away) */
-    if ((seq.rec || ui.pad_mode) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
+    if ((seq.rec || steps_input_mode(sel_trk()) != INPUT_STEP) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
         eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording and pads follow the playhead across bars */
         ui.bar = ui.bar_want = (uint8_t)(eng_step[sel_trk()] / 16);
         ui.bar_cut = 0xFF;
@@ -6781,8 +6884,6 @@ uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
     input();
-    if (!steps_page(ui.page) || !is_drum(sel_trk()))
-        ui.pad_mode = 0;
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */
 }

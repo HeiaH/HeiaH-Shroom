@@ -21,7 +21,7 @@ Die [Roadmap](ROADMAP.md) beschreibt den Gesamtplan. Dieser Arbeitsstand umfasst
 | Bereich | Aktuelle Implementierung und Relevanz |
 | --- | --- |
 | Plattform | [app/app.h](app/app.h) und [app/app.c](app/app.c) verbinden die App mit fm1-base. Das Gerät baut die UI in `base/device/unity.c` ein, der native Host in `base/host/plat_host.c`. Die hardwareabhängigen Zusätze liegen in [app/plat_loom.c](app/plat_loom.c). |
-| UI- und Eingabezustand | [app/pages.c](app/pages.c) enthält `ui`, Seiten- und Gruppentabellen, Labels und Renderer. [app/ui.c](app/ui.c) verarbeitet Tasten, Modifier, Encoder, Menüs, Transport und UI-Aktionen. `ui.kmode[]` und `ui.knote[]` speichern die Rolle und Note einer gedrückten Taste für ihr Loslassen. `ui.pad_mode` ist flüchtiger UI-Zustand. |
+| UI- und Eingabezustand | [app/pages.c](app/pages.c) enthält `ui`, Seiten- und Gruppentabellen, Labels und Renderer. [app/ui.c](app/ui.c) verarbeitet Tasten, Modifier, Encoder, Menüs, Transport und UI-Aktionen. `ui.kmode[]` und `ui.knote[]` speichern die Rolle und Note einer gedrückten Taste für ihr Loslassen. `ui.step_mode_mask` speichert die manuell auf STEP gestellten Spuren als flüchtigen UI-Zustand. |
 | Zwei Eingabepfade | `app_tick()` liest die Tastatur mit 1 kHz und schickt Note-On/Off aus `tk_route[]` und `tk_on[]` früh an die Engine. `key_plays()` prognostiziert die Route. `key_down()` entscheidet im UI-Loop über die Aktion, `keyboard_down()` übernimmt Spielaktionen und Schrittaufnahme. `tk_take()` vermeidet doppelte Noten. `tk_settle()` korrigiert eine abweichend prognostizierte Route. |
 | Sequencer und Pattern | [app/seq/pattern.h](app/seq/pattern.h), [pattern.c](app/seq/pattern.c), [seq.h](app/seq/seq.h) und [seq.c](app/seq/seq.c) definieren gemeinsame Pattern für Anzeige, Bearbeitung und Wiedergabe. `step_t` besteht aus 12 Bytes und enthält Noten oder eine Drum-Bitmaske, Velocity, Länge, Nudge, bis zu zwei Tricks und eine Bedingung. `tpat_t` verweist auf gepoolte Step-Seiten und hat bis zu 256 Steps. `pat_st()` liest, `pat_stw()` weist bei Bedarf Speicher zu. Locks und Drumsound-spezifische Werte nutzen Lanes. Scenes wählen Track-Pattern. Weave und Conductor transformieren bei der Wiedergabe. |
 | Recording und Audio | `rec_down()`, `rec_up()`, `rec_tap()` und `rec_begin()` steuern Aufnahmestatus und Undo. Schrittaufnahme im Stillstand läuft mit `step_rec_key()` in der UI. [app/engine.c](app/engine.c) übernimmt `C_KEY` aus der Queue und reicht ihn an `seq_key()` für Timing, Live-Spiel und Aufnahme weiter. Auto, Overdub, Replace und Extend existieren bereits. [app/dsp/](app/dsp/) implementiert Sound Engines und FX. |
@@ -59,18 +59,20 @@ Das [Handbuch](docs/MANUAL.md#the-buttons) führt die Bedienung pro Seite. Die Z
 - Auf Steps schreibt SEQ mit gehaltenem melodischem Step bereits Chords oder den Random-Pool. Das muss vor einer zukünftigen KEYS-Route bleiben. Auf den Aux-Tracks gelten Conductor-, Weave-, Throw- oder MOD-Aktionen. Eine zukünftige KEYS-Freigabe muss Instrumententracks und diese Sonderrollen explizit unterscheiden.
 - OCT verändert auf Steps normalerweise den angezeigten Takt. Mit SEQ kann es die gespeicherten Pattern-Noten transponieren. Mit gehaltenem Step nudgt es, und in Schrittaufnahme steuert es den Cursor. KEYS braucht einen klar erkennbaren Oktavkontext, der vorhandene Funktionen erreichbar hält. Die Tastenwahl für KEYS ist noch offen.
 - `REC` und Zeichnen verwenden gemeinsame Pattern-Daten. Live-Spiel darf bei deaktivierter Aufnahme keinen Step verändern. Overdub soll bestehende Sounds behalten. Für Drum Grid, Piano Roll und Automation sind dieselben Datenquellen vorgesehen. Der PAD-Inkrement verwendet die bestehende Steps-Ansicht.
-- PAD gilt auf Steps und Steps 2 des gewählten Kit-Tracks. Der Modus bleibt nach Loslassen von SEQ erhalten und bei einem Patternwechsel aktiv. Track- oder Projektwechsel sowie das Verlassen der Steps-Seiten setzen ihn zurück. Diese frühe Lebensdauer ist eine UI-Entscheidung und kann bei einer späteren gemeinsamen Eingabezustandsstruktur überprüft werden.
+- PAD und KEYS gelten auf Steps und Steps 2. Die manuelle Wahl von STEP bleibt pro Spur über Spur-, Seiten- und Pattern-Wechsel erhalten. Projektwechsel oder Neustart stellen die Performance-Defaults wieder her.
 
 ## Phase 1 – PAD-Inkrement
 
-- [x] STEP als Standard. PAD auf Kit-Steps mit gehaltenem SEQ und SEL umschalten.
+- [x] PAD als Standard auf Kit-Steps und KEYS auf melodischen Steps. Gehaltenes SEQ + SEL wechselt zu STEP und zurück.
 - [x] Weiße und schwarze Tasten mit dem bestehenden Live-Eingabepfad spielen. Die Step-Lane zeigt den gewählten Klang und folgt bei laufendem PAD-Modus dem Playhead über Taktgrenzen.
 - [x] Bei eingeschaltetem Key-Licht blinken in PAD die schwarzen Tasten der tatsächlich ausgelösten Sounds. Das gilt auch für Anschläge auf weißen Tasten, leise Hits und gleichzeitig abgespielte Sounds. Die zuletzt gespielte Drum-Lane bleibt in der Anzeige ausgewählt.
 - [x] REC übernimmt den vorhandenen Aufnahmezustand. Die Regression prüft Overdub auf einem belegten Step, damit der vorhandene Sound erhalten bleibt.
 - [x] Rückkehr zu STEP bei laufendem Transport und gehaltener Taste, unveränderte Step-Bearbeitung und Parameter Locks. Das Testszenario prüft außerdem Pattern- und Track-Wechsel.
 - [x] Der Projektinhaber hat den PAD-Wechsel sowie den anschließenden Aufnahme- und STEP-Test auf seinem FM-1 bestätigt.
-- [ ] Die neuen schwarzen LED-Pulse und deren Timing auf echter FM-1-Hardware prüfen. Auf echtem iPhone Safari ebenfalls noch prüfen.
-- [ ] KEYS als separater Inkrement. Scale Mapping, Conductor, Akkorde, Oktav-/Bar-Navigation und Note-Off mit mehreren gehaltenen Stimmen gezielt testen.
+- [x] Der Projektinhaber hat die schwarzen LED-Pulse auf seinem FM-1 bestätigt.
+- [ ] iPhone-Safari separat prüfen.
+- [x] KEYS als separate Etappe auf `feature/keys-mode`. Sie nutzt die vorhandene Klaviatur- und Aufnahme-Route und behält die Steps-Ansicht bei.
+- [ ] KEYS auf dem echten FM-1 prüfen. Scale Mapping und Conductor verwenden weiterhin den vorhandenen Sequencer-Pfad.
 - [x] Nach Installation des Codex-Connectors wurde [Pull Request #1](https://github.com/HeiaH/HeiaH-Shroom/pull/1) gegen `main` geöffnet.
 
 ## Referenzmessungen
@@ -112,4 +114,54 @@ Die Gesamtläufe von `tests/run_tests.sh` waren wegen der protokollierten Abweic
 
 In PAD leuchtet die schwarze Taste des erklingenden Kit-Sounds für ungefähr 100 ms. Die Trigger kommen aus demselben Pfad wie die EDIT-Pad-Anzeige. `padleds.xy` prüft die Zuordnung mit einer weißen Taste, einen leisen Hit, gleichzeitige Sequencer-Hits, das Erlöschen und die Rückkehr zur STEP-Beleuchtung. Alle 132 Host-Szenarien bestanden. Die OTA- und Loader-Simulationen bestanden für das Update von 0.0.1 auf 0.0.2.
 
-Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD 0.0.1 sind das 124 B mehr Flash und 96 B mehr SRAM. Der neue LED-Testbuild wartet auf den Test am echten FM-1.
+Das Standard-App-Image belegt 595.124 B Flash und 484.040 B SRAM. Gegenüber PAD 0.0.1 sind das 124 B mehr Flash und 96 B mehr SRAM. Der Projektinhaber hat den LED-Testbuild 0.0.2 auf seinem FM-1 bestätigt.
+
+
+### KEYS-Browsertest
+
+Auf einem Instrumententrack schaltet **SEQ + SEL** zwischen STEP und KEYS, auf einem Kit weiterhin zwischen STEP und PAD. In KEYS ändern **OCT−** und **OCT+** die Spieloktave. Im gestoppten Step-Recording behalten sie die Cursor-Funktion. Pattern-Transposition und manuelle Taktnavigation bleiben in STEP erreichbar.
+
+`keysmode.xy` prüft einen Akkord-Overdub auf einem belegten Step, unveränderte gespeicherte Noten bei Oktavwechsel, sichtbaren Taktwechsel und Loslassen gehaltener Noten nach dem Moduswechsel. Alle 133 Host-Szenarien, der WASM-Soundtest und der AudioWorklet-Test bestanden. Test-Firmware 0.0.3 enthält PAD und KEYS.
+
+
+### Performance-Defaults und Noten-LEDs in 0.0.4
+
+Die Steps-Seite startet in PAD auf Kit-Spuren und in KEYS auf melodischen Instrumentenspuren. **SEQ + SEL** schaltet die aktuelle Spur auf STEP oder zurück. Der Modus bleibt pro Spur für die laufende Projektsitzung erhalten.
+
+In KEYS blinken die Tasten vom tatsächlichen Note-on für etwa 100 ms. Ein Akkord beleuchtet mehrere Tasten. Nur Noten im aktuell sichtbaren Klaviaturbereich haben eine zugehörige LED. Der Playhead bleibt im Display sichtbar. Die Licht-Einstellung bleibt wirksam.
+
+Alle 134 Host-Szenarien wurden geprüft. Bestehende STEP-Fixtures wählen für ihre Bearbeitungstests den bisherigen Startzustand. Die neue Regression `performancelights.xy` prüft die tatsächlichen Defaults, Live-Hits, Sequencer-Akkorde nach Oktavwechsel und das Merken des Modus pro Spur. Die OTA- und Loader-Simulation von 0.0.3 auf 0.0.4 bestand. Das Standard-App-Image belegt 595.584 B Flash und 484.104 B SRAM. Die neuen Funktionen warten auf den Test am echten FM-1.
+
+### Conductor und Modus-Anzeige in 0.0.5
+
+Der Conductor startet auf Steps in KEYS. Die LEDs zeigen den aktiven Akkord nach Live-Eingabe, bei einem Conductor-Step oder durch dessen Follow-Quelle. In KEYS pulsiert die SEQ-LED bei eingeschalteten Lichtern. In STEP leuchtet sie auf der Steps-Seite konstant.
+
+Zwei kurze SEQ-Tipps innerhalb von 300 ms wechseln zwischen STEP und dem Spielmodus der Spur. Gehaltenes SEQ + SEL funktioniert weiterhin. Der Einzel-Tipp öffnet weiterhin Steps. Andere Eingaben zwischen den Tipps brechen die Geste ab. Die Layout- und Sequencer-Daten bleiben unverändert.
+
+Alle 135 Host-Szenarien und die Sequencer-Unit-Tests bestanden. `conductorinput.xy` prüft den Doppeltipp, die Modus-LED, live und sequenziert ausgelöste Akkorde, Oktavwechsel und den Wechsel beim Kit. Die OTA- und Loader-Simulation von 0.0.4 auf 0.0.5 bestand. Der neue Build wartet auf den FM-1-Hardwaretest.
+
+### Tempo-Anzeige und A4-Prüfung in 0.0.6
+
+- Die SEQ-LED folgt im KEYS-Modus auf Instrumentenspuren und dem Conductor dem Viertelpuls des Transports. Bei gestopptem Transport pulsiert sie im eingestellten Tempo. Die Pattern-Länge bestimmt den Puls nicht.
+- Die melodische Steps-Ansicht zeigt im KEYS-Modus den aktuellen Tonbereich der Klaviatur. Bei Standardoktave reicht er von F3 bis G5.
+- `keysbeat.xy` prüft auf T2 Pattern 1 mit 64 Steps und A4 auf den Steps 1 und 49. Im Simulator blinkt dieselbe Taste wie beim direkten Anschlagen von A4. Nach OCT+ erhält A4 die zwölf Halbtöne weiter links liegende LED. Der Test prüft zudem den SEQ-Puls bei 60 BPM mit ungerader Pattern-Länge auf T1.
+- Der gemeldete LED-Versatz ließ sich im Simulator mit diesen Einstellungen nicht reproduzieren. Die physische LED-Zuordnung bleibt am FM-1 zu prüfen.
+
+### Conductor-Transposition und KEYS-Feedback
+
+Die Transposition in LOOM-8 ist beabsichtigt. Bei C-Dur, Diatonic und Degree +5 wird C4 zu A4. Ein gespeichertes A4 wird bei demselben Degree zu F5. Die beiden Ergebnisse verwenden dieselbe diatonische Verschiebung, aber unterschiedliche Halbtonabstände.
+
+- `app/ui.c` ordnet den physischen Tastenindex in `key_note()` mit der aktuellen Spieloktave einer MIDI-Eingabenote zu. `keyboard_down()` meldet die physische Taste in KEYS separat. Während eines Eingabeblitzes haben die gedrückten Tasten Vorrang. Anschließend zeigen die LEDs wieder die Noten von Pattern und Player.
+- `app/seq/seq.c` schreibt in `key_in()` die Eingabenote über `rec_key_on()` ins Pattern. Erst danach wird die Live-Ausgabe über `brain_note()` harmonisiert. Der Synth erhält die Ausgangsnote und einen stabilen Voice-Tag mit der ursprünglichen Note. Note-off benutzt beim direkten Spiel die beim Note-on gemerkte Ausgangsnote; ein Degree-Wechsel während des Haltens ändert diese Zuordnung nicht. In `app/engine.c` verwendet `s_note_on()` für direkte Live-LEDs die Eingabenote im Tag und für Sequencer-Ereignisse weiterhin die Ausgangsnote.
+- Diatonic verschiebt um Skalenstufen. Transpose verschiebt chromatisch anhand des Skalenintervalls. Harmony rastet auf Akkordtöne ein und Degree ordnet Skalenstufen Akkordtönen zu. Der Follow-Quelltrack folgt seiner eigenen Harmonie nicht. Keys To leitet Conductor-Tastendrücke zusätzlich an ein Instrument weiter. Es steuert die Degree-Quelle nicht.
+- Degree wird von `brain_set_root()` (Conductor-Live-Tasten und Pattern-Events), `brain_set_near()` (Quelltrack live, als Pattern oder Zufallsgenerator) und beim Scene-Abruf von `scene_read()` gesetzt. Taktgrenzen können Scene-Abrufe auslösen. Pattern-Wechsel können neue Events zur Ausführung bringen. Leere Schritte behalten die Harmonie. Parameter-Locks haben keinen direkten Degree-Schreibpfad, können aber das Verhalten eines Steps oder seiner Ausgabe beeinflussen. Ein stummgeschalteter Follow-Quelltrack setzt gemäß LOOM-8 weiterhin seine Harmonie.
+- Der Vergleich mit `origin/main` zeigt den zusätzlichen LED-Pfad der Fork und einen geerbten Song-Pfad. `bar_end()` rief auch bei fortlaufender identischer Song-Scene den gespeicherten Degree und dessen Dreiklang an jeder Taktgrenze erneut ab. Die laufende Harmonie bleibt nun innerhalb derselben Scene erhalten. Beim Songstart, bei echtem Scene-Wechsel und beim expliziten Laden einer Scene wird deren Harmonie weiterhin abgerufen.
+- Ein Projektwechsel ruft die gespeicherte Scene des Zielprojekts ab. Der gemeinsame Panic-Pfad leert jetzt zusätzlich `brain_phys`, damit eine im alten Projekt gehaltene Conductor-Taste das nächste Live-Akkordereignis nicht beeinflusst. Das Projektformat bleibt unverändert.
+
+Der ursprüngliche Projektstand mit dem Sprung auf +5 liegt hier nicht vor. Ein Conductor-Event nach vier Vierteln und ein Song-Scene-Abruf an der Taktgrenze sind reproduzierbare Ursachen mit unterschiedlichen Auslösern. Für den Abgleich am FM-1 sind die tatsächlich aktive Song-Scene, das aktive Conductor-Pattern, seine Schrittauflösung und der Follow-Quelltrack relevant.
+
+Der Host-Test `conductortranspose.xy` prüft neutrale Eingabe, aktive und ausgeschaltete Diatonic-Transposition, Notenende nach Degree-Wechsel, Overdub und Wiedergabe ohne doppelte Transposition, acht neutrale Takte, C–Am–F–G mit unveränderten Bassnoten, eine wiederholte Song-Scene und das Laden eines neutralen Projekts mit zuvor gehaltener Conductor-Taste. Alle 137 Host-Szenarien und die Sequencer-Unit-Tests bestanden. Der FM-1-Build 0.0.7 belegt 596.184 B Flash und 484.136 B SRAM. OTA und Loader wurden von 0.0.6 auf 0.0.7 simuliert.
+
+### Grundlicht in 0.0.8
+
+Bei `LIGHTS on` und `LIGHTS keys` leuchten alle 27 Klaviaturtasten auf der schwächsten regulären Stufe des FM-1 (DIM LO). Mittlere und helle Anzeigen bleiben darüber sichtbar. `LIGHTS off` schaltet die Klaviaturbeleuchtung aus. Die Hardware nutzt dieselbe Dimmstufe für das Grundlicht der Funktionstasten. In Arrange und Mix belegen inaktive Tasten jetzt ebenfalls die bisherige schwächste Stufe.

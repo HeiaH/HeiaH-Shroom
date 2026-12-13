@@ -302,12 +302,22 @@ next bar.
 
 ### Drum pads
 
-On a kit track's Steps page, hold **SEQ** and tap **SEL** to switch between **STEP** and **PAD**.
-**STEP** is the default. In **PAD**, the keys play the kit while the step lane stays on screen
+A kit track's Steps page starts in **PAD**. The keys play the kit while the step lane stays on screen
 and follows the playhead across bars. Black key LEDs flash for the kit sounds as they play.
-Use **REC** as usual to record the hits.
-Switch back to **STEP** to edit steps and parameter locks. Selecting another track or leaving
-the Steps pages returns to **STEP**.
+Use **REC** as usual to record the hits. Tap **SEQ** twice to switch to **STEP**
+and edit steps and parameter locks. Each track keeps its setting until you load another project or restart.
+
+### KEYS on melodic tracks
+
+A melodic track's Steps page starts in **KEYS**. Play notes and chords while the step lane follows
+the playhead. The key LEDs flash for both live and sequenced notes within the keyboard's current
+range. **OCT−** and **OCT+** change the keyboard octave. Use **REC** to overdub. The **SEQ** LED
+pulses in **KEYS** and stays steady in **STEP**. Tap **SEQ** twice to switch modes. Holding
+**SEQ** and tapping **SEL** also works.
+
+The Conductor's Steps page starts in **KEYS** too. Its key LEDs show the notes of the chord
+being set by the keys, the Conductor pattern or its Follow source. Use the same shortcuts
+to switch to **STEP** when you want to edit the Conductor pattern.
 
 ### Tricks
 

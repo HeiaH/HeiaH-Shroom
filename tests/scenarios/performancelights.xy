@@ -1,0 +1,68 @@
+# The Steps pages open in the performance mode for each instrument.
+wait 300
+expect trk 1
+expect page Steps
+expect padmode 1
+expect keysmode 0
+turn ALGO 1
+expect trk 2
+expect keysmode 1
+expect padmode 0
+
+# Live notes flash their keys and go dark again without editing the pattern.
+expect noteleds 0
+key 4 down
+wait 30
+expect noteleds 16
+wait 140
+expect noteleds 0
+key 4 up
+wait 40
+expect note 2 1 1 0
+
+# A sequenced chord lights all three pitches at the current keyboard octave.
+bpm 120
+notes 2 1 1 0.25 90 65 69 76
+tap OCT+
+press PLAY
+wait 25
+expect noteleds 2065
+release PLAY
+wait 140
+expect noteleds 0
+tap PLAY
+expect playing 0
+expect noteat 2 1 1 1 65
+expect noteat 2 1 1 2 69
+expect noteat 2 1 1 3 76
+
+# Returning to STEP is explicit and stays selected per track.
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 0
+tap EDIT
+tap SEQ
+expect keysmode 0
+turn ALGO -1
+expect trk 1
+expect padmode 1
+turn ALGO 1
+expect trk 2
+expect keysmode 0
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 1
+
+# Loading a different project restores the performance defaults.
+press SEQ
+tap SEL
+release SEQ
+expect keysmode 0
+projnew
+wait 40
+expect trk 1
+expect padmode 1
+turn ALGO 1
+expect keysmode 1

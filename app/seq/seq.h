@@ -85,6 +85,8 @@ int brain_shift(int note, int key, int scale, int degree, int mode, int snap);  
 int scale_step(int note, int key, int scale, int steps);               /* a note `steps` degrees along the scale */
 int scale_snap(int note, int key, int scale);                          /* the nearest scale note (ties go down) */
 
+#define SEQ_TAG_KEY 0x100u             /* direct live note: low byte is the original MIDI input */
+
 typedef struct {
     void (*note_on)(void *ctx, int trk, int note, int vel, int glide_ms, uint32_t tag);
     void (*note_off)(void *ctx, int trk, uint32_t tag);
@@ -263,6 +265,7 @@ typedef struct {
     uint32_t brain_phys[4];           /* the brain's keys down (bit note): the lowest is the chord's root */
     volatile uint32_t brain_chord;    /* the active chord: up to SN (4) MIDI notes in its bytes, ascending, 0 = none.
                                        * One aligned word, so the interrupt reads it whole (see pattern.h) */
+    volatile uint32_t brain_hit;      /* advances on a pattern or Follow chord event, including repeated chords */
     /* punch-in */
     uint32_t punch_keys;              /* bits NPUNCH_FX: held keys (set from the key ring, in the interrupt) */
     uint8_t punch_tgt[NPUNCH_FX];     /* each held key's target: 0xFF = its octave's group, else one track */
