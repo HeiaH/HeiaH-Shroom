@@ -1705,6 +1705,7 @@ static void track_select(int t)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
+    ui.pad_mode = 0;
     proj.trk_sel = (uint8_t)t;
     if (!is_aux(t))
         ui.last_inst = (uint8_t)t;
@@ -2078,6 +2079,10 @@ static void key_down(int k)
                 step_chord_key(note);
             return;
         }
+        if (ui.pad_mode && is_drum(trk)) {
+            keyboard_down(k);
+            return;
+        }
         if (b >= 0 && is_drum(trk) && !ui.held && (ui.btn >> B_SEQ & 1u) && !ui.rec_armed && !seq.rec && !seq.rec_wait) {
             ui.kmode[k] = KM_IDLE;               /* a kit, SEQ held: a black key picks its sound without a sound (the
                                                   * keys' other way round: below, a black key alone plays it) */
@@ -2251,7 +2256,7 @@ static int key_plays(int k, int *tr, int *nt)
             return 0;
         if (steps_page(p) && trk == AUX_WEAVE)
             return 0;
-        if (steps_page(p)) {
+        if (steps_page(p) && !(ui.pad_mode && is_drum(trk))) {
             if (!is_seqt(trk) || (p == P_STEPS && ui.chordmode && !is_drum(trk)) || !recording)
                 return 0;
             if (b >= 0 && is_drum(trk) && (ui.btn >> B_SEQ & 1u) && !ui.held && !ui.rec_armed && !seq.rec &&
@@ -4968,6 +4973,7 @@ static void after_load(void)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
+    ui.pad_mode = 0;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -5592,6 +5598,13 @@ static void input(void)
                 continue;
             }
 
+            if (i == B_SEL && (btn >> B_SEQ & 1u) && steps_page(ui.page) && is_drum(sel_trk()) &&
+                !ui.held && !lst.open && !ui.ask && !home_held() && !(btn >> B_SAVE & 1u)) {
+                ui.pad_mode ^= 1u;
+                ui.btn_used |= m | 1u << B_SEQ;
+                continue;
+            }
+
             if (ui.held && steps_page(ui.page) && i == B_ARP && is_seqt(sel_trk())) {   /* the held steps' tricks */
                 ui.trickpg = 1;
                 ui.lockpg = 0;
@@ -5769,9 +5782,17 @@ static void leds(void)
                 if (playing() && s == ph)
                     k |= 1u << WHITE_K[i];
             }
-            if (is_drum(trk))
-                k |= 1u << BLACK_K[ui.dsound % 11];
             k |= ui.keys;
+            if (ui.pad_mode) {
+                mid |= 1u << BLACK_K[ui.dsound % NDRUM];
+                for (i = 0; i < NDRUM; i++) {
+                    uint32_t key = 1u << BLACK_K[i];
+                    k &= ~key;                 /* black keys show actual hits, even if a key is held */
+                    if (pad_lvl[i])
+                        k |= key;
+                }
+            } else if (is_drum(trk))
+                k |= 1u << BLACK_K[ui.dsound % NDRUM];
         } else if (ui.page == P_MOD) {           /* the MOD page: the steps the lane picked has a value on, the playhead */
             const int l = mod_lane_now(), pt = mod_pat_now(), len = md_len(&pats.mod[pt]);
             for (i = 0; i < 16; i++) {
@@ -6681,6 +6702,8 @@ void ui_frame(void)
 #endif
 #endif
     input();
+    if (!steps_page(ui.page) || !is_drum(sel_trk()))
+        ui.pad_mode = 0;
     sl_tick();
     tk_predict();
     bt_poll();
@@ -6711,9 +6734,8 @@ void ui_frame(void)
     eng_midi_trk = (uint8_t)inst_trk();          /* channels 12-16's track, for midi_track() in the interrupt */
     cc_in_drain();                               /* MIDI in: the CC map, the scenes (midicc.c) */
     sl_tick();                                   /* (a Program Change may have taken the Slices page away) */
-    if (seq.rec && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
-        eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording: the bar shown follows the playhead (the user,
-                                                  * 2026-12-04: a take that grows the pattern shows its new bars) */
+    if ((seq.rec || ui.pad_mode) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
+        eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording and pads follow the playhead across bars */
         ui.bar = ui.bar_want = (uint8_t)(eng_step[sel_trk()] / 16);
         ui.bar_cut = 0xFF;
     }
@@ -6740,6 +6762,7 @@ void ui_frame(void)
     }
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
+    pad_fade(sel_trk());                             /* snapshot the audio thread’s hits before drawing and lights */
     draw_header();
     draw_page();
     draw_rec_strip();
@@ -6758,6 +6781,8 @@ uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
     input();
+    if (!steps_page(ui.page) || !is_drum(sel_trk()))
+        ui.pad_mode = 0;
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */
 }

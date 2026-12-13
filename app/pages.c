@@ -242,6 +242,7 @@ static struct {
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
+    uint8_t pad_mode;                                /* kit Steps: play the keys while showing the lane */
     int8_t oct;                                      /* the keys' octave -4..4 */
     uint8_t rem[SN], nrem;                           /* the remembered notes (the last keys held together) */
     uint8_t rem_fx;                                  /* PUNCH: the remembered effect + 1 */
@@ -3048,14 +3049,16 @@ static void page_footer(char *t)
             s_cat(t, "KEYS write|OCT move|REC+OCT clear|REC done");
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
+        else if (ui.pad_mode && is_drum(trk))
+            s_cat(t, "KEYS play|REC record|SEQ+SEL Step");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
                                                       * in SEL's list for the second) */
-            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ hold to choose sound"
+            s_cat(t, is_drum(trk) ? "WHITE steps|BLACK sound|OCT bars|SEQ+SEL Pad"
                                   : "WHITE steps|OCT bars|SEQ hold to choose notes");
         else if (is_drum(trk))
-            s_cat(t, "WHITE steps|BLACK sound|SEQ hold to choose sound");
+            s_cat(t, "WHITE steps|BLACK sound|SEQ+SEL Pad");
         else
             s_cat(t, "WHITE steps|SEQ hold to choose notes");
         break;
@@ -4895,7 +4898,7 @@ static void steps_head(int trk, char *nm, char *t)
         if (!nm[0])
             s_cat(nm, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
         if (is_drum(trk)) {
-            s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_cat(t, ui.pad_mode ? "PAD " : "STEP "), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
             return;
         }
     } else if (trk == AUX_PUNCH) {
@@ -4936,7 +4939,7 @@ static void draw_steps_as(void)
     char t[40];
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
-    h = hash_u(h, ui.trickpg | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
+    h = hash_u(h, ui.trickpg | (uint32_t)ui.pad_mode << 8 | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
     h = hash_pat(h, tp);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
@@ -6113,7 +6116,27 @@ static void pic_slice(int32_t x0, int32_t y0, int32_t h, const uint8_t *p, const
 }
 
 /* the drumline: eleven pads, each key's model, the shown one ringed, hits flashing */
-static uint8_t pad_lvl[NDRUM];                       /* each pad's flash as draw_engine last eased it */
+static uint8_t pad_lvl[NDRUM];                       /* each pad's flash after the last decay */
+/* The selected kit's hit levels also drive the physical key lights in PAD. */
+static void pad_fade(int trk)
+{
+    static uint32_t fade_ms, fade_acc, seen[NDRUM];
+    static int prev_trk = -1;
+    uint32_t now = plat_ms(), elapsed = now - fade_ms;
+    fade_ms = now;
+    fade_acc += (elapsed > 1000u ? 1000u : elapsed) * (ui.pad_mode ? 12u : 3u);
+    uint32_t decay = fade_acc / 5u;
+    fade_acc %= 5u;
+    for (int k = 0; k < NDRUM; k++) {
+        uint32_t hit = eng_drum_hit[k];
+        unsigned level = trk == prev_trk ? pad_lvl[k] : 0u;
+        if (hit != seen[k] && (int)(hit >> 8 & 15u) == trk)
+            level = ui.pad_mode ? 255u : (uint8_t)hit;
+        pad_lvl[k] = (uint8_t)(level > decay ? level - decay : 0u);
+        seen[k] = hit;
+    }
+    prev_trk = trk;
+}
 static uint32_t pad_a(int k) { return pad_lvl[k] >= 200u ? 16u : pad_lvl[k] * 16u / 200u; }   /* its ink, of 16 */
 #define PIC_VEILED 0xFFFFFFFFu                      /* pic_drumline's f: a silent kit's faint pads */
 static void pic_drumline(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t *p, uint32_t f)
@@ -6286,21 +6309,9 @@ static void draw_engine(void)
         h = hash_u(h, (uint32_t)p[TP_X1] | (uint32_t)p[TP_X2] << 8 | (uint32_t)ui.page << 16);
     if (eg == EG_SLICE)                              /* (its cuts, what plays and where, the Slices page's view) */
         h = hash_u(h, slv_make(&slv, p, trk));
-    if (eg == EG_DRUMLINE) {                         /* the flashes ease out by 0.6 a millisecond (10 a frame at 60
-                                                      * frames a second), however often this runs */
-        static uint32_t fade_ms, fade_acc;
-        uint32_t now = plat_ms(), el = now - fade_ms, d;
-        fade_ms = now;
-        fade_acc += (el > 1000u ? 1000u : el) * 3u;
-        d = fade_acc / 5u;
-        fade_acc %= 5u;
-        for (int k = 0; k < DL_NSOUND; k++) {
-            uint32_t v = eng_drum_hit[k];
-            eng_drum_hit[k] = (uint8_t)(v > d ? v - d : 0u);
-            pad_lvl[k] = eng_drum_hit[k];            /* (what the pads draw: the engine may hit again meanwhile) */
+    if (eg == EG_DRUMLINE)
+        for (int k = 0; k < DL_NSOUND; k++)
             h = hash_u(h, p[TP_DRUM(k, DP_MODEL)] | pad_a(k) << 8);
-        }
-    }
     if (eg == EG_TARTAN)                             /* (its Morph page is drawn too: the voices' levels and places) */
         h = hash_u(h, (uint32_t)p[TP_KSYNC] | (uint32_t)p[TP_KSWEEP] << 8 | (uint32_t)p[TP_KCROSS] << 16 |
                           (uint32_t)p[TP_KSUB] << 24);
