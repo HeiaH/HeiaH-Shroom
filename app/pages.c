@@ -2843,6 +2843,7 @@ static void draw_tag(void)
     int32_t r = 232, x, w;
     uint32_t h;
     int big = LARGE, st = big && steps_page(ui.page) && is_seqt(sel_trk()) && sel_trk() != AUX_WEAVE;
+    int grid = ui.page == P_STEPS && steps_input_mode(sel_trk()) == INPUT_PAD;
     char nm[NAME_LEN + 2], hd[48];
     int nb = 0, pb = -1;
     page_tag(t);
@@ -2856,8 +2857,8 @@ static void draw_tag(void)
     if (st) {                                        /* large type, Steps: the sound and the bars here */
         const tpat_t *tp = tpat(sel_trk());
         steps_head(sel_trk(), nm, hd);
-        nb = (tp_len(tp) + 15) / 16;
-        pb = playing() ? eng_step[sel_trk()] / 16 : -1;
+        nb = grid ? 0 : (tp_len(tp) + 15) / 16;
+        pb = !grid && playing() ? eng_step[sel_trk()] / 16 : -1;
         h = hash_s(hash_s(hash_u(h, (uint32_t)nb | (uint32_t)(pb + 1) << 8 | (uint32_t)ui.bar << 16), nm), hd);
     }
     if (h == ui.sig[3])
@@ -2897,7 +2898,7 @@ static void draw_tag(void)
     }
     if (st) {
         const int g = ui.bar / NBAR * NBAR;          /* (the four bars of the group shown: 1-4, 5-8 ..) */
-        for (int b = g + NBAR - 1; b >= g; b--) {    /* the bars, right to left before the dots */
+        for (int b = g + NBAR - 1; !grid && b >= g; b--) {    /* the bars, right to left before the dots */
             uint16_t c = b < nb ? K_DIM : K_LINE, f = b == pb ? K_NOW : c;
             char q[4];
             r -= 20;
@@ -4937,27 +4938,61 @@ static void steps_head(int trk, char *nm, char *t)
         e = note_name(ui.rem[i], e);
     }
 }
-/* One bar of the kit's existing pattern, shown as a lane per sound. */
+/* The four-bar group shown on the small Steps header. */
+static void draw_step_bar_tabs(int len, int playing_bar)
+{
+    const int bars = (len + 15) / 16, group = ui.bar / NBAR * NBAR;
+    for (int i = 0; i < NBAR; i++) {
+        const int bar = group + i, x = 175 + i * 15;
+        const uint16_t bg = bar == playing_bar ? K_NOW : bar < bars ? K_DIM : K_LINE;
+        char label[4];
+        cv_round(x - 1, 0, 14, 15, 4, bg);
+        if (bar == ui.bar)
+            cv_frame(x - 1, 0, 14, 15, 4, K_SEL, bg);
+        num_s((uint32_t)bar + 1u, label);
+        text_c(x + 6, cap_y(0, 15, &LFONT_XS), &LFONT_XS, label,
+               bar == ui.bar || bar == playing_bar ? K_BG : K_TEXT);
+    }
+}
+
+/* One bar on-screen; the full pattern determines which sounds have a lane. */
 static void draw_drum_grid(int trk)
 {
+    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0, 0};
+    static const char *const compact_name[NDRUM] = {
+        "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
+    };
+    static uint32_t sounds;
     const tpat_t *tp = tpat(trk);
     const int first = ui.bar * 16;
     const int len = tp_len(tp);
-    const int play = playing() ? (int)eng_step[trk] - first : -1;
+    const int pos = playing() ? eng_step[trk] : -1;
+    const int play = pos >= 0 ? pos - first : -1;
     const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
     const int sound = ui.dsound % NDRUM;
-    const int rows = LARGE ? 5 : 6;
-    const int lane = clampi(sound / rows * rows, 0, NDRUM - rows);
-    const int x0 = 53, cw = 11, top = 25;
-    const int rh = (MAIN_H - top - 4) / rows;
+    const int x0 = 53, cw = 11;
     uint16_t masks[16];
     uint32_t h = hash_u(2166136261u, 0xD6u);
-    char t[20];
+    char t[4];
+
+    if (!main_r0) {
+        sounds = 1u << sound;
+        for (int page = 0; page < len && sounds != KIT_ALL; page += PAGE_STEPS)
+            if (pat_has(tp, page))
+                for (int step = page; step < len && step < page + PAGE_STEPS; step++)
+                    sounds |= kit_mask(pat_st(&pats, tp, step));
+    }
+    const int rows = __builtin_popcount(sounds);
+    const int show_ticks = MAIN_H - 25 - 2 >= rows * 8;
+    const int top = show_ticks ? 25 : 17;
+    const int rh = (MAIN_H - top - 2) / rows;
+    const int cell_pad = rh > 10 ? 2 : 1;
+    const loom_font_t *font = rh >= 12 ? &LFONT_XS : &small;
 
     h = hash_u(h, (uint32_t)trk | (uint32_t)cur_pat(trk) << 4 | (uint32_t)ui.bar << 8 |
                   (uint32_t)sound << 16 | (uint32_t)LARGE << 24);
-    h = hash_u(h, (uint32_t)len);
-    h = hash_u(hash_u(h, (uint32_t)play), (uint32_t)cursor);
+    h = hash_u(hash_u(h, (uint32_t)len), sounds);
+    h = hash_u(hash_u(h, (uint32_t)pos), (uint32_t)cursor);
     for (int col = 0; col < 16; col++) {
         masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
         h = hash_u(h, masks[col]);
@@ -4966,27 +5001,28 @@ static void draw_drum_grid(int trk)
         return;
 
     cv_text(5, 0, &LFONT_XS, "PAD GRID", K_TEXT);
-    num_s((uint32_t)((len + 15) / 16), s_cat(num_s(ui.bar + 1u, s_cat(t, "BAR ")), "/"));
-    text_r(232, 0, &LFONT_XS, t, K_DIM);
-    for (int col = 0; col < 16; col += 4) {
-        num_s((uint32_t)col + 1u, t);
-        text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, K_DIM);
-    }
-    for (int row = 0; row < rows; row++) {
-        const int drum = lane + row, y = top + row * rh;
+    draw_step_bar_tabs(len, pos >= 0 ? pos / 16 : -1);
+    if (show_ticks)
+        for (int col = 0; col < 16; col += 4) {
+            num_s((uint32_t)col + 1u, t);
+            text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, K_DIM);
+        }
+    int row = 0;
+    for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
+        const int drum = __builtin_ctz(lanes), y = top + row++ * rh;
         if (drum == sound)
             cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
-        text_fit(6, cap_y(y, rh, &LFONT_XS), &LFONT_XS, DL_SOUND_NAME[drum], x0 - 9,
-                 drum == sound ? K_SEL : K_DIM);
+        text_fit(6, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
+                 rh >= 12 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - 9, drum == sound ? K_SEL : K_DIM);
         for (int col = 0; col < 16 && first + col < len; col++) {
             const int x = x0 + col * cw;
             const int hit = masks[col] >> drum & 1u;
             const uint16_t bg = col == play ? (hit ? K_NOW : K_NOW_T) :
                                 hit ? (drum == sound ? K_SEL : K_TEXT) :
                                 col % 4 == 0 ? K_LINE : K_PANEL;
-            cv_round(x, y + 2, cw - 2, rh - 4, 2, bg);
+            cv_round(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, bg);
             if (col == cursor)
-                cv_frame(x, y + 2, cw - 2, rh - 4, 2, K_REC, bg);
+                cv_frame(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, K_REC, bg);
         }
     }
     main_blit();
@@ -5042,19 +5078,8 @@ static void draw_steps_as(void)
         if (t[0])
             text_fit(x, 0, &FONT_XS, t, (nm[0] ? 168 : 232) - x, K_DIM);
     }
-    if (!LARGE) {
-        int nb = (tp_len(tp) + 15) / 16, pb = ph / 16;
-        const int g = ui.bar / NBAR * NBAR;
-        for (int b = g; b < g + NBAR; b++) {
-            int32_t x = 175 + (b - g) * 15;          /* (14 wide: two digits from bar 10) */
-            uint16_t c = b < nb ? K_DIM : K_LINE;
-            cv_round(x - 1, 0, 14, 15, 4, b == pb && playing() ? K_NOW : c);
-            if (b == ui.bar)
-                cv_frame(x - 1, 0, 14, 15, 4, K_SEL, b == pb && playing() ? K_NOW : c);
-            num_s((uint32_t)b + 1u, t);
-            text_c(x + 6, cap_y(0, 15, &FONT_XS), &FONT_XS, t, b == ui.bar || (b == pb && playing()) ? K_BG : K_TEXT);
-        }
-    }
+    if (!LARGE)
+        draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1);
     for (int i = 0; i < 16; i++) {
         int s = ui.bar * 16 + i, in = s < tp_len(tp), held = ui.held >> i & 1u, on, implicit;
         const step_t *st = pat_st(&pats, tp, s);

@@ -54,3 +54,30 @@ tap SEQ
 expect padmode 0
 shot drum-grid-step-editor.png
 expect note 1 1 1 1
+
+# A sound used only in bar 4 has a lane in bar 1 as well. Expanding
+# the whole pattern to all eleven sounds keeps them on a single screen.
+projnew
+wait 60
+expect padmode 1
+pat 1 1 64
+hits 1 1 1 x.......x.......
+hits 1 1 2 ....x.......x...
+hits 1 1 3 x.x.x.x.x.x.x.x.
+hits 1 1 8 ................ ................ ................ x
+tapkey b0
+wait 1600
+shot drum-grid-sparse.png
+hits 1 1 4 ......x.......x.
+hits 1 1 5 .......x........
+hits 1 1 6 .........x......
+hits 1 1 7 ..........x.....
+hits 1 1 8 ...........x....
+hits 1 1 9 ............x...
+hits 1 1 10 .............x..
+hits 1 1 11 ..............x.
+wait 40
+shot drum-grid-all-eleven.png
+large 1
+wait 40
+shot drum-grid-all-eleven-large.png

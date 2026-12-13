@@ -173,3 +173,11 @@ Die erste SEQ-Seite zeigt bei Drum-Tracks im PAD-Modus ein Grid mit 16 Steps pro
 `drumgrid.xy` prüft PAD, den Taktwechsel bei laufendem Transport, Live-Aufnahme, Steps 2 und den Wechsel zu STEP. Screenshots decken beide Lane-Ausschnitte und Large Type ab. Lautstärke, Parameter-Locks und Step Tricks sind in diesem ersten Grid noch ohne eigene Kennzeichnung. Die Detailansicht erreicht man weiter über STEP oder Steps 2. Anzeige und Bedienung am FM-1 stehen zum Test aus.
 
 Alle 138 Host-Szenarien bestanden. Der Firmware-Build 0.0.9 belegt 596.880 B im Flash und 484.136 B SRAM. OTA und Loader wurden beim Wechsel von 0.0.8 auf 0.0.9 simuliert.
+
+### Dynamische Drum-Lanes und Taktleiste in 0.0.10
+
+Die PAD-Ansicht zeigt für jeden im aktuellen Pattern verwendeten Drum-Sound eine Zeile in der Reihenfolge der Pads. Das gewählte Pad ist auch ohne gesetzte Hits sichtbar. Die Liste gilt über alle Takte des Patterns. Die Zeilenhöhe passt sich der Anzahl an, damit alle elf Sounds ins Grid passen. In engen Zeilen verwendet das Grid kurze Namen. Die gewählte Lane ist farblich markiert.
+
+Oben rechts zeigt das Grid die vertraute Vierergruppe der Taktleiste. Die Füllung markiert den gerade abgespielten Takt, die Umrandung den im Display geöffneten Takt. Bei längeren Patterns wechselt die Leiste wie in Steps gruppenweise. Der Test `drumgrid.xy` enthält Screenshots eines sparsamen Patterns mit einer erst in Takt vier verwendeten Lane sowie eines Patterns mit elf Sounds in beiden Schriftgrößen.
+
+Der öffentliche [SHRUB Operation Guide](https://shrub.audio/guide/#drums) beschreibt zwölf feste Zeilen, die durchgehende Markierung der aktiven Lane und vier Taktindikatoren. Für HeiaH-Shroom übernehmen wir diese visuelle Orientierung mit einer durch Pattern-Nutzung gefilterten Lane-Liste. Ein manuell aufgeklappter Detailbereich für Velocity, Chance und Locks ist eine mögliche spätere Ergänzung.
