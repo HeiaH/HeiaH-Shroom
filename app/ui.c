@@ -2493,12 +2493,27 @@ static void keyboard_octave(int d)
     say("OCTAVE", t);
 }
 
+static void choose_steps_bar(int delta)
+{
+    char label[8];
+    ui.bar = (uint8_t)clampi(ui.bar + delta, 0, bar_last());
+    ui.bar_want = ui.bar;
+    ui.bar_cut = 0xFF;
+    ui.bar_view = BAR_HOLD;
+    num_s((uint32_t)ui.bar + 1u, label);
+    say("HOLD BAR", label);
+}
+
 #define SEQ_DOUBLE_MS 300u
 static void button_up(int b)
 {
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
         ui.ask = 0;
         lst.open = 0;
+        return;
+    }
+    if (b == B_SEQ && seq_help_context(sel_trk()) && plat_ms() - ui.btn_t[B_SEQ] >= 250u) {
+        ui.seq_tap = 0;
         return;
     }
     if (b == B_SEQ && !ui.btn && !ui.ask && !lst.open && !ui.held && !ui.chordmode &&
@@ -2603,6 +2618,10 @@ static void button_up(int b)
         }
         if ((steps_page(ui.page) && !(ui.btn >> B_SEQ & 1u)) || (ui.page == P_WEAVE && wv_from(sel_trk())) ||
             ui.page == P_MOD) {
+            if (steps_keyboard_mode(sel_trk()) != INPUT_STEP) {
+                choose_steps_bar(d);
+                break;
+            }
             ui.bar_cut = 0xFF;                   /* (a bar pressed for is the one chosen: track_select) */
             ui.bar = (uint8_t)clampi(ui.bar + d, 0, ui.page == P_MOD ? (md_len(&pats.mod[mod_pat_now()]) - 1) / 16 :
                                    ui.page == P_WEAVE ? NBAR - 1 : bar_last());   /* (SEQ held: the keyboard's octave, below; Weave:
@@ -2624,7 +2643,7 @@ static void holds(void)
 {
     uint32_t now = plat_ms();
     for (int b = 0; b < NB; b++)
-        if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
+        if (ui.btn == 1u << b && !ui.keys && b != B_HOME && (b != B_SEQ || !seq_help_context(sel_trk())) && !(ui.btn_used >> b & 1u) &&
             now - ui.btn_t[b] >= CARD_MS) {
             ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
@@ -5004,6 +5023,7 @@ static void after_load(void)
     ui.chordmode = 0;
     ui.step_mode_mask = initial_step_mode_mask();
     ui.seq_tap = 0;
+    ui.bar_view = BAR_DEFAULT;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -5703,8 +5723,14 @@ static void input(void)
                 ui.seq_tap = 0;
         }
     }
-    if ((btn & (1u << B_OCTDN | 1u << B_OCTUP)) == (1u << B_OCTDN | 1u << B_OCTUP))
-        ui.btn_used |= 1u << B_OCTDN | 1u << B_OCTUP;
+    const uint32_t oct_buttons = 1u << B_OCTDN | 1u << B_OCTUP;
+    if ((btn & oct_buttons) == oct_buttons) {
+        ui.btn_used |= oct_buttons;
+        if ((ch & oct_buttons) && btn == oct_buttons && seq_help_context(sel_trk()) && !ui.rec_armed) {
+            ui.bar_view = BAR_FOLLOW;
+            say("FOLLOW", 0);
+        }
+    }
     holds();
     ch = keys ^ ui.keys;
     ui.keys = keys;
@@ -5761,6 +5787,8 @@ static void input(void)
 #endif
         else if (lst.open)
             list_move(e);
+        else if (ui.btn == (1u << B_SEQ) && seq_help_context(sel_trk()) && !ui.rec_armed)
+            choose_steps_bar((int)e);
         else
             page_turn(e > 0 ? 1 : -1);
     }
@@ -6837,7 +6865,8 @@ void ui_frame(void)
     eng_midi_trk = (uint8_t)inst_trk();          /* channels 12-16's track, for midi_track() in the interrupt */
     cc_in_drain();                               /* MIDI in: the CC map, the scenes (midicc.c) */
     sl_tick();                                   /* (a Program Change may have taken the Slices page away) */
-    if ((seq.rec || steps_input_mode(sel_trk()) != INPUT_STEP) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
+    if (ui.bar_view != BAR_HOLD && (ui.bar_view == BAR_FOLLOW || seq.rec || steps_input_mode(sel_trk()) != INPUT_STEP) &&
+        playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
         eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording and pads follow the playhead across bars */
         ui.bar = ui.bar_want = (uint8_t)(eng_step[sel_trk()] / 16);
         ui.bar_cut = 0xFF;

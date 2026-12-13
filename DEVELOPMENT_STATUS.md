@@ -195,3 +195,9 @@ Die erste SEQ-Seite zeigt bei melodischen Patterns im KEYS-Modus eine Piano Roll
 Der Open-LLVM-Build verwendet Machine Outlining für die gemeinsame App- und Plattform-Einheit. Der Referenz-Build ohne Piano Roll schrumpfte von 597.940 auf 594.780 Bytes. Die separat kompilierten DSP- und Sequencer-Einheiten behalten ihre Optimierungseinstellungen. Auf dem FM-1 sind die Bildschirmlesbarkeit sowie Audio und Eingaben während einer längeren Session zu prüfen.
 
 Die Firmware 0.0.12 belegt 595.596 von 597.948 Bytes im App-Slot, mit 2.352 Bytes Reserve. Alle 140 Host-Szenarien bestanden. `pianoroll.xy` prüft laufenden Transport, den Taktwechsel, die Live-Aufnahme, OCT, große Schrift und den Wechsel zu STEP. OTA und Loader wurden beim Wechsel von 0.0.11 auf 0.0.12 simuliert.
+
+### SEQ-Hilfe und Follow/Hold in 0.0.13
+
+Auf drum-, melodischen und Conductor-Steps zeigt SEQ nach 250 ms eine temporäre Shortcut-Hilfe. Beim Loslassen kehrt die Ansicht zurück. Die Eingabepfade bleiben während der Wartezeit aktiv.
+
+SEQ halten und am SELECT-Encoder drehen wählt den angezeigten Takt und hält ihn fest. Auf PAD und STEP kann man den Takt wie bisher auch mit OCT ± wählen. In KEYS bleibt OCT ± der Spieloktave zugeordnet. Beide OCT-Tasten zusammen, ohne SEQ, aktivieren Follow und holen während des Spielens den laufenden Takt ins Display. Gehaltene Steps und die Cursor-Eingabe im gestoppten Step Recording behalten Vorrang.
