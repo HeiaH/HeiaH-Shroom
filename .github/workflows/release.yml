@@ -7,6 +7,7 @@ name: Build and attest firmware
 on:
   push:
     tags: ['v[0-9]*']
+    branches: ['shroom-next']
   workflow_dispatch:
 
 permissions:
@@ -102,6 +103,12 @@ jobs:
           cp app/build/loom.bin build/release-assets/loom-app.bin
           ./build.sh --rfm1
           cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
+        fi
+        if [[ "$GITHUB_REF" == refs/heads/shroom-next ]]; then
+          ./build.sh --web
+          test -f app/build/emu/index.html
+          tar -czf build/release-assets/shroom-next-web.tar.gz -C app/build/emu .
+          cp app/build/emu/index.html build/release-assets/shroom-next.html
         fi
         # the firmware described for hubs (base/docs/FIRMWARE-JSON.md)
         cp app/build/firmware.json build/release-assets/
