@@ -2479,9 +2479,10 @@ static void button_down(int b)
 }
 static void button_up(int b)
 {
-    if (b == B_SEQ && !lst.open && !ui.ask && steps_page(ui.page) && !is_aux(sel_trk()) &&
-        !ui.held && !ui.chordmode && !ui.keys && plat_ms() - ui.btn_t[B_SEQ] < SOLO_TWICE_MS) {
-        if (seq_live || (seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
+    if (b == B_SEQ && !lst.open && !ui.ask && !is_aux(sel_trk()) &&
+        !ui.held && !ui.chordmode && (seq_live || !ui.keys) && plat_ms() - ui.btn_t[B_SEQ] < SOLO_TWICE_MS) {
+        /* Existing KM_PLAY keys keep their note-off route until physical release. */
+        if (seq_live || (steps_page(ui.page) && seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
             seq_live = !seq_live;
             seq_tap_pending = 0;
             say(seq_live ? "LIVE KEYS" : "STEP KEYS", 0);
@@ -2616,7 +2617,8 @@ static void holds(void)
     for (int b = 0; b < NB; b++)
         if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
             now - ui.btn_t[b] >= CARD_MS) {
-            ui.card = (uint8_t)(b + 1);
+            if (b != B_SEQ || !seq_live)
+                ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
         }
     if (home_held() && now - ui.btn_t[B_HOME] >= CARD_MS)
@@ -5584,6 +5586,8 @@ static void input(void)
         if (!(ch & m))
             continue;
         if (btn & m) {
+            if (i != B_SEQ)
+                seq_tap_pending = 0;
             ui.any_btn = 1;
             ui.card = 0;
             ui.btn_used |= btn & ~m;
@@ -5696,6 +5700,7 @@ static void input(void)
         }
     for (i = 0; i < NE; i++)
         if ((ev[i] = plat_enc((int)i)) != 0) {
+            seq_tap_pending = 0;
             sp_in_t = plat_ms();
             ui.card = 0;
             ui.btn_used |= btn;

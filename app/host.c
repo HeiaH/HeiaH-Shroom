@@ -489,6 +489,10 @@ static int keys_held(void)
 int app_expect(const char *what, int *got)
 {
     sl_t slv;
+    if (!strcmp(what, "seqlive")) {
+        *got = seq_live;
+        return 1;
+    }
     if (!strcmp(what, "keysheld")) {
         *got = keys_held();
         return 1;

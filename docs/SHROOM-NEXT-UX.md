@@ -48,3 +48,20 @@ Reuse existing scenes, conductor, throws and mixer. Explore direct access to pat
 2. Compare SHRUB guide/source and verify hardware display dimensions.
 3. Extend existing browser emulator or build a faithful isolated interaction prototype; test with real FM-1 layout.
 4. Implement first vertical slice on this branch and run host tests plus hardware validation before merging.
+
+## Branch preview 0.1-next
+
+Double-tap SEQ to enter live input from Steps or another instrument page. A single tap returns to step editing. Notes already down retain their release handling. Moving an encoder or pressing another button cancels the pending double-tap. The roll stays visible when holding SEQ in live mode. The device retains the LOOM-8 USB identity and project format.
+
+Build the standard FM-1 preview with the release workflow's compiler, SDK and Emscripten versions, from the repository root. Use a disposable site output directory because make_pages replaces it.
+
+```sh
+./build.sh --release 0.1-next
+./build.sh --web --release 0.1-next
+python3 tools/make_pages.py app/build/loom-0.1-next.fwsc 0.1-next build/shsite
+python3 tools/shroom_offline.py build/shsite build/offline
+```
+
+Open either HTML file in desktop Chrome. The installer bundles firmware, resources, factory sounds and the optional m-bootloader. Back up projects and samples first. The emulator starts with Switch on and uses separate browser storage. Save a backup before moving the HTML file. The optional fm1-reader voice is unavailable in this build.
+
+Host regression coverage lives in tests/scenarios/shroom_live.xy. Physical FM-1 validation, per-track subpage memory and the SHRUB comparison remain open.
