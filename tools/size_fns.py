@@ -15,8 +15,7 @@ keeps -Os, whichever file it is in. Functions placed in a section (.ram_text, .c
 SIZE_FILES are relative to the repository (the app's, and fm1-base's in base/).
 
 The same functions may have LLVM's machine outliner share their repeated runs of instructions (build.sh's
-FM1B_OPEN_UNITY_CFLAGS, 2026-12-13); every other function of the unity build, so all an interrupt can reach and the
-RAM code, is marked `nooutline`: an outlined run costs a call each time.
+FM1B_OPEN_CFLAGS); every other function, including interrupt-reachable unity code and hot DSP code, is marked `nooutline`: an outlined run costs a call each time.
 
 The DSP units (build.py O2_UNITS, built at -O2) name theirs in COLD: what runs once a note, a hit, a step
 or a setting change (and the UI's text), never once a sample or a block. The same IR round trip.
@@ -249,7 +248,7 @@ def share_math(ir, cold):
     return ir
 
 
-def ram_place(ir, names, inl, groups, made):
+def ram_place(ir, names, inl, groups, made, kept):
     """the named definitions into section .ram_dsp; the inl ones, and whatever else this file defines that
     the placed ones call, always inlined (a group of their own), so the placed code calls only itself"""
     extra = {}
@@ -268,13 +267,13 @@ def ram_place(ir, names, inl, groups, made):
         if n in inl:
             g = re.search(r" #(\d+) ", line).group(1)
             if g not in extra:
-                extra[g] = 1 + max([int(x) for x in groups] + list(made.values()) + list(extra.values()))
+                extra[g] = 1 + max([int(x) for x in groups] + list(made.values()) + list(kept.values()) + list(extra.values()))
             line = line.replace(f" #{g} ", f" #{extra[g]} ", 1)
         if n in names and " section " not in line:
             line = line[:-1].rstrip() + ' section "' + RAM_SECTION + '" {'
         return line
     ir = re.sub(r"^define [^\n]* #\d+ [^\n]*\{$", place, ir, flags=re.M)
-    back = {str(v): k for k, v in made.items()}  # (a cold helper's new group: its attributes come later; its old ones)
+    back = {str(v): k for k, v in [*made.items(), *kept.items()]}  # (a cold helper's new group: its attributes come later; its old ones)
     for g, new in extra.items():
         src = groups[back.get(g, g)]
         src = " ".join(a for a in src.split() if a not in ("noinline", "minsize", "optnone", "inlinehint"))
@@ -309,9 +308,7 @@ def main(src, dst, unit=None):
         n = IR_DEF.match(m.group(0)).group(1)
         g = m.group(1)
         if n not in pick:
-            if unit:
-                return m.group(0)
-            if g not in kept:         # (the unity build: no machine outlining in what an interrupt may run)
+            if g not in kept:         # Only picked functions may be outlined.
                 kept[g] = nxt
                 nxt += 1
             return m.group(0)[:m.start(1) - m.start(0)] + str(kept[g]) + m.group(0)[m.end(1) - m.start(0):]
@@ -321,7 +318,7 @@ def main(src, dst, unit=None):
         return m.group(0)[:m.start(1) - m.start(0)] + str(made[g]) + m.group(0)[m.end(1) - m.start(0):]
     ir = re.sub(r"^define [^\n]* #(\d+) [^\n]*\{$", mark, ir, flags=re.M)
     if unit in RAM_SETS:
-        ir = ram_place(ir, RAM_SETS[unit][0], RAM_SETS[unit][1], groups, made)
+        ir = ram_place(ir, RAM_SETS[unit][0], RAM_SETS[unit][1], groups, made, kept)
     if unit:
         ir = share_math(ir, pick)
     for g, new in made.items():

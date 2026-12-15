@@ -313,6 +313,11 @@ def main(out):
     total = 0
     for name, ttf, px, scale, pixel, first, last in SIZES:
         h, pad, first, last, size_px, base, adv, boxes, offs, data = face(name, ttf, px, scale, pixel, first, last)
+        if name == "M":
+            # Use the same scalable face as large type. Preserve the role's metrics.
+            lines.append(f"static const loom_font_t LFONT_M = {{ {h}, {pad}, {first}, {last}, {size_px}, {base}, 0, 0, 0, 0 }};")
+            lines.append("")
+            continue
         here = name != REGION
         if here:
             lines.append(f"static const uint8_t LFONT_{name}_DATA[{len(data)}] = {{")
