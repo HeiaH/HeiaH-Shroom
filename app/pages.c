@@ -5315,11 +5315,12 @@ static void draw_drum_grid(int trk)
     const int first = ui.bar * 16;
     const int len = tp_len(tp);
     const int pos = playing() ? eng_step[trk] : -1;
-    const int play = pos >= 0 ? pos - first : -1;
+    const uint32_t step_clock = seq.t[trk].nstep;
+    const int weave = seq.t[trk].wv_on;
     const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
     const int sound = ui.dsound % NDRUM;
     const int x0 = 53, cw = 11;
-    uint16_t masks[16];
+    uint16_t masks[16], lengths[NDRUM];
     uint32_t h = hash_u(2166136261u, 0xD6u);
     char t[4];
 
@@ -5345,6 +5346,12 @@ static void draw_drum_grid(int trk)
         masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
         h = hash_u(h, masks[col]);
     }
+    for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
+        const int drum = __builtin_ctz(lanes);
+        lengths[drum] = (uint16_t)drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), drum), tp);
+        h = hash_u(h, lengths[drum]);
+    }
+    h = hash_u(hash_u(h, step_clock), (uint32_t)weave);
     if (!begin_main(h))
         return;
 
@@ -5358,6 +5365,10 @@ static void draw_drum_grid(int trk)
     int row = 0;
     for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
         const int drum = __builtin_ctz(lanes), y = top + row++ * rh;
+        const int own = lengths[drum];
+        const int lane_len = own && !weave ? own : len;
+        const int playing_step = pos >= 0 && own && !weave ? (int)(step_clock % (uint32_t)own) : pos;
+        const int play = playing_step - first;
         if (drum == sound)
             cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
         text_fit(6, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
@@ -5365,7 +5376,8 @@ static void draw_drum_grid(int trk)
         for (int col = 0; col < 16 && first + col < len; col++) {
             const int x = x0 + col * cw;
             const int hit = masks[col] >> drum & 1u;
-            const uint16_t bg = col == play ? (hit ? K_NOW : K_NOW_T) :
+            const uint16_t bg = first + col >= lane_len ? (hit ? K_DIM : K_BG) :
+                                col == play ? (hit ? K_NOW : K_NOW_T) :
                                 hit ? (drum == sound ? K_SEL : K_TEXT) :
                                 col % 4 == 0 ? K_LINE : K_PANEL;
             cv_round(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, bg);

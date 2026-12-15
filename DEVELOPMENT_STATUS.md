@@ -207,3 +207,13 @@ SEQ halten und am SELECT-Encoder drehen wählt den angezeigten Takt und hält ih
 Der Integrationsbranch `integration/loom-8-v0.35` baut auf Shroom 0.0.13 und dem offiziellen LOOM-8-Tag `v0.35` auf. Die Integration verwendet den übernommenen Conductor-Fix. Shrooms Eingabemodi und SEQ-Hilfe bleiben erhalten. Die zweite SEQ-Seite heißt wie im Upstream jetzt Feel. Die bestehenden Shroom-Szenarien verwenden diesen Seitennamen.
 
 Der Host-Build ist verfügbar. Der Gerätebuild misst 601.892 Bytes bei 597.948 Bytes Platz im App-Slot, also 3.944 Bytes Überhang. Der Speichercheck verhindert ein installierbares Paket. Das Drum Grid verwendet in diesem Integrationsstand weiterhin den Pattern-Playhead. Eine separate Playhead-Anzeige pro Drum-Lane und die unabhängige Pattern-Bearbeitung stehen noch aus.
+
+### Shroom 0.0.14 mit LOOM-8 v0.35
+
+Der FM-1-Build passt wieder in den App-Slot. Er belegt 597.284 von 597.948 Bytes und lässt 664 Bytes Reserve. Der Open-LLVM-Build kann identische Befehlsfolgen auch in separat kompilierten Einheiten zusammenfassen. Die beim Build geprüften RAM-Pfade bleiben vor dieser Optimierung geschützt. Die mittlere Schrift verwendet dieselbe Glyphengrafik wie die große Schrift und erscheint dadurch etwas kräftiger.
+
+Im Drum Grid laufen Lanes mit eigener Länge separat um. Die vier Taktindikatoren zeigen weiterhin den Pattern-Transport. Gespeicherte Steps außerhalb der Lane-Länge sind gedimmt und bleiben beim späteren Verlängern verfügbar. Bei aktivem Weave folgt die Anzeige dem bestehenden Verhalten der Steps-Ansicht.
+
+Alle 149 Host-Szenarien bestanden. Das neue Szenario kombiniert eine fünf Steps lange Hi-Hat-Lane mit einer Kick-Lane in Pattern-Länge. Web-Build und WASM-Smoke-Test waren erfolgreich. Die OTA-Paketprüfung und die Loader-Simulation von 0.0.13 auf 0.0.14 bestanden. Chromium validierte das eingebettete Firmwarepaket und aktivierte Install.
+
+Am FM-1 stehen der tatsächliche Flash-Vorgang, die Lesbarkeit der mittleren Schrift sowie Timing und Audio unter Last mit unterschiedlich langen Drum-Lanes aus. Die Bearbeitung eines anderen Patterns während der Wiedergabe bleibt offen.
