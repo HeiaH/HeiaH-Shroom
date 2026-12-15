@@ -94,12 +94,14 @@ jobs:
           ./build.sh --rfm1 --release "$version"
           cp "app/build/loom-$version.rfm1" build/release-assets/
         else
-          ./build.sh --card
-          cp app/build/loom-card.fwsc app/build/loom-card-res.bin build/release-assets/
+          ./build.sh --card --release 0.1-next
+          cp app/build/loom-card-0.1-next.fwsc build/release-assets/loom-card.fwsc
+          cp app/build/loom-card-0.1-next-res.bin build/release-assets/loom-card-res.bin
           cp app/build/loom-card.bin build/release-assets/loom-card-app.bin
-          ./build.sh
-          cp app/build/loom.fwsc build/release-assets/
-          cp app/build/loom-res.bin build/release-assets/
+          ./build.sh --release 0.1-next
+          cp app/build/loom-0.1-next.fwsc build/release-assets/loom.fwsc
+          cp app/build/loom-0.1-next-res.bin build/release-assets/loom-res.bin
+          cp app/build/loom-0.1-next.fwsc app/build/loom.fwsc
           cp app/build/loom.bin build/release-assets/loom-app.bin
           ./build.sh --rfm1
           cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
