@@ -2835,6 +2835,57 @@ static void page_tag(char *t)
         break;
     }
 }
+/* Live Conductor state and the routing of the instrument last selected. */
+typedef struct {
+    char harmony[32], routing[32];
+} brain_steps_head_t;
+
+static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
+{
+    static const char *const roman[] = {
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+    };
+    const int track = inst_trk();
+    const uint32_t flags = plat_lock();
+    const int key = seq.brain_key % 12, scale = seq.brain_scale % NBS;
+    const int degree = (int8_t)seq.brain_deg, root = seq_brain_root(&seq);
+    const int source = seq.brain_src == track + 1;
+    const uint32_t chord = seq.brain_chord;
+    plat_unlock(flags);
+    const int degrees = __builtin_popcount((unsigned)BRAIN_SCALE[scale]);
+    const int mode = source || is_drum(track) ? BM_NO : proj.trk[track].par[TP_BRAIN] % NBM;
+    char *end = s_cat(s_cat(s_cat(head->harmony, NOTE_NAME[key]), " "), BS_NAME[scale]);
+    char *numeral = s_cat(end, "   ");
+    end = s_cat(numeral, roman[(degree % degrees + degrees) % degrees]);
+    unsigned thirds = 0;
+    const unsigned bass = chord & 0xFFu;
+    for (uint32_t tones = chord >> 8; tones; tones >>= 8) {
+        const unsigned tone = tones & 0xFFu;
+        if (tone)
+            thirds |= 1u << ((tone + 120u - bass) % 12u);
+    }
+    if ((thirds & ((1u << 3) | (1u << 4))) == (1u << 3))
+        for (char *c = numeral; c < end; c++)
+            *c = (char)(*c + ('a' - 'A'));
+    note_name(root, s_cat(end, " / "));
+
+    end = s_cat(s_cat(head->routing, TRACK_NAME[track]), "   ");
+    end = s_cat(end, source ? "source" : mode ? FOLLOW_NAME[mode] : "off");
+    if (mode == BM_TRANSPOSE) {
+        const int offset = root - 60 - key;
+        end = s_cat(end, offset >= 0 ? " +" : " ");
+        s_cat(num_i(offset, end), " st");
+    }
+}
+
+static __attribute__((noinline)) void draw_brain_steps_head(const brain_steps_head_t *head, int width)
+{
+    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0, 0, 0};
+    text_fit(6, -2, &LFONT_XS, head->harmony, width - 6, K_TEXT);
+    text_fit(6, 13, &detail, head->routing, width - 6, K_DIM);
+}
+
+static void draw_step_bar_tabs(int len, int playing_bar, int x, int large);
 static void steps_head(int trk, char *nm, char *t);
 static void draw_tag(void)
 {
@@ -2843,8 +2894,10 @@ static void draw_tag(void)
     int32_t r = 232, x, w;
     uint32_t h;
     int big = LARGE, st = big && steps_page(ui.page) && is_seqt(sel_trk()) && sel_trk() != AUX_WEAVE;
+    int grid = ui.page == P_STEPS && steps_input_mode(sel_trk()) == INPUT_PAD;
     char nm[NAME_LEN + 2], hd[48];
     int nb = 0, pb = -1;
+    brain_steps_head_t harmony;
     page_tag(t);
     h = hash_s(hash_u(2166136261u, ui.page | (uint32_t)n << 8 | (uint32_t)big << 7), t);
     if (big && ui.page == P_ARRANGE) {               /* (the scenes there: which, cued, their use) */
@@ -2855,9 +2908,14 @@ static void draw_tag(void)
     }
     if (st) {                                        /* large type, Steps: the sound and the bars here */
         const tpat_t *tp = tpat(sel_trk());
-        steps_head(sel_trk(), nm, hd);
-        nb = (tp_len(tp) + 15) / 16;
-        pb = playing() ? eng_step[sel_trk()] / 16 : -1;
+        if (sel_trk() == AUX_BRAIN) {
+            brain_steps_head(&harmony);
+            h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
+            nm[0] = hd[0] = 0;
+        } else
+            steps_head(sel_trk(), nm, hd);
+        nb = grid ? 0 : (tp_len(tp) + 15) / 16;
+        pb = !grid && playing() ? eng_step[sel_trk()] / 16 : -1;
         h = hash_s(hash_s(hash_u(h, (uint32_t)nb | (uint32_t)(pb + 1) << 8 | (uint32_t)ui.bar << 16), nm), hd);
     }
     if (h == ui.sig[3])
@@ -2896,16 +2954,14 @@ static void draw_tag(void)
         return;
     }
     if (st) {
-        const int g = ui.bar / NBAR * NBAR;          /* (the four bars of the group shown: 1-4, 5-8 ..) */
-        for (int b = g + NBAR - 1; b >= g; b--) {    /* the bars, right to left before the dots */
-            uint16_t c = b < nb ? K_DIM : K_LINE, f = b == pb ? K_NOW : c;
-            char q[4];
-            r -= 20;
-            cv_round(r, 2, 18, 20, 4, f);
-            if (b == ui.bar)
-                cv_frame(r, 2, 18, 20, 4, K_SEL, f);
-            num_s((uint32_t)b + 1u, q);
-            text_c(r + 9, cap_y(2, 20, &FONT_XS), &FONT_XS, q, b == ui.bar || b == pb ? K_BG : K_TEXT);
+        if (!grid) {
+            r -= NBAR * 20;
+            draw_step_bar_tabs(nb * 16, pb, r, 1);
+        }
+        if (sel_trk() == AUX_BRAIN) {
+            draw_brain_steps_head(&harmony, r - 4);
+            cv_blit(0, TAG_Y);
+            return;
         }
         x = 8;
         if (nm[0])
@@ -4937,6 +4993,99 @@ static void steps_head(int trk, char *nm, char *t)
         e = note_name(ui.rem[i], e);
     }
 }
+/* The four-bar group shown on the small Steps header. */
+static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_bar, int x, int large)
+{
+    const int bars = (len + 15) / 16, group = ui.bar / NBAR * NBAR;
+    const int pitch = large ? 20 : 15, width = large ? 18 : 14;
+    const int y = large ? 2 : 0, height = large ? 20 : 15;
+    const loom_font_t *font = large ? &FONT_XS : &LFONT_XS;
+    for (int i = 0; i < NBAR; i++, x += pitch) {
+        const int bar = group + i;
+        const uint16_t bg = bar == playing_bar ? K_NOW : bar < bars ? K_DIM : K_LINE;
+        char label[4];
+        cv_round(x, y, width, height, 4, bg);
+        if (bar == ui.bar)
+            cv_frame(x, y, width, height, 4, K_SEL, bg);
+        num_s((uint32_t)bar + 1u, label);
+        text_c(x + width / 2, cap_y(y, height, font), font, label,
+               bar == ui.bar || bar == playing_bar ? K_BG : K_TEXT);
+    }
+}
+
+/* One bar on-screen; the full pattern determines which sounds have a lane. */
+static void draw_drum_grid(int trk)
+{
+    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0, 0};
+    static const char *const compact_name[NDRUM] = {
+        "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
+    };
+    static uint32_t sounds;
+    const tpat_t *tp = tpat(trk);
+    const int first = ui.bar * 16;
+    const int len = tp_len(tp);
+    const int pos = playing() ? eng_step[trk] : -1;
+    const int play = pos >= 0 ? pos - first : -1;
+    const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
+    const int sound = ui.dsound % NDRUM;
+    const int x0 = 53, cw = 11;
+    uint16_t masks[16];
+    uint32_t h = hash_u(2166136261u, 0xD6u);
+    char t[4];
+
+    if (!main_r0) {
+        sounds = 1u << sound;
+        for (int page = 0; page < len && sounds != KIT_ALL; page += PAGE_STEPS)
+            if (pat_has(tp, page))
+                for (int step = page; step < len && step < page + PAGE_STEPS; step++)
+                    sounds |= kit_mask(pat_st(&pats, tp, step));
+    }
+    const int rows = __builtin_popcount(sounds);
+    const int show_ticks = MAIN_H - 25 - 2 >= rows * 8;
+    const int top = show_ticks ? 25 : 17;
+    const int rh = (MAIN_H - top - 2) / rows;
+    const int cell_pad = rh > 10 ? 2 : 1;
+    const loom_font_t *font = rh >= 12 ? &LFONT_XS : &small;
+
+    h = hash_u(h, (uint32_t)trk | (uint32_t)cur_pat(trk) << 4 | (uint32_t)ui.bar << 8 |
+                  (uint32_t)sound << 16 | (uint32_t)LARGE << 24);
+    h = hash_u(hash_u(h, (uint32_t)len), sounds);
+    h = hash_u(hash_u(h, (uint32_t)pos), (uint32_t)cursor);
+    for (int col = 0; col < 16; col++) {
+        masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
+        h = hash_u(h, masks[col]);
+    }
+    if (!begin_main(h))
+        return;
+
+    cv_text(5, 0, &LFONT_XS, "PAD GRID", K_TEXT);
+    draw_step_bar_tabs(len, pos >= 0 ? pos / 16 : -1, 174, 0);
+    if (show_ticks)
+        for (int col = 0; col < 16; col += 4) {
+            num_s((uint32_t)col + 1u, t);
+            text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, K_DIM);
+        }
+    int row = 0;
+    for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
+        const int drum = __builtin_ctz(lanes), y = top + row++ * rh;
+        if (drum == sound)
+            cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
+        text_fit(6, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
+                 rh >= 12 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - 9, drum == sound ? K_SEL : K_DIM);
+        for (int col = 0; col < 16 && first + col < len; col++) {
+            const int x = x0 + col * cw;
+            const int hit = masks[col] >> drum & 1u;
+            const uint16_t bg = col == play ? (hit ? K_NOW : K_NOW_T) :
+                                hit ? (drum == sound ? K_SEL : K_TEXT) :
+                                col % 4 == 0 ? K_LINE : K_PANEL;
+            cv_round(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, bg);
+            if (col == cursor)
+                cv_frame(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, K_REC, bg);
+        }
+    }
+    main_blit();
+}
+
 static void draw_steps_as(void);
 static void draw_steps(void)                         /* large type: the cells in today's faces (eight across) */
 {
@@ -4976,9 +5125,16 @@ static void draw_steps_as(void)
     }
     for (int i = 0; i < 16; i++)
         h = hash_u(h, step_has_lock(pats.lane, trk, pt, ui.bar * 16 + i));
+    brain_steps_head_t harmony;
+    if (!LARGE && trk == AUX_BRAIN) {
+        brain_steps_head(&harmony);
+        h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
+    }
     if (!begin_main(h))
         return;
-    if (!LARGE) {                         /* the sound and what a step takes (large type: on the tag) */
+    if (!LARGE && trk == AUX_BRAIN)
+        draw_brain_steps_head(&harmony, 170);
+    else if (!LARGE) {                    /* the sound and what a step takes (large type: on the tag) */
         char nm[NAME_LEN + 2];
         int32_t x = ST_X + 2;
         steps_head(trk, nm, t);
@@ -4987,23 +5143,13 @@ static void draw_steps_as(void)
         if (t[0])
             text_fit(x, 0, &FONT_XS, t, (nm[0] ? 168 : 232) - x, K_DIM);
     }
-    if (!LARGE) {
-        int nb = (tp_len(tp) + 15) / 16, pb = ph / 16;
-        const int g = ui.bar / NBAR * NBAR;
-        for (int b = g; b < g + NBAR; b++) {
-            int32_t x = 175 + (b - g) * 15;          /* (14 wide: two digits from bar 10) */
-            uint16_t c = b < nb ? K_DIM : K_LINE;
-            cv_round(x - 1, 0, 14, 15, 4, b == pb && playing() ? K_NOW : c);
-            if (b == ui.bar)
-                cv_frame(x - 1, 0, 14, 15, 4, K_SEL, b == pb && playing() ? K_NOW : c);
-            num_s((uint32_t)b + 1u, t);
-            text_c(x + 6, cap_y(0, 15, &FONT_XS), &FONT_XS, t, b == ui.bar || (b == pb && playing()) ? K_BG : K_TEXT);
-        }
-    }
+    if (!LARGE)
+        draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
     for (int i = 0; i < 16; i++) {
         int s = ui.bar * 16 + i, in = s < tp_len(tp), held = ui.held >> i & 1u, on, implicit;
         const step_t *st = pat_st(&pats, tp, s);
-        int32_t x = ST_X + (i % 8) * ST_CW, y = ST_Y + (i / 8) * (ST_CH + 4);
+        int32_t x = ST_X + (i % 8) * ST_CW;
+        int32_t y = ST_Y + (i / 8) * (ST_CH + 4) + (!LARGE && trk == AUX_BRAIN ? 2 : 0);
         uint16_t bg, fg;
         hit_t hm;
         on = in && (pl_type(trk) == PL_RAND ? step_slot_on(&pats, tp, s) : step_on(st, trk));
@@ -8538,8 +8684,10 @@ static void draw_main(int trk)
     switch (ui.page) {
     case P_ARRANGE: draw_arrange(); break;
     case P_SONG: draw_song(); break;
-    case P_STEPS: case P_BAR:                        /* (P_BAR: SEQ's second page of knobs, the same steps; 2026-12-04) */
-        if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
+    case P_STEPS: case P_BAR:
+        if (ui.page == P_STEPS && steps_input_mode(trk) == INPUT_PAD)
+            draw_drum_grid(trk);
+        else if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
             if (ui.chord_pool)
                 draw_step_pool();
             else
