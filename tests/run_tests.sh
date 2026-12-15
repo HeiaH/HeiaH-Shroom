@@ -114,7 +114,7 @@ for s in tests/scenarios/*.xy; do
     n=$(basename "$s" .xy)
     rm -rf "$B/scenarios/$n" && mkdir -p "$B/scenarios/$n"
     case "$n" in
-        performancelights|conductorinput|keysbeat|conductortranspose|drumgrid|conductorstatus|pianoroll|seqworkflow|drumgridpoly)
+        performancelights|conductorinput|keysbeat|conductortranspose|drumgrid|conductorstatus|pianoroll|seqworkflow|drumgridpoly|rechold)
             run "scenario-$n" env -u LOOM_TEST_START_IN_STEP "$B/host/loom_host" "$s" "$B/scenarios/$n";;
         *)
             run "scenario-$n" "$B/host/loom_host" "$s" "$B/scenarios/$n";;
