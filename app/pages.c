@@ -246,6 +246,7 @@ static struct {
     uint8_t ask_arg;
     uint8_t dirty;                                   /* the project changed since it was saved */
     uint8_t bar;                                     /* Steps: the bar shown 0..3 */
+    uint8_t bar_hold;
     uint8_t bar_want, bar_cut;                       /* the bar chosen, which a shorter track shows its last bar for
                                                       * (bar_cut: that bar as shown, 0xFF none): ui.c track_select */
     uint8_t dsound;                                  /* a drum track: the key shown 0..10 */
@@ -2968,6 +2969,7 @@ static void page_tag(char *t)
         break;
     }
 }
+static void draw_step_bar_tabs(int len, int playing_bar, int x, int large);
 static void steps_head(int trk, char *nm, char *t);
 /* the pages SELECT turns now and the one shown, as the dots and the screen reader count them: the button's own (*n, *d as
  * they come), a held step's two, its tricks' one, its locks' (the module's: ui.c input), REC's settings one */
@@ -3043,22 +3045,16 @@ static void draw_tag(void)
         return;
     }
     if (st) {
-        const int g = ui.bar / NBAR * NBAR;          /* (the four bars of the group shown: 1-4, 5-8 ..) */
-        for (int b = g + NBAR - 1; b >= g; b--) {    /* the bars, right to left before the dots */
-            uint16_t c = b < nb ? K_DIM : K_LINE, f = b == pb ? K_NOW : c;
-            char q[4];
-            r -= 20;
-            cv_round(r, 2, 18, 20, 4, f);
-            if (b == ui.bar)
-                cv_frame(r, 2, 18, 20, 4, K_SEL, f);
-            num_s((uint32_t)b + 1u, q);
-            text_c(r + 9, cap_y(2, 20, &FONT_XS), &FONT_XS, q, b == ui.bar || b == pb ? K_BG : K_TEXT);
-        }
+        r -= 20 * NBAR;
+        draw_step_bar_tabs(nb * 16, pb, r, 1);
         x = 8;
         if (nm[0])
             x = text_fit(x, cap_y(0, TAG_H, &FONT_S), &FONT_S, nm, 80, K_TEXT) + 8;
-        if (hd[0])
-            text_fit(x, cap_y(0, TAG_H, &FONT_S), &FONT_S, hd, r - 6 - x, K_DIM);
+        if (hd[0]) {
+            int room = r - 6 - x;
+            const loom_font_t *f = text_w(&FONT_S, hd) <= room ? &FONT_S : &LFONT_XS;
+            text_fit(x, cap_y(0, TAG_H, f), f, hd, room, K_DIM);
+        }
         cv_blit(0, TAG_Y);
         return;
     }
@@ -5174,6 +5170,185 @@ static void steps_head(int trk, char *nm, char *t)
         e = note_name(ui.rem[i], e);
     }
 }
+/* Adapted from HeiaH-Shroom 9328e39 (Lucien Kreiser), including per-lane clocks. */
+/* The four-bar group shown on the small Steps header. */
+static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_bar, int x, int large)
+{
+    const int bars = (len + 15) / 16, group = ui.bar / NBAR * NBAR;
+    const int pitch = large ? 20 : 15, width = large ? 18 : 14;
+    const int y = large ? 2 : 0, height = large ? 20 : 15;
+    const loom_font_t *font = large ? &FONT_XS : &LFONT_XS;
+    for (int i = 0; i < NBAR; i++, x += pitch) {
+        const int bar = group + i;
+        const uint16_t bg = bar == playing_bar ? K_NOW : bar < bars ? K_DIM : K_LINE;
+        char label[4];
+        cv_round(x, y, width, height, 4, bg);
+        if (bar == ui.bar)
+            cv_frame(x, y, width, height, 4, K_SEL, bg);
+        num_s((uint32_t)bar + 1u, label);
+        text_c(x + width / 2, cap_y(y, height, font), font, label,
+               bar == ui.bar || bar == playing_bar ? K_BG : K_TEXT);
+    }
+}
+
+/* One bar on-screen; the full pattern determines which sounds have a lane. */
+static void draw_drum_grid(int trk)
+{
+    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0, 0};
+    static const char *const compact_name[NDRUM] = {
+        "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
+    };
+    static uint32_t sounds;
+    const tpat_t *tp = tpat(trk);
+    const int first = ui.bar * 16;
+    const int len = tp_len(tp);
+    const int pos = playing() ? eng_step[trk] : -1;
+    const uint32_t step_clock = seq.t[trk].nstep;
+    const int weave = seq.t[trk].wv_on;
+    const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
+    const int sound = ui.dsound % NDRUM;
+    const int x0 = 53, cw = 11;
+    uint16_t masks[16], lengths[NDRUM];
+    uint32_t h = hash_tag(0xD6u);
+    char t[4];
+
+    if (!main_r0) {
+        sounds = 1u << sound;
+        for (int page = 0; page < len && sounds != KIT_ALL; page += PAGE_STEPS)
+            if (pat_has(tp, page))
+                for (int step = page; step < len && step < page + PAGE_STEPS; step++)
+                    sounds |= kit_mask(pat_st(&pats, tp, step));
+    }
+    const int rows = __builtin_popcount(sounds);
+    const int show_ticks = MAIN_H - 25 - 2 >= rows * 8;
+    const int top = show_ticks ? 25 : 17;
+    const int rh = clampi((MAIN_H - top - 2) / rows, 1, 28);
+    const int cell_pad = rh > 10 ? 2 : 1;
+    const loom_font_t *font = rh >= 12 ? &LFONT_XS : &small;
+
+    h = hash_u(h, (uint32_t)trk | (uint32_t)cur_pat(trk) << 4 | (uint32_t)ui.bar << 8 |
+                  (uint32_t)sound << 16 | (uint32_t)LARGE << 24);
+    h = hash_u(hash_u(h, (uint32_t)len), sounds);
+    h = hash_u(hash_u(h, (uint32_t)pos), (uint32_t)cursor);
+    for (int col = 0; col < 16; col++) {
+        masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
+        h = hash_u(h, masks[col]);
+    }
+    for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
+        const int drum = __builtin_ctz(lanes);
+        lengths[drum] = (uint16_t)drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), drum), tp);
+        h = hash_u(h, lengths[drum]);
+    }
+    h = hash_u(h, ui.held | (uint32_t)seq_live << 16);
+    h = hash_u(hash_u(h, step_clock), (uint32_t)weave);
+    if (!begin_main(h))
+        return;
+
+    cv_text(5, 0, &LFONT_XS, seq_live ? "PAD GRID" : "DRUM GRID", K_TEXT);
+    if (!LARGE) draw_step_bar_tabs(len, pos >= 0 ? pos / 16 : -1, 174, 0);
+    if (show_ticks)
+        for (int col = 0; col < 16; col += 4) {
+            num_s((uint32_t)col + 1u, t);
+            text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, K_DIM);
+        }
+    int row = 0;
+    for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
+        const int drum = __builtin_ctz(lanes), y = top + row++ * rh;
+        const int own = lengths[drum];
+        const int lane_len = own && !weave ? own : len;
+        const int playing_step = pos >= 0 && own && !weave ? (int)(step_clock % (uint32_t)own) : pos;
+        const int play = playing_step - first;
+        if (drum == sound)
+            cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
+        text_fit(6, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
+                 rh >= 12 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - 9, drum == sound ? K_SEL : K_DIM);
+        for (int col = 0; col < 16 && first + col < len; col++) {
+            const int x = x0 + col * cw;
+            const int hit = masks[col] >> drum & 1u;
+            const uint16_t bg = first + col >= lane_len ? (hit ? K_DIM : K_BG) :
+                                col == play ? (hit ? K_NOW : K_NOW_T) :
+                                hit ? (drum == sound ? K_SEL : K_TEXT) :
+                                col % 4 == 0 ? K_LINE : K_PANEL;
+            cv_round(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, bg);
+            if (col == cursor || (ui.held >> col & 1u))
+                cv_frame(x, y + cell_pad, cw - 2, rh - 2 * cell_pad, 2, col == cursor ? K_REC : K_NOW, bg);
+        }
+    }
+    main_blit();
+}
+
+/* The KEYS keyboard's pitch range and one bar of the existing pattern. */
+static void draw_piano_roll(int trk)
+{
+    const tpat_t *tp = tpat(trk);
+    const int first = ui.bar * 16;
+    const int end = clampi(tp_len(tp) - first, 0, 16);
+    const int low = KEY_BASE + ui.oct * 12;
+    const int play = playing() ? (int)eng_step[trk] - first : -1;
+    const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
+    const int x0 = 38, cw = 12, top = LARGE ? 4 : 24;
+    const int rh = (MAIN_H - top - 4) / NKEYS;
+    const int gate = cw * clampi(tp->nlen, 0, 100) / 100;
+    uint32_t hash = hash_tag(0xD7u);
+    char label[8];
+
+    if (!main_r0) {
+        hash = hash_u(hash, (uint32_t)trk | (uint32_t)ui.bar << 4 | (uint32_t)low << 8 |
+                            (uint32_t)LARGE << 16 | (uint32_t)cur_pat(trk) << 17);
+        hash = hash_u(hash_u(hash_u(hash, (uint32_t)play), (uint32_t)cursor), (uint32_t)gate);
+        hash = hash_u(hash, (uint32_t)tp_len(tp));
+        for (int step = 0; step < first + end; step++) {
+            const step_t *st = pat_st(&pats, tp, step);
+            uint32_t notes = 0;
+            for (int j = 0; j < SN; j++)
+                notes |= (uint32_t)st->note[j] << (8 * j);
+            if (notes)
+                hash = hash_u(hash_u(hash, notes), (uint32_t)step << 8 | st->len);
+        }
+    }
+    if (!begin_main(hash))
+        return;
+
+    if (!LARGE) {
+        cv_text(5, 0, &LFONT_XS, "KEYS / PIANO ROLL", K_TEXT);
+        draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
+    }
+    for (int row = 0; row < NKEYS; row++) {
+        const int pitch = low + NKEYS - 1 - row;
+        const int y = top + row * rh;
+        const int black = 0x54Au >> (pitch % 12) & 1u;
+        cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
+        if (pitch % 12 == 0) {
+            note_name(pitch, label);
+            cv_text(5, y - 4, &LFONT_XS, label, K_TEXT);
+        }
+        cv_rect(x0, y, end * cw, rh - 1, black ? K_BG : K_PANEL);
+    }
+    for (int col = 0; col < end; col += 4)
+        cv_rect(x0 + col * cw, top, 1, NKEYS * rh, K_LINE);
+    if (play >= 0 && play < end)
+        cv_rect(x0 + play * cw, top, cw, NKEYS * rh, K_NOW_T);
+    if (cursor >= 0 && cursor < end)
+        cv_rect(x0 + cursor * cw, top, 1, NKEYS * rh, K_REC);
+
+    for (int step = 0; step < first + end; step++) {
+        const step_t *st = pat_st(&pats, tp, step);
+        const int x = (step - first) * cw;
+        const int width = st->len ? step_len_q(st->len) * (cw / 4) : gate;
+        const int from = x < 0 ? 0 : x;
+        const int to = clampi(x + (width > 1 ? width : 2), 0, end * cw);
+        if (to <= from)
+            continue;
+        for (int j = 0; j < SN; j++) {
+            const int pitch = st->note[j] - low;
+            if ((unsigned)pitch < NKEYS)
+                cv_rect(x0 + from, top + (NKEYS - 1 - pitch) * rh, to - from, rh - 1,
+                        step - first == play ? K_NOW : K_SEL);
+        }
+    }
+    main_blit();
+}
+
 static void draw_steps_as(void);
 static void draw_steps(void)                         /* large type: the cells in today's faces (eight across) */
 {
@@ -5225,19 +5400,8 @@ static void draw_steps_as(void)
         if (t[0])
             text_fit(x, 0, &FONT_XS, t, (nm[0] ? 168 : 232) - x, K_DIM);
     }
-    if (!LARGE) {
-        int nb = (tp_len(tp) + 15) / 16, pb = ph / 16;
-        const int g = ui.bar / NBAR * NBAR;
-        for (int b = g; b < g + NBAR; b++) {
-            int32_t x = 175 + (b - g) * 15;          /* (14 wide: two digits from bar 10) */
-            uint16_t c = b < nb ? K_DIM : K_LINE;
-            cv_round(x - 1, 0, 14, 15, 4, b == pb && playing() ? K_NOW : c);
-            if (b == ui.bar)
-                cv_frame(x - 1, 0, 14, 15, 4, K_SEL, b == pb && playing() ? K_NOW : c);
-            num_s((uint32_t)b + 1u, t);
-            text_c(x + 6, cap_y(0, 15, &FONT_XS), &FONT_XS, t, b == ui.bar || (b == pb && playing()) ? K_BG : K_TEXT);
-        }
-    }
+    if (!LARGE)
+        draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
     for (int i = 0; i < 16; i++) {
         int s = ui.bar * 16 + i, in = s < slen, held = ui.held >> i & 1u, on, implicit;
         const step_t *st = pat_st(&pats, tp, s);
@@ -8777,7 +8941,11 @@ static void draw_main(int trk)
     case P_ARRANGE: draw_arrange(); break;
     case P_SONG: draw_song(); break;
     case P_STEPS: case P_BAR:                        /* (P_BAR: SEQ's second page of knobs, the same steps; 2026-12-04) */
-        if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
+        if (ui.page == P_STEPS && trk < NTRK && is_drum(trk))
+            draw_drum_grid(trk);
+        else if (ui.page == P_STEPS && seq_live && trk < NTRK && !ui.chordmode && pl_type(trk) != PL_RAND)
+            draw_piano_roll(trk);
+        else if (ui.chordmode && is_seqt(trk) && !is_drum(trk))
             if (ui.chord_pool)
                 draw_step_pool();
             else

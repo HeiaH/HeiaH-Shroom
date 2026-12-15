@@ -2821,6 +2821,7 @@ static void button_up(int b)
         /* Existing KM_PLAY keys keep their note-off route until physical release. */
         if (seq_live || (steps_page(ui.page) && seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
             seq_live = !seq_live;
+            ui.bar_hold = 0;
             seq_tap_pending = 0;
             say(seq_live ? (is_drum(sel_trk()) ? "LIVE PADS" : "LIVE KEYS") : "STEP KEYS", 0);
             return;
@@ -2928,6 +2929,7 @@ static void button_up(int b)
         if ((steps_page(ui.page) && (!seq_live || is_drum(sel_trk())) && !(ui.btn >> B_SEQ & 1u)) ||
             (ui.page == P_WEAVE && wv_from(sel_trk())) ||
             ui.page == P_MOD) {
+            ui.bar_hold = steps_page(ui.page);
             ui.bar_cut = 0xFF;                   /* (a bar pressed for is the one chosen: track_select) */
             ui.bar = (uint8_t)clampi(ui.bar + d, 0, ui.page == P_MOD ? (md_len(&pats.mod[mod_pat_now()]) - 1) / 16 :
                                    ui.page == P_WEAVE ? NBAR - 1 : bar_last());   /* (SEQ held: the keyboard's octave, below; Weave:
@@ -6272,6 +6274,10 @@ static void input(void)
     }
     if ((btn & (1u << B_OCTDN | 1u << B_OCTUP)) == (1u << B_OCTDN | 1u << B_OCTUP))
         ui.btn_used |= 1u << B_OCTDN | 1u << B_OCTUP;
+    if (btn == (1u << B_OCTDN | 1u << B_OCTUP) && ch && steps_page(ui.page)) {
+        ui.bar_hold = 0;
+        say("FOLLOW", 0);
+    }
     holds();
     ch = keys ^ ui.keys;
     ui.keys = keys;
@@ -7420,7 +7426,7 @@ void ui_frame(void)
                                                  * CHANNELS ignore), for the interrupt's midi_in */
     cc_in_drain();                               /* MIDI in: the CC map, the scenes (midicc.c) */
     sl_tick();                                   /* (a Program Change may have taken the Slices page away) */
-    if (seq.rec && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
+    if ((seq.rec || (seq_live && !ui.bar_hold)) && playing() && steps_page(ui.page) && is_seqt(sel_trk()) && !ui.held &&
         eng_step[sel_trk()] / 16 != ui.bar) {    /* live recording: the bar shown follows the playhead (the user,
                                                   * 2026-12-04: a take that grows the pattern shows its new bars) */
         ui.bar = ui.bar_want = (uint8_t)(eng_step[sel_trk()] / 16);

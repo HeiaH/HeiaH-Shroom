@@ -733,7 +733,7 @@ void app_splash(void)
     res_load();
     lcd_fill(0, 0, 240, 240, t->bg);
     cv_begin(240, 32, t->bg);
-    text_c(120, 0, &LFONT_M, "SHROOM  0.4", t->text);
+    text_c(120, 0, &LFONT_M, "SHROOM  0.4.1", t->text);
     cv_blit(0, 134);
     for (int i = 1; i <= 16; i++) {
         cv_begin(240, 60, t->bg);

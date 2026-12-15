@@ -1,3 +1,5 @@
+Aktueller Stand [0.4.1 – Inventur und Sequencer](SHROOM-041.md)
+
 # SHROOM Next — UX specification v0.3
 
 Status: [0.3 integration and SHRUB comparison](SHROOM-03.md). Physical verification remains open. Earlier preview sections below are historical.
