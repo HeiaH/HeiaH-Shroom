@@ -107,7 +107,9 @@ jobs:
           cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
         fi
         if [[ "$GITHUB_REF" == refs/heads/shroom-next ]]; then
-          ./build.sh --web
+          ./build.sh --web --release 0.1-next
+          python3 tools/make_pages.py app/build/loom-0.1-next.fwsc 0.1-next build/pages app/build/loom-card-0.1-next.fwsc
+          tar -czf build/release-assets/shroom-next-site.tar.gz -C build/pages .
           test -f app/build/emu/index.html
           tar -czf build/release-assets/shroom-next-web.tar.gz -C app/build/emu .
           cp app/build/emu/index.html build/release-assets/shroom-next.html
@@ -160,3 +162,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+  publish-preview:
+    if: github.ref == 'refs/heads/shroom-next'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: build/attested
+      - run: |
+          mkdir -p build/site
+          tar -xzf build/attested/build/release-assets/shroom-next-site.tar.gz -C build/site
+          test -f build/site/install/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - uses: actions/deploy-pages@v4
+        id: deployment
