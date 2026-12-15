@@ -2938,6 +2938,7 @@ static void slot_hint(char *t, int pg)
     if (n < 3)                                       /* (the delay's four: no room) */
         s_cat(e, "|KEYS play");
 }
+static uint8_t seq_live; /* UI-only latched live input, shared with ui.c in unity build */
 static void page_footer(char *t)
 {
     int trk = sel_trk();
@@ -3048,6 +3049,8 @@ static void page_footer(char *t)
             s_cat(t, "KEYS write|OCT move|REC+OCT clear|REC done");
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
+        else if (seq_live)
+            s_cat(t, "LIVE KEYS|SEQ steps|REC record");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
