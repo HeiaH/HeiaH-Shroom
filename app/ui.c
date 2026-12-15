@@ -1783,7 +1783,6 @@ static void solo_end(void)
     ui.solo_lat = 0;
     ui.solo = 0;
 }
-static uint8_t seq_live;
 static uint32_t seq_tap_at;
 static uint8_t seq_tap_pending;
 #define SOLO_TWICE_MS 350u                       /* Mix: a track's key pressed again this soon after a tap: a double tap */
@@ -6634,6 +6633,8 @@ static void speak_dump(void)
 
 void ui_init(void)
 {
+    seq_live = 0;
+    seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);
     ui.bar_cut = 0xFF;
     memset(&lst, 0, sizeof lst);
@@ -6781,6 +6782,10 @@ uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
     input();
+    if (!steps_page(ui.page) || is_aux(sel_trk())) {
+        seq_live = 0;
+        seq_tap_pending = 0;
+    }
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */
 }
