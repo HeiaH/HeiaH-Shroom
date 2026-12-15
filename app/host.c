@@ -503,6 +503,8 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!strcmp(what, "route1")) { *got = proj.routes[0][2]; return 1; }
+    if (!strcmp(what, "buffer")) { *got = ui.nrem; return 1; }
+    if (!strcmp(what, "latchtrack")) { *got = latch_track; return 1; }
     if (!strcmp(what, "seqlive")) {
         *got = seq_live;
         return 1;

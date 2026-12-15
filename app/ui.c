@@ -1140,8 +1140,8 @@ static void step_toggle(int i)
             one = ui.nrem ? ui.rem[0] : 60;      /* (a random slot's note only sets its register: the pitch is drawn) */
         if (one)
             step_set_notes(st, &one, 1, 100);
-        else
-            step_set_notes(st, ui.rem, ui.nrem ? ui.nrem : 1, 100);
+        else if (ui.nrem) step_set_notes(st, ui.rem, ui.nrem, 100);
+        else return;
         step_say(s, 1);
     } else {
         memset(st, 0, sizeof *st);
@@ -1839,8 +1839,37 @@ static void chord_add(int note)
     if (ui.nchord < 8)
         ui.chord[ui.nchord++] = (uint8_t)note;
 }
+/* The preview owns only the notes it started. Step insertion reads the same
+ * four slots after SEQ releases the preview. */
+static uint8_t latch_saved;
+static void latch_sound(int on)
+{
+    for (int i = 0; i < ui.nrem; i++)
+        engine_key(latch_track-1, ui.rem[i], on, 127);
+}
+static void latch_end(void)
+{
+    if (latch_track) latch_sound(0);
+    latch_track = 0;
+}
+static void latch_toggle(int note)
+{
+    int i = 0;
+    while (i < ui.nrem && ui.rem[i] != note) ++i;
+    if (i == SN) { say_no("4 NOTES", "tap to remove"); return; }
+    /* Strum learns the held set on key-down. Rebuild on edits so a removed
+     * key doesn't stay in its sounding chord until all keys are released. */
+    latch_sound(0);
+    if (i == ui.nrem) ui.rem[ui.nrem++] = note;
+    else {
+        --ui.nrem;
+        for (; i < ui.nrem; i++) ui.rem[i] = ui.rem[i+1];
+    }
+    latch_sound(1);
+}
 static void chord_remember(int note)   /* the key's note into the chord down, and the chord is what a step writes next */
 {
+    latch_saved = 0;
     chord_add(note);
     for (int i = 0; i < SN && i < ui.nchord; i++)
         ui.rem[i] = ui.chord[i];
@@ -1980,6 +2009,7 @@ static void track_select(int t)
     int family = page_group(ui.page);
     if (!is_aux(sel_trk()) && family > 0 && family < G_GLO)
         track_pages[sel_trk()][family - 1] = ui.page;
+    latch_end();
     engine_keys_off(sel_trk());
     ui.sl_keys = 0;
     ui.nchord = 0;
@@ -2413,6 +2443,10 @@ static void key_down(int k)
             say("SOUND", DL_SOUND_NAME[ui.dsound]);
             return;
         }
+        if (latch_track && latch_available(trk)) {
+            latch_toggle(key_note(k));
+            return;
+        }
         if (seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait) {   /* a keyboard: SEQ held, recording */
             keyboard_down(k);
             return;
@@ -2565,6 +2599,7 @@ static int key_plays(int k, int *tr, int *nt)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
     const int recording = seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait;
+    if (latch_track) return 0;
     if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO)))   /* (GLO held: Mix's mutes, silent) */
         return 0;
     if (!lst.open) {
@@ -4246,7 +4281,19 @@ static void knob_do(int k, int32_t e)
         return;
     case P_ARRANGE: arrange_knob(k, e); return;
     case P_SONG: song_knob(k, e); return;
-    case P_STEPS: steps_knob(k, e); return;
+    case P_STEPS:
+        if (k == 3 && latch_available(trk)) {
+            if (ui.keys) return;
+            if (e < 0 || !latch_track) {
+                latch_end();
+                if (e < 0 || latch_saved != trk+1) ui.nrem = 0;
+                if (e > 0) {
+                    latch_saved = latch_track = trk+1;
+                    latch_sound(1);
+                }
+            }
+        } else steps_knob(k, e);
+        return;
     case P_BAR: bar_knob(k, e); return;
     case P_MASTER: case P_MFILT: case P_MASTER3: master_knob(k, e); return;
     case P_SETUP: setup_knob(k, e); return;
@@ -4356,8 +4403,15 @@ static void presets(int32_t e)
         else if (is_seqt(trk))
             pattern_pick(trk, cur_pat(trk) + d);
         break;
-    case P_MIX:
-        track_step(d);
+    case P_MIX: case P_MASTER: case P_MFILT: case P_MASTER3:
+        /* Skip FX pages: PRESETS selects the effect there. */
+        {
+            static const uint8_t group[] = {P_MIX, P_MASTER, P_MFILT, P_MASTER3};
+            int i = 0;
+            while (group[i] != ui.page) i++;
+            ui.page = ui.glo_pg = group[(i + (d > 0 ? 1 : 3)) & 3];
+            ui.touched = -1;
+        }
         break;
     case P_FX1: case P_FX2: case P_MASTER2: case P_CHARACTER: case P_INSERT:   /* a slot's effect: the catalog in
                                                   * its groups, the next at its defaults */
@@ -6202,6 +6256,7 @@ static void input(void)
         if (!(ch & m))
             continue;
         if (btn & m) {
+            if (i == B_REC) latch_end();
             if (i != B_SEQ)
                 seq_tap_pending = 0;
             ui.any_btn = 1;
@@ -6471,7 +6526,7 @@ static int seq_pulse(void)
     unsigned bpm10 = seq.ext && seq.ext_bpm >= 20 && seq.ext_bpm <= 300 ?
                      (unsigned)(seq.ext_bpm * 10 + 0.5f) : proj.tempo_x10;
     phase = (phase + dt * bpm10) % 600000u;
-    return phase < 300000u;
+    return phase < (playing() && seq.bar16 >= 4 ? 180000u : 300000u);
 }
 static void leds(void)
 {
@@ -6491,6 +6546,13 @@ static void leds(void)
     if (proj.lights) {
         if (mode == INPUT_KEYS) {
             k = notes;
+            if (latch_track) {
+                k = 0;
+                for (int j = 0; j < ui.nrem; j++) {
+                    unsigned idx = ui.rem[j] - key_note(0);
+                    if (idx < NKEYS) k |= 1u << idx;
+                }
+            }
 
         } else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);
@@ -7452,6 +7514,7 @@ void ui_init(void)
     cards_audit();
 #endif
     ui.page = P_STEPS;
+    latch_saved = latch_track = 0;
     ui.rem[0] = 60;
     ui.nrem = 1;
     ui.wv_step = 0xFF;
@@ -7491,6 +7554,16 @@ static void autosave(void)
     else
         ui.act_t = plat_ms();                    /* (a failed or held write: try again later) */
 }
+static __attribute__((noinline)) void input_modes(void)
+{
+    input();
+    if (latch_track && (!latch_available(sel_trk()) || lst.open || ui.ask)) latch_end();
+    live_tick();
+    if (!steps_page(ui.page) || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
+        seq_live = 0;
+        seq_tap_pending = 0;
+    }
+}
 void ui_frame(void)
 {
 #if LOOM_CARD
@@ -7500,12 +7573,7 @@ void ui_frame(void)
         fb_done();                                 /* (another page, the list closed, the card out) */
 #endif
 #endif
-    input();
-    live_tick();
-    if (!steps_page(ui.page) || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
-        seq_live = 0;
-        seq_tap_pending = 0;
-    }
+    input_modes();
     hear_tick();
     sl_tick();
     tk_predict();
@@ -7585,12 +7653,7 @@ void ui_frame(void)
 uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
-    input();
-    live_tick();
-    if (!steps_page(ui.page) || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
-        seq_live = 0;
-        seq_tap_pending = 0;
-    }
+    input_modes();
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */
 }
