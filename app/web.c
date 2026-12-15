@@ -132,3 +132,36 @@ WEB_EXPORT int32_t loom_x_chord_peak(uint32_t fmt)
     }
     return (int32_t)(pk * 1000000.0f);
 }
+
+/* SHROOM performance lab. Only the standalone browser instance calls these
+ * exports. Its demo contains no automation, so project values are the baseline.
+ * engine_set writes the render copy only, never the saved project. */
+WEB_EXPORT int lab_state(void)
+{
+    return seq.scene | (seq.playing << 8) | ((seq.bar16 & 15) << 9) | ((int)seq.cue << 16);
+}
+WEB_EXPORT void lab_play(int on)
+{
+    engine_transport(on ? 3 : 0);
+    if (!on) engine_panic();
+}
+WEB_EXPORT void lab_cue(int scene) { engine_scene(scene, SCENE_BAR); }
+WEB_EXPORT void lab_throw(int key, int on)
+{
+    int fx = punch_of_key(key);
+    if (fx >= 0) engine_punch(fx, on != 0, -1);
+}
+WEB_EXPORT void lab_mod(int dest, int offset)
+{
+    static const uint8_t track[] = {0, 1, 2, 3, 2, 2, 0, 3};
+    static const uint16_t param[] = {0, TP_LEVEL, TP_SEND1, TP_SEND1, TP_CUT, TP_RES, TP_DRUM(1, DP_SEND2), TP_CUT};
+    if ((unsigned)dest >= sizeof track) return;
+    if (!dest) {
+        engine_master(MS_DFILT, clampi(proj.master[MS_DFILT] + offset, 0, 127));
+        return;
+    }
+    int t = track[dest], p = param[dest];
+    int v = proj.trk[t].par[p];
+    if (p == TP_LEVEL) offset = offset * v / 100;
+    engine_set(t, p, clampi(v + offset, 0, 127));
+}
