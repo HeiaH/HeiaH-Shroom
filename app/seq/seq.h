@@ -343,7 +343,7 @@ typedef struct {
      * wv_rule; it weaves while its bit is in wv_live (the WEAVE page's keys, held or latched) or wv_rec (the WEAVE
      * track's steps playing). wv_from 0 = no weave set up, else the track + 1. Set by the UI, read here */
     volatile uint8_t wv_from[NSEQT], wv_pat[NSEQT], wv_rule[NSEQT];
-    volatile uint16_t wv_live, wv_rec;
+    volatile uint16_t wv_live, wv_rec, wv_macro;
     volatile uint16_t wv_always;      /* the tracks whose weave plays always (PLAYS always: set up = on) */
     uint8_t wv_ppat;                  /* the WEAVE track's pattern playing (the scene's) */
     uint8_t wv_left[NSEQT];           /* sixteenths each track's recorded weave still lasts */

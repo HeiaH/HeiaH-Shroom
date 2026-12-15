@@ -494,6 +494,11 @@ void project_defaults(void)
     proj.name[2] = 'W';
     proj.name[3] = 0;
     proj.tempo_x10 = 1200;
+    static const int8_t defaults[16][4] = {
+        {1,0,45,0}, {1,15,-85,0}, {2,21,68,0}, {2,26,44,0},
+        {3,23,50,0}, {3,24,26,0}, {3,28,32,0}, {4,1,74,8}, {23,21,22,0}
+    };
+    memcpy(proj.routes, defaults, sizeof defaults);
     proj.swing = 0;                                       /* unused (a reserved byte) */
     proj.groove = GR_SWING;                               /* the project's groove type; each track's amount is 0 */
     proj.metronome = 1;                                   /* while recording */
@@ -1043,7 +1048,10 @@ static int settings_pack(void)
     if (lz_compress((const uint8_t *)proj.trk, SET_TRK, &sink))
         return -1;
     put32(io_buf + SET_HDR, o.fill - SET_HDR - 4u);
-    return (int)o.fill;
+    if (o.fill + 4 + sizeof proj.routes > sizeof io_buf) return -1;
+    put32(io_buf + o.fill, 0x3130584d);
+    memcpy(io_buf + o.fill + 4, proj.routes, sizeof proj.routes);
+    return (int)o.fill + 4 + sizeof proj.routes;
 }
 typedef struct { const uint8_t *p; uint32_t left; } set_in_t;
 static int set_get(void *ctx)
@@ -1072,6 +1080,14 @@ static int settings_unpack(int n)
             return -1;
         for (i = 0; i < hdr; i++)
             ((uint8_t *)&proj)[i] = io_buf[i];
+        uint32_t end = hdr + 4 + in.left;
+        if (fmt == 39 && end + 4 + sizeof proj.routes <= (uint32_t)n && get32(io_buf + end) == 0x3130584d) {
+            const int8_t *r = (const int8_t *)io_buf + end + 4;
+            for (int j = 0; j < 16; ++j, r += 4)
+                if ((unsigned)r[0] <= 28 && (unsigned)r[1] < LIVE_DESTS &&
+                    r[2] >= -100 && r[2] <= 100 && (unsigned)r[3] <= 24)
+                    memcpy(proj.routes[j], r, 4);
+        }
         uint32_t ntp = fmt >= 39u ? (uint32_t)NTP : fmt >= 36u ? NTP38 : fmt >= 28u ? NTP35 : fmt >= 26u ? NTP27 : fmt >= 25u ? NTP25
                      : fmt >= 24u ? NTP24 : fmt >= 23u ? NTP23 : fmt >= 22u ? NTP22 : fmt >= 19u ? NTP21
                      : fmt >= 16u ? NTP18 : NTP15;

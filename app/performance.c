@@ -1,26 +1,21 @@
 // SPDX-License-Identifier: MPL-2.0
-/* Session routes: 1..4 knobs, 5..28 momentary throws. Gate 0 is unconditional. */
-static int8_t matrix[16][4] = {
-    {1,0,45,0}, {1,1,-85,0}, {2,2,68,0}, {2,3,44,0},
-    {3,4,50,0}, {3,5,26,0}, {3,7,32,0}, {4,6,74,8}, {23,2,22,0}
-};
-static const char *const live_dest[] = {"DrFilt","T2 Vol","T3 Dly","T4 Dly","T3 Cut","T3 Res","Sn Rev","T4 Cut"};
+/* 0 drum filter, 1 snare send, 2..9 weave gates, then five controls per track. */
+static const char *const live_dest[] = {"Vol","FX1","FX2","Cut","Res"};
 static struct {
-    int sent[8], row, target, armed, back, entered;
+    int sent[LIVE_DESTS], row, target, armed, back, entered;
     uint32_t keys, start;
     uint8_t level[4], from[4];
 } live;
 static int routing(void) { return (ui.keys >> 25) & 1u; }
 static void live_mod(int dest, int offset)
 {
-    static const uint8_t track[] = {0, 1, 2, 3, 2, 2, 0, 3};
-    static const uint16_t param[] = {0, TP_LEVEL, TP_SEND1, TP_SEND1, TP_CUT, TP_RES, TP_DRUM(1, DP_SEND2), TP_CUT};
-    if ((unsigned)dest >= sizeof track) return;
+    static const uint16_t param[] = {TP_LEVEL, TP_SEND1, TP_SEND2, TP_CUT, TP_RES};
     if (!dest) {
         engine_master(MS_DFILT, clampi(proj.master[MS_DFILT] + offset, 0, 127));
         return;
     }
-    int t = track[dest], p = param[dest];
+    int t = dest == 1 ? 0 : (dest-10)/5;
+    int p = dest == 1 ? TP_DRUM(1, DP_SEND2) : param[(dest-10)%5];
     int v = proj.trk[t].par[p];
     if (p == TP_LEVEL) offset = offset * v / 100;
     engine_set(t, p, clampi(v + offset, 0, 127));
@@ -55,7 +50,7 @@ static void live_command(int k)
 }
 static void live_tick(void)
 {
-    int sum[8] = {0};
+    int sum[LIVE_DESTS] = {0};
     int active = ui.page == P_THROWS;
     if (!active && !live.entered) return;
     live.entered = active;
@@ -74,15 +69,20 @@ static void live_tick(void)
     if (active) {
         if (!pats.scene[live.target].used) live.target = cur_scene();
         for (int i = 0; i < 16; ++i) {
-            const int8_t *r = matrix[i];
+            const int8_t *r = proj.routes[i];
             if (!r[0] || (r[3] && !(live.keys & (1u << (r[3]-1))))) continue;
             int x = r[0] <= 4 ? live.level[r[0]-1] : (live.keys >> (r[0]-5) & 1u) * 100;
-            if (i == 1) x = clampi(2*x-100, 0, 100);
+            if (r[0] == 1 && r[1] == 15) x = clampi(2*x-100, 0, 100);
             sum[r[1]] += x * r[2];
         }
     }
-    for (int i = 0; i < 8; ++i) {
+    unsigned weave = 0;
+    for (int i = 0; i < LIVE_DESTS; ++i) {
         int v = sum[i] / 100;
-        if (v != live.sent[i]) live_mod(i, live.sent[i] = v);
+        if (i >= 2 && i < 10) {
+            unsigned bit = 1u << (i-2);
+            if (v >= ((seq.wv_macro & bit) ? 50 : 60)) weave |= bit;
+        } else if (v != live.sent[i]) live_mod(i, live.sent[i] = v);
     }
+    seq.wv_macro = weave;
 }

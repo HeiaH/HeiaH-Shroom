@@ -278,7 +278,7 @@ static const step_t *weave_at(seq_t *s, int t, const tpat_t *tp, int p)
     seq_trk_t *tr = &s->t[t];
     int f = s->wv_from[t] - 1, wp = s->wv_pat[t] % NPATT;
     tr->wv_on = 0;
-    if (!((s->wv_live | s->wv_rec | s->wv_always) >> t & 1u) || f < 0 || f >= NSEQT || (f == t && wp == s->ppat[t]))
+    if (!((s->wv_macro | s->wv_live | s->wv_rec | s->wv_always) >> t & 1u) || f < 0 || f >= NSEQT || (f == t && wp == s->ppat[t]))
         return pat_st(s->P, tp, p);
     tr->wv_on = 1;
     weave_step(s->P, tp, step_kind(s, t), &s->P->pat[f][wp], step_kind(s, f), s->wv_rule[t] % NWV,

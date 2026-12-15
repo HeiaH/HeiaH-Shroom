@@ -2615,9 +2615,19 @@ static void page_knobs(knob_t *k)
     case P_THROWS: {
         static const char *const names[] = {"Build","Space","Move","Fill"};
         if (routing()) {
-            int8_t *r = matrix[live.row];
+            int8_t *r = proj.routes[live.row];
             kn(k, "Source", r[0], 28);
-            kname(k+1, "Target", live_dest, r[1], 8);
+            int d = r[1];
+            kn(k+1, "Target", d, LIVE_DESTS-1);
+            if (d < 2) s_cat(k[1].val, d ? "Sn FX2" : "DrFilt");
+            else {
+                char *v = k[1].val;
+                *v++ = 'T';
+                *v++ = '1' + (d < 10 ? d-2 : (d-10)/5);
+                s_cat(v, d < 10 ? " Wv" : live_dest[d%5]);
+            }
+            if (r[0] <= 4) s_cat(k->val, r[0] ? names[r[0]-1] : "off");
+            else num_i(r[0]-4, s_cat(k->val, "Key"));
             kn(k+2, "Depth", r[2], 100);
             kn(k+3, "Gate", r[3], 24);
         } else

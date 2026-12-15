@@ -354,7 +354,9 @@ typedef struct {
     uint8_t mixm[NTRK];                 /* the Mix page's audio mutes (format 34; the scenes' are note mutes): a track's
                                          * channel MIX_ON, MIX_MUTE (its dry and sends off) or MIX_WET (its dry off) */
     uint8_t mixk[NTRK][2];              /* a kit's keys muted there (bit k: key k + 1; low byte first) */
+    int8_t routes[16][4]; /* optional MX01 trailer after the format 39 settings stream */
 } settings_t;
+enum { LIVE_DESTS = 50 };
 enum { MIX_ON, MIX_MUTE, MIX_WET };
 #define RSV_SCENES 8                    /* proj.rsv[RSV_SCENES]: the scenes used when saved (0: saved before 0.15) */
 

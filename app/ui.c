@@ -4216,9 +4216,10 @@ static void knob_do(int k, int32_t e)
     switch (ui.page) {
     case P_THROWS:
         if (routing()) {
-            static const int maxval[] = {28,7,100,24};
-            int8_t *v = &matrix[live.row][k];
+            static const int maxval[] = {28,LIVE_DESTS-1,100,24};
+            int8_t *v = &proj.routes[live.row][k];
             *v = clampi(*v + (k == 2 ? e : one), k == 2 ? -100 : 0, maxval[k]);
+            mark_dirty();
         } else if (!live.back)
             live.level[k] = clampi(live.level[k] + e, 0, 100);
         return;
