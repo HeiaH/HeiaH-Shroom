@@ -937,6 +937,8 @@ static void do_undo(int redo)
 static int count_in(void) { return proj.rsv[0] < NCIN ? proj.rsv[0] : 0; }
 static void rec_begin(void)                      /* a take: one undo for it (and the punches close after it) */
 {
+    if (ui.bar_view == BAR_HOLD)                 /* a bar chosen before the take (OCT, SEQ + SELECT) lets go: the bar */
+        ui.bar_view = BAR_DEFAULT;               /* shown follows the recording; one chosen during it stays */
     undo_pat(sel_trk(), cur_pat(sel_trk()), UNDO_REC_MS);
     seq_rec(&seq, !playing() && count_in() == CIN_NOTE ? 2 : 1);
 }
