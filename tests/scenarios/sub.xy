@@ -70,7 +70,7 @@ expect trk 4
 expect page Engine
 spin ALGO -1
 expect trk 3
-turn SELECT 3
+# SHROOM restores the last valid EDIT page of T3 immediately.
 expect page Levels
 # another engine on the Levels page (jacquard): back to Engine, three pages
 knob 3 engine jacquard

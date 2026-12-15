@@ -21,29 +21,52 @@ def module(path):
     return uri(js.encode(), "text/javascript")
 
 
-def bundle(site, out):
-    out.mkdir(parents=True, exist_ok=True)
-    root = site / "install"
+def installer(site, out, card=False):
+    root = site / "install" / ("card" if card else "")
+    stem = "shroom-card" if card else "shroom"
+    variant = "m-card" if card else "Standard"
     html = (root / "index.html").read_text()
     html = re.sub(r'<header class="lm-top">.*?</header>', '', html, flags=re.S)
     meta = json.loads(re.search(r'^const meta = (.+);$', html, re.M)[1])
-    shutil.copyfile(root / meta["pkg"], out / "shroom-next.fwsc")
-    for path in (meta["pkg"], meta["res"], meta["boot"]["pkg"], "../samples/factory.bin"):
+    shutil.copyfile(root / meta["pkg"], out / (stem + "-next.fwsc"))
+    paths = [meta["pkg"], meta["res"], meta["boot"]["pkg"]]
+    if card:
+        folder = site / "firmware/factory"
+        files = {f.name: uri(f.read_bytes()) for f in folder.iterdir() if f.is_file()}
+        for entry in json.loads((folder / "index.json").read_text()):
+            if entry["name"] not in files:
+                raise ValueError(entry["name"])
+        html = html.replace('const FACTORY_URL = "../../firmware/factory/";',
+                            "const FACTORY_FILES = " + json.dumps(files, sort_keys=True) + ";")
+        html = html.replace('FACTORY_URL + "index.json"', 'FACTORY_FILES["index.json"]')
+        html = html.replace("FACTORY_URL + encodeURIComponent(f.name)", "FACTORY_FILES[f.name]")
+        if "FACTORY_URL" in html or html.count("fetch(FACTORY_FILES[") != 2:
+            raise ValueError("Unexpected card factory loader")
+    else:
+        paths.append("../samples/factory.bin")
+        html = html.replace('href="card/"', 'href="shroom-card-installer.html"')
+    for path in paths:
         if html.count('"' + path + '"') != 1:
             raise ValueError(path)
         html = html.replace('"' + path + '"', json.dumps(uri((root / path).read_bytes())))
     html = html.replace('"backup": true', '"backup": false')
     repo = "https://github.com/HeiaH/HeiaH-Shroom/tree/shroom-next"
-    html = html.replace('href="../"', f'href="{repo}"')
+    html = html.replace('href="../../"' if card else 'href="../"', f'href="{repo}"')
     html = html.replace("https://github.com/charlesvestal/fm1-loom", repo)
-    html = html.replace("Install · LOOM-8", "Install · SHROOM Next")
+    html = html.replace("Install · LOOM-8", f"Install · SHROOM Next {variant}")
     html = html.replace("LOOM-8 ${meta.version}", "SHROOM Next ${meta.version} (LOOM-8)")
     html = html.replace("${meta.res} did not load", "Resources did not load")
     html = html.replace("Install LOOM-8", "Install SHROOM Next")
-    html = html.replace("</h1>", "</h1><p>FM-1 · Standard · LOOM-8 fork · Preview. Back up your projects before installing.</p>")
+    html = html.replace("</h1>", f"</h1><p>FM-1 · {variant} · LOOM-8 fork · Preview. Back up your projects before installing.</p>")
     html += "\n<!--\n" + (site / "firmware/m-bootloader-LICENSE.txt").read_text() + "\n-->\n"
-    (out / "shroom-installer.html").write_text(html)
+    (out / (stem + "-installer.html")).write_text(html)
 
+
+def bundle(site, out):
+    out.mkdir(parents=True, exist_ok=True)
+    installer(site, out)
+    if (site / "install/card/index.html").exists():
+        installer(site, out, card=True)
     emu = Path("app/build/emu")
     page = (emu / "index.html").read_text().replace("loom-emu-", "shroom-next-emu-")
     page = page.replace('<link rel="stylesheet" href="../fonts/fonts.css">', '')

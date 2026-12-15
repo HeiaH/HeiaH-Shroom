@@ -1691,6 +1691,8 @@ static int scene_hold(int w)
     say("EMPTY", t);
     return 1;
 }
+/* Remember page IDs, since group indices change with the engine and player. */
+static uint8_t track_pages[NTRK][G_GLO];
 static void track_select(int t)
 {
     const int was_mod = mod_sel();
@@ -1698,6 +1700,9 @@ static void track_select(int t)
         t = (t % NALLTRK + NALLTRK) % NALLTRK;
     if (t == proj.trk_sel)
         return;
+    int family = page_group(ui.page);
+    if (!is_aux(sel_trk()) && family > 0 && family < G_GLO)
+        track_pages[sel_trk()][family] = ui.page;
     engine_keys_off(sel_trk());
     ui.sl_keys = 0;
     ui.nchord = 0;
@@ -1721,8 +1726,12 @@ static void track_select(int t)
                                                   * MOD with ALGORITHM, came out on Steps) */
             ui.page = ui.mod_from > P_SONG && ui.mod_from != P_MOD ? ui.mod_from : P_STEPS;
         g = page_group(ui.page);
-        if (grp_index(ui.page) < 0)
+        if (!is_aux(t) && g > 0 && g < G_GLO && track_pages[t][g])
+            ui.page = track_pages[t][g];
+        if (grp_index(ui.page) < 0) {
             ui.page = (uint8_t)grp_page(g, 0);
+            say("PAGE 1", 0);
+        }
     }
     ui.touched = -1;
     if (ui.bar != ui.bar_cut)                    /* the bar shown inside the new track's pattern: past its end, a tap
@@ -2485,7 +2494,7 @@ static void button_up(int b)
         if (seq_live || (steps_page(ui.page) && seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
             seq_live = !seq_live;
             seq_tap_pending = 0;
-            say(seq_live ? "LIVE KEYS" : "STEP KEYS", 0);
+            say(seq_live ? (is_drum(sel_trk()) ? "LIVE PADS" : "LIVE KEYS") : "STEP KEYS", 0);
             return;
         }
         seq_tap_pending = 1;
@@ -2588,7 +2597,8 @@ static void button_up(int b)
             say("SCENES", ui.scene_pg ? "17 to 32" : "1 to 16");
             break;
         }
-        if ((steps_page(ui.page) && !(ui.btn >> B_SEQ & 1u)) || (ui.page == P_WEAVE && wv_from(sel_trk())) ||
+        if ((steps_page(ui.page) && (!seq_live || is_drum(sel_trk())) && !(ui.btn >> B_SEQ & 1u)) ||
+            (ui.page == P_WEAVE && wv_from(sel_trk())) ||
             ui.page == P_MOD) {
             ui.bar_cut = 0xFF;                   /* (a bar pressed for is the one chosen: track_select) */
             ui.bar = (uint8_t)clampi(ui.bar + d, 0, ui.page == P_MOD ? (md_len(&pats.mod[mod_pat_now()]) - 1) / 16 :
@@ -5781,7 +5791,9 @@ static void leds(void)
         b |= 1u << B_SAVE;
     b |= 1u << PAGE_BTN[page_group(ui.page)].btn;
     if (proj.lights) {
-        if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
+        if (seq_live && steps_page(ui.page) && !ui.rec_armed && !home_held() && !lst.open)
+            k = ui.keys;  /* The roll keeps the playhead. Bright keys show actual live input. */
+        else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);
             int ph = eng_step[trk];
             for (i = 0; i < 16; i++) {
@@ -6638,6 +6650,7 @@ static void speak_dump(void)
 
 void ui_init(void)
 {
+    memset(track_pages, 0, sizeof track_pages);
     seq_live = 0;
     seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);

@@ -1,6 +1,6 @@
-# SHROOM Next — UX specification v0.1
+# SHROOM Next — UX specification v0.2
 
-Status: proposed, not implemented. Baseline: existing LOOM-8 fork, docs/MANUAL.md. SHRUB comparison and hardware validation pending.
+Status: live input and per-track page recall implemented for testing. Baseline: existing LOOM-8 fork, docs/MANUAL.md. SHRUB comparison and hardware validation pending.
 
 ## Preserve before redesign
 LOOM already provides eight instrument tracks, 14 engines, eight patterns per track, 32 scenes, song, conductor, throws, weave, automation, two inserts and two sends. Do not duplicate these systems. Keep project format and audio engine unchanged during UX prototyping.
@@ -65,3 +65,24 @@ python3 tools/shroom_offline.py build/shsite build/offline
 Open either HTML file in desktop Chrome. The installer bundles firmware, resources, factory sounds and the optional m-bootloader. Back up projects and samples first. The emulator starts with Switch on and uses separate browser storage. Save a backup before moving the HTML file. The optional fm1-reader voice is unavailable in this build.
 
 Host regression coverage lives in tests/scenarios/shroom_live.xy. Physical FM-1 validation, per-track subpage memory and the SHRUB comparison remain open.
+
+## 0.2-next · December 2026
+
+See [FM-1 control matrix](SHROOM-PANEL.md). The release builds retain the fork's engine, project format and pinned submodules. Against the last shared fork baseline b34c0c8, LOOM-8 v0.35 (d1e649e) changes 103 files, including sample audition, drum lengths, note movement, MIDI timing and the base revision. v0.36 (d1550a2) changes another 63 files and adds a gate effect. Evaluate the newer loader and migration tests together before rebasing. No upstream audio or storage changes are included here.
+
+Build with the same environment as 0.1. The workflow now emits standalone HTML files. GitHub run 49434836267 passed build and verification but failed at configure-pages. Deployment is opt-in via SHROOM_PAGES=true.
+
+```sh
+./build.sh --card --release 0.2-next
+./build.sh --release 0.2-next
+./build.sh --web --release 0.2-next
+python3 tools/make_pages.py app/build/loom-0.2-next.fwsc 0.2-next build/shsite-both app/build/loom-card-0.2-next.fwsc
+python3 tools/shroom_offline.py build/shsite-both build/next02
+```
+
+| Build | App bytes | Slot bytes left | SRAM free | Reserved within free |
+|---|---:|---:|---:|---:|
+| Standard | 595384 | 2564 | 3152 | 1656 |
+| m-card | 676788 | 3080 | 1816 | 1500 |
+
+Slot capacity uses app_end minus 0x5044, excluding separate resources. The m-card build has only 316 bytes above its SRAM reserve. The shroom_modes host scenario models a three-voice dusty_pad chord for 500 ms at 39.8% mean and 41.0% peak. This is a workload estimate. Validate sustained load, audio continuity, LED brightness and USB installation on hardware before release.

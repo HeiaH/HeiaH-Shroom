@@ -136,7 +136,7 @@ expect page Sub
 tap EDIT
 turn ALGO 1
 expect trk 3
-turn SELECT 1
+# SHROOM restores Slices on T3 immediately.
 expect page Slices
 turn ALGO 6
 wait 20

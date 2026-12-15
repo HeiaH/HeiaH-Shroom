@@ -3050,7 +3050,7 @@ static void page_footer(char *t)
         else if (seq.rec || seq.rec_wait)
             s_cat(t, "KEYS record|REC stop");
         else if (seq_live)
-            s_cat(t, "LIVE KEYS|SEQ steps|REC record");
+            s_cat(t, is_drum(trk) ? "LIVE PADS|OCT bars|SEQ steps" : "LIVE KEYS|OCT pitch|SEQ steps");
         else if (ui.btn >> B_SEQ & 1u)
             s_cat(t, is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave");
         else if (steps_page(ui.page) && tp_len(tpat(trk)) > 16)   /* a longer pattern: its other bars (a tester looked
@@ -3413,8 +3413,8 @@ static void draw_footer_as(void)
 static const struct { uint8_t btn; uint64_t pages; const char *title, *l1, *l2; } CARD[] = {
     {B_SEQ, PG(P_MOD), "MOD lanes", "Each lane moves a knob over the pattern's steps. Tap a step for",
      "a value, or hold it and turn KNOB 4. SEL adds lanes, ALGO switches."},
-    {B_SEQ, PG_ANY, "Steps", "The white keys are the bar's 16 steps. Hold SEQ and play notes,",
-     "then press steps to write them. Hold several to edit them all."},
+    {B_SEQ, PG_ANY, "Steps", "White keys edit steps. Double-tap SEQ for live pads or keys.",
+     "Tap SEQ to return. Hold SEQ to play notes for a step."},
     {B_EDIT, PG_STEPS, "Lock", "Hold a step and press EDIT, ENV, FX or LFO to edit that step.",
      "Turn a knob to set it. Hold SEL and turn to clear."},
     {B_EDIT, PG_SLICES, "Slices", "Press a key or turn PRESETS to choose a slice.",
