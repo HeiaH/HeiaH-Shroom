@@ -1,6 +1,6 @@
-# SHROOM Next — UX specification v0.2
+# SHROOM Next — UX specification v0.3
 
-Status: live input and per-track page recall implemented for testing. Baseline: existing LOOM-8 fork, docs/MANUAL.md. SHRUB comparison and hardware validation pending.
+Status: [0.3 integration and SHRUB comparison](SHROOM-03.md). Physical verification remains open. Earlier preview sections below are historical.
 
 ## Preserve before redesign
 LOOM already provides eight instrument tracks, 14 engines, eight patterns per track, 32 scenes, song, conductor, throws, weave, automation, two inserts and two sends. Do not duplicate these systems. Keep project format and audio engine unchanged during UX prototyping.

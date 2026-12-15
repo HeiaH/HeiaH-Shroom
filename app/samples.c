@@ -295,18 +295,22 @@ static int smp_frame(const uint8_t *p, uint32_t n)
                 v[nv++] = (uint32_t)plat_stack_left((int)i);
             for (i = 0; i < 3u; i++)
                 v[nv++] = (uint32_t)plat_stack_least_ever((int)i);
+#if LOOM_TRACE
         } else if (part == 6u) {                     /* the detail (engine.h PD_*): the running totals, then each part's
                                                       * slowest-block and largest-block permille (worst | max << 16) */
             for (i = 0; i < ENG_PD_N; i++)
                 v[nv++] = eng_pd[i];
             for (i = 0; i < ENG_PD_N; i++)
                 v[nv++] = (uint32_t)eng_pd_worst[i] | (uint32_t)eng_pd_max[i] << 16;
+#endif
         } else if (part == 4u) {                     /* the slowest block's voices (engine.h eng_vworst) */
             for (i = 0; i < NVOICE + 2u; i++)
                 v[nv++] = eng_vworst[i];
+#if LOOM_TRACE
         } else if (part == 3u) {                     /* the trace up to the slowest block, two values a word */
             for (i = 0; i < TRACE_N * TRACE_K / 2u; i++)
                 v[nv++] = (uint32_t)trace_worst[0][2u * i] | (uint32_t)trace_worst[0][2u * i + 1u] << 16;
+#endif
         }
         rp_byte(part);
         rp_byte(nv);
@@ -391,7 +395,7 @@ static int smp_frame(const uint8_t *p, uint32_t n)
     }
     case SB_CCHUNK: {                            /* (slot, 0 its starts as stored / 1 as wanted): cse_chunks_dump, a
                                                   * part of 30 values from value 32 * the third argument */
-        static uint32_t v[4u * 40u + 8u];   /* (the flash use: 4 a slot) */
+        uint32_t v[4u * 40u + 8u];          /* (the flash use: 4 a slot; on the main loop's stack, 12 KB) */
         const int n = na > 1 && a[1] == 3 ? ms_debug(v)   /* (3: the multi engine's regions, lmulti.c ms_debug) */
                     : cse_chunks_dump(na > 0 ? a[0] : 0, na > 1 ? a[1] : 0, v, (int)(sizeof v / sizeof v[0]));
         const uint32_t from = na > 2 ? 30u * a[2] : 0u;
@@ -415,12 +419,33 @@ static int smp_frame(const uint8_t *p, uint32_t n)
     }
 #if FM1B_SD_CHECK
     case SB_CCHECK: {                            /* (1 start, 0 stop, 2 the counts only) the read stream's check (app.c) */
-        uint32_t v[10];
+        uint32_t v[13];
+#if FM1B_SD_PROF
+        if (na >= 5u && a[0] == 3u) {              /* (3: the bench: random, k, n / 8, hw CRC) */
+            extern void ck_bench(uint32_t rnd, uint32_t k, uint32_t n, uint32_t hw, uint32_t *o);
+            memset(v, 0, sizeof v);
+            ck_bench(a[1], a[2], a[3] * 8u, a[4], v);
+            rp_byte(13);
+            for (i = 0; i < 13u; i++)
+                rp_num(v[i], 5);
+            break;
+        }
+#endif
+#if FM1B_SD_PROF && FM1B_USB_DRIVE
+        if (na && a[0] == 4u) {                    /* (4: the bench of the last USB drive found: app.c drive_bench) */
+            extern uint32_t drive_bench_o[2][13], drive_bench_n;
+            rp_byte(27);
+            rp_num(drive_bench_n, 5);
+            for (i = 0; i < 26u; i++)
+                rp_num(drive_bench_o[i / 13u][i % 13u], 5);
+            break;
+        }
+#endif
         if (na && a[0] < 2u)
             ck_start(a[0]);
         ck_counts(v);
-        rp_byte(sizeof v / sizeof v[0]);
-        for (i = 0; i < sizeof v / sizeof v[0]; i++)
+        rp_byte(10);
+        for (i = 0; i < 10u; i++)
             rp_num(v[i], 5);
         break;
     }
@@ -458,6 +483,13 @@ static int smp_frame(const uint8_t *p, uint32_t n)
         csc_prof(pr);
         plat_usb_audio_stats_t ua;               /* (USB audio: the computer recording, card_stat's u_ fields) */
         plat_usb_audio_stats(&ua);
+        uint32_t ud[10] = {0};                   /* (the card's drive, then the USB drive's counters: card_stat's ud_) */
+#if FM1B_USB_DRIVE
+        ud[0] = (uint32_t)plat_drive();
+#if FM1B_SD_PROF || FM1B_UD_PROF
+        plat_drive_stats(ud + 1);
+#endif
+#endif
         const uint32_t v[] = {plat_cycles(), cs_stat.reads, cs_stat.secs, cs_stat.rd_sum, cs_stat.rd_worst,
                               cs_stat.gap_worst, cs_stat.dry, cs_stat.pumps, (uint32_t)card_streaming(),
                               (uint32_t)plat_xruns(), noring, used, EFX_NB, cs_play_t, cs_play_n, cuts,
@@ -470,7 +502,8 @@ static int smp_frame(const uint8_t *p, uint32_t n)
                               plat_flash_held(), ua.in_packets, ua.in_underruns, ua.in_overruns, ua.in_missed,
                               ua.in_stalls, ua.in_alt, (uint32_t)(cse_load_rc() + 1000), cs_held_frames,
                               si.hs, si.slow_us, si.slow_ms, si.lend_us, si.lend_ms, plat_ms(),
-                              si.stops, si.stop_late, si.stop_bad, si.stop_raw, si.why[SD_WHY_GARBLED]};
+                              si.stops, si.stop_late, si.stop_bad, si.stop_raw, si.why[SD_WHY_GARBLED],
+                              ud[0], ud[1], ud[2], ud[3], ud[4], ud[5], ud[6], ud[7], ud[8], ud[9]};
         rp_byte(sizeof v / sizeof v[0]);
         for (i = 0; i < sizeof v / sizeof v[0]; i++)
             rp_num(v[i], 5);

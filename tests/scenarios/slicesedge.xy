@@ -60,13 +60,13 @@ listen
 turn SELECT 1
 wait 400
 shot lock_play.png
-said step 1, Play
+said S1, Notes
 turn SELECT 1
 wait 400
-said step 1, Play 2
+said S1, Output
 turn SELECT 1
 wait 400
-said step 1, Engine
+said S1, Engine
 unsaid Slices
 key w0 up
 wait 800
@@ -75,19 +75,19 @@ wait 1500
 listen
 tap SEL
 wait 400
-said Engine list. sound. PRESET
+said Engine list. sound. ENGINE
 shot edit_list.png
 tap HOME
 param 3 2 3
 tap SEL
 wait 400
-said , 1 of 20
+said , 1 of 15
 tap HOME
 param 3 2 4
 wait 20
 tap SEL
 wait 400
-said , 1 of 20
+said , 1 of 15
 tap HOME
 # ---- gone under the user: SLICES (undone here), another engine with a page in its place, another track
 param 3 2 3
@@ -328,7 +328,7 @@ said start 6.042 s
 # ---- OCT elsewhere is as it was: Play (the keys' octave, a key held or not), Steps' bars
 tap EDIT
 turn SELECT 2
-expect page Play
+expect page Notes
 key 2 down
 wait 40
 tap OCT+

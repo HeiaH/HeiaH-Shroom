@@ -1637,6 +1637,172 @@ static void t_arp(void)
     printf("ok %s\n", cur);
 }
 
+/* playing, the arp's notes fall on the beat's grid whatever is done to it: a key pressed anywhere, early or late, the
+ * rate changed (at any moment, again and again), PLAY with an arp latched, MIDI clock. Each note from the second on is
+ * on a line of its rate, counted from the start (a user's, 2026-12-12: a change of rate left it off the beat for good) */
+/* a chord rolled by hand: its first key alone started the arp, so E a moment before C and G played E E G C (as SHRUB
+ * found, 2026-12-13). A key within 50 ms of the first note has the first step chosen again: its note replaces the one
+ * sounding, the next steps where they were */
+static void arp_roll(int playing, uint32_t gap)
+{
+    static const uint8_t K[3] = {64, 60, 67};
+    reset();
+    par[0][TP_PLAYER] = PL_ARP;
+    par[0][TP_P1] = 4;                /* 1/8 */
+    par[0][TP_P3] = 1;
+    par[0][TP_AP1] = 100;
+    if (playing) {
+        start();
+        run_to(2 * L16);
+    }
+    for (int i = 0; i < 3; i++) {
+        seq_key(&S, 0, K[i], 1, 100);
+        run_blocks(gap);
+    }
+    run_blocks(7 * L16);
+}
+static void t_arp_roll(void)
+{
+    cur = "arp rolled chord";
+    for (int playing = 0; playing < 2; playing++) {
+        uint32_t t0;
+        arp_roll(playing, 441);       /* 10 ms apart: E, then C in its place, E, G, C */
+        CHECK(on_n(0)->a == 64 && on_n(1)->a == 60 && on_n(2)->a == 64 && on_n(3)->a == 67 && on_n(4)->a == 60);
+        t0 = on_n(0)->t;
+        CHECK(near(on_n(1)->t - t0, 441, 256) && near(on_n(2)->t - t0, 2 * L16, 6) && near(on_n(3)->t - t0, 4 * L16, 8));
+        CHECK(count(E_OFF, 0) >= 3 && nth(E_OFF, 0, 0)->t == on_n(1)->t);   /* (the E's end, then the C's, in time) */
+        CHECK(near(nth(E_OFF, 0, 1)->t - t0, 2 * L16 * 100 / 127, 8));
+        arp_roll(playing, 3000);      /* 68 ms apart: played so, the steps go on */
+        CHECK(on_n(0)->a == 64 && on_n(1)->a == 64 && near(on_n(1)->t - on_n(0)->t, 2 * L16, 6));
+    }
+    arp_roll(0, 0);                   /* together: once */
+    CHECK(on_n(0)->a == 60 && on_n(1)->a == 64 && on_n(2)->a == 67);
+    reset();                          /* as played: the first key is the first step */
+    par[0][TP_PLAYER] = PL_ARP;
+    par[0][TP_P1] = 4;
+    par[0][TP_P2] = 4;
+    par[0][TP_P3] = 1;
+    par[0][TP_AP1] = 100;
+    seq_key(&S, 0, 64, 1, 100);
+    run_blocks(441);
+    seq_key(&S, 0, 60, 1, 100);
+    run_blocks(3 * L16);
+    CHECK(count(E_ON, 0) == 2 && on_n(0)->a == 64 && on_n(1)->a == 60);
+    printf("ok %s\n", cur);
+}
+
+static int on_grid(const ev_t *e, int num, int den)      /* e on a line of num / den sixteenths (the sequencer's sixteenths
+                                                          * are rounded down: 5 samples late or early a bar, and 4) */
+{
+    const double P = 5512.5 * num / den, k = (double)e->t / P;
+    const double off = (k - (double)(long)(k + 0.5)) * P;
+    const double tol = 4.0 + (double)e->t / 17000.0;
+    return off > -tol && off < tol;
+}
+static int all_on_grid(int from, int num, int den)
+{
+    int n = 0;
+    for (int i = from; on_n(i); i++, n++)
+        if (!on_grid(on_n(i), num, den)) {
+            printf("  note %d at %.3f sixteenths, not on %d/%d\n", i, on_n(i)->t / 5512.5, num, den);
+            return 0;
+        }
+    return n;
+}
+static void arp_held(int sp)
+{
+    reset();
+    par[0][TP_PLAYER] = PL_ARP;
+    par[0][TP_AP1] = 32;
+    par[0][TP_P1] = (uint8_t)sp;
+    par[0][TP_P3] = 1;
+}
+static void t_arp_grid(void)
+{
+    static const uint8_t NUM[NARPSPD] = {6, 4, 3, 8, 2, 3, 4, 1, 2, 1, 1, 1}, DEN[NARPSPD] = {1, 1, 1, 3, 1, 2, 3, 1, 3, 2, 3, 4};
+    cur = "arp grid";
+    for (int sp = 0; sp < NARPSPD; sp++)                 /* a key pressed anywhere in a bar: every note on the grid, but */
+        for (uint32_t at = 700; at < 16u * L16; at += 7001u) {   /* the first when it came just before its line */
+            arp_held(sp);
+            start();
+            run(at);
+            seq_key(&S, 0, 60, 1, 100);
+            run(40 * L16);
+            CHECK(all_on_grid(1, NUM[sp], DEN[sp]) >= 5);
+        }
+    for (int a = 0; a < NARPSPD; a++)                    /* the rate changed from each to each, at any moment */
+        for (int b = 0; b < NARPSPD; b++)
+            for (uint32_t at = 5u * L16 + 100u; at < 12u * L16; at += 9341u) {
+                int n;
+                arp_held(a);
+                start();
+                run(L16 / 2);
+                seq_key(&S, 0, 60, 1, 100);
+                run_to(at);
+                par[0][TP_P1] = (uint8_t)b;
+                n = count(E_ON, 0);
+                run(30 * L16);
+                CHECK(all_on_grid(n + 1, NUM[b], DEN[b]) >= 3);
+                for (int i = n > 0 ? n - 1 : 0; on_n(i + 1); i++)    /* never two at once */
+                    CHECK(on_n(i + 1)->t - on_n(i)->t > 100u);
+                CHECK(on_n(n)->t - at <= (uint32_t)(5513 * NUM[b] / DEN[b]) + 200u);   /* (the new rate at once: not after
+                                                                                          * the old one's long note) */
+            }
+    /* a knob swept through the rates and back to 1/16 */
+    arp_held(7);
+    start();
+    seq_key(&S, 0, 60, 1, 100);
+    for (int i = 0; i < 40; i++) {
+        par[0][TP_P1] = (uint8_t)(i % NARPSPD);
+        run(1237);
+    }
+    par[0][TP_P1] = 4;
+    { int n = count(E_ON, 0); run(32 * L16); CHECK(all_on_grid(n + 1, 2, 1) >= 10); }
+    /* latched while stopped, then PLAY: on the beat from the downbeat */
+    arp_held(4);
+    par[0][TP_P4] = 1;
+    seq_key(&S, 0, 60, 1, 100);
+    seq_key(&S, 0, 60, 0, 0);
+    run(3 * L16 + 999);
+    nev = 0;
+    start();
+    run(16 * L16);
+    CHECK(all_on_grid(0, 2, 1) >= 7);
+    /* MIDI clock in (120 BPM, in blocks of 256): 1/16, then 1/8 after an odd sixteenth: each note with a step of the
+     * pattern, an even one, within two blocks of it */
+    {
+        double at = 0;
+        int n0;
+        arp_held(7);
+        S.clock = SEQ_CLK_RECEIVE;
+        for (int b = 0; b < 12 * 44100 / 256; b++) {
+            if (b == 200)                             /* (PLAY with the clock running) */
+                seq_start(&S, 1);
+            now += 256;
+            for (; at <= now; at += 44100.0 * 60.0 / (120.0 * 24.0))
+                seq_ext_clock(&S);
+            seq_advance(&S, 256, &sink);
+            if (b == 400)
+                seq_key(&S, 0, 60, 1, 100);
+            if (b == 1023) {                          /* (2 s of notes later, anywhere) */
+                par[0][TP_P1] = 4;
+                n0 = count(E_ON, 0);
+            }
+        }
+        CHECK(S.ext == 1 && count(E_ON, 0) - n0 >= 20);
+        for (int i = n0 + 1; on_n(i); i++) {
+            uint32_t d = 1u << 30;
+            for (int k = 0; nth(E_STEP, 0, k); k++)
+                if (!(nth(E_STEP, 0, k)->a & 1)) {
+                    const uint32_t e = nth(E_STEP, 0, k)->t, x = on_n(i)->t;
+                    d = (x > e ? x - e : e - x) < d ? (x > e ? x - e : e - x) : d;
+                }
+            CHECK(d <= 512u);
+        }
+    }
+    printf("ok %s\n", cur);
+}
+
 static void t_maestro(void)
 {
     static const uint8_t chord[3] = {60, 64, 67};
@@ -2828,6 +2994,135 @@ static void t_rec_early(void)
     printf("ok %s\n", cur);
 }
 
+/* a drum's own length (LANE_DLEN): it goes round its own steps while the pattern goes round its own. The hits of sound
+ * (1..) in order, as the steps they sounded in */
+static int hit_steps(int sound, int *out, int max)
+{
+    int n = 0;
+    for (int i = 0; i < nev; i++)
+        if (ev[i].kind == E_DRUM && ev[i].trk == 0 && ev[i].a == sound - 1 && n < max)
+            out[n++] = (int)((ev[i].t + L16 / 2) / L16);
+    return n;
+}
+static void dlen(int sound, int len)
+{
+    int k = lane_alloc(P.lane, 0, 0, LANE_DLEN, 0);
+    P.lane[k].val[sound - 1] = (uint8_t)(len ? len : (int)LOCK_NONE);
+}
+static void kit16(void)
+{
+    reset();
+    par[0][TP_ENGINE] = EG_DRUMLINE;
+    for (int i = 0; i < 16; i += 4)
+        note(0, i, 1, 100);                          /* a kick a beat */
+    note(0, 0, 3, 100);                              /* a hat on step 1 */
+}
+#define HITS(sound, ...) do { static const int W[] = {__VA_ARGS__}; int g[64], n_ = hit_steps(sound, g, 64);      \
+        if (n_ != (int)(sizeof W / sizeof W[0])) { printf("line %d:", __LINE__); for (int i_ = 0; i_ < n_; i_++) printf(" %d", g[i_]); puts(""); } CHECK(n_ == (int)(sizeof W / sizeof W[0]));                                                               \
+        for (int i_ = 0; i_ < n_; i_++) CHECK(g[i_] == W[i_]); } while (0)
+static void t_drum_len(void)
+{
+    cur = "drum-len";
+    kit16();                          /* the hat 12 steps, the kick the pattern's */
+    dlen(3, 12);
+    start();
+    run(48 * L16 - 200);
+    HITS(3, 0, 12, 24, 36);
+    HITS(1, 0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44);
+    kit16();                          /* the user's: the kick set to 16, the pattern made 17: the kick stays at 16 and the hat
+                                       * (the pattern's) comes round after 17 */
+    dlen(1, 16);
+    tp_len_set(&P.pat[0][0], 17);
+    start();
+    run(34 * L16 - 200);
+    HITS(1, 0, 4, 8, 12, 16, 20, 24, 28, 32);
+    HITS(3, 0, 17);
+    kit16();                          /* longer than the pattern: the pattern's, and its own again when that is longer */
+    dlen(3, 16);
+    tp_len_set(&P.pat[0][0], 8);
+    start();
+    run(16 * L16 - 200);
+    HITS(3, 0, 8);
+    tp_len_set(&P.pat[0][0], 32);     /* (while it plays: on from where it is) */
+    run(34 * L16);
+    HITS(3, 0, 8, 16, 32, 48);
+    kit16();                          /* its chance 1:2 by its own passes, its velocity and pitch those of its step */
+    dlen(3, 6);
+    P.hit[0].cond = COND_AB;          /* 1:2 */
+    P.lane[lane_alloc(P.lane, 0, 0, LANE_HIT0 + 2, 0)].val[0] = 0;
+    P.lane[lane_alloc(P.lane, 0, 0, LANE_VEL0 + 2, 0)].val[0] = 33;
+    P.lane[lane_alloc(P.lane, 0, 0, LANE_TUNE0 + 2, 0)].val[0] = TUNE_0 + 5;
+    start();
+    run(36 * L16 - 200);
+    HITS(3, 0, 12, 24);
+    for (int i = 0; i < nev; i++)
+        if (ev[i].kind == E_DRUM && ev[i].a == 2)
+            CHECK(ev[i].b == 33 && ev[i].c == 5);
+    kit16();                          /* a lock on its key goes with it; one on the kick's key with the pattern */
+    dlen(3, 6);
+    P.lane[lane_alloc(P.lane, 0, 0, TP_DRUM(2, DP_DECAY), 0)].val[0] = 99;
+    P.lane[lane_alloc(P.lane, 0, 0, TP_DRUM(0, DP_DECAY), 0)].val[0] = 11;
+    note(0, 3, 3, 100);
+    start();
+    run(16 * L16 - 200);
+    {
+        int at[8], n = 0, k = 0;
+        for (int i = 0; i < nev; i++)
+            if (ev[i].kind == E_LOCK && ev[i].a == TP_DRUM(2, DP_DECAY) && ev[i].b == 99 && n < 8)
+                at[n++] = (int)((ev[i].t + L16 / 2) / L16);
+            else if (ev[i].kind == E_LOCK && ev[i].a == TP_DRUM(0, DP_DECAY) && ev[i].b == 11)
+                k++;
+        CHECK(n == 3 && at[0] == 0 && at[1] == 6 && at[2] == 12 && k == 1);
+    }
+    kit16();                          /* ratchets: its own step's, each at its velocity */
+    dlen(3, 6);
+    P.hit[0].comp = SC_MULTIPLY;
+    P.hit[0].cval = 1;                /* two */
+    P.lane[lane_alloc(P.lane, 0, 0, LANE_HIT0 + 2, 0)].val[0] = 0;
+    P.lane[lane_alloc(P.lane, 0, 0, LANE_VEL0 + 2, 0)].val[0] = 33;
+    start();
+    run(12 * L16 - 200);
+    {
+        int n = 0;
+        for (int i = 0; i < nev; i++)
+            if (ev[i].kind == E_DRUM && ev[i].a == 2) {
+                CHECK(ev[i].b == 33);
+                n++;
+            }
+        CHECK(n == 4);
+    }
+    kit16();                          /* a throw's loop let go: where it would have been */
+    dlen(3, 12);
+    start();
+    run(2 * L16 + 100);
+    seq_punch_key(&S, PX_STUTTER, 1, -1);
+    run(5 * L16);
+    seq_punch_key(&S, PX_STUTTER, 0, -1);
+    nev = 0;
+    run(40 * L16);
+    HITS(3, 12, 24, 36);
+    kit16();                          /* from bar 2 on: each where it would be there */
+    tp_len_set(&P.pat[0][0], 32);
+    dlen(3, 12);
+    now = 0;
+    seq_start_at(&S, 0, 16);
+    seq_advance(&S, 0, &sink);
+    run(24 * L16 - 200);
+    HITS(3, 8, 20);
+    kit16();                          /* recorded live: onto the step of its own that plays then */
+    dlen(3, 12);
+    start();
+    run(16 * L16 + 200);
+    seq_rec(&S, 1);
+    seq_key(&S, 0, 3, 1, 100);        /* step 17 of the sound: its step 5 */
+    run(L16);
+    seq_key(&S, 0, 3, 0, 0);
+    seq_rec(&S, 0);
+    CHECK(kit_has(st(0, 4), 3) && !kit_has(st(0, 16), 3));
+    CHECK(kit_mask(st(0, 0)) == 5u && kit_mask(st(0, 1)) == 0);
+    printf("ok %s\n", cur);
+}
+
 static void t_ext_clock(void)
 {
     int i;
@@ -2888,6 +3183,40 @@ static void t_ext_tempo(void)
     }
     CHECK(S.ext == 1 && lo == hi && lo > 88.7f && lo < 89.3f);
     CHECK(seq_tempo(&S) > 119.6f && seq_tempo(&S) < 120.4f);
+    printf("ok %s\n", cur);
+}
+
+/* two clocks in at once (USB's and the TRS jack's, both at 120): the first is followed alone (they added up to 240,
+ * 2026-12-13); the other's transport is not heard meanwhile, and it takes over half a second after the first stops */
+static void t_ext_two(void)
+{
+    uint32_t a = 0, b = 300, end;
+    cur = "ext-two-clocks";
+    reset();
+    S.clock = SEQ_CLK_RECEIVE;
+    CHECK(seq_ext_from(&S, 1, 0));    /* no clock yet: a Start from either port is heard */
+    CHECK(seq_ext_from(&S, 0, 0));
+    start();
+    for (int part = 0; part < 2; part++) {
+        for (end = now + 4u * SEQ_FS; now < end; ) {
+            uint32_t nx = a < b ? a : b;
+            if (nx > now)
+                run(nx - now);
+            if (nx == a) {
+                if (part == 0 && seq_ext_from(&S, 1, 1))
+                    seq_ext_clock(&S);
+                a += 919;
+            } else {
+                if (seq_ext_from(&S, 0, 1))
+                    seq_ext_clock(&S);
+                b += 919;
+            }
+            seq_advance(&S, 0, &sink);
+        }
+        CHECK(seq_tempo(&S) > 119.0f && seq_tempo(&S) < 121.0f);
+        CHECK(seq_ext_from(&S, part == 0, 0) && !seq_ext_from(&S, part == 1, 0));
+    }
+    CHECK(count(E_STEP, 0) >= 62 && count(E_STEP, 0) <= 68);      /* 8 s of sixteenths at 120: 64 */
     printf("ok %s\n", cur);
 }
 
@@ -3398,6 +3727,121 @@ static void t_cue_bar(void)
     CHECK(S.ppat[1] == 1 && S.pcue[1] == 0xFF);  /* switched at the bar line, from its step 1 */
     e = step_after(1, T16(16) - 10);
     CHECK(e && near(e->t, T16(16), 3) && e->a == 0);
+    printf("ok %s\n", cur);
+}
+
+/* a pattern's length changed just after one of its steps played (or before, or between): that step is not played again,
+ * and the pattern comes round on its new length's grid (a step late from there until 2026-12-14) */
+static void t_len_live(void)
+{
+    static const uint32_t O[] = {20, 100, 160, 300, 2000, 5400};
+    cur = "len-live";
+    for (int i = 0; i < 6; i++) {
+        reset();
+        note(0, 0, 60, 100);
+        note(0, 5, 62, 100);
+        start();
+        run_to(T16(5) + O[i]);
+        tp_len_set(&P.pat[0][0], 12);
+        run_to(T16(13));
+        CHECK(count(E_ON, 0) == 3 && near(on_n(1)->t, T16(5), 3) && near(on_n(2)->t, T16(12), 3));
+    }
+    printf("ok %s\n", cur);
+}
+
+/* the time signature: the patterns of whole bars resized with it and back, the others left; a song slot's bars, a cue
+ * and a looped change count it, so scenes change where the patterns end; changed while playing, the bars count on */
+static void t_meter(void)
+{
+    static const uint32_t AT[] = {0, 24, 36, 48};    /* S1 twice (12), S2 once, S1, S2 */
+    lens_t l;
+    cur = "meter";
+    reset();
+    CHECK(sizeof(scene_t) == 26 && sizeof(song_t) == 4 + 2 * NSONG);
+    tp_len_set(&P.pat[0][1], 32);
+    tp_len_set(&P.pat[1][0], 12);                    /* (an odd one: left) */
+    tp_len_set(&P.pat[2][0], 256);
+    P.pat[3][0].scale = TS_4;                        /* (16 beats: four bars) */
+    tp_len_set(&P.pat[4][0], 64);
+    lens_get(&P, &l);
+    meter_fit(&P, &l, MET_44, MET_74, 1);
+    CHECK(tp_len(&P.pat[0][0]) == 28 && tp_len(&P.pat[0][1]) == 56 && tp_len(&P.pat[1][0]) == 12);
+    CHECK(tp_len(&P.pat[2][0]) == 252 && tp_len(&P.pat[3][0]) == 28 && tp_len(&P.pat[4][0]) == 112);
+    CHECK(md_len(&P.mod[0]) == 28 && P.weave[0].len == 28);
+    meter_fit(&P, &l, MET_44, MET_34, 1);            /* (from the lengths it began with) */
+    CHECK(tp_len(&P.pat[0][0]) == 12 && tp_len(&P.pat[0][1]) == 24 && tp_len(&P.pat[1][0]) == 12);
+    CHECK(tp_len(&P.pat[2][0]) == 192 && tp_len(&P.pat[3][0]) == 12 && P.weave[0].len == 12);
+    meter_fit(&P, &l, MET_44, MET_44, 1);
+    CHECK(tp_len(&P.pat[0][0]) == 16 && tp_len(&P.pat[2][0]) == 256 && P.pat[2][0].nst == 0);
+    /* a song in 3/4 */
+    reset();
+    lens_get(&P, &l);
+    P.song.meter = MET_34;
+    meter_fit(&P, &l, MET_44, MET_34, 1);
+    note(0, 0, 60, 100);
+    P.scene[1].used = 1;
+    P.scene[1].pat[0] = 1;
+    P.song.len = 4;
+    P.song.loop = 0;
+    for (int k = 0; k < 4; k++)
+        P.song.slot[k].scene = k & 1, P.song.slot[k].rep = k ? 1 : 2;
+    P.song.slot[1].rise = 1;
+    S.song_on = 1;
+    start();
+    run_to(T16(12) + 100);
+    CHECK(S.song_pos == 0 && S.rise_kind == 1 && S.rise_len == 12 && S.rise_at == 0 && S.to_change == 12);
+    CHECK(count(E_ON, 0) == 2 && near(on_n(1)->t, T16(12), 3));   /* (the pattern again at 12) */
+    for (int k = 1; k < 4; k++) {
+        run_to(T16(AT[k] - 1) + 100);
+        CHECK(S.song_pos == k - 1 && S.to_change == 1);
+        run_to(T16(AT[k]) + 100);
+        CHECK(S.song_pos == k && S.scene == (k & 1) && seq_bar_step(&S) == 0);
+    }
+    run_to(T16(59) + 100);
+    CHECK(S.playing);
+    run_to(T16(60) + 100);
+    CHECK(!S.playing);
+    /* cued to the next bar of 28, though track 1's pattern (kept at 16) comes round before it */
+    reset();
+    P.song.meter = MET_74;
+    P.scene[1].used = 1;
+    P.scene[1].pat[0] = 1;
+    start();
+    run_to(T16(5) + 100);
+    seq_cue_scene(&S, 1, 0);
+    CHECK(seq_cue_left(&S) == 22);
+    run_to(T16(27) + 100);
+    CHECK(S.scene == 0 && seq_cue_left(&S) == 0);
+    run_to(T16(28) + 100);
+    CHECK(S.scene == 1);
+    /* changed while playing: 4/4 to 3/4 in sixteenth 5, the next bar line at 12, the pattern's step 1 with it */
+    reset();
+    note(0, 0, 60, 100);
+    start();
+    run_to(T16(5) + 100);
+    lens_get(&P, &l);
+    P.song.meter = MET_34;
+    meter_fit(&P, &l, MET_44, MET_34, 1);
+    run_to(T16(11) + 100);
+    CHECK(seq_bar_step(&S) == 11 && count(E_ON, 0) == 1);
+    run_to(T16(12) + 100);
+
+    CHECK(seq_bar_step(&S) == 0 && count(E_ON, 0) == 2 && near(on_n(1)->t, T16(12), 3));
+    /* a change looped: a bar of S1, then S2's and S1's, back */
+    reset();
+    P.song.meter = MET_34;
+    P.scene[1].used = 1;
+    P.scene[1].pat[0] = 1;
+    P.song.len = 3;
+    for (int k = 0; k < 3; k++)
+        P.song.slot[k].scene = k & 1, P.song.slot[k].rep = k == 0 ? 2 : 1;
+    seq_loop_change(&S, 1, 1);
+    run_to(T16(12) + 100);
+    CHECK(S.song_pos == 1 && S.scene == 1);
+    run_to(T16(35) + 100);
+    CHECK(S.song_pos == 2);
+    run_to(T16(36) + 100);
+    CHECK(S.song_pos == 0);
     printf("ok %s\n", cur);
 }
 
@@ -4525,6 +4969,8 @@ int main(void)
     t_cue_bar();
     t_flam();
     t_cue_scene();
+    t_len_live();
+    t_meter();
     t_weave();
     t_timing();
     t_scale();
@@ -4570,6 +5016,8 @@ int main(void)
     t_song_end();
     t_brain();
     t_arp();
+    t_arp_roll();
+    t_arp_grid();
     t_maestro();
     t_player_switch();
     t_step_players();
@@ -4588,8 +5036,10 @@ int main(void)
     t_record();
     t_rec_wait();
     t_rec_early();
+    t_drum_len();
     t_ext_clock();
     t_ext_tempo();
+    t_ext_two();
     t_transport_batch();
     t_midi_out();
     t_count_in();

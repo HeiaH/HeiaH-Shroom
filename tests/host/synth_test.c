@@ -1196,6 +1196,29 @@ static void slice_tests(void)
         sprintf(what, "a slice let go after 6 ms plays on to its end (%d frames, %d)", at, 2 * SL_SEC);
         check(what, finite && abs(at - 2 * SL_SEC) <= 96);
     }
+    {                                             /* PLAY MODE gated: let go, it is released; held, it plays its length */
+        int finite = 1, b, at[2] = {-1, -1}, keep_r = par[0][TP_R];
+        par[0][TP_R] = 0;
+        par[0][TP_SLGATED] = 1;
+        for (int held = 0; held < 2; held++) {
+            synth_all_off(S, -1);
+            for (b = 0; b < 400 && synth_sounding(S, 0, NVOICE); b++)
+                block(32, &finite);
+            synth_note_on(S, 0, root + 3, 100, 0, 80);
+            for (b = 0; b < 700 && at[held] < 0; b++) {
+                if (b == 8 && !held)
+                    synth_note_off(S, 0, 80);
+                block(32, &finite);
+                if (!synth_sounding(S, 0, NVOICE))
+                    at[held] = (b + 1) * 32;
+            }
+        }
+        par[0][TP_R] = (uint8_t)keep_r;
+        par[0][TP_SLGATED] = 0;
+        sprintf(what, "PLAY MODE gated: let go after 6 ms the slice ends (%d frames), held it plays its length (%d, %d)", at[0],
+                at[1], 2 * SL_SEC);
+        check(what, finite && at[0] > 256 && at[0] < 1200 && abs(at[1] - 2 * SL_SEC) <= 96);
+    }
     par[0][TP_E2] = 1;
     par[0][TP_E4] = 64;                          /* the gate: about half the slice */
     stop = slice_run(root + 1, 0.2f, &n, 1);
@@ -3145,6 +3168,7 @@ static void mod_env_test(void)
     reset();
 }
 
+static uint32_t fake_clock(void) { static uint32_t t; return t += 500u; }   /* (a render takes 500 ticks) */
 int main(void)
 {
     breaks_attach();                             /* the breaks installed, as a player has them */
@@ -3313,7 +3337,7 @@ int main(void)
         static const char *const KNOBS[EG_DRUMLINE][4] = {
             {"wave", "detune", "voices", "width"}, {"bright", "ratio", "edge", "tine"},    {"table", "scan", "bend", "ripple"},
             {"stops", "pedal", "rotor", "rate"},   {"model", "timbre", "color", "damp"},  {"model", "timbre", "color", "breath"},
-            {"sample", "start", "length", "mode"}, {"sample", "slices", "pitch", "gate"}};
+            {"sample", "start", "length", "mode"}, {"sample", "slices", "pitch", "length"}};
         int ok = 1, names = 1;
         for (e = 0; e < EG_DRUMLINE; e++) {
             uint8_t p[NTP];
@@ -3700,7 +3724,60 @@ int main(void)
     reset();
     for (k = 0; k < 8; k++)
         synth_note_on(S, 0, 40 + k, 100, 0, (uint32_t)k);
-    check("one track takes at most NVOICE_TRK voices (the rest steal its own)", synth_voices_used(S) <= NVOICE_TRK + 1);
+    check("one track takes at most its voices (the rest steal its own)", synth_voices_used(S) <= NVOICE_LIGHT);
+    {   /* the limits by a voice's cost: knit's unison, ten light notes, six, five at seven; a track at most eight */
+        static const struct { int uni, trks, want; } C[] = {{1, 1, 8}, {2, 2, 10}, {4, 1, 6}, {4, 2, 6}, {7, 2, 5}};
+        int c, t;
+        for (c = 0; c < (int)(sizeof C / sizeof C[0]); c++) {
+            char what[80];
+            reset();
+            for (t = 0; t < C[c].trks; t++)
+                par[t][TP_E3] = (uint8_t)C[c].uni;
+            for (k = 0; k < 16; k++) {
+                synth_note_on(S, k % C[c].trks, 40 + k, 100, 0, (uint32_t)(300 + k));
+                for (b = 0; b < 4; b++)
+                    block(N, &finite);
+            }
+            snprintf(what, sizeof what, "knit, unison %d on %d track(s): %d voices (%d)", C[c].uni, C[c].trks, C[c].want,
+                     synth_voices_used(S));
+            check(what, synth_voices_used(S) == C[c].want);
+        }
+        for (c = 0; c < 4; c++) {                    /* sync, sweep, cross and rayon's ops make a sound an ordinary one */
+            static const uint16_t K[4] = {TP_KSYNC, TP_KSWEEP, TP_KCROSS, TP_ROPS};
+            reset();
+            if (c == 3)
+                sound_default(par[0], EG_RAYON);
+            else
+                par[0][TP_E3] = 1;
+            par[0][K[c]] = 1;
+            for (k = 0; k < 16; k++) {
+                synth_note_on(S, 0, 40 + k, 100, 0, (uint32_t)(400 + k));
+                for (b = 0; b < 4; b++)
+                    block(N, &finite);
+            }
+            check(c == 3 ? "rayon with its ops: six voices" : "knit with sync, sweep or cross: six voices", synth_voices_used(S) == 6);
+        }
+        reset();
+    }
+    synth_clock = fake_clock;
+    for (k = 0; k < 3; k++) {                        /* the load check: at 88 % a new note takes a tail while Bluetooth plays only */
+        uint32_t was;
+        reset();
+        synth_note_on(S, 0, 50, 100, 0, 500);
+        for (b = 0; b < 40; b++) {
+            synth_vinfo[0] = 0;                      /* (as the engine does each block) */
+            block(N, &finite);
+        }
+        synth_all_off(S, 0);
+        block(N, &finite);
+        was = synth_load_steals;
+        synth_load_hint(S, k == 2 ? 60u : 88u, k != 0);
+        synth_note_on(S, 0, 57, 100, 0, 501);
+        check(k == 0 ? "88 % on the FM-1's own output: the tail stays" : k == 1 ? "88 % with Bluetooth: the tail makes room"
+                     : "60 % with Bluetooth: the tail stays", (synth_load_steals != was) == (k == 1));
+    }
+    synth_clock = 0;
+    reset();
     synth_limit(S, 4);
     synth_all_off(S, -1);
     for (b = 0; b < 400 && synth_sounding(S, 0, NVOICE); b++)

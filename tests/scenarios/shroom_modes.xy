@@ -6,12 +6,12 @@ knob 2 vmode poly
 tap SEQ
 turn K2 16
 turn SELECT 1
-expect page Steps_2
+expect page Feel
 turn ALGO 1
 turn SELECT -1
 expect page Steps
 turn ALGO -1
-expect page Steps_2
+expect page Feel
 tap SEQ
 tap SEQ
 expect seqlive 1

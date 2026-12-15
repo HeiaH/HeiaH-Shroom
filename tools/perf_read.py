@@ -45,8 +45,11 @@ class Port:
 
     def __init__(self):
         import mido
-        outs = [n for n in mido.get_output_names() if "LOOM" in n or "FM-1" in n]
-        ins = [n for n in mido.get_input_names() if "LOOM" in n or "FM-1" in n]
+        import os
+        want = os.environ.get("FM1_PORT")       # (FM1_PORT="FM-1 BLE": base/tools/fm1_ble_bridge.py's, over Bluetooth)
+        pick = (lambda n: want in n) if want else (lambda n: "LOOM" in n or "FM-1" in n)
+        outs = [n for n in mido.get_output_names() if pick(n)]
+        ins = [n for n in mido.get_input_names() if pick(n)]
         if not outs or not ins:
             sys.exit("perf_read: no FM-1 on USB-MIDI")
         self.out = mido.open_output(outs[0])
@@ -75,6 +78,8 @@ def snap(port, reset_worst=True, detail=False):
     (detail: 'pd' the parts' totals, 'pdw' each one's (slowest block, largest block) in permille)"""
     tr = ask(port, 3)                        # (first: the reset below lets the next block overwrite it)
     pd = ask(port, 6) if detail else None    # (before the reset too)
+    if pd == []:
+        sys.exit("perf_read: this build has no detail (app/diag.h: LOOM_TRACE 1)")
     try:
         vb = ask(port, 4)                    # the slowest block's voices (a firmware without it: none)
     except TimeoutError:

@@ -453,6 +453,7 @@ static void steps_print(int t, int p)
 
 static int isnum(const char *s);
 static int ieq(const char *a, const char *b);
+static int host_row_find(const char *nm, size_t l, int ci, int pick);
 static int param_of(const char *s);
 static void mod_target(const char *tw, const char *pw, int *tgt, int *param);
 static const char *const MN[NMS] = {"lo", "mid", "hi", "clip", "color", "camount", "ctone", "cmix", "perc", "mel",
@@ -515,6 +516,15 @@ int app_expect(const char *what, int *got)
     }
     if (!strcmp(what, "playing"))
         *got = seq.playing;
+    else if (!strcmp(what, "degree"))               /* the conductor's chord: its degree */
+        *got = (int8_t)seq.brain_deg;
+    else if (!strcmp(what, "sounding")) {           /* the selected track's lowest note on, as MIDI out has it (0: none) */
+        const int trk = sel_trk();
+        *got = 0;
+        for (int w = 0; trk < NTRK && w < 4 && !*got; w++)
+            if (seq.player[trk].sent[w])
+                *got = 32 * w + __builtin_ctz(seq.player[trk].sent[w]);
+    }
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */
         *got = seq.rec != 0;
     else if (!strcmp(what, "scene"))
@@ -543,6 +553,12 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "bigface"))              /* the biggest face's letters are the resource region's own (0:
                                                      * missing, the 15 px bold face enlarged) */
         *got = loom_src(&LFONT_L) == &LFONT_L;
+    else if (!strcmp(what, "hearing"))              /* AUDITION: 0 nothing, 1 a sample to come, 2 it plays (ui.c hear) */
+        *got = hear.soon ? 1 : aud.on ? 2 : 0;
+    else if (!strcmp(what, "audition"))             /* its setting: 0 off, 1 when stopped, 2 on */
+        *got = audition();
+    else if (!strcmp(what, "noteons"))              /* notes the synth tracks started, since the start */
+        *got = (int)host_note_ons;
     else if (!strcmp(what, "wavetables"))           /* jacquard's nine tables are there (the resource region's) */
         *got = !wt_missing(0);
     else if (!strcmp(what, "modview"))              /* MOD VIEW shows (Setup's on, the load under its guard) */
@@ -665,7 +681,7 @@ int app_expect(const char *what, int *got)
         *got = seq.cl_left;
     else if (!strcmp(what, "used"))                 /* the scenes that exist: bit s-1 for scene s */
         for (int i = *got = 0; i < NSCENE; i++)
-            *got |= pats.scene[i].used << i;
+            *got |= (pats.scene[i].used != 0) << i;
     else if (!strcmp(what, "voices"))
         *got = eng_voices;
     else if (!strncmp(what, "held", 4) && isnum(what + 4) && atoi(what + 4) >= 1 && atoi(what + 4) <= NTRK) {
@@ -732,6 +748,13 @@ int app_expect(const char *what, int *got)
         *got = (int)(cc_out_last >> 8 & 0xFFu);
     else if (!strcmp(what, "ccd2"))
         *got = (int)(cc_out_last & 0xFFu);
+    else if (!strncmp(what, "smp", 3) && strchr(what, '.')) {   /* smpT.P: 1 if the sample parameter P of track T
+                                                                  * names is there (issue 67) */
+        int t = atoi(what + 3) - 1, p = param_of(strchr(what, '.') + 1);
+        if (t < 0 || t >= NALLTRK || p < 0 || p >= NTP)
+            return 0;
+        *got = smp_get(proj.trk[t].par[p]) != 0;
+    }
     else if (!strncmp(what, "par", 3) && strchr(what, '.')) {   /* parT.P: parameter P of track T */
         int t = atoi(what + 3) - 1, p = param_of(strchr(what, '.') + 1);
         if (t < 0 || t >= NALLTRK || p < 0 || p >= NTP)
@@ -999,6 +1022,14 @@ static int expect_more(const char *what, const char *a, const char *b, const cha
         host_fails += n != atoi(b);
         return 1;
     }
+    if (!strcmp(what, "cardslots")) {               /* expect cardslots N: N of the project's numbers hold a file */
+        int n = 0;
+        for (int j = 0; j < CS_NTAB; j++)
+            n += cse_ent(j) != 0;
+        printf("%s cardslots: %d\n", n == atoi(a) ? "  ok" : "FAIL", n);
+        host_fails += n != atoi(a);
+        return 1;
+    }
     if (!strcmp(what, "cardval")) {                 /* expect cardval T PARAM NAME: track T's sample knob on a card slot
                                                      * whose sample is NAME */
         const int t = atoi(a) - 1, p = param_of(b), v = t >= 0 && t < NTRK && p >= 0 ? proj.trk[t].par[p] : -1;
@@ -1140,6 +1171,31 @@ static int expect_more(const char *what, const char *a, const char *b, const cha
         printf("  comp %s step %s: %d/%d and %d/%d\n", a, b, pat_st(&pats, tp, s)->comp, pat_st(&pats, tp, s)->cval, pat_st(&pats, tp, s)->comp2,
                pat_st(&pats, tp, s)->cval2);
         host_fails += expect_val(what, pat_st(&pats, tp, s)->comp, c);
+    } else if (!strcmp(what, "snudge") || !strcmp(what, "smask")) {   /* expect snudge T S TICKS, smask T S BITS: step S's
+                                                     * nudge, a kit step's sounds (bit k: sound k + 1), on the playing pattern */
+        tpat_t *tp = pat_of(atoi(a), 0);
+        int s = atoi(b) - 1;
+        if (!tp || s < 0 || s >= NSTEP) {
+            printf("FAIL expect %s: no track %s step %s\n", what, a, b);
+            host_fails++;
+            return 1;
+        }
+        host_fails += expect_val(what, what[1] == 'n' ? pat_st(&pats, tp, s)->nudge : (int)kit_mask(pat_st(&pats, tp, s)), c);
+    } else if (!strcmp(what, "rot")) {              /* expect rot N: ROTATE's count, as Feel shows it */
+        knob_t k[4];
+        const uint8_t keep = ui.page;
+        ui.page = P_BAR;
+        page_knobs(k);
+        ui.page = keep;
+        host_fails += expect_val(what, atoi(k[2].val[0] == '+' ? k[2].val + 1 : k[2].val), a);
+    } else if (!strcmp(what, "dlen")) {             /* expect dlen T SOUND N: sound's own length on the playing pattern, 0 PAT */
+        host_fails += expect_val(what, drum_len(pats.lane, atoi(a) - 1, cur_pat(atoi(a) - 1), atoi(b) - 1), c);
+    } else if (!strcmp(what, "nsteps")) {           /* expect nsteps T N: the steps with notes on track T's playing pattern */
+        tpat_t *tp = pat_of(atoi(a), 0);
+        int n = 0;
+        for (int i = 0; tp && i < NSTEP; i++)
+            n += !step_empty(pat_st(&pats, tp, i));
+        host_fails += expect_val(what, n, b);
     } else if (!strcmp(what, "slen")) {             /* expect slen T S VALUE: step S's length code on the playing pattern (0 = the pattern's) */
         tpat_t *tp = pat_of(atoi(a), 0);
         int s = atoi(b) - 1;
@@ -1272,16 +1328,12 @@ static int expect_more(const char *what, const char *a, const char *b, const cha
             printf("  ok modval %s %s %s %s: %d\n", pt, tw, pn, st, got);
     } else if (!strcmp(what, "rowval")) {          /* expect rowval NAME VALUE: the open list's row NAME shows VALUE ('_'
                                                      * for a space in both) */
-        int r, bad = 1;
-        list_build();
-        for (r = 0; r < lst.n; r++)
-            if (ieq(lst.row[r].name, a)) {
-                bad = !ieq(lst.row[r].val, b);
-                break;
-            }
-        printf("%s rowval %s: \"%s\"%s%s\n", bad ? "FAIL" : "  ok", a, r < lst.n ? lst.row[r].val : "(no row)",
+        const int keep = lst.sub, r = host_row_find(a, strlen(a), 1, 0);   /* (in a submenu too) */
+        const int bad = r < 0 || !ieq(lst.row[r].val, b);
+        printf("%s rowval %s: \"%s\"%s%s\n", bad ? "FAIL" : "  ok", a, r >= 0 ? lst.row[r].val : "(no row)",
                bad ? ", expected " : "", bad ? b : "");
         host_fails += bad;
+        lst.sub = (uint8_t)keep;
     } else if (!strcmp(what, "modvals")) {         /* expect modvals PAT TARGET PARAM N: the steps a MOD lane has values on */
         char pt[16] = {0}, tw[16] = {0}, pn[24] = {0}, v[16] = {0};
         int tg, pm, ln, got = -1;
@@ -1412,6 +1464,52 @@ static int ieq(const char *a, const char *b)       /* names alike: case and '_' 
     return !*a && !*b;
 }
 static int isnum(const char *s) { return *s && strspn(s + (*s == '-'), "0123456789") == strlen(s + (*s == '-')); }
+/* the open list's row NM (l chars; ci: case alike, '_' for ' '), at this level or in a submenu under it (depth
+ * first, as SEL on its row would open it): its index, lst.sub the level it is at; -1: none (lst.sub as it was).
+ * pick: a row that can be picked only */
+static int host_row_find_at(const char *nm, size_t l, int ci, int pick, int depth)
+{
+    uint8_t sub[16];
+    int n = 0;
+    char want[64];
+    snprintf(want, sizeof want, "%.*s", (int)l, nm);
+    list_build();
+    for (int pass = 0; pass < 2; pass++)             /* (a row in use first: PASTE is in two sections, one dimmed) */
+        for (int r = 0; r < lst.n; r++) {
+            const char *rn = lst.row[r].name;
+            if ((pick && !list_pickable(r)) || (!pass && lst.row[r].off))
+                continue;
+            if (ci ? ieq(rn, want) : strlen(rn) == l && !strncmp(rn, nm, l))
+                return r;
+        }
+    for (int r = 0; r < lst.n && n < 16; r++)
+        if (lst.row[r].kind == LK_MENU)
+            sub[n++] = lst.row[r].id;
+    for (int i = 0; i < n && depth < 3; i++) {
+        const int keep = lst.sub;
+        int f;
+        lst.sub = sub[i];
+        if ((f = host_row_find_at(nm, l, ci, pick, depth + 1)) >= 0)
+            return f;
+        lst.sub = (uint8_t)keep;
+    }
+    list_build();
+    return -1;
+}
+static int host_row_find(const char *nm, size_t l, int ci, int pick)   /* (here and under; then from the top, as HOME
+                                                                      * back up and down another submenu) */
+{
+    const int keep = lst.sub;
+    int r = host_row_find_at(nm, l, ci, pick, 0);
+    if (r < 0 && keep) {
+        lst.sub = SM_TOP;
+        if ((r = host_row_find_at(nm, l, ci, pick, 0)) < 0) {
+            lst.sub = (uint8_t)keep;
+            list_build();
+        }
+    }
+    return r;
+}
 static void host_die(const char *what, const char *s)
 {
     printf("demo: %s \"%s\" (line: %s)\n", what, s, plat_host_line);
@@ -1429,6 +1527,8 @@ static int param_of(const char *s)                 /* a TP_* name, dK.NAME (drum
             for (k = 0; k < DP_N + DPX_N; k++)       /* (k5..k8: the key's knobs 5..8, TP_DRUMX) */
                 if (k < DP_N ? ieq(dot + 1, DPN[k]) : (dot[1] == 'k' && dot[2] == (char)('5' + k - DP_N) && !dot[3]))
                     return k < DP_N ? TP_DRUM(key - 1, k) : TP_DRUMX(key - 1, k - DP_N);
+        if (dot && key >= 1 && key <= NDRUM && (ieq(dot + 1, "fattack") || ieq(dot + 1, "fdecay")))   /* its filter envelope */
+            return TP_DFE(key - 1, ieq(dot + 1, "fdecay") ? DFE_D : DFE_A);
     }
     for (k = 0; k < TP_DRUM0; k++)
         if (ieq(s, TPN[k]))
@@ -2418,14 +2518,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
 #endif
     if (!strcmp(cmd, "listgo")) {                   /* listgo NAME: the open SEL list's row NAME picked (as SELECT
-                                                     * would; case alike) */
-        list_build();
-        for (int i = 0; i < lst.n; i++)
-            if (ieq(lst.row[i].name, a)) {
-                lst.sel = (uint8_t)i;
-                list_scroll(0);
-                break;
-            }
+                                                     * would; case alike), in a submenu if it is there */
+        const int r = host_row_find(a, strlen(a), 1, 0);
+        if (r >= 0) {
+            lst.sel = (uint8_t)r;
+            list_scroll(0);
+        }
         run_ms(1);
         return 1;
     }
@@ -2447,14 +2545,17 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             l--;
         if (eq)
             vl = strcspn(eq + 3, "\r\n");
-        list_build();
-        for (int r = 0; r < lst.n; r++)
-            if (strlen(lst.row[r].name) == l && !strncmp(lst.row[r].name, nm, l)) {
+        {
+            const int keep = lst.sub, r = host_row_find(nm, l, 0, 0);   /* (in a submenu too; the list left as it was) */
+            if (r >= 0) {
                 int bad = !val || strlen(lst.row[r].val) != vl || strncmp(lst.row[r].val, eq + 3, vl);
                 printf("%s %s %.*s: \"%s\"\n", bad ? "FAIL" : "  ok", cmd, (int)l, nm, lst.row[r].val);
                 host_fails += bad;
+                lst.sub = (uint8_t)keep;
+                list_build();
                 return 1;
             }
+        }
         printf("%s %s %.*s: not in the list\n", val ? "FAIL" : "  ok", cmd, (int)l, nm);
         host_fails += val;
         return 1;
@@ -2468,14 +2569,18 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         l = strcspn(nm, "\r\n");
         while (l && nm[l - 1] == ' ')
             l--;
-        list_build();
-        for (int r = 0; r < lst.n; r++)
-            if (list_pickable(r) && strlen(lst.row[r].name) == l && !strncmp(lst.row[r].name, nm, l)) {
+        {
+            const int sub_was = lst.sub, r = host_row_find(nm, l, 0, 1);   /* (into the submenu that has it, as SEL on
+                                                                       * its rows would go) */
+            if (r >= 0) {
+                if (lst.sub != sub_was)
+                    lst.sel = lst.top = 0;
                 list_move(r - lst.sel);
                 sp_in_t = plat_ms();                 /* (as a turn of SELECT: the reader says the row) */
                 run_ms(80);
                 return 1;
             }
+        }
         printf("  FAIL row %.*s: not in the list%s\n", (int)l, nm, lst.open ? "" : " (no list open)");
         host_fails++;
         return 1;
@@ -2540,6 +2645,16 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         } else
             cse_gone();
         run_ms(1);
+#if FM1B_USB_DRIVE
+    } else if (!strcmp(cmd, "drive")) {             /* drive usb | drive host | drive mcard: USB PORT host with CARD on a
+                                                     * USB drive, host with the m-card, standard (ui.c A_USB_HOST, A_CARD) */
+        const int usb = !strcmp(a, "usb"), host = usb || !strcmp(a, "host");
+        proj.rsv[9] = (uint8_t)((proj.rsv[9] & ~(DRIVE_USB | USB_HOST_ON)) | (usb ? DRIVE_USB : 0u) |
+                                (host ? USB_HOST_ON : 0u));
+        mark_dirty();
+        app_usb_port();
+        run_ms(1);
+#endif
     } else if (!strcmp(cmd, "cardout")) {           /* cardout: the FM-1 started without its card (its samples silent,
                                                      * the projects only on it out of reach) */
         lp_card = 0;

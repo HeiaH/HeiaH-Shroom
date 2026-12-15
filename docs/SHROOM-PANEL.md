@@ -13,19 +13,19 @@ Basis sind die Panel-Definitionen in base/include/plat.h, das Routing in app/ui.
 | LFO | Modulation | Mit Step Locks |
 | ARP | Players und Weave | Mit Step zwei Tricks |
 | FX | Inserts, Sends, Throws | Mit Step Locks, auf Throws temporäre Effekte |
-| GLO | letzte globale Seite, erneut Mix | SEL öffnet Projekte auf Mix |
+| GLO | letzte globale Seite, erneut Mix | Halten und schwarze Taste 1–8 für Mixer-Mute.  SEL öffnet Projekte auf Mix |
 | SEL | Kontextliste und Bestätigung | Halten und Regler drehen löscht Automation, mit Step nur dessen Locks |
 | PLAY | Start oder Stopp | REC halten und PLAY für sofortige Aufnahme |
 | REC | gestoppt Step-Aufnahme, laufend Overdub | Halten für Aufnahme auf Zeit bzw. Aufnahmeoptionen |
 | SAVE | Projekt speichern | Mit weißer Taste Projektplatz oder auf Klangseiten User-Preset |
-| OCT− / OCT+ | zurück / vor | STEP und PADS Takt, KEYS Oktave, Step gehalten Timing, Step-Aufnahme Cursor, Arrange und Song Szenenbank |
+| OCT− / OCT+ | zurück / vor | STEP und PADS Takt, KEYS Oktave, Step gehalten Schritt verschieben, Step-Aufnahme Cursor, Arrange und Song Szenenbank |
 | ALGORITHM | Spur | Liste Wert, MOD zunächst Lane |
 | SELECT | Unterseite | Liste Zeile, Steps wechselt zwischen beiden Reglerseiten |
 | PRESETS | Kontextwahl für Klang, Pattern, Szene oder Effekt | Mit SEQ Klang, mit HOME Szene |
-| KNOB 1 | Pattern | Steps 2 Quantisierung, Step Velocity, Arrange Tempo |
-| KNOB 2 | Länge | Steps 2 Gate, Step Länge, Arrange Groove |
-| KNOB 3 | Skala | Steps 2 Groove, Step Chance, Arrange Stärke |
-| KNOB 4 | Groove | Steps 2 Shape, Step Tonhöhe, Arrange Pattern |
+| KNOB 1 | Pattern | Feel Groove, Step Velocity, Arrange Tempo |
+| KNOB 2 | Länge | Feel Gate, Step Länge, Arrange Groove |
+| KNOB 3 | Skala | Feel Rotate, Step Chance, Arrange Stärke |
+| KNOB 4 | Groove | Feel Ramp, Step Tonhöhe, Arrange Pattern |
 | MASTER | Lautstärke | Separat von den sieben digitalen Encodern |
 
 ## Alle 27 Tasten von links nach rechts

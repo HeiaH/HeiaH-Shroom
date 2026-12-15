@@ -64,6 +64,13 @@ FM1B_SD_IMAGE=build/gen/blank.img app/build/host/loom-card_host tests/card/blank
     || { cat build/card/blank.txt; exit 1; }
 mdir -i build/gen/blank.img ::/samples >/dev/null 2>&1 || { echo "blank.xy: no /samples folder made on a blank card"; exit 1; }
 echo "blank.xy: /samples made"
+# CARD in SETTINGS: a USB drive in place of the m-card, pulled, back, and chosen at a start (tests/card/drive.xy)
+"$PY" tests/card/make_image.py build/gen/card.img
+cp build/gen/card.img build/gen/usb.img && mcopy -i build/gen/usb.img build/card/fresh/beat.wav ::/samples/usbonly.wav
+FM1B_SD_IMAGE=build/gen/card.img app/build/host/loom-card_host tests/card/drive.xy build/card > build/card/drive.txt 2>&1 \
+    || { cat build/card/drive.txt; exit 1; }
+if grep -q FAIL build/card/drive.txt; then grep FAIL build/card/drive.txt; exit 1; fi
+grep -c "  ok" build/card/drive.txt | sed "s/^/drive.xy: /; s/$/ checks ok/"
 # custom slices on a card sample: the track's own edits, their starts kept in flash (tests/card/slices.xy)
 "$PY" tests/card/make_image.py build/gen/card.img
 "$PY" -c "import sys; sys.path[:0] = ['tools', 'tests/card']; import make_image
@@ -78,6 +85,16 @@ make_image.wav('build/card/longname.wav', 22050, 1, 16, 4000, (200.0,))"
 app/build/host/loom-card_host tests/card/browse.xy build/card > build/card/browse.txt 2>&1 || { cat build/card/browse.txt; exit 1; }
 if grep -q FAIL build/card/browse.txt; then grep FAIL build/card/browse.txt; exit 1; fi
 grep -c "  ok" build/card/browse.txt | sed "s/^/browse.xy: /; s/$/ checks ok/"
+# AUDITION: the file a turn stops on heard from the card (tests/card/audition.xy)
+"$PY" tests/card/make_image.py build/gen/card.img
+app/build/host/loom-card_host tests/card/audition.xy build/card > build/card/audition.txt 2>&1 || { cat build/card/audition.txt; exit 1; }
+if grep -q FAIL build/card/audition.txt; then grep FAIL build/card/audition.txt; exit 1; fi
+grep -c "  ok" build/card/audition.txt | sed "s/^/audition.xy: /; s/$/ checks ok/"
+"$PY" tests/card/check_audio.py build/card --audition
+"$PY" tests/card/make_image.py build/gen/card.img   # (a fresh card: the factory samples not loaded yet)
+app/build/host/loom-card_host tests/card/audition_kit.xy build/card > build/card/audition_kit.txt 2>&1 || { cat build/card/audition_kit.txt; exit 1; }
+if grep -q FAIL build/card/audition_kit.txt; then grep FAIL build/card/audition_kit.txt; exit 1; fi
+"$PY" tests/host/audition_same.py build/card
 # the page's packer (csp.js) against the FM-1's, byte for byte: the simulator packs, node compares (tests/card/pack.xy)
 "$PY" tests/card/make_image.py build/gen/card.img
 app/build/host/loom-card_host tests/card/pack.xy build/card > build/card/pack.txt 2>&1 || { cat build/card/pack.txt; exit 1; }

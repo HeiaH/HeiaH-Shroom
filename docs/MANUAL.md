@@ -108,12 +108,13 @@ second.
   include a kit's single sounds.
 - A **song** is a chain of scenes, each played for a number of bars.
 - An **engine** is the way a track makes its sound. There are nine synths (knit, rayon, jacquard, bellows, tartan,
-  cane, lace, voile and acid), three sample engines (sample, slice and tulle) and a drum synth called the kit.
+  cane, lace, voile and acid), three sample engines (sample, slice and tulle) and a drum synth called the kit. LOOM-8 SD adds multi, for
+  multisampled instruments from the card.
 - A **preset** is a sound to load. 176 come with LOOM-8, from seven to forty-two for each engine, and 64 are your own.
 - A **player** sets what the keys do on a track: arp, strum, hold or random.
 - The **conductor** is an aux track that sets the key, scale and chords for the other tracks. It plays its own
   chords, or takes them from a track's notes.
-- LOOM-8 has eighteen **effects**, from drive to reverb, all in one list. Each track has two of them, in Insert 1
+- LOOM-8 has nineteen **effects**, from drive to reverb, all in one list. Each track has two of them, in Insert 1
   and Insert 2. FX I and FX II are the send effects, and Master FX is on the whole mix.
 - A **throw** is a momentary effect on the drums or the melodic tracks. To play one, hold a key on FX's Throws page.
 - To **weave** is to cross one pattern with another as they play. They take turns by bars or steps, or one plays
@@ -135,9 +136,11 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | write a chord | On Steps, hold **SEQ** and hold the notes together. Let go and press a step. <!-- hint: hold SEQ; white 3,5,7 --> |
 | choose a drum sound | On a drum track's Steps page or its **EDIT** pages, press the sound's black key. You hear it, while it plays too. To choose it without hearing it, hold **SEQ** and press the black key. <!-- hint: press SEQ; black 1 --> |
 | see a step | On Steps, hold its white key. The knobs show its velocity, length, chance and pitch. <!-- hint: white 5 --> |
-| make a note longer | Hold its step and press a later white key. A bar under the cells shows how far a note reaches. <!-- hint: white 1,5 --> |
-| nudge a step | Hold its step and press **OCT−** or **OCT+**. <!-- hint: press OCT−, OCT+; white 5 --> |
-| copy and paste | On Steps, press **SEL** and choose COPY PATTERN or COPY BAR. Go to where you want it, press **SEL** and choose PASTE. To paste just the locks, turn **ALGORITHM** to "locks only" on the PASTE row. To copy one step, hold it, press **SEL** and choose COPY STEP. Then hold another step, press **SEL** and choose PASTE STEP. |
+| write a long note | Hold the step where it starts and press a later white key. It works on an empty step and on one with notes. A bar under the cells shows how far a note reaches. <!-- hint: white 1,5 --> |
+| move a step | Hold its step and press **OCT−** or **OCT+**. Each press moves it one step. <!-- hint: press OCT−, OCT+; white 5 --> |
+| give a drum its own length | On Steps, hold its black key and turn **KNOB 2**. Turn it all the way up, to PAT, to follow the pattern again. <!-- hint: turn KNOB 2; black 3 --> |
+| nudge a step off the beat | Hold its step, turn **SELECT** for its second page, and turn **KNOB 1** (NUDGE). <!-- hint: turn SELECT, KNOB 1; white 5 --> |
+| copy and paste | On Steps, press **SEL** and choose COPY PATTERN or COPY BAR. Go to where you want it, press **SEL** and choose PASTE. To paste just the locks, turn **ALGORITHM** to "locks only" on the PASTE row. To copy one step, hold it, press **SEL** and choose COPY STEP. Then hold another step, press **SEL** and choose PASTE STEP. The copied notes are added to the ones already there. |
 | make a pattern twice as long | On Steps, press **SEL** and choose DOUBLE PATTERN. The pattern now holds two copies of itself, so you can vary the second half. |
 | change a step's note | Hold its step and turn **KNOB 4**. On a drum step, this plays its hits higher or lower. <!-- hint: turn KNOB 4; white 5 --> |
 | put a second sound on a drum step | Hold the step and press the sound's black key. <!-- hint: black 2; white 5 --> |
@@ -157,7 +160,7 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | transpose a pattern, or rotate it | On Steps, press **SEL** and choose SHIFT NOTES (semitones) or ROTATE (steps). Turn **ALGORITHM** to set how far, such as +4 or L2, and press **SEL**. |
 | set the track scale | On Steps, turn **KNOB 3**. It makes each step 1, 2, 3, 4, 5, 6, 8 or 16 sixteenths long, and black key 9 makes it half a sixteenth. <!-- hint: turn KNOB 3 --> |
 | change the pattern | On Steps, turn **KNOB 1**. While it plays, the new pattern comes in at the next bar line. Until then, the knob reads NEXT 1>2 and the tag line says "next P2". |
-| weave two patterns | On the track, press **ARP** and turn **SELECT** all the way to the Weave page. Press a black key to choose the track to weave in, and a white key to choose its pattern. Turn **KNOB 3** to set the rule. From then on, the track plays woven. To bring it in by hand instead, set **KNOB 4** to "on WEAVE". Then turn **ALGORITHM** to the WEAVE track and hold that track's white key. <!-- hint: press ARP; black 2; white 1; turn KNOB 3 --> |
+| weave two patterns | On the track, press **ARP** and turn **SELECT** one click for the Weave page. Press a black key to choose the track to weave in, and a white key to choose its pattern. Turn **KNOB 3** (KEEP) to set the rule. From then on, the track plays woven. To bring it in by hand instead, set **KNOB 4** to "on WEAVE". Then turn **ALGORITHM** to the WEAVE track and hold that track's white key. <!-- hint: press ARP; black 2; white 1; turn KNOB 3 --> |
 | change the sound | Press **EDIT** and turn **PRESETS** to step through the engine's own sounds. A name like "BASS 3/11" tells you what the sound is for and where you are in the list. To change the engine, press **SEL**. |
 | change the engine | Hold **EDIT** and turn **ALGORITHM**. The track loads the new engine's first sound. |
 | edit a drum sound | On a drum track, press **EDIT** and press the sound's black key. The knobs set the model's own four values. Turn **SELECT** to reach the model, random, pan and volume. The play mode is on the **SEL** list. <!-- hint: press EDIT; black 1 --> |
@@ -180,12 +183,14 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | set the click, count-in, quantize | While stopped, hold **REC** and turn the knobs to set CLICK, COUNT, QUANT and MODE (auto, overdub, replace or extend). |
 | record step by step | While stopped, on Steps, tap **REC**. The red cursor starts after the last note. Each note or chord you play is written there, and the cursor moves on. Press **OCT+** to skip a step and **OCT−** to go back. Hold **REC** and press **OCT+** to clear a step and move on, or **OCT−** to go back and clear one. Tap **REC** again to finish. |
 | undo | Hold **HOME** and press **REC**. Hold **HOME** and press **PLAY** to redo. |
-| set the tempo | Press **HOME** and turn **KNOB 1**. To set tenths, hold **HOME** and turn it. On any page, you can also hold **HOME** and turn **SELECT**. You can also set it on GLO's Setup list: press **GLO**, turn **SELECT** to Setup, press **SEL**, choose TEMPO under VERSION and turn **ALGORITHM**. |
+| set the tempo | Press **HOME** and turn **KNOB 1**. To set tenths, hold **HOME** and turn it. On any page, you can also hold **HOME** and turn **SELECT**. |
 | use a throw | Press **FX** and turn **SELECT** to Throws. Hold a key in the lower octave for the drums, or in the upper octave for the melodic tracks. To record throws into the THROW track, hold **REC** while it plays. <!-- hint: press FX; turn SELECT; white 1-16 --> |
 | make a new scene | Press **HOME** and press an empty white key. It becomes a copy of the scene that is playing. Press **OCT+** to put scenes 17 to 32 on the white keys. <!-- hint: press HOME; white 2 --> |
 | clear a scene | On Arrange, hold the scene's white key for about a second. LOOM-8 asks first. |
+| write in another meter | On Arrange, press **SEL** and set TIME SIGNATURE. Your one-bar patterns stay one bar long. <!-- hint: press HOME, SEL --> |
 | switch scenes while playing | On Arrange, press the scene's white key, and it starts at the next bar. Press it again to switch at once. To wait for the end of T1's pattern instead, set SWITCH SCENES AT in the **SEL** list to "T1 end". <!-- hint: press HOME; white 2 --> |
 | mute a track | On Mix, tap its black key to turn its sound off. Its notes keep playing, so its reverb and echoes ring out. The mute stays on whichever scene plays. To take the track out of one scene's arrangement instead, press its black key on Arrange. Its notes stop in that scene. <!-- hint: press GLO; black 1 --> |
+| mute tracks from another page | Hold **GLO** and tap black keys 1 to 8. Hold a kit's black key and press white keys to mute its sounds. The page stays open, so you can keep turning its knobs. <!-- hint: hold GLO; black 1 --> |
 | hear only a track's reverb and echoes | On Mix, hold **SEL** and tap the track's black key. Its own sound goes off, but its sends to FX I and FX II stay on, so you hear only the wet sound. To bring it back, do it again or tap the key. <!-- hint: press GLO; black 1 --> |
 | mute one drum sound | On Mix, hold the kit track's black key and press white keys 1 to 11 to turn those sounds off in every scene. To mute a sound's notes in one scene only, do the same on Arrange. <!-- hint: press GLO; black 1; white 1-11 --> |
 | sweep the mix or the drums with a filter | Press **GLO** and turn **SELECT** to Master filter. Turn **KNOB 3** left for a low-pass on the whole mix, or right for a high-pass. Use **KNOB 1** the same way for the drums alone and **KNOB 2** for the synths. Each filter is off in the middle. <!-- hint: press GLO; turn SELECT, KNOB 3 --> |
@@ -195,12 +200,12 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | play a progression | Turn **ALGORITHM** to COND and press **EDIT**. Play a chord, and every track that follows the conductor moves to it. To write it down, press **SEQ** and press a step to put the chord there. On Steps, turn **KNOB 3** to 4 so each step lasts a beat. <!-- hint: turn ALGORITHM; press EDIT; white 1,3,5 --> |
 | let a track lead the chords | On COND, press **EDIT** and turn **SELECT** to Follow. Press the track's black key, and its notes set the chord for the others. A chord part or a bass line works well. Press the same key again to turn it off. <!-- hint: press EDIT; turn SELECT; black 3 --> |
 | harmonize a track to the chords | First give the conductor some chords. Play them on COND's keys, or let a track lead from the Follow page. Then go to the track you want to harmonize, press **SEL** and set FOLLOWS CONDUCTOR to harmony. Each of its notes snaps to the nearest note of the conductor's chord. With **degree**, each note's place in the scale decides which chord note it plays instead. <!-- hint: press EDIT; press SEL; turn ALGORITHM --> |
-| get new sounds for the band | Press **HOME**, press **SEL** and choose RANDOMIZE SOUNDS. Press **SEL** for yes, and T2 to T8 each get a random preset for their part. |
+| get new sounds for the band | Press **HOME**, press **SEL** and choose RANDOMIZE T2 TO T8. Press **SEL** for yes, and T2 to T8 each get a random preset for their part. |
 | save | LOOM-8 saves by itself when it is stopped and quiet. Press **SAVE** to save at once. Hold **SAVE** and press white key 1 to 3 to save to that slot. <!-- hint: press SAVE --> |
 | keep a sound | On a sound page, hold **SAVE** and press a white key. The sound becomes that user preset, U1 to U16. To save up to U64, use SAVE AS PRESET on the **SEL** list. <!-- hint: hold SAVE; white 1 --> |
 | add a preset pack | Open the site's Presets page in Chrome or Edge, connect, open the pack (or a Juno-106 or Prophet-5 bank), drag presets onto slots and press Send to the FM-1. |
-| load a project | Press **GLO** and press **SEL**. The list starts with your three projects, each with its tempo and scenes. Turn **SELECT** to choose one and press **SEL** to load it. Choosing an empty slot starts a new project there with random sounds. <!-- hint: press GLO, SEL; turn SELECT --> |
-| listen on Bluetooth headphones | Put them in pairing mode. Press **GLO**, turn **SELECT** to Setup and press **SEL**. Turn **SELECT** to AUDIO DEVICE and press **SEL**. Turn **SELECT** to the headphones and press **SEL**. |
+| load a project | Press **GLO**, press **SEL**, and press **SEL** again on PROJECTS. The list shows your three projects, each with its tempo and scenes. Turn **SELECT** to choose one and press **SEL** to load it. Choosing an empty slot starts a new project there with random sounds. <!-- hint: press GLO, SEL; turn SELECT --> |
+| listen on Bluetooth headphones | Put them in pairing mode. Press **GLO** and press **SEL**. Choose SETTINGS, then BLUETOOTH, then AUDIO DEVICE, pressing **SEL** each time. Turn **SELECT** to the headphones and press **SEL**. |
 
 ### The buttons
 
@@ -208,17 +213,17 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | --- | --- |
 | **PLAY** | Starts and stops. Every track starts from step 1. To start from the bar on screen instead, hold **SEQ** on Steps and press **PLAY**. If you change a track's scale or length, it stays in time with the others. On the Song page, it plays the song from the selected slot; hold **SEQ** and press **PLAY** there to loop the change into it. Hold **REC** and press **PLAY** to record live. |
 | **REC** | While it plays, tap **REC** to record, and tap it again to stop. Hold it to record for as long as you hold it. On a sound page, the knobs you turn are recorded too. While stopped, tap it to start step recording. Hold it while stopped (or on Steps) to set up recording with the knobs: click, count-in, quantize and mode. |
-| **SEL** | Opens a list of this page's settings and actions. Hold a step and press it to see the step's notes. When LOOM-8 asks a question, **SEL** means yes. |
-| **HOME** | Opens Arrange. On Arrange, it opens the Song page. Hold it as a shift key. With **HOME** held, **REC** undoes, **PLAY** redoes, **PRESETS** changes scenes, and turning a knob puts it back to its default. On Arrange, holding **HOME** and turning **KNOB 1** sets the tempo in tenths instead. When LOOM-8 asks a question, **HOME** means no. |
+| **SEL** | Opens a list of this page's settings and actions. On a **GLO** page, the list starts with PROJECTS and SETTINGS. Hold a step and press it to see the step's notes. When LOOM-8 asks a question, **SEL** means yes. |
+| **HOME** | Opens Arrange. On Arrange, it opens the Song page. Hold it as a shift key. With **HOME** held, **REC** undoes, **PLAY** redoes, **PRESETS** changes scenes, and turning a knob puts it back to its default. On Arrange, holding **HOME** and turning **KNOB 1** sets the tempo in tenths instead. In a **SEL** list, **HOME** goes back one level. When LOOM-8 asks a question, **HOME** means no. |
 | **SEQ** | Opens Steps. Turn **SELECT** for a second page of knobs. On the MOD track, it opens Lanes. Hold it on Steps to play the track on the keys and set what a step writes. While you hold it, **PRESETS** changes the track's sound, and **OCT−** / **OCT+** move the whole pattern an octave. Hold it on Steps or Bar and press **PLAY** to start from the bar on screen. On the Song page, it loops the change into the selected slot. |
-| **EDIT** | Opens Engine. The pages go from the sound to how it plays. On most engines, page 2 is Play (mode, glide, bend and octave) and page 3 is Play 2 (group, low cut and volume). On rayon, tulle and acid, page 2 is Sub, with the engine's second set of knobs. Lace has Exciter there, and tartan has Voices. Play and Play 2 come next. Rayon has its Ops page after Sub, tulle its Grain page and tartan its Morph page. A MIDI track, and a kit key whose model has eight knobs, have Engine 2. On knit, the pages are Engine, Osc 2, Mod, Levels, Play and Play 2. A sample track in a loop mode has its Loop page second. On a drum track, page 2 holds the key's model, random, pan and volume, and page 3 its sends. On the conductor, the pages are its key, the routing and Follow. |
-| **ENV** | Opens Envelope, then Filter, then the filter's envelope. Acid has only Envelope and Filter, and a MIDI track has none. On a drum track, the pages are the key's Envelope (attack, hold, decay, delay) and Filter, then Kit env (delay, attack, random, length) and Kit filter. |
+| **EDIT** | Opens Engine. The pages go from the sound to how it plays. On most engines, page 2 is Notes (mode, glide, bend and octave) and page 3 is Output (group, low cut and volume). On rayon, tulle and acid, page 2 is Sub, with the engine's second set of knobs. Lace has Exciter there, and tartan has Voices. Play and Output come next. Rayon has its Ops page after Sub, tulle its Grain page and tartan its Morph page. A MIDI track, and a kit key whose model has eight knobs, have Engine 2. On knit, the pages are Engine, Osc 2, Mod, Levels, Play and Output. A sample track in a loop mode has its Loop page second. On a drum track, page 2 holds the key's model, random, pan and volume, and page 3 its sends. On the conductor, the pages are its key, the routing and Follow. |
+| **ENV** | Opens Amp env, then Filter, Filter env and the two mod envelopes. Acid has Envelope, Filter and the mod envelopes, and a MIDI track has none. On a drum track, the pages are Amp env, Filter and Filter env for the selected drum, then Kit filter for the whole kit. |
 | **FX** | Opens Insert 1, then Insert 2, which hold the track's two effects. Next come Sends, where you set the track's sends to FX I and FX II, and then Throws. The two send effects themselves are on **GLO**. |
 | **LFO** | Opens LFO. Page 2 has the type's fourth and fifth knobs. |
-| **ARP** | Opens Players. With the arp, page 2 has its second set of knobs and page 3 is hold. With random, page 2 has its randomization and page 3 the octaves. Weave is last. |
-| **GLO** | Opens the GLO page you had open last, or Mix the first time. Press it on a GLO page to go to Mix. Turn **SELECT** for FX I, FX II, Master EQ, Master FX, Master filter, Master out, LFO (the shared LFO) and Setup. |
+| **ARP** | Opens Players. Page 2 is Weave on every track. With the arp, page 3 has its second set of knobs and page 4 is hold. With random, page 3 has its randomization and page 4 the octaves. A kit has no players, so **ARP** opens Weave. |
+| **GLO** | Opens the GLO page you had open last, or Mix the first time. Press it on a GLO page to go to Mix. Turn **SELECT** for FX I, FX II, Master EQ, Master FX, Master filter, Master out and LFO (the shared LFO), and in LOOM-8 SD, Voices. The FM-1's settings are in SETTINGS, on every GLO page's **SEL** list. |
 | **SAVE** | Saves. Hold it and press a white key to save to a slot, or to keep a sound. |
-| **OCT−** / **OCT+** | Move the keys an octave. On Steps, they show the bar before or after. Hold **SEQ** and press them to move the pattern an octave, or hold a step and press them to nudge it. In step record, they move the cursor. On Arrange and Song, they put scenes 1 to 16 or 17 to 32 on the white keys. |
+| **OCT−** / **OCT+** | Move the keys an octave. On Steps, they show the bar before or after. Hold **SEQ** and press them to move the pattern an octave, or hold a step and press them to move it to the step before or after. In step record, they move the cursor. On Arrange and Song, they put scenes 1 to 16 or 17 to 32 on the white keys. |
 | **SELECT** | Turns to a button's next page. In a list, it moves up and down. |
 | **ALGORITHM** | Chooses the track. On the MOD track's Lanes page, it chooses the lane first. Turning it past the MOD track brings you back to the page you were on. In a list, it changes the row's value. |
 | **PRESETS** | Steps to the next item of whatever the page shows: a preset, a drum key, an effect (it stops at the list's first and last), a pattern, a drum sound, a scene. On the MOD track's Lanes page, it steps the lane to its next shape. |
@@ -227,7 +232,7 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 Hold any button except **HOME** for a second to see a card that explains it. The two lines at the bottom of the screen always say
 what each control does on the page you're on.
 
-To put a knob back to its default, hold **HOME** and turn it on a sound, effect or mix page. A master filter goes to off, a pan to the center, an effect's knob to that effect's own starting value, a sound's knob to the engine's, and a master value to a new project's. The screen and the screen reader say the new value ("melodic off"). The knobs on Steps, Bar, Arrange, Song, Setup, the MOD pages and the lists don't reset. There, the knob turns as usual, and on Arrange, **KNOB 1** keeps setting the tempo in tenths. With a step held, **HOME** doesn't reset its locks. To clear them, hold **SEL** and turn the knob.
+To put a knob back to its default, hold **HOME** and turn it on a sound, effect or mix page. A master filter goes to off, a pan to the center, an effect's knob to that effect's own starting value, a sound's knob to the engine's, and a master value to a new project's. The screen and the screen reader say the new value ("melodic off"). The knobs on Steps, Bar, Arrange, Song, the MOD pages and the lists don't reset. There, the knob turns as usual, and on Arrange, **KNOB 1** keeps setting the tempo in tenths. With a step held, **HOME** doesn't reset its locks. To clear them, hold **SEL** and turn the knob.
 
 When you turn a master filter, a pan or a pitch through its middle, it stops there for a couple of clicks before going on, so a sweep can rest at off. A value sent over MIDI lands exactly where it says.
 
@@ -239,7 +244,7 @@ From top to bottom, the screen has five parts.
 
 <img src="img/screen-beat.png" width="240" alt="The Steps page stopped: the header with the page and tempo, the line of what a step press writes and the bars, the 16 cells, the tag line, the knob strip and the two hint lines" title="The Steps page">
 
-- **The header** shows the page's button and name, then the tempo with the battery beside it. The battery turns
+- **The header** shows the page's button and name, then the scene playing ("S3") and the tempo, with the battery beside it. The battery turns
   red when it is low, and it shows a bolt while a computer powers the FM-1. A red dot appears while you record,
   and "unsaved" appears when the project has changes you haven't saved. On a track's pages, the track's pill comes
   first. A small meter before it shows what the track is playing right now, so you can tell its notes from the
@@ -251,9 +256,36 @@ From top to bottom, the screen has five parts.
   knob you just turned shows in the text color.
 - **The two bottom lines** tell you what the encoders and the keys do here.
 
-The screen comes in three themes. Choose one with the THEME knob on Setup. **tape deck** is warm brown-black with cream text, **blueprint** is deep blue with white lines, and **b/w** is black with white text and red. A new FM-1 starts in b/w.
+The screen comes in three themes. Choose one with THEME in SETTINGS, under SCREEN (see [The SEL lists](#the-sel-lists)). **tape deck** is warm brown-black with cream text, **blueprint** is deep blue with white lines, and **b/w** is black with white text and red. A new FM-1 starts in b/w.
 
 Each instrument track has its own color in every theme. In b/w, T1 is pink, T2 teal, T3 yellow, T4 blue, T5 orange, T6 green, T7 violet and T8 tan. In tape deck, T1 is mustard, T2 rust, T3 olive, T4 teal, T5 blue, T6 plum, T7 tan and T8 sage. Steps with notes show in the track's color, dimmed. Whatever is sounding right now shows in the track's color at full brightness, such as the step playing, the scene playing or a meter. On Arrange and Mix, every track keeps its color, so you can tell them apart at a glance. Cream (or white) outlines show what you are touching, such as the held step, the cursor or the knob you turned. Red is used only for recording and for locks.
+
+### The SEL lists
+
+Press **SEL** on any page for a list of what you can do there. Turn **SELECT** to choose a row.
+
+- A row with ↵ is an action. If it shows a value, such as the slot SAVE TO saves to, turn **ALGORITHM** to choose
+  it first. Press **SEL** to do it.
+- A row with ▸ is a setting. Turn **ALGORITHM** to change it at once, and press **SEL** to go back.
+- A row with › opens a shorter list. Press **SEL** to open it, and **HOME** to go back.
+- A dimmed row can't be used right now, and its value says why ("nothing copied"). It keeps its place, so the rows
+  under it don't move.
+
+Lists that have actions put each page's knobs one level down, under "knobs": choose a page, such as ENGINE, to set
+its four knobs from the list. **HOME** goes back one level, and the page's button closes the list.
+
+On a **GLO** page, the list starts with PROJECTS and SETTINGS:
+
+- PROJECTS has your three projects, SAVE TO and NEW PROJECT (see [Saving](#saving)).
+- SETTINGS has the FM-1's own settings. In LOOM-8 SD, USB PORT comes first: **standard** for a computer, or
+  **host** for a USB MIDI keyboard or controller, or a USB drive (see
+  [USB devices on LOOM-8 SD](#usb-devices-on-loom-8-sd)). With host, CARD chooses where samples come from: the
+  **m-card**, or a **USB drive**. With standard, CARD shows the m-card, or "not detected" without one. Then come
+  BLUETOOTH (see [Bluetooth](#bluetooth)), USB AUDIO, MIDI (CLOCK, NOTES OUT, CC OUT, PROGRAM CHANGE OUT, CC IN and
+  OTHER CHANNELS; see [MIDI over USB and Bluetooth](#midi-over-usb-and-bluetooth)), SCREEN (LIGHTS, THEME, LARGE TYPE and SHOW MODULATION) and PLAYING (AUTOSAVE,
+  LOOP THROWS and AUDITION; see [Hear samples as you browse](#hear-samples-as-you-browse)). The last line shows LOOM-8's version.
+
+These settings belong to the FM-1, not to the project. Every project you load or start keeps them as you left them.
 
 ### Messages
 
@@ -265,11 +297,11 @@ LOOM-8 couldn't do something, and the message tells you why.
 
 ### The tracks
 
-Turn **ALGORITHM** to choose a track. After T1 to T8 come COND (the conductor), THROW (the throws), WEAVE and MOD. On Mix, **ALGORITHM** steps through the mixer strips instead: T1 to T8, then the effect returns FX I and FX II. On the Engine, Play, Envelope, Filter, LFO and Players pages, the keys play the track you chose. On a drum track, the black keys are the eleven drum keys. On a kit's **EDIT** pages, the white keys are its steps (see [Kit](#kit)), and they play the drums while you hold **EDIT** or while you record. On FX I and FX II, the keys play the instrument track you chose last, so you can hear the effect.
+Turn **ALGORITHM** to choose a track. After T1 to T8 come COND (the conductor), THROW (the throws), WEAVE and MOD. On Mix, **ALGORITHM** steps through the mixer strips instead: T1 to T8, then the effect returns FX I and FX II. On the Engine, Notes, Amp env, Filter, LFO and Players pages, the keys play the track you chose. On a drum track, the black keys are the eleven drum keys. On a kit's **EDIT** pages, the white keys are its steps (see [Kit](#kit)), and they play the drums while you hold **EDIT** or while you record. On FX I and FX II, the keys play the instrument track you chose last, so you can hear the effect.
 
 ### The lights
 
-**PLAY** is green while it plays and red while you record. **REC** lights while you record or while recording is armed. **SAVE** lights when there is something to save, and the current page's button is lit. On Steps, the steps with notes glow and the step playing is bright. On Arrange, the scenes in use glow and the one playing is bright. On Arrange and Mix, a track's black key is lit while the track plays. It is bright for the selected track and dark while the track is muted. On Arrange, that means its notes are muted in the scene. On Mix, it means its sound is muted at the mixer or left out of a solo, and the key is dim while the track plays wet only. Use the LIGHTS knob on Setup to choose what lights up. With **on**, which a new project starts with, the keys light and the other buttons glow. With **keys**, only the keys light, and with **off**, they all stay dark.
+**PLAY** is green while it plays and red while you record. **REC** lights while you record or while recording is armed. **SAVE** lights when there is something to save, and the current page's button is lit. On Steps, the steps with notes glow and the step playing is bright. On a kit, the black keys glow for its drums and flash as they play. The selected drum stays lit, and a muted one is dark. On Arrange, the scenes in use glow and the one playing is bright. On Arrange and Mix, a track's black key is lit while the track plays. It is bright for the selected track and dark while the track is muted. On Arrange, that means its notes are muted in the scene. On Mix, it means its sound is muted at the mixer or left out of a solo, and the key is dim while the track plays wet only. Use LIGHTS in SETTINGS, under SCREEN, to choose what lights up. With **on**, the setting a new FM-1 starts with, the keys light and the other buttons glow. With **keys**, only the keys light, and with **off**, they all stay dark.
 
 ## Steps
 
@@ -279,12 +311,13 @@ remembered notes, which are the last keys you held together on a play page. On t
 effect you played. The four squares on the right are the bars. Press **OCT−** or **OCT+** to see the previous or
 next bar.
 
-<img src="img/screen-step-held.png" width="240" alt="Step 13 held on T1: its velocity, length, chance and pitch on the knobs; the footer offers its length, its sounds, the nudge and the lock pages" title="A step held">
+<img src="img/screen-step-held.png" width="240" alt="Step 13 held on T1: its velocity, length, chance and pitch on the knobs; the footer offers its length, its sounds, the move and the lock pages" title="A step held">
 
 - **Hold SEQ and play keys** to choose what a step writes. The keys play the track, and the keys you hold together become the remembered notes, so you can write a chord. On a drum track, the key you play becomes the sound shown. Hold **SEQ** and press **OCT−** or **OCT+** to move the whole pattern an octave. On a synth track, hold **SEQ** and turn **PRESETS** to step through the track's sounds, so you can try the notes before you write them. Letting go of **SEQ** changes nothing else.
 - **Tap a white key** to put the remembered notes on that step, or to clear the step.
-- **Hold a white key** to see the step. If you hold it longer than a tap, the step stays as it is. Turn **KNOB 1** to set its velocity and **KNOB 2** to set its length in steps. Turn **KNOB 3** to set its chance. It goes from always, through a percentage, to the A:B cycles, which play on the A-th of every B times around. On a drum track, each sound on a step has its own velocity, chance, tricks and pitch, and the knobs show those of the sound named in the header. Choose the sound with its black key before you hold the step, or turn **PRESETS** while you hold it to go through the step's sounds. Turn **KNOB 4** to set the step's pitch. On a synth track, its notes move by semitones, and a chord moves all together. On a drum track, it sets the pitch of the sound named in the header, up to 24 semitones from its key's pitch, so you can pitch the snare down without moving the clap on the same step. This is separate from the key's pitch knob and its locks. Press **OCT−** or **OCT+** to nudge the step earlier or later.
-- **Hold a step and tap a later white key** to stretch its note to that step. The length is set when you let go
+- **Hold a white key** to see the step. The title changes to "Step 5", and the knobs change that step instead of the pattern. If you hold it longer than a tap, the step stays as it is. Turn **KNOB 1** to set its velocity and **KNOB 2** to set its length in steps. Turn **KNOB 3** to set its chance. It goes from always, through a percentage, to the A:B cycles, which play on the A-th of every B times around. On a drum track, each sound on a step has its own velocity, chance, tricks and pitch, and the knobs show those of the sound named in the header. Choose the sound with its black key before you hold the step, or turn **PRESETS** while you hold it to go through the step's sounds. Turn **KNOB 4** to set the step's pitch. On a synth track, its notes move by semitones, and a chord moves all together. On a drum track, it sets the pitch of the sound named in the header, up to 24 semitones from its key's pitch, so you can pitch the snare down without moving the clap on the same step. This is separate from the key's pitch knob and its locks. Turn **SELECT** for the step's second page, where **KNOB 1** (NUDGE) plays it up to half a step early or late, a small amount at each click.
+- **Hold a step and press OCT−** or **OCT+** to move it to the step before or after, with its velocity, length, tricks and locks. Keep pressing to take it further. The screen follows it from bar to bar. Past the last step it comes around to step 1, and the pattern keeps its length. You can move a step through others, because each one is back as it was once you've moved on. If you let go on a step that has notes, yours are added to them. That step keeps its own velocity, length, chance and tricks, and its own locks come first. A step holds four notes, and LOOM-8 tells you if one didn't fit. On a drum track, only the sound named in the header moves. Hold several steps to move them together. Undo takes the whole move back.
+- **Hold a step and tap a later white key** to stretch its note to that step. If the step is empty, this adds a note that long. The length is set when you let go
   of that key. Turn **KNOB 2** to take it further, up to the pattern's whole length. It moves in quarter steps up
   to 16 steps, then in whole steps up to 64, then in beats up to 256. A note held past the end of the pattern wraps around to the start. The bar
   under the cells shows how far the note reaches. An arrow marks where it carries on into another bar or comes in
@@ -296,7 +329,7 @@ next bar.
   or a third step, is always added to the steps held.
 - **Hold a step and press a black key** on a drum track to put that sound on the step, or take it off. With
   several steps held, it goes on all of them or off all of them.
-- **Hold a step and press SEL** for a list of its notes. Choose one and press **SEL** to remove it. Choose CLEAR STEP to clear the step's notes and locks (with several steps held, all of them). The list opens on the action you used last, so the next time it's hold, **SEL**, **SEL**. The list also has COPY STEP. After you copy, hold another step (or several), and its list has PASTE STEP and PASTE LOCKS ONLY. PASTE STEP pastes the notes and locks. PASTE LOCKS ONLY pastes just the locks onto the notes already there.
+- **Hold a step and press SEL** for a list of its notes. Choose one and press **SEL** to remove it. Choose CLEAR STEP to clear the step's notes and locks (with several steps held, all of them). The list opens on the action you used last, so the next time it's hold, **SEL**, **SEL**. The list also has COPY STEP. After you copy, hold another step (or several), and its list has PASTE STEP and PASTE LOCKS ONLY. PASTE STEP adds the copied notes and locks to what the step already has. While you still hold the step, press **OCT−** or **OCT+** to move only what you pasted. PASTE LOCKS ONLY pastes just the locks onto the notes already there.
 - **Hold a step and press ARP** for its tricks (below).
 - **Hold a step and tap SEQ** to play a new chord into it on a melodic track. The screen shows the keys with the step's notes lit. The keys you play together become the step's notes and replace what it held. Its length, tricks and locks stay. You can let go of the step, and it stays in this mode until you tap **SEQ** again. In this mode, press **OCT−** or **OCT+** to change the keys' octave.
 
@@ -317,7 +350,7 @@ On a drum track, each sound on the step has its own tricks, just as it has its o
 | 7 | random: a different note of the scale each time around | the same |
 | 8 | glide: slides into the note | 10 % to 80 %, then off |
 | 9 | bend | down-up, up-down, bumps, springs, fades, random 1 and 2 |
-| 10 | tonality: how the step follows the conductor | ignore, transpose only, octave up, fifth up, third up, semi up, semi down, snap 33 %, 66 %, 100 % |
+| 10 | tonality: how the step follows the conductor | ignore, transpose, oct up, 5th up, 3rd up, semi up, semi down, snap 33 %, 66 %, 100 % |
 | 11 | jump: moves the playhead | to step 1, 5, 9, 13, forward, back, fwd or back, stay, align, random, then to step 17 .. 253 for longer patterns |
 | 12 | cycle lock: the locks play every Nth time around | a cycle of 1 to 9 |
 | 13 | cycle trick: the other trick plays every Nth time around | a cycle of 1 to 9 |
@@ -372,19 +405,21 @@ envelope, and **FX** has Insert 1, Insert 2 and the sends. A knob shows "–" wh
 values show in red. Turn a knob to lock its value on the step, and let go of the step to go back. A lock lasts
 until the next step that plays without one, and that step plays the knob's own value again.
 
-To clear locks, hold **SEL** and turn a knob. This clears that knob's locks on the held steps. With no step held, it clears the knob's motion and locks in the whole pattern. To clear all of a held step's locks, press **SEL** and choose CLEAR LOCKS. A drum step keeps its pitch. While you record, any knob you turn writes locks on the steps as they play. Use the SHAPE knob on Steps 2 to turn a track's locks into a line, where each lock holds until the next one and moves toward it.
+To clear locks, hold **SEL** and turn a knob. This clears that knob's locks on the held steps. With no step held, it clears the knob's motion and locks in the whole pattern. To clear all of a held step's locks, press **SEL** and choose CLEAR LOCKS. A drum step keeps its pitch. While you record, any knob you turn writes locks on the steps as they play. Use the RAMP knob on Feel to turn a track's locks into a line, where each lock holds until the next one and moves toward it.
 
 <img src="img/screen-lock.png" width="240" alt="Step 1 held with ENV&#x27;s filter page: the cutoff locked at 481 Hz in red; the other knobs show a dash, unlocked" title="A lock">
 
 ### The Steps knobs
 
-With no step held, turn **KNOB 1** to choose the pattern (P1 to P8) and **KNOB 2** to set the length in steps. It goes a step at a time up to 64, then a bar at a time up to 256. A pattern longer than four bars shows its bars four at a time: press **OCT+** past bar 4 to see bars 5 to 8. Turn **KNOB 3** to set the track scale, which is how many sixteenths a step takes, from 1/2 to 16. Turn **KNOB 4** to set the track's groove amount.
+With no step held, turn **KNOB 1** to choose the pattern (P1 to P8) and **KNOB 2** (PAT LEN) to set the pattern's length in steps. It goes a step at a time up to 64, then a bar at a time up to 256. A pattern longer than four bars shows its bars four at a time: press **OCT+** past bar 4 to see bars 5 to 8. Turn **KNOB 3** to set the track scale, which is how many sixteenths a step takes, from 1/2 to 16. Turn **KNOB 4** to set the track's groove amount.
 
-<img src="img/screen-list.png" width="240" alt="SEL on Steps: the pattern's actions (copy to empty, copy, clear, rotate, shift notes, double), then the bar's (copy, clear, duplicate)" title="The Steps list">
+<img src="img/screen-list.png" width="240" alt="SEL on Steps: the pattern's actions (copy to empty, copy, paste dimmed with nothing copied, clear, rotate, shift notes, double), then the bar's" title="The Steps list">
 
-Turn **SELECT** for the second page of knobs, Steps 2. The steps stay on screen and the keys work as on Steps. Turn **KNOB 1** (QUANT) to set the quantize for live recording, **KNOB 2** (GATE) to set the note length of steps that have none of their own, as a percentage of a step, **KNOB 3** (GROOVE) to set the groove amount and **KNOB 4** (SHAPE) to smooth the pattern's locks into ramps.
+On a drum track, each sound can have its own length, so a 12-step hat can run against a 16-step kick. Hold the sound's black key and turn **KNOB 2** (DRM LEN). At first it shows PAT, which follows the pattern's length. Turn it down for a number. A number stays when you change PAT LEN, and PAT follows it. With a number, the sound goes around its own steps from the moment the pattern starts. Its length shows next to its name ("hat 12"), the steps past it are dim, and the moving light shows where that sound is. Its chances, tricks and locks go with it, and ROTATE turns it around its own length. If you add a step past the end, the sound gets longer. A sound never plays longer than its pattern, so set PAT LEN to your longest sound.
 
-Press **SEL** on either page for the actions. The pattern's actions come first, then the bar's, then the two pages' knobs. A row with a ▸ is a choice. Turn **ALGORITHM** to choose it, and press **SEL** to do it.
+Turn **SELECT** for the second page of knobs, Feel. The steps stay on screen and the keys work as on Steps. Turn **KNOB 1** (GROOVE) to set the groove amount, **KNOB 2** (GATE) to set the note length of steps that have none of their own, as a percentage of a step, **KNOB 3** (ROTATE) to slide the pattern along its steps, and **KNOB 4** (RAMP) to smooth the pattern's locks into ramps. On a drum track, ROTATE slides only the sound you chose, so you can shift the hats against the kick. What goes past the last step comes around to the first, and locks go with their notes. The knob counts how far you've turned it. Turn it back to 0, or undo, and the pattern is as it was. If you change PAT LEN in between, the count stays, and the notes wrap at the new length from then on. The count starts from 0 for another pattern or drum sound.
+
+Press **SEL** on either page for the actions. The pattern's actions come first, then the bar's, then the two pages' knobs under "knobs". For a row with a value, such as ROTATE's "R1", turn **ALGORITHM** to choose it, and press **SEL** to do it. PASTE stays dimmed until you copy a pattern or a bar.
 
 - **COPY TO EMPTY** copies the pattern into the track's first empty pattern, with its locks and motion. The
   row shows which pattern that is, such as P3. The track switches to the copy in the scene playing, and while it
@@ -393,7 +428,7 @@ Press **SEL** on either page for the actions. The pattern's actions come first, 
   started from keeps the original. Undo puts the scene back on the original.
 - **COPY PATTERN** copies the pattern, and **PASTE** (pattern, or locks only) pastes it where you want it. LOOM-8 reads the copied pattern when you paste, so changes you make to it in between are pasted too. A kit's steps paste only onto a kit.
 - **CLEAR** clears the notes, the locks, or both.
-- **ROTATE** moves every step, with its notes and locks, along the pattern. Turn **ALGORITHM** to set how far, from
+- **ROTATE** moves every step, with its notes and locks, along the pattern. On a drum track it moves all the sounds together. Turn **ALGORITHM** to set how far, from
   L16 (16 steps to the left) to R16, and press **SEL** to do it. **SHIFT NOTES** moves every note up or down, from
   -24 to +24 semitones. It isn't there on a kit or THROW. Both keep the amount you set, and the list reopens on
   the row you used, so to do it again, press **SEL** twice.
@@ -412,7 +447,7 @@ A weave crosses what a track plays with another pattern while the song plays, wi
 weave on a track, and from then on that track plays woven while the other track plays as it was. Or keep the weave for
 the WEAVE track and bring it in by hand.
 
-To set up a weave, go to the track, press **ARP** and turn **SELECT** all the way to the Weave page. Press a black key to choose the track to weave in. Keys 1 to 8 are the tracks, 9 is COND and 10 is THROW. Press the same key again to set none. Then press a white key, 1 to 8, to choose its pattern. You can also turn **KNOB 1** (FROM) to choose the track and **KNOB 2** (PATTERN) to choose its pattern. Turn **KNOB 3** (RULE) to choose how the two are woven. The page spells it out in words ("T1 P1 woven into T2 P1", "by rhythm: T2 P1's rhythm, T1 P1's pitch"). Only the track you set it up on changes. In this example, T2 plays woven, and T1 plays as it was. The page draws a bar three ways: the track's own steps, the other pattern's steps, and what plays. Each step is in the color of the pattern it comes from. If a pattern is longer than a bar, press **OCT+** and **OCT−** to go through its bars ("bar 2 of 4"). The last line tells you whether the weave plays (on), or which WEAVE track key brings it in. These are the rules:
+To set up a weave, go to the track, press **ARP** and turn **SELECT** one click for the Weave page. The keys you can use glow, and the ones you've chosen are lit. Press a black key to choose the track to weave in. Keys 1 to 8 are the tracks, 9 is COND and 10 is THROW. Press the same key again to set none. Then press a white key, 1 to 8, to choose its pattern. You can also turn **KNOB 1** (FROM) to choose the track and **KNOB 2** (PATTERN) to choose its pattern. Turn **KNOB 3** (KEEP) to choose how the two are woven. The page spells it out in words ("T1 P1 woven into T2 P1", "by rhythm: T2 P1's rhythm, T1 P1's pitch"). Only the track you set it up on changes. In this example, T2 plays woven, and T1 plays as it was. The page draws a bar three ways: the track's own steps, the other pattern's steps, and what plays. Each step is in the color of the pattern it comes from. If a pattern is longer than a bar, press **OCT+** and **OCT−** to go through its bars ("bar 2 of 4"). The last line tells you whether the weave plays (on), or which WEAVE track key brings it in. These are the rules:
 
 | Rule | What the track plays |
 | --- | --- |
@@ -444,13 +479,13 @@ To keep a weave, press **SEL** on the Weave page and choose KEEP AS PATTERN. It 
   moves until you play. That note lands on step 1, and everything runs from there.
 - To record while it plays, tap **REC** and play. Recording stays on until you tap **REC** again. To record only
   for a moment, hold **REC** and play. It records only while you hold **REC**.
-- While you record, any knob you turn on a sound page (Engine, Envelope, Filter, Insert 1, Sends, LFO ...) writes
+- While you record, any knob you turn on a sound page (Engine, Amp env, Filter, Insert 1, Sends, LFO ...) writes
   its motion onto the steps as locks as they play. To punch it in, hold **REC** while it plays and turn the knob.
   It records while you hold **REC**, and the keys record too.
 - To record chords on the conductor, turn **ALGORITHM** to COND and record the same way. Each chord lands on the
   nearest step and replaces the chord that was there. On Steps, turn **KNOB 3** to 4 for the conductor, so that a
   step is a beat.
-- To change the record settings, hold **REC** while stopped (or on Steps) and turn the knobs. Set CLICK to off, while recording, or on. Set COUNT to a count-in of off, 1 or 2 bars, or to "first note", which waits for your first note. Use QUANT to set how far notes are pulled onto the steps. Set MODE to auto, overdub, replace or extend. Auto is where a project starts. Recording on an empty pattern, the pattern goes round at its length until you play a note. From then on, it grows by a bar each time the playhead reaches its end, up to 256 steps, so the part you play sets the pattern's length. Recording on a pattern that has notes, it adds to them, as overdub does. Overdub always adds to the pattern at its length, replace clears the steps the playhead passes as you record over them, and extend grows the pattern on every take, also from its first note. When a take that grew a pattern ends, the pattern is cut back to its last bar with notes, and never shorter than it was. While you record, Steps shows the bar the playhead is in, so you see each new bar as the pattern grows. Holding **REC** to turn them changes nothing else.
+- To change the record settings, hold **REC** while stopped (or on Steps) and turn the knobs. Set CLICK to off, rec only, or on. Set COUNT to a count-in of off, 1 or 2 bars, or to "first note", which waits for your first note. Use QUANT to set how far notes are pulled onto the steps. Set MODE to auto, overdub, replace or extend. Auto is where a project starts. Recording on an empty pattern, the pattern goes round at its length until you play a note. From then on, it grows by a bar each time the playhead reaches its end, up to 256 steps, so the part you play sets the pattern's length. Recording on a pattern that has notes, it adds to them, as overdub does. Overdub always adds to the pattern at its length, replace clears the steps the playhead passes as you record over them, and extend grows the pattern on every take, also from its first note. When a take that grew a pattern ends, the pattern is cut back to its last bar with notes, and never shorter than it was. While you record, Steps shows the bar the playhead is in, so you see each new bar as the pattern grows. Holding **REC** to turn them changes nothing else.
 - To record step by step, tap **REC** while stopped. On Steps, the keys become a keyboard, and a red cursor marks the step they write, starting after the pattern's last note. Play a key, or several keys together, to write the step. The cursor moves on when you let go. Press **OCT+** to skip a step or **OCT−** to go back one, leaving the steps as they are. To clear steps, hold **REC** and press **OCT+** to clear the step and move on, leaving a rest, or press **OCT−** to go back and clear the step before, like backspace. On a drum track, the sound is added to the step. A MIDI keyboard (USB, Bluetooth or the jack) writes steps the same way when it plays the track on the screen, on the track's channel or on a channel no track is set to. Notes held together make a chord, and the first note's velocity becomes the step's. The notes you hold on it also become what a step tap writes next, with no need to hold **SEQ**. When you're writing a chord into a held step (hold a step and tap **SEQ**), they write that step. Tap **REC** again to stop. Step recording works on the sound pages too, with a strip of the bar along the bottom of the screen.
 - Throws you hold while you record are written into the THROW track's pattern.
 
@@ -458,16 +493,17 @@ To keep a weave, press **SEL** on the Weave page and choose KEEP AS PATTERN. It 
 
 Hold **HOME** and press **REC** to undo the last change, and hold **HOME** and press **PLAY** to redo it. There is
 one level of undo, and it covers whatever changed last. That can be a pattern with its locks (including CLEAR
-LOCKS), a track's sound (or T2 to T8 after RANDOMIZE SOUNDS), the master, or the song, scenes and weaves.
+LOCKS), a track's sound (or T2 to T8 after RANDOMIZE T2 TO T8), the master, or the song, scenes and weaves.
 
 ## Sounds
 
 Each track plays one sound engine, and each engine comes with its own presets. Press **EDIT** to see the track's sound on the Engine page, and turn **PRESETS** to step through the engine's sounds. Press **SEL** for the list:
 
 - Use PRESET to choose a preset by name. Use ENGINE to change the engine, which also loads that engine's first sound.
-- SCRAMBLE gives you a random sound.
+- RANDOMIZE SOUND gives you a random sound.
 - Use SAVE AS PRESET to keep the sound as one of your 64 user presets, U1 to U64. Turn **ALGORITHM** to the slot and press **SEL**. The row shows the preset a slot holds, or "(empty)". If the slot already holds a preset, LOOM-8 asks first. For U1 to U16 there's a shortcut: hold **SAVE** and press a white key. Use RESET SOUND to set the sound back to the engine's defaults.
-- To put the same sound on another track, use COPY SOUND, then PASTE SOUND on that track. As with loading a preset, the track keeps its own level, pan, player and MIDI OUT. You can paste a synth's sound onto a synth track and a kit onto a kit track, and undo takes it back.
+- To put the same sound on another track, use COPY SOUND, then PASTE SOUND on that track. As with loading a preset, the track keeps its own level, pan, player and MIDI OUT. You can paste a synth's sound onto a synth track, and undo takes it back. On a kit track, COPY KIT and PASTE KIT
+  do the same for the whole kit, and COPY SOUND and PASTE SOUND copy one drum (see [Kit](#kit)).
 - Use FOLLOWS CONDUCTOR to choose whether the track follows the conductor, and how: no, diatonic, transpose, harmony or degree. For what each one does to the same notes, see [Following the conductor](#following-the-conductor).
 
 ### Following the conductor
@@ -500,20 +536,20 @@ With diatonic, a note outside the scale stays outside it, so when the chord's de
 Harmony and degree need a chord. Until the conductor has played one, they behave like diatonic. A step whose
 tonality is **ignore** follows nothing.
 
-<img src="img/screen-engine.png" width="240" alt="The Engine page on T2: the engine, its picture, the preset name, and its four knobs from 00 to 99" title="The Engine page"> <img src="img/screen-play.png" width="240" alt="Play: voice mode, portamento, bend range and octave" title="The Play page">
+<img src="img/screen-engine.png" width="240" alt="The Engine page on T2: the engine, its picture, the preset name, and its four knobs from 00 to 99" title="The Engine page"> <img src="img/screen-play.png" width="240" alt="Notes: voice mode, portamento, bend range and octave" title="The Notes page">
 
 | Engine | Knobs | Presets |
 | --- | --- | --- |
-| knit | wave, detune, voices, width | 40 |
-| rayon | bright, ratio, edge, tine | 18 |
-| jacquard | table, scan, bend, ripple | 11 |
+| knit | wave, detune, voices, width | 42 |
+| rayon | bright, ratio, edge, tine | 20 |
+| jacquard | table, scan, bend, ripple | 14 |
 | bellows | stops, pedal, rotor, rate | 9 |
 | tartan | chord, spread, rotate, detune | 16 |
 | cane | model, timbre, color, damp | 8 |
 | lace | material, bright, damp, position | 14 |
 | voile | model, timbre, color, breath | 7 |
 | sample | sample, start, length, mode | 18 |
-| slice | sample, slices, pitch, gate | 11 |
+| slice | sample, slices, pitch, length | 11 |
 | tulle | sample, position, spray, scan | 9 |
 | acid | wave, accent, slide, tune | 8 |
 | kit | the model knobs of the key shown | |
@@ -536,14 +572,15 @@ Osc 2 adds one more copy of the wave. To set it up, press **EDIT** and turn **SE
 
 Turn **SELECT** again for the Mod page, where osc 2 shapes osc 1 and you choose the sub's wave. **sync** restarts osc 2 each time osc 1 starts a new cycle, so osc 2 always plays at osc 1's pitch and its interval changes its tone instead. For the SH-101's saw and pulse from one oscillator, turn on **sync** and set osc 2 to pulse in unison on the Osc 2 page. **sweep** lets the filter envelope raise osc 2's pitch, by up to 48 semitones at the envelope's peak, and with **sync** on, a sweep gives the classic sync lead. **cross** lets osc 2 move osc 1's frequency, for metallic and growling tones. It works even when osc 2's level is 0, so you hear only its effect. **sub** chooses the sub's wave: a sine or a square an octave down, or a square or a narrow pulse two octaves down, like the SH-101's. With all four at 0 or off, the Mod page changes nothing. To hear the Mod page, try the presets sync lead, rubber bass, poly sync, cross growl and step bleeps.
 
-On the Mod page, the **SEL** list has two extras after the knobs. Use **OSC 1 LEVEL** to turn osc 1 down from 100% to 0, so that in a synced patch you hear only osc 2, or to balance the two oscillators either way. Use **SWEEP TO** to choose what **sweep** moves: osc 2's pitch, as it always did, or osc 1's pulse width, so the filter envelope narrows the pulse as a Prophet-5's Poly-Mod does. Both start where knit always was, so older projects and presets sound the same.
+For the Mod page's two extras, press **SEL** and choose MOD under knobs. They come after the page's knobs. Use **OSC 1 LEVEL** to turn osc 1 down from 100% to 0, so that in a synced patch you hear only osc 2, or to balance the two oscillators either way. Use **SWEEP TO** to choose what **sweep** moves: osc 2's pitch, as it always did, or osc 1's pulse width, so the filter envelope narrows the pulse as a Prophet-5's Poly-Mod does. Both start where knit always was, so older projects and presets sound the same.
 
-Turn **SELECT** once more for the Levels page. **osc 2** sets how loud osc 2 is, and at 0 osc 2 is off. **sub** sets how loud the sub is, and **noise** adds noise. **analog** makes knit behave more like an analog synth: each oscillator drifts slowly in pitch on its own, each note comes out a little different in pitch, brightness and envelope, the edges of the wave get softer, and the sound saturates a little before the filter. At 0, knit is exact. To hear what osc 2 does, try the presets fifth lead, pulse bass, chime keys and reed pad, and for analog, try warm poly, old strings and old lead. Knit's Play and Play 2 pages come last, after Levels, and as on the other engines, Play 2 has the track's volume.
+Turn **SELECT** once more for the Levels page. **osc 2** sets how loud osc 2 is, and at 0 osc 2 is off. **sub** sets how loud the sub is, and **noise** adds noise. **analog** makes knit behave more like an analog synth: each oscillator drifts slowly in pitch on its own, each note comes out a little different in pitch, brightness and envelope, the edges of the wave get softer, and the sound saturates a little before the filter. At 0, knit is exact. To hear what osc 2 does, try the presets fifth lead, pulse bass, chime keys and reed pad, and for analog, try warm poly, old strings and old lead. Knit's Play and Output pages come last, after Levels, and as on the other engines, Output has the track's volume.
 
 Some of knit's presets come with an effect on Insert 2. The Juno-style ones (juno pad, juno brass, juno bass, juno str) have the juno chorus, and so do hoover, deep stab, liquid pad and rave stab. Dub chord has a delay, rat stab and noise burst have the rat, hypnotic and dirty reese have a phaser, and neuro has an autowah. Rumble is made for techno: put it on its own track and play a low note with each kick, and its rumble rings on under the beat.
 
-A wide unison costs more than an ordinary voice, so knit plays at most six voices, or five when its unison is set
-to seven. A new note beyond that takes over the oldest one.
+Unison costs processing power, so it decides how many notes knit can play at once, counted over all your knit tracks:
+ten with **voices** at one or two, six with more, and five at seven. One track plays at most eight of them. Sync, sweep and
+cross on the Mod page count as more unison. A new note beyond that takes over the oldest one.
 
 ### Rayon
 
@@ -656,7 +693,7 @@ The picture shows what rings, shaking as it sounds. The mallet, the breath or th
 | Filter | **cutoff** sets where the filter sits before the envelope opens it, from 60 Hz to 2.4 kHz. The top half of the knob works as on a stock 303, from 870 Hz up. The bottom half goes darker than a 303 can, since a 303's cutoff stops at 314 Hz. **reso** sets the resonance. **env mod** sets how far each note opens the filter. **low cut** sets how much bass stays in the resonance, from 350 down to 100 Hz. |
 | Sub | **drive** sets how hard the distortion is pushed. **type** chooses off, soft or rat, and rat clips like a distortion pedal. **shaper** sets how square the square wave is. It works only with **wave** on square, and most of its change is in the bottom third of the knob. |
 
-The picture on the Envelope page draws three seconds of the filter opening and closing. An accented note's curve is drawn dimmer, and a line shows the held note's level. An acid track has no filter envelope page, and its filter type is always the 303's own. It plays one note at a time, whatever the Play page's mode says.
+The picture on the Envelope page draws three seconds of the filter opening and closing. An accented note's curve is drawn dimmer, and a line shows the held note's level. An acid track has no filter envelope page, and its filter type is always the 303's own. It plays one note at a time, whatever the Notes page's mode says.
 
 Accents, slides and ties come from the steps:
 
@@ -713,14 +750,17 @@ The knobs after the dot are on a second Engine page. Turn **SELECT** to reach th
 - **sophie** is Matt Estela's Sophie, which makes metallic FM percussion. Turn its model knob to choose the voice: fuse, stack, split, shard, pipe, boom, or its kick. color sets the inharmonic partials, metal sets how much FM, and feedback sets how much the operator feeds itself. Turn sweep right to drop the pitch, or left to raise it. crush lowers the bit depth.
 - **clang** is digisophie, which is Sophie as made for the Digitakt. It has two operators, sounds coarser and uses less of the FM-1's time than sophie, and adds a wavefolder, which you set with fold.
 - The **909 models** come from athousanddetails' 9W9. They are circuit models of the TR-909's kick, snare, toms, rim shot and clap, with the 909's knobs. On the kick, attack sets the beater's click, sweep sets how long the pitch takes to fall, and depth sets how far it falls. On the snare, snappy sets the wires and tone sets how long they ring. On the tom, size chooses the low, mid or high tom, and attack sets the stick. shape chooses 9W9's distortion (diode, clip, sat, fuzz, pdist, fold, crush), and drive pushes it. Eight 909 hits can sound at once across every drum track, and a ninth takes over the oldest.
-- The **909 hat, open hat, ride and crash** are 9W9's cymbals. They play the samples the TR-909 plays its cymbals from (ER-99's, as 9W9 has them), with 9W9's knobs. pitch plays the sample slower or faster, up to two octaves each way, and decay sets how long it rings. As on the 909, both hats play the same sample. To make the hat and the open hat cut each other off, give them the same choke group. The samples are stored beside the firmware, not in it, along with jacquard's nine wavetables and the largest letters. The installer writes all of them after an update, which takes a few seconds for about 90 KB. Until it has, these four models are silent, and choosing one shows NO SAMPLES. Jacquard's tables play as a sine (**scan** turns it into a triangle), and its Engine page says "reinstall LOOM-8". The largest text and large type look rougher, and LARGE TYPE says "on (reinstall)". To fix all of this, install again from the site, and the installer writes everything that is missing.
+- The **909 hat, open hat, ride and crash** are 9W9's cymbals. They play the samples the TR-909 plays its cymbals from (ER-99's, as 9W9 has them), with 9W9's knobs. pitch plays the sample slower or faster, up to two octaves each way, and decay sets how long it rings. As on the 909, both hats play the same sample. To make the hat and the open hat cut each other off, give them the same choke group. The samples are stored beside the firmware, not in it, along with jacquard's nine wavetables and the largest letters. The installer writes all of them after an update, which takes a few seconds for about 90 KB. In LOOM-8 SD, the
+cymbals are files on the card instead. Until it has, these four models are silent, and choosing one shows NO SAMPLES. Jacquard's tables play as a sine (**scan** turns it into a triangle), and its Engine page says "install sounds: bit.ly/fm1-loom8". The largest text and large type look rougher, and LARGE TYPE says "on (reinstall)". To fix all of this, install again from [LOOM-8's own install page](https://charlesvestal.github.io/fm1-loom/install/), which writes everything that is missing. Other installers may leave these and LOOM-8's own sounds out.
 
 The x models and clang use up to twice as much of the FM-1's time as a voice of a built-in model, and sophie and the 909 models up to three times as much. Even with a kit made of them, the busiest demo stays well within what the FM-1 can do.
 
 On every sound page of a drum track, press a black key to choose the key the knobs edit. On **EDIT**'s pages, the white keys then put that key on the bar's steps, just as on Steps. Tap a white key to add the key to that step, tap again to take it off, and the white keys light where it plays. That way you can shape a sound and write it without leaving the page. To lock a knob on a step, hold its white key and turn the knob, and the key goes on the step if it wasn't there already. To clear the lock, hold **SEL** and turn the knob. To play the kit on the white keys instead, hold **EDIT**, or record.
-Turn **SELECT** for the Sound page, and once more for the Sends page, which has the shown key's sends to FX I and FX II. The Sound page has the model, random (a variation on every hit), pan, and volume in dB, and you set the play mode on its **SEL** list: one-shot, gated, loop, or choke group 1 to 3. When you change a key's model, the new model starts from its own knob settings. COPY DRUM copies the drum on the key shown, and PASTE DRUM puts it on another key, in this kit or another. It copies the model, knobs, envelope, filter and sends, which makes it a quick way to start two snares tuned apart. On **ENV**, the **SEL** list has the sound's filter type (SOUND FILTER) and the kit's bus filter (KIT FILTER, on or off) on all four pages.
+Turn **SELECT** for the Sound page, and once more for the Sends page, which has the shown key's sends to FX I and FX II. The Sound page has the model, random (a variation on every hit), pan, and volume in dB, and you set the play mode on its **SEL** list: one-shot, gated, loop, or choke group 1 to 3. When you change a key's model, the new model starts from its own knob settings. On a kit track, **EDIT**'s **SEL** list starts with the drum shown, named after it ("snare"): its sample on the
+sample model, PLAY MODE, COPY SOUND and PASTE SOUND. COPY SOUND copies that drum, and PASTE SOUND puts it on another
+key, in this kit or another. It copies the model, knobs, envelope, filter and sends, which makes it a quick way to start two snares tuned apart. On **ENV**, the **SEL** list has the sound's filter type (SOUND FILTER) and the kit's bus filter (KIT FILTER, on or off) on all four pages.
 
-You can load and save whole kits. On a kit track, **EDIT**'s **SEL** list has **KIT** and **SAVE KIT**. Use KIT to load a whole kit onto the track. You get its eleven keys with all their settings, plus the kit's envelope, filter, LFO and inserts, while the track's level, pan, player and MIDI OUT stay as they are. LOOM-8 comes with eleven kits, named for fibers and cloth:
+You can load and save whole kits. On a kit track, **EDIT**'s **SEL** list has **KIT** and **SAVE KIT**. Use KIT to load a whole kit onto the track. You get its eleven keys with all their settings, plus the kit's filter, LFO and inserts, while the track's level, pan, player and MIDI OUT stay as they are. LOOM-8 comes with eleven kits, named for fibers and cloth:
 
 - **Loom** is the kit a new project starts with.
 - **Nylon** uses the x models throughout.
@@ -742,14 +782,14 @@ with the user presets, and a backup includes them too.
 
 **ENV** on a drum track has four pages. The first two belong to the key shown, and follow its model:
 
-- **Envelope** has attack, hold, decay and delay. Attack rises from silence over up to a second, and hold keeps the key at full level for up to a second. Decay falls to silence, and at "off" the model's own length decides. Delay starts the key up to 60 ms late, for a lazy snare or a flam. The picture draws the shape, and the line above the knobs shows the key's name.
-- **Filter** has cutoff (50 Hz to 20 kHz), resonance, env and drive. Env sets how far the key's envelope moves the cutoff, up or down, so with a decay set you get a sweep on every hit. Drive squares off the key while keeping its level. Turn **PRESETS** to choose the type: off, low-pass, high-pass or band-pass. The picture draws the curve, and shows faintly where the envelope takes it.
+- **Amp env** shapes the drum's volume, with attack, hold, decay and delay. Attack rises from silence over up to a second, and hold keeps the key at full level for up to a second. Decay falls to silence, and at "off" the model's own length decides. Delay starts the key up to 60 ms late, for a lazy snare or a flam. The picture draws the shape, and the line above the knobs shows the key's name.
+- **Filter** has cutoff (50 Hz to 20 kHz), resonance, env and drive. Env sets how far the filter envelope moves the cutoff, up or down. Drive squares off the key while keeping its level. Turn **PRESETS** to choose the type: off, low-pass, high-pass or band-pass. The picture draws the curve, and shows faintly where the envelope takes it.
+- **Filter env** sweeps the drum's filter on every hit. Attack sets how long the filter takes to open, and decay how fast it falls back. Env is the same knob as on the Filter page. At "as amp", decay follows the drum's amp envelope. Turn it down to give the filter its own, so a long sound can start with a short zap. You need a filter type first, so choose one on the Filter page.
 
 A key left at its defaults sounds like its model alone and costs nothing extra. The defaults are attack, hold and
-delay at 0, decay off, no filter and no drive. The next two pages are for the whole kit:
+delay at 0, decay off, no filter and no drive. The last page is for the whole kit:
 
-- **Kit env** has delay, attack, random and length. Delay adds a wait before every hit, random varies every key's knobs on each hit, and length scales the length of every model.
-- **Kit filter** works on the kit's bus, after the keys are mixed together, with low cut, compression, drive and high cut. Turn **PRESETS** to switch it on or off.
+- **Kit filter** works on the entire kit, after the drums are mixed together, with low cut, compression, drive and high cut. Turn **PRESETS** to switch it on or off.
 
 Each key has its own sends, and a kit has no sends besides those of its keys. Press **FX** and turn **SELECT** to Sends to see the shown key's sends to FX I and FX II, and press a black key or turn **PRESETS** to choose the key. This lets you send the clap into the reverb and keep the kick and the hats dry. In a new kit, the clap and the fm key send a little to the reverb, and the rest are dry.
 
@@ -760,14 +800,14 @@ You can lock a key's own settings too. Hold a step and press **ENV**, and the kn
 The **sample** model plays a sample from the bank on the key. For the bank, see [Samples](#samples). Turn sample to choose the sample, pitch to tune it up to 24 semitones either way from its own rate, start to make it begin later, and reverse to play it from the end back to the start. It plays to the end of the sample, or for as long as the key's decay allows. Four sample keys can sound at once, and a fifth takes over from the oldest.
 ### Samples
 
-LOOM-8 carries a bank of samples: seventeen of its own, then thirty-two slots for yours, user 1 to user 32. The sample model on a drum key and the sample engine on a synth track both play them, and the knob shows each one's name.
+LOOM-8 carries a bank of samples: seventeen of its own, then thirty-two slots for yours, user 1 to user 32. The sample model on a drum key and the sample engine on a synth track both play them, and the knob shows each one's name. Turning the knob skips the slots that are empty, so it only stops on samples that are there.
 
 LOOM-8's seventeen sounds are a 909 kick, snare, hat and clap, a noise sweep, piano, upright bass, strings, brass, flute, an orchestra hit, a vinyl loop, four breaks for the slice engine (classic, heat, choke and ecstasy), and a singing bowl for tulle called bowl. They live in the sample bank, in the FM-1's flash, beside yours. The bank holds 200 KB of sound, about 17 seconds at 22 kHz, and the thirteen sounds other than the breaks take about 110 KB of it. The installer puts them there after your samples. (Before 0.8, they were built into the firmware.) They don't use up user slots, so user 1 to user 32 are all still yours. The sounds keep their own places on the sample knob, so kits, presets and your projects can find them.
 
 If your samples leave no room for LOOM-8's sounds, the installer asks you first. You can make room by storing the
 samples it names at a lower rate, install without the sounds, or stop. A lower rate loses everything above half
 that rate, and you can't undo it on the FM-1, so keep the original files. Without the sounds, the kits and presets
-that use them are silent, and the picture says "add sounds on the samples page". To add them later, open
+that use them are silent, and the picture says "install sounds: bit.ly/fm1-loom8". To add them later, open
 [the samples page](https://charlesvestal.github.io/fm1-loom/samples/), press **Add LOOM-8's sounds**, then Send.
 You can also run `tools/loom_samples.py factory`, and add `--make-room` to make room the same way.
 
@@ -812,7 +852,7 @@ The **slice** engine cuts a loop, such as a break, into slices and plays one sli
 | sample | Chooses the loop, which can be a factory break or one of yours. |
 | slices | Cuts it into 4, 8, 16 or 32 even slices. Choose custom to use your own slice points, which are the track's if you edited them on the FM-1, or else the sample's. If there are none, you get 8 even slices. |
 | pitch | Tunes it up to 24 semitones either way. Turned down, a slice plays slower and runs longer than its place. Turned up, it plays faster and shorter. |
-| gate | Sets how much of each slice plays. At 100 % the whole slice plays. Both ends get a short fade, so a cut never clicks. |
+| length | Sets how much of each slice plays. At 100 % the whole slice plays. Both ends get a short fade, so a cut never clicks. |
 
 With **slices** on custom, press **EDIT** and turn **SELECT** once to open the Slices page, and edit the slices there:
 
@@ -839,27 +879,29 @@ Discard changes reads the samples from the FM-1 again.
 
 After Send, turn **slices** to custom on a track with the slice engine. If you add four points, the sample plays as five slices, and the notes wrap after the last one. An LFO on **slices** does not change the slices while custom is selected. LOOM-8 0.20.3 and earlier ignore all slice points, including those you edit on the FM-1, and cut evenly. If you save a project in one of those versions, its edited slices are lost. Sending the samples again with an older copy of the samples page or `loom_samples.py` loses the points.
 
-<img src="img/screen-custom-slices.png" width="240" alt="Engine on T3 slice: the classic break&#x27;s waveform cut in seven slices at points of its own, slice 5 playing; knobs sample classic, slices custom, pitch 0 st, gate 100 %" title="Custom slices">
+<img src="img/screen-custom-slices.png" width="240" alt="Engine on T3 slice: the classic break&#x27;s waveform cut in seven slices at points of its own, slice 5 playing; knobs sample classic, slices custom, pitch 0 st, length 100 %" title="Custom slices">
 
 A loop with a bar count follows the tempo, so each of its bars lasts one bar of the song. A factory break plays slower at a slower tempo, with each slice still on its steps, and the pitch knob works on top of that. A sample without a bar count plays at its own speed.
 
 How notes overlap depends on the play mode:
 
-- In poly mode, each note plays its slice up to its gate and overlaps the next one.
+- In poly mode, each note plays its slice up to its length and overlaps the next one.
 - In mono mode, a new note cuts off the playing slice with a quick fade and starts the new slice from its
   beginning.
 - In legato mode, a new note moves to the same position in the new slice, so the time keeps running.
 
-The slice engine plays in mono, so each slice cuts off the one before, as in the break itself. Set the Play page's mode to poly to let slices overlap.
+The slice engine plays in mono, so each slice cuts off the one before, as in the break itself. Set the Notes page's mode to poly to let slices overlap.
 
 After that, the envelopes, filter, inserts and LFO shape the sound as they do for any engine. The presets keep
-the filter's key tracking at 0, so every slice sounds alike. A slice always plays to its gate, however short the
-note. The gate sets the length, not the step, so slices on the steps play through just as the break did.
+the filter's key tracking at 0, so every slice sounds alike. A slice plays to its length, however short the
+note, so slices on the steps play through just as the break did. To stop a slice when you let go of its key, press
+**SEL** on the Engine page and set PLAY MODE to gated. On the steps, each slice then stops when its note ends. The
+release on the ENV page sets how quickly it fades. PLAY MODE is one-shot in every preset.
 
 When you choose the slice engine from **SEL**, the track stops following the conductor. Its notes choose slices, so a chord change would move them to other slices. Turn FOLLOWS CONDUCTOR back on if you want it.
 
-The picture shows the loop's waveform cut at the slices. Each slice's gated part is drawn, and what the gate
-leaves out is faint. The playing slice is lit, with a line at the play position, and slice 1 has a dot. Above
+The picture shows the loop's waveform cut at the slices. The part of each slice that plays is drawn, and what
+**length** leaves out is faint. The playing slice is lit, with a line at the play position, and slice 1 has a dot. Above
 the waveform are the loop's name and bars, and the slice count or the slice playing. There are eleven presets:
 
 - breaks, heat, choke and ecstasy play each break in eight slices, as it was played.
@@ -871,7 +913,7 @@ the waveform are the loop's name and bars, and the slice count or the slice play
 - hits plays classic's eighths one at a time, short, so you can play them as a kit.
 - ghosts plays classic's sixteenths, soft and short, to sit under another beat.
 
-<img src="img/screen-slice-engine.png" width="240" alt="Engine on T3 slice: the classic break&#x27;s waveform (1 bar) cut in eight, slice 5 playing; knobs sample classic, slices 8, pitch 0 st, gate 100 %" title="The slice engine">
+<img src="img/screen-slice-engine.png" width="240" alt="Engine on T3 slice: the classic break&#x27;s waveform (1 bar) cut in eight, slice 5 playing; knobs sample classic, slices 8, pitch 0 st, length 100 %" title="The slice engine">
 
 You can add your own samples from a computer. Connect the FM-1 to it by USB with LOOM-8 running, open the samples page at <https://charlesvestal.github.io/fm1-loom/samples/> in Chrome or Edge, and press Connect to read the samples on the FM-1. From there you can:
 
@@ -879,9 +921,10 @@ You can add your own samples from a computer. Connect the FM-1 to it by USB with
 - replace a sample by dropping a file on it
 - rename, move up or down, or remove samples
 - set each sample's root note and, for a loop, its bars
+- set each sample's quality, the rate it is stored at (a sample already on the FM-1 can only go lower)
 - set where the slice engine cuts a sample, with Edit slices (see [Slice](#slice))
 
-Then press Send. The samples already on the FM-1 are kept exactly as they were. Use Quality to choose the rate new samples are stored at. On auto, the page uses the best rate at which everything fits.
+Then press Send. The samples already on the FM-1 are kept exactly as they were, unless you lower their quality. Use Quality above the list to choose the rate new samples are stored at. On auto, the page uses the best rate at which everything fits. A sample's own Quality overrides it for that sample. Each sample shows its length, rate and size in KB.
 
 You can do the same from the command line, in the firmware's folder:
 
@@ -946,10 +989,19 @@ flute glow, brass haze, vinyl dust, hit stutter, thick cloud, backwards and bowl
 
 ### Samples on the card (LOOM-8 SD)
 
-LOOM-8 SD is a second build of LOOM-8 for an FM-1 with the m-card mod, which adds a microSD card. Use it to play samples from the SD card, as
-long as you like. It needs the m-card: without one, install the standard LOOM-8. Install LOOM-8 SD from
-[its install page](https://charlesvestal.github.io/fm1-loom/install/card/), not with M-Flasher or another tool: the
-page also copies LOOM-8's own sounds and the 909 cymbals to the card.
+LOOM-8 SD is a second build of LOOM-8 that plays samples from a card, as long as you like. The card is a microSD
+card in the m-card, a mod that adds a card slot to the FM-1, or a USB drive (see below). Without either, install the
+standard LOOM-8. Install LOOM-8 SD from [its install page](https://charlesvestal.github.io/fm1-loom/install/card/),
+not with M-Flasher or another tool, because the page also copies LOOM-8's own sounds and the 909 cymbals to the card.
+
+Before you install:
+
+- Use a card or drive of 32 GB or less, formatted FAT32. Cards and drives of 64 GB and more come formatted exFAT,
+  which LOOM-8 SD can't read. Format them FAT32 first, or use a smaller one.
+- With the m-card, put the card in the m-card before you install. At the end, the installer copies LOOM-8's sounds
+  to it through the FM-1.
+- With a USB drive, plug the drive into your computer. At the end, the installer copies LOOM-8's sounds to it, and
+  then you move it to the FM-1 (see [A USB drive instead of the m-card](#a-usb-drive-instead-of-the-m-card)).
 
 Use [the card samples page](https://charlesvestal.github.io/fm1-loom/samples/card/) to add your samples. Open it in
 Chrome or Edge with the FM-1 connected by USB and LOOM-8 SD running, and press Connect. Drop files or whole folders on
@@ -960,16 +1012,53 @@ To play a sample, turn the sample knob on a sample, slice or tulle track, or on 
 After LOOM-8's own samples come yours from the card, sorted by folder and name. To pick from the card's folders
 instead, press **SEL**, choose the sample row and press **SEL** again.
 
-You can also copy WAV files to the card's /samples folder yourself, with a card reader or the FM-1's drive mode.
+You can also copy WAV files to the card's /samples folder yourself, with a card reader or the m-card's drive mode.
 LOOM-8 SD makes the folder the first time it starts with the card in. It plays WAVs as they are, unpacked.
 
 Every engine that plays samples plays the card's: the sample engine, the slice engine, tulle and the kits' sample
 model. Each sample's start is kept on the FM-1, so a note starts at once, and the card gives the rest as it plays.
 A long sample's picture fills in a few seconds after you pick it.
 
-To back up LOOM-8 SD, use its backup page for the open project and your presets, and copy the card's FM1 and
-samples folders to your computer for the rest: your other projects, your samples and the lists that tie them
-together.
+To back up LOOM-8 SD, switch the FM-1 on with the card in and use its backup page, which saves all three projects,
+your presets and your kits. Then copy the card's FM1 and samples folders to your computer to keep your samples too.
+
+You can also back up without the card. LOOM-8 SD keeps the open project, your presets and your kits in its own memory,
+so the backup holds those, and both the page and the FM-1 tell you the projects on the card were left out. Restoring
+that backup later leaves your other projects as they are.
+
+If your card is a USB drive, the FM-1 can't use it while it's plugged into your computer, so its projects are always
+left out. Plug the drive into your computer and copy its FM1 and samples folders.
+
+#### Hear samples as you browse
+
+Turn **SELECT** through the card's files and LOOM-8 plays the one you stop on, straight from the card. The file is not
+loaded until you press **SEL**, so you can listen to as many as you like. Turn again, play a key or leave the list to
+stop it. When you open a folder that starts with a file, you hear that file. You also hear each sample when you turn a
+**sample** knob, in LOOM-8 and LOOM-8 SD.
+
+You always hear the sample on its own, at its own speed, without the track's settings or effects.
+
+To change when you hear them, press **GLO**, press **SEL** and choose SETTINGS, then PLAYING. Set AUDITION to:
+
+- **off**, to browse in silence
+- **when stopped**, to hear samples only while the sequencer is stopped. LOOM-8 starts with this.
+- **on**, to hear them over the music too
+
+You can't hear SFZ instruments before you load them.
+
+#### A USB drive instead of the m-card
+
+LOOM-8 SD can also read its samples from a USB drive: a USB stick, or a microSD card in a card reader, of 32 GB or
+less and formatted FAT32. The FM-1 gives its USB port no power, so plug the drive in through a powered OTG cable, a Y-cable with its
+power leg on a charger.
+
+To set it up, plug the drive into your computer, then install LOOM-8 SD from its install page with no m-card in the
+FM-1. When the page finds no card in the FM-1, it offers to copy LOOM-8's sounds to a USB drive: choose the drive. Then eject the drive, press **GLO**, press **SEL**
+and choose SETTINGS. Set **USB PORT** to **host** and **CARD** to **USB drive**, and plug the drive into the FM-1.
+
+While the drive is in, the FM-1's USB port is the drive's, so the FM-1 can't connect to a computer. To add samples,
+plug the drive into the computer, open the card samples page and press **Choose the card's top folder**. Before you
+take the drive out or connect the FM-1 to a computer, set **USB PORT** back to **standard**.
 
 A few things take a moment. Right after you switch a sample to reverse, its first note may start a little late. A
 long 16-bit WAV plays once its packed copy is made, which the screen shows as "preparing".
@@ -980,7 +1069,7 @@ Use the **multi** engine to play a multisampled instrument from the card, such a
 instrument is an SFZ file and its samples, anywhere in the card's /samples folder. Each note plays the sample its key
 and velocity fall on, with the instrument's loops, round robins and release samples.
 
-To choose an instrument, press **SEL** on the Engine page. The list shows the card's folders and instruments, and it
+To choose an instrument, press **SEL** on the Engine page, choose the inst row and press **SEL** again. The list shows the card's folders and instruments, and it
 holds as many as the card does. Turn **inst** to step through the instruments in the same folder as the one you have.
 The Engine page shows the instrument's name. While its samples load, it shows "loading" and how many are in. A note
 whose sample is still loading plays the nearest one that is in. A project holds up to 8 instruments, and they share
@@ -1022,15 +1111,15 @@ channel, set by MIDI CHANNEL on its **SEL** list. They go out whether or not the
 
 It has eight knobs, four on the Engine page and four more on Engine 2. To reach Engine 2, press **EDIT** and turn **SELECT**. Each knob sends a CC on the track's channel whenever it moves, whether you turn it, a step's lock moves it, or recorded motion plays it back. The picture shows all eight as bars, with the current page's four bright and each one's CC number under it. To change which CC a knob sends, press **SEL** and set KNOB 1 CC to KNOB 8 CC (0 to 119). They start as 74, 71, 73 and 72, which are cutoff, resonance, attack and release on most synths. The next four are 1, 75, 91 and 93: mod wheel, decay, reverb and chorus.
 
-A MIDI track has no envelope, filter, LFO, inserts or sends, so **ENV** and **LFO** take you to its knobs. **FX** shows only Throws. The Play page keeps its glide, voice mode and octave. SCRAMBLE sets the eight knobs at random and leaves their CC numbers alone. The Mix page's mutes turn off sound, so they leave a MIDI track's notes alone, and to mute a MIDI track, you use Arrange. CC 9 on the track's channel still mutes it, but other CCs coming in on its channel do nothing. That way, a synth that echoes CCs back can't change the CC numbers.
+A MIDI track has no envelope, filter, LFO, inserts or sends, so **ENV** and **LFO** take you to its knobs. **FX** shows only Throws. The Notes page keeps its glide, voice mode and octave. RANDOMIZE SOUND sets the eight knobs at random and leaves their CC numbers alone. The Mix page's mutes turn off sound, so they leave a MIDI track's notes alone, and to mute a MIDI track, you use Arrange. CC 9 on the track's channel still mutes it, but other CCs coming in on its channel do nothing. That way, a synth that echoes CCs back can't change the CC numbers.
 
 ### The synth pages
 
-Synth tracks share the same pages for how a sound plays, its envelopes and filter, its effects and its LFO. **EDIT**'s pages start with the sound and end with how it plays. On most engines, turn **SELECT** once from the Engine page for the Play page. Some engines have pages before it. Knit has Osc 2, Mod and Levels (see [Knit](#knit)), rayon has Sub and Ops, tartan has Voices and Morph, tulle has Sub and Grain, lace has Exciter, acid has Sub and midi has Engine 2. The sample engine has Loop when the sample loops.
+Synth tracks share the same pages for how a sound plays, its envelopes and filter, its effects and its LFO. **EDIT**'s pages start with the sound and end with how it plays. On most engines, turn **SELECT** once from the Engine page for the Notes page. Some engines have pages before it. Knit has Osc 2, Mod and Levels (see [Knit](#knit)), rayon has Sub and Ops, tartan has Voices and Morph, tulle has Sub and Grain, lace has Exciter, acid has Sub and midi has Engine 2. The sample engine has Loop when the sample loops.
 
-On the Play page, set the voice mode (poly, mono, legato or retrig), portamento, the bend range (off, 1 to 7 semitones, or an octave) and the sound's octave, from two down to two up. These four knobs are the same on every synth engine. Mono restarts the envelopes from where they are, so with a slow release, a new note starts partway up. Retrig is mono with both envelopes starting from zero on every note, which gives the same attack and filter sweep however the release is set. Bass presets come an octave or two down, and the octave moves every note the track plays, including the steps. Turn **SELECT** once more for Play 2. Use **GROUP** (**KNOB 1**) to put the track with the drums or the melodic tracks. The group decides which throws reach the track, how its fills play and which master filter it goes through (the drums' or the melodic one). A slice track starts as drums and every other engine as melodic. Set a slice track to melodic for a sliced vocal or chord, or a synth track to drums for a synth kick. A kit is always drums. Use **low cut** (**KNOB 3**) to take the lows out of each note before the filter, like the Juno-106's high-pass slider. It's off at 0, then runs from 20 Hz up to 2 kHz. Use it to thin out pads, strings and stabs so they sit above the bass. **KNOB 4** sets the track's volume.
+On the Notes page, set the voice mode (poly, mono, legato or retrig), portamento, the bend range (off, 1 to 7 semitones, or an octave) and the sound's octave, from two down to two up. These four knobs are the same on every synth engine. Mono restarts the envelopes from where they are, so with a slow release, a new note starts partway up. Retrig is mono with both envelopes starting from zero on every note, which gives the same attack and filter sweep however the release is set. Bass presets come an octave or two down, and the octave moves every note the track plays, including the steps. Turn **SELECT** once more for Output. Use **GROUP** (**KNOB 1**) to put the track with the drums or the melodic tracks. The group decides which throws reach the track, how its fills play and which master filter it goes through (the drums' or the melodic one). A slice track starts as drums and every other engine as melodic. Set a slice track to melodic for a sliced vocal or chord, or a synth track to drums for a synth kick. A kit is always drums. Use **low cut** (**KNOB 3**) to take the lows out of each note before the filter, like the Juno-106's high-pass slider. It's off at 0, then runs from 20 Hz up to 2 kHz. Use it to thin out pads, strings and stabs so they sit above the bass. **KNOB 4** sets the track's volume.
 
-<img src="img/screen-envelope.png" width="240" alt="ENV: the amp envelope&#x27;s attack, decay, sustain and release, drawn" title="The Envelope page"> <img src="img/screen-filter.png" width="240" alt="ENV&#x27;s Filter page: an lp24 filter at 481 Hz, its curve drawn; PRESETS turns the type" title="The Filter page"> <img src="img/screen-lfo.png" width="240" alt="LFO: a wave LFO at 1/4 moving the filter cutoff, its shape drawn" title="The LFO page">
+<img src="img/screen-envelope.png" width="240" alt="ENV: the amp envelope&#x27;s attack, decay, sustain and release, drawn" title="The Amp env page"> <img src="img/screen-filter.png" width="240" alt="ENV&#x27;s Filter page: an lp24 filter at 481 Hz, its curve drawn; PRESETS turns the type" title="The Filter page"> <img src="img/screen-lfo.png" width="240" alt="LFO: a wave LFO at 1/4 moving the filter cutoff, its shape drawn" title="The LFO page">
 
 **ENV** opens on the amp envelope. Its attack, decay and release go from 1 ms to 10 s over most of the knob, and keep going past that up to about 40 s, for slow swells and long, sweeping releases. The filter's envelope works the same way. A MIDI CC reaches only 10 s, so set the longer times by hand. Next comes the filter, with cutoff in Hz, resonance, envelope amount and key tracking. Turn **PRESETS** to change its type (lp24, ladder, lp12, hp12, bp12, off). Then comes the filter's envelope, and last the two mod envelopes (see [Mod envelopes](#mod-envelopes)). **FX** has the track's two inserts (see [Effects](#effects)), then its sends to FX I and FX II, its pan and its level, and then Throws. The two send effects themselves are on **GLO**. **LFO** has the type and its first three knobs on page 1, and its fourth and fifth on page 2.
 When you choose a new type, it starts from its own defaults:
@@ -1059,7 +1148,7 @@ The pump ducks the track each time its source plays. Turn **source** to choose a
 
 The last two pages of **ENV** are **Mod env 1** and **Mod env 2**. Each is an envelope you point at one knob of the sound, and every note runs its own from its start, as the amp envelope does. Use them for a wavetable scan on every note, a pitch blip at the start of a pluck, an FM index that falls, or a filter that opens slowly on a pad.
 
-The knobs are attack, decay, release and amount. Release sets how long the envelope takes to fall back once you let go of the key. It starts at the same setting as decay, so the envelope falls after the note just as it does during it. Amount is 0 at the middle, so turn it right to push the target up, or left to pull it down. At the ends it moves the target through its whole range, or 12 semitones for pitch. Press **SEL** for the rest:
+The knobs are attack, decay, release and amount. Release sets how long the envelope takes to fall back once you let go of the key. It starts at the same setting as decay, so the envelope falls after the note just as it does during it. Amount is 0 at the middle, so turn it right to push the target up, or left to pull it down. At the ends it moves the target through its whole range, or 12 semitones for pitch. For the rest, press **SEL** and choose MOD ENV 1 or MOD ENV 2 under knobs:
 
 - **TARGET** chooses the knob it moves: pitch, the engine's four knobs, the engine's second page, knit's osc 2 and Mod pages, rayon's Ops depth and feedback, cutoff, resonance, filter envelope, key tracking, pan or low cut. Turn **ALGORITHM** to step through the ones the track's engine has.
 - **SUSTAIN** sets the level it holds at after the decay while you hold the key. It's 0 at first, so the envelope rises, falls and is done. Set it higher for a filter that opens and stays open while you hold a note.
@@ -1068,7 +1157,7 @@ The knobs are attack, decay, release and amount. Release sets how long the envel
 The envelope adds to the knob, and to a lock on the step, the way the LFO does. The LFO and both envelopes can move the
 same knob together. A kit and a MIDI track have no mod envelopes.
 
-MOD VIEW shows what the LFOs and envelopes do to the selected track's newest note while it sounds. A knob that the track's LFO or the shared LFO is moving gets a thin tick on its bar, at the value it has now, and a lock's red dot can show beside it. The Filter page draws its curve at the cutoff you hear, with the filter envelope and the LFOs added, and a faint line stays where the knob is set. On the Envelope pages, a dot travels along the curve as the note goes through its attack, decay, sustain and release. When the track is silent, you still see a free-running LFO and the shared LFO, because they keep moving the sound between notes. The envelopes and an LFO that restarts on each note wait for the next note. MOD VIEW is on to start with. To turn it off, set MOD VIEW to off in Setup's **SEL** list (**GLO**). It pauses while the sound takes more than 80 % of the processor, and comes back once that falls under 70 %.
+SHOW MODULATION shows what the LFOs and envelopes do to the selected track's newest note while it sounds. A knob that the track's LFO or the shared LFO is moving gets a thin tick on its bar, at the value it has now, and a lock's red dot can show beside it. The Filter page draws its curve at the cutoff you hear, with the filter envelope and the LFOs added, and a faint line stays where the knob is set. On the Envelope pages, a dot travels along the curve as the note goes through its attack, decay, sustain and release. When the track is silent, you still see a free-running LFO and the shared LFO, because they keep moving the sound between notes. The envelopes and an LFO that restarts on each note wait for the next note. SHOW MODULATION is on to start with. To turn it off, press **GLO**, press **SEL**, and set SHOW MODULATION to off in SETTINGS, under SCREEN. It pauses while the sound takes more than 80 % of the processor, and comes back once that falls under 70 %.
 
 ## Effects
 
@@ -1078,7 +1167,7 @@ LOOM-8 has one list of effects, and you choose from it wherever an effect goes: 
 
 The effects come in four groups, and you turn **PRESETS** to step through them in this order. When you choose an effect, its knobs go to their starting values. Settings that don't fit on the knobs are in the page's **SEL** list, under the effects.
 
-At their starting values, the effects sound about as loud as the sound without them, within about 1.5 dB on a track at an everyday level. So when you scroll through them, you compare sounds, not levels. The dirt effects keep the level, tremolo keeps it on average, and the effects with a dry and a wet sound (chorus, juno, lofi, delay, reverb) are as loud half mixed as dry. Rumble is the one effect that adds level, because its tail rings between the kicks, while the kicks stay as loud as dry.
+At their starting values, the effects sound about as loud as the sound without them, within about 1.5 dB on a track at an everyday level. So when you scroll through them, you compare sounds, not levels. The dirt effects keep the level, tremolo keeps it on average, and the effects with a dry and a wet sound (chorus, juno, lofi, delay, reverb) are as loud half mixed as dry. Rumble is the one effect that adds level, because its tail rings between the kicks, while the kicks stay as loud as dry. Gate takes level away, because it closes steps.
 
 | Group | Effect | Knob 1 | Knob 2 | Knob 3 | In SEL | Memory |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1088,11 +1177,12 @@ At their starting values, the effects sound about as loud as the sound without t
 | dirt | fold | amount: how far the wave folds over | bias: away from the center it folds one side more | | | |
 | dirt | crush | amount: how far the bits and the sample rate drop | bits/rate: to the left it lowers the sample rate, to the right the bits, and in the middle both | | | |
 | dirt | ring | depth of the ring modulation | ratio of its sine to the note, 0.25:1 to 7:1 | | | |
-| dirt | tilt | pivot, 150 Hz to 6 kHz | tilt: darker to the left, brighter to the right, 6 dB each way at the ends | | | |
+| color | tilt | pivot, 150 Hz to 6 kHz | tilt: darker to the left, brighter to the right, 6 dB each way at the ends | | | |
 | color | tape | amount: worn tape, with saturation and a pitch wow that deepens as you turn it up | tone: the top-end roll-off, 1.5 to 18 kHz | | | for its wow, on FX I, FX II and Master FX |
 | color | sampler | amount: an old sampler's grain, 26 kHz and 14 bits down to 11 kHz and 11 bits | tone: its output filter, 2 to 20 kHz | | | |
 | color | lofi | rate | bits | smooth | width | yes |
 | movement | tremolo | rate: synced divisions to the left, free rates to the right, as on the LFO | depth | pan: at 0 both sides rise and fall together; turn it up and they move apart, until it auto-pans at the top | | |
+| movement | gate | pattern: which of its 16 steps let the sound through | rate: the length of a step, 1/32 to 1/4D | length: how much of each step stays open | vary, smooth, swing | |
 | movement | phaser | freq | depth: how far the notches sweep | rate | feedback: sharper, more ringing notches | |
 | movement | univibe | rate, as on tremolo | depth | vibrato: at 0 you hear the classic chorus; turn it up for the swept sound alone, a pitch wobble | | |
 | movement | chorus | rate | depth | feedback | width | yes |
@@ -1102,11 +1192,13 @@ At their starting values, the effects sound about as loud as the sound without t
 | space | rumble | decay: how long it rings after each kick | tone: its low-pass, 80 to 320 Hz | | | yes |
 | space | reverb | size | decay (the plate: motion) | tone | type, damp (shimmer: shimmer) | yes, by its type |
 
-A knob that chooses from a list moves one value a click. That goes for the delay's time, juno's mode, a synced rate and, in **SEL**, the reverb's type. On a synth track, ring and tape work on each note separately: ring's sine follows each note's pitch, and tape's wow bends every note together. On a kit, on FX I and FX II, and on Master FX, ring uses a ratio of C4, and tape's wow runs through a short delay line.
+A knob that chooses from a list moves one value a click. That goes for the delay's time, the gate's pattern and rate, juno's mode, a synced rate and, in **SEL**, the reverb's type. On a synth track, ring and tape work on each note separately: ring's sine follows each note's pitch, and tape's wow bends every note together. On a kit, on FX I and FX II, and on Master FX, ring uses a ratio of C4, and tape's wow runs through a short delay line.
 
 The delay's **time** runs from 1/32 to 1/4D of the tempo, one value a click, with triplets and dotted values. Use **fine** in **SEL** to move it up to 25 % either way. A delay takes only the memory its time needs, so a short delay leaves room for other effects. It holds at most a second, so below 60 BPM a 1/4 plays at half its time, and below 90 BPM a 1/4D does, and the knob says "max". If you turn the time up and there's no memory for it, the delay keeps the memory it has and plays at half time, and LOOM-8 tells you "CAPPED AT 1/8, REMOVE AN EFFECT". To make room, turn off an effect you don't need or choose a smaller reverb. When there is memory, the echoes fade out for a moment and start again at the new time. At 56, **repeats** gives about eight echoes, and each 14 steps up doubles them. At 127 the knob says "hold", and the echoes ring on until you turn it down. **width** sets how far apart the echoes bounce, from the center at 0 to hard left and right at 127. **wobble** makes the time drift slowly, like tape, more with each repeat, and **smear** blurs each repeat a little more than the last, until the echoes turn into a wash. Turn **repeats** up high and add a little wobble and smear, and a single pluck rings on for many bars.
 
 The reverb has thirteen types. Choose one by name in **SEL**, and it starts at its own settings. When you choose the reverb, it starts as **lush S**, a small, wide reverb built like lush (Jon Dattorro's plate) at the scale of the reverbs in Mutable Instruments' Clouds and Rings. It needs the least memory of the smooth types. Turn **TYPE** to go through the types in this order: lush S, the PSX types, lush, shimmer, and the plate last. Nine types are the reverbs the original PlayStation's games used on its sound chip, and their names start with PSX: **PSX room**, **PSX studio S**, **PSX studio M**, **PSX studio L**, **PSX hall**, **PSX half echo**, **PSX space echo**, **PSX chaos echo** (it almost never stops) and **PSX one echo** (a single repeat). They run at the console's 22 kHz, so their top is soft and a little grainy, as the games sounded. **lush** is a smooth, wide plate based on Jon Dattorro's. **shimmer** is lush with its own sound fed back an octave up, so the tail rises in octaves, and its **shimmer** setting in **SEL** decides how much goes back in. **plate** is the reverb LOOM-8 started with, after 9W9's. The bigger types need more of LOOM-8's effects memory. If two delays already hold memory, say on a track's insert and on FX I, the largest types aren't offered until one of them goes. On the console types, **size** stretches their delays, from small and metallic up to the console's own at the top. **decay** sets how long the tail lasts, with the console's own in the middle, **tone** darkens the tail below the middle and thins it above, and **damp** softens the reflections. On lush and lush S, size also lengthens the gap before the tail, and damp darkens the tail as it fades. Lush S's size goes from a small room to about half of lush's. The page shows "Reverb" with the type's name under it.
+
+**Gate** is a trance gate. It chops a held sound into a rhythm, in time with the song. Put it on a pad, hold a chord, and turn **KNOB 1** to choose one of 24 patterns. The picture shows the 16 steps, with the beats in the track's color and the softer steps lower. **Mix** sets how far the closed steps drop: at 100 % they're silent, and lower down the sound stays under the gate. There are three more settings in **SEL**. **Vary** takes steps away, the first step last. **Smooth** makes the gate open and close more slowly. **Swing** makes every other step longer. The gate follows the song's place, so it's on the beat wherever you start it, and while LOOM-8 is stopped it runs at the tempo. It needs no memory.
 
 **Rumble** is for techno. It treats the kick's reverb as a bass instrument: it keeps the lowest part of the kick out, filters the tail steeply, saturates it a little, and ducks on each kick so the tail swells back between them. Its decay starts at about 1.8 s, and you can turn it up to eight seconds or down to a short thump at 0. On a kit, rumble hears only the kicks, which are the first key and any key with the kick model, so the snare and hats stay out of it.
 
@@ -1207,7 +1299,7 @@ plays four.
 
 - Turn **KNOB 1** to choose the slot.
 - Turn **KNOB 2** to change its scene.
-- Turn **KNOB 3** to set how many bars it plays, from 1 to 64. A bar is always 16 sixteenths, whatever the patterns' lengths, so a 64-step pattern takes four bars.
+- Turn **KNOB 3** to set how many bars it plays, from 1 to 64. In 4/4 a bar is 16 sixteenths, whatever the patterns' lengths, so a 64-step pattern takes four bars. For other bar lengths, see [Time signatures](#time-signatures).
 - Turn **KNOB 4** to choose whether the song loops or stops at the end.
 
 The MOD track follows the song's scenes too. If a slot's scene plays a different MOD pattern, that pattern starts from step 1, and if it plays the same one, the pattern carries on. So a sweep can span a 32-bar slot and go on through the next.
@@ -1227,6 +1319,25 @@ or falls away over a beat, a bar or 2 bars as its sound closes down. The riser a
 rises, so set FX II to a reverb for it to wash out. A slot with a riser shows a small rising mark at its left. When
 two risers overlap, the one into the nearer slot plays. Risers play in the song, and in a loop of the change, so you
 can hear one as often as you like while you set it.
+
+### Time signatures
+
+A project is in 4/4 until you change it. To write in another meter, set TIME SIGNATURE in the **SEL** list on Arrange or Song. You can choose 3/4, 5/4, 6/4, 7/4, 6/8, 7/8 or 12/8.
+
+Your patterns follow it. A pattern that was one bar long is still one bar long, so in 3/4 its 16 steps become 12, and two bars become 24:
+
+| Signature | Steps in a bar |
+|---|---|
+| 4/4 | 16 |
+| 3/4, 6/8 | 12 |
+| 5/4 | 20 |
+| 6/4, 12/8 | 24 |
+| 7/4 | 28 |
+| 7/8 | 14 |
+
+The steps past the new end aren't deleted. Go back to 4/4 and they play again. A pattern that isn't a whole number of bars long, such as 12 steps in 4/4, keeps its length.
+
+Song slots, a scene cued for the next bar, FILL steps, risers, the count-in and the click all count bars of the new length. Arrange shows the signature under the scene's number when it isn't 4/4.
 
 ## The aux tracks
 
@@ -1254,7 +1365,7 @@ under **SEQ**.
   notes, so it can't lead.
 - **WEAVE** holds the weaves. Hold its white keys 1 to 10 to weave T1 to T8, COND and THROW. With latch on, tap once to turn a weave on and again to turn it off. Each track weaves the way its ARP's Weave page sets it. When you record with REC, your weaves are written onto the WEAVE steps. For more, see Weave, above.
 - **MOD** moves knobs over many bars. See [The MOD track](#the-mod-track), below.
-- **THROW** holds the throws. Use the keys to fire them: the lower octave fires throws on the drum tracks, and the upper one on the melodic tracks. Slice tracks count as drums unless you set their group to melodic on Play 2, and their fills play the pattern's own slices. The slice on the downbeat acts as the kick, the one on the backbeat as the snare, and an off-beat one as the hat, and the octave throw takes them up. A step writes the last throw you played. **KNOB 1** is latch, and with latch on, a key turns its effect on and off.
+- **THROW** holds the throws. Use the keys to fire them: the lower octave fires throws on the drum tracks, and the upper one on the melodic tracks. Slice tracks count as drums unless you set their group to melodic on Output, and their fills play the pattern's own slices. The slice on the downbeat acts as the kick, the one on the backbeat as the snare, and an off-beat one as the hat, and the octave throw takes them up. A step writes the last throw you played. **KNOB 1** is latch, and with latch on, a key turns its effect on and off.
 
 | Key of the octave | Effect |
 | --- | --- |
@@ -1271,7 +1382,7 @@ under **SEQ**.
 | black 4 | chop: short notes |
 | black 5 | ring: long notes |
 
-  When you let go of a loop throw (stutter, repeat or echo), the track comes back in time. It plays the step it would have reached if it had never looped. To have it stay where the loop left it, press **GLO**, open Setup's **SEL** list and set LOOP THROWS to "drift". The track then stays out of step with the others until a scene change or the transport sets it straight.
+  When you let go of a loop throw (stutter, repeat or echo), the track comes back in time. It plays the step it would have reached if it had never looped. To have it stay where the loop left it, press **GLO**, press **SEL**, and set LOOP THROWS to "where it left" in SETTINGS, under PLAYING. The track then stays out of step with the others until a scene change or the transport sets it straight.
 
 You can also throw from any track. Press **FX** and turn **SELECT** three times for the Throws page, which has the same keys and the latch.
 
@@ -1295,7 +1406,7 @@ A lane's shape is how it goes from one value to the next. **step** jumps at each
 
 To record a lane, hold **REC** on Lanes while it plays and turn **KNOB 4**. Your moves are written on the steps as they play.
 
-While a lane holds a knob, the knob shows the value playing and moves with the lane wherever the knob is drawn: on its page, in the Master filter's curves, in an effect's picture and on Mix. A thin tick on its bar shows where the knob itself is set. This is part of MOD VIEW. With MOD VIEW off, the knob shows its own value, and the value playing is a red dot, as for a lock.
+While a lane holds a knob, the knob shows the value playing and moves with the lane wherever the knob is drawn: on its page, in the Master filter's curves, in an effect's picture and on Mix. A thin tick on its bar shows where the knob itself is set. This is part of SHOW MODULATION. With it off, the knob shows its own value, and the value playing is a red dot, as for a lock.
 
 When a knob is moved in more than one way, the knob you turn by hand wins. Turning it takes the knob back until the lane's next value, starting from the value playing so it doesn't jump, and that becomes the knob's own value. The lane comes next, from its first value on. While a lane holds a knob, the pattern's own locks and motion on that knob wait. They aren't changed, and they play again when the MOD track lets go. The knob's own value comes last.
 
@@ -1308,11 +1419,12 @@ The lanes share their room with the locks and motion. The project holds 96 in al
 Press **GLO** for the Mix page, with a meter for each track. Each black key belongs to its track, and its mutes are the mixer's: they turn off the track's sound, not its notes. The track keeps playing underneath, so whatever is already in FX I and FX II rings out, and a mixer mute stays as it is whatever the scenes or the song do. The project saves these mutes, but the scenes don't hold them. Arrange's black keys are different, because they mute notes, scene by scene.
 
 - Tap a black key to mute the track's sound. Its own sound and its sends to FX I and FX II fade out over a few milliseconds. Tap it again to bring it back. A crossed speaker replaces the track's number, and its fader dims.
+- To do all of this from any other page, hold **GLO**. The black keys then work as they do here: tap to mute, hold to solo, hold a kit's key and press white keys for its sounds. The page and the selected track stay as they are, so you can sweep a filter with one hand and mute with the other. While you hold it, the other keys do nothing, so you can't play a note or change a step by mistake.
 - Hold **SEL** and tap a black key to make the track **wet only**. Its own sound goes off, but its sends stay on, so you hear only its reverb and echoes. A "W" replaces its number. To bring the track back, do the same again, or just tap the key.
 - To mute a kit's sounds one by one at the mixer, hold the kit track's black key and press white keys 1 to 11. A lit white key means that sound is heard.
 - Hold a black key to solo its track until you let go. Every other track is muted at the mixer. Hold several keys to solo those tracks together. Each key you let go leaves the solo, and when you let go of the last one, the tracks come back as they were. A soloed track is heard even if you had muted it. To keep a solo after you let go, tap the black key twice. The track then stays soloed on every page, and **SOLO** shows to the right of the meters. It stays until you tap a track's black key on Mix again or mute another track there.
 
-A black key is lit when its track is heard, dim when it is wet only, and off when it is muted at the mixer or left out of a solo. FX I and FX II's black keys only select them, and they have no mute. A track whose notes are muted in the scene is dimmed, with a bar under its number, and its meter still moves in gray as its steps go by, so you can tell it from an empty track. Turn **KNOB 1** and **KNOB 2** to set the sends to FX I and FX II, **KNOB 3** to set the pan and **KNOB 4** to set the level. On a drum track, you set the sends for each key on the Sends page of **FX**.
+A black key is lit when its track is heard, dim when it is wet only, and off when it is muted at the mixer or left out of a solo. A kit's key flashes when some of its sounds are muted. FX I and FX II's black keys only select them, and they have no mute. A track whose notes are muted in the scene is dimmed, with a bar under its number, and its meter still moves in gray as its steps go by, so you can tell it from an empty track. Turn **KNOB 1** and **KNOB 2** to set the sends to FX I and FX II, **KNOB 3** to set the pan and **KNOB 4** to set the level. On a drum track, you set the sends for each key on the Sends page of **FX**.
 
 Turn **SELECT** for more pages:
 
@@ -1320,17 +1432,9 @@ Turn **SELECT** for more pages:
 - Master EQ has low, mid and high (64 is flat) and **drive**. At 0, drive is off and the screen says "drive off". Turn it up to drive the whole mix, by up to +8 dB, into a soft clipper just before the limiter. Nothing changes up to about 6 dB under the ceiling. Above that, the peaks are rounded off smoothly, so the mix gets louder and denser, with the tips of the kick and snare shaved and a little grit added. The column at the right of the page rises from the bottom to show how hard you push, and a gray bar hanging from the top shows how deep the loudest peaks go into the clipper right now. With no bar, nothing is touched, and a short bar means the peaks are just being rounded. If the bar keeps reaching the bottom, the peaks are flattened against the ceiling, with several dB taken off them. You hear that as distortion, so push less.
 - Master FX has one effect on the whole mix (see [Effects](#effects)).
 - Master filter has DJ filters on the drums, on the synths and on the whole mix (below).
-- Master out sets the drums' level, the melodic tracks' level, the compressor and the pump. On these pages, the **SEL** list shows their knobs, page by page. It also has what the pump follows, its release and accent, and the master level.
+- Master out sets the drums' level, the melodic tracks' level, the compressor and the pump. On each of these pages, the **SEL** list shows that page's knobs under PROJECTS and SETTINGS. On Master out, it also has what the pump follows, its release and accent, and the master level.
 
-On Setup, use the knobs to set the lights, the MIDI clock, whether LOOM-8 sends MIDI notes, and the theme. The clock can be internal, receive or send (see MIDI, below). Sending notes is on to start with. The theme starts as b/w, and you can switch it to tape deck or blueprint. The page also shows where the tempo comes from (LOOM-8, or a MIDI clock coming in), the USB audio level, the autosave, Bluetooth audio, the Bluetooth MIDI device (see Bluetooth, below) and LOOM-8's version. The version is also the first line under the projects in the **SEL** list. Setup's **SEL** list has the FM-1's own settings, in three groups:
-
-- Bluetooth: BT MIDI, MIDI DEVICE, BT AUDIO and AUDIO DEVICE.
-- USB and MIDI: the USB audio level, CLOCK, NOTES, CC IN, CC OUT and PROGRAM CHANGE OUT.
-- LOOM-8: LIGHTS, THEME, LARGE TYPE (bigger text on the pages), AUTOSAVE, LOOP THROWS, MOD VIEW (see [The synth pages](#the-synth-pages)) and CPU, then ALL NOTES OFF.
-
-Use CPU to set the FM-1's processor speed. It comes set to 360 MHz, and 396 MHz gives about 10 % more room for voices and effects. The new speed starts the next time you turn the FM-1 on, and "(restart)" shows until then. 396 MHz is the top speed the chip's maker gives, but they don't use it for mass production, so it's off to start with. It uses a little more battery and makes the FM-1 a little warmer. If the FM-1 can't start at 396 MHz, it starts at 360 instead.
-
-All of Setup's settings, including the theme, belong to the FM-1, not to the project. Every project you load or start keeps them as you left them. On every page, the header shows the scene that's playing ("S3") before the tempo. The projects are in **GLO**'s **SEL** list. To set the count-in, hold **REC** while stopped and turn **KNOB 2** (COUNT).
+The FM-1's own settings are in SETTINGS, at the top of every GLO page's **SEL** list (see [The SEL lists](#the-sel-lists)). The clock can be internal, receive or send (see MIDI, below). NOTES OUT is on to start with. The theme starts as b/w, and you can switch it to tape deck or blueprint. On every page, the header shows the scene that's playing ("S3") before the tempo. To set the count-in, hold **REC** while stopped and turn **KNOB 2** (COUNT).
 
 The **LFO** page comes after Master out, and it holds the shared LFO. The project has one, and it moves the tracks you choose. Use it to open the filters of a few tracks together in one sweep, or to make a one-bar loop breathe across a 16-bar section.
 
@@ -1350,7 +1454,7 @@ A kit's sends go through its own filter too, just as its sound does. That's the 
 
 **Pump** is **KNOB 4** on Master out. Each time the kick plays, it lowers the mix by up to 24 dB and lets it swell back up. That's the big-beat breathing of house and French touch. When a kit drives the pump, through its kick or as a kit track, it lowers the melodic tracks and leaves the drums alone, so the kick keeps its punch. When a melodic track or the metronome drives it, it lowers everything. Accented kicks pump harder. The pump works even with comp at 0, and even when the kick is muted. So a silent kick can drive it: write a kick on a track, mute it, and the mix breathes to a beat nobody hears. At 0 the pump is off, and a new project starts there. Its **SEL** list has these rows:
 
-- **pump by** sets what drives the pump. **kick** means any kick of a kit: black key 1, or any key with the kick model. **T1** to **T8** means that track. On a kit track, that means its kicks, so one kit's kick drives the pump and another's doesn't. On a melodic track, it means any note, whether it's a bass, a chord or a muted ghost track. **metronome** means the click, on every beat while it sounds.
+- **PUMP SOURCE** sets what drives the pump. **kick** means any kick of a kit: black key 1, or any key with the kick model. **T1** to **T8** means that track. On a kit track, that means its kicks, so one kit's kick drives the pump and another's doesn't. On a melodic track, it means any note, whether it's a bass, a chord or a muted ghost track. **metronome** means the click, on every beat while it sounds.
 - **release** sets how fast the mix swells back, from 10 ms to 1.5 s. It starts at 107 ms. Long releases breathe
   across the beat, and short ones only nick the kick's tail.
 - **accent**, when on, makes each hit pump by its velocity, so a soft hit pumps about half as deep as a full one.
@@ -1363,7 +1467,7 @@ This pump works on the whole mix. A track's own pump LFO (above) still ducks jus
 
 ### Bluetooth
 
-LOOM-8 can play through Bluetooth headphones or a Bluetooth speaker, and it can connect to a Bluetooth MIDI keyboard or controller. You set both up on Setup, which also shows what each one is doing. Next to **BT audio** it shows off, the name of the device playing, or what it's doing, and next to **BT MIDI** it shows off, on, or the name of the MIDI device connected. When you press **SEL** on Setup, the list opens on BT MIDI. Its Bluetooth rows come in two pairs:
+LOOM-8 can play through Bluetooth headphones or a Bluetooth speaker, and it can connect to a Bluetooth MIDI keyboard or controller. You set both up in SETTINGS, under BLUETOOTH: press **GLO**, press **SEL**, and choose SETTINGS, then BLUETOOTH. The BLUETOOTH row shows whether MIDI and audio are on. Its list has two pairs:
 
 - **BT MIDI** turns Bluetooth MIDI on or off. To switch it, turn **ALGORITHM** or press **SEL**. When it's off, the FM-1 stops showing up as a Bluetooth MIDI device and lets go of any computer, phone or MIDI device connected. Bluetooth audio keeps working. BT MIDI is on to start with.
 - **MIDI DEVICE** shows the MIDI device connected, "choose", or "BT MIDI off". Press **SEL** to choose one. If BT
@@ -1371,7 +1475,7 @@ LOOM-8 can play through Bluetooth headphones or a Bluetooth speaker, and it can 
 - **BT AUDIO** turns Bluetooth audio on or off. To switch it, turn **ALGORITHM** or press **SEL**. Turning it on connects the device you used last.
 - **AUDIO DEVICE** shows the headphones or speaker playing, or "choose". Press **SEL** to choose one.
 
-To connect headphones or a speaker, put them in pairing mode, then press **SEL** on AUDIO DEVICE. The list's first line tells you what to do. It says "looking for devices..." while LOOM-8 looks, "choose one and press SEL" once it has found some, or "none found. Turn on pairing". The devices you've used before come first, marked "paired", and the one in use shows "playing" or "connecting" instead. After them come the devices LOOM-8 found, marked "new". Turn **SELECT** to one and press **SEL** to connect. A new device is paired and remembered, and LOOM-8 remembers four. While Bluetooth audio plays, the FM-1's own speaker and headphone jack are silent. The sound reaches your ears 150 to 300 ms after you play, so use it for listening, not for playing in time.
+To connect headphones or a speaker, put them in pairing mode, then press **SEL** on AUDIO DEVICE. The list's first line tells you what to do. It says "looking for devices..." while LOOM-8 looks, "choose one and press SEL" once it has found some, or "none found. Turn on pairing". The devices you've used before come first, marked "paired", and the one in use shows "playing" or "connecting" instead. After them come the devices LOOM-8 found, marked "new". Turn **SELECT** to one and press **SEL** to connect. A new device is paired and remembered, and LOOM-8 remembers four. While Bluetooth audio plays, the FM-1's own speaker and headphone jack are silent. The sound reaches your ears 250 to 400 ms after you play, because LOOM-8 keeps a little sound in reserve so that it doesn't break up. Use it for listening, not for playing in time. If the headphones go silent or the sound breaks up, turn them off and on again.
 
 - **LOOK AGAIN** looks for devices again. The sound stops for a moment while it looks, because the radio can't look
   and play at once.
@@ -1381,35 +1485,52 @@ LOOM-8 keeps both settings when you restart. BT MIDI stays off if you switched i
 
 To connect a MIDI keyboard or controller, switch it on, then press **SEL** on MIDI DEVICE. LOOM-8 looks for Bluetooth MIDI devices while the list is open, and the list's first line says so. The devices it finds are marked "found". Turn **SELECT** to one and press **SEL** to connect. Its notes and CCs play LOOM-8 just as a computer's would, and what LOOM-8 sends goes to it too. To disconnect it, press **SEL** on MIDI DEVICE again, then on DISCONNECT. LOOM-8 has one Bluetooth MIDI link at a time, so while a computer or phone is connected to the FM-1, LOOM-8 can't connect to a device.
 
-In both lists, press **SAVE** or **SEL** to connect the device you've chosen, and press **HOME** to go back.
+In both lists, press **SAVE** or **SEL** to connect the device you've chosen, and press **HOME** to go back to BLUETOOTH.
 
 When a phone or an app asks for a code to pair with the FM-1, the header shows the code on every page ("PIN 042613"), and the screen reader says it. Type it on the phone.
 
-### MIDI
+### MIDI over USB and Bluetooth
 
 LOOM-8 speaks MIDI over USB and over Bluetooth, and it works the same on both. What comes in from either one plays,
 and what LOOM-8 sends goes out on both.
 
+#### USB devices on LOOM-8 SD
+
+In LOOM-8 SD, the FM-1's USB port can also host a device: a USB MIDI keyboard or controller, or a USB drive with
+your samples. Press **GLO**, press **SEL** and choose SETTINGS, then set **USB PORT** to **host**. Then set
+**CARD**: **m-card** to play a MIDI device on the port and keep your samples on the m-card, or **USB drive** to read
+your samples from a drive (see [A USB drive instead of the m-card](#a-usb-drive-instead-of-the-m-card)).
+
+- The FM-1 gives its USB port no power, so plug the device in through a powered OTG cable or a powered hub.
+- A MIDI device plays LOOM-8 as a computer would, and what LOOM-8 sends goes to it.
+- One device runs at a time. On a hub with several, LOOM-8 SD takes a USB drive when CARD is USB drive, and a MIDI
+  device when CARD is m-card. If there's none of that kind, it takes the first one it finds.
+- While USB PORT is host, a computer can't see the FM-1. Set it back to **standard** to connect a computer, install
+  or back up. At every start, the FM-1 waits 3 seconds for a computer before it hosts.
+- Audio devices on the port don't work. The standard LOOM-8 build has no USB host.
+
 While LOOM-8 runs, the FM-1 shows up as a Bluetooth MIDI device, unless BT MIDI is off. Its name is "FM-1" and four letters and digits of its own ("FM-1 5132"). The name stays the same every time, so you can tell two FM-1s apart. On a Mac, open Audio MIDI Setup, choose Window > Show MIDI Studio, click the Bluetooth button, and click Connect next to your FM-1. On an iPhone or iPad, connect from the app you play with. Most apps have a Bluetooth MIDI button in their MIDI settings. Bluetooth bunches messages together, so LOOM-8 plays a clock that comes over Bluetooth by the times the sender stamped on it. The tempo is as steady as over USB, but about 75 ms late. To line LOOM-8 up with your DAW, set the DAW's clock delay (or MIDI sync offset) to send the clock about 75 ms early. Notes and CCs play as they arrive.
 
-Use Setup's **CLOCK** knob to decide who keeps time:
+Use CLOCK, in SETTINGS under MIDI, to decide who keeps time:
 
 - **receive** is the setting to start with. LOOM-8 follows a MIDI clock coming in, with its Start, Continue and
   Stop, and sends no clock. With no clock coming in, it plays at its own tempo. Half a second after a clock stops,
   it goes back to its own tempo.
+  If clocks come in on two ports, such as USB and the TRS jack, LOOM-8 follows the first one and ignores the other,
+  with its Start and Stop, until the first has stopped for half a second.
 - **send** has LOOM-8 keep time and send its clock, with Start, Continue and Stop, over USB and Bluetooth. It
   ignores any clock or Start and Stop coming in.
 - **internal** has LOOM-8 keep time without following or sending a clock.
 
 A project from 0.7 or older opens on send if it sent the clock, and on internal if it didn't.
 
-Each track has its own channel. T1 to T8 start on channels 1 to 8. To put a track on another channel, use MIDI CHANNEL on the track's **SEL** list (**EDIT**). The track sends its notes and CCs on that channel, and notes and CCs that come in on it play the track. Several tracks can share a channel: they all send on it, and a note that comes in plays them all. FX I is on 9, FX II on 10, and the master and the scenes on 11, as long as no track is set to that channel. Notes on any channel that no track is set to (12 to 16 to start with) play whichever instrument track is selected. If the conductor or the throws track is selected, those notes play the last instrument track you had selected. Notes on 9 and 10 do nothing while FX I and FX II have them. On a kit track, notes 36 to 46 (C1 to A#1) play black keys 1 to 11, both coming in and going out. Other notes do nothing on a kit. Pitch bend on a track's channel (or on a channel no track is set to) bends that track up to 2 semitones either way.
+Each track has its own channel. T1 to T8 start on channels 1 to 8. To put a track on another channel, use MIDI CHANNEL on the track's **SEL** list (**EDIT**). The track sends its notes and CCs on that channel, and notes and CCs that come in on it play the track. Several tracks can share a channel: they all send on it, and a note that comes in plays them all. FX I is on 9, FX II on 10, and the master and the scenes on 11, as long as no track is set to that channel. Notes on any channel that no track is set to (12 to 16 to start with) play whichever instrument track is selected. If the conductor or the throws track is selected, those notes play the last instrument track you had selected. To keep those channels free for other gear on the same MIDI connection, set OTHER CHANNELS (SETTINGS, under MIDI) to **ignore**. With **play selected**, the setting to start with, they play the selected track. LOOM-8 then ignores everything on a channel that no track, FX or the master is on, including CC 113 to 116. Like CC IN, OTHER CHANNELS belongs to the FM-1 and is kept across projects. Notes on 9 and 10 do nothing while FX I and FX II have them. On a kit track, notes 36 to 46 (C1 to A#1) play black keys 1 to 11, both coming in and going out. Other notes do nothing on a kit. Pitch bend on a track's channel (or on a channel no track is set to) bends that track up to 2 semitones either way.
 
 A sustain pedal (CC 64) works on the tracks of its channel, the same as their notes. While it's down, keys you let
 go keep sounding until the pedal comes up. Notes you record while it's down last until it comes up, so they play
 back the same without the pedal. A kit's keys ignore it.
 
-You can also record LOOM-8 on a computer over USB, where it appears as an audio input with ten channels at 44.1 kHz. Channels 1 and 2 carry the master, as you hear it. Channels 3 to 10 carry tracks 1 to 8, one track each, so you can record every track on its own. Each track's channel has the track at its level, before its pan, with its own filter and inserts. The send effects and the master's EQ, Master FX, filters, compressor and pump are only on channels 1 and 2. A track muted on Arrange or at the mixer is silent on its channel. To set the level of all ten, use USB audio on Setup's **SEL** list. With **follows volume**, MASTER sets it. With **full level**, the speaker follows MASTER and the recording stays at full level. With **stereo**, the master is recorded at full level, as with **full level**, and channels 3 to 10 are silent. Use **stereo** when you only record the master, because sending the tracks takes some of LOOM-8's time, which a busy song may need.
+You can also record LOOM-8 on a computer over USB, where it appears as an audio input with ten channels at 44.1 kHz. Channels 1 and 2 carry the master, as you hear it. Channels 3 to 10 carry tracks 1 to 8, one track each, so you can record every track on its own. Each track's channel has the track at its level, before its pan, with its own filter and inserts. The send effects and the master's EQ, Master FX, filters, compressor and pump are only on channels 1 and 2. A track muted on Arrange or at the mixer is silent on its channel. To set the level of all ten, use USB AUDIO in SETTINGS. With **follows volume**, MASTER sets it. With **full level**, the speaker follows MASTER and the recording stays at full level. With **stereo**, the master is recorded at full level, as with **full level**, and channels 3 to 10 are silent. Use **stereo** when you only record the master, because sending the tracks takes some of LOOM-8's time, which a busy song may need.
 
 On Windows, a DAW such as Reaper uses one audio driver at a time. With WASAPI or ASIO, LOOM-8 and the device you
 listen on must run at the same rate. Most headphones and speakers are set to 48 kHz, so set yours to 44.1 kHz too:
@@ -1417,10 +1538,12 @@ open Windows' Sound settings, choose the output device, and set its format to 44
 48 kHz, choose DirectSound in your DAW instead, which converts between the two rates. A bridge such as ASIO4ALL also
 converts, but what you hear through it can distort. The recording itself stays clean.
 
+Notes and clock from USB and the TRS jack play about 6 ms after they arrive, always by the same amount, so a DAW's timing stays even.
+
 The TRS jack is a MIDI input. Notes, CCs, Program Change, and MIDI clock with start and stop all work from it, just as over USB. Only SysEx doesn't. The FM-1 has no MIDI out jack, so LOOM-8 sends only over USB and Bluetooth.
 
 Each track's **SEL** list on **EDIT** has MIDI OUT and MIDI CHANNEL. With MIDI OUT on, the track's notes go out on
-its channel, as long as Setup's NOTES is on too. MIDI OUT is on in a new project. To play an outside synth that
+its channel, as long as NOTES OUT (SETTINGS, under MIDI) is on too. MIDI OUT is on in a new project. To play an outside synth that
 listens on a fixed channel, set the track's MIDI CHANNEL to that channel. If a note is still sounding when you change
 the channel, it ends on the old one.
 
@@ -1440,8 +1563,8 @@ switch of the selected instrument track.
 | 9 | mute (64 and up: muted) | mute |
 | 74 | cutoff | the bus's hi cut |
 | 71 | resonance | the bus's low cut |
-| 73 | attack | kit attack |
-| 72 | release | kit length |
+| 73 | attack | - |
+| 72 | release | - |
 | 75 | decay | - |
 | 5 | glide | - |
 | 1 | LFO amount | - |
@@ -1464,17 +1587,19 @@ switch of the selected instrument track.
 | 71 | - | Master filter: the resonance (all three) |
 | 93 | feed into FX II (channel 9 only) | - |
 
+To have a controller's knobs follow the FM-1's, send CC 113 to 116 on any channel. They turn **KNOB 1** to **KNOB 4** on the page on screen, for the track that's selected, so the same four knobs reach every engine's own knobs and every page. When you change page or track, they change with it. On a page whose knobs set a value, the CC sets it, scaled to its range. On other pages, such as Steps, a change in the CC turns the knob, as turning the FM-1's knob does, and the first value only tells LOOM-8 where your knob is. With CC IN set to relative, each value is a turn. LOOM-8 doesn't send these CCs back out. With OTHER CHANNELS set to ignore, they work only on the channels LOOM-8 uses.
+
 A mute CC (CC 9, or 16 to 26 on a kit) works like a black key on Arrange. It mutes the track's notes and is saved into the scene that's playing. The Mix page's mutes turn off the sound, and they have no CC. The mutes for a kit's sounds work on the first four kit tracks, as on Arrange. While you record, a CC on a track's parameter records into that track's own automation. That works while you hold **REC** during playback, and while you record with **REC** held and **PLAY** pressed.
 
 To choose scenes 1 to 32 over MIDI, send Program Change 0 to 31 on channel 11, or notes 36 to 67 (C1 up) on that channel. This works like Arrange's white keys, and SWITCH SCENES AT decides when the change happens.
 
-Use CC IN, in Setup's **SEL** list (**GLO**), to tell LOOM-8 what a controller's knobs send. **absolute** is the setting to start with, for pots and faders. A CC's value is where the parameter goes. **relative** is for endless encoders that send relative values. On a Launchkey, set its encoders to relative. Each message turns the parameter by its amount, in the knob's own steps, so nothing jumps when the FM-1's value and the encoder's disagree. Both of the usual relative codes work: values around 64 (65 is +1, 63 is -1) and signed values (1 is +1, 127 is -1). Mutes work the same in both settings, because a mute is a switch. A value of 64 or more mutes, and less unmutes, so a pad that sends 127 and 0 mutes and unmutes. Like CC OUT, CC IN belongs to the FM-1 and is kept across projects.
+Use CC IN, in SETTINGS under MIDI, to tell LOOM-8 what a controller's knobs send. **absolute** is the setting to start with, for pots and faders. A CC's value is where the parameter goes. **relative** is for endless encoders that send relative values. On a Launchkey, set its encoders to relative. Each message turns the parameter by its amount, in the knob's own steps, so nothing jumps when the FM-1's value and the encoder's disagree. Both of the usual relative codes work: values around 64 (65 is +1, 63 is -1) and signed values (1 is +1, 127 is -1). Mutes work the same in both settings, because a mute is a switch. A value of 64 or more mutes, and less unmutes, so a pad that sends 127 and 0 mutes and unmutes. Like CC OUT, CC IN belongs to the FM-1 and is kept across projects.
 
-CC OUT is in Setup's **SEL** list (**GLO**) and is on to start with. With it on, when you turn a mapped knob or change a mapped **SEL** row by hand, LOOM-8 sends its CC on the track's channel, as long as the track's MIDI OUT is on. FX I, FX II and the master always send. Apart from mutes, LOOM-8 never sends back what comes in. It never sends locks, automation or presets either. It doesn't send a kit's CC 91 / 93, because each sound's own send is a separate parameter, and that isn't mapped.
+CC OUT is in SETTINGS, under MIDI, and is on to start with. With it on, when you turn a mapped knob or change a mapped **SEL** row by hand, LOOM-8 sends its CC on the track's channel, as long as the track's MIDI OUT is on. FX I, FX II and the master always send. Apart from mutes, LOOM-8 never sends back what comes in. It never sends locks, automation or presets either. It doesn't send a kit's CC 91 / 93, because each sound's own send is a separate parameter, and that isn't mapped.
 
 Mutes are the exception. With CC OUT on, whenever a track's mute changes, LOOM-8 sends CC 9 on the track's channel (127 muted, 0 playing), as long as the track's MIDI OUT is on. It sends it however the mute changed: on Arrange, by a scene, or by a CC 9 that came in. That way a controller's mute pads follow LOOM-8. When the change came from the controller, LOOM-8 sends back the same value, so nothing changes there. Only the notes' mutes are sent. The Mix page's mutes and solo send nothing.
 
-PROGRAM CHANGE OUT comes after CC OUT in Setup's **SEL** list and is off to start with. With it on, when the scene changes
+PROGRAM CHANGE OUT comes after CC OUT and is off to start with. With it on, when the scene changes
 on LOOM-8 or when you load a project, LOOM-8 sends that scene's Program Change on channel 11. A scene change that
 came in over MIDI isn't sent back.
 ## Saving
@@ -1483,11 +1608,11 @@ When you turn the FM-1 on, LOOM-8 opens the project you saved or loaded last. It
 after your last change, but only once it is stopped and silent, because writing to the flash would cut the sound.
 Until it saves, the header says "unsaved" and **SAVE** lights. Press **SAVE** to save at once.
 
-To save to another slot, hold **SAVE** and press white key 1 to 3. You can also choose SAVE TO on **GLO**'s **SEL** list and turn **ALGORITHM** to the slot. If the slot holds another project, LOOM-8 asks first. NEW PROJECT starts in the first empty slot. If all three slots are taken, the new project has no slot, and it isn't saved until you use SAVE TO. To save only when you press **SAVE**, press **GLO**, go to Setup and set AUTOSAVE to off in its **SEL** list. That setting applies to every project.
+To save to another slot, hold **SAVE** and press white key 1 to 3. You can also choose SAVE TO in PROJECTS, on **GLO**'s **SEL** list, and turn **ALGORITHM** to the slot. If the slot holds another project, LOOM-8 asks first. NEW PROJECT starts in the first empty slot. If all three slots are taken, the new project has no slot, and it isn't saved until you use SAVE TO. To save only when you press **SAVE**, press **GLO**, press **SEL**, and set AUTOSAVE to off in SETTINGS, under PLAYING. That setting applies to every project.
 
-A new project starts with a band chosen at random from the factory presets. T1 gets the kit. T2 to T8 get a mono bass, a polyphonic synth, a pad, a mono lead, keys, an effect, and a pluck, bell or voice, and every track follows the conductor. To choose another band for T2 to T8, use RANDOMIZE SOUNDS on **HOME**'s **SEL** list. It asks first, and it keeps your patterns, the kit and the mix. A project saves every knob as you left it, not the preset it came from.
+A new project starts with a band chosen at random from the factory presets. T1 gets the kit. T2 to T8 get a mono bass, a polyphonic synth, a pad, a mono lead, keys, an effect, and a pluck, bell or voice, and every track follows the conductor. To choose another band for T2 to T8, use RANDOMIZE T2 TO T8 on **HOME**'s **SEL** list. It asks first, and it keeps your patterns, the kit and the mix. A project saves every knob as you left it, not the preset it came from.
 
-Projects have no names. Each project is its slot. **GLO**'s **SEL** list shows them as PROJ 1, PROJ 2 and PROJ 3, each with its tempo and scenes, and marks which slots are empty and which one is open. SAVE TO shows the slot it will save to the same way.
+Projects have no names. Each project is its slot. PROJECTS, on **GLO**'s **SEL** list, shows them as PROJ 1, PROJ 2 and PROJ 3, each with its tempo and scenes, and marks which slots are empty and which one is open. SAVE TO shows the slot it will save to the same way.
 
 LOOM-8 loads projects saved by 0.5-beta to 0.5.4-beta and converts them. Their scenes go into the thirty-two scenes, MIDI notes are switched on, and T1 to T8 go on channels 1 to 8. Projects saved by this version don't open in older versions.
 
@@ -1514,35 +1639,35 @@ Press **Export MIDI** to save the notes as you wrote them, in a MIDI file at the
 
 | Button | Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 | Keys |
 | --- | --- | --- | --- | --- | --- | --- |
-| HOME | Arrange | tempo | groove | amount | the track's pattern | white: scenes (OCT: 17 to 32), black: the scene's note mutes (hold a kit's: white 1-11 are its sounds); SEL: copy, paste and clear scene, randomize sounds, all notes off |
+| HOME | Arrange | tempo | groove | amount | the track's pattern | white: scenes (OCT: 17 to 32), black: the scene's note mutes (hold a kit's: white 1-11 are its sounds); SEL: switch scenes at, time signature, copy, paste and clear scene, RANDOMIZE T2 TO T8, all notes off |
 | HOME, SELECT | Song | slot | scene | bars | at end | white: add a scene (OCT: 17 to 32) |
 | SEQ | Steps | pattern | length | scale | groove | white: steps, black: sound (drums); SEQ held: a keyboard |
 | SEQ, a step held | Steps | velocity | length | chance | pitch | white: length or more steps, black: sounds; PRESETS: the step's sound shown (drums: velocity, chance and tricks are its) |
 | SEQ, a step held + ARP | Steps | trick 1 | its value | trick 2 | its value | PRESETS: the step's sound shown (drums) |
-| SEQ, SELECT | Steps 2 | quant | gate | groove | shape | (the steps, as on Steps) |
+| SEQ, SELECT | Feel | groove | gate | rotate (a kit: the sound chosen) | ramp | (the steps, as on Steps) |
 | SEQ (MOD) | Lanes | the scene's MOD pattern | length | scale | the value on the step held, or the step tapped last (REC held while playing: the knob itself, written as it moves) | white: steps (tap: a value or none; hold + KNOB 4: its value), OCT: bars; ALGO: the lane; PRESETS: the lane's shape; SEL: the lanes (SEL chooses one), this lane (SHAPE, its target, LEARN TARGET, remove, clear), a new lane, LEARN |
 | EDIT | Engine | the engine's four | | | | play |
-| EDIT, SELECT | Play | mode | porta | bend | octave | play |
-| EDIT, SELECT twice | Play 2 | group | | low cut | volume | play |
+| EDIT, SELECT | Notes | mode | porta | bend | octave | play |
+| EDIT, SELECT twice | Output | group | | low cut | volume | play |
 | EDIT, SELECT (slice, slices on custom) | Slices | slice | start | fine | zoom | play |
-| EDIT, SELECT (rayon) | Sub | fall | floor | keyscale | | play |
+| EDIT, SELECT (rayon) | Sub | fm decay | fm hold | keyscale | | play |
 | EDIT, SELECT twice (rayon) | Ops | ops | ratio | depth | feedback | play |
 | EDIT, SELECT (acid) | Sub | drive | type | shaper | | play |
 | EDIT, SELECT (knit) | Osc 2 | interval | fine | wave | shape | play |
 | EDIT, SELECT twice (knit) | Mod | sync | sweep | cross | sub | play |
 | EDIT, SELECT 3 times (knit) | Levels | osc 2 | sub | noise | analog | play |
-| EDIT, SELECT 4 times (knit) | Play | mode | porta | bend | octave | play |
-| EDIT, SELECT 5 times (knit) | Play 2 | | | low cut | volume | play |
+| EDIT, SELECT 4 times (knit) | Notes | mode | porta | bend | octave | play |
+| EDIT, SELECT 5 times (knit) | Output | group | | low cut | volume | play |
 | EDIT, SELECT (sample, loop modes) | Loop | loop start | loop len | | | play |
 | EDIT, SELECT (tartan; tulle; lace; midi) | Voices, then Morph; Sub, then Grain; Exciter; Engine 2 | see the engine's section | | | | play |
-| EDIT, drum track | Engine, Key, Sends | the key's knobs; model, random, pan, volume; its fx I, fx II | | | | black: the key |
-| ENV | Envelope | attack | decay | sustain | release | play |
+| EDIT, drum track | Engine (Engine 2), Sound, Sends | the key's knobs; model, random, pan, volume; its fx I, fx II | | | | black: the key |
+| ENV | Amp env | attack | decay | sustain | release | play |
 | ENV, SELECT | Filter | cutoff | reso | env | keytrack | play; PRESETS: the type |
 | ENV, SELECT twice | Filter env (not on acid) | attack | decay | sustain | release | play |
-| ENV, SELECT 3 or 4 times | Mod env 1, Mod env 2 | attack | decay | release | amount | play; SEL: TARGET, SUSTAIN, LOOP |
-| ENV, drum track | Envelope | the key's attack | hold | decay | delay | black: the key |
+| ENV, SELECT 3 or 4 times (acid: twice or 3 times) | Mod env 1, Mod env 2 | attack | decay | release | amount | play; SEL: under knobs, MOD ENV 1 or 2: TARGET, SUSTAIN, LOOP |
+| ENV, drum track | Amp env | the drum's attack | hold | decay | delay | black: the key |
 | ENV, drum track, SELECT | Filter | the key's cutoff | reso | env | drive | black: the key; PRESETS: the type |
-| ENV, drum track, SELECT twice | Kit env | delay | attack | random | length | play |
+| ENV, drum track, SELECT twice | Filter env | the drum's filter attack | decay | env | - | black: the drum |
 | ENV, drum track, SELECT 3 times | Kit filter | low cut | comp | drive | hi cut | play; PRESETS: on or off |
 | FX | Insert 1 | the effect's first | second | third | mix | play; PRESETS: the effect; SEL: the effects, its extras |
 | FX, SELECT | Insert 2 | the effect's first | second | third | mix | play; PRESETS: the effect; SEL: the effects, its extras |
@@ -1551,20 +1676,19 @@ Press **Export MIDI** to save the notes as you wrote them, in a MIDI file at the
 | LFO | LFO | type | the type's three | | | play |
 | LFO, SELECT | LFO 2 | the type's fourth and fifth | | | | play |
 | ARP | Players | player | its first | its second | its third | play, through the player (random: Players 2 has its randomization, Players 3 the octaves down and up) |
-| ARP, SELECT | Players 2, Hold | the arp's length, style, glide, stereo; hold | | | | play |
-| ARP, SELECT (last) | Weave | from | pattern | rule | plays | black: the track woven in, white: its pattern; SEL: KEEP AS PATTERN |
-| GLO | Mix | FX I | FX II | pan | level | black: tap to mute the sound, SEL held + tap: wet only, hold to solo (several together), a kit's held: white 1-11 its sounds; SEL: the projects, save to, new project |
+| ARP, SELECT | Players 2, Hold | the arp's gate, style, glide, stereo; hold | | | | play |
+| ARP, SELECT | Weave | from | pattern | keep | plays | black: the track woven in, white: its pattern; SEL: KEEP AS PATTERN |
+| GLO | Mix | FX I | FX II | pan | level | black: tap to mute the sound, SEL held + tap: wet only, hold to solo (several together), a kit's held: white 1-11 its sounds; SEL: PROJECTS, SETTINGS, then the page's knobs |
 | GLO, SELECT | FX I, FX II | the effect's first | second | third | return | play; PRESETS: the effect; SEL: the effects, its extras, high-pass, low-pass, to FX II |
 | GLO, SELECT | Master EQ | low | mid | high | drive | |
 | GLO, SELECT | Master FX | the effect's first | second | third | mix | PRESETS: the effect; SEL: the effects, its extras |
 | GLO, SELECT | Master filter | drums | melodic | mix | res | |
-| GLO, SELECT | Master out | drums | melodic | comp | pump | SEL: pump by, release, accent, level |
-| GLO, SELECT | LFO | shape | rate | amount | dest | black: the tracks it moves; white 1-11: a kit's sound, 12 all |
-| GLO, SELECT | Setup | lights | clock | notes | theme | SEL: Bluetooth MIDI and audio, their devices, USB audio, loop throws, autosave, CC out, program change out |
+| GLO, SELECT | Master out | drums | melodic | comp | pump | SEL: pump source, release, accent, level |
+| GLO, SELECT | LFO | shape | rate | amount | target | black: the tracks it moves; white 1-11: a kit's sound, 12 all |
 
 The aux tracks have their own **EDIT** pages:
 
-- On COND, the first page has key, scale, keys to and snap. On page 2, press the black keys to switch each track's routing on or off. Page 3 is Follow, where you turn **KNOB 1** or press a black key to choose the track the chords come from.
+- On COND, the first page has key, scale, keys to and snap. Page 2 is Routing, where black keys 1 to 8 choose which tracks follow the conductor. A lit key follows, and a glowing one doesn't. Page 3 is Follow, where you turn **KNOB 1** or press a black key to choose the track the chords come from.
 - THROW has latch.
 - WEAVE has latch.
 - MOD has its Lanes page on **SEQ** and **EDIT** alike.
@@ -1598,11 +1722,11 @@ Yes. Use Make a kit on [the samples page](https://charlesvestal.github.io/fm1-lo
 
 ### Can I control LOOM-8 from a MIDI controller?
 
-Yes. Notes and CCs come in over USB, Bluetooth and the TRS jack. Each track listens on its own channel (T1 to T8 start on channels 1 to 8), and a CC moves the matching knob. For details, see MIDI in [Mix and master](#mix-and-master).
+Yes. Notes and CCs come in over USB, Bluetooth and the TRS jack. Each track listens on its own channel (T1 to T8 start on channels 1 to 8), and a CC moves the matching knob. CC 113 to 116 on any channel turn **KNOB 1** to **KNOB 4** on the page on screen. For details, see MIDI in [Mix and master](#mix-and-master).
 
 ### Where is the tempo?
 
-Press **HOME** and turn **KNOB 1**. You can also hold **HOME** and turn **SELECT** on any page, or set TEMPO on GLO's Setup list.
+Press **HOME** and turn **KNOB 1**. You can also hold **HOME** and turn **SELECT** on any page.
 
 ### Is LOOM-8 the same as Loom FM-1?
 
@@ -1657,7 +1781,8 @@ words it uses are published with this site, so every version reads its own scree
 LOOM-8's way of working owes a great deal to teenage engineering's OP-XY. LOOM-8 is not affiliated with teenage
 engineering. It is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments), and it
 borrows Polly's menus and X0X's sequencer discipline. The idea for the export page came from Bloomy, gfcalvi's
-fork of LOOM-8.
+fork of LOOM-8. The fix that keeps the conductor's chord across the bar lines of a song comes from
+[HeiaH-Shroom](https://github.com/HeiaH/HeiaH-Shroom), Lucien Kreiser's fork of LOOM-8.
 
 Cane and voile are Mutable Instruments Braids by Émilie Gillet (MIT). Acid is X0X's 303, from Open303 by Robin Schmidt (MIT), with jc303's Devilfish ranges by midilab and dm-Rat's RAT drive by Dave Mollen (GPL-3.0). That makes LOOM-8 GPL-3.0 as a whole. The plate reverb is after 9W9 by athousanddetails, and its PlayStation modes are PSXVerb's. Lush and lush S follow Jon Dattorro's plate design, which Mutable Instruments' Clouds and Rings also use.
 
@@ -1667,3 +1792,6 @@ Studios Chamber Orchestra 2 Community Edition (CC0).
 
 Bluetooth runs on Optimist's own stack by Henri David (MPL-2.0), with Android's SBC encoder (Apache-2.0), micro-ecc
 by Kenneth MacKay (BSD-2-Clause), and the radio's set-up after JieLi's AC79 SDK (Apache-2.0).
+
+LOOM-8 SD reads USB drives with code that follows [MDJ](https://mdj.mlcmgmt.workers.dev) by Midlife Crisis
+Management (MPL-2.0).

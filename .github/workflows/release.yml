@@ -63,11 +63,11 @@ jobs:
         test "$(git -C "$AC79_SDK" rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
         # the open pi32v2 LLVM (app/fm1.toml toolchain = "open": the builder brings JieLi's only), a fixed release,
         # its archive checked against the sum its release publishes
-        TC_VER=23.1.6-2
+        TC_VER=23.1.7-3
         TC_TAR=pi32v2-llvm-$TC_VER-linux-x64.tar.xz
         curl -fsSL --retry 3 -o "$RUNNER_TEMP/$TC_TAR" \
           "https://github.com/jvitkauskas/pi32v2-llvm/releases/download/pi32v2-$TC_VER/$TC_TAR"
-        echo "b9aa6878a3e9863d54f7dea96ec5dd2e4f438b02a1503f7b042fa601bb5e4c22  $RUNNER_TEMP/$TC_TAR" | sha256sum -c -
+        echo "5776ba1842f72c91a1a4eb31535cd4c268f76a6835e34727dce36f2c616cd729  $RUNNER_TEMP/$TC_TAR" | sha256sum -c -
         mkdir -p "$HOME/.pi32v2-llvm"
         tar -xJf "$RUNNER_TEMP/$TC_TAR" -C "$HOME/.pi32v2-llvm"
         ln -sfn "pi32v2-llvm-$TC_VER-linux-x64" "$HOME/.pi32v2-llvm/current"
@@ -94,25 +94,26 @@ jobs:
           ./build.sh --rfm1 --release "$version"
           cp "app/build/loom-$version.rfm1" build/release-assets/
         else
-          ./build.sh --card --release 0.2-next
-          cp app/build/loom-card-0.2-next.fwsc build/release-assets/loom-card.fwsc
-          cp app/build/loom-card-0.2-next-res.bin build/release-assets/loom-card-res.bin
+          ./build.sh --card --release 0.3-next
+          cp app/build/loom-card-0.3-next.fwsc build/release-assets/loom-card.fwsc
+          cp app/build/loom-card-0.3-next-res.bin build/release-assets/loom-card-res.bin
           cp app/build/loom-card.bin build/release-assets/loom-card-app.bin
-          ./build.sh --release 0.2-next
-          cp app/build/loom-0.2-next.fwsc build/release-assets/loom.fwsc
-          cp app/build/loom-0.2-next-res.bin build/release-assets/loom-res.bin
-          cp app/build/loom-0.2-next.fwsc app/build/loom.fwsc
+          ./build.sh --release 0.3-next
+          cp app/build/loom-0.3-next.fwsc build/release-assets/loom.fwsc
+          cp app/build/loom-0.3-next-res.bin build/release-assets/loom-res.bin
+          cp app/build/loom-0.3-next.fwsc app/build/loom.fwsc
           cp app/build/loom.bin build/release-assets/loom-app.bin
           ./build.sh --rfm1
           cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
         fi
         if [[ "$GITHUB_REF" == refs/heads/shroom-next ]]; then
-          ./build.sh --web --release 0.2-next
-          python3 tools/make_pages.py app/build/loom-0.2-next.fwsc 0.2-next build/pages app/build/loom-card-0.2-next.fwsc
+          ./build.sh --web --release 0.3-next
+          python3 tools/make_pages.py app/build/loom-0.3-next.fwsc 0.3-next build/pages app/build/loom-card-0.3-next.fwsc
           tar -czf build/release-assets/shroom-next-site.tar.gz -C build/pages .
           test -f app/build/emu/index.html
           tar -czf build/release-assets/shroom-next-web.tar.gz -C app/build/emu .
           python3 tools/shroom_offline.py build/pages build/offline
+          python3 tests/host/shroom_bundle.py build/pages build/offline 0.3-next
           cp build/offline/*.html build/release-assets/
           cmp build/offline/shroom-next.fwsc build/release-assets/loom.fwsc
           cmp build/offline/shroom-card-next.fwsc build/release-assets/loom-card.fwsc

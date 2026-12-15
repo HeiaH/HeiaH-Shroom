@@ -1,6 +1,7 @@
 # the card's budget (synth.c CS_CARD_BUDGET: 14 channels, seven stereo voices): ten held notes of a stereo card sample on
 # two tracks, and only seven stream; the oldest are cut short (a fade of ~8 ms) rather than every one running dry, as
-# eight did on the user's FM-1 (2026-12-07)
+# eight did on the user's FM-1 (2026-12-07). (A DD4 note counted at 0.4 let eight play here, and ran a song dry on the
+# FM-1: CS_DD4_COST, 2026-12-11)
 sd build/gen/card.img
 cardcheck boot
 wait 300

@@ -89,6 +89,7 @@ _Static_assert(offsetof(settings_t, mixm) == offsetof(settings_t, trk) + sizeof(
 #define NTP24 ((uint32_t)TP_KANALOG)                      /* format 24's: up to rayon's Ops page */
 #define NTP25 ((uint32_t)TP_ITYPE)                        /* format 25's: up to knit's analog */
 #define NTP27 ((uint32_t)TP_S1K3)                         /* formats 26..27's: up to the insert and the low cut */
+#define NTP38 ((uint32_t)TP_DFE0)                         /* formats 36..38's: up to the mod envelopes */
 #define NTP35 ((uint32_t)TP_ME0)                          /* formats 28..35's: up to the slots' extras */
 /* before 29 an FX track's effect was TP_ENGINE's pick, its knobs TP_E1..E4, the delay's PING WIDTH, WOBBLE and SMEAR
  * TP_X1..X3, the return TP_LEVEL: its slot 1 now (fx.h fx_pick_slot: the delay's time, repeats, tone, its fine, width,
@@ -273,14 +274,16 @@ typedef char preset_packed[(sizeof(user_preset_t) == NAME_LEN + 42u + NTP_SOUND 
 #define PRESETS_V16 (PRESETS_KITS16 + NUSER_KITS * KIT_LEN16)
 #define PRESET_V19 ((uint32_t)sizeof(user_preset_t) - 14u)       /* 17 .. 19: without the mod envelopes */
 #define PRESETS_KITS18 (4u + 16u * PRESET_V19)                     /* 17, 18: where the kits start (16 presets) */
-#define PRESETS_LEN18 (PRESETS_KITS18 + NUSER_KITS * KIT_LEN)
+#define PRESETS_LEN18 (PRESETS_KITS18 + NUSER_KITS * KIT_LEN17)
 #define PRESETS_KITS 4u                                            /* 19: the kits alone (the presets: OBJ_UP0, 1) */
+#define PRESETS_LEN20 (PRESETS_KITS + NUSER_KITS * KIT_LEN17)      /* 19, 20: without the drums' filter envelopes */
 #define PRESETS_LEN (PRESETS_KITS + NUSER_KITS * KIT_LEN)
 #define UP_PER 32                                                  /* user presets an object (OBJ_UP0, OBJ_UP1) */
 #define UP_LEN (4u + UP_PER * (uint32_t)sizeof(user_preset_t))
-typedef char presets_fit[(PRESETS_LEN18 <= PLAT_STORE_MAX && UP_LEN <= PLAT_STORE_MAX && PRESETS_V7 == 836u &&
+typedef char presets_fit[(PRESETS_LEN <= PLAT_STORE_MAX && PRESETS_LEN18 <= PLAT_STORE_MAX && UP_LEN <= PLAT_STORE_MAX && PRESETS_V7 == 836u &&
                           NUSER_PRESETS == 2 * UP_PER && OBJ_UP1 == OBJ_UP0 + 1) ? 1 : -1];
-#define PRESETS_FORMAT 20u               /* 20: the mod envelopes (user_preset_t me; older: off);
+#define PRESETS_FORMAT 21u               /* 21: a kit's drums' filter envelopes (KIT_LEN; older: as their amp envelopes);
+                                          * 20: the mod envelopes (user_preset_t me; older: off);
                                           * 19: 64 user presets, 32 an object of their own in the pool (OBJ_UP0, OBJ_UP1:
                                           *     the presets object the kits alone; 17, 18 moved there at boot);
                                           * 18: the delay's 1/4D (as 17; a delay TIME's 122..127 as 121: dl_old);
@@ -432,14 +435,22 @@ void project_random_sounds(uint32_t seed)
                                                         * bt.c BT_AUDIO_ON, BT_MIDI_OFF */
 #define CPU_396 4u                                     /* rsv[3]: the CPU at 396 MHz from the next start (Setup's CPU:
                                                         * app_cpu_396 below; 360 by default) */
-#define DEV_BITS3 (1u | 2u | CPU_396)                  /* rsv[3]: pages.c CC_IN_ENDLESS, MOD_VIEW_OFF, CPU_396 (8, 16:
+#define DEV_BITS3 (1u | 2u | CPU_396 | 128u)                 /* rsv[3]: pages.c CC_IN_ENDLESS, MOD_VIEW_OFF, CPU_396, OTHER_CH_OFF (8, 16:
                                                         * free; LACE MODES had them for an evening: cleared at a load) */
-static struct { uint8_t theme, bits, bits3, lights, clock, notes, usb; } dev;
+#ifndef DRIVE_USB
+#define DRIVE_USB 0u                                   /* (a build without the card) */
+#endif
+#ifndef USB_HOST_ON
+#define USB_HOST_ON 0u
+#endif
+#define DEV_BITS9 (DRIVE_USB | USB_HOST_ON | AUD_ALWAYS | AUD_NEVER)   /* rsv[9]: app.h DRIVE_USB, USB_HOST_ON, AUDITION */
+static struct { uint8_t theme, bits, bits3, bits9, lights, clock, notes, usb; } dev;
 void project_device_get(void)
 {
     dev.theme = proj.rsv[1];
     dev.bits = (uint8_t)(proj.rsv[2] & DEV_BITS);
     dev.bits3 = (uint8_t)(proj.rsv[3] & DEV_BITS3);
+    dev.bits9 = (uint8_t)(proj.rsv[9] & DEV_BITS9);
     dev.lights = proj.lights;
     dev.clock = proj.clock;                               /* (Setup sets them and seq's together) */
     dev.notes = proj.send_notes;
@@ -450,6 +461,7 @@ void project_device_put(void)
     proj.rsv[1] = dev.theme;
     proj.rsv[2] = (uint8_t)((proj.rsv[2] & ~DEV_BITS) | dev.bits);
     proj.rsv[3] = (uint8_t)((proj.rsv[3] & ~DEV_BITS3) | dev.bits3);
+    proj.rsv[9] = (uint8_t)((proj.rsv[9] & ~DEV_BITS9) | dev.bits9);
     proj.lights = dev.lights;
     proj.clock = dev.clock;
     proj.send_notes = dev.notes;
@@ -706,6 +718,8 @@ static void patterns_clamp(void)
         if (sc->brain_key >= 12)
             sc->brain_key = 0;
     }
+    if (pats.song.meter >= NMETER)
+        pats.song.meter = MET_44;
     for (k = 0; k < NPATT; k++) {                     /* the MOD track: 1..64 steps, a sixteenth .. a bar each */
         if (md_len(&pats.mod[k]) < 1 || md_len(&pats.mod[k]) > MOD_STEPS)
             md_len_set(&pats.mod[k], 16);
@@ -1058,11 +1072,11 @@ static int settings_unpack(int n)
             return -1;
         for (i = 0; i < hdr; i++)
             ((uint8_t *)&proj)[i] = io_buf[i];
-        uint32_t ntp = fmt >= 36u ? (uint32_t)NTP : fmt >= 28u ? NTP35 : fmt >= 26u ? NTP27 : fmt >= 25u ? NTP25
+        uint32_t ntp = fmt >= 39u ? (uint32_t)NTP : fmt >= 36u ? NTP38 : fmt >= 28u ? NTP35 : fmt >= 26u ? NTP27 : fmt >= 25u ? NTP25
                      : fmt >= 24u ? NTP24 : fmt >= 23u ? NTP23 : fmt >= 22u ? NTP22 : fmt >= 19u ? NTP21
                      : fmt >= 16u ? NTP18 : NTP15;
         uint32_t tl = ntp + NAME_LEN + 4u, mu = fmt >= 34u ? (uint32_t)(sizeof proj.mixm + sizeof proj.mixk) : 0u;
-        if (fmt >= 36u)                          /* (before 34 no mutes at the mixer: all on, project_defaults) */
+        if (fmt >= 39u)                          /* (before 34 no mutes at the mixer: all on, project_defaults) */
             return lz_decompress(&src, (uint8_t *)proj.trk, SET_TRK) ? -1 : 0;
         if (lz_decompress(&src, (uint8_t *)proj.trk, NALLTRK * tl + mu))   /* formats 15..35: their tracks shorter, */
             return -1;
@@ -1076,6 +1090,9 @@ static int settings_unpack(int n)
                 d[i + (NTP - ntp)] = o[i];
             for (i = ntp; i-- > 0;)
                 d[i] = o[i];
+            dfe_defaults(par);                   /* (no filter envelopes of the drums' own) */
+            if (ntp >= NTP38)
+                continue;
             menv_defaults(par);                  /* (no mod envelopes: off) */
             if (ntp >= NTP35)
                 continue;
@@ -1137,6 +1154,7 @@ static int settings_unpack(int n)
         tr->par[TP_ITYPE] = tr->par[TP_I1] = tr->par[TP_I2] = tr->par[TP_I3] = 0;
         tr->par[TP_HPF] = 0;
         slots_fresh(tr->par);
+        dfe_defaults(tr->par);
     }
     return 0;
 }
@@ -1402,11 +1420,14 @@ int project_last_slot(void)
 }
 /* fm1-base's start (app.h APP_CPU_396), before anything of LOOM-8's: the CPU at 396 MHz when Setup's CPU says so in the
  * project that opens at power-on (the slot saved last: its header's save count, read raw as project_last_slot does) */
-int app_cpu_396(void)
+int app_cpu_396(void)                             /* a debug build's choice only: a release runs at 360 MHz, whatever
+                                                   * an earlier release saved (2026-12-12) */
 {
     uint8_t h[COUNT_AT + 4u];
     uint32_t best = 0, c;
     int on = 0;
+    if (!DEBUG_BUILD)
+        return 0;
     for (int s = 0; s < NPROJ; s++)
         if (plat_store_head(OBJ_PROJ(s, 0), h, sizeof h) == (int)sizeof h && get32(h) == PROJ_MAGIC &&
             FORMAT_OK(get32(h + 4)) && (c = get32(h + COUNT_AT)) > best) {
@@ -1470,9 +1491,9 @@ int project_slot_info(int slot, uint16_t *tempo_x10, uint8_t *scenes)
 /* where a presets object's kits are (fmt, n: its format and size): their place (0: none), how many, each one's length */
 static uint32_t kits_at(uint32_t fmt, int n, uint32_t *cnt, uint32_t *len)
 {
-    *len = fmt >= 17u ? KIT_LEN : KIT_LEN16;
+    *len = fmt >= 21u ? KIT_LEN : fmt >= 17u ? KIT_LEN17 : KIT_LEN16;
     *cnt = NUSER_KITS;
-    if (fmt >= 19u && fmt <= PRESETS_FORMAT && n == (int)PRESETS_LEN)   /* (the kits alone, unchanged since 19) */
+    if (fmt >= 19u && fmt <= PRESETS_FORMAT && n == (int)(fmt >= 21u ? PRESETS_LEN : PRESETS_LEN20))   /* (the kits alone) */
         return PRESETS_KITS;
     if ((fmt == 17u || fmt == 18u) && n == (int)PRESETS_LEN18)
         return PRESETS_KITS18;
@@ -1503,6 +1524,20 @@ static void kit_old(uint8_t *img)                /* a kit from before 17 (KIT_LE
     img[NAME_LEN + TP_CTYPE] = ct < 8u ? OLD_CT[ct] : EF_OFF;
     k[0] = k[1] = k[2] = k[3] = k[4] = 0;
     k[5] = 127;
+}
+static void kit_old20(uint8_t *img)              /* from before 21: its drums' filter envelopes as their amp envelopes */
+{
+    for (int i = 0; i < DL_NSOUND; i++)
+        img[KIT_LEN17 + i * DFE_N + DFE_A] = 0, img[KIT_LEN17 + i * DFE_N + DFE_D] = 127;
+}
+static void kit_now(uint8_t *img, uint32_t fmt, uint32_t len)   /* a kit of presets format fmt, len bytes, made one now */
+{
+    if (len < KIT_LEN17)
+        kit_old(img);
+    if (fmt < 18u)
+        kit_dl_old(img);
+    if (len < KIT_LEN)
+        kit_old20(img);
 }
 
 /* a user preset's bytes in presets format fmt (6 .. PRESETS_FORMAT) */
@@ -1716,14 +1751,15 @@ static void presets_image(void)
     int n = plat_store_load(OBJ_PRESETS, io_buf, sizeof io_buf);
     const uint32_t fmt = n >= 4 ? get32(io_buf) : 0u;
     uint32_t i, k, cnt, len, from = kits_at(fmt, n, &cnt, &len);
-    for (k = 0; from && k < cnt; k++) {
+    const int up = from == PRESETS_KITS;         /* (19, 20: from the same place, each longer now: the last first) */
+    for (uint32_t j = 0; from && j < cnt; j++) {
+        k = up ? cnt - 1u - j : j;
         const uint32_t dst = PRESETS_KITS + k * KIT_LEN;
-        for (i = 0; i < len; i++)                /* (forward: dst is never past the source) */
-            io_buf[dst + i] = io_buf[from + k * len + i];
-        if (len < KIT_LEN)
-            kit_old(io_buf + dst);
-        if (fmt < 18u)
-            kit_dl_old(io_buf + dst);
+        for (i = 0; i < len; i++) {              /* (up: from its end, as it moves over itself) */
+            const uint32_t q = up ? len - 1u - i : i;
+            io_buf[dst + q] = io_buf[from + k * len + q];
+        }
+        kit_now(io_buf + dst, fmt, len);
         if (fmt < 10u)
             kit_keys_dev(io_buf + dst);
     }
@@ -1751,10 +1787,7 @@ int kit_load(int slot, uint8_t *img)
         return -1;
     for (i = 0; i < len; i++)
         img[i] = io_buf[at + (uint32_t)slot * len + i];
-    if (len < KIT_LEN)
-        kit_old(img);
-    if (fmt < 18u)
-        kit_dl_old(img);
+    kit_now(img, fmt, len);
     img[NAME_LEN - 1] = 0;
     return img[NAME_LEN + TP_ENGINE] != EG_DRUMLINE ? -1 : fmt >= 10u ? 0 : 1;
 }
@@ -1785,13 +1818,10 @@ int kit_put(int k, const uint8_t *src, uint32_t fmt, uint32_t len)
     uint8_t img[KIT_LEN];
     if (fmt > PRESETS_FORMAT || fmt < 8u)
         return 9;
-    if (k < 0 || k >= NUSER_KITS || len != (fmt >= 17u ? KIT_LEN : KIT_LEN16))
+    if (k < 0 || k >= NUSER_KITS || len != (fmt >= 21u ? KIT_LEN : fmt >= 17u ? KIT_LEN17 : KIT_LEN16))
         return 1;
     memcpy(img, src, len);
-    if (len < KIT_LEN)
-        kit_old(img);
-    if (fmt < 18u)
-        kit_dl_old(img);
+    kit_now(img, fmt, len);
     if (fmt < 10u)
         kit_keys_dev(img);
     img[NAME_LEN - 1] = 0;

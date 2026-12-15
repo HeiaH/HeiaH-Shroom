@@ -14,6 +14,10 @@ global they name is followed (a function pointer in a table counts as a call), a
 keeps -Os, whichever file it is in. Functions placed in a section (.ram_text, .c1_text) are left alone.
 SIZE_FILES are relative to the repository (the app's, and fm1-base's in base/).
 
+The same functions may have LLVM's machine outliner share their repeated runs of instructions (build.sh's
+FM1B_OPEN_UNITY_CFLAGS, 2026-12-13); every other function of the unity build, so all an interrupt can reach and the
+RAM code, is marked `nooutline`: an outlined run costs a call each time.
+
 The DSP units (build.py O2_UNITS, built at -O2) name theirs in COLD: what runs once a note, a hit, a step
 or a setting change (and the UI's text), never once a sample or a block. The same IR round trip.
 
@@ -53,16 +57,22 @@ COLD = {
     "dsp/fx.c": ["fx_derive", "eq_coefs", "fx_filter", "master_set", "master_init", "comp_coefs",
                  "fx_set", "fx_init", "fx_delay_halves", "slot_set", "master_room", "biq_shelf",
                  "fx_clear", "master_clear", "coef_ms", "master_pump_ms", "fx_pick_slot",
-                 "master_memory", "fx_lags", "master_filter_hz", "master_filter_db"],
+                 "master_memory", "fx_lags", "master_filter_hz", "master_filter_db",
+                 "biq_peak", "fx_need",   # (2026-12-13: an EQ band's numbers, as a knob moves; the memory an effect needs, once a block)
+                 "mf_plan", "mf_coefs", "master_filters_block"],
     "dsp/sample.c": ["smp_user_scan", "fact_init", "smp_bank_crc", "smp_name",
                      "smp_entry", "smp_user_bytes", "smp_user_attach", "cuts_ok",
-                     "cuts_edit"],   # (the samples page's, the boot's)
+                     "cuts_edit", "smp_from", "cuts_valid", "smp_get", "smp_cut_at",
+                     "smp_check", "smp_wt", "smp_reg_of", "smp_crc32"],   # (the samples page's, the boot's)
     "dsp/digisophie.c": ["ds_voice_init"],
-    "../base/lib/cards/cstream.c": ["cs_stop"],   # (the card build's, fm1-base's card samples: a note's end)
-    "../base/lib/cards/dd4enc.c": [],   # (the card build's encoder: all of it at -O2, packing is all encoding)
-    "dsp/d909.c": ["d909_start", "d9_biquad_set", "d9_shape_prep", "d9_env_exp", "d909_res_ok"],
+    "../base/lib/cards/cstream.c": ["cs_stop", "cs_start", "cs_loop_exit", "cs_scat_has",
+                                    "cs_scat_run", "cs_head_win", "cs_dd4_loc", "cs_dd4_fill"],
+    "../base/lib/cards/dd4enc.c": ["cs_dd_put"],   # (offline SD card WAV->DD4 packing on main loop; never audio render)
+    "dsp/d909.c": ["d909_start", "d9_biquad_set", "d9_shape_prep", "d9_env_exp", "d909_res_ok",
+                   "d9s_find", "d9_len", "d9_exp_small"],
     "dsp/bass303.c": ["bass303_init", "rat_coeffs", "bq_low_shelf", "bq_lowpass", "bass303_set", "env_tables",
-                      "bass303_note_on", "bass303_cutoff_hz", "fixed_init"],
+                      "bass303_note_on", "bass303_cutoff_hz", "fixed_init",
+                      "c_powf", "calc_envmod", "square_set", "clear_audio_state"],
     "dsp/bench.c": [],
     "dsp/synth.c": ["tp_text_i", "tp_text_par", "tp_info_par", "tp_text", "slot_picture", "slot_info", "tp_slot_of",
                     "synth_note_off", "synth_duck_trigger", "synth_all_off",
@@ -83,14 +93,16 @@ COLD = {
                     "me_prepare", "me_coef", "menv_target_ok", "menv_target_par", "menv_targets", "menv_def",
                     "menv_defaults",
                     # (once a block: MOD VIEW's values, the shared LFO's chunks; tartan's intervals, once a note)
-                    "mod_publish", "glfo_prepare", "tt_iv"],
+                    "mod_publish", "glfo_prepare", "tt_iv",
+                    # (once a note/steal/block/knob lookup: never per-sample; synth_note_on keeps its -O2 .ram clone)
+                    "voice_steal", "voice_start", "dknob_of", "synth_bus_reset", "slc_find"],
     # (the effects' coefficients, when a knob moves; the pages' pictures and texts)
-    "dsp/efx.c": ["efx_char_coefs", "efx_char_picture", "efx_char_hz", "efx_knob_name", "efx_list_name", "ch_lp_hz",
+    "dsp/efx.c": ["efx_gate_levels", "lu_moving", "efx_char_coefs", "efx_char_picture", "efx_char_hz", "efx_knob_name", "efx_list_name", "ch_lp_hz",
                   "ch_pivot_hz", "ch_alpha", "ch_tape_hz", "ch_smp_hz", "ch_smp_rate", "efx_send_nums", "efx_nums",
-                  "efx_delay_secs", "fx_delay_fb", "efx_knob_word", "efx_rv_ring",
+                  "efx_delay_secs", "fx_delay_fb", "efx_knob_word", "efx_rv_ring", "efx_lfo_hz", "efx_op_coef",
                   # (2026-11-26: a slot's block, its decisions: what moves, the coefficients when they change; the
                   # effects' loops are their own functions)
-                  "slot_moving", "efx_slot_run",
+                  "slot_moving", "efx_slot_run", "rb_gate",
                   # (and the memory's and the lines' bookkeeping, a block's or a change's at most)
                   "rv_reset", "efx_rumble_secs", "efx_meets", "efx_send_reset", "efx_delay_width", "efx_mark", "efx_need",
                   "spu_top", "efx_send_awake", "efx_big_awake"],
@@ -98,10 +110,11 @@ COLD = {
                       "lane_pool_free", "step_clear_locks", "pattern_clear_locks", "step_set_notes",
                       "step_toggle_note", "kit_set", "kit_toggle", "kit_add", "pattern_woven", "weave_step",
                       "notes_cross", "step_hit",
-                      "step_has_lock", "step_vel", "kit_first", "lane_pool_get", "lane_find",
+                      "step_has_lock", "step_vel", "lane_val", "drum_len", "kit_first", "lane_pool_get", "lane_find",
                       "modpats_init", "mod_lanes", "mod_lane_find", "mod_lane_add",
                       # (2026-12-04: the step pages: taken, freed, copied, counted; a write, never a read)
-                      "pat_stw", "pat_page_new", "pat_free", "pat_copy", "pat_pages_free", "pages_used"],   # (the pages', a pool's)   # (the UI's edits, a recording's lanes, a step's weave)
+                      "pat_stw", "pat_page_new", "pat_free", "pat_copy", "pat_pages_free", "pages_used",
+                      "mod_lane_drop", "mod_lane_retarget"],   # (the pages', a pool's)   # (the UI's edits, a recording's lanes, a step's weave)
     "seq/seq.c": ["fire_notes", "key_in", "seq_init", "bar_end", "do_start", "emit_drum", "rec_key_off",
                   "rec_key_on", "restart", "track_reset", "seq_rec_pos", "deg_to_note", "seq_cue_pattern",
                   "arp_stop", "keys_all_off", "seq_bar_go", "scene_read", "jump_set", "arp_fire", "kit_group",
@@ -125,7 +138,22 @@ COLD = {
                   # (2026-11-27, flash for the mod envelopes: a step's, a note's, a key's, a stop's, as the rest)
                   "rand_notes", "rand_pool", "step_strum", "strum_learn", "maestro_play", "brain_key_in",
                   "rec_count_in", "do_stop", "ext_tempo", "fill_slices", "mod_plan", "resolve_set", "tonal",
-                  "kit_step", "weave_at", "step_off"],
+                  "kit_step", "weave_at", "step_off",
+                  # (2026-12-13: a key's in a chord, a clock tick's; and for their room a take's first key's, a start's,
+                  # an aux track's step's, a step recorded, a note snapped to the chord)
+                  "arp_again", "seq_ext_from", "rec_step1", "rec_go", "origins_zero", "kit_rt_clear", "fire_aux", "midi_flush",
+                  "chord_snap", "skip_add", "seq_step_add_notes", "seq_step_rec",
+                  # (and what runs a few times a block, never a sample)
+                  "seq_until_event", "seq_punch_mask", "seq_advance",
+                  # (2026-12-13: a drum's own length: a step's)
+                  "drum_at", "grid_go", "lock_step",
+                  "fire_fills", "weave_tick", "riser_plan", "pedal_set", "cond_plays",
+                  "cl_plan", "seq_keys_live", "arp_line", "note_to_deg"],
+}
+# Optional build-variant (e.g. FM1B_SD card-only) non-per-sample functions marked cold when present
+COLD_OPT = {
+    "dsp/synth.c": ["ms_prep", "cs_rings", "cs_ring_steal", "cs_start_from", "synth_cs_rings", "synth_slots_ring"],
+    "dsp/sample.c": ["smp_card_put"],
 }
 # the two FX slots' and the master's per-sample code, closed under calls (~18 KB; the 24 KB RAMTEXT region holds
 # .ram_text's ~3 KB and the second core's loop besides)
@@ -224,11 +252,21 @@ def cold_helpers(funcs, glob, cold):
         more |= add
 
 
+# Verified shared header static-inline helpers (identical C body in every unit that includes the header):
+# deduplicated across unity.o and o2/*.o via linkonce_odr (keeping .cold and .o2 apart, as share_math does for fm_*).
+SHARED_INLINES = {
+    "fx_delay_div", "smp_pts", "step_len_q", "step_len_code", "kit_has", "pat_loop",
+    "lane_is_note", "lane_on", "hit_plain", "lane_curve", "pat_st", "mod_val_at",
+    "step_slot_set", "cs_file_frame", "onepole_k",
+}
+
+
 def share_math(ir, cold):
-    """fastmath.h's functions (fm_*) an o2 unit keeps out of line: one copy for all the units, as the linker keeps one
-    linkonce_odr definition of a name (the same source, so the same code); a cold copy (built for size) and an -O2
-    one apart (the unit's name + .cold or .o2)"""
-    for n in set(re.findall(r"^define internal [^@\n]*@(fm_\w+)\(", ir, re.M)):
+    """fastmath.h's functions (fm_*) and verified shared header inlines (SHARED_INLINES) kept out of line:
+    one copy across all units via linkonce_odr, keeping cold (-Oz) and hot (-O2) copies apart."""
+    found = set(re.findall(r"^define internal [^@\n]*@(fm_\w+)\(", ir, re.M))
+    found |= set(re.findall(r"^define internal [^@\n]*@(\w+)\(", ir, re.M)) & SHARED_INLINES
+    for n in found:
         new = f'@"{n}.{"cold" if n in cold else "o2"}"'
         ir = re.sub(rf"^define internal ([^@\n]*)@{n}\(", rf"define linkonce_odr hidden \1{new}(", ir, flags=re.M)
         ir = re.sub(rf"@{n}\b(?![.\w])", new, ir)
@@ -236,35 +274,115 @@ def share_math(ir, cold):
 
 
 def ram_place(ir, names, inl, groups, made):
-    """the named definitions into section .ram_dsp; the inl ones, and whatever else this file defines that
-    the placed ones call, always inlined (a group of their own), so the placed code calls only itself"""
+    """Place `names` into section .c1_text.dsp so they run from RAM without calling into XIP flash.
+    Transitive callees (`inl`) called only from RAM functions get `alwaysinline` directly.
+    Callees also referenced by XIP flash functions are cloned into private `alwaysinline` `@"fn.ram"`
+    helpers for RAM callers, leaving the original `@fn` intact (preserving COLD/share_math in flash)."""
     extra = {}
     funcs = ir_bodies(ir)[0]
+    name_set = set(names)
     todo = [n for n in names if n in funcs]
     inl = set(inl)
     while todo:
-        for c in re.findall(r"call [^@\n]*@\"?([\w.]+)\"?\(", funcs[todo.pop()][1]):
-            if c in funcs and c not in names and c not in inl and not c.startswith("llvm."):
+        for c in re.findall(r"call [^\n@(]*@\"?([\w.]+)\"?\(", funcs[todo.pop()][1]):
+            if c in funcs and c not in name_set and c not in inl and not c.startswith("llvm."):
                 inl.add(c)
                 todo.append(c)
 
+    ram_all = name_set | inl
+    xip_seen = {n for n in funcs if n not in ram_all}
+    xtodo = list(xip_seen)
+    while xtodo:
+        for c in re.findall(r"@\"?([\w.]+)\"?", funcs[xtodo.pop()][1]):
+            if c in funcs and c not in xip_seen and c not in name_set:
+                xip_seen.add(c)
+                xtodo.append(c)
+    shared = inl & xip_seen
+    ram_only = inl - shared
+
+    # synth_note_on runs once per note-on (not per sample), so placing it and its multi-called heavy
+    # helpers (eng_init, cn_strike, vo_strike, fm_expf, ...) in .app_ram (verified by fm1-base's
+    # ramcode.py to call only RAM code) avoids duplicating them in permanent SRAM.
+    note_on_ram = "synth_note_on" in name_set
+    sec = ".app_ram" if note_on_ram else RAM_SECTION
+    ram_call_n = {}
+    if note_on_ram:
+        for rn in ram_all:
+            if rn in funcs:
+                for c in re.findall(r"call [^\n@(]*@\"?([\w.]+)\"?\(", funcs[rn][1]):
+                    if c in inl:
+                        ram_call_n[c] = ram_call_n.get(c, 0) + 1
+    out_ram = {fn for fn in inl if note_on_ram and ram_call_n.get(fn, 0) >= 2 and len(funcs[fn][1]) > 300}
+
+    def alloc_sz(g, noinl=False):
+        key = ("sz", g, noinl)
+        if key not in extra:
+            extra[key] = 1 + max([int(x) for x in groups] + list(made.values()) + list(extra.values()))
+        return extra[key]
+
+    def alloc_ai(g):
+        if g not in extra:
+            extra[g] = 1 + max([int(x) for x in groups] + list(made.values()) + list(extra.values()))
+        return extra[g]
+
+    shared_re = (re.compile(r"(call [^\n@(]*@)\"?(" +
+                            "|".join(re.escape(s) for s in sorted(shared, key=len, reverse=True)) +
+                            r")\"?(?=\()")
+                 if shared else None)
+
+    def rewrite_calls(body):
+        return shared_re.sub(lambda m: f'{m.group(1)}"{m.group(2)}.ram"', body) if shared_re else body
+
+    clones = []
+    for fn in sorted(shared):
+        hdr, body = funcs[fn]
+        g = re.search(r" #(\d+) ", hdr).group(1)
+        chdr = re.sub(r"^define (?:dso_local |internal )?", "define internal ", hdr, count=1)
+        chdr = re.sub(r'@\"?' + re.escape(fn) + r'\"?\(', f'@"{fn}.ram"(', chdr, count=1)
+        if fn in out_ram:
+            chdr = chdr.replace(f" #{g} ", f" #{alloc_sz(g, True)} ", 1)
+            if " section " not in chdr:
+                chdr = chdr[:-1].rstrip() + ' section "' + sec + '" {'
+        else:
+            chdr = chdr.replace(f" #{g} ", f" #{alloc_ai(g)} ", 1)
+        clones.append(f"{chdr}\n{rewrite_calls(body)}}}\n")
+
     def place(m):
-        line = m.group(0)
-        n = IR_DEF.match(line).group(1)
-        if n in inl:
-            g = re.search(r" #(\d+) ", line).group(1)
-            if g not in extra:
-                extra[g] = 1 + max([int(x) for x in groups] + list(made.values()) + list(extra.values()))
-            line = line.replace(f" #{g} ", f" #{extra[g]} ", 1)
-        if n in names and " section " not in line:
-            line = line[:-1].rstrip() + ' section "' + RAM_SECTION + '" {'
-        return line
-    ir = re.sub(r"^define [^\n]* #\d+ [^\n]*\{$", place, ir, flags=re.M)
+        hdr, body = m.group(1), m.group(2)
+        n = IR_DEF.match(hdr).group(1)
+        if n in ram_only:
+            g = re.search(r" #(\d+) ", hdr).group(1)
+            if n in out_ram:
+                hdr = hdr.replace(f" #{g} ", f" #{alloc_sz(g, True)} ", 1)
+                if " section " not in hdr:
+                    hdr = hdr[:-1].rstrip() + ' section "' + sec + '" {'
+            else:
+                hdr = hdr.replace(f" #{g} ", f" #{alloc_ai(g)} ", 1)
+            body = rewrite_calls(body)
+        elif n in name_set:
+            if note_on_ram and n == "synth_note_on":
+                g = re.search(r" #(\d+) ", hdr).group(1)
+                hdr = hdr.replace(f" #{g} ", f" #{alloc_sz(g, False)} ", 1)
+            if " section " not in hdr:
+                hdr = hdr[:-1].rstrip() + ' section "' + sec + '" {'
+            body = rewrite_calls(body)
+        return f"{hdr}\n{body}}}"
+
+    ir = re.sub(r"^(define [^\n]* #\d+ [^\n]*\{)\n(.*?)^\}", place, ir, flags=re.M | re.S)
+    if clones:
+        ir += "\n" + "".join(clones)
     back = {str(v): k for k, v in made.items()}  # (a cold helper's new group: its attributes come later; its old ones)
     for g, new in extra.items():
-        src = groups[back.get(g, g)]
-        src = " ".join(a for a in src.split() if a not in ("noinline", "minsize", "optnone", "inlinehint"))
-        ir += f"\nattributes #{new} = {{ alwaysinline {src} }}\n"
+        if isinstance(g, tuple):
+            _, og, noinl = g
+            src = groups[back.get(og, og)]
+            src = " ".join(a for a in src.split() if a not in ("noinline", "alwaysinline", "minsize", "optsize", "optnone", "inlinehint"))
+            pref = 'noinline optsize "no-jump-tables"="true"' if noinl else 'optsize "no-jump-tables"="true"'
+            ir += f"\nattributes #{new} = {{ {pref} {src} }}\n"
+        else:
+            src = groups[back.get(g, g)]
+            src = " ".join(a for a in src.split() if a not in ("noinline", "minsize", "optnone", "inlinehint"))
+            ir += f"\nattributes #{new} = {{ alwaysinline {src} }}\n"
     return ir
 
 
@@ -279,6 +397,7 @@ def main(src, dst, unit=None):
         missing = names - set(funcs)
         if missing:                   # renamed or gone: the list is out of date
             raise SystemExit(f"size_fns: {unit} defines no {sorted(missing)}")
+        names |= set(COLD_OPT.get(unit, ())) & set(funcs)
         names |= cold_helpers(funcs, glob, names)
     else:
         hot = reachable(funcs, glob)
@@ -288,14 +407,19 @@ def main(src, dst, unit=None):
     # each picked definition gets its own attribute group: the old one plus minsize
     groups = dict(re.findall(r"^attributes #(\d+) = \{ (.*) \}$", ir, re.M))
     nxt = max(map(int, groups)) + 1 if groups else 0
-    made = {}
+    made, kept = {}, {}
 
     def mark(m):
         nonlocal nxt
         n = IR_DEF.match(m.group(0)).group(1)
-        if n not in pick:
-            return m.group(0)
         g = m.group(1)
+        if n not in pick:
+            if unit:
+                return m.group(0)
+            if g not in kept:         # (the unity build: no machine outlining in what an interrupt may run)
+                kept[g] = nxt
+                nxt += 1
+            return m.group(0)[:m.start(1) - m.start(0)] + str(kept[g]) + m.group(0)[m.end(1) - m.start(0):]
         if g not in made:
             made[g] = nxt
             nxt += 1
@@ -305,11 +429,18 @@ def main(src, dst, unit=None):
         ir = ram_place(ir, RAM_SETS[unit][0], RAM_SETS[unit][1], groups, made)
     if unit:
         ir = share_math(ir, pick)
+    else:
+        minsize_g = {g for g, a in groups.items() if "minsize" in a.split()}
+        u_cold = pick | {n for n, (h, _) in funcs.items()
+                         if (mm := re.search(r" #(\d+) ", h)) and mm.group(1) in minsize_g}
+        ir = share_math(ir, u_cold)
     for g, new in made.items():
         a = groups[g] if "optsize" in groups[g].split() else "optsize " + groups[g]
         if unit and "noinline" not in a.split():
             a = "noinline " + a           # (inlined, a cold function would take its hot caller's code with it)
         ir += f"\nattributes #{new} = {{ minsize {a} }}\n"
+    for g, new in kept.items():
+        ir += f"\nattributes #{new} = {{ nooutline {groups[g]} }}\n"
     Path(dst).write_text(ir)
     if unit:
         print(f"size: {unit}: {len(pick)} functions built for size")

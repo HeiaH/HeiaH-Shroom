@@ -155,10 +155,17 @@ void app_panic(void)
     engine_transport(0);
     engine_panic();
 }
-void app_ui_init(void)                              /* boot; again after an update that did not happen, a restore */
-{
-    res_load();
 #if LOOM_CARD
+#define CARD_CACHE_NB 2                             /* pool blocks lent to the card's sector cache while it starts (4 KB:
+                                                     * 7 sectors and their tags; its start's reads 3,008 -> ~700 with
+                                                     * 8, 2026-12-11) */
+static void card_up(void)                           /* the card (or the USB drive) started: its files read, as at boot */
+{
+    uint32_t f = plat_lock();
+    const int lent = synth_cs_lend(SY, CARD_CACHE_NB);   /* (none free: the start as before, uncached) */
+    plat_unlock(f);
+    if (lent >= 0)
+        plat_sd_cache(efx_pool[lent], CARD_CACHE_NB * sizeof efx_pool[0]);
     if (plat_sd_start() == 0)                       /* the card: the slots' files (main loop from here: docs/SD.md) */
     {
         lproj_mount();                              /* (the projects not open: on the card, lproj.c) */
@@ -167,6 +174,194 @@ void app_ui_init(void)                              /* boot; again after an upda
         lcard_boot();                               /* (the project's samples: its table) */
     } else
         cse_gone();
+    plat_sd_cache(0, 0);
+    if (lent >= 0) {
+        f = plat_lock();
+        synth_cs_unlend(lent, CARD_CACHE_NB);
+        plat_unlock(f);
+    }
+}
+static void card_down(void)                         /* the card gone (the USB drive pulled, the drive changed) */
+{
+    lproj_gone();
+    cse_gone();
+    plat_sd_stop();
+}
+#endif
+#if FM1B_USB_DRIVE
+/* SETTINGS' USB PORT (standard: a computer's device; host) and, with host, CARD: the m-card (the port hosts a USB-MIDI
+ * device) or a USB drive (the card; fm1.toml usb_drive, base plat_drive_*). The FM-1 starts as a computer's device all
+ * the same (the installer, the card files): the host starts DRIVE_GRACE_MS later if no computer set it up meanwhile. A
+ * drive found, its files are read as a card's at boot; pulled, its samples go silent */
+#define DRIVE_GRACE_MS 3000u
+static uint32_t drive_wait;                         /* plat_ms | 1 of the start, while the grace runs */
+static int want_host(void) { return (proj.rsv[9] & (USB_HOST_ON | DRIVE_USB)) != 0; }
+static int want_drive(void) { return (proj.rsv[9] & DRIVE_USB) != 0; }
+static void port_host(void)                         /* the port a host now: the drive's, or the MIDI devices' */
+{
+    if (want_drive())
+        plat_drive_select(PLAT_DRIVE_USB);
+    else
+        plat_usb_host(1);
+}
+static void drive_found(void);
+void app_usb_port(void)                             /* USB PORT or CARD changed (ui.c): applied at once */
+{
+    drive_wait = 0;
+    if (want_drive() != (plat_drive() == PLAT_DRIVE_USB)) {
+        card_down();
+        plat_drive_select(want_drive() ? PLAT_DRIVE_USB : PLAT_DRIVE_MCARD);   /* (the m-card's: the host off) */
+        if (!want_drive())
+            card_up();
+        else if (plat_drive_usb())
+            drive_found();                          /* (a drive the host found while CARD was the m-card: no second
+                                                     * message comes for it) */
+    } else if (!want_drive() && plat_sd_state() != 1)
+        card_up();                                  /* (CARD was the drive, never looked for: a computer on the port since
+                                                     * the start; the m-card not read yet) */
+    if (!want_drive())
+        plat_usb_host(want_host());
+}
+#if FM1B_SD_PROF && FM1B_SD_CHECK
+/* a test build's bench of each USB drive found (no computer on the port meanwhile): 64 reads of 16 blocks in a row,
+ * then 64 single blocks at random places; card_stat.py drivebench reads them once the port is a computer's again */
+uint32_t drive_bench_o[2][13], drive_bench_n;
+void ck_bench(uint32_t rnd, uint32_t k, uint32_t n, uint32_t hw, uint32_t *o);
+/* and on the drive itself, /usbbench.txt (card_stat.py drivebench --file F): the bench, then the drive's counters
+ * (plat_drive_stats), the file written again every 10 s while nothing plays. Raw numbers, fm1_ticks (24 a us) */
+static char *db_num(char *p, uint32_t v)
+{
+    char t[10];
+    int n = 0;
+    do
+        t[n++] = (char)('0' + v % 10u);
+    while ((v /= 10u) != 0 && n < 10);
+    *p++ = ' ';
+    while (n)
+        *p++ = t[--n];
+    return p;
+}
+static void drive_file(void)
+{
+    static char b[400];
+    uint32_t st[9];
+    char *p = b;
+    FIL f;
+    UINT w;
+    plat_drive_stats(st);
+    for (int r = 0; r < 3; r++) {
+        static const char *const NAME[3] = {"seq16", "rand1", "stats"};
+        for (const char *s = NAME[r]; *s; s++)
+            *p++ = *s;
+        for (int i = 0; i < (r < 2 ? 13 : 9); i++)
+            p = db_num(p, r < 2 ? drive_bench_o[r][i] : st[i]);
+        *p++ = '\n';
+    }
+    if (f_open(&f, "/usbbench.txt", FA_CREATE_ALWAYS | FA_WRITE) == FR_OK) {
+        f_write(&f, b, (UINT)(p - b), &w);
+        f_close(&f);
+    }
+}
+static void drive_bench(void)
+{
+    memset(drive_bench_o, 0, sizeof drive_bench_o);
+    ck_bench(0, 16, 64, 0, drive_bench_o[0]);
+    ck_bench(1, 1, 64, 0, drive_bench_o[1]);
+    drive_bench_n++;
+    drive_file();
+}
+#endif
+static void drive_found(void)                       /* a USB drive on the host, CARD the drive: the card */
+{
+    card_up();
+#if FM1B_SD_PROF && FM1B_SD_CHECK
+    if (plat_sd_state() == 1)
+        drive_bench();                      /* (a test build: the USB port the drive's, card_stat.py reads them later) */
+#endif
+    if (plat_sd_state() == 1)
+        say("USB DRIVE", "ready");
+    else
+        say_no("USB DRIVE", plat_sd_what(plat_sd_state()));
+}
+static void drive_poll(void)
+{
+    static uint32_t no_pc;                          /* plat_ms | 1 since no computer is on the port (CARD on USB drive,
+                                                     * the port still a device) */
+    int m;
+    if (drive_wait && plat_ms() - drive_wait >= DRIVE_GRACE_MS) {
+        drive_wait = 0;
+        if (!plat_usb_session())
+            port_host();
+        else
+            say_no("USB HOST", "on a computer");   /* (the computer unplugged: the host started, below) */
+    }
+    if (!drive_wait && want_host() && plat_drive() != PLAT_DRIVE_USB && plat_usb_host_state() == USBH_OFF) {
+        if (plat_usb_alive())                    /* (a computer at boot, then unplugged: the drive looked for once */
+            no_pc = 0;                              /* none has been on the port for the grace; 2026-12-11: CARD had */
+        else if (!no_pc)                            /* to be set to m-card and back) */
+            no_pc = plat_ms() | 1u;
+        else if (plat_ms() - no_pc >= DRIVE_GRACE_MS) {
+            no_pc = 0;
+            port_host();
+        }
+    }
+#if FM1B_SD_PROF && FM1B_SD_CHECK
+    {   /* (a test build: the counters to the drive's file every 10 s while nothing plays) */
+        static uint32_t last;
+        if (plat_drive() == PLAT_DRIVE_USB && plat_sd_state() == 1 && drive_bench_n && !seq.playing &&
+            !card_streaming() && plat_ms() - last >= 10000u) {
+            last = plat_ms();
+            drive_file();
+        }
+    }
+#endif
+    m = plat_usb_host_msg();
+    if (plat_usb_lost())                            /* (a MIDI device's session over: the notes its keys held) */
+        for (int t = 0; t < NTRK; t++)
+            engine_keys_off(t);
+    {
+        extern volatile uint8_t synth_cs_big;   /* (synth.c: the pump's 16-sector buffer, the drive's only) */
+        synth_cs_big = plat_drive() == PLAT_DRIVE_USB;
+    }
+    {   /* the host's messages, CARD either way: a MIDI device plays (one device at a time); CARD the USB drive, a drive
+         * found is the card and a session lost with the card up is the drive's */
+        static const char *const MSG[][2] = {{0, 0}, {"USB HOST", "plug in a device"}, {0, 0},
+                                             {"USB MIDI", "connected"}, {"NOT SUPPORTED", "not MIDI or a drive"},
+                                             {"NOT SUPPORTED", "a low-speed device"}, {"USB MIDI", "lost"},
+                                             {"USB DRIVE", "set CARD to USB drive"}};
+        const int drv = plat_drive() == PLAT_DRIVE_USB;
+        if (drv && m == USBH_MSG_DRIVE) {
+            drive_found();
+        } else if (drv && m == USBH_MSG_LOST && plat_sd_state() == 1) {
+            card_down();
+            say_no("USB DRIVE", "lost");
+        } else if (m > USBH_MSG_NONE && m <= USBH_MSG_DRIVE && MSG[m][0]) {
+            if (m == USBH_MSG_MIDI || m == USBH_MSG_ON)
+                say(MSG[m][0], MSG[m][1]);
+            else
+                say_no(MSG[m][0], MSG[m][1]);
+        }
+    }
+}
+#endif
+void app_ui_init(void)                              /* boot; again after an update that did not happen, a restore */
+{
+    res_load();
+#if FM1B_USB_DRIVE
+    if (want_drive()) {                             /* the USB drive: looked for after the grace (drive_poll) */
+        if (plat_drive() == PLAT_DRIVE_USB)
+            card_up();                              /* (again after a restore: the drive already the card) */
+        else {
+            card_down();
+            drive_wait = plat_ms() | 1u;
+        }
+    } else {
+        card_up();
+        if (want_host() && plat_usb_host_state() == USBH_OFF)
+            drive_wait = plat_ms() | 1u;            /* (the m-card, and the host for MIDI devices after the grace) */
+    }
+#elif LOOM_CARD
+    card_up();
 #endif
     ui_init();
 }
@@ -235,6 +430,29 @@ void ck_start(int on)
     if (on && cs_open("/samples/sdck.wav", &ck.src, 0) == 0 && ck.src.nrun)
         ck.on = 1;
 }
+#if FM1B_SD_PROF
+/* the bench (tools/card_stat.py bench): n reads of k sectors, one after another from sector 1 << 18 or at random places in
+ * the 1 << 20 sectors from there (512 MB; within a smaller drive), each timed, on the drive selected (Setup's CARD); o[] plat_sd_bench's, then 10 all their time, 11 the longest,
+ * 12 errors */
+void ck_bench(uint32_t rnd, uint32_t k, uint32_t n, uint32_t hw, uint32_t *o)
+{
+    uint32_t x = 12345u;
+    for (uint32_t i = 0; i < n; i++) {
+        x = x * 1664525u + 1013904223u;
+        uint32_t lba = (1u << 18) + (rnd ? (x >> 12) % ((1u << 20) - k) : i * k);
+        const uint32_t end = plat_sd_sectors();
+        if (end > k && lba > end - k)            /* (a drive smaller than 640 MB: its own sectors) */
+            lba %= end - k;
+        const uint32_t t0 = plat_cycles();
+        const int rc = plat_sd_bench(lba, k, (int)hw, o);
+        const uint32_t dt = plat_cycles() - t0;
+        o[10] += dt;
+        if (dt > o[11])
+            o[11] = dt;
+        o[12] += rc != 0;
+    }
+}
+#endif
 void ck_counts(uint32_t *v)
 {
     uint32_t a[5] = {0};
@@ -294,21 +512,21 @@ static void ck_tick(void)
     }
 }
 #endif
-static cs_stream_t *card_list[NCS];
+static cs_stream_t *card_list[NCS + 1];         /* (the last: AUDITION's file, engine.c aud_st) */
 /* (fm1-base gfx.c, after each strip of a frame) a stream short of frames refilled before the next strip: a frame of
  * 50 ms (keys played: lights, steps) held every read off for all of it, and new notes started dry (2026-12-08) */
 #define CS_STRIP_LEAD 0.06f
 void app_blit_gap(void)
 {
-    if (card_list[0] && plat_sd_state() == 1 && card_streaming() && cs_lead(card_list, NCS, CS_STRIP_LEAD) < 0.0f)
-        cs_pump(card_list, NCS, 4u);
+    if (card_list[0] && plat_sd_state() == 1 && card_streaming() && cs_lead(card_list, NCS + 1, CS_STRIP_LEAD) < 0.0f)
+        cs_pump(card_list, NCS + 1, 4u);
 }
 static void card_gap_pump(void)                  /* (in a flash erase's or write's pauses: a stream short of frames kept
                                                   * up; not at every pause: they come every 0.2 ms, and pumping each one
                                                   * made a write of 1 KB take ~38 ms, the main loop held up, 2026-12-09) */
 {
-    if (plat_sd_state() == 1 && card_streaming() && cs_lead(card_list, NCS, CS_STRIP_LEAD) < 0.0f)
-        cs_pump(card_list, NCS, 2u);
+    if (plat_sd_state() == 1 && card_streaming() && cs_lead(card_list, NCS + 1, CS_STRIP_LEAD) < 0.0f)
+        cs_pump(card_list, NCS + 1, 2u);
 }
 /* the card's budget fitted to what it gives now: a stream dry past its start in the last second (the card, or the main
  * loop under a heavy render, too slow for the voices) a stereo voice less, down to three; five seconds clean, half a
@@ -339,6 +557,7 @@ void app_loop(void)
     if (!list[0]) {
         for (int i = 0; i < NCS; i++)
             list[i] = &smp_cs[i];
+        list[NCS] = &aud_st;
         plat_erase_gap(card_gap_pump);
     }
     static uint32_t last, seen_gen[NCS], seen_dry[NCS], t_gen[NCS];
@@ -395,7 +614,7 @@ void app_loop(void)
     cs_stat.pumps++;
     uint32_t t0 = plat_cycles(), t1;
     if (plat_sd_state() == 1)
-        cs_pump(list, NCS, CS_PUMP_SEC);
+        cs_pump(list, NCS + 1, CS_PUMP_SEC);
     t1 = plat_cycles();
     card_loop_part[0] = t1 - t0;
     cse_tick();                                     /* (the slots' slice starts kept as the slice tracks want them) */
@@ -414,11 +633,11 @@ void app_loop(void)
 /* a card sample sounding (autosave waits: a flash write would hold the pump up and run the streams dry) */
 int card_streaming(void)
 {
-    return cs_streaming();               /* (one still waiting for its ring too, so a packed copy never replaces a
+    return cs_streaming() || aud.on;     /* (one still waiting for its ring too, so a packed copy never replaces a
                                           * slot under a note just begun: 2026-12-06) */
 }
 #endif
-#if FM1B_USB_HOST
+#if FM1B_USB_HOST && !FM1B_USB_DRIVE
 /* the USB MIDI host (Setup's USB PORT): what changed, said; a session's end releases the notes its keys held (off
  * since 0.19, fm1.toml usb_host: its 3.8 KB of flash for the engines) */
 static void usb_host_poll(void)
@@ -443,14 +662,10 @@ void app_frame(void)
 #if LOOM_CARD
     {   /* a card stream short of frames: no drawing (the screen shares the card's bus), the input still read, for
          * CS_SCREEN_OFF_MS at most */
-        static cs_stream_t *list[NCS];
         static uint32_t off_since, drawn;
-        if (!list[0])
-            for (int i = 0; i < NCS; i++)
-                list[i] = &smp_cs[i];
         const uint32_t now = plat_ms();
         uint32_t every = CS_SCREEN_EVERY_MS;
-        if (cs_lead(list, NCS, CS_SCREEN_LEAD) < 0.0f) {
+        if (card_list[0] && cs_lead(card_list, NCS + 1, CS_SCREEN_LEAD) < 0.0f) {
             if (!off_since)
                 off_since = now | 1u;
             if (now - off_since < CS_SCREEN_OFF_MS) {
@@ -471,8 +686,11 @@ void app_frame(void)
     plat_usb_audio_full(proj.usb_full != 0);        /* Setup's USB AUDIO: follows the knob, full, or stereo (full,
                                                      * the master alone) */
     eng_usb_stereo = proj.usb_full == 2;
-#if FM1B_USB_HOST
+#if FM1B_USB_HOST && !FM1B_USB_DRIVE
     usb_host_poll();
+#endif
+#if FM1B_USB_DRIVE
+    drive_poll();
 #endif
 #if LOOM_CARD
     const uint32_t t0 = plat_cycles();

@@ -163,6 +163,39 @@ void patterns_init(patterns_t *P)
     modpats_init(P);
 }
 
+/* ----------------------------------------------------- the time signature --- */
+void lens_get(const patterns_t *P, lens_t *l)
+{
+    for (int k = 0; k < NPATT; k++) {
+        for (int t = 0; t < NSEQT; t++)
+            l->pat[t][k] = P->pat[t][k].nst;
+        l->mod[k] = P->mod[k].nst;
+        l->weave[k] = P->weave[k].len;
+    }
+}
+/* n steps of scale ts, max at most (n as it is when no whole bars) */
+static int meter_len(int n, int ts, int from, int to, int max)
+{
+    static const uint8_t HALVES[NTS] = {1, 2, 4, 6, 8, 10, 12, 16, 32};   /* (seq.c TS_HALVES) */
+    const int h = HALVES[ts < NTS ? ts : TS_1], a = METER_SIX[meter_of(from)] * 2, b = METER_SIX[meter_of(to)] * 2;
+    int bars = n * h / a;
+    if (n * h % a)
+        return n;
+    while (bars > 0 && (bars * b / h > max || bars * b % h))
+        bars--;
+    return bars > 0 ? bars * b / h : n;
+}
+void meter_fit(patterns_t *P, const lens_t *l, int from, int to, int weave)
+{
+    for (int k = 0; k < NPATT; k++) {
+        for (int t = 0; t < NSEQT; t++)
+            tp_len_set(&P->pat[t][k], meter_len(l->pat[t][k] ? l->pat[t][k] : PAT_STEPS, P->pat[t][k].scale, from, to, PAT_STEPS));
+        md_len_set(&P->mod[k], meter_len(l->mod[k] ? l->mod[k] : MOD_STEPS, P->mod[k].scale, from, to, MOD_STEPS));
+        if (weave)
+            P->weave[k].len = (uint8_t)meter_len(l->weave[k], TS_1, from, to, WV_NSTEP);
+    }
+}
+
 /* ---------------------------------------------------------- the MOD track --- */
 void modpats_init(patterns_t *P)
 {
@@ -317,50 +350,42 @@ int step_has_lock(const lane_t *L, int trk, int pat, int step)
     return 0;
 }
 
+int lane_val(const lane_t *L, int n, int trk, int pat, unsigned param, int step)
+{
+    if (step >= 0 && step < NQUART * PAGE_STEPS)
+        for (int k = 0; k < n; k++)
+            if (lane_on(&L[k], step) && L[k].param == param && L[k].trk == trk && L[k].pat == pat)
+                return L[k].val[LV(step)];
+    return LOCK_NONE;
+}
+
+int drum_len(const lane_t *L, int trk, int pat, int sound)
+{
+    int v = lane_val(L, NLANE, trk, pat, LANE_DLEN, sound);
+    return v == LOCK_NONE ? 0 : v;
+}
+
 int step_tune(const lane_t *L, int trk, int pat, int step)
 {
-    int k;
-    if (step < 0 || step >= NQUART * PAGE_STEPS)
-        return 0;
-    for (k = 0; k < NLANE; k++)
-        if (lane_on(&L[k], step) && L[k].param == LANE_TUNE && L[k].trk == trk && L[k].pat == pat)
-            return L[k].val[LV(step)] == LOCK_NONE ? 0 : (int)L[k].val[LV(step)] - TUNE_0;
-    return 0;
+    int v = lane_val(L, NLANE, trk, pat, LANE_TUNE, step);
+    return v == LOCK_NONE ? 0 : v - TUNE_0;
 }
 
 int step_tune_own(const lane_t *L, int trk, int pat, int step, int sound)
 {
-    int k;
-    if (step < 0 || step >= NQUART * PAGE_STEPS)
-        return LOCK_NONE;
-    for (k = 0; k < NLANE; k++)
-        if (lane_on(&L[k], step) && L[k].param == LANE_TUNE0 + (unsigned)sound && L[k].trk == trk && L[k].pat == pat)
-            return L[k].val[LV(step)];
-    return LOCK_NONE;
+    return lane_val(L, NLANE, trk, pat, LANE_TUNE0 + (unsigned)sound, step);
 }
 
 int step_vel(const lane_t *L, int trk, int pat, int step, int sound)
 {
-    int k;
-    if (step < 0 || step >= NQUART * PAGE_STEPS)
-        return 0;
-    for (k = 0; k < NLANE; k++)
-        if (lane_on(&L[k], step) && L[k].param == LANE_VEL0 + (unsigned)sound && L[k].trk == trk && L[k].pat == pat)
-            return L[k].val[LV(step)] == LOCK_NONE ? 0 : L[k].val[LV(step)];
-    return 0;
+    int v = lane_val(L, NLANE, trk, pat, LANE_VEL0 + (unsigned)sound, step);
+    return v == LOCK_NONE ? 0 : v;
 }
 
 const hit_t *step_hit(const patterns_t *P, int trk, int pat, int step, int sound)
 {
-    int k;
-    if (step < 0 || step >= NQUART * PAGE_STEPS || sound < 0 || sound >= NDRUM)
-        return 0;
-    for (k = 0; k < NLANE; k++) {
-        const lane_t *l = &P->lane[k];
-        if (lane_on(l, step) && l->param == LANE_HIT0 + (unsigned)sound && l->trk == trk && l->pat == pat)
-            return l->val[LV(step)] < NHIT && !hit_plain(&P->hit[l->val[LV(step)]]) ? &P->hit[l->val[LV(step)]] : 0;
-    }
-    return 0;
+    int v = sound < 0 || sound >= NDRUM ? (int)LOCK_NONE : lane_val(P->lane, NLANE, trk, pat, LANE_HIT0 + (unsigned)sound, step);
+    return v < NHIT && !hit_plain(&P->hit[v]) ? &P->hit[v] : 0;
 }
 
 /* a random pattern's pitch-class pool: val[0] the low eight bits, val[1] the top four (one lane for the
@@ -392,7 +417,7 @@ void lane_pool_free(lane_t *L, int trk)
 {
     int k;
     for (k = 0; k < NLANE; k++)
-        if (L[k].used && L[k].trk == trk && lane_is_pool(L[k].param))
+        if (L[k].used && L[k].trk == trk && L[k].param == LANE_POOL)
             lane_clear(L, k);
 }
 

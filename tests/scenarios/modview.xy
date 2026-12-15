@@ -95,7 +95,7 @@ knob 3 d 90
 knob 3 s 64
 knob 3 r 90
 turn SELECT -1
-expect page Envelope
+expect page Amp_env
 wait 100
 expect envdot -1
 play 3 C4 on
@@ -120,11 +120,9 @@ wait 6000
 expect envdot -1
 # Setup's MOD VIEW row (the FM-1's setting, as the theme): off, and the Filter page's curve stays at the knob
 tap GLO
-turn SELECT 8
-expect page Setup
 tap SEL
 listen
-row MOD VIEW
+row SHOW MODULATION
 wait 50
 turn ALGO -1
 wait 100
@@ -160,10 +158,8 @@ reboot
 wait 400
 expect modview 0
 tap GLO
-turn SELECT 8
-expect page Setup
 tap SEL
-row MOD VIEW
+row SHOW MODULATION
 wait 50
 turn ALGO 1
 wait 100

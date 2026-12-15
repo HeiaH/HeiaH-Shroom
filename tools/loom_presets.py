@@ -97,7 +97,7 @@ def level_fit(lines, track=2, target=LEVEL_DB):
 
 KIT_PUT, USER_GET, KIT_GET, KIT_NAMES = 0x1F, 0x20, 0x21, 0x22
 NUSER, NKITS = 64, 8
-KIT_LEN, KIT_LEN16 = 321, 315
+KIT_LEN, KIT_LEN17, KIT_LEN16 = 343, 321, 315   # a kit's bytes: presets formats 21, 17..20, 11..16
 
 
 def preset_len(fmt):
@@ -139,13 +139,14 @@ def name_of(data):
 
 def backup_items(b):
     """a LOOM-8 backup (.loom8, any version) -> [(kind, fmt, bytes)]: its user presets (OBJ_UP0, OBJ_UP1 from presets
-    format 19; the presets object's 16 before) and its kits (the presets object's: KIT_LEN from 17, KIT_LEN16 from 11),
+    format 19; the presets object's 16 before) and its kits (the presets object's: KIT_LEN from 21, KIT_LEN17 from 17, KIT_LEN16 from 11),
     each as it was saved, in its format (LOOM-8 makes an older one its own when it takes it)"""
     if b[:4] != b"LM8B":
         raise ValueError("not a LOOM-8 backup")
     n, pos, objs = struct.unpack("<H", b[6:8])[0], 16, {}
     for _ in range(n):
         oid, ln = struct.unpack("<HH", b[pos:pos + 4])
+        ln = 0 if ln == 0xFFFF else ln                   # (left out: fm1-base backup.c BU_LEFT)
         objs[oid] = b[pos + 8:pos + 8 + ln]
         pos += 8 + ln
     out = []
@@ -160,7 +161,7 @@ def backup_items(b):
             f = struct.unpack("<I", u[:4])[0]
             pl = preset_len(f)
             out += [(USER_PUT, f, u[4 + k * pl:4 + (k + 1) * pl]) for k in range(32) if len(u) >= 4 + (k + 1) * pl]
-    kat, kl = (4, KIT_LEN) if pfmt >= 19 else (4 + 16 * 79, KIT_LEN) if pfmt >= 17 else \
+    kat, kl = (4, KIT_LEN if pfmt >= 21 else KIT_LEN17) if pfmt >= 19 else (4 + 16 * 79, KIT_LEN17) if pfmt >= 17 else \
               (4 + 16 * preset_len(pfmt), KIT_LEN16) if pfmt >= 11 else (0, 0)
     for k in range(NKITS if kat else 0):
         img = pr[kat + k * kl:kat + (k + 1) * kl]

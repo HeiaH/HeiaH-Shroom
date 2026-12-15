@@ -46,7 +46,7 @@ function keyboard() {
     if (t !== document.body && t !== document.documentElement && !controls.contains(t)) return;   // the page's fields
     const hit = t.closest ? t.closest(".hit") : null;
     if (hit && hit.classList.contains("knob") && KNOB_KEYS.has(e.key)) return;   // a knob turns with its keys
-    if (hit && hit !== clicked && (e.key === " " || e.key === "Enter")) return;   // reached with Tab: presses it
+    if (hit && !hit.classList.contains("knob") && hit !== clicked && (e.key === " " || e.key === "Enter")) return;   // reached with Tab: presses it
     if (e.code === "ArrowUp" || e.code === "ArrowDown") {
       turn(knobs.SELECT, e.code === "ArrowUp" ? 1 : -1);
       e.preventDefault(); e.stopPropagation();
