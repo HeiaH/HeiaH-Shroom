@@ -1084,7 +1084,7 @@ static int settings_unpack(int n)
         if (fmt == 39 && end + 4 + sizeof proj.routes <= (uint32_t)n && get32(io_buf + end) == 0x3130584d) {
             const int8_t *r = (const int8_t *)io_buf + end + 4;
             for (int j = 0; j < 16; ++j, r += 4)
-                if ((unsigned)r[0] <= 28 && (unsigned)r[1] < LIVE_DESTS &&
+                if ((unsigned)r[0] <= LIVE_SOURCES && (unsigned)r[1] < LIVE_DESTS &&
                     r[2] >= -100 && r[2] <= 100 && (unsigned)r[3] <= 24)
                     memcpy(proj.routes[j], r, 4);
         }

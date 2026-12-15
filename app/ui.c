@@ -2500,9 +2500,20 @@ static void key_down(int k)
     }
     if (p == P_THROWS) {
         if (k >= 24) live_command(k);
+        else if (routing()) {
+            /* Tap a physical key to learn it, tap again to alternate Key / Only. */
+            int8_t *source = proj.routes[live.row];
+            *source = k + (*source == k + 5 ? 29 : 5);
+            ui.kmode[k] = KM_IDLE;
+            mark_dirty();
+        }
         else if (!live.back) {
             live.keys |= 1u << k;
             ui.kmode[k] = KM_LIVE;
+            /* OnlyN suppresses the native gesture for the whole press. */
+            for (int i = 0; i < 16; ++i)
+                if (proj.routes[i][0] == k + 29) return;
+            live.native |= 1u << k;
             engine_punch(punch_of_key(k), 1, -1);
         }
         return;
@@ -2693,8 +2704,9 @@ static void key_up(int k)
         weave_key(k, 0);
         break;
     case KM_LIVE:
-        if (live.keys & (1u << k)) engine_punch(punch_of_key(k), 0, -1);
+        if (live.native & (1u << k)) engine_punch(punch_of_key(k), 0, -1);
         live.keys &= ~(1u << k);
+        live.native &= live.keys;
         break;
     case KM_PUNCH:
         punch_key(k, 0);
@@ -4216,7 +4228,7 @@ static void knob_do(int k, int32_t e)
     switch (ui.page) {
     case P_THROWS:
         if (routing()) {
-            static const int maxval[] = {28,LIVE_DESTS-1,100,24};
+            static const int maxval[] = {LIVE_SOURCES,LIVE_DESTS-1,100,24};
             int8_t *v = &proj.routes[live.row][k];
             *v = clampi(*v + (k == 2 ? e : one), k == 2 ? -100 : 0, maxval[k]);
             mark_dirty();

@@ -2616,18 +2616,18 @@ static void page_knobs(knob_t *k)
         static const char *const names[] = {"Build","Space","Move","Fill"};
         if (routing()) {
             int8_t *r = proj.routes[live.row];
-            kn(k, "Source", r[0], 28);
+            kn(k, "Source", r[0], LIVE_SOURCES);
             int d = r[1];
             kn(k+1, "Target", d, LIVE_DESTS-1);
             if (d < 2) s_cat(k[1].val, d ? "Sn FX2" : "DrFilt");
             else {
                 char *v = k[1].val;
                 *v++ = 'T';
-                *v++ = '1' + (d < 10 ? d-2 : (d-10)/5);
-                s_cat(v, d < 10 ? " Wv" : live_dest[d%5]);
+                *v++ = '1' + (d < 10 ? d-2 : live_track(d));
+                s_cat(v, d < 10 ? " Wv" : live_dest[live_control(d)]);
             }
             if (r[0] <= 4) s_cat(k->val, r[0] ? names[r[0]-1] : "off");
-            else num_i(r[0]-4, s_cat(k->val, "Key"));
+            else num_i((r[0]-5)%24+1, s_cat(k->val, r[0] > 28 ? "Only" : "Key"));
             kn(k+2, "Depth", r[2], 100);
             kn(k+3, "Gate", r[3], 24);
         } else

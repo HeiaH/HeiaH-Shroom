@@ -497,6 +497,7 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "buildlevel")) { *got = live.level[0]; return 1; }
     if (!strcmp(what, "dropready")) { *got = live.armed; return 1; }
     if (!strcmp(what, "macro_weave")) { *got = seq.wv_macro; return 1; }
+    if (!strcmp(what, "live_offset")) { *got = live.sent[proj.routes[live.row][1]]; return 1; }
     if (!strcmp(what, "route1")) { *got = proj.routes[0][2]; return 1; }
     if (!strcmp(what, "snaremod")) { *got = live.sent[1]; return 1; }
     if (!strcmp(what, "seqlive")) {

@@ -1,4 +1,6 @@
-Aktueller Stand [0.4.3 – Live-Matrix und WEAVE](SHROOM-043.md)
+Aktueller Stand [0.4.4 – Throws direkt zuweisen](SHROOM-044.md)
+
+Vorheriger Stand [0.4.3 – Live-Matrix und WEAVE](SHROOM-043.md)
 
 Vorheriger Stand [0.4.2 – Conductor, Tastenlicht und SEQ-Hilfe](SHROOM-042.md)
 
