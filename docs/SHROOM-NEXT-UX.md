@@ -1,4 +1,6 @@
-Aktueller Stand [0.4.5 – Speicher und Stabilität](SHROOM-045.md)
+Aktueller Stand [0.4.6 – Live-Eingabe und Erste Nacht](SHROOM-046.md)
+
+Vorheriger Stand [0.4.5 – Speicher und Stabilität](SHROOM-045.md)
 
 Vorheriger Stand [0.4.4 – Throws direkt zuweisen](SHROOM-044.md)
 
