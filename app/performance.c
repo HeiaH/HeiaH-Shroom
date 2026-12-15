@@ -5,8 +5,20 @@ static int live_track(int d) { return d < 50 ? (d-10)/5 : (d-50)/8; }
 static int live_control(int d) { return d < 50 ? d%5 : 5 + (d-50)%8; }
 /* Short labels for the four knob fields. */
 static const char *const live_dest[] = {"Vol","FX1","FX2","Cut","Res","Atk","Dec","Sus","Rel","Env","LFO","Mx1","Mx2"};
+/* Only the 16 routes can produce offsets. Keep one slot per distinct destination. */
+enum { LIVE_ROWS = sizeof proj.routes / sizeof proj.routes[0] };
+typedef struct {
+    int16_t value[LIVE_ROWS];
+    uint8_t dest[LIVE_ROWS], count;
+} live_values_t;
+static int live_find(const live_values_t *v, int d)
+{
+    int i = 0;
+    while (i < v->count && v->dest[i] != d) ++i;
+    return i;
+}
 static struct {
-    int16_t sent[LIVE_DESTS];
+    live_values_t sent;
     int row, target, armed, back, entered;
     uint32_t keys, native, start;
     uint8_t level[4], from[4];
@@ -56,9 +68,11 @@ static void live_command(int k)
 }
 static void live_tick(void)
 {
-    int32_t sum[LIVE_DESTS] = {0};
+
     int active = ui.page == P_THROWS;
     if (!active && !live.entered) return;
+    live_values_t next = {0};
+    int32_t sum[LIVE_ROWS] = {0}; /* full precision until all contributions are combined */
     live.entered = active;
     if (!active || (live.armed && (!playing() || cur_scene() == live.target))) {
         if (live.armed && playing() && cur_scene() != live.target)
@@ -74,21 +88,36 @@ static void live_tick(void)
     }
     if (active) {
         if (!pats.scene[live.target].used) live.target = cur_scene();
-        for (int i = 0; i < 16; ++i) {
+        for (int i = 0; i < LIVE_ROWS; ++i) {
             const int8_t *r = proj.routes[i];
             if (!r[0] || (r[3] && !(live.keys & (1u << (r[3]-1))))) continue;
             int x = r[0] <= 4 ? live.level[r[0]-1] : (live.keys >> ((r[0]-5)%24) & 1u) * 100;
             if (r[0] == 1 && r[1] == 15) x = clampi(2*x-100, 0, 100);
-            sum[r[1]] += x * r[2];
+            int contribution = x * r[2];
+            if (!contribution) continue;
+            int j = live_find(&next, r[1]);
+            if (j == next.count) next.dest[next.count++] = r[1];
+            sum[j] += contribution;
         }
     }
     unsigned weave = 0;
-    for (int i = 0; i < LIVE_DESTS; ++i) {
-        int v = sum[i] / 100;
-        if (i >= 2 && i < 10) {
-            unsigned bit = 1u << (i-2);
+    for (int j = 0; j < next.count; ++j) {
+        int d = next.dest[j], v = sum[j] / 100;
+        if (d >= 2 && d < 10) {
+            unsigned bit = 1u << (d-2);
             if (v >= ((seq.wv_macro & bit) ? 50 : 60)) weave |= bit;
-        } else if (v != live.sent[i]) live_mod(i, live.sent[i] = v);
+        } else next.value[j] = v;
     }
+    /* Restore destinations that disappeared on key-up, rerouting or page exit. */
+    for (int j = 0; j < live.sent.count; ++j) {
+        int d = live.sent.dest[j];
+        if (live.sent.value[j] && live_find(&next, d) == next.count) live_mod(d, 0);
+    }
+    for (int j = 0; j < next.count; ++j) {
+        int d = next.dest[j], prev = live_find(&live.sent, d);
+        int old = prev < live.sent.count ? live.sent.value[prev] : 0;
+        if (next.value[j] != old) live_mod(d, next.value[j]);
+    }
+    live.sent = next;
     seq.wv_macro = weave;
 }

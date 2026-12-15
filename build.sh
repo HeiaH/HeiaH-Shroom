@@ -14,7 +14,7 @@ case $0 in */*) cd -- "${0%/*}";; esac      # (the repository: this script's fol
 : "${FM1B_OPEN_LDFLAGS=-O2 --icf=safe}" "${FM1B_OPEN_CFLAGS=-faddrsig}"
 # the machine outliner: runs of instructions the UI's code repeats, kept once (tools/size_fns.py marks the rest, all
 # an interrupt can reach, nooutline). 3 KB of flash (2026-12-13)
-: "${FM1B_OPEN_UNITY_CFLAGS=-mllvm -enable-machine-outliner}"
+: "${FM1B_OPEN_UNITY_CFLAGS=-mllvm -enable-machine-outliner -mllvm -machine-outliner-reruns=2 -mllvm -outliner-leaf-descendants -mllvm -tail-merge-threshold=1000 -mllvm -tail-merge-size=2}"
 export JIELI_TOOLCHAIN AC79_SDK FM1B_OPEN_LDFLAGS FM1B_OPEN_CFLAGS FM1B_OPEN_UNITY_CFLAGS
 PY="${PYTHON:-python3}"
 # a release leaves the diagnostics out (app/diag.h LOOM_DIAG; tools/gen_build.py), DEVTEST keeps them

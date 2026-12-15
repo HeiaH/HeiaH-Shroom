@@ -3033,7 +3033,7 @@ static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
 
 static __attribute__((noinline)) void draw_brain_steps_head(const brain_steps_head_t *head, int width)
 {
-    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0, 0, 0};
+    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0, 0};
     text_fit(6, -2, &LFONT_XS, head->harmony, width - 6, K_TEXT);
     text_fit(6, 13, &detail, head->routing, width - 6, K_DIM);
 }
@@ -5270,7 +5270,7 @@ static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_ba
 /* One bar on-screen; the full pattern determines which sounds have a lane. */
 static void draw_drum_grid(int trk)
 {
-    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0, 0};
+    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0};
     static const char *const compact_name[NDRUM] = {
         "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
     };

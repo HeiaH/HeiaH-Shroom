@@ -1,4 +1,6 @@
-Aktueller Stand [0.4.4 – Throws direkt zuweisen](SHROOM-044.md)
+Aktueller Stand [0.4.5 – Speicher und Stabilität](SHROOM-045.md)
+
+Vorheriger Stand [0.4.4 – Throws direkt zuweisen](SHROOM-044.md)
 
 Vorheriger Stand [0.4.3 – Live-Matrix und WEAVE](SHROOM-043.md)
 
