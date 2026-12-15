@@ -1783,6 +1783,9 @@ static void solo_end(void)
     ui.solo_lat = 0;
     ui.solo = 0;
 }
+static uint8_t seq_live;
+static uint32_t seq_tap_at;
+static uint8_t seq_tap_pending;
 #define SOLO_TWICE_MS 350u                       /* Mix: a track's key pressed again this soon after a tap: a double tap */
 /* the keys as a keyboard for the selected track (the play pages; Steps with SEQ held or while recording): they
  * play it and set what a step press writes; step record writes the cursor step */
@@ -2085,7 +2088,7 @@ static void key_down(int k)
             say("SOUND", DL_SOUND_NAME[ui.dsound]);
             return;
         }
-        if ((ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait) {   /* a keyboard: SEQ held, recording */
+        if (seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait) {   /* a keyboard: SEQ held, recording */
             keyboard_down(k);
             return;
         }
@@ -2239,7 +2242,7 @@ static void key_down(int k)
 static int key_plays(int k, int *tr, int *nt)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
-    const int recording = (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait;
+    const int recording = seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait;
     if (ui.ask || (ui.btn >> B_SAVE & 1u))
         return 0;
     if (!lst.open) {
@@ -2477,6 +2480,19 @@ static void button_down(int b)
 }
 static void button_up(int b)
 {
+    if (b == B_SEQ && !lst.open && !ui.ask && steps_page(ui.page) && !is_aux(sel_trk()) &&
+        !ui.held && !ui.chordmode && !ui.keys && plat_ms() - ui.btn_t[B_SEQ] < SOLO_TWICE_MS) {
+        if (seq_live || (seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
+            seq_live = !seq_live;
+            seq_tap_pending = 0;
+            say(seq_live ? "LIVE KEYS" : "STEP KEYS", 0);
+            return;
+        }
+        seq_tap_pending = 1;
+        seq_tap_at = plat_ms();
+    } else if (b != B_SEQ) {
+        seq_tap_pending = 0;
+    }
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
         ui.ask = 0;
         lst.open = 0;
@@ -5648,6 +5664,8 @@ static void input(void)
         } else {
             if (ui.card == i + 1u)
                 ui.card = 0;
+            if (i == B_SEQ && (ui.btn_used & m))
+                seq_tap_pending = 0;
             if (i == B_REC && ui.rec_held) {
                 rec_up();
                 continue;
@@ -5666,6 +5684,7 @@ static void input(void)
             if (keys >> i & 1u) {
                 ui.card = 0;
                 ui.btn_used |= btn;
+                seq_tap_pending = 0;
                 key_down((int)i);
                 tk_settle((int)i);
             } else {
@@ -6681,6 +6700,10 @@ void ui_frame(void)
 #endif
 #endif
     input();
+    if (!steps_page(ui.page) || is_aux(sel_trk())) {
+        seq_live = 0;
+        seq_tap_pending = 0;
+    }
     sl_tick();
     tk_predict();
     bt_poll();
