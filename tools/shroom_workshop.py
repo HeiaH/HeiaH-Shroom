@@ -1,4 +1,4 @@
-"""python3 tools/shroom_workshop.py build/check46 build/next046"""
+"""python3 tools/shroom_workshop.py build/check47b build/next047b"""
 import base64
 import subprocess
 import sys
@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True, parents=True)
 parts = []
 add = parts.append
 add("""<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Erste Nacht · SHROOM Next 0.4.6</title>
+<title>Erste Nacht · SHROOM Next 0.4.7b</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:820px;padding:5vw 16px;background:#0b1417;color:#e3eeee;font:18px/1.55 system-ui}
 h1,h2{line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(44px,9vw,84px);margin:16px 0}
@@ -18,7 +18,7 @@ ol,figure{padding:1em 1em 1em 2.4em;background:#17262c;border-radius:16px}
 li{font-weight:600;margin:.45em 0}figure{display:inline-block;vertical-align:top;padding:12px;width:264px;max-width:100%;margin:5px}
 figcaption{color:#ffda69;font-size:16px}svg,audio{width:100%}button,a{font:inherit;display:inline-block;background:#21363e;color:#a6f6e8;border:none;border-radius:9px;padding:6px 10px;margin:3px;cursor:pointer}
 aside{border-left:3px solid #ffda69;padding-left:14px;margin:1em 0}
-</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.6</b><h1>Erste Nacht</h1>
+</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.7b</b><h1>Erste Nacht</h1>
 Vom ersten Kick bis zum Live-Drop. Du brauchst fünf Spuren und nur weiße Tasten für die Melodie. Hör zuerst die sechs Teile des Songs aus dem Firmware-Host.</header>""")
 
 
@@ -82,7 +82,7 @@ steps('Stelle den Master leise ein.', 'Stoppe bei laufender Wiedergabe mit PLAY.
 shot('start', 'W3 → dritte Spalte des Drum Grid', (73, 46, 13, 89))
 shot('choose', 'Später auf T2 → W3 spielt A3 in LIVE KEYS', (1, 206, 80, 32), (1, 22, 94, 20))
 chapter(2, 'Die Kick gibt den Puls, die Snare antwortet und die Hi-Hat füllt die Zwischenräume. In Steps wählt Schwarz den Klang und Weiß setzt den Zeitpunkt.')
-steps('Tippe SEQ zweimal kurz an. LIVE PADS bleibt aktiv.', 'Tippe B1, B2 und B3 nacheinander an. Du hörst die Klänge, das Raster bleibt leer.', 'Tippe SEQ einmal an. Du bist wieder in Steps.')
+steps('Warte nach dem Wechsel in Steps eine halbe Sekunde, damit der nächste Doppeltipp separat erkannt wird.', 'Tippe SEQ zweimal kurz an. LIVE PADS bleibt aktiv.', 'Tippe B1, B2 und B3 nacheinander an. Du hörst die Klänge, das Raster bleibt leer.', 'Tippe SEQ einmal an. Du bist wieder in Steps.')
 for key, sound, hits in [('B1','Kick','W1, W5, W9 und W13'),('B2','Snare','W5 und W13'),('B3','Hat','W3, W7, W11 und W15')]:
     steps(f'Tippe {key} für {sound} an.', f'Tippe {hits} nacheinander an.')
 shot('pads', 'Doppeltipp → LIVE PADS', (2,1,234,21))
