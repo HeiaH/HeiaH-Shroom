@@ -45,7 +45,6 @@
 #define SEQ_NEAR 8u
 #endif
 #define SEQ_DUE (SEQ_NEAR << 8)
-#define TAG_KEY 0x100u                /* live keys: TAG_KEY | note */
 #define TAG_ARP 0x200u
 #define ARP_ARMED 0xFFFFu          /* player_t arp_first */
 #define TAG_PLAYER 0x300u             /* maestro / hold: TAG_PLAYER | note */
@@ -703,6 +702,7 @@ static void brain_set_root_notes(seq_t *s, const uint8_t *nt, int n)
         return;
     brain_set_root(s, lo);
     brain_set_chord(s, nt, n);
+    s->brain_hit++;
 }
 static void brain_set_near_notes(seq_t *s, const uint8_t *nt, int n)
 {
@@ -711,6 +711,7 @@ static void brain_set_near_notes(seq_t *s, const uint8_t *nt, int n)
         return;
     brain_set_near(s, lo);
     brain_set_chord(s, nt, n);
+    s->brain_hit++;
 }
 
 /* the BRAIN track's knobs: key / scale taken when they change (a scene may have set the sequencer's own); E1 the
@@ -957,7 +958,7 @@ static void emit_drum(seq_t *s, int t, int sound, int vel, int semi, uint32_t ta
 {
     if (sound < 0 || sound >= NDRUM)
         return;
-    if (tag != TAG_KEY && kit_muted(s, t, sound)) {   /* a kit sound the scene mutes: the pump hears it, nothing sounds */
+    if (tag != SEQ_TAG_KEY && kit_muted(s, t, sound)) {   /* a kit sound the scene mutes: the pump hears it, nothing sounds */
         if (o->ghost)
             o->ghost(o->ctx, t, sound, vel);
         return;
@@ -965,7 +966,7 @@ static void emit_drum(seq_t *s, int t, int sound, int vel, int semi, uint32_t ta
     if (o->drum)
         o->drum(o->ctx, t, sound, vel, semi + (fx_on(s, t, PX_OCTAVE) ? 12 : 0), fx_on(s, t, PX_CHOP), fx_on(s, t, PX_RING));
     midi_on(s, t, KIT_NOTE0 + sound, vel, o);   /* the MIDI note: off with the hit's (fire_off), or with its key */
-    if (!len_q8 && tag != TAG_KEY)
+    if (!len_q8 && tag != SEQ_TAG_KEY)
         midi_off(s, t, KIT_NOTE0 + sound, o);
     if (len_q8)
         add_off(s, t, tag | (uint32_t)sound, OFF_DRUM, sound + 1, len_q8, o);
@@ -3282,7 +3283,7 @@ static void keys_direct_off(seq_t *s, int t, int player, const seq_sink_t *o)
     if (player == PL_OFF || player == PL_RAND)
         for (int n = 0; n < 128; n++)
             if (s->player[t].phys[n >> 5] >> (n & 31) & 1u)
-                player_note_off(s, t, s->heard[n & 31], TAG_KEY | (uint32_t)n, o);
+                player_note_off(s, t, s->heard[n & 31], SEQ_TAG_KEY | (uint32_t)n, o);
 }
 static void pedal_set(seq_t *s, int t, int on, int player, const seq_sink_t *o);
 /* a track's player changed (or its latch turned off, no key down) while its notes sound: they go */
@@ -3581,7 +3582,7 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
             return;
         if (on) {
             pl->drums_down |= (uint16_t)(1u << (note - 1));
-            emit_drum(s, t, note - 1, vel, 0, TAG_KEY, 0, o);
+            emit_drum(s, t, note - 1, vel, 0, SEQ_TAG_KEY, 0, o);
         } else if (pl->drums_down >> (note - 1) & 1u) {
             pl->drums_down &= (uint16_t)~(1u << (note - 1));
             if (o->drum_off)
@@ -3640,9 +3641,9 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
         break;
     default:
         if (on)
-            player_note_on(s, t, shifted, vel, 0, TAG_KEY | (uint32_t)note, o);
+            player_note_on(s, t, shifted, vel, 0, SEQ_TAG_KEY | (uint32_t)note, o);
         else
-            player_note_off(s, t, shifted, TAG_KEY | (uint32_t)note, o);
+            player_note_off(s, t, shifted, SEQ_TAG_KEY | (uint32_t)note, o);
         break;
     }
     if (on && t == brain_src(s)) {                    /* the FOLLOW track: its held keys are the chord */
@@ -3673,7 +3674,7 @@ static void pedal_set(seq_t *s, int t, int on, int player, const seq_sink_t *o)
             if (pl->phys[n >> 5] >> (n & 31) & 1u)
                 continue;             /* (pressed again meanwhile: its own off lets it go) */
             rec_key_off(s, t, n);
-            player_note_off(s, t, s->quiet ? clamp_note(brain_note(s, t, n)) : s->heard[n & 31], TAG_KEY | (uint32_t)n, o);
+            player_note_off(s, t, s->quiet ? clamp_note(brain_note(s, t, n)) : s->heard[n & 31], SEQ_TAG_KEY | (uint32_t)n, o);
         }
         pl->nheld = 0;
     }
@@ -3789,7 +3790,13 @@ static void keys_play(seq_t *s, const seq_sink_t *o)
             key_in(s, trk, note, on, vel ? vel : 1, 0, o);
             s->quiet = 0;
             break;
-        case KQ_ALLOFF: if (trk < NTRK) keys_all_off(s, trk, o); break;
+        case KQ_ALLOFF:
+            if (trk < NTRK)
+                keys_all_off(s, trk, o);
+            else if (trk == AUX_BRAIN)
+                for (int w = 0; w < 4; w++)
+                    s->brain_phys[w] = 0;
+            break;
         case KQ_LETGO: if (trk < NTRK) keys_let_go(s, trk, o); break;
         case KQ_PEDAL:                /* (MIDI's: quiet) */
             if (trk < NTRK) {

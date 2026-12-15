@@ -13,10 +13,13 @@ def decode(url):
     return base64.b64decode(url.split(",", 1)[1], validate=True)
 
 
-def check_bundle(site, out, version):
+def check_bundle(site, out, version, standard_only=False):
     for stem, app in (("shroom", "loom"), ("shroom-card", "loom-card")):
+        if standard_only and app == "loom-card":
+            continue
         html = (out / f"{stem}-installer.html").read_text()
         meta = json.loads(re.search(r"^const meta = (.+);$", html, re.M)[1])
+        assert meta["version"] == version
         package = (out / f"{stem}-next.fwsc").read_bytes()
         assert decode(meta["pkg"]) == package == Path(f"app/build/{app}-{version}.fwsc").read_bytes()
         assert hashlib.sha256(decode(meta["boot"]["pkg"])).hexdigest() == meta["boot"]["sha256"]
@@ -38,4 +41,4 @@ def check_bundle(site, out, version):
 
 
 if __name__ == "__main__":
-    check_bundle(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
+    check_bundle(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], "--standard-only" in sys.argv[4:])

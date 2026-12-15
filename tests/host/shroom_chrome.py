@@ -43,5 +43,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         for name in ("shroom-installer", "shroom-card-installer", "shroom-emulator"):
+            if name == "shroom-card-installer" and "--standard-only" in sys.argv[2:]:
+                continue
             check(browser, Path(sys.argv[1]) / (name + ".html"))
         browser.close()

@@ -1,4 +1,6 @@
-Aktueller Stand [0.4.1 – Inventur und Sequencer](SHROOM-041.md)
+Aktueller Stand [0.4.2 – Conductor, Tastenlicht und SEQ-Hilfe](SHROOM-042.md)
+
+Vorheriger Stand [0.4.1 – Inventur und Sequencer](SHROOM-041.md)
 
 # SHROOM Next — UX specification v0.3
 

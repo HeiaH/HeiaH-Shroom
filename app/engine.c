@@ -61,7 +61,7 @@ _Static_assert(PD_MFILT - PD_MGROUPS == MP_MFILT - MP_GROUPS && PD_MC2 == PD_MGR
 seq_t seq;
 volatile uint8_t eng_step[NSEQT];
 volatile uint16_t eng_peak[NALLTRK];
-volatile uint8_t eng_drum_hit[NDRUM];
+volatile uint32_t eng_drum_hit[NDRUM];
 volatile uint8_t eng_midi_hit[NTRK];
 volatile uint8_t eng_voices, eng_voices_max = NVOICE;
 volatile uint32_t eng_guard_count;
@@ -605,12 +605,33 @@ static void pump_drum(int trk, int sound, int vel)
 #ifdef PLAT_HOST
 static uint32_t host_drum_hits, host_note_ons;
 #endif
+/* The UI drains pending note-ons for the displayed KEYS track. */
+static volatile int8_t note_lights_trk = -1;
+static volatile uint32_t note_lights_pending[4];
+static void note_lights_take(int trk, uint32_t hits[4])
+{
+    if (trk < 0 && note_lights_trk < 0)
+        return;
+    uint32_t flags = plat_lock();
+    for (int i = 0; i < 4; i++) {
+        hits[i] = trk == note_lights_trk ? note_lights_pending[i] : 0;
+        note_lights_pending[i] = 0;
+    }
+    note_lights_trk = (int8_t)trk;
+    plat_unlock(flags);
+}
+
 static void s_note_on(void *x, int trk, int note, int vel, int glide_ms, uint32_t tag)
 {
     (void)x;
     PROF_T(pn);
     if (trk < 0 || trk >= NTRK || eng_drum[trk])
         return;
+    if (trk == note_lights_trk) {
+        int lit_note = (tag & ~0x7Fu) == SEQ_TAG_KEY ? (int)(tag & 0x7Fu) : note;
+        if ((unsigned)lit_note < 128)
+            note_lights_pending[lit_note >> 5] |= 1u << (lit_note & 31);
+    }
     DSP_FAR(synth_note_on)(SY, trk, note, vel, glide_ms, tag);   /* (in RAM: tools/size_fns.py RAM_SETS) */
 #ifdef PLAT_HOST
     host_note_ons++;                                   /* (the host's load model: a note's set-up) */
@@ -653,7 +674,8 @@ static void s_drum(void *x, int trk, int sound, int vel, int pitch_semi, int sho
     synth_duck_trigger(SY, trk);                       /* duck LFOs listening to this track drop */
     pump_drum(trk, sound, vel);
     if (trk == proj.trk_sel)
-        eng_drum_hit[sound] = (uint8_t)(vel >= 127 ? 255 : vel * 2);
+        eng_drum_hit[sound] = ((eng_drum_hit[sound] + 0x1000u) & ~0xFFFu) |
+                              (uint32_t)trk << 8 | (uint32_t)(vel >= 127 ? 255 : vel * 2);
     PROF_ADD(PR_NOTE, pn);
 }
 static void s_drum_off(void *x, int trk, int sound)    /* the key or the step ends: gated and loop modes stop */
@@ -1101,6 +1123,7 @@ static void drain(void)
                     drumline_choke(DL(t));
                 bend_c[t] = 0;
             }
+            seq_key_all_off(&seq, AUX_BRAIN);          /* forget the chord keys held before panic / project load */
             seq_midi_notes_off(&seq);                /* (after the keys' offs: whatever is still on out there) */
             break;
         }

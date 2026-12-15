@@ -2081,9 +2081,11 @@ static int page_btn_held(int b)
     return (ui.btn >> b & 1u) && PAGE_BTN[page_group(ui.page)].btn == b;
 }
 static int tk_take(int k, int trk, int note);   /* (below: the keys on time) */
+static uint32_t keys_input_lights;
 static void keyboard_down(int k)
 {
     int trk = sel_trk(), b = ordinal(BLACK_K, 11, k), srec = ui.rec_armed && !playing();
+    if (steps_input_mode(trk) == INPUT_KEYS) keys_input_lights |= 1u << k;
     if (trk == AUX_BRAIN) {
         ui.kmode[k] = KM_BRAIN;
         ui.knote[k] = (uint8_t)key_note(k);
@@ -2816,8 +2818,12 @@ static void button_down(int b)
 }
 static void button_up(int b)
 {
-    if (b == B_SEQ && !lst.open && !ui.ask && !is_aux(sel_trk()) &&
-        !ui.held && !ui.chordmode && (seq_live || !ui.keys) && plat_ms() - ui.btn_t[B_SEQ] < SOLO_TWICE_MS) {
+    if (b == B_SEQ && seq_help_context(sel_trk()) && plat_ms() - ui.btn_t[B_SEQ] >= 250u) {
+        seq_tap_pending = 0;
+        return;
+    }
+    if (b == B_SEQ && !lst.open && !ui.ask && (!is_aux(sel_trk()) || sel_trk() == AUX_BRAIN) &&
+        !ui.held && !ui.chordmode && (seq_live || !ui.keys) && plat_ms() - ui.btn_t[B_SEQ] < 250u) {
         /* Existing KM_PLAY keys keep their note-off route until physical release. */
         if (seq_live || (steps_page(ui.page) && seq_tap_pending && plat_ms() - seq_tap_at < SOLO_TWICE_MS)) {
             seq_live = !seq_live;
@@ -2957,6 +2963,7 @@ static void holds(void)
     for (int b = 0; b < NB; b++)
         if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
             now - ui.btn_t[b] >= CARD_MS) {
+            if (b == B_SEQ && seq_help_context(sel_trk())) continue;
             if (b != B_SEQ || !seq_live)
                 ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
@@ -5569,6 +5576,7 @@ static void after_load(void)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
+    ui.bar_hold = seq_tap_pending = 0;
     ui.bar = 0;
 }
 static void do_load_proj(void)
@@ -6374,11 +6382,92 @@ static int part_dark(int t, int off)
     const int all = (1 << NDRUM) - 1;
     return is_drum(t) && (off & all) && (off & all) != all && plat_ms() % 600u >= 400u;
 }
+/* The LCD keeps showing the playhead. In KEYS, the physical LEDs show notes. */
+static uint32_t keys_note_lights(int trk)
+{
+    static uint32_t last, last_brain_hit;
+    static int prev_trk = -1, prev_oct;
+    static uint8_t pulse[NKEYS], physical[NKEYS];
+    uint32_t hits[4], lights = 0, pressed = 0, now, elapsed, inputs = keys_input_lights;
+    keys_input_lights = 0;
+    int switched = trk != prev_trk;
+    if (switched || ui.oct != prev_oct) {
+        memset(pulse, 0, sizeof pulse);
+        memset(physical, 0, sizeof physical);
+        prev_trk = trk;
+        prev_oct = ui.oct;
+    }
+    if (trk == AUX_BRAIN) {
+        note_lights_take(-1, hits);
+        memset(hits, 0, sizeof hits);
+        uint32_t flags = plat_lock();
+        uint32_t count = seq.brain_hit, chord = seq.brain_chord;
+        plat_unlock(flags);
+        if (!switched && count != last_brain_hit && count) {
+            memset(pulse, 0, sizeof pulse);
+            for (int i = 0; i < SN; i++, chord >>= 8) {
+                unsigned n = chord & 0xFFu;
+                if (n > 0 && n < 128)
+                    hits[n >> 5] |= 1u << (n & 31);
+            }
+        }
+        last_brain_hit = count;
+    } else
+        note_lights_take(trk, hits);
+    if (trk < 0)
+        return 0;
+    now = plat_ms();
+    elapsed = now - last;
+    last = now;
+    for (int k = 0; k < NKEYS; k++) {
+        int n = key_note(k);
+        if (inputs >> k & 1u)
+            physical[k] = 100;
+        else
+            physical[k] = (uint8_t)(physical[k] > elapsed ? physical[k] - elapsed : 0u);
+        if (physical[k])
+            pressed |= 1u << k;
+        if (n >= 0 && n < 128 && (hits[n >> 5] >> (n & 31) & 1u))
+            pulse[k] = 100;
+        else
+            pulse[k] = (uint8_t)(pulse[k] > elapsed ? pulse[k] - elapsed : 0u);
+        if (pulse[k])
+            lights |= 1u << k;
+    }
+    /* A physical press has priority over simultaneous sequencer or player output. */
+    return pressed ? pressed : lights;
+}
+
+/* One pulse per quarter note at the transport BPM, independent of pattern length and meter. */
+static int seq_pulse(void)
+{
+    static uint32_t last, phase, previous;
+    uint32_t now = plat_ms(), dt = now - last;
+    last = now;
+    if (playing()) {
+        uint32_t next = seq.count_in ? seq.countin_six : seq.step_tick;
+        /* Anchor the free-running LED to each sixteenth for a seamless stop. */
+        if (next != previous || !next) {
+            phase = next ? ((next - 1u) & 3u) * 150000u : 0;
+            dt = 0;
+        }
+        previous = next;
+    } else {
+        previous = 0;
+    }
+    unsigned bpm10 = seq.ext && seq.ext_bpm >= 20 && seq.ext_bpm <= 300 ?
+                     (unsigned)(seq.ext_bpm * 10 + 0.5f) : proj.tempo_x10;
+    phase = (phase + dt * bpm10) % 600000u;
+    return phase < 300000u;
+}
 static void leds(void)
 {
     uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
     int trk = sel_trk(), rec = recording(), mixk = ui.page == P_MIX;
-    drum_fade();
+    int mode = steps_input_mode(trk);
+    if (ui.rec_armed || home_held() || lst.open) mode = INPUT_STEP;
+    uint32_t notes = keys_note_lights(proj.lights && mode == INPUT_KEYS ? trk : -1);
+
     if (playing())
         b |= 1u << B_PLAY;
     if (rec)
@@ -6387,9 +6476,10 @@ static void leds(void)
         b |= 1u << B_SAVE;
     b |= 1u << PAGE_BTN[page_group(ui.page)].btn;
     if (proj.lights) {
-        if (seq_live && steps_page(ui.page) && !ui.rec_armed && !home_held() && !lst.open)
-            k = ui.keys;  /* The roll keeps the playhead. Bright keys show actual live input. */
-        else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
+        if (mode == INPUT_KEYS) {
+            k = notes;
+
+        } else if ((steps_page(ui.page) || kit_edit_steps()) && is_seqt(trk)) {   /* (a kit's EDIT pages: its steps too) */
             const tpat_t *tp = tpat(trk);
             int ph = shown_pos(trk), slen = shown_len(trk);
             for (i = 0; i < 16; i++) {
@@ -6400,7 +6490,11 @@ static void leds(void)
                 if (playing() && s == ph)
                     k |= 1u << WHITE_K[i];
             }
-            for (i = 0; is_drum(trk) && i < NDRUM; i++) {   /* a kit's keys: the glow, dark when muted; a flash as each
+            if (mode == INPUT_PAD) {
+                mid |= 1u << BLACK_K[ui.dsound % NDRUM];
+                for (i = 0; i < NDRUM; ++i)
+                    if (pad_lvl[i]) k |= 1u << BLACK_K[i];
+            } else for (i = 0; is_drum(trk) && i < NDRUM; i++) {   /* a kit's keys: the glow, dark when muted; a flash as each
                                                       * plays; the one shown lit, dark for its flash */
                 const int slot = kit_slot(trk), hit = playing() && pad_hit((int)i);
                 if (i == ui.dsound % NDRUM ? !hit : hit)
@@ -6554,6 +6648,11 @@ static void leds(void)
             }
         }
     }
+    if (proj.lights) {
+        if (seq_pulse()) b |= 1u << B_SEQ;
+        else b &= ~(1u << B_SEQ);
+    }
+    if (proj.lights && mode != INPUT_STEP && !glo_mutes()) dim |= (1u << NKEYS) - 1u;
     loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec);
     plat_lights_mid(0, mid & ~k);
 }
@@ -7390,7 +7489,7 @@ void ui_frame(void)
 #endif
     input();
     live_tick();
-    if (!steps_page(ui.page) || is_aux(sel_trk())) {
+    if (!steps_page(ui.page) || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
         seq_live = 0;
         seq_tap_pending = 0;
     }
@@ -7455,6 +7554,7 @@ void ui_frame(void)
     }
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
+    pad_fade(sel_trk());
     draw_header();
     draw_page();
     draw_rec_strip();
@@ -7474,7 +7574,7 @@ void ui_input_only(void)
 {
     input();
     live_tick();
-    if (!steps_page(ui.page) || is_aux(sel_trk())) {
+    if (!steps_page(ui.page) || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
         seq_live = 0;
         seq_tap_pending = 0;
     }

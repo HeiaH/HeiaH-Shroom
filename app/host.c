@@ -529,6 +529,36 @@ int app_expect(const char *what, int *got)
             if (seq.player[trk].sent[w])
                 *got = 32 * w + __builtin_ctz(seq.player[trk].sent[w]);
     }
+    else if (!strcmp(what, "padleds")) {            /* bright black key LEDs as an 11-bit kit sound mask */
+        *got = 0;
+        for (int i = 0; i < NDRUM; i++)
+            if (lit_keys >> BLACK_K[i] & 1u)
+                *got |= 1 << i;
+    }
+    else if (!strcmp(what, "braindegree"))
+        *got = (int8_t)seq.brain_deg;
+    else if (!strcmp(what, "midinote")) {            /* first note still on, on the selected instrument */
+        int trk = sel_trk();
+        *got = 0;
+        if (trk < NTRK)
+            for (int w = 0; w < 4; w++)
+                if (seq.player[trk].sent[w]) {
+                    *got = 32 * w + __builtin_ctz(seq.player[trk].sent[w]);
+                    break;
+                }
+    }
+    else if (!strcmp(what, "seqhelp"))
+        *got = seq_help_visible(sel_trk());
+    else if (!strcmp(what, "barhold"))
+        *got = ui.bar_hold;
+    else if (!strcmp(what, "seqled"))
+        *got = (int)(lit_btn >> B_SEQ & 1u);
+    else if (!strcmp(what, "noteleds"))
+        *got = (int)lit_keys;
+    else if (!strcmp(what, "padmode"))
+        *got = steps_input_mode(sel_trk()) == INPUT_PAD;
+    else if (!strcmp(what, "keysmode"))
+        *got = steps_input_mode(sel_trk()) == INPUT_KEYS;
     else if (!strcmp(what, "rec"))                  /* recording now (live: REC held, latched, or REC + PLAY) */
         *got = seq.rec != 0;
     else if (!strcmp(what, "scene"))

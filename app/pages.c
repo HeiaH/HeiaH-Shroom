@@ -2970,6 +2970,63 @@ static void page_tag(char *t)
     }
 }
 static void draw_step_bar_tabs(int len, int playing_bar, int x, int large);
+static uint8_t seq_live;
+enum { INPUT_STEP, INPUT_PAD, INPUT_KEYS };
+static int steps_input_mode(int trk)
+{
+    if (!seq_live || !steps_page(ui.page) || (is_aux(trk) && trk != AUX_BRAIN))
+        return INPUT_STEP;
+    return is_drum(trk) ? INPUT_PAD : INPUT_KEYS;
+}
+/* Live Conductor state and the routing of the instrument last selected. */
+typedef struct {
+    char harmony[32], routing[32];
+} brain_steps_head_t;
+
+static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
+{
+    static const char *const roman[] = {
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+    };
+    const int track = inst_trk();
+    const uint32_t flags = plat_lock();
+    const int key = seq.brain_key % 12, scale = seq.brain_scale % NBS;
+    const int degree = (int8_t)seq.brain_deg, root = seq_brain_root(&seq);
+    const int source = seq.brain_src == track + 1;
+    const uint32_t chord = seq.brain_chord;
+    plat_unlock(flags);
+    const int degrees = __builtin_popcount((unsigned)BRAIN_SCALE[scale]);
+    const int mode = source || is_drum(track) ? BM_NO : proj.trk[track].par[TP_BRAIN] % NBM;
+    char *end = s_cat(s_cat(s_cat(head->harmony, NOTE_NAME[key]), " "), BS_NAME[scale]);
+    char *numeral = s_cat(end, "   ");
+    end = s_cat(numeral, roman[(degree % degrees + degrees) % degrees]);
+    unsigned thirds = 0;
+    const unsigned bass = chord & 0xFFu;
+    for (uint32_t tones = chord >> 8; tones; tones >>= 8) {
+        const unsigned tone = tones & 0xFFu;
+        if (tone)
+            thirds |= 1u << ((tone + 120u - bass) % 12u);
+    }
+    if ((thirds & ((1u << 3) | (1u << 4))) == (1u << 3))
+        for (char *c = numeral; c < end; c++)
+            *c = (char)(*c + ('a' - 'A'));
+    note_name(root, s_cat(end, " / "));
+
+    end = s_cat(s_cat(head->routing, TRACK_NAME[track]), "   ");
+    end = s_cat(end, source ? "source" : mode ? FOLLOW_NAME[mode] : "off");
+    if (mode == BM_TRANSPOSE) {
+        const int offset = root - 60 - key;
+        end = s_cat(end, offset >= 0 ? " +" : " ");
+        s_cat(num_i(offset, end), " st");
+    }
+}
+
+static __attribute__((noinline)) void draw_brain_steps_head(const brain_steps_head_t *head, int width)
+{
+    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0, 0, 0};
+    text_fit(6, -2, &LFONT_XS, head->harmony, width - 6, K_TEXT);
+    text_fit(6, 13, &detail, head->routing, width - 6, K_DIM);
+}
 static void steps_head(int trk, char *nm, char *t);
 /* the pages SELECT turns now and the one shown, as the dots and the screen reader count them: the button's own (*n, *d as
  * they come), a held step's two, its tricks' one, its locks' (the module's: ui.c input), REC's settings one */
@@ -2993,6 +3050,7 @@ static void draw_tag(void)
     pages_now(&n, &d);
     int big = LARGE, st = big && steps_page(ui.page) && is_seqt(sel_trk()) && sel_trk() != AUX_WEAVE;
     char nm[NAME_LEN + 2], hd[48];
+    brain_steps_head_t harmony;
     int nb = 0, pb = -1;
     page_tag(t);
     h = hash_s(hash_tag(ui.page | (uint32_t)n << 8 | (uint32_t)big << 7 | (uint32_t)(d + 1) << 16), t);
@@ -3004,7 +3062,11 @@ static void draw_tag(void)
     }
     if (st) {                                        /* large type, Steps: the sound and the bars here */
         const tpat_t *tp = tpat(sel_trk());
-        steps_head(sel_trk(), nm, hd);
+        if (sel_trk() == AUX_BRAIN) {
+            brain_steps_head(&harmony);
+            h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
+            nm[0] = hd[0] = 0;
+        } else steps_head(sel_trk(), nm, hd);
         nb = (tp_len(tp) + 15) / 16;
         pb = playing() ? eng_step[sel_trk()] / 16 : -1;
         h = hash_s(hash_s(hash_u(h, (uint32_t)nb | (uint32_t)(pb + 1) << 8 | (uint32_t)ui.bar << 16), nm), hd);
@@ -3047,6 +3109,11 @@ static void draw_tag(void)
     if (st) {
         r -= 20 * NBAR;
         draw_step_bar_tabs(nb * 16, pb, r, 1);
+        if (sel_trk() == AUX_BRAIN) {
+            draw_brain_steps_head(&harmony, r - 4);
+            cv_blit(0, TAG_Y);
+            return;
+        }
         x = 8;
         if (nm[0])
             x = text_fit(x, cap_y(0, TAG_H, &FONT_S), &FONT_S, nm, 80, K_TEXT) + 8;
@@ -3093,7 +3160,6 @@ static void slot_hint(char *t, int pg)
     if (n < 3)                                       /* (the delay's four: no room) */
         s_cat(e, "|KEYS play");
 }
-static uint8_t seq_live; /* Input mode, independent of the visible step page. */
 static const char *page_footer_str(int trk)
 {
     if (rec_settings())                              /* REC held: its knobs, and step record */
@@ -5310,7 +5376,10 @@ static void draw_piano_roll(int trk)
         return;
 
     if (!LARGE) {
-        cv_text(5, 0, &LFONT_XS, "KEYS / PIANO ROLL", K_TEXT);
+        char range[24];
+        char *end_note = note_name(low, s_cat(range, "KEYS  "));
+        note_name(low + NKEYS - 1, s_cat(end_note, " - "));
+        cv_text(5, 0, &LFONT_XS, range, K_TEXT);
         draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
     }
     for (int row = 0; row < NKEYS; row++) {
@@ -5389,9 +5458,16 @@ static void draw_steps_as(void)
     }
     for (int i = 0; i < 16; i++)
         h = hash_u(h, step_has_lock(pats.lane, trk, pt, ui.bar * 16 + i));
+    brain_steps_head_t harmony;
+    if (!LARGE && trk == AUX_BRAIN) {
+        brain_steps_head(&harmony);
+        h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
+    }
     if (!begin_main(h))
         return;
-    if (!LARGE) {                         /* the sound and what a step takes (large type: on the tag) */
+    if (!LARGE && trk == AUX_BRAIN)
+        draw_brain_steps_head(&harmony, 170);
+    else if (!LARGE) {                    /* the sound and what a step takes (large type: on the tag) */
         char nm[NAME_LEN + 2];
         int32_t x = ST_X + 2;
         steps_head(trk, nm, t);
@@ -5405,7 +5481,7 @@ static void draw_steps_as(void)
     for (int i = 0; i < 16; i++) {
         int s = ui.bar * 16 + i, in = s < slen, held = ui.held >> i & 1u, on, implicit;
         const step_t *st = pat_st(&pats, tp, s);
-        int32_t x = ST_X + (i % 8) * ST_CW, y = ST_Y + (i / 8) * (ST_CH + 4);
+        int32_t x = ST_X + (i % 8) * ST_CW, y = ST_Y + (i / 8) * (ST_CH + 4) + (!LARGE && trk == AUX_BRAIN ? 2 : 0);
         uint16_t bg, fg;
         hit_t hm;
         on = in && (pl_type(trk) == PL_RAND ? step_slot_on(&pats, tp, s) : step_on(st, trk));
@@ -6542,23 +6618,27 @@ static uint8_t pad_lvl[NDRUM];                       /* each pad's flash as draw
 static uint32_t pad_a(int k) { return pad_lvl[k] >= 200u ? 16u : pad_lvl[k] * 16u / 200u; }   /* its ink, of 16 */
 static uint32_t pad_ms[NDRUM];                       /* when it was last hit (0: never) */
 static int pad_hit(int k) { return pad_ms[k] && plat_ms() - pad_ms[k] < 70u; }   /* just now: its key's flash */
-/* the selected kit's hits, once a frame (leds): the flashes ease out by 0.6 a millisecond (10 a frame at 60 frames a
- * second), however often this runs */
-static void drum_fade(void)
+/* The selected kit's hit levels also drive the physical key lights in PAD. */
+static void pad_fade(int trk)
 {
-    static uint32_t fade_ms, fade_acc;
-    uint32_t now = plat_ms(), el = now - fade_ms, d;
+    static uint32_t fade_ms, fade_acc, seen[NDRUM];
+    static int prev_trk = -1;
+    uint32_t now = plat_ms(), elapsed = now - fade_ms;
     fade_ms = now;
-    fade_acc += (el > 1000u ? 1000u : el) * 3u;
-    d = fade_acc / 5u;
+    fade_acc += (elapsed > 1000u ? 1000u : elapsed) * (steps_input_mode(trk) == INPUT_PAD ? 12u : 3u);
+    uint32_t decay = fade_acc / 5u;
     fade_acc %= 5u;
     for (int k = 0; k < NDRUM; k++) {
-        uint32_t v = eng_drum_hit[k];
-        if (v > pad_lvl[k])                          /* (a hit since the last frame) */
+        uint32_t hit = eng_drum_hit[k];
+        unsigned level = trk == prev_trk ? pad_lvl[k] : 0u;
+        if (hit != seen[k] && (int)(hit >> 8 & 15u) == trk) {
             pad_ms[k] = now | 1u;
-        eng_drum_hit[k] = (uint8_t)(v > d ? v - d : 0u);
-        pad_lvl[k] = eng_drum_hit[k];                /* (what the pads draw: the engine may hit again meanwhile) */
+            level = steps_input_mode(trk) == INPUT_PAD ? 255u : (uint8_t)hit;
+        }
+        pad_lvl[k] = (uint8_t)(level > decay ? level - decay : 0u);
+        seen[k] = hit;
     }
+    prev_trk = trk;
 }
 #define PIC_VEILED 0xFFFFFFFFu                      /* pic_drumline's f: a silent kit's faint pads */
 static void pic_drumline(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t *p, uint32_t f)
@@ -8911,6 +8991,30 @@ static void draw_mod(void)
     }
     main_blit();
 }
+static int seq_help_context(int trk)
+{
+    return steps_page(ui.page) && (trk < NTRK || trk == AUX_BRAIN) &&
+           !ui.held && !ui.keys && !ui.chordmode && !ui.ask && !lst.open;
+}
+static int seq_help_visible(int trk)
+{
+    return seq_help_context(trk) && ui.btn == (1u << B_SEQ) && !(ui.btn_used & ui.btn) &&
+           plat_ms() - ui.btn_t[B_SEQ] >= 250u;
+}
+static void draw_seq_help(int trk)
+{
+    if (!begin_main(hash_tag(0x53455148u ^ ((unsigned)trk << 8) ^ seq_live))) return;
+    cv_text(8, 0, &LFONT_B, trk == AUX_BRAIN ? "Conductor shortcuts" :
+            is_drum(trk) ? "Drum shortcuts" : "Keys shortcuts", K_NOW);
+    cv_text(8, 21, &LFONT_XS, seq_live ? "Tap SEQ   step editor" :
+            is_drum(trk) ? "Double SEQ   live pads" : "Double SEQ   live keys", K_TEXT);
+    cv_text(8, 38, &LFONT_XS, is_drum(trk) ? "BLACK   choose drum" :
+            trk == AUX_BRAIN ? "KEYS   play chord roots" : "KEYS   play notes", K_TEXT);
+    cv_text(8, 55, &LFONT_XS, seq_live && !is_drum(trk) ? "OCT +/-   keyboard octave" :
+            "OCT +/-   select bar", K_TEXT);
+    cv_text(8, 72, &LFONT_XS, seq_live ? "Both OCT   follow playback" : "SELECT   Steps / Feel", K_TEXT);
+    main_blit();
+}
 static void draw_main(int trk);
 static void draw_page(void)
 {
@@ -8937,6 +9041,7 @@ static void draw_page(void)
 }
 static void draw_main(int trk)
 {
+    if (seq_help_visible(trk)) { draw_seq_help(trk); return; }
     switch (ui.page) {
     case P_ARRANGE: draw_arrange(); break;
     case P_SONG: draw_song(); break;
