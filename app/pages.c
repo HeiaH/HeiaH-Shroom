@@ -19,17 +19,17 @@ typedef struct {
 } theme_t;
 /* the themes (Setup: THEME; the project keeps it in rsv[1]: theme_ix); b/w is the default */
 static const theme_t THEMES[] = {
-    {"tape deck", RGB(24, 18, 14), RGB(44, 34, 26), RGB(70, 56, 42), RGB(74, 60, 46), RGB(120, 100, 80),
+    {"Glut", RGB(32, 9, 17), RGB(65, 24, 29), RGB(70, 56, 42), RGB(74, 60, 46), RGB(120, 100, 80),
      RGB(190, 170, 140), RGB(244, 230, 200), RGB(150, 130, 104), RGB(230, 70, 40), RGB(240, 220, 180),
-     {RGB(230, 180, 50), RGB(214, 96, 48), RGB(160, 170, 70), RGB(70, 170, 160), RGB(110, 150, 200), RGB(180, 110, 150),
+     {RGB(255, 112, 62), RGB(214, 96, 48), RGB(160, 170, 70), RGB(70, 170, 160), RGB(110, 150, 200), RGB(180, 110, 150),
       RGB(210, 170, 120), RGB(150, 190, 150)}, 6, 9},
-    {"blueprint", RGB(16, 48, 104), RGB(24, 62, 128), RGB(40, 84, 156), RGB(60, 100, 170), RGB(110, 140, 200),
+    {"Lagune", RGB(4, 25, 46), RGB(8, 58, 82), RGB(40, 84, 156), RGB(60, 100, 170), RGB(110, 140, 200),
      RGB(170, 195, 235), RGB(240, 246, 255), RGB(130, 160, 215), RGB(255, 110, 90), RGB(255, 255, 255),
      {RGB(255, 150, 190), RGB(120, 240, 230), RGB(255, 200, 80), RGB(180, 240, 120), RGB(255, 170, 110),
       RGB(210, 180, 255), RGB(240, 120, 120), RGB(200, 230, 200)}, 7, 11},
-    {"b/w", RGB(0, 0, 0), RGB(30, 30, 34), RGB(58, 58, 64), RGB(60, 60, 66), RGB(96, 96, 102),
+    {"Spore", RGB(9, 16, 18), RGB(21, 39, 38), RGB(40, 65, 60), RGB(60, 60, 66), RGB(96, 96, 102),
      RGB(150, 150, 156), RGB(235, 235, 238), RGB(130, 130, 138), RGB(232, 44, 38), RGB(215, 215, 220),
-     {RGB(255, 92, 170), RGB(40, 204, 192), RGB(244, 200, 60), RGB(104, 152, 255), RGB(255, 136, 64),
+     {RGB(190, 250, 96), RGB(40, 204, 192), RGB(244, 200, 60), RGB(104, 152, 255), RGB(255, 136, 64),
       RGB(110, 216, 110), RGB(178, 136, 255), RGB(214, 176, 136)}, 6, 9},
 };
 #define NTHEMES (sizeof THEMES / sizeof THEMES[0])
@@ -219,7 +219,7 @@ static const char *const BRAIN_KNOB[4] = {"key", "scale", "keys to", "snap"};
 static const uint8_t WHITE_K[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 static const uint8_t BLACK_K[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 #define KEY_BASE 53                                  /* F3 at octave 0 */
-enum { KM_NONE, KM_PLAY, KM_STEP, KM_SCENE, KM_MUTE, KM_PUNCH, KM_BRAIN, KM_SOUND,
+enum { KM_NONE, KM_PLAY, KM_STEP, KM_SCENE, KM_MUTE, KM_PUNCH, KM_LIVE, KM_BRAIN, KM_SOUND,
        KM_TRACK, KM_SAVE, KM_SOLO, KM_SCALE, KM_ROUTE, KM_STEPSOUND, KM_IDLE, KM_WEAVE, KM_BARK,
        KM_STEPCHORD };   /* KM_IDLE: does nothing */   /* what a held key does */
 
@@ -2435,6 +2435,7 @@ static void mv_end(void)                              /* an edit: steps moved st
         rot_c = (int16_t)(rot_c + smv.d);
     smv.on = 0;
 }
+#include "performance.c"
 static void page_knobs(knob_t *k)
 {
     int trk = sel_trk(), p = ui.page;
@@ -2611,8 +2612,15 @@ static void page_knobs(knob_t *k)
         break;
     }
     case P_THROWS: {
-        static const char *const LATCH[2] = {"off", "on"};
-        kname(&k[0], "LATCH", LATCH, proj.trk[AUX_PUNCH].par[TP_E1] & 1u, 2);
+        static const char *const names[] = {"Build","Space","Move","Fill"};
+        if (routing()) {
+            int8_t *r = matrix[live.row];
+            kn(k, "Source", r[0], 28);
+            kname(k+1, "Target", live_dest, r[1], 8);
+            kn(k+2, "Depth", r[2], 100);
+            kn(k+3, "Gate", r[3], 24);
+        } else
+            for (int i = 0; i < 4; ++i) kn(k+i, names[i], live.level[i], 100);
         break;
     }
     case P_MIX:
@@ -3176,7 +3184,7 @@ static const char *page_footer_str(int trk)
                : mod_lane_now() < 0 ? "SEL add a lane|SEL then turn a knob to learn"
                : ui.held ? "KNOB 4 set step value|SEL clear it"
                : "WHITE add a value|hold to set it|PRESET shape|OCT bar";
-    case P_THROWS: return "KEYS hold to throw|REC hold to record";
+    case P_THROWS: return "PRESETS target|hold CANCEL to map";
     case P_WEAVE: return "BLACK choose track to weave in|WHITE choose its pattern";
     case P_MASTER3: return "SEL set pump and level|KEYS play";
     case P_GLFO: return "BLACK choose tracks|WHITE kit sound, 12 for all";
@@ -6809,6 +6817,17 @@ static void draw_punch(void)
     uint32_t dm = eng_punch_drum, mm = eng_punch_mel;
     uint32_t h = hash_u(hash_tag(0xD0u), dm ^ (mm << 12) ^ (ui.keys << 3) ^ (ui.punch_latched << 7));
     char t[64], *e;
+    if (ui.page == P_THROWS) {
+        h = hash_u(h, live.target + live.row*32 + live.armed*512 + live.back*1024);
+        if (!begin_main(h)) return;
+        num_s((routing() ? live.row : live.target)+1,
+              s_cat(t, routing() ? "MATRIX   " : live.armed ? "DROP   " : live.back ? "BACK   " : "TARGET   "));
+        text_c(120, 10, &FONT_L, t, K_NOW);
+        text_c(120, 53, &FONT_S, routing() ? "PRESETS  /  route" : "1-12 drums   13-24 melody", K_TEXT);
+        text_c(120, 86, &FONT_B, "BACK   CANCEL   DROP", K_DIM);
+        main_blit();
+        return;
+    }
     int n = 0;
     if (!begin_main(h))
         return;

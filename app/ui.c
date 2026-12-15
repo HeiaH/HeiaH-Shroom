@@ -2496,9 +2496,13 @@ static void key_down(int k)
             say("WEAVE OFF", TRACK_NAME[trk]);
         return;
     }
-    if (p == P_THROWS) {                         /* the throws' page: the keys fire them (punch_key) */
-        ui.kmode[k] = KM_PUNCH;
-        punch_key(k, 1);
+    if (p == P_THROWS) {
+        if (k >= 24) live_command(k);
+        else if (!live.back) {
+            live.keys |= 1u << k;
+            ui.kmode[k] = KM_LIVE;
+            engine_punch(punch_of_key(k), 1, -1);
+        }
         return;
     }
     if (p >= P_MASTER) {                         /* (the master pages, Setup: the keys play) */
@@ -2685,6 +2689,10 @@ static void key_up(int k)
     }
     case KM_WEAVE:
         weave_key(k, 0);
+        break;
+    case KM_LIVE:
+        if (live.keys & (1u << k)) engine_punch(punch_of_key(k), 0, -1);
+        live.keys &= ~(1u << k);
         break;
     case KM_PUNCH:
         punch_key(k, 0);
@@ -4198,8 +4206,12 @@ static void knob_do(int k, int32_t e)
     }
     switch (ui.page) {
     case P_THROWS:
-        if (k == 0)
-            set_tp(AUX_PUNCH, TP_E1, clampi(proj.trk[AUX_PUNCH].par[TP_E1] + (e > 0 ? 1 : -1), 0, 1));
+        if (routing()) {
+            static const int maxval[] = {28,7,100,24};
+            int8_t *v = &matrix[live.row][k];
+            *v = clampi(*v + (k == 2 ? e : one), k == 2 ? -100 : 0, maxval[k]);
+        } else if (!live.back)
+            live.level[k] = clampi(live.level[k] + e, 0, 100);
         return;
     case P_WEAVE:
         weave_set(trk, k == 0 ? clampi(wv_from(trk) + (e > 0 ? 1 : -1), 0, NSEQT) : -1,
@@ -4342,7 +4354,15 @@ static void presets(int32_t e)
             say("FILTER", tp_info_par(q, par)->names[par[q] % n]);
         }
         break;
-    case P_THROWS: case P_WEAVE:
+    case P_THROWS:
+        if (routing()) live.row = (live.row + d + 16) % 16;
+        else if (!live.armed)
+            for (int i = 0; i < NSCENE; ++i) {
+                live.target = (live.target + d + NSCENE) % NSCENE;
+                if (pats.scene[live.target].used) break;
+            }
+        break;
+    case P_WEAVE:
         break;
     case P_MOD: {                                /* the lane picked: its next shape (round: step, linear, ease in,
                                                   * ease out, smooth) */
@@ -7293,6 +7313,7 @@ static void speak_dump(void)
 
 void ui_init(void)
 {
+    memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
     seq_live = 0;
     seq_tap_pending = 0;
@@ -7362,6 +7383,7 @@ void ui_frame(void)
 #endif
 #endif
     input();
+    live_tick();
     if (!steps_page(ui.page) || is_aux(sel_trk())) {
         seq_live = 0;
         seq_tap_pending = 0;
@@ -7445,6 +7467,7 @@ uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
     input();
+    live_tick();
     if (!steps_page(ui.page) || is_aux(sel_trk())) {
         seq_live = 0;
         seq_tap_pending = 0;

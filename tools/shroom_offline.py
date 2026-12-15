@@ -56,7 +56,7 @@ def installer(site, out, card=False):
     html = html.replace("Install · LOOM-8", f"Install · SHROOM Next {variant}")
     html = html.replace("LOOM-8 ${meta.version}", "SHROOM Next ${meta.version} (LOOM-8)")
     html = html.replace("${meta.res} did not load", "Resources did not load")
-    html = html.replace("Install LOOM-8", "Install SHROOM Next")
+    html = html.replace("Install LOOM-8", f"Install SHROOM Next {meta['version']}")
     html = html.replace("</h1>", f"</h1><p>FM-1 · {variant} · LOOM-8 fork · Preview. Back up your projects before installing.</p>")
     html += "\n<!--\n" + (site / "firmware/m-bootloader-LICENSE.txt").read_text() + "\n-->\n"
     (out / (stem + "-installer.html")).write_text(html)

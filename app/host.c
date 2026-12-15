@@ -494,6 +494,10 @@ int app_expect(const char *what, int *got)
         *got = ui.oct;
         return 1;
     }
+    if (!strcmp(what, "buildlevel")) { *got = live.level[0]; return 1; }
+    if (!strcmp(what, "dropready")) { *got = live.armed; return 1; }
+    if (!strcmp(what, "route1")) { *got = matrix[0][2]; return 1; }
+    if (!strcmp(what, "snaremod")) { *got = live.sent[6]; return 1; }
     if (!strcmp(what, "seqlive")) {
         *got = seq_live;
         return 1;

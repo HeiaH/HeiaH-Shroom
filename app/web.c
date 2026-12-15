@@ -151,17 +151,4 @@ WEB_EXPORT void lab_throw(int key, int on)
     int fx = punch_of_key(key);
     if (fx >= 0) engine_punch(fx, on != 0, -1);
 }
-WEB_EXPORT void lab_mod(int dest, int offset)
-{
-    static const uint8_t track[] = {0, 1, 2, 3, 2, 2, 0, 3};
-    static const uint16_t param[] = {0, TP_LEVEL, TP_SEND1, TP_SEND1, TP_CUT, TP_RES, TP_DRUM(1, DP_SEND2), TP_CUT};
-    if ((unsigned)dest >= sizeof track) return;
-    if (!dest) {
-        engine_master(MS_DFILT, clampi(proj.master[MS_DFILT] + offset, 0, 127));
-        return;
-    }
-    int t = track[dest], p = param[dest];
-    int v = proj.trk[t].par[p];
-    if (p == TP_LEVEL) offset = offset * v / 100;
-    engine_set(t, p, clampi(v + offset, 0, 127));
-}
+WEB_EXPORT void lab_mod(int dest, int offset) { live_mod(dest, offset); }

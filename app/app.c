@@ -726,29 +726,32 @@ void app_redraw(void) { ui_redraw(); }
 #endif
 int app_sysex(const uint8_t *p, uint32_t n) { return smp_frame(p, n); }
 
-/* the name over the eight tracks' inks woven as threads, in the default theme (pages.c THEME_BW: the splash comes
- * before the project, so before the theme picked) */
+/* Grow the cap in a single LCD band before project storage comes online. */
 void app_splash(void)
 {
     const theme_t *t = &THEMES[THEME_BW];
     res_load();
     lcd_fill(0, 0, 240, 240, t->bg);
-    cv_begin(240, 96, t->bg);
-    {
-#if LOOM_CARD
-        const char *nm = "LOOM-8 SD";                /* (the card build's name: LOOM-8 SD) */
-#else
-        const char *nm = "LOOM-8";
+    cv_begin(240, 32, t->bg);
+    text_c(120, 0, &LFONT_M, "SHROOM  0.4", t->text);
+    cv_blit(0, 134);
+    for (int i = 1; i <= 16; i++) {
+        cv_begin(240, 60, t->bg);
+        cv_round(113, 48-i, 14, i+6, 5, t->text);
+        for (int y = 0; y < i; y++) {
+            int w = 3*i - y*y/6;
+            cv_rect(120-w, 47-i-y, 2*w, 2, t->ink[0]);
+        }
+        if (i > 10) {
+            cv_round(103, 27, 6, 6, 3, t->bg);
+            cv_round(125, 23, 8, 8, 4, t->bg);
+        }
+        cv_blit(0, 72);
+#ifndef PLAT_HOST
+        uint32_t start = plat_ticks24();
+        while (plat_ticks24() - start < 34000u * PLAT_TICKS_PER_US) {}
 #endif
-        int32_t w = text_w(&FONT_L, nm);
-        cv_text((240 - w) / 2, 0, &FONT_L, nm, t->text);
-        for (int i = 0; i < 8; i++)                  /* the warp: eight threads, each over and under the weft */
-            for (int j = 0; j < 12; j++)
-                cv_rect(56 + i * 16, 44 + j * 3, 8, (i + j) & 1 ? 3 : 2, (i + j) & 1 ? t->ink[i] : t->panel2);
-        w = text_w(&FONT_S, "a pocket groovebox");
-        cv_text((240 - w) / 2, 76, &FONT_S, "a pocket groovebox", t->dim);
     }
-    cv_blit(0, 76);
 }
 
 #if LOOM_CARD
