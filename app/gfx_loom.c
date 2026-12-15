@@ -13,7 +13,8 @@ typedef struct {               /* proportional, see tools/gen_font.py */
     uint8_t first, last;
     uint8_t px, base;          /* the letters' size, the baseline's row: a scaled face (no data) is drawn from another
                                 * by their sizes, on its own baseline (loom_src) */
-    const uint8_t *adv, *box;  /* low five bits of adv are width, next two extend box height */
+    const uint8_t *adv;        /* advance per glyph */
+    const uint8_t (*box)[4];   /* ink box per glyph: x (from FONT_PAD left of the pen), y, w, h */
     const uint16_t *off;       /* byte offset of each glyph's bits */
     const uint8_t *data;       /* three Huffman codes, then the glyphs (loom_alpha); 0: a scaled face, and L, whose data
                                 * is in the resource region */
@@ -269,7 +270,7 @@ static int32_t loom_track;                           /* letters this much closer
 static int32_t loom_adv(const loom_font_t *f, uint32_t ch)   /* a character's advance, scaled to the face's size */
 {
     const loom_font_t *sf = loom_src(f);
-    return (int32_t)((2u * (sf->adv[loom_glyph(sf, ch)] & 31) * f->px + sf->px) / (2u * sf->px));
+    return (int32_t)((2u * sf->adv[loom_glyph(sf, ch)] * f->px + sf->px) / (2u * sf->px));
 }
 
 /* text in colour c, each pixel's coverage blended over what is already on the canvas (an
@@ -293,14 +294,12 @@ static int32_t loom_text(int32_t x, int32_t y, const loom_font_t *f, const char 
 #endif
     for (; *s; s++) {
         uint32_t gi = loom_glyph(sf, (uint8_t)*s), bit = (uint32_t)sf->off[gi] * 8u, a = 0;
-        const uint8_t *bx = sf->box + 2 * gi;
-        int xy = bx[0], wh = bx[1], width = wh & 31;
-        int height = (wh >> 5) | ((sf->adv[gi] >> 5) << 3);
+        const uint8_t *bx = sf->box[gi];
         /* the ink box's left and top edges in units from the pen and the cell's top (a bias keeps them positive), and
          * the pixel drawn each is in */
-        const int32_t ux = ((xy & 7) - sf->pad) * n + 64 * d, uy = ((xy >> 3) - sf->base) * n + (f->base + 64) * d;
-        const int32_t x0 = x + ux / d - 64, w = (ux % d + width * n + d - 1) / d;
-        int32_t py = y + uy / d - 64 + cv_oy, rows = height, left = 0, need = d - uy % d;   /* (left: units of the row
+        const int32_t ux = (bx[0] - sf->pad) * n + 64 * d, uy = (bx[1] - sf->base) * n + (f->base + 64) * d;
+        const int32_t x0 = x + ux / d - 64, w = (ux % d + bx[2] * n + d - 1) / d;
+        int32_t py = y + uy / d - 64 + cv_oy, rows = bx[3], left = 0, need = d - uy % d;   /* (left: units of the row
                                                       * decoded not yet used; need: those the row drawn still lacks) */
         for (; rows || left; py++, need = d) {
             int32_t gx;
@@ -316,7 +315,7 @@ static int32_t loom_text(int32_t x, int32_t y, const loom_font_t *f, const char 
                     int32_t in = d - ux % d, sx;
                     for (gx = 0; gx < w; gx++)
                         row[gx] = 0;
-                    for (gx = 0, sx = 0; sx < width; sx++) {   /* (the code for the alpha before) */
+                    for (gx = 0, sx = 0; sx < bx[2]; sx++) {   /* (the code for the alpha before) */
                         int32_t m = n;
                         a = loom_alpha(data + 28u * (a == 0 ? 0u : a == 15u ? 1u : 2u), data, &bit);
                         while (m) {
@@ -405,7 +404,7 @@ static void app_sys_text(int32_t x, int32_t y, int face, const char *s, uint16_t
  * shrunk to 18 px for XS's labels and to 20 px for S's and B's, the values as it is (31 px). S and B are then
  * the same face. The hints keep the small face (LFONT_XS): they are hints. loom_type(1) switches
  * every FONT_* below at once */
-static const loom_font_t LFONT_L18 = {19, 2, 32, 126, 18, 15, 0, 0, 0}, LFONT_L20 = {20, 2, 32, 126, 20, 16, 0, 0, 0};
+static const loom_font_t LFONT_L18 = {19, 2, 32, 126, 18, 15, 0, 0, 0, 0}, LFONT_L20 = {20, 2, 32, 126, 20, 16, 0, 0, 0, 0};
 static uint8_t lt_on;
 static const loom_font_t *lt_xs = &LFONT_XS, *lt_s = &LFONT_S, *lt_b = &LFONT_B, *lt_m = &LFONT_M;
 static int loom_type(int large)                      /* -> large type on */

@@ -14,20 +14,21 @@ with tempfile.TemporaryDirectory() as tmp:
 
 
 def table(name):
-    match = re.search(rf"uint8_t {name}\[\] = \{{([^}}]+)\}};", text)
+    match = re.search(rf"uint8_t {name}\[\d+\](?:\[4\])? = (.*?);", text)
     assert match, name
-    return bytes(map(int, match[1].split(",")))
+    return bytes(map(int, re.findall(r"\d+", match[1])))
 
 
 count = 0
 for spec in gen_font.SIZES:
     prefix = "LFONT_" + spec[0]
+    if spec[0] == "M":
+        assert "LFONT_M_DATA" not in text
+        assert "LFONT_M = {" in text
+        continue
     adv, box = table(prefix + "_ADV"), table(prefix + "_BOX")
     widths, boxes = gen_font.face(*spec)[6:8]
-    assert len(adv) == len(widths) == len(boxes) == len(box) // 2
-    for i, a in enumerate(adv):
-        xy, wh = box[2*i:2*i+2]
-        decoded = (xy & 7, xy >> 3, wh & 31, (wh >> 5) | ((a >> 5) << 3))
-        assert decoded == tuple(boxes[i]) and (a & 31) == widths[i], (prefix, i)
-        count += 1
-print(count, "glyph metrics OK")
+    assert adv == bytes(widths)
+    assert box == bytes(v for b in boxes for v in b)
+    count += len(adv)
+print(count, "glyph metrics and scaled M OK")
