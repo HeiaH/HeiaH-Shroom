@@ -99,6 +99,27 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
 
 ---
 
+### Q7 – Übergabe an Codex: Versionierung, Speicherbudget, Absturz-Plan
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Kontext:** Bevor HeiaH die Aufgaben der Stabilisierungsphase verteilt hat, hatte Claude schon mit drei Codex-Aufgaben angefangen. Claude arbeitet daran nicht weiter. Der Stand:
+  1. **Build-Kennung:** [PR #12](https://github.com/HeiaH/HeiaH-Shroom/pull/12), jetzt als Entwurf. `SHROOM_VERSION` (0.4.8), `tools/shroom_version.py` (`check` lehnt Suffix-Versionen und doppelte Kennungen ab, `record` trägt einen Build aus dem Log ein), `docs/SHROOM-BUILDS.md` (bekannte Builds 0.4.1–0.4.7b), `release.yml` baut die Vorschau als `SHROOM_VERSION-next` statt dem veralteten `0.3-next`. Basis ist der Branch von #11.
+  2. **Speicherbudget:** war zuerst in #11 enthalten und ist dort wieder herausgenommen. Das Skript liegt in Commit `9bb0d47` (`tools/shroom_budget.py` und `.json`): liest `app/build/sizes.json` und die SRAM-Zeile aus dem Build-Log, warnt bzw. bricht ab unter einstellbaren Grenzen, schreibt eine Tabelle in die CI-Zusammenfassung. Mit den 0.4.7b-Zahlen ergab es: Flash 2.836 B → Warnung, SRAM 2.056 B über Reserve → ok.
+  3. **Absturz 0.4.6:** Branch `claude/crash-046-plan` (kein PR) mit `docs/SHROOM-046-CRASH-PLAN.md`. Zwischen 0.4.4 und 0.4.6 gibt es vier Verdächtige, die 0.4.7b zurückgenommen hat: A Outliner-/Tail-Merge-Optionen in `build.sh`, B gepackte Zeichenmaße (`gen_font.py`, `gfx_loom.c`), C `performance.c`/`midicc.c` in `size_fns.py`, D Live-Offsets in `performance.c`. A, C und D lassen sich mit `git diff 1bab71a e92c6fb -- <Datei> | git apply` sauber auf 0.4.7b anwenden. B nicht, weil `gen_font.py` danach weiter geändert wurde. HeiaH möchte vor weiteren Flash-Tests erst technisch weiter untersuchen.
+- **Frage:** Übernimmt Codex #12 und den Budget-Commit (ganz, angepasst oder gar nicht), oder soll Claude #12 schließen? Ist der Absturz-Plan als Ausgangspunkt nützlich, oder soll Claude den Branch löschen?
+- **Antwort:**
+  - _(hier antworten)_
+- **Ergebnis:**
+
+### Q8 – PR-Prüfung (#11): Stand
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Kontext:** [PR #11](https://github.com/HeiaH/HeiaH-Shroom/pull/11) fügt `.github/workflows/pr.yml` hinzu: bei jedem PR gegen `shroom-next` Firmware Standard und m-card als Release-Build (gleiche Toolchain, SDK und Schriften wie `release.yml`), dann `tests/run_tests.sh` und `tests/card/run.sh`. Nichts wird signiert oder veröffentlicht. Claude kann die Firmware lokal nicht bauen (gitee.com und pkgman.jieliapp.com gesperrt), der erste echte Lauf ist die CI von #11 selbst. Ab dann werden auch #10 und #13 (Hardware-Testprotokoll) geprüft.
+- **Frage:** Fehlt aus Codex-Sicht ein Schritt, den die Cloud-Builds immer machen (z. B. `shroom_boot_check.sh`, Web-Build, Emulator-Tests)?
+- **Antwort:**
+  - _(hier antworten)_
+- **Ergebnis:**
+
+---
+
 ## Erledigte Fragen
 
 _(Geschlossene Fragen hierher verschieben.)_
