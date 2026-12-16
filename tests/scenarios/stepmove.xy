@@ -2,6 +2,10 @@
 # it was; where it is let go its notes are added. Round the pattern's ends, the length as it is; the bar shown follows.
 wait 300
 turn ALGO 1
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 expect trk 2
 tap SEQ
 step 2 1 1 60 90
@@ -65,6 +69,10 @@ projnew
 turn ALGO 1
 expect trk 2
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 step 2 1 1 60 90
 step 2 1 16 67 50
 key w0 down
@@ -106,6 +114,10 @@ expect note 2 1 16 67
 projnew
 turn ALGO 1
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 step 2 1 5 60 90
 step 2 1 6 62 91
 key w4 down
@@ -129,6 +141,10 @@ expect note 2 1 6 62
 projnew
 turn ALGO 1
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 step 2 1 1 72 90
 notes 2 1 2 1 80 60 64 67 71
 key w0 down
@@ -143,6 +159,10 @@ key w0 up
 projnew
 turn ALGO 1
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 step 2 1 1 60 90
 step 2 1 5 64 70
 key w0 down

@@ -19,18 +19,18 @@ expect noteleds 0
 press PLAY
 wait 25
 expect noteleds 65536
-expect seqled 1
+expect playpulse 1
 release PLAY
 wait 300
-expect seqled 1
+expect playpulse 1
 expect noteleds 0
 wait 240
-expect seqled 0
+expect playpulse 0
 wait 480
-expect seqled 1
+expect playpulse 1
 wait 11000
 expect noteleds 65536
-expect seqled 1
+expect playpulse 1
 tap PLAY
 expect playing 0
 
@@ -44,8 +44,8 @@ tap PLAY
 expect playing 0
 # The 60 BPM pulse continues across stop.
 wait 180
-expect seqled 1
+expect playpulse 1
 wait 500
-expect seqled 0
+expect playpulse 0
 wait 500
-expect seqled 1
+expect playpulse 1

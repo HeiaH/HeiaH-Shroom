@@ -241,7 +241,7 @@ int plat_vdc14_mv(void);                /* VDC14 as set at start, mV (the Status
 int plat_sysvdd_mv(void);
 int plat_last_crash(uint32_t v[5]);     /* 1: a crash since power-on (vec, pc, emu, dbg, rets as its red screen) */
 /* the lights: lit buttons and keys; glow: the unlit buttons dim (PLAY's green one); dim_keys dim; red: PLAY red */
-void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red);
+void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int color, int level);
 
 /* a debug build (not tools/build.py --release): GLO's last page, Debug, with the load, the voices and CORES */
 /* GLO's Debug page: development builds', but for the standard one's (its flash went to the drums' own lengths, 2026-12-13:

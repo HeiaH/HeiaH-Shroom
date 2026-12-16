@@ -4,6 +4,10 @@ projnew
 wait 100
 turn ALGO 2
 wait 200
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap SEQ
 tapkey w2
 wait 200

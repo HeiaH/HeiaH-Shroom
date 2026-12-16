@@ -80,6 +80,10 @@ lock 2 1 1 e1 30
 turn ALGO 1
 expect trk 2
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap SEL
 row CLEAR
 turn ALGO -2
@@ -155,6 +159,10 @@ lock 2 1 3 e1 30
 turn ALGO 1
 expect trk 2
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap SEL
 row COPY BAR
 tap SEL
@@ -210,6 +218,10 @@ row COPY STEP
 tap SEL
 key w0 up
 turn ALGO 1
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 key w9 down
 tap SEL
 row PASTE STEP
@@ -297,6 +309,10 @@ turn ALGO 1
 expect trk 2
 tap SEQ
 press SEQ
+wait 550
+release SEQ
+expect gridplay 0
+press SEQ
 tapkey w0
 release SEQ
 tapkey w0
@@ -352,6 +368,10 @@ lock 2 1 2 cut 40
 lock 2 1 1 res 50
 turn ALGO 1
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 key w0 down
 tap ENV
 turn SELECT 1

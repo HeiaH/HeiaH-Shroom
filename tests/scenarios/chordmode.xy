@@ -5,6 +5,10 @@
 wait 300
 turn ALGO 1
 expect trk 2
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 notes 2 1 1 4 100 60
 expect slen 2 1 16
 key w0 down

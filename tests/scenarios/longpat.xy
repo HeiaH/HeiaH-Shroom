@@ -7,6 +7,10 @@ wait 50
 turn ALGO 1
 wait 50
 expect trk 2
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 turn K2 48
 wait 20
 expect plen2 64

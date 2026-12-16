@@ -22,11 +22,11 @@ tapkey w0
 bpm 60
 press PLAY
 wait 370
-expect seqled 1
+expect playpulse 1
 release PLAY
 tapkey w1
 wait 930
-expect seqled 0
+expect playpulse 0
 expect scene 1
 shot queued.png
 wait 2700

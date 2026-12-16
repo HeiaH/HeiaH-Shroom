@@ -1,6 +1,10 @@
 # UX flow B: a melody on T2 without leaving the Steps page
 wait 300
 turn ALGO 1
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 expect trk 2
 wait 60
 shot b01_t2_steps.png

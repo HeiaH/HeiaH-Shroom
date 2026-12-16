@@ -2010,6 +2010,7 @@ static void track_select(int t)
     if (!is_aux(sel_trk()) && family > 0 && family < G_GLO)
         track_pages[sel_trk()][family - 1] = ui.page;
     latch_end();
+    step_write = 0;
     engine_keys_off(sel_trk());
     ui.sl_keys = 0;
     ui.nchord = 0;
@@ -2115,7 +2116,7 @@ static uint32_t keys_input_lights;
 static void keyboard_down(int k)
 {
     int trk = sel_trk(), b = ordinal(BLACK_K, 11, k), srec = ui.rec_armed && !playing();
-    if (steps_input_mode(trk) == INPUT_KEYS) keys_input_lights |= 1u << k;
+    if (steps_input_mode(trk) == INPUT_KEYS || grid_play(trk)) keys_input_lights |= 1u << k;
     if (trk == AUX_BRAIN) {
         ui.kmode[k] = KM_BRAIN;
         ui.knote[k] = (uint8_t)key_note(k);
@@ -2447,7 +2448,7 @@ static void key_down(int k)
             latch_toggle(key_note(k));
             return;
         }
-        if (seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait) {   /* a keyboard: SEQ held, recording */
+        if (plays_notes(trk)) {   /* a keyboard: SEQ held, recording */
             keyboard_down(k);
             return;
         }
@@ -2597,7 +2598,7 @@ static void key_down(int k)
 static int key_plays(int k, int *tr, int *nt)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
-    const int recording = seq_live || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec || seq.rec_wait;
+    const int recording = plays_notes(trk);
     if (latch_track) return 0;
     if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO)))   /* (GLO held: Mix's mutes, silent) */
         return 0;
@@ -2861,8 +2862,19 @@ static void button_down(int b)
     if (b == B_PLAY)
         play_press();
 }
+static void switch_grid(void)
+{
+    step_write ^= 1;
+    seq_tap_pending = 0;
+    ui.touched = -1;
+}
+
 static void button_up(int b)
 {
+    if (b == B_SEQ && can_switch_grid(sel_trk()) && plat_ms()-ui.btn_t[b] >= SEQ_SWITCH_MS) {
+        switch_grid();
+        return;
+    }
     if (b == B_SEQ && seq_help_context(sel_trk()) && plat_ms() - ui.btn_t[B_SEQ] >= 250u) {
         seq_tap_pending = 0;
         return;
@@ -2874,7 +2886,7 @@ static void button_up(int b)
             seq_live = !seq_live;
             ui.bar_hold = 0;
             seq_tap_pending = 0;
-            say(seq_live ? (is_drum(sel_trk()) ? "LIVE PADS" : "LIVE KEYS") : "STEP KEYS", 0);
+            say(seq_live ? (is_drum(sel_trk()) ? "LIVE PADS" : "LIVE KEYS") : tonal_grid(sel_trk()) ? (step_write ? "WRITE" : "PLAY") : "STEP KEYS", 0);
             return;
         }
         seq_tap_pending = 1;
@@ -2977,7 +2989,7 @@ static void button_up(int b)
             say("SCENES", ui.scene_pg ? "17 to 32" : "1 to 16");
             break;
         }
-        if ((steps_page(ui.page) && (!seq_live || is_drum(sel_trk())) && !(ui.btn >> B_SEQ & 1u)) ||
+        if ((steps_page(ui.page) && ((!seq_live && !grid_play(sel_trk())) || is_drum(sel_trk())) && !(ui.btn >> B_SEQ & 1u)) ||
             (ui.page == P_WEAVE && wv_from(sel_trk())) ||
             ui.page == P_MOD) {
             ui.bar_hold = steps_page(ui.page);
@@ -3005,6 +3017,13 @@ static void button_up(int b)
 static void holds(void)
 {
     uint32_t now = plat_ms();
+    if (!(ui.btn & (1u << B_SEQ))) seq_switched = 0;
+    if (mode_hold(sel_trk()) && now-ui.btn_t[B_SEQ] >= SEQ_SWITCH_MS) {
+        switch_grid();
+        seq_switched = 1;
+        ui.btn_used |= 1u << B_SEQ;
+
+    }
     for (int b = 0; b < NB; b++)
         if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
             now - ui.btn_t[b] >= CARD_MS) {
@@ -5630,6 +5649,7 @@ static void after_load(void)
     ui.trickpg = 0;
     ui.lockpg = 0;
     ui.chordmode = 0;
+    step_write = 0;
     ui.bar_hold = seq_tap_pending = 0;
     ui.bar = 0;
 }
@@ -6405,9 +6425,9 @@ static uint32_t keys_note_lights(int trk)
 }
 
 /* One pulse per quarter note at the transport BPM, independent of pattern length and meter. */
-static int seq_pulse(void)
+static int play_pulse(int *level)
 {
-    static uint32_t last, phase, previous;
+    static uint32_t last, phase, previous, bar_phase;
     uint32_t now = plat_ms(), dt = now - last;
     last = now;
     if (playing()) {
@@ -6424,6 +6444,11 @@ static int seq_pulse(void)
     unsigned bpm10 = seq.ext && seq.ext_bpm >= 20 && seq.ext_bpm <= 300 ?
                      (unsigned)(seq.ext_bpm * 10 + 0.5f) : proj.tempo_x10;
     phase = (phase + dt * bpm10) % 600000u;
+    unsigned bar = seq_bar_six(&pats);
+    if (!bar) bar = 16;
+    bar_phase = playing() ? seq.bar16*150000u + phase%150000u :
+                (bar_phase + dt*bpm10) % (bar*150000u);
+    *level = 3 - (int)(bar_phase / (bar*37500u) % 4u);
     return phase < (playing() && seq.bar16 >= 4 ? 180000u : 300000u);
 }
 static void leds(void)
@@ -6431,10 +6456,13 @@ static void leds(void)
     uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
     int trk = sel_trk(), rec = recording(), mixk = ui.page == P_MIX;
     int mode = steps_input_mode(trk);
+    if (grid_play(trk)) mode = INPUT_KEYS;
     if (ui.rec_armed || home_held() || lst.open) mode = INPUT_STEP;
     uint32_t notes = keys_note_lights(proj.lights && mode == INPUT_KEYS ? trk : -1);
 
-    if (playing())
+    int level;
+    int pulse = play_pulse(&level);
+    if (proj.lights ? pulse : playing())
         b |= 1u << B_PLAY;
     if (rec)
         b |= 1u << B_REC;
@@ -6621,13 +6649,11 @@ static void leds(void)
             }
         }
     }
-    if (proj.lights) {
-        if (seq_pulse()) b |= 1u << B_SEQ;
-        else b &= ~(1u << B_SEQ);
-    }
+    if (!proj.lights || !grid_play(trk) || recording() || ui.ask || lst.open)
+        level = -1;
     if (proj.lights && mode != INPUT_STEP && !glo_mutes()) dim |= (1u << NKEYS) - 1u;
-    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec);
-    plat_lights_mid(0, mid & ~k);
+    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec ? 3 : playing() ? 2 : 1, level);
+    plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);
 }
 
 /* ------------------------------------------------------ screen reader --- */
@@ -7392,7 +7418,7 @@ void ui_init(void)
 {
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
-    seq_live = 0;
+    seq_live = step_write = seq_switched = 0;
     seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);
     ui.bar_cut = 0xFF;

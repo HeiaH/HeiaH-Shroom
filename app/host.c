@@ -555,6 +555,12 @@ int app_expect(const char *what, int *got)
         *got = seq_help_visible(sel_trk());
     else if (!strcmp(what, "barhold"))
         *got = ui.bar_hold;
+    else if (!strcmp(what, "gridplay"))
+        *got = grid_play(sel_trk());
+    else if (!strcmp(what, "playpulse"))
+        *got = (lit_btn >> B_PLAY) & 1u;
+    else if (!strcmp(what, "playcolor"))
+        *got = ((lights_b >> B_PLAY) & 1u) | ((lights_b & LED_PLAY_GREEN) ? 2 : 0);
     else if (!strcmp(what, "seqled"))
         *got = (int)(lit_btn >> B_SEQ & 1u);
     else if (!strcmp(what, "noteleds"))

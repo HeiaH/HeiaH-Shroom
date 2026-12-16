@@ -3,6 +3,10 @@
 wait 300
 turn ALGO 2
 expect trk 3
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 pat 3 1 16
 step 3 1 1 60
 key w0 down

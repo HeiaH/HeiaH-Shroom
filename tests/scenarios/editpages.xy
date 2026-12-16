@@ -199,6 +199,10 @@ expect page Engine
 # a lock editor's pages follow knit's order: a step held, EDIT, SELECT: Osc 2's interval
 knob 3 engine knit
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 expect page Steps
 step 3 1 1 60 100
 key w0 down

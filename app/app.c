@@ -53,15 +53,20 @@ static int store_clear_of_bank(void)
     return 1;
 }
 
-/* the lights: LOOM-8's (the unlit buttons glowing, keys dim, PLAY green or red) on fm1-base's plat_lights */
-void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red)
+/* PLAY has two physical LEDs. SEQ has three nonzero intensities plus off.
+ * Never vary global glow to fade one button: the keyboard shares that layer. */
+void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int color, int level)
 {
-    uint32_t play = 1u << B_PLAY, b = buttons, dim = glow ? ((1u << NB) - 1u) & ~buttons : 0u;
-    if (!red) {                                     /* PLAY's green LED, unless recording */
-        b = (b & ~play) | (buttons & play ? LED_PLAY_GREEN : 0u);
-        dim = (dim & ~play) | (dim & play ? LED_PLAY_GREEN : 0u);
+    const uint32_t play = 1u << B_PLAY, sel = 1u << B_SEQ;
+    uint32_t dim = glow ? ((1u << NB) - 1u) & ~buttons : 0u;
+    if (level >= 0) {
+        buttons = (buttons & ~sel) | (level == 3 ? sel : 0u);
+        dim = (dim & ~sel) | (level == 1 ? sel : 0u);
     }
-    plat_lights(b, keys, dim, dim_keys & ~keys, glow || dim_keys ? 1 : 0);
+    uint32_t lamp = (color & 1 ? play : 0u) | (color & 2 ? LED_PLAY_GREEN : 0u);
+    buttons = (buttons & ~play) | (buttons & play ? lamp : 0u);
+    dim = (dim & ~play) | (dim & play ? lamp : 0u);
+    plat_lights(buttons, keys, dim, dim_keys & ~keys, glow || dim_keys || dim ? 1 : 0);
 }
 
 /* what the resource region holds (res.c), found again: before the splash, and by app_ui_init (the installer may have

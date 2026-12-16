@@ -5,6 +5,10 @@ projnew
 wait 100
 spin ALGO 2
 wait 100
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 expect trk 3
 tap SEQ
 wait 200

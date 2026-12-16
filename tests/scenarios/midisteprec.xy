@@ -4,6 +4,10 @@
 wait 300
 turn ALGO 1
 expect trk 2
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap REC
 wait 60
 # C4 on channel 2 (T2), velocity 100: step 1

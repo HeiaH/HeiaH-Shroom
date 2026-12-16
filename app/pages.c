@@ -2435,7 +2435,27 @@ static void mv_end(void)                              /* an edit: steps moved st
     smv.on = 0;
 }
 #include "performance.c"
-static uint8_t seq_live, latch_track;
+static uint8_t seq_live, latch_track, step_write, seq_switched;
+enum { SEQ_SWITCH_MS = 500 };
+static int tonal_grid(int trk)
+{
+    return ui.page == P_STEPS && trk < NTRK && !is_drum(trk) && !seq_live;
+}
+static int grid_play(int trk) { return tonal_grid(trk) && !step_write; }
+static int can_switch_grid(int trk)
+{
+    return tonal_grid(trk) &&
+           !ui.held && !ui.keys && !ui.chordmode && !ui.ask && !lst.open && !recording();
+}
+static int mode_hold(int trk)
+{
+    return ui.btn == (1u << B_SEQ) && !(ui.btn_used & ui.btn) && can_switch_grid(trk);
+}
+static int plays_notes(int trk)
+{
+    return seq_live || grid_play(trk) || ((ui.btn >> B_SEQ & 1u) && !seq_switched) || recording();
+}
+
 static int latch_available(int t)
 {
     return seq_live && ui.page == P_STEPS && t < NTRK && !is_drum(t) &&
@@ -3110,7 +3130,10 @@ static void draw_tag(void)
             brain_steps_head(&harmony);
             h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
             nm[0] = hd[0] = 0;
-        } else steps_head(sel_trk(), nm, hd);
+        } else {
+            steps_head(sel_trk(), nm, hd);
+            if (tonal_grid(sel_trk()) && !recording()) s_cat(nm, step_write ? "WRITE" : "PLAY");
+        }
         nb = (tp_len(tp) + 15) / 16;
         pb = playing() ? eng_step[sel_trk()] / 16 : -1;
         h = hash_s(hash_s(hash_u(h, (uint32_t)nb | (uint32_t)(pb + 1) << 8 | (uint32_t)ui.bar << 16), nm), hd);
@@ -3271,6 +3294,8 @@ static const char *page_footer_str(int trk)
             return "KEYS record|REC stop";
         if (seq_live)
             return is_drum(trk) ? "LIVE PADS|OCT bars|SEQ steps" : "LIVE KEYS|OCT pitch|SEQ steps";
+        if (tonal_grid(trk))
+            return step_write ? "WRITE|hold SEQ play|2x roll" : "PLAY|hold SEQ write|2x roll";
         if (ui.btn >> B_SEQ & 1u)
             return is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave";
         return is_drum(trk) ? "WHITE steps|BLACK sound|SEQ twice pads"
@@ -5370,7 +5395,7 @@ static void draw_piano_roll(int trk)
     const int x0 = 38, cw = 12, top = LARGE && !latch_track ? 4 : 24;
     const int rh = (MAIN_H - top - 4) / NKEYS;
     const int gate = cw * clampi(tp->nlen, 0, 100) / 100;
-    uint32_t hash = hash_tag(0xD7u);
+    uint32_t hash = hash_u(hash_tag(0xD7u), ui.keys);
     char label[8];
 
     if (!main_r0) {
@@ -5407,7 +5432,12 @@ static void draw_piano_roll(int trk)
         const int pitch = low + NKEYS - 1 - row;
         const int y = top + row * rh;
         const int black = 0x54Au >> (pitch % 12) & 1u;
-        cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
+        int key = NKEYS-1-row, down = (ui.keys >> key) & 1u, latched = 0;
+        if (latch_track) for (int j = 0; j < ui.nrem; ++j) latched |= ui.rem[j] == pitch;
+        if (down || latched)
+            cv_rect(23, y, 14, rh, down ? K_NOW : cap_ink[3]);
+        else
+            cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
         if (pitch % 12 == 0) {
             note_name(pitch, label);
             cv_text(5, y - 4, &LFONT_XS, label, K_TEXT);
@@ -5463,6 +5493,8 @@ static void draw_steps_as(void)
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
     h = hash_u(h, ui.trickpg | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
+    int progress = mode_hold(trk) ? clampi(((int)(plat_ms()-ui.btn_t[B_SEQ])-60)*116/(SEQ_SWITCH_MS-60),0,116) : 0;
+    h = hash_u(h, step_write | (progress << 1));
     h = hash_pat(h, tp);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
@@ -5486,16 +5518,25 @@ static void draw_steps_as(void)
     }
     if (!begin_main(h))
         return;
+    if (progress)
+        cv_round(120-progress, ST_Y+ST_CH, 2*progress, 4, 1, cap_ink[step_write ? 0 : 3]);
     if (!LARGE && trk == AUX_BRAIN)
         draw_brain_steps_head(&harmony, 170);
     else if (!LARGE) {                    /* the sound and what a step takes (large type: on the tag) */
         char nm[NAME_LEN + 2];
         int32_t x = ST_X + 2;
         steps_head(trk, nm, t);
+        if (tonal_grid(trk) && !recording()) {
+            uint16_t c = cap_ink[step_write ? 3 : 0];
+            cv_round(4,0,50,16,5,c);
+            text_c(29,1,&LFONT_XS,step_write ? "WRITE" : "PLAY",CAP_BLACK);
+            x = 60;
+            if (t[0]) nm[0] = 0;
+        }
         if (nm[0])
             x = text_fit(x, 0, &FONT_XS, nm, 96, K_TEXT) + 8;
         if (t[0])
-            text_fit(x, 0, &FONT_XS, t, (nm[0] ? 168 : 232) - x, K_DIM);
+            text_fit(x, 0, &FONT_XS, t, 168 - x, K_DIM);
     }
     if (!LARGE)
         draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
@@ -9014,7 +9055,7 @@ static int seq_help_context(int trk)
 }
 static int seq_help_visible(int trk)
 {
-    return seq_help_context(trk) && ui.btn == (1u << B_SEQ) && !(ui.btn_used & ui.btn) &&
+    return !tonal_grid(trk) && seq_help_context(trk) && ui.btn == (1u << B_SEQ) && !(ui.btn_used & ui.btn) &&
            plat_ms() - ui.btn_t[B_SEQ] >= 250u;
 }
 static void draw_seq_help(int trk)

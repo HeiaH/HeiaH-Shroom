@@ -52,6 +52,10 @@ press HOME
 release HOME
 tap SEQ
 expect page Steps
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 key w0 down
 wait 50
 tap EDIT
@@ -338,6 +342,10 @@ key 2 up
 tap OCT-
 expect cuts 3 11
 tap SEQ
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap OCT+
 wait 60
 said BAR 2

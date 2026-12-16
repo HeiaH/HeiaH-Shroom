@@ -20,6 +20,10 @@ turn ALGO 1
 wait 50
 expect trk 2
 expect bar 1
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tapkey w0
 wait 50
 expect plen2 16
@@ -35,6 +39,10 @@ wait 50
 expect trk 1
 expect bar 2
 turn ALGO 1
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 tap OCT-
 wait 50
 expect bar 1
