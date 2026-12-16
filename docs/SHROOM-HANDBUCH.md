@@ -10,6 +10,8 @@ Von links nach rechts entsprechen die vier Felder den vier Kappen. Hellblau hat 
 
 Auf **SEQ → Steps** siehst du bei normaler Schrift ein Raster für das Pattern, eine Strecke für die Länge, eine Uhr für die Schrittdauer und versetzte Schläge für Groove. In Live Keys zeigt ein Schloss an, ob Latch die Töne hält. Bei großer Schrift haben die Werte Vorrang vor den Bildern.
 
+[Regler in Aktion ansehen](img/shroom-caps.gif)
+
 **Zum Ausprobieren** öffne FX → Throws und drehe die vier Regler von links nach rechts. Die blaue Treppe wächst, grüne Echos breiten sich aus, die gelbe Welle wird höher und das orange Raster füllt sich. Diese Bilder zeigen die Reglerstellung. Was du hörst, hängt von den Matrixzeilen und ihren Gate-Tasten ab.
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,

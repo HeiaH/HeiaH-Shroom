@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.14 · Hardwaretest offen · Build 04D8199E
+
+- Gerätebuild aus `b6936af`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.14-standard.md) 34.300 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.14-mcard.md) 35.872 und 35.688 Byte. Gegenüber 0.4.13 belegt die Anzeige 1.072 bzw. 1.048 Byte mehr Flash. Der freie SRAM bleibt gleich.
+- [Vier Reglerfarben](docs/img/shroom-caps.gif) und ein bis vier Punkte kennzeichnen die belegten Reglerfelder. Der Rahmen folgt dem zuletzt gedrehten Regler. Steps, Latch und Throws haben bei normaler Schrift zusätzliche Symbole. Der Emulator zeigt die passenden Kappen. Groove und Matrix-Depth zeigen die Richtung ab der Mitte.
+
 ## 0.4.13 · Hardwaretest offen · Build 6AF35199
 
 - Gerätebuild aus `fd911e5`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.13-standard.md) 35.372 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.13-mcard.md) 36.920 und 35.688 Byte. Gegenüber 0.4.12 belegt der Startbildschirm 1.896 bzw. 1.908 Byte mehr Flash. Der freie SRAM bleibt gleich.
