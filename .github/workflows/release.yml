@@ -80,6 +80,14 @@ jobs:
         set +u; source "$RUNNER_TEMP/emsdk/emsdk_env.sh"; set -u
         emcc --version
         mkdir -p build/release-assets
+        # the version (SHROOM_VERSION, docs/SHROOM-BUILDS.md): a tag must name it; a branch build's identity is unused
+        NEXT="$(python3 tools/shroom_version.py)-next"
+        if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+          test "${GITHUB_REF_NAME#v}" = "$(python3 tools/shroom_version.py)" || \
+            { echo "tag $GITHUB_REF_NAME is not SHROOM_VERSION $(python3 tools/shroom_version.py)"; exit 1; }
+        else
+          python3 tools/shroom_version.py check
+        fi
         if [[ "$GITHUB_REF" == refs/tags/* ]]; then
           version=${GITHUB_REF_NAME#v}
           # the card build first (an FM-1 with an m-card: docs/card/STREAMING.md); it leaves firmware.json as it was
@@ -96,28 +104,28 @@ jobs:
           ./build.sh --rfm1 --release "$version"
           cp "app/build/loom-$version.rfm1" build/release-assets/
         else
-          ./build.sh --card --release 0.3-next 2>&1 | tee build/card.log
+          ./build.sh --card --release "$NEXT" 2>&1 | tee build/card.log
           python3 tools/shroom_budget.py card app/build/sizes.json build/card.log
-          cp app/build/loom-card-0.3-next.fwsc build/release-assets/loom-card.fwsc
-          cp app/build/loom-card-0.3-next-res.bin build/release-assets/loom-card-res.bin
+          cp app/build/loom-card-"$NEXT".fwsc build/release-assets/loom-card.fwsc
+          cp app/build/loom-card-"$NEXT"-res.bin build/release-assets/loom-card-res.bin
           cp app/build/loom-card.bin build/release-assets/loom-card-app.bin
-          ./build.sh --release 0.3-next 2>&1 | tee build/standard.log
+          ./build.sh --release "$NEXT" 2>&1 | tee build/standard.log
           python3 tools/shroom_budget.py standard app/build/sizes.json build/standard.log
-          cp app/build/loom-0.3-next.fwsc build/release-assets/loom.fwsc
-          cp app/build/loom-0.3-next-res.bin build/release-assets/loom-res.bin
-          cp app/build/loom-0.3-next.fwsc app/build/loom.fwsc
+          cp app/build/loom-"$NEXT".fwsc build/release-assets/loom.fwsc
+          cp app/build/loom-"$NEXT"-res.bin build/release-assets/loom-res.bin
+          cp app/build/loom-"$NEXT".fwsc app/build/loom.fwsc
           cp app/build/loom.bin build/release-assets/loom-app.bin
           ./build.sh --rfm1
           cp app/build/rfm1/loom-dev+*.rfm1 build/release-assets/loom.rfm1
         fi
         if [[ "$GITHUB_REF" == refs/heads/shroom-next ]]; then
-          ./build.sh --web --release 0.3-next
-          python3 tools/make_pages.py app/build/loom-0.3-next.fwsc 0.3-next build/pages app/build/loom-card-0.3-next.fwsc
+          ./build.sh --web --release "$NEXT"
+          python3 tools/make_pages.py app/build/loom-"$NEXT".fwsc "$NEXT" build/pages app/build/loom-card-"$NEXT".fwsc
           tar -czf build/release-assets/shroom-next-site.tar.gz -C build/pages .
           test -f app/build/emu/index.html
           tar -czf build/release-assets/shroom-next-web.tar.gz -C app/build/emu .
           python3 tools/shroom_offline.py build/pages build/offline
-          python3 tests/host/shroom_bundle.py build/pages build/offline 0.3-next
+          python3 tests/host/shroom_bundle.py build/pages build/offline "$NEXT"
           cp build/offline/*.html build/release-assets/
           cmp build/offline/shroom-next.fwsc build/release-assets/loom.fwsc
           cmp build/offline/shroom-card-next.fwsc build/release-assets/loom-card.fwsc
