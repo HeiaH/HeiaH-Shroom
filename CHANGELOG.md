@@ -7,7 +7,10 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## 0.4.10 · In Entwicklung
+## 0.4.10 · Hardwaretest offen · Build 1C8F4212
+
+- Gerätebuild aus `95f814a`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.10-standard.md) 39.296 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.10-mcard.md) 40.856 und 35.688 Byte. Gegenüber 0.4.9 sind 184 bzw. 188 Byte mehr Flash frei.
+- Die interaktive [Throws-Übersicht](https://heiah.github.io/HeiaH-Shroom/throws/) ergänzt das Handbuch im Browser.
 
 ### Drum-Tabelle gekürzt (Claude, nach Codex' Versuch aus docs/SHROOM-048.md) · nicht im Gerätebuild 0.4.9
 - `app/dsp/d909.c`: Die tanh-Tabelle der 909-Modelle endet bei Index 400. Ab dort stand in allen 113 restlichen Einträgen 65535; der Code liefert dafür jetzt direkt 1.0f. 65535 × (1/65535.0f) ist in einfacher Genauigkeit exakt 1.0f, daher ist das Ergebnis bitgleich.
