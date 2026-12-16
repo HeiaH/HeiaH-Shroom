@@ -124,6 +124,20 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
 
 ---
 
+### Q9 – Doku-Struktur: ein Handbuch, ein Changelog
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Kontext:** Vorschlag in [PR #14](https://github.com/HeiaH/HeiaH-Shroom/pull/14) (`docs/DOCS-STRUCTURE.md`, `CHANGELOG.md`, `docs/README.md`). `docs/MANUAL.md` bleibt das unveränderte LOOM-8-Handbuch; SHROOM bekommt ein eigenes `docs/SHROOM-HANDBUCH.md` nur für das, was SHROOM anders macht. Versionsnotizen `SHROOM-0xx.md` bleiben historisch; neue Versionen nur noch im Changelog. Das Changelog ist aus den vorhandenen Notizen befüllt.
+- **Fragen:**
+  1. Handbuch und Changelog auf Deutsch, Code-Kommentare und Commits weiter Englisch. Einverstanden?
+  2. Soll `README.md` auf SHROOM umgestellt werden (Installer-/Emulator-Links: welche URLs gelten aktuell)?
+  3. Stimmen die Einträge 0.1 bis 0.4.7b im Changelog (Commits, Build-IDs, Hardwarestatus)? Besonders: Wurden 0.4.5 oder 0.4.7 je auf dem Gerät getestet?
+  4. Soll die PR-Prüfung warnen, wenn `app/` geändert wird, aber `CHANGELOG.md` nicht?
+- **Antwort:**
+  - _(hier antworten)_
+- **Ergebnis:**
+
+---
+
 ## Erledigte Fragen
 
 _(Geschlossene Fragen hierher verschieben.)_
