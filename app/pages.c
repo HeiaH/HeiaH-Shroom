@@ -2579,12 +2579,18 @@ static void page_knobs(knob_t *k)
         kname(&k[2], "SCALE", TS_NAME, tp->scale, NTS);
         if (latch_available(trk))
             kv(k+3, "Latch", latch_track ? "on" : "off", !!latch_track, 1);
-        else kn(&k[3], "GROOVE", tp->groove, 0);
+        else {
+            kn(&k[3], "GROOVE", tp->groove, 198);
+            k[3].num += 99;
+            k[3].ctr = 1;
+        }
         break;
     case P_BAR:
         if (!is_seqt(trk))
             break;
-        kn(&k[0], "GROOVE", tp->groove, 0);
+        kn(&k[0], "GROOVE", tp->groove, 198);
+        k[0].num += 99;
+        k[0].ctr = 1;
         e = num_s(tp->nlen, t);
         s_cat(e, "%");
         kv(&k[1], "GATE", t, tp->nlen, 100);   /* (the note length of steps with none of their own) */
@@ -2652,7 +2658,9 @@ static void page_knobs(knob_t *k)
             int d = r[1];
             kn(k+1, "Target", d, LIVE_DESTS-1);
             route_labels(r, k->val, k[1].val);
-            kn(k+2, "Depth", r[2], 100);
+            kn(k+2, "Depth", r[2], 200);
+            k[2].num += 100;
+            k[2].ctr = 1;
             kn(k+3, "Gate", r[3], 24);
         } else
             for (int i = 0; i < 4; ++i) kn(k+i, macro_names[i], live.level[i], 100);
@@ -2736,6 +2744,7 @@ static int knobs_shown(void)
  * 18), the bar at the foot */
 #define KL_LW 55                                     /* large type: a knob's label (with 2 px to spare), its value */
 #define KL_VW 50                                     /* (no separators: the knobs 58 px apart, the gaps between them) */
+#include "shroom_knobs.c"
 static void knob_tick(const knob_t *k, int32_t x, int32_t w, int32_t y)   /* MOD VIEW's tick across a knob's bar (x, w
                                                                          * wide): 2 px wide, 9 tall, where an LFO has it */
 {
@@ -2746,9 +2755,8 @@ static void knob_tick(const knob_t *k, int32_t x, int32_t w, int32_t y)   /* MOD
     cv_rect(x, y + 1, 2, 9, K_TEXT);
 }
 /* a knob's bar (x, w wide, at y): its value's share from the left, or (ctr) from the centre to it */
-static void knob_bar(const knob_t *k, int32_t x, int32_t w, int32_t y, int hot)
+static void knob_bar(const knob_t *k, int32_t x, int32_t w, int32_t y, uint16_t c)
 {
-    const uint16_t c = hot ? K_SEL : K_NOW;
     int32_t bw = w * k->num / k->max;
     cv_round(x, y, w, 6, 3, K_LINE);
     if (k->ctr) {                                    /* (the centre: half the knob's travel) */
@@ -2762,7 +2770,7 @@ static void knob_bar(const knob_t *k, int32_t x, int32_t w, int32_t y, int hot)
     } else if (bw > 0)
         cv_round(x, y, bw < 6 ? 6 : bw, 6, 3, c);
 }
-static void knob_large(int32_t cx, const knob_t *k, int hot, uint16_t vc)
+static void knob_large(int32_t cx, const knob_t *k, int index, uint16_t vc)
 {
     char nm[24], a[24];
     const char *v = k->val;
@@ -2779,16 +2787,16 @@ static void knob_large(int32_t cx, const knob_t *k, int hot, uint16_t vc)
             loom_track = 0;
     }
     if (text_w(&FONT_XS, nm) <= KL_LW - 2) {
-        text_c(cx, cap_y(1, 22, &FONT_XS), &FONT_XS, nm, hot ? K_TEXT : K_DIM);
+        text_c(cx, cap_y(1, 22, &FONT_XS), &FONT_XS, nm, CAP_BLACK);
         loom_track = 0;
     }
     else if (nm[sp = (uint32_t)s_find_sp(nm)]) {
         nm[sp] = 0;
-        text_c(cx, 0, &LFONT_S, nm, hot ? K_TEXT : K_DIM);
-        text_c(cx, 12, &LFONT_S, nm + sp + 1, hot ? K_TEXT : K_DIM);
+        text_c(cx, 0, &LFONT_S, nm, CAP_BLACK);
+        text_c(cx, 12, &LFONT_S, nm + sp + 1, CAP_BLACK);
     } else
         text_fit(cx - (text_w(&LFONT_S, nm) < KL_LW ? text_w(&LFONT_S, nm) : KL_LW) / 2, cap_y(1, 22, &LFONT_S), &LFONT_S,
-                 nm, KL_LW, hot ? K_TEXT : K_DIM);
+                 nm, KL_LW, CAP_BLACK);
     sp = (uint32_t)s_find_sp(v);
     for (i = 0; i < sp && i < sizeof a - 1u; i++)
         a[i] = v[i];
@@ -2823,7 +2831,7 @@ static void knob_large(int32_t cx, const knob_t *k, int hot, uint16_t vc)
         loom_track = 0;
     }
     if (k->max > 0) {
-        knob_bar(k, cx - 24, 48, 62, hot);
+        knob_bar(k, cx - 24, 48, 62, cap_ink[index]);
         if (k->live >= 0) {
             int32_t lx = cx - 24 + 42 * k->live / k->max;
             cv_round(lx - 1, 60, 8, 10, 4, K_BG);
@@ -2837,24 +2845,25 @@ static void knobs_paint(const knob_t *k, int now_touch)   /* the knob band (draw
     uint32_t i;
     if (!(k[0].name || k[1].name || k[2].name || k[3].name))
         return;
-    cv_round(4, 0, 232, KNB_H - 2, 6, K_PANEL);
+
     for (i = 0; i < 4; i++) {
         int32_t x = (int32_t)i * 60, cx = LARGE ? 33 + (int32_t)i * 58 : x + 30, nw;   /* (large: 58 apart in the panel) */
         int hot = now_touch && ui.touched == (int)i, lock = ui.lockpg && !s_eq(k[i].val, "-");
-        uint16_t vc = hot ? K_SEL : lock ? K_REC : K_TEXT;
-        if (i && !LARGE)                             /* (large type: the gaps alone) */
-            cv_rect(x, 10, 1, KNB_H - 22, K_LINE);
+        uint16_t vc = lock ? K_REC : hot ? cap_ink[i] : K_TEXT;
         if (!k[i].name)
             continue;
+        cap_tile(i, cx, hot);
         if (LARGE) {
-            knob_large(cx, &k[i], hot, vc);
+            knob_large(cx, &k[i], i, vc);
             continue;
         }
         nw = text_w(&FONT_XS, k[i].name);
         if (nw > 46)
             nw = 46;
-        text_fit(cx - nw / 2, 0, &FONT_XS, k[i].name, 46, hot ? K_TEXT : K_DIM);
-        if (upper_only(k[i].val) && text_w(&FONT_M, k[i].val) <= 48)   /* (48 px: clear of the panel's sides) */
+        text_fit(cx - nw / 2, 0, &FONT_XS, k[i].name, 46, CAP_BLACK);
+        if (text_w(&FONT_B, k[i].val) <= 27 && cap_picture(i, &k[i], cx))
+            text_c(cx+10, cap_y(12, 28, &FONT_B), &FONT_B, k[i].val, vc);
+        else if (upper_only(k[i].val) && text_w(&FONT_M, k[i].val) <= 48)   /* (48 px: clear of the panel's sides) */
             text_c(cx, cap_y(12, 28, &FONT_M), &FONT_M, k[i].val, vc);
         else if (text_w(&FONT_B, k[i].val) <= 48)
             text_c(cx, cap_y(12, 28, &FONT_B), &FONT_B, k[i].val, vc);
@@ -2881,7 +2890,7 @@ static void knobs_paint(const knob_t *k, int now_touch)   /* the knob band (draw
             text_fit(cx - 24, cap_y(12, 28, &FONT_XS), &FONT_XS, k[i].val, 48, vc);
 #endif
         if (k[i].max > 0) {
-            knob_bar(&k[i], cx - 22, 44, 41, hot);
+            knob_bar(&k[i], cx - 22, 44, 41, cap_ink[i]);
             if (k[i].live >= 0) {                    /* a lock or a motion holds it now: where, a dot on the bar */
                 int32_t lx = cx - 22 + 38 * k[i].live / k[i].max;
                 cv_round(lx - 1, 39, 8, 10, 4, K_BG);

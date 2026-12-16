@@ -73,4 +73,21 @@ def mint(im):
 assert mint(garden[9]) > mint(garden[1]) + 1000
 for box in [(0, 0, 36, 120), (204, 0, 240, 120), (0, 180, 240, 240)]:
     assert garden[-1].crop(box).tobytes() != garden[1].crop(box).tobytes()
+# Physical knob caps. Sample away from text and the rounded corners.
+for name, y in (("steps",158), ("empty",158), ("active",158), ("large",136), ("negative",136)):
+    im = frame("caps", name)
+    for i, expected in enumerate([(144,212,255), (115,240,162), (255,209,42), (255,109,40)]):
+        cx = 30 + 60*i if y == 158 else 33 + 58*i
+        color = im.getpixel((cx, y+1))
+        assert all(abs(a-b) < 8 for a,b in zip(color, expected)), (name, i, color)
+        left = cx - (29 if y == 158 else 28)
+        mid = y + (27 if y == 158 else 42)
+        for j in range(i+1):
+            assert im.getpixel((left+2, mid-2*i+4*j)) == color, (name, i, j)
+for i in range(4):
+    box = (9+60*i, 175, 25+60*i, 194)
+    assert region("empty", box, "caps") != region("settled", box, "caps"), i
+# Negative depth fills the left half, leaving the right half empty.
+neg = frame("caps", "negative")
+assert neg.getpixel((135,201)) == neg.getpixel((149,137)) != neg.getpixel((166,201))
 print("SHROOM views OK")

@@ -15,6 +15,10 @@ def check(browser, path):
     page.route("http://localhost/", lambda route: route.fulfill(path=path))
     page.goto("http://localhost/")
     if path.name.endswith("emulator.html"):
+        faces = page.locator(".knobface").evaluate_all(
+            "(els) => els.slice(-4).map(el => getComputedStyle(el).fill)")
+        assert faces == ["rgb(144, 212, 255)", "rgb(115, 240, 162)",
+                         "rgb(255, 209, 42)", "rgb(255, 109, 40)"], faces
         page.click("#go")
         page.wait_for_function('document.querySelector("#status").textContent.startsWith("On")')
         page.wait_for_timeout(800)

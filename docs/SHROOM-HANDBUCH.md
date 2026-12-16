@@ -1,8 +1,16 @@
 # SHROOM Handbuch
 
-**Stand 0.4.13, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.14, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
+
+**Die vier Farben der Drehregler**
+
+Von links nach rechts entsprechen die vier Felder den vier Kappen. Hellblau hat einen Punkt, Mint zwei, Gelb drei und Orange vier. Die Zuordnung bleibt in allen drei Themes gleich. Drehe einen Regler und beobachte den Rahmen. Ein leeres Feld bedeutet, dass dafür gerade kein Reglerwert angezeigt wird.
+
+Auf **SEQ → Steps** siehst du bei normaler Schrift ein Raster für das Pattern, eine Strecke für die Länge, eine Uhr für die Schrittdauer und versetzte Schläge für Groove. In Live Keys zeigt ein Schloss an, ob Latch die Töne hält. Bei großer Schrift haben die Werte Vorrang vor den Bildern.
+
+**Zum Ausprobieren** öffne FX → Throws und drehe die vier Regler von links nach rechts. Die blaue Treppe wächst, grüne Echos breiten sich aus, die gelbe Welle wird höher und das orange Raster füllt sich. Diese Bilder zeigen die Reglerstellung. Was du hörst, hängt von den Matrixzeilen und ihren Gate-Tasten ab.
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
 Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version

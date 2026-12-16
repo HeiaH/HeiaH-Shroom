@@ -7,6 +7,12 @@ SHROOM Next
 Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.
 <!-- emu-page: head -->
 <style>
+/* Match the four physical FM-1 caps before the emulator is switched on. */
+.knobface[cx="610"] { fill: #90d4ff; }
+.knobface[cx="714"] { fill: #73f0a2; }
+.knobface[cx="818"] { fill: #ffd12a; }
+.knobface[cx="922"] { fill: #ff6d28; }
+.knobface[r="22"] + line { stroke: #060c16; }
 /* LOOM-8's gold for the FM-1's lights (fm1panel.js draws them; tools/make_pages.py gives the mirror page the same);
    the page itself, the switch and the focus ring in the site's black and white and magenta */
 :root { --panel-lit: #e6b432; --panel-lit-ink: #18120e; --panel-lit-white: #f0d58a; --panel-lit-black: #46aaa0;
