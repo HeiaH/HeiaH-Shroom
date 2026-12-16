@@ -90,4 +90,15 @@ for i in range(4):
 # Negative depth fills the left half, leaving the right half empty.
 neg = frame("caps", "negative")
 assert neg.getpixel((135,201)) == neg.getpixel((149,137)) != neg.getpixel((166,201))
+# Pad selection in the header follows the eleven black keys, including gaps.
+slots = [frame("kit", f"slot{i}") for i in range(11)]
+symbols = set()
+for i, pos in enumerate((1,2,3,5,6,8,9,10,12,13,15)):
+    x = 46 + 11*i + 2*(pos-i-1)
+    for j, shot in enumerate(slots):
+        assert (shot.getpixel((x, 24))[1] > 170) == (i == j), (i, j)
+    symbols.add(slots[i].crop((x-4,26,x+5,33)).tobytes())
+assert len(symbols) == 11
+assert region("slot1", (40,24,170,36), "kit") == region("white", (40,24,170,36), "kit")
+assert region("steps", (8,112,231,133), "kit") != region("pads", (8,112,231,133), "kit")
 print("SHROOM views OK")

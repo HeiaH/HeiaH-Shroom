@@ -22,6 +22,12 @@ def check(browser, path):
         page.click("#go")
         page.wait_for_function('document.querySelector("#status").textContent.startsWith("On")')
         page.wait_for_timeout(800)
+        marks = page.locator(".kit-mark").evaluate_all("""els => els.map(el => {
+            const a = el.getBoundingClientRect(), b = el.parentNode.querySelector(".keyface").getBoundingClientRect();
+            return [el.getAttribute("aria-label"), Math.abs(a.x+a.width/2-b.x-b.width/2), b.top-a.bottom];
+        })""")
+        assert len(marks) == 11 and len({m[0] for m in marks}) == 11, marks
+        assert all(dx < 5 and gap > 0 for _, dx, gap in marks), marks
         for key in ["/", "/", "Space"]:
             page.keyboard.press(key, delay=46)
             page.wait_for_timeout(65)

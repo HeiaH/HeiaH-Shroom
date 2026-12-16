@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.14, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.15, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -97,6 +97,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 Bei Aufnahme folgt die Anzeige immer dem laufenden Takt.
 
 ### Drum Grid und Piano Roll
+
+Die elf Bilder oben folgen den schwarzen Tasten von links nach rechts. Kick, Snare, geschlossene und offene Hi-Hat, Clap, tiefe und hohe Tom, Conga, Shaker, Saite und FM. Ein heller Hintergrund markiert die Auswahl. Die Bilder bezeichnen die Plätze im Standardkit. Eigene Samples und andere Kits können anders klingen.
+
+Bei genügend Platz erscheint unten die Klaviatur. In **Steps** markieren Punkte auf den weißen Tasten die gesetzten Schläge der ausgewählten Spur. Bei **Live Pads** zeigen die weißen Tasten ihre Instrumente. Nach dem elften beginnt die Reihenfolge erneut. Probiere B3 und B4 aus und achte auf den Abstand zwischen den Becken.
+
 
 - **Drum Grid** (Drumspur, Steps und LIVE PADS): eine Zeile pro im Pattern benutztem Klang, der gewählte Klang
   hervorgehoben. Jeder Klang hat sein eigenes Lauflicht, auch bei eigener Drum-Länge. Bei passendem

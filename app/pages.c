@@ -5262,6 +5262,8 @@ static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_ba
     }
 }
 
+#include "shroom_drums.c"
+
 /* One bar on-screen; the full pattern determines which sounds have a lane. */
 static void draw_drum_grid(int trk)
 {
@@ -5310,12 +5312,14 @@ static void draw_drum_grid(int trk)
         lengths[drum] = (uint16_t)drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), drum), tp);
         h = hash_u(h, lengths[drum]);
     }
+    h = hash_u(h, ui.keys);
     h = hash_u(h, ui.held | (uint32_t)seq_live << 16);
     h = hash_u(hash_u(h, step_clock), (uint32_t)weave);
     if (!begin_main(h))
         return;
 
-    cv_text(5, 0, &LFONT_XS, seq_live ? "PAD GRID" : "DRUM GRID", K_TEXT);
+    cv_text(5, 0, &LFONT_XS, seq_live ? "PADS" : "STEPS", K_TEXT);
+    kit_guide(sound, top+rows*rh, masks, len-first);
     if (!LARGE) draw_step_bar_tabs(len, pos >= 0 ? pos / 16 : -1, 174, 0);
     if (show_ticks)
         for (int col = 0; col < 16; col++) {
@@ -5334,8 +5338,11 @@ static void draw_drum_grid(int trk)
         const int play = playing_step - first;
         if (drum == sound)
             cv_round(x0 - 3, y, 232 - (x0 - 3), rh - 1, 3, K_TINT);
-        text_fit(6, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
-                 rh >= 12 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - 9, drum == sound ? K_SEL : K_DIM);
+        int zoom = rh >= 16 && text_w(font, DL_SOUND_NAME[drum]) <= 27 ? 2 : 1;
+        kit_icon(drum, zoom == 2 ? 11 : 7, y+(rh-1)/2, zoom, drum == sound ? K_NOW : K_TEXT);
+        int label = zoom == 2 ? 23 : 15;
+        text_fit(label, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
+                 rh >= 12 && text_w(font, DL_SOUND_NAME[drum]) <= x0-label-3 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - label - 3, drum == sound ? K_SEL : K_DIM);
         for (int col = 0; col < 16 && first + col < len; col++) {
             const int x = x0 + col * cw;
             const int hit = masks[col] >> drum & 1u;
