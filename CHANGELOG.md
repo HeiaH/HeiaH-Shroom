@@ -12,7 +12,9 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 ### Drum-Tabelle gekürzt (Claude, nach Codex' Versuch aus docs/SHROOM-048.md)
 - `app/dsp/d909.c`: Die tanh-Tabelle der 909-Modelle endet bei Index 400. Ab dort stand in allen 113 restlichen Einträgen 65535; der Code liefert dafür jetzt direkt 1.0f. 65535 × (1/65535.0f) ist in einfacher Genauigkeit exakt 1.0f, daher ist das Ergebnis bitgleich.
 - **Prüfung:** `d9_tanh` alt gegen neu für alle 4.278.190.082 nicht-NaN-Float-Eingaben verglichen: 0 Abweichungen. Alle 168 Host-Szenarien (WAV, PNG, Ausgaben) bytegleich mit `shroom-next`.
-- **Speicher Standard:** siehe PR-CI (Erwartung rund 200 B mehr freier Flash, SRAM unverändert). Musikalisches Verhalten unverändert.
+- **Speicher Standard** (PR-CI, Release-Build): App 595.116 → 594.928 B, Flash frei 2.832 → 3.020 B (+188 B), SRAM frei 3.576 B unverändert.
+- **Speicher m-card:** App 687.736 → 687.540 B, Flash frei 4.420 → 4.616 B (+196 B), SRAM frei 3.336 B unverändert.
+- Musikalisches Verhalten unverändert.
 
 ## 0.4.8 · Hardwaretest offen · Build AE16F29F
 
