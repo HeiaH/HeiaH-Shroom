@@ -36,3 +36,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.6 | FM-1_10000406 | 40BB184E | 4ca463c | Standard | Startabsturz `resources stopped`, siehe docs/SHROOM-047.md |
 | 0.4.7 | FM-1_10000407 | 988B9FA3 | 5ced83c | Standard | Testbuild |
 | 0.4.7b | FM-1_10000407 | 1EB4B116 | 3c19454 | Standard | läuft am Gerät; Kennung doppelt mit 0.4.7 |
+| 0.4.8 | FM-1_10000408 | AE16F29F | 6923b4a5b761d6dda907dec38e993ba1ccd521f2 | Standard | Hardwaretest offen |
+| 0.4.8 | FM-1_16000408 | AE16F29F | 6923b4a5b761d6dda907dec38e993ba1ccd521f2 | m-card | Hardwaretest offen |

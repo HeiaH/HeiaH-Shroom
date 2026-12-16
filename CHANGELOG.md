@@ -7,7 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## [Unveröffentlicht] · Kandidat 0.4.8 · Vorschau A8870379
+## 0.4.8 · Hardwaretest offen · Build AE16F29F
+
+Gerätebuild aus `6923b4a`. Standard hat 2840 Byte freien App-Flash, m-card 4436 Byte. Das freie SRAM ist gegenüber der Vorschau unverändert. Die Paketkennungen entsprechen denen der Vorschau. Die Geräteversion zeigt `SHROOM 0.4.8` ohne Suffix.
+
+### Vorschau A8870379
 
 - **Commits:** a359489, 6a0ac4c (Codex) · **Kennung:** FM-1_10000408 (Standard), FM-1_16000408 (m-card)
 - **Hardware:** nicht geflasht. Gerätereferenz bleibt 0.4.7b.

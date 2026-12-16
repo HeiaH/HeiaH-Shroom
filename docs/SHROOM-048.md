@@ -70,3 +70,14 @@ Die Hauptsuite und die m-card-Suite bestanden. Die separat ausgeführten DSP-Ver
 3. Die Flash-Warnung bei 2832 Byte ist gewollt. Die Schwellen bleiben bestehen. Für 0.4.9 sind 15–25 KB freier Flash ein Optimierungsziel. Der Gewinn muss sich am gebauten Image messen lassen.
 4. Die CI nutzt die Protokolle von `shroom_device.py` unter `build/shroom-standard.log` und `build/shroom-card.log`. Die zweite Kopie per tee entfällt.
 5. Die Hardwarevorlage erfasst den Wortlaut des Startbilds einschließlich Suffix getrennt von der Build-ID aus dem Log. Vorschau und Geräteversion können dieselbe Paketkennung tragen. Zur eindeutigen Dateizuordnung den SHA-256-Wert der FWSC mitführen.
+
+## Gerätebuild für den Praxistest
+
+Stand `6923b4a`, Build-ID `AE16F29F`, Startbild `SHROOM 0.4.8`. Beide Varianten sind am Gerät ungeprüft. 0.4.7b bleibt die Standard-Referenz.
+
+| Variante | Freier App-Flash | SHA-256 der FWSC |
+|---|---:|---|
+| Standard | 2840 B | `f8e513dfeea1c6af7d6c1ac02af2a938b00a36ea20a6dbc67a75ba9fbe72997c` |
+| m-card | 4436 B | `0c6faa7d02b1449968db638755f8b4d351cd6d2a75aa46ad8f572999d6ff3af6` |
+
+Separater Flash-Versuch im Standard-Build aus demselben Stand, ohne Auslieferung: In `app/dsp/d909.c` die Tabelle nach Index 400 abschließen, ab dort den vorhandenen Sättigungspfad nutzen. Ab Index 400 stehen durchgehend 65535. Das spart netto 188 Byte (3028 Byte frei), SRAM unverändert. Alle 1603 DSP-Prüfsummen stimmen mit 0.4.7b überein. Die Einsparung allein erreicht die Warnschwelle nicht.
