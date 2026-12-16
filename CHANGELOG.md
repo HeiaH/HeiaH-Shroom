@@ -7,12 +7,14 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## 0.4.9 · in Arbeit (Speicheroptimierung)
+## 0.4.9 · In Entwicklung
+
+- Standard und m-card verzichten auf Bluetooth-Audio. Bluetooth-MIDI mit Rechner oder Smartphone sowie die direkte Verbindung zu MIDI-Keyboards und Controllern bleiben verfügbar. USB-Audio bleibt erhalten.
 
 ### Drum-Tabelle gekürzt (Claude, nach Codex' Versuch aus docs/SHROOM-048.md)
 - `app/dsp/d909.c`: Die tanh-Tabelle der 909-Modelle endet bei Index 400. Ab dort stand in allen 113 restlichen Einträgen 65535; der Code liefert dafür jetzt direkt 1.0f. 65535 × (1/65535.0f) ist in einfacher Genauigkeit exakt 1.0f, daher ist das Ergebnis bitgleich.
 - **Prüfung:** `d9_tanh` alt gegen neu für alle 4.278.190.082 nicht-NaN-Float-Eingaben verglichen: 0 Abweichungen. Alle 168 Host-Szenarien (WAV, PNG, Ausgaben) bytegleich mit `shroom-next`.
-- **Speicher Standard** (PR-CI, Release-Build): App 595.116 → 594.928 B, Flash frei 2.832 → 3.020 B (+188 B), SRAM frei 3.576 B unverändert.
+- **Speicher Standard** (PR-CI, Release-Build, gemessen gegen 0.4.8 vor dem Wegfall von Bluetooth-Audio): App 595.116 → 594.928 B, Flash frei 2.832 → 3.020 B (+188 B), SRAM frei 3.576 B unverändert.
 - **Speicher m-card:** App 687.736 → 687.540 B, Flash frei 4.420 → 4.616 B (+196 B), SRAM frei 3.336 B unverändert.
 - Musikalisches Verhalten unverändert.
 

@@ -2800,7 +2800,6 @@ static uint8_t met_from = 0xFF;                  /* the signature then (0xFF: no
 static void fb_enter(void);
 static void fb_back(void);
 #endif
-static void bt_audio_set(int on);
 static void bt_midi_set(int on);
 static void list_sel(void);
 static void list_back(void);
@@ -4548,7 +4547,7 @@ static void list_back(void)
     list_build();
     list_first();
     for (int r = 0; r < lst.n; r++)
-        if (bt_was ? lst.row[r].kind == LK_ACTION && lst.row[r].id == (bt_was == 1 ? A_BT_ADEV : A_BT_DEVICE)
+        if (bt_was ? lst.row[r].kind == LK_ACTION && lst.row[r].id == A_BT_DEVICE
                    : lst.row[r].kind == LK_MENU && lst.row[r].id == sub_was) {
             lst.sel = (uint8_t)r;
             break;
@@ -4710,21 +4709,10 @@ static void list_change_do(int32_t e)
             }
             break;
         }
-        case A_BT_AUDIO:
-            if (bt.want != (uint8_t)(d > 0))
-                bt_audio_set(d > 0);
-            break;
         case A_BT_MIDI:
             if (bt.midi != (uint8_t)(d > 0))
                 bt_midi_set(d > 0);
             break;
-        case A_BT_FORGET: {
-            int n = 0;
-            while (n < 4 && BTA(known)(n, 0))
-                n++;
-            ui.pick_bt = (uint8_t)(n ? (ui.pick_bt + d + n) % n : 0);
-            break;
-        }
 #if FM1B_USB_DRIVE
         case A_USB_HOST:                         /* USB PORT: the FM-1's setting, saved (every start the computer's
                                                   * first all the same: app.c drive_poll); standard: CARD the m-card */
@@ -5627,7 +5615,7 @@ static void act_save_slot(int slot)
 }
 static void after_load(void)
 {
-    bt_keep(bt.want);                            /* (Bluetooth stays as it is, whichever project) */
+    bt_keep();                            /* (Bluetooth stays as it is, whichever project) */
     project_apply();
     apply_brain();
     for (int t = 0; t < NSEQT; t++)
@@ -5760,50 +5748,25 @@ static void act_remove_note(int row)             /* a step held: the row's note 
     mark_dirty();
     say("REMOVED", 0);
 }
-/* ---- Bluetooth (bt.c): audio on or off, the lists' rows, and every frame what changed */
-static void bt_audio_set(int on)                 /* GLO's BT AUDIO: on connects the last device */
-{
-    bt_keep(on);
-    mark_dirty();
-    BTA(on)(on);
-    if (on && BTA(known)(0, 0) && !bt_linking(BTA(state)()) && BTA(state)() != PLAT_BTA_STREAMING) {
-        bt.cur = 0;
-        BTA(reconnect)(0);
-    }
-}
-static void bt_midi_set(int on)                  /* GLO's BT MIDI: off ends its links and stops advertising (the audio
-                                                  * goes on: the radio stays up for it) */
+static void bt_midi_set(int on)
 {
     bt.midi = (uint8_t)(on != 0);
-    bt_keep(bt.want);
+    bt_keep();
     mark_dirty();
     if (!on && lst.bt == 2)
         lst.open = 0;
     plat_ble_enable(on);
 }
-static void bt_list(int which)                   /* GLO's AUDIO DEVICE or MIDI DEVICE, SEL: its list */
+static void bt_list(void)                   /* GLO's MIDI DEVICE, SEL: its list */
 {
-    if (which == 2 && plat_ble_linked() && !btdev_busy()) {   /* (one Bluetooth MIDI link at a time) */
+    if (plat_ble_linked() && !btdev_busy()) {   /* (one Bluetooth MIDI link at a time) */
         say_no("NO DEVICE", "computer connected");
         return;
     }
-    lst.bt = (uint8_t)which;
+    lst.bt = 2;
     lst.sel = lst.top = 0;
-    ui.pick_bt = 0;
     bt.t0 = plat_ms();
     list_build();                                /* (on the first row past the note) */
-}
-static void do_bt_forget(void)
-{
-    int i = ui.ask_arg;
-    char nm[17];
-    if (!BTA(known)(i, nm))
-        return;
-    if (i == bt.cur && BTA(state)() != PLAT_BTA_OFF)
-        BTA(hangup)();                           /* (the device forgotten plays no more) */
-    BTA(forget)(i);
-    bt.cur = (uint8_t)(i < bt.cur ? bt.cur - 1 : i == bt.cur ? 0 : bt.cur);
-    say("FORGOTTEN", nm);
 }
 static void bt_row(void)                         /* a device's row, SEL (or SAVE): connect it */
 {
@@ -5819,61 +5782,18 @@ static void bt_row(void)                         /* a device's row, SEL (or SAVE
             say_no("NO DEVICE", "search again");
         return;
     }
-    bt_keep(1);
-    mark_dirty();
-    BTA(on)(1);
-    if (bt_ix[j] & 0x80) {
-        bt.cur = (uint8_t)(bt_ix[j] & 0x7F);
-        BTA(reconnect)(bt.cur);
-    } else {
-        bt.cur = 0;                              /* (a new one becomes the last one) */
-        BTA(pick)(bt_ix[j]);
-    }
-    say("CONNECTING", bt_nm[j]);
 }
 static void bt_poll(void)
 {
-    int st, pk, up, ev;
+    int pk, up, ev;
     if (!lst.open)
         lst.bt = 0;
     up = lst.open ? lst.bt : 0;
-    if (bt.boot && plat_ble_state() == BLE_READY) {   /* power-on: the last device again, if audio was on */
+    if (bt.boot && plat_ble_state() == BLE_READY) {   /* power-on: apply MIDI preference */
         bt.boot = 0;
-        if (bt.want) {
-            BTA(on)(1);
-            if (BTA(known)(0, 0)) {
-                bt.cur = 0;
-                BTA(reconnect)(0);
-            }
-        }
         if (!bt.midi)                            /* Bluetooth MIDI was off: off again (fm1-base starts it at every
-                                                  * power-on; the radio stays up for the audio) */
+                                                  * power-on) */
             plat_ble_enable(0);
-    }
-    if (up == 1 && bt.list != 1) {               /* the audio list opened: look (not while a device is linked) */
-        BTA(on)(1);
-        st = BTA(state)();
-        if (!bt_linking(st) && st != PLAT_BTA_STREAMING)
-            BTA(scan)(1);
-    } else if (up != 1 && bt.list == 1) {        /* and closed: stop looking; off again if it was off */
-        if (BTA(state)() == PLAT_BTA_SCANNING)
-            BTA(scan)(0);
-        if (!bt.want)
-            BTA(on)(0);
-    }
-    bt.list = (uint8_t)up;
-    st = BTA(state)();
-    if (st != bt.was) {
-        char nm[17];
-        if (!BTA(known)(bt.cur, nm))
-            nm[0] = 0;
-        if (st == PLAT_BTA_STREAMING)
-            say("BT AUDIO", nm);
-        else if (st == PLAT_BTA_REFUSED)
-            say_no("BT AUDIO", "refused");
-        else if (st == PLAT_BTA_FAILED && (bt_linking(bt.was) || bt.was == PLAT_BTA_STREAMING))
-            say_no("BT AUDIO", bt.was == PLAT_BTA_STREAMING ? "connection lost" : "no answer");
-        bt.was = (uint8_t)st;
     }
     btdev_page(up == 2);                         /* the MIDI devices: looked for while their list is up */
     while ((ev = btdev_event()) != BTDEV_NONE)
@@ -6148,11 +6068,6 @@ static void action_run(int a)
     case A_SAVE_TO: act_save_slot(ui.pick_save % NPROJ); break;
     case A_CLEAR_SCENE: act_clear_scene_ask(); return;
     case A_PANIC: engine_panic(); say("ALL NOTES OFF", 0); break;
-    case A_BT_AUDIO:                             /* (ALGORITHM or SEL: on or off) */
-        bt_audio_set(!bt.want);
-        say("BT AUDIO", bt.want ? "on" : "off");
-        return;
-    case A_BT_ADEV: bt_list(1); return;
     case A_BT_MIDI:                              /* (ALGORITHM or SEL: on or off) */
         bt_midi_set(!bt.midi);
         say("BT MIDI", bt.midi ? "on" : "off");
@@ -6162,25 +6077,9 @@ static void action_run(int a)
             say_no("BT MIDI OFF", "turn it on first");
             return;
         }
-        bt_list(2);
+        bt_list();
         return;
     case A_BT_DEV: bt_row(); break;
-    case A_BT_LOOK:
-        if (bt_linking(BTA(state)()) || BTA(state)() == PLAT_BTA_STREAMING)
-            BTA(hangup)();                       /* (looking ends the link: the radio does one or the other) */
-        BTA(on)(1);
-        BTA(scan)(1);
-        say("LOOKING", "for headphones or speakers");
-        return;
-    case A_BT_FORGET: {
-        char q[32], nm[17];
-        if (!BTA(known)(ui.pick_bt, nm))
-            return;
-        ui.ask_arg = ui.pick_bt;
-        s_cat(s_cat(s_cat(q, "FORGET "), nm), "?");
-        ask(q, do_bt_forget);
-        return;
-    }
     case A_BT_DISCONNECT:
         if (btdev_save() == BTDEV_LET_GO)
             say("DISCONNECTED", btdev_name());
@@ -7391,9 +7290,8 @@ static void speak_dump(void)
         {"STOP FIRST", "to switch projects"}, {"THREE PROJECTS", "use white keys 1 to 3"}, {"ENGINE", "jacquard"}, {"LIST", "nothing here"},
         {"DELETED", "slot"}, {"REMOVED", 0}, {"NO EFFECT YET", "choose one on EDIT first"}, {"NO SEGMENT YET", "choose one on EDIT first"},
         {"snare", "added to step"}, {"snare", "removed from step"}, {"T2", "follows conductor"}, {"T2", "not following"},
-        {"BT AUDIO", "refused"}, {"BT AUDIO", "connection lost"}, {"BT AUDIO", "no answer"}, {"CONNECTING", "Speaker"},
-        {"CONNECTED", 0}, {"NO ANSWER", 0}, {"CONNECTION LOST", 0}, {"DISCONNECTED", 0}, {"FORGOTTEN", "Speaker"},
-        {"NO DEVICE", "computer connected"}, {"NO DEVICE", "search again"}, {"LOOKING", "for headphones or speakers"},
+        {"CONNECTED", 0}, {"NO ANSWER", 0}, {"CONNECTION LOST", 0}, {"DISCONNECTED", 0},
+        {"NO DEVICE", "computer connected"}, {"NO DEVICE", "search again"},
         {"PIN", "0 4 2 6 1 3"}, {"BT MIDI", "on"}, {"BT MIDI", "off"}, {"BT MIDI OFF", "turn it on first"}, {"looking for devices...", 0}, {"choose one and press SEL", 0},
         {"choose one and press SEL", 0}, {"none found. Turn on pairing", 0}, {"Press SEL to disconnect", 0},
         {"connecting...", 0}, {"looking for MIDI devices...", 0}, {"none found yet. Is it on?", 0}};
@@ -7502,14 +7400,9 @@ void ui_init(void)
     memset(&lst, 0, sizeof lst);
     ui.touched = -1;
     ui.solo_tap_trk = 0xFF;
-    bt.want = (uint8_t)((proj.rsv[2] & BT_AUDIO_ON) != 0);   /* (Bluetooth audio as it was: on, the last device) */
     bt.midi = (uint8_t)((proj.rsv[2] & BT_MIDI_OFF) == 0);   /* (Bluetooth MIDI as it was: on unless switched off) */
     bt.boot = 1;
     bt.pin = -1;
-#if !FM1B_BT_AUDIO
-    sb.on = 0;                                   /* (the stand-in's radio starts off, as the FM-1's at power-on) */
-    sb.st = PLAT_BTA_OFF;
-#endif
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     cards_audit();
 #endif
