@@ -7,7 +7,9 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## 0.4.9 · In Entwicklung
+## 0.4.9 · Hardwaretest offen · Build 62F48111
+
+- Quellstand `abe430c`. Freier App-Flash und SRAM im Gerätebuild [Standard](docs/hardware-tests/0.4.9-standard.md) 39.112 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.9-mcard.md) 40.668 und 35.688 Byte.
 
 - Standard und m-card verzichten auf Bluetooth-Audio. Bluetooth-MIDI mit Rechner oder Smartphone sowie die direkte Verbindung zu MIDI-Keyboards und Controllern bleiben verfügbar. USB-Audio bleibt erhalten.
 
