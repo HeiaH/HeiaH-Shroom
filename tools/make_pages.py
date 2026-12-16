@@ -164,6 +164,7 @@ two patterns together to get a third.</p>
 firmware, and the installer can always put M-VAVE's own firmware back. Install at your own risk.</div>
 <nav class="ways" aria-label="Get LOOM-8">
   <a href="emu/"><strong>Try it in the browser</strong><span>Play it right here, with sound. It runs the same code as the FM-1, so you don't need one.</span></a>
+  <a href="throws/"><strong>SHROOM · Throws und Makros</strong><span>Alle 27 Tasten und die Standardrouten der Performance-Matrix interaktiv ausprobieren.</span></a>
   <a href="manual/"><strong>Read the manual</strong><span>Start with the ten-minute quick start, then look up any page or gesture.</span></a>
   <a href="install/"><strong>Install</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
   <a href="samples/"><strong>Samples</strong><span>Load up to 32 of your own samples onto the FM-1, and rename, reorder or swap them any time.</span></a>
@@ -475,6 +476,8 @@ def main(pkg, version, out, card=None):
   <a href="samples/">''', 1)
     (out / "index.html").write_text(landing.replace("__VERSION__", html.escape(version)).replace("__PKG__", name)
                                     .replace("__REPO__", REPO).replace("__THREADS__", threads), encoding="utf-8")
+    (out / "throws").mkdir()
+    shutil.copy(SRC / "docs" / "throws.html", out / "throws" / "index.html")
     (out / "manual").mkdir()
     subprocess.run([sys.executable, str(SRC / "tools" / "make_manual.py"), str(SRC / "docs" / "MANUAL.md"),
                     str(out / "manual" / "index.html")], check=True)

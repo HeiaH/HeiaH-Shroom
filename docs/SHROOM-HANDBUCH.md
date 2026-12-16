@@ -153,6 +153,8 @@ schematisch, maßgeblich sind die Zahlen.
 
 ## 7 · Performance: die Throws-Seite
 
+[Interaktive Tastenübersicht und Standardrouten](https://heiah.github.io/HeiaH-Shroom/throws/) · ohne Geräteverbindung und Ton.
+
 **FX → KSEL bis Throws.** Die Seite ist für Aufbau und Drop gemacht. Verlassen der Seite setzt alle
 Live-Eingriffe zurück und verwirft einen vorgemerkten Drop.
 
