@@ -1,4 +1,8 @@
-Aktueller Stand [0.4.6 – Live-Eingabe und Erste Nacht](SHROOM-046.md)
+Aktueller Stand [0.4.7b – Stabile Basis aus 0.4.4, Testbuild 1EB4B116](SHROOM-047b.md). Läuft auf dem FM-1 Standard (Hardwarebestätigung durch HeiaH). Für m-card gibt es keine Hardwarebestätigung. Den Einstieg in die Bedienung gibt der Workshop „Erste Nacht“ in der Fassung für 0.4.7b (`40398fa`, `tools/shroom_workshop.py`).
+
+Vorheriger Stand [0.4.7 – Zeichenbreiten nach den Startabstürzen von 0.4.6, Testbuild 988B9FA3](SHROOM-047.md)
+
+Vorheriger Stand [0.4.6 – Live-Eingabe und Erste Nacht](SHROOM-046.md)
 
 Vorheriger Stand [0.4.5 – Speicher und Stabilität](SHROOM-045.md)
 
@@ -54,6 +58,7 @@ Reuse existing scenes, conductor, throws and mixer. Explore direct access to pat
 - Existing hold SEQ, step locks, chord editing, undo/redo, panic and transport continue to work.
 - No stuck notes on mode changes, no accidental destructive action, no audio interruption.
 - Existing projects load unchanged; no audio engine or serialization changes in first slice.
+- LIVE PADS and LIVE KEYS give every key a low glow; held keys are bright only; Steps, Lights off and GLO's mutes show no glow (tests/scenarios/shroom_keyglow.xy; brightness itself on hardware).
 
 ## Next tasks
 1. Inspect input dispatch, UI renderer, emulator and tests; map existing gestures and conflicts.
