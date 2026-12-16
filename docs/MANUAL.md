@@ -205,7 +205,6 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | keep a sound | On a sound page, hold **SAVE** and press a white key. The sound becomes that user preset, U1 to U16. To save up to U64, use SAVE AS PRESET on the **SEL** list. <!-- hint: hold SAVE; white 1 --> |
 | add a preset pack | Open the site's Presets page in Chrome or Edge, connect, open the pack (or a Juno-106 or Prophet-5 bank), drag presets onto slots and press Send to the FM-1. |
 | load a project | Press **GLO**, press **SEL**, and press **SEL** again on PROJECTS. The list shows your three projects, each with its tempo and scenes. Turn **SELECT** to choose one and press **SEL** to load it. Choosing an empty slot starts a new project there with random sounds. <!-- hint: press GLO, SEL; turn SELECT --> |
-| listen on Bluetooth headphones | Put them in pairing mode. Press **GLO** and press **SEL**. Choose SETTINGS, then BLUETOOTH, then AUDIO DEVICE, pressing **SEL** each time. Turn **SELECT** to the headphones and press **SEL**. |
 
 ### The buttons
 
@@ -1467,25 +1466,16 @@ This pump works on the whole mix. A track's own pump LFO (above) still ducks jus
 
 ### Bluetooth
 
-LOOM-8 can play through Bluetooth headphones or a Bluetooth speaker, and it can connect to a Bluetooth MIDI keyboard or controller. You set both up in SETTINGS, under BLUETOOTH: press **GLO**, press **SEL**, and choose SETTINGS, then BLUETOOTH. The BLUETOOTH row shows whether MIDI and audio are on. Its list has two pairs:
+SHROOM 0.4.9 supports Bluetooth MIDI with computers, phones and external controllers. Open **GLO → SEL → SETTINGS → BLUETOOTH**. Bluetooth headphones and speakers are no longer supported.
 
-- **BT MIDI** turns Bluetooth MIDI on or off. To switch it, turn **ALGORITHM** or press **SEL**. When it's off, the FM-1 stops showing up as a Bluetooth MIDI device and lets go of any computer, phone or MIDI device connected. Bluetooth audio keeps working. BT MIDI is on to start with.
+- **BT MIDI** turns Bluetooth MIDI on or off. To switch it, turn **ALGORITHM** or press **SEL**. When it's off, the FM-1 stops showing up as a Bluetooth MIDI device and lets go of any computer, phone or MIDI device connected. BT MIDI is on to start with.
 - **MIDI DEVICE** shows the MIDI device connected, "choose", or "BT MIDI off". Press **SEL** to choose one. If BT
   MIDI is off, turn it on first.
-- **BT AUDIO** turns Bluetooth audio on or off. To switch it, turn **ALGORITHM** or press **SEL**. Turning it on connects the device you used last.
-- **AUDIO DEVICE** shows the headphones or speaker playing, or "choose". Press **SEL** to choose one.
-
-To connect headphones or a speaker, put them in pairing mode, then press **SEL** on AUDIO DEVICE. The list's first line tells you what to do. It says "looking for devices..." while LOOM-8 looks, "choose one and press SEL" once it has found some, or "none found. Turn on pairing". The devices you've used before come first, marked "paired", and the one in use shows "playing" or "connecting" instead. After them come the devices LOOM-8 found, marked "new". Turn **SELECT** to one and press **SEL** to connect. A new device is paired and remembered, and LOOM-8 remembers four. While Bluetooth audio plays, the FM-1's own speaker and headphone jack are silent. The sound reaches your ears 250 to 400 ms after you play, because LOOM-8 keeps a little sound in reserve so that it doesn't break up. Use it for listening, not for playing in time. If the headphones go silent or the sound breaks up, turn them off and on again.
-
-- **LOOK AGAIN** looks for devices again. The sound stops for a moment while it looks, because the radio can't look
-  and play at once.
-- **FORGET** forgets a remembered device. Choose the device with **ALGORITHM** and press **SEL**. LOOM-8 asks first.
-
-LOOM-8 keeps both settings when you restart. BT MIDI stays off if you switched it off. When BT AUDIO is on, LOOM-8 reconnects the device you used last. A new project, and every project you load, keeps these settings as they are.
+The BT MIDI setting persists across restarts.
 
 To connect a MIDI keyboard or controller, switch it on, then press **SEL** on MIDI DEVICE. LOOM-8 looks for Bluetooth MIDI devices while the list is open, and the list's first line says so. The devices it finds are marked "found". Turn **SELECT** to one and press **SEL** to connect. Its notes and CCs play LOOM-8 just as a computer's would, and what LOOM-8 sends goes to it too. To disconnect it, press **SEL** on MIDI DEVICE again, then on DISCONNECT. LOOM-8 has one Bluetooth MIDI link at a time, so while a computer or phone is connected to the FM-1, LOOM-8 can't connect to a device.
 
-In both lists, press **SAVE** or **SEL** to connect the device you've chosen, and press **HOME** to go back to BLUETOOTH.
+In the MIDI device list, press **SAVE** or **SEL** to connect the device you've chosen, and press **HOME** to go back to BLUETOOTH.
 
 When a phone or an app asks for a code to pair with the FM-1, the header shows the code on every page ("PIN 042613"), and the screen reader says it. Type it on the phone.
 

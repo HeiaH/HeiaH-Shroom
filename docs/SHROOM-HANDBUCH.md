@@ -1,7 +1,6 @@
 # SHROOM Handbuch
 
-**Stand: SHROOM Next 0.4.7b** (Build 1EB4B116, FM-1 Standard), gilt auch für den Kandidaten 0.4.8: dessen
-Bedienung ist gleich, nur das Startbild zeigt die Build-Version. Entwurf von Claude, 2026-12-16.
+**Stand 0.4.9, Entwicklung.** Ab dieser Version entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
 Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version

@@ -432,7 +432,7 @@ void project_random_sounds(uint32_t seed)
  * loop throws, CC OUT, SCENES OUT, MOD VIEW, Bluetooth) and the theme. A new project starts with them and a project
  * loaded takes them (app.h project_device_get / put around the load) */
 #define DEV_BITS (4u | 8u | 16u | 32u | 64u | 128u)   /* rsv[2]: pages.c AUTOSAVE_OFF, LOOP_FREE, CC_OUT_OFF, SCENES_OUT,
-                                                        * bt.c BT_AUDIO_ON, BT_MIDI_OFF */
+                                                        * legacy audio bit, BT_MIDI_OFF */
 #define CPU_396 4u                                     /* rsv[3]: the CPU at 396 MHz from the next start (Setup's CPU:
                                                         * app_cpu_396 below; 360 by default) */
 #define DEV_BITS3 (1u | 2u | CPU_396 | 128u)                 /* rsv[3]: pages.c CC_IN_ENDLESS, MOD_VIEW_OFF, CPU_396, OTHER_CH_OFF (8, 16:

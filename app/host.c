@@ -844,8 +844,8 @@ static int cuts_kept(const cuts_t *want, const char *what, int a)   /* (cutsweep
 static void cuts_sweep(void)
 {
     static const uint8_t NOT[] = {A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_PASTE_SOUND, A_SAVE_PRESET, A_NEW_PROJ, A_USB_AUDIO, A_SAVE_TO, A_AUTOSAVE, A_SAVE_KIT,
-                                  A_USB_HOST, A_BT_MIDI, A_BT_AUDIO, A_BT_ADEV, A_BT_DEVICE, A_BT_DEV, A_BT_LOOK,
-                                  A_BT_FORGET, A_BT_DISCONNECT, A_LARGE_TYPE, A_THEME, A_CPU, A_PROJ1, A_PROJ2, A_PROJ3};
+                                  A_USB_HOST, A_BT_MIDI, A_BT_DEVICE, A_BT_DEV,
+                                  A_BT_DISCONNECT, A_LARGE_TYPE, A_THEME, A_CPU, A_PROJ1, A_PROJ2, A_PROJ3};
     cuts_t c[NTRK];
     int done = 0, locks = 0;
     for (int t = 0; t < NTRK; t++) {
