@@ -105,3 +105,12 @@ python3 tools/shroom_offline.py build/shsite-both build/next02
 | m-card | 676788 | 3080 | 1816 | 1500 |
 
 Slot capacity uses app_end minus 0x5044, excluding separate resources. The m-card build has only 316 bytes above its SRAM reserve. The shroom_modes host scenario models a three-voice dusty_pad chord for 500 ms at 39.8% mean and 41.0% peak. This is a workload estimate. Validate sustained load, audio continuity, LED brightness and USB installation on hardware before release.
+
+## Entwurf · Ein-Finger-Akkorde nach 0.4.17
+
+[Hörbarer Prototyp](chord.html) für PLAY, WRITE und LIVE KEYS (ROLL). Die Firmware bleibt unverändert. Die vier farbigen Felder sind Bildschirmtasten im Entwurf. Die physische Geste am FM-1 ist offen.
+
+- LEARN sammelt bis zu acht weiße oder schwarze Tasten wie bei Latch. Die erste Taste ist der Bezugston. Erneutes Tippen entfernt eine Note. Fällt der Bezugston weg, übernimmt die nächste gewählte Taste. APPLY übernimmt, CANCEL verwirft die Auswahl. CHORD OFF behält den Griff.
+- CHROMATIC erhält alle Halbtonabstände einschließlich Oktavlage. DIATONIC nutzt im Modell C-Dur. Wie bei Strum bleiben skalenfremde Zusatztöne stehen. Bei skalenfremdem Bezugston oder Ziel greift die chromatische Verschiebung.
+- WRITE speichert im Modell nur den Grundton. Ein anderer Griff verändert damit auch frühere Steps. Vor der Firmware-Umsetzung prüfen, ob zusätzlich ein fester Akkord pro Step nötig ist. Den bestehenden Step-Akkordeditor und K4-Latch separat erhalten.
+- Für den FM-1 die vorhandene Strum-Funktion prüfen. Die Skala des Conductors für den Griff und das Folgen seiner laufenden Akkordfolge sind getrennte Entscheidungen. Doppelte Transposition vermeiden. Die globale Conductor-Einstellung bleibt unangetastet.
