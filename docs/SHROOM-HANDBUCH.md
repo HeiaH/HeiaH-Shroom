@@ -69,8 +69,9 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 - **SEQ zweimal kurz antippen** schaltet in den Live-Modus: **LIVE PADS** auf Drumspuren, **LIVE KEYS** auf
   Melodiespuren. Der Modus bleibt, bis SEQ wieder einmal angetippt wird.
 - Nach dem Wechsel in Steps eine halbe Sekunde warten, damit der nächste Doppeltipp als eigener erkannt wird.
-- Im Live-Modus spielen die Tasten nur. **Ohne REC entstehen keine Steps.** Mit gehaltenem REC wird bei
-  laufender Wiedergabe aufgenommen (Overdub).
+- Nur bei aktiver Aufnahme entstehen im Live-Modus Steps. Bei laufender Wiedergabe REC mindestens 0,4 Sekunden
+  halten und zum Beenden loslassen. **Kurz antippen lässt die Aufnahme weiterlaufen.** Zum Stoppen erneut REC drücken.
+  Den Aufnahmemodus wählst du im Stillstand mit REC + K4.
 - Ein Drehregler oder eine andere Taste bricht einen angefangenen Doppeltipp ab.
 
 ### Was OCT macht
@@ -111,7 +112,8 @@ schließt die Hilfe.
 
 ### K4-Latch in LIVE KEYS
 
-1. Melodiespur, **SEQ zweimal** für LIVE KEYS.
+1. Auf einer Melodiespur die Aufnahme beenden. Player ausschalten oder **arp** bzw. **strum** mit Hold aus
+   wählen. Dann **SEQ zweimal kurz** für LIVE KEYS.
 2. **K4 einen Klick nach links:** Auswahl leeren. **K4 einen Klick nach rechts:** Latch an.
 3. Töne **einzeln nacheinander antippen.** Bis zu vier Töne, ein fünfter wird ignoriert. Denselben Ton erneut
    antippen entfernt ihn. Die Namen stehen über der Piano Roll.
@@ -143,6 +145,7 @@ schematisch, maßgeblich sind die Zahlen.
   auslösen. Arrange-Mutes gelten dagegen pro Scene.
 - **HOME → Arrange:** links T1–T8 mit Pattern (P1 …) und Längenbalken, Punkte zeigen die Abspielposition. Rechts
   groß die aktive Scene, darunter Vorwahl und Restbeats. Weiß wählt Scenes, Schwarz mutet Spuren.
+  Eine freie weiße Taste übernimmt die Pattern-Zuordnung der aktuellen Scene. Die neue Scene startet ohne MOD.
 - **Scene-Wechsel bei laufender Wiedergabe:** Arrange → SEL → **SWITCH SCENES AT** = *next bar* oder *T1 end*.
   Das vorgemerkte Ziel erneut antippen wechselt sofort. Die aktive Scene antippen verwirft die Vorwahl. Im
   Stillstand wird sofort gewechselt.
@@ -157,6 +160,7 @@ Live-Eingriffe zurück und verwirft einen vorgemerkten Drop.
 ### Ziel-Scene und Transport
 
 - **KPRE** wählt die **Ziel-Scene** (nur belegte Scenes). Oben steht weiter die laufende Scene.
+  Bei vorgemerktem Drop erst CANCEL drücken, dann ein neues Ziel wählen.
 - Die drei rechten Tasten:
 
 | Taste | Name | Wirkung |
@@ -167,6 +171,8 @@ Live-Eingriffe zurück und verwirft einen vorgemerkten Drop.
 
 DROP braucht laufende Wiedergabe, eine andere Ziel-Scene und ausgeschalteten Songbetrieb. Sonst erscheint
 „play a different scene“.
+Warte nach BACK einen Beat. Während des Rücklaufs sind DROP, Makros und Throws gesperrt.
+Ein zweiter Druck auf einen vorgemerkten DROP beschleunigt den Wechsel nicht.
 
 ### Die vier Makros
 
@@ -232,7 +238,8 @@ dann droppen.
 - **Key** spielt den normalen Throw **plus** die Route. **Only** spielt **nur** die Route: Sobald eine Zeile
   Only für eine Taste nutzt, entfällt deren normaler Throw ganz, auch bei Tiefe 0.
 - Mehrere Zeilen auf dasselbe Ziel addieren sich und werden erst danach begrenzt.
-- Zeile 2 hat fest die späte Kurve (wirkt erst ab der Hälfte von Build).
+- **Build → T2 Vol** wirkt in jeder Zeile erst oberhalb von 50 %. Bei 75 % Build wirkt die halbe Tiefe.
+  Bei vollem Build bleiben mit der Standardroute rund 15 % des Ausgangspegels von T2 übrig.
 - **Pegel** wirkt relativ zum Ausgangspegel der Spur.
 
 ### Ziele (K2)
@@ -253,6 +260,8 @@ Ein Ziel **Tn Wv** schaltet WEAVE auf Spur n ein, sobald die Summe der Routen **
 unter **50** fällt (dazwischen bleibt der Zustand). WEAVE selbst richtet man auf der Spur ein:
 **ARP → WEAVE**, FROM und PATTERN wählen, KEEP und PLAYS einstellen. Always, Latch und programmierte
 WEAVE-Steps bleiben unabhängig davon aktiv.
+Für einen hörbaren Test wähle **PLAYS = on WEAVE** und ein anderes Quellpattern mit deutlich anderem Rhythmus.
+Teste ohne aktive WEAVE-Tasten, eingerastete Weaves oder programmierte WEAVE-Steps.
 
 ### Speichern
 
@@ -282,4 +291,3 @@ nicht aufgenommen.
 - > ⚠ **Q9.2** README auf SHROOM umstellen und Installer-/Emulator-Adressen eintragen (Abschnitt 1).
 - > ⚠ Ergebnisse von HeiaHs Praxistest „Erste Nacht“ (Umgreifen, Orientierung, Latch, ARP/Strum/Hold, Scenes,
   >   Drop) einarbeiten.
-- > ⚠ Codex prüft Abschnitte 4 bis 8 auf musikalische und technische Richtigkeit.
