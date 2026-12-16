@@ -54,6 +54,17 @@ class Checks(unittest.TestCase):
         version.record(self.log, variant="m-card")
         self.assertIn("FM-1_16000408", self.table.read_text())
 
+    def test_register_and_advance(self):
+        # Even a card-only release reserves the number for both builds.
+        self.log.write_text(self.text.replace("loom-", "loom-card-").replace("_10", "_16"))
+        version.record(self.log, variant="m-card")
+        self.assertEqual(version.check(), 1)
+        self.log.write_text(self.text)
+        version.record(self.log)
+        self.assertEqual(version.check(), 1)
+        self.ver.write_text("0.4.9")
+        self.assertEqual(version.check(), 0)
+
     def test_bad_log(self):
         for text in [self.text * 2, self.text.replace(self.source, "unverified"),
                      self.text.replace("_10", "_16"), self.text.replace("passed", "failed"),

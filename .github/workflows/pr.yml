@@ -85,12 +85,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          ./build.sh --card --release "$PR_VERSION" 2>&1 | tee build/card.log
+          ./build.sh --card --release "$PR_VERSION"
 
       - name: Firmware, standard, and its memory budget
         run: |
           set -euo pipefail
-          ./build.sh --release "$PR_VERSION" 2>&1 | tee build/standard.log
+          ./build.sh --release "$PR_VERSION"
           cp "app/build/loom-$PR_VERSION.fwsc" app/build/loom.fwsc   # (the update-path test flashes this one)
 
       - name: Host tests

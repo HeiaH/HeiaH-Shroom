@@ -63,7 +63,7 @@ def check():
     taken = [r for r in known if r[1] in (ident, identity(v, True))]
     if taken:
         print(f"SHROOM_VERSION {v} has identity {ident}, already used by {', '.join(r[0] for r in taken)} "
-              f"(docs/SHROOM-BUILDS.md): count SHROOM_VERSION up")
+              f"(docs/SHROOM-BUILDS.md): Build both variants before recording. Advance SHROOM_VERSION in the same commit as the register entries.")
         return 1
     if any(r[1].startswith((prefix(), prefix(True))) and r[1][-6:] >= ident[-6:] for r in known):
         print("SHROOM_VERSION must advance beyond registered builds")

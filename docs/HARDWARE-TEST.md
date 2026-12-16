@@ -12,10 +12,11 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 
 | Feld | Wert |
 |---|---|
-| Version | |
+| Version laut Build-Log | |
+| Wortlaut des Startbilds inklusive Suffix, z. B. SHROOM 0.4.8 | |
 | Variante | Standard / m-card |
 | Paketkennung (`package … identity`) | |
-| Build-ID (`build XXXXXXXX`, Startbild) | |
+| Build-ID (`build XXXXXXXX` aus dem Build-Log) | |
 | Commit | |
 | Datei und SHA-256 der `.fwsc` | |
 | App-Flash frei / SRAM frei (Build-Log oder CI-Zusammenfassung) | |
@@ -39,7 +40,7 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | I1 | Installer zeigt die erwartete Version | | |
 | I2 | Firmware-Übertragung abgeschlossen | | |
 | I3 | Nach dem Neustart: Ressourcen bis `resources done` (nicht `resources stopped`) | | |
-| I4 | Startbild zeigt Version und Build-ID wie oben | | |
+| I4 | Startbild stimmt einschließlich Suffix mit der vorgesehenen Geräteversion überein | | |
 
 ## Start und Stabilität
 
@@ -80,7 +81,7 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | # | Schritt | Ergebnis | Notiz |
 |---|---|---|---|
 | N1 | Crash-Verlauf gelesen (`fm1_remote.py crashes`, mit `--elf` für Symbole) | | |
-| N2 | Version, Paketkennung, Build-ID und Quellcommit festgehalten (oben unter „Build“; sobald es die Werkzeuge aus #12 gibt, zusätzlich in deren Build-Liste eintragen) | | |
+| N2 | Startbild, Paketkennung, Build-ID, SHA-256 und Quellcommit oben erfasst und mit dem [Build-Register](SHROOM-BUILDS.md) abgeglichen | | |
 
 ## Ergebnis
 

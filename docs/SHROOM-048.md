@@ -62,3 +62,11 @@ Nur B reproduziert in dieser Reihe den vollständigen Maschinencode von loom_adv
 Ein separater Test mit 54 statt 60 Zeilen im Zeichenpuffer und angepasster Startbildhöhe spart 2880 Byte SRAM bei gleichem App-Flash. Alle 68 PNGs der SHROOM-Szenarien waren bytegleich, auch die Ansichtsprüfung bestand. Für 120 Zeilen sind dann drei statt zwei Durchgänge nötig. Die Laufzeit am Gerät ist ungeprüft. Der ausgelieferte Quellstand behält 60 Zeilen.
 
 Die Hauptsuite und die m-card-Suite bestanden. Die separat ausgeführten DSP-Vergleiche mit 0.4.7b ergaben 1603 identische Prüfsummen. Auch die fünf Tests der Build-Werkzeuge, das Installer-Paket für beide Varianten und beide Emulatorprüfungen bestanden. Für die optionalen Browserprüfungen wurden in temporären Kopien die Pfade zu Playwright, axe-core und Chromium angepasst. Diese Prüfungen ersetzen keinen Hardwaretest.
+
+## Q10 · Entscheidungen nach dem Build-Review
+
+1. Beide Varianten vor dem ersten Registereintrag bauen. `record` ändert die Nummer bewusst nicht, damit das zweite Log noch zur aktuellen Version passt. Auch ein einzelner Eintrag reserviert die Nummer für beide Varianten. Alle vorgesehenen Einträge und die nächste freie `SHROOM_VERSION` zusammen committen. Vor dem Commit `python3 tools/shroom_version.py check` ausführen.
+2. Beide Varianten brauchen denselben Spielraum **oberhalb** ihrer jeweiligen SRAM-Reserve. Bei weniger als 3568 Byte insgesamt frei warnt Standard (1520 + 2048), bei weniger als 2648 Byte m-card (600 + 2048).
+3. Die Flash-Warnung bei 2832 Byte ist gewollt. Die Schwellen bleiben bestehen. Für 0.4.9 sind 15–25 KB freier Flash ein Optimierungsziel. Der Gewinn muss sich am gebauten Image messen lassen.
+4. Die CI nutzt die Protokolle von `shroom_device.py` unter `build/shroom-standard.log` und `build/shroom-card.log`. Die zweite Kopie per tee entfällt.
+5. Die Hardwarevorlage erfasst den Wortlaut des Startbilds einschließlich Suffix getrennt von der Build-ID aus dem Log. Vorschau und Geräteversion können dieselbe Paketkennung tragen. Zur eindeutigen Dateizuordnung den SHA-256-Wert der FWSC mitführen.
