@@ -19,7 +19,8 @@ Keine Änderung am Firmware-Verhalten seit 0.4.7b.
 ### Doku
 - Hardware-Testprotokoll als Vorlage (`docs/HARDWARE-TEST.md`, #13).
 - `docs/SHROOM-NEXT-UX.md` verweist auf 0.4.7b (#10).
-- Changelog und Doku-Struktur (dieser Eintrag).
+- Changelog und Doku-Struktur (#14).
+- Entwurf des SHROOM-Handbuchs (`docs/SHROOM-HANDBUCH.md`).
 
 ## 0.4.7b · Testbuild 1EB4B116 · 2026-12
 
