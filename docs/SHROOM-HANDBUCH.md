@@ -1,0 +1,293 @@
+# SHROOM Handbuch
+
+**Stand: SHROOM Next 0.4.7b** (Build 1EB4B116, FM-1 Standard), gilt auch für den Kandidaten 0.4.8: dessen
+Bedienung ist gleich, nur das Startbild zeigt die Build-Version. Entwurf von Claude, 2026-12-16.
+
+Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
+Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version
+geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeispielen gibt es den Workshop
+**„Erste Nacht“** (`erste-nacht.html`, erzeugt von `tools/shroom_workshop.py`).
+
+> Hauptsprache ist Deutsch (Q9). Abschnitte mit ⚠
+> sind Platzhalter oder noch nicht am Gerät bestätigt. Quellen: die Versionsnotizen `SHROOM-03.md` bis
+> `SHROOM-047b.md`, der Workshop 0.4.7b und der Code (`app/performance.c`, `app/project.c`).
+
+---
+
+## 1 · Installieren und zurück
+
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Am Gerät
+  bestätigt ist bisher nur Standard 0.4.7b.
+- **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
+  Firmware-Datei griffbereit halten.
+- **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
+  > ⚠ **Offen (Q9):** aktuelle Adresse von Installer und Emulator.
+- **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
+  fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
+  die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
+- **Versionen auseinanderhalten:** Das FM-1 zeigt intern nur die Paketkennung (z. B. `FM-1_10000408`), die
+  einen Buchstaben oder „-next“ nicht kennt. Bei Fehlerberichten deshalb Startbild-Version, Variante,
+  Paketkennung und Build-ID notieren, siehe [SHROOM-BUILDS.md](SHROOM-BUILDS.md).
+- **USB-Name und Projektformat** bleiben die von LOOM-8. Rechner und Projekte erkennen das Gerät weiter als
+  LOOM-8.
+- Den Gerätetest für jeden neuen Build beschreibt [HARDWARE-TEST.md](HARDWARE-TEST.md).
+
+## 2 · Namen in diesem Handbuch
+
+| Name | Bedeutung |
+|---|---|
+| **KSEL** | Drehregler SELECT: Unterseite oder Listenzeile |
+| **KALG** | Drehregler ALGORITHM: Spur (auf GLO Mix: Kanal) |
+| **KPRE** | Drehregler PRESETS: Preset, Ziel-Scene oder Matrixzeile, je nach Seite |
+| **SEL** | Auswahltaste: Liste öffnen, bestätigen |
+| **K1–K4** | die vier Regler unter dem Display, von links nach rechts |
+| **W1–W16** | weiße Tasten von links (F3 bis G5) |
+| **B1–B11** | schwarze Tasten von links |
+| **Key1–Key27** | alle Tasten von links, schwarze mitgezählt (nur auf der Throws-Seite und in der Matrix). Key8 ist das erste C (W5). |
+| **Antippen** | drücken und sofort loslassen |
+
+## 3 · Was SHROOM ändert
+
+| Bereich | SHROOM | Abschnitt |
+|---|---|---|
+| Live-Eingabe | SEQ zweimal kurz: LIVE PADS / LIVE KEYS, das Raster bleibt sichtbar | 4 |
+| Ansichten | Drum Grid und Piano Roll in Steps | 4 |
+| Akkorde | K4-Latch: bis zu vier Töne einzeln sammeln und als Akkord setzen | 5 |
+| Licht | SEQ pulsiert im Tempo, Grundlicht im Live-Modus | 4 |
+| Navigation | Unterseiten pro Spur gemerkt, GLO Mix mit KALG/KPRE, Arrange-Anzeige | 6 |
+| Performance | Throws-Seite mit vier Makros, Ziel-Scene und DROP | 7 |
+| Matrix | 16 Zeilen: Makros und Tasten auf Parameter, im Projekt gespeichert | 8 |
+| Aussehen | Startbild, drei Farbthemen | 9 |
+
+---
+
+## 4 · Steps und Live-Eingabe
+
+### Zwischen Steps und Live wechseln
+
+- In **Steps** (SEQ) setzt Weiß Zeitplätze. Auf Drumspuren wählt Schwarz den Klang.
+- **SEQ zweimal kurz antippen** schaltet in den Live-Modus: **LIVE PADS** auf Drumspuren, **LIVE KEYS** auf
+  Melodiespuren. Der Modus bleibt, bis SEQ wieder einmal angetippt wird.
+- Nach dem Wechsel in Steps eine halbe Sekunde warten, damit der nächste Doppeltipp als eigener erkannt wird.
+- Nur bei aktiver Aufnahme entstehen im Live-Modus Steps. Bei laufender Wiedergabe REC mindestens 0,4 Sekunden
+  halten und zum Beenden loslassen. **Kurz antippen lässt die Aufnahme weiterlaufen.** Zum Stoppen erneut REC drücken.
+  Den Aufnahmemodus wählst du im Stillstand mit REC + K4.
+- Ein Drehregler oder eine andere Taste bricht einen angefangenen Doppeltipp ab.
+
+### Was OCT macht
+
+| Situation | OCT− / OCT+ |
+|---|---|
+| LIVE KEYS | Oktave bzw. sichtbarer Tonbereich |
+| LIVE PADS | Takt wählen und festhalten. Beide OCT zusammen: wieder dem Playhead folgen |
+| Step gehalten | Step verschieben (Feinverschiebung auf der zweiten Reglerseite des Steps) |
+| SEQ gehalten | Pattern transponieren (wie LOOM-8) |
+
+Bei Aufnahme folgt die Anzeige immer dem laufenden Takt.
+
+### Drum Grid und Piano Roll
+
+- **Drum Grid** (Drumspur, Steps und LIVE PADS): eine Zeile pro im Pattern benutztem Klang, der gewählte Klang
+  hervorgehoben. Jeder Klang hat sein eigenes Lauflicht, auch bei eigener Drum-Länge. Bei passendem
+  Sechzehntelraster steht **1 e & a** über den Spalten. Ein neu gesetzter Drum-Step spielt keine Vorschau.
+- **Piano Roll** (Melodiespur, LIVE KEYS): Tonbereich, Akkorde und über die Taktgrenze reichende Noten.
+  Akkordeditor und Random-Player behalten ihre eigenen Ansichten.
+- **KSEL** führt von Steps zu **Feel** mit den bisherigen Step-Kacheln.
+
+### Licht
+
+- **SEQ pulsiert im Tempo**, auf allen Seiten und auch im Stillstand. Auf der Eins ist der Puls länger. PLAY
+  synchronisiert ihn auf die Eins.
+- **Grundlicht:** In LIVE PADS und LIVE KEYS leuchten alle Tasten schwach, gespielte Tasten hell. In Steps, bei
+  ausgeschaltetem Licht und solange GLO die Mutes zeigt, gibt es kein Grundlicht.
+- In LIVE PADS blitzen die schwarzen Tasten für tatsächlich ausgelöste Klänge, auch bei Pattern-Wiedergabe.
+- Licht ein/aus: **GLO → SEL → Settings → Screen → Lights.**
+
+### SEQ-Hilfe
+
+**SEQ allein etwa eine Viertelsekunde halten** zeigt die Gesten, die auf der aktuellen Spur gelten. Loslassen
+schließt die Hilfe.
+
+## 5 · Akkorde: Latch, ARP und Strum
+
+### K4-Latch in LIVE KEYS
+
+1. Auf einer Melodiespur die Aufnahme beenden. Player ausschalten oder **arp** bzw. **strum** mit Hold aus
+   wählen. Dann **SEQ zweimal kurz** für LIVE KEYS.
+2. **K4 einen Klick nach links:** Auswahl leeren. **K4 einen Klick nach rechts:** Latch an.
+3. Töne **einzeln nacheinander antippen.** Bis zu vier Töne, ein fünfter wird ignoriert. Denselben Ton erneut
+   antippen entfernt ihn. Die Namen stehen über der Piano Roll.
+4. **SEQ einmal:** zurück in Steps, der Akkord ist vorgemerkt.
+5. Freie Steps antippen setzt den Akkord, beliebig oft. Für eine lange Note den Start-Step halten und den
+   End-Step antippen.
+
+Der vorgemerkte Akkord ist flüchtig: normales Spielen kann ihn ersetzen. Erst gesetzte Steps gehören zum
+Projekt. Der bisherige Step-Akkordeditor bleibt verfügbar.
+
+### Players (ARP)
+
+- **ARP** öffnet Players. **K1 Mode** wählt arp, strum usw.
+- Bei **arp** und **strum** mit ausgeschaltetem Hold spielt die Latch-Auswahl mit. Eine Änderung startet die
+  Vorschau neu.
+- Bei Hold, Random und Aufnahme gelten die Belegungen von LOOM-8.
+
+### Hüllkurven-Bild
+
+Die Amp-Envelope verteilt die Breite relativ auf Attack, Decay und Release (mit Mindestbreiten). Das Bild ist
+schematisch, maßgeblich sind die Zahlen.
+
+## 6 · Orientierung
+
+- **Unterseiten werden pro Spur und Gruppe gemerkt** (bis zum Ausschalten).
+- **GLO Mix:** KALG wählt den Kanal. KPRE wechselt Mix → Master EQ → Master filter → Master out. KSEL erreicht
+  weiterhin alle Seiten. Auf FX-Seiten bleibt KPRE die Preset-Auswahl.
+- **GLO halten + B1–B8:** Mixer-Mutes der Spuren 1–8, über alle Scenes hinweg. Zweimal schnell kann Solo
+  auslösen. Arrange-Mutes gelten dagegen pro Scene.
+- **HOME → Arrange:** links T1–T8 mit Pattern (P1 …) und Längenbalken, Punkte zeigen die Abspielposition. Rechts
+  groß die aktive Scene, darunter Vorwahl und Restbeats. Weiß wählt Scenes, Schwarz mutet Spuren.
+  Eine freie weiße Taste übernimmt die Pattern-Zuordnung der aktuellen Scene. Die neue Scene startet ohne MOD.
+- **Scene-Wechsel bei laufender Wiedergabe:** Arrange → SEL → **SWITCH SCENES AT** = *next bar* oder *T1 end*.
+  Das vorgemerkte Ziel erneut antippen wechselt sofort. Die aktive Scene antippen verwirft die Vorwahl. Im
+  Stillstand wird sofort gewechselt.
+- **Klick:** im Stillstand REC halten und K1 drehen: CLICK *off*, *rec only* oder *on*.
+- **SAVE** speichert direkt. Rückfragen kommen in einem Dialog: SEL bestätigt, HOME bricht ab.
+
+## 7 · Performance: die Throws-Seite
+
+**FX → KSEL bis Throws.** Die Seite ist für Aufbau und Drop gemacht. Verlassen der Seite setzt alle
+Live-Eingriffe zurück und verwirft einen vorgemerkten Drop.
+
+### Ziel-Scene und Transport
+
+- **KPRE** wählt die **Ziel-Scene** (nur belegte Scenes). Oben steht weiter die laufende Scene.
+  Bei vorgemerktem Drop erst CANCEL drücken, dann ein neues Ziel wählen.
+- Die drei rechten Tasten:
+
+| Taste | Name | Wirkung |
+|---|---|---|
+| W15 (F5, Key25) | **BACK** | bricht den Drop ab, beendet gehaltene Throws, fährt die Makros in einem Beat auf null |
+| B11 (F♯5, Key26) | **CANCEL** | bricht nur den vorgemerkten Drop ab, der Aufbau bleibt. **Halten öffnet die Matrix** (Abschnitt 8) |
+| W16 (G5, Key27) | **DROP** | wechselt auf der **nächsten Taktgrenze** zur Ziel-Scene. Danach gehen Makros und Throws zurück |
+
+DROP braucht laufende Wiedergabe, eine andere Ziel-Scene und ausgeschalteten Songbetrieb. Sonst erscheint
+„play a different scene“.
+Warte nach BACK einen Beat. Während des Rücklaufs sind DROP, Makros und Throws gesperrt.
+Ein zweiter Druck auf einen vorgemerkten DROP beschleunigt den Wechsel nicht.
+
+### Die vier Makros
+
+K1 **Build**, K2 **Space**, K3 **Move**, K4 **Fill**. Was sie bewegen, bestimmt die Matrix. Neue Projekte
+starten mit dieser Belegung:
+
+| Zeile | Quelle | Ziel | Tiefe | Bedingung |
+|---|---|---|---:|---|
+| 1 | Build | Drum-Filter | +45 | – |
+| 2 | Build | T2 Pegel (erst ab 50 %) | −85 | – |
+| 3 | Space | T3 Send FX1 (Delay) | +68 | – |
+| 4 | Space | T4 Send FX1 | +44 | – |
+| 5 | Move | T3 Cutoff | +50 | – |
+| 6 | Move | T3 Resonanz | +26 | – |
+| 7 | Move | T4 Cutoff | +32 | – |
+| 8 | Fill | Snare Send FX2 (Hall) | +74 | Key8 gehalten |
+| 9 | Key19 (Melodie-Echo) | T3 Send FX1 | +22 | – |
+
+Reglerstände sind temporär. Automation oder Step-Locks können die hörbaren Werte überlagern.
+
+### Die 24 Throws
+
+Key1–12 wirken auf die Drums, Key13–24 auf die Melodiespuren. Halten = Effekt, Loslassen = Ende.
+
+| Drums | Melodie | Effekt |
+|---|---|---|
+| 1 | 13 | Mute |
+| 2 | 14 | Warble |
+| 3 | 15 | Stutter |
+| 4 | 16 | Pan |
+| 5 | 17 | Repeat |
+| 6 | 18 | Octave |
+| 7 | 19 | Echo |
+| 8 | 20 | Build |
+| 9 | 21 | Chop |
+| 10 | 22 | FM Hold |
+| 11 | 23 | Ring |
+| 12 | 24 | Jumble |
+
+### Ablauf eines Drops
+
+1. Ziel-Scene mit KPRE wählen.
+2. Mit Build, Space, Move aufbauen, Throws halten.
+3. Vor der Eins **DROP** antippen. „DROP n“ erscheint.
+4. Auf der Eins wechselt die Scene, Makros und Live-Throws gehen zurück.
+
+## 8 · Die Performance-Matrix
+
+**CANCEL (B11) halten.** Solange gehalten:
+
+| Bedienung | Wirkung |
+|---|---|
+| **KPRE** | Zeile 1–16 wählen |
+| **K1 Quelle** | off, Build, Space, Move, Fill, **Key1–24**, **Only1–24** |
+| Spieltaste antippen | setzt die Quelle direkt auf diese Taste (Key). Nochmal antippen: Only. Es wird dabei kein Throw gespielt |
+| **K2 Ziel** | siehe unten |
+| **K3 Tiefe** | −100 bis +100 |
+| **K4 Bedingung** | 0 = immer, 1–24 = nur solange diese Taste gehalten wird |
+
+Loslassen führt zurück zu den Makros. Das Halten bricht einen vorgemerkten Drop ab, deshalb erst programmieren,
+dann droppen.
+
+- **Key** spielt den normalen Throw **plus** die Route. **Only** spielt **nur** die Route: Sobald eine Zeile
+  Only für eine Taste nutzt, entfällt deren normaler Throw ganz, auch bei Tiefe 0.
+- Mehrere Zeilen auf dasselbe Ziel addieren sich und werden erst danach begrenzt.
+- **Build → T2 Vol** wirkt in jeder Zeile erst oberhalb von 50 %. Bei 75 % Build wirkt die halbe Tiefe.
+  Bei vollem Build bleiben mit der Standardroute rund 15 % des Ausgangspegels von T2 übrig.
+- **Pegel** wirkt relativ zum Ausgangspegel der Spur.
+
+### Ziele (K2)
+
+| Gruppe | Ziele |
+|---|---|
+| Global | DrFilt (Drum-Filter), Sn FX2 (Snare-Hall) |
+| WEAVE | T1 Wv … T8 Wv |
+| Pro Spur T1–T8 | Vol, FX1, FX2 (Sends), Cut, Res |
+| Pro Spur T1–T8 (ab 0.4.4) | Atk, Dec, Sus, Rel (Amp-Hüllkurve), Env (Filterhüllkurve, beim Drumline-Bus Drive), LFO (Tiefe), Mx1, Mx2 (Mix von Insert 1/2) |
+
+Wie hörbar ein Ziel ist, hängt von Engine, Effekt und Ausgangswert ab. Attack nur bei neu angeschlagenen Noten
+prüfen, LFO nur mit aktivem LFO-Typ.
+
+### WEAVE live schalten
+
+Ein Ziel **Tn Wv** schaltet WEAVE auf Spur n ein, sobald die Summe der Routen **60** erreicht, und aus, wenn sie
+unter **50** fällt (dazwischen bleibt der Zustand). WEAVE selbst richtet man auf der Spur ein:
+**ARP → WEAVE**, FROM und PATTERN wählen, KEEP und PLAYS einstellen. Always, Latch und programmierte
+WEAVE-Steps bleiben unabhängig davon aktiv.
+Für einen hörbaren Test wähle **PLAYS = on WEAVE** und ein anderes Quellpattern mit deutlich anderem Rhythmus.
+Teste ohne aktive WEAVE-Tasten, eingerastete Weaves oder programmierte WEAVE-Steps.
+
+### Speichern
+
+Die Matrix wird mit dem Projekt gespeichert (SAVE), als optionaler Anhang. Projekte ohne Matrix laden die neun
+Standardzeilen. **Ältere Firmware kann die Zeilen beim Speichern verlieren.** Matrixbewegungen werden mit REC
+nicht aufgenommen.
+
+## 9 · Aussehen
+
+- **Startbild:** Pilz über dem Schriftzug SHROOM mit Version. Es verwendet immer das Thema Spore.
+- **Themen:** GLO → SEL → Settings → Screen → **Theme**, mit KALG **Spore**, **Glut** oder **Lagune**. Die
+  Paletten gelten auch für ältere Projekte.
+
+## 10 · Kompatibilität und Grenzen
+
+- Vor jedem Versionswechsel Projekte extern sichern. Ein Rückwechsel auf ältere Firmware mit erneutem Speichern
+  kann Matrixzeilen und neuere Drum-Längen verlieren.
+- Reglerstände, der Latch-Puffer und die gemerkten Unterseiten sind flüchtig.
+- Scene-Wechsel nur zum nächsten Takt oder T1-Ende, keine freie Quantisierung.
+- Eine dauerhafte CLICK-Anzeige fehlt.
+- m-card 0.4.7b ist nicht am Gerät bestätigt; der zweite Sample-Startcache hat fünf statt sechs Sektoren.
+- > ⚠ Noch nicht am Gerät bestätigt: Helligkeit von Grundlicht und Puls, Ergonomie der Einhand-Haltungen,
+  > Audiolast mit acht Spuren.
+
+## 11 · Offene Punkte für dieses Handbuch
+
+- > ⚠ **Q9.2** README auf SHROOM umstellen und Installer-/Emulator-Adressen eintragen (Abschnitt 1).
+- > ⚠ Ergebnisse von HeiaHs Praxistest „Erste Nacht“ (Umgreifen, Orientierung, Latch, ARP/Strum/Hold, Scenes,
+  >   Drop) einarbeiten.
