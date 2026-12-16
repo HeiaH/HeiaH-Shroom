@@ -7,6 +7,10 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.19 (Kandidat) · Hardwaretest offen
+
+- Fix: Ein Arp-Ton blieb bei laufendem Beat für immer hängen, wenn man die Tasten genau dann losließ, als die Engine den nächsten Arp-Ton schon vorausgeplant hatte (oft am Taktwechsel bemerkt). Ein live gesendetes Note-Off streicht jetzt das noch wartende Note-On aus der Look-ahead-Warteschlange (`app/engine.c`, auch für MIDI-Out). Test: `tests/scenarios/shroom_arp_stuck.xy`. Der Fehler stammt aus LOOM-8. Speicher: wenige Dutzend Byte Flash, 3 Byte SRAM; genaue Werte aus dem CI-Gerätebuild.
+
 ## 0.4.18 · Hardwaretest offen · Build 9A426A4B
 
 - SEQ + ARP öffnet [CHORD LEARN](docs/SHROOM-HANDBUCH.md#chord-learn--einen-griff-mit-einer-taste-spielen) aus PLAY, WRITE und LIVE KEYS. Pro tonaler Spur lassen sich zwei bis acht Töne mit der ersten Taste als Bezugston lernen. Der flüchtige Griff folgt der Conductor-Skala oder festen Halbtonabständen und gilt auch für einstimmige Steps. Das Projektformat bleibt unverändert.

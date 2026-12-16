@@ -564,6 +564,10 @@ static void apply_all(int trk)                             /* ISR: C_ALL (a load
 }
 
 /* ------------------------------------------------------- sequencer sink --- */
+static uint16_t la_next;                                  /* the look-ahead's first queued event not played yet */
+static uint8_t la_live;                                   /* seq_keys_live is calling the sink: the keys, now */
+static void la_drop_on(int trk, uint32_t tag);            /* (the look-ahead, below: a live off takes its queued on) */
+static void la_drop_midi_on(uint8_t ch, uint8_t note);
 /* the master's PUMP keys while the second core runs the master on a stretch (engine_render: beside the sequencer's
  * next call): held, then given in order once it is done (mst_finish), when the master would have had them anyway */
 static uint8_t mst_pend, mk_n;
@@ -655,6 +659,8 @@ static void s_note_off(void *x, int trk, uint32_t tag)
 {
     (void)x;
     PROF_T(pn);
+    if (la_live)
+        la_drop_on(trk, tag);                             /* (its queued start, if the look-ahead has one) */
     if (trk >= 0 && trk < NTRK && !eng_drum[trk])
         synth_note_off(SY, trk, tag);
     PROF_ADD(PR_NOTE, pn);
@@ -795,6 +801,8 @@ static void s_midi(void *x, uint8_t st, uint8_t d1, uint8_t d2)
         for (int t = 0; t < NTRK; t++)
             if (tp_midi_ch(epar[t], t) == (st & 15))
                 eng_midi_hit[t] = 255;
+    if (la_live && ((st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !d2)))
+        la_drop_midi_on((uint8_t)(st & 15), d1);          /* (a live note-off: its queued note-on with it) */
     ENG_MIDI_OUT(cin | ((uint32_t)st << 8) | ((uint32_t)d1 << 16) | ((uint32_t)d2 << 24));
 }
 static void s_step(void *x, int trk, int step)
@@ -826,7 +834,7 @@ static void s_metro(void *x, int accent)
  * the transport (then ahead from the next). The keys stay live: seq_keys_live at the block's start. What the
  * sequencer reads from the main loop (a knob it uses, a stop, a scene now) reaches the sound a block later. */
 enum { LA_NOTE_ON, LA_NOTE_OFF, LA_DRUM, LA_LOCK, LA_BEND, LA_PUNCH, LA_MIDI, LA_STEP, LA_SCENE, LA_METRO, LA_PAN,
-       LA_DRUM_OFF, LA_GHOST, LA_CUT };
+       LA_DRUM_OFF, LA_GHOST, LA_CUT, LA_SKIP };
 typedef struct { uint16_t at; uint8_t kind, trk; int16_t a, b; uint32_t c; } la_ev_t;
 #define LA_N 192                                          /* (the demos: 37..51 a block; stress, every voice busy: 171) */
 static la_ev_t la_q[LA_N] POOL;
@@ -841,6 +849,21 @@ uint32_t engine_lookahead_most(void) { return la_most; }
 uint32_t engine_lookahead_lost(void) { return la_lost; }
 #endif
 static const seq_sink_t SINK;
+/* SHROOM: a live key that ends a note the look-ahead has queued but not yet played (an arp's note, fired ahead in the
+ * last block, its key let go at this block's start) must take the queued start with it: the off goes now, the queued
+ * on would come after it and hang, the sequencer believing it ended (a stuck arp note, HeiaH, 2026-12-16) */
+static void la_drop_on(int trk, uint32_t tag)
+{
+    for (uint32_t j = la_next; j < la_n; j++)
+        if (la_q[j].kind == LA_NOTE_ON && la_q[j].trk == trk && la_q[j].c == tag)
+            la_q[j].kind = LA_SKIP;
+}
+static void la_drop_midi_on(uint8_t ch, uint8_t note)
+{
+    for (uint32_t j = la_next; j < la_n; j++)
+        if (la_q[j].kind == LA_MIDI && (la_q[j].a & 0xFF) == (0x90 | ch) && ((la_q[j].a >> 8) & 0xFF) == note && la_q[j].b)
+            la_q[j].kind = LA_SKIP;
+}
 static la_ev_t *la_put(int kind, int trk)
 {
     la_ev_t *e;
@@ -966,7 +989,7 @@ static void la_play(uint32_t at, uint32_t *i)
         case LA_PAN: SINK.pan(0, t, e->b); break;
         case LA_DRUM_OFF: SINK.drum_off(0, t, e->a); break;
         case LA_GHOST: SINK.ghost(0, t, e->a & 0xFF, (e->a >> 8) & 0xFF); break;
-        default: break;                               /* LA_CUT: a stretch's end, nothing to call */
+        default: break;                               /* LA_CUT: a stretch's end, nothing to call; LA_SKIP: dropped */
         }
     }
 }
@@ -2113,8 +2136,12 @@ void engine_render(int32_t *out_lr, uint32_t n, uint32_t gain_q12)
             la_ok = 0;
             seq.ahead = 0;
         }
-        if (la_ok)
+        if (la_ok) {
+            la_next = 0;
+            la_live = 1;
             seq_keys_live(&seq, n << 8, &SINK);           /* the keys now, at the sound's time */
+            la_live = 0;
+        }
         else
             seq_advance(&seq, 0, &SINK);
         PROF_ADD(PR_SEQ, pt);
@@ -2172,7 +2199,10 @@ void engine_render(int32_t *out_lr, uint32_t n, uint32_t gain_q12)
             if (done + k < n && midi_due(done + k)) {     /* MIDI in, at its frame */
                 if (la_ok) {
                     seq.ahead = (n - done - k) << 8;
+                    la_next = (uint16_t)la_i;
+                    la_live = 1;
                     seq_keys_live(&seq, seq.ahead, &SINK);
+                    la_live = 0;
                 } else
                     seq_advance(&seq, 0, &SINK);
             }
