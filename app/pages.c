@@ -2435,6 +2435,10 @@ static void mv_end(void)                              /* an edit: steps moved st
     smv.on = 0;
 }
 #include "performance.c"
+static struct {
+    uint32_t guard;
+    uint8_t track, mode, n, notes[SN * 2], last;
+} learn;
 static uint8_t seq_live, latch_track, step_write, seq_switched;
 enum { SEQ_SWITCH_MS = 500 };
 static int tonal_grid(int trk)
@@ -2496,6 +2500,13 @@ static void page_knobs(knob_t *k)
     memset(k, 0, 4 * sizeof k[0]);
     for (int i = 0; i < 4; i++)
         k[i].live = -1;
+    if (learn.track) {
+        kv(k, "GRIP", "Apply", 1, 1);
+        kv(k+1, "SCALE", learn.mode == 1 ? "Diat" : "Chrom", learn.mode-1, 1);
+        kv(k+2, "SAVED", seq.player[learn.track-1].grip_mode ? "On" : "Off", !!seq.player[learn.track-1].grip_mode, 1);
+        kv(k+3, "EXIT", "Cancel", 1, 1);
+        return;
+    }
     if (rec_settings()) {                            /* REC held: the record settings */
         static const char *const CIN[NCIN] = {"off", "1 bar", "2 bars", "first note"};
         static const char *const MODE[4] = {"auto", "overdub", "replace", "extend"};
@@ -3292,6 +3303,9 @@ static const char *page_footer_str(int trk)
             return "KEYS write|OCT move|REC+OCT clear|REC done";
         if (seq.rec || seq.rec_wait)
             return "KEYS record|REC stop";
+        if (ui.page == P_STEPS && learn.track) return "tap notes|K1 apply|K4 exit";
+        if (ui.page == P_STEPS && trk < NTRK && !is_drum(trk) && seq.player[trk].grip_mode)
+            return seq.player[trk].grip_mode == 1 ? "CHORD|diatonic|SEQ+ARP" : "CHORD|chromatic|SEQ+ARP";
         if (seq_live)
             return is_drum(trk) ? "LIVE PADS|OCT bars|SEQ steps" : "LIVE KEYS|OCT pitch|SEQ steps";
         if (tonal_grid(trk))
@@ -9098,6 +9112,24 @@ static void draw_page(void)
 }
 static void draw_main(int trk)
 {
+    if (learn.track) {
+        uint32_t h = hash_tag(0x6700u + learn.mode*16 + learn.n);
+        for (int i=0; i<learn.n; i++) h = hash_u(h, learn.notes[i]);
+        if (!begin_main(h)) return;
+        text_c(120, 2, &LFONT_B, "CHORD LEARN", cap_ink[0]);
+        text_c(120, 28, &LFONT_XS, learn.n ? "First note = root" : "Tap root, then notes", K_TEXT);
+        for (int i=0; i<8; i++) {
+            int x = 4+58*(i%4), y = 49+25*(i/4);
+            cv_round(x,y,54,22,4,i>=learn.n ? K_PANEL : cap_ink[i ? 1 : 2]);
+            if (i<learn.n) {
+                char name[12];
+                note_name(learn.notes[i],name);
+                text_c(x+27,y+3,&LFONT_XS,name,CAP_BLACK);
+            }
+        }
+        main_blit();
+        return;
+    }
     if (ui.ask) {
         if (begin_main(hash_s(hash_tag(0x41534b), ui.ask_q))) {
             text_fit(10, 28, &FONT_B, ui.ask_q, 220, K_TEXT);

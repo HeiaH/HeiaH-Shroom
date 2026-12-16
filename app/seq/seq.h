@@ -213,6 +213,7 @@ typedef struct {                      /* a player (per track; the arp's clock ru
     uint8_t arp_side;                 /* stereo: the side of the next note */
     int8_t pan_sent;                  /* the pan last sent through the sink */
     uint32_t arp_to_next, arp_to_off; /* Q8 */
+    uint8_t grip[SN * 2], grip_n, grip_mode; /* session only, first note anchors the shape */
     uint8_t chord[SN * 2], nchord;    /* maestro: the recorded chord (up to 8 notes) */
     uint8_t maestro_root;             /* the key playing it, 0 none */
     uint8_t roll_i; uint32_t roll_to_next;
@@ -412,6 +413,7 @@ void seq_pedal(seq_t *s, int trk, int on);
 void seq_keys_let_go(seq_t *s, int trk);
 /* ALL NOTES OFF's last word: an off for every MIDI note still on out there (after the tracks' seq_key_all_off) */
 void seq_midi_notes_off(seq_t *s);
+void seq_preview(seq_t *s, int t, int note, int on);
 void seq_maestro_record(seq_t *s, int trk, const uint8_t *notes, int n);   /* the maestro's chord (up to 8) */
 /* a key on the BRAIN track: the lowest key held is the chord's root, its pitch class against the key's tonic
  * (in the octave of middle C) sets the degree; the link track plays the key as pressed, in parallel */

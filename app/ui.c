@@ -1852,6 +1852,50 @@ static void latch_end(void)
     if (latch_track) latch_sound(0);
     latch_track = 0;
 }
+static void learn_close(void)
+{
+    if (!learn.track) return;
+    for (int i=0; i<learn.n; ++i)
+        seq_preview(&seq, learn.track-1, learn.notes[i], 0);
+    learn.track = learn.n = 0;
+}
+static void learn_key(int note)
+{
+    for (int i=0; i<learn.n; ++i)
+        if (learn.notes[i] == note) {
+            seq_preview(&seq, learn.track-1, note, 0);
+            --learn.n;
+            for (; i<learn.n; ++i) learn.notes[i] = learn.notes[i+1];
+            return;
+        }
+    if (learn.n == SN*2) { say_no("8 NOTES", "tap to remove"); return; }
+    learn.notes[learn.n++] = (uint8_t)note;
+    seq_preview(&seq, learn.track-1, note, 1);
+}
+static void learn_knob(int k, int e)
+{
+    player_t *p = &seq.player[learn.track-1];
+    learn.guard = plat_ms()+250;
+    learn.last = k+1;
+    if (k == 3) { learn_close(); return; }
+    if (k == 1) { learn.mode = e > 0 ? 2 : 1; return; }
+    if (k == 0 && learn.n < 2) { say_no("ADD NOTES", "choose 2 to 8"); return; }
+    if (k == 2 && e > 0 && !p->grip_n) { say_no("NO GRIP", "K1 to apply"); return; }
+    uint32_t flags = plat_lock();
+    if (k == 0) {
+        p->grip_n = learn.n;
+        for (int i=0; i<learn.n; ++i) p->grip[i] = learn.notes[i];
+    }
+    p->grip_mode = k == 2 && e < 0 ? 0 : learn.mode;
+    plat_unlock(flags);
+    if (p->grip_mode) {
+        ui.nrem = 1;
+        ui.rem[0] = p->grip[0];
+        latch_saved = 0;
+    }
+    learn_close();
+    say("CHORD", !p->grip_mode ? "off" : p->grip_mode == 1 ? "diatonic" : "chromatic");
+}
 static void latch_toggle(int note)
 {
     int i = 0;
@@ -2009,6 +2053,7 @@ static void track_select(int t)
     int family = page_group(ui.page);
     if (!is_aux(sel_trk()) && family > 0 && family < G_GLO)
         track_pages[sel_trk()][family - 1] = ui.page;
+    learn_close();
     latch_end();
     step_write = 0;
     engine_keys_off(sel_trk());
@@ -2295,6 +2340,7 @@ static void key_down(int k)
     ui.kmode[k] = KM_NONE;
     ui.sl_keys &= ~(1u << k);
     ui.key_t[k] = plat_ms();
+    if (learn.track) { ui.kmode[k] = KM_IDLE; learn_key(key_note(k)); return; }
     if (ui.ask) {
         if (ui.ask_yes == act_clear_scene && w >= 0)   /* CLEAR SCENE?: a scene's key (that one again too) is no */
             ask_end(0);
@@ -2599,7 +2645,7 @@ static int key_plays(int k, int *tr, int *nt)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
     const int recording = plays_notes(trk);
-    if (latch_track) return 0;
+    if (latch_track || learn.track) return 0;
     if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO)))   /* (GLO held: Mix's mutes, silent) */
         return 0;
     if (!lst.open) {
@@ -6174,6 +6220,10 @@ static void input(void)
         if (!(ch & m))
             continue;
         if (btn & m) {
+            if (learn.track) {
+                learn_close();
+                if (i == B_SEQ || i == B_ARP) { ui.btn_used |= m; continue; }
+            }
             if (i == B_REC) latch_end();
             if (i != B_SEQ)
                 seq_tap_pending = 0;
@@ -6182,6 +6232,20 @@ static void input(void)
             ui.btn_used |= btn & ~m;
             ui.btn_used &= ~m;
             ui.btn_t[i] = plat_ms();
+            if (btn == ((1u << B_SEQ) | (1u << B_ARP)) &&
+                (i == B_ARP || i == B_SEQ) && !(ch & btn & ~((m << 1)-1u)) &&
+                ui.page == P_STEPS && sel_trk() < NTRK && !is_drum(sel_trk()) &&
+                !ui.held && !ui.keys && !ui.chordmode && !ui.ask && !lst.open && !recording()) {
+                int t = sel_trk();
+                ui.btn_used |= btn;
+                seq_tap_pending = 0;
+                if (pl_type(t) > PL_STRUM) { say_no("PLAYER", "use off, arp or strum"); continue; }
+                latch_end();
+                learn.track = t+1;
+                learn.mode = seq.player[t].grip_mode == 2 ? 2 : 1;
+                learn.n = 0;
+                continue;
+            }
             if (i == B_HOME && ui.ask) {
                 ask_end(0);
                 ui.btn_used |= m;
@@ -6302,6 +6366,11 @@ static void input(void)
         ui.act_t = plat_ms();
     if (ui.ask)
         return;
+    if (learn.track) {
+        for (i=0; i<4; i++)
+            if (ev[EN_K1+i]) { learn_knob(i,ev[EN_K1+i]); break; }
+        return;
+    }
     if ((e = ev[EN_SELECT]) != 0 && ui.lockpg && !lst.open) {   /* the lock editor: the module's other pages (the
                                                   * track's own); a list open over it keeps SELECT for its rows */
         int g = page_group(ui.lockpg - 1), f = PAGE_BTN[g].first, n = group_n(g), pg = ui.lockpg - 1 - f;
@@ -6357,6 +6426,7 @@ static void input(void)
         if ((e = ev[EN_K1 + i]) != 0) {
             if (lst.open && !ui.card)
                 continue;
+            if (learn.last == i+1 && (int32_t)(learn.guard-plat_ms()) > 0) continue;
             knob((int)i, e);
         }
 }
@@ -6648,6 +6718,15 @@ static void leds(void)
                     dim |= 1u << i;
             }
         }
+    }
+    if (learn.track && proj.lights) {
+        k = 0;
+        for (int j=0; j<learn.n; j++) {
+            unsigned idx = learn.notes[j]-key_note(0);
+            if (idx<NKEYS) k |= 1u << idx;
+        }
+        dim = (1u << NKEYS)-1u;
+        mid = 0;
     }
     if (!proj.lights || !grid_play(trk) || recording() || ui.ask || lst.open)
         level = -1;
@@ -7418,6 +7497,7 @@ void ui_init(void)
 {
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
+    learn.last = learn.track = learn.n = 0;
     seq_live = step_write = seq_switched = 0;
     seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);

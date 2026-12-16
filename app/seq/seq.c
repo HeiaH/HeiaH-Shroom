@@ -786,6 +786,13 @@ static void emit_note(seq_t *s, int t, int note, int vel, int glide_ms, uint32_t
 
 /* ---------------------------------------------------------------- random --- */
 /* a track whose player is PL_RAND (its steps generate notes; seq.c rand_notes) */
+/* A learned shape on a plain track uses simultaneous strum voices without
+ * changing the project player or its eight parameters. */
+static int grip_player(const seq_t *s, int t)
+{
+    int p = s->par[t][TP_PLAYER];
+    return p == PL_OFF && s->player[t].grip_mode && !is_drum(s,t) ? PL_STRUM : p;
+}
 static int rand_track(const seq_t *s, int t) { return t >= 0 && t < NTRK && !is_drum(s, t) && s->par[t][TP_PLAYER] % NPL == PL_RAND; }
 /* streams of a step's draws: independent numbers from the same seed and step */
 enum { ST_NOTE, ST_PITCH, ST_OCT, ST_TIME, ST_TIME2, ST_VEL, ST_VEL2, ST_GATE, ST_GATE2 };
@@ -1134,14 +1141,14 @@ static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int
             continue;
         note = step_note(s, t, note, tv);
         tag = TAG_STEP | (uint32_t)(p * 16 + i + ratchet * 1024);
-        pl = s->par[t][TP_PLAYER];
+        pl = grip_player(s,t);
         if (pl != PL_ARP && pl != PL_STRUM)   /* (the arp and the strum play the step's notes: below) */
             emit_note(s, t, note, vel, glide, tag, len_q8, o);
         tr->last_note[n++] = (uint8_t)note;
     }
     if (n && !ratchet && t == brain_src(s))   /* the FOLLOW track: its notes set the chord */
         brain_set_near_notes(s, tr->last_note, n);
-    pl = s->par[t][TP_PLAYER];
+    pl = grip_player(s,t);
     if (n && pl == PL_ARP)
         step_arp(s, t, tr->last_note, n, vel, len_q8);
     else if (n && pl == PL_STRUM)
@@ -2995,7 +3002,7 @@ static int arp_style_pos(int style, uint32_t j, int cyc)
     }
 }
 
-static int chord_at(const seq_t *s, const uint8_t *ch, int n, int key, uint8_t *out);
+static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out);
 /* again: the first step chosen once more (arp_again), its note replaced where another is chosen now; its end, the next
  * step's time and the rest stay as they were */
 static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
@@ -3012,11 +3019,11 @@ static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
         const int key = i < pl->nheld, own = key ? pl->held[i] : pl->sq[i - pl->nheld];
         int m = 1, k;
         ch[0] = (uint8_t)own;
-        if (pl->arp_chords && pl->nchord && (key || pl->nsq == 1))
-            m = chord_at(s, pl->chord, pl->nchord, own, ch);
+        if ((pl->grip_mode || (pl->arp_chords && pl->nchord)) && (key || pl->nsq == 1))
+            m = chord_at(s, pl, own, ch);
         for (k = 0; k < m; k++) {
             const uint8_t v = key ? (uint8_t)clamp_note(brain_note(s, t, ch[k])) : ch[k];
-            for (j = 0; j < n && (list[j] != v || (key && !pl->arp_chords)); j++)
+            for (j = 0; j < n && (list[j] != v || (key && !pl->arp_chords && !pl->grip_mode)); j++)
                 ;                     /* (plain keys: each its own turn, as ever) */
             if (j == n && n < (int)sizeof list)
                 list[n++] = v;
@@ -3085,14 +3092,17 @@ static void arp_again(seq_t *s, int t, const seq_sink_t *o)
  * (the harmonic field: a C triad gives C Dm Em F G Am Bdim on the C major keys; a note of it outside the scale keeps
  * its offset, so a learned C7 gives each degree's chord with a flat seventh); a key outside the scale, or the
  * chromatic scale: the chord as learned, moved in parallel. Returns the notes written to out (n) */
-static int chord_at(const seq_t *s, const uint8_t *ch, int n, int key, uint8_t *out)
+static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out)
 {
+    int mode = pl->grip_mode, n = mode ? pl->grip_n : pl->nchord;
+    const uint8_t *ch = mode ? pl->grip : pl->chord;
     int sc = s->brain_scale < NBS ? s->brain_scale : BS_MAJOR, k = s->brain_key % 12, lo = 128, i;
     uint16_t mask = scale_mask(sc);
     for (i = 0; i < n; i++)
         if (ch[i] < lo)
             lo = ch[i];
-    if (sc != BS_CHROMATIC && in_scale(key, k, mask) && in_scale(lo, k, mask)) {
+    if (mode && n) lo = ch[0];
+    if (mode != 2 && sc != BS_CHROMATIC && in_scale(key, k, mask) && in_scale(lo, k, mask)) {
         int steps = note_to_deg(key, k, mask) - note_to_deg(lo, k, mask);
         for (i = 0; i < n; i++) {
             int d = note_to_deg(ch[i], k, mask);
@@ -3101,17 +3111,27 @@ static int chord_at(const seq_t *s, const uint8_t *ch, int n, int key, uint8_t *
     } else
         for (i = 0; i < n; i++)
             out[i] = (uint8_t)clamp_note(ch[i] - lo + key);
+    if (mode) {
+        int count = 0;
+        for (i=0; i<n; ++i) {
+            int j=0;
+            while (j<count && out[j]!=out[i]) ++j;
+            if (j==count) out[count++] = out[i];
+        }
+        return count;
+    }
     return n;
 }
 static void maestro_play(seq_t *s, int t, int key, int vel, const seq_sink_t *o)
 {
     player_t *pl = &s->player[t];
-    int n = pl->nchord, i, j, pat = s->par[t][TP_P2], roll = s->par[t][TP_P1], down;
+    int n = pl->grip_mode ? pl->grip_n : pl->nchord, i, j, pat = s->par[t][TP_P2], roll = s->par[t][TP_P1], down;
     uint8_t list[SN * 2], at[SN * 2];
+    if (s->par[t][TP_PLAYER] == PL_OFF) roll = pat = 0;
     sounding_off(s, t, o);
     if (!n)
         return;
-    chord_at(s, pl->chord, n, key, at);
+    n = chord_at(s, pl, key, at);
     for (i = 0; i < n; i++) {         /* the chord on the key (chord_at), sorted up */
         uint8_t v = at[i];
         for (j = i; j > 0 && list[j - 1] > v; j--)
@@ -3222,8 +3242,9 @@ static void step_strum(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint3
     player_t *pl = &s->player[t];
     int i, j, m = 0, pat = s->par[t][TP_P2], roll = s->par[t][TP_P1], down;
     uint8_t list[SN * 2];
-    if (n == 1 && pl->nchord)                     /* a step's one note: the chord on it (chord_at) */
-        m = chord_at(s, pl->chord, pl->nchord, nt[0], list);
+    if (s->par[t][TP_PLAYER] == PL_OFF) roll = pat = 0;
+    if (n == 1 && (pl->grip_mode || pl->nchord))                     /* a step's one note: the chord on it (chord_at) */
+        m = chord_at(s, pl, nt[0], list);
     else
         for (i = 0; i < n && m < SN * 2; i++)
             list[m++] = nt[i];
@@ -3292,7 +3313,7 @@ static void players_follow_par(seq_t *s, const seq_sink_t *o)
     int t;
     for (t = 0; t < NTRK; t++) {
         player_t *pl = &s->player[t];
-        int ty = s->par[t][TP_PLAYER], la = s->par[t][TP_P4] != 0;
+        int ty = grip_player(s,t), la = s->par[t][TP_P4] != 0;
         const uint8_t sp = (uint8_t)(arp_speed(s, t) + 1);
         if (sp != pl->arp_sp) {           /* the arp's rate changed (or the transport started): on from the new rate's next
                                            * line. A note due in the next 3 ms plays first, and none follows it sooner */
@@ -3556,7 +3577,7 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
     if (t < 0 || t >= NTRK || note < 1 || note > 127)
         return;
     pl = &s->player[t];
-    player = s->par[t][TP_PLAYER];
+    player = grip_player(s,t);
     had_phys = pl->nphys;
     if (!on && pl->pedal && !is_drum(s, t) && (pl->phys[note >> 5] >> (note & 31) & 1u) &&
         (player == PL_ARP || ((player == PL_OFF || player == PL_RAND) && pl->nheld < 16))) {
@@ -3624,11 +3645,11 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
         }
         break;
     case PL_STRUM:
-        if (on && had_phys)           /* a second key held and more: the keys held are the chord, as they are */
+        if (on && had_phys && !pl->grip_mode) /* a second key held and more: the keys held are the chord, as they are */
             strum_learn(s, t, raw, vel, o);
         else if (on)
             maestro_play(s, t, shifted, vel, o);
-        else if (!s->par[t][TP_P4] && !pl->nphys)
+        else if ((s->par[t][TP_PLAYER] == PL_OFF || !s->par[t][TP_P4]) && !pl->nphys)
             sounding_off(s, t, o);
         break;
     case PL_HOLD:
@@ -3764,7 +3785,7 @@ static void punch_in(seq_t *s, int fx, int on, int tgt)
 }
 
 /* the main loop's keys, played here */
-enum { KQ_KEY, KQ_ALLOFF, KQ_BRAIN, KQ_PUNCH, KQ_MIDI, KQ_FLUSH, KQ_LETGO, KQ_PEDAL };
+enum { KQ_KEY, KQ_ALLOFF, KQ_BRAIN, KQ_PUNCH, KQ_MIDI, KQ_FLUSH, KQ_LETGO, KQ_PEDAL, KQ_PREVIEW };
 static void key_queue(seq_t *s, int kind, int trk, int note, int on, int vel)
 {
     uint8_t w = s->kq_w, n = (uint8_t)((w + 1) & 31);
@@ -3783,6 +3804,12 @@ static void keys_play(seq_t *s, const seq_sink_t *o)
             vel = (int)(e & 127);
         s->kq_r = (uint8_t)((s->kq_r + 1) & 31);
         switch (kind) {
+        case KQ_PREVIEW:
+            if (trk < NTRK) {
+                if (on) player_note_on(s, trk, note, 100, 0, 0x500u | note, o);
+                else player_note_off(s, trk, note, 0x500u | note, o);
+            }
+            break;
         case KQ_KEY: case KQ_MIDI:    /* (a key from MIDI in: quiet, and its player too till the FM-1's own key) */
             if (on && trk < NTRK)
                 s->player[trk].quiet = kind == KQ_MIDI;
@@ -4677,6 +4704,8 @@ void seq_punch_key(seq_t *s, int fx, int on, int target_trk)
         return;
     key_queue(s, KQ_PUNCH, target_trk >= 0 && target_trk < NTRK ? target_trk : 15, fx, on, 0);
 }
+
+void seq_preview(seq_t *s, int t, int note, int on) { key_queue(s, KQ_PREVIEW, t, note, on, 100); }
 
 void seq_maestro_record(seq_t *s, int trk, const uint8_t *notes, int n)
 {

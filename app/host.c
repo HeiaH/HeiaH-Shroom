@@ -555,6 +555,20 @@ int app_expect(const char *what, int *got)
         *got = seq_help_visible(sel_trk());
     else if (!strcmp(what, "barhold"))
         *got = ui.bar_hold;
+    else if (!strcmp(what, "learning"))
+        *got = learn.track;
+    else if (!strcmp(what, "grip"))
+        *got = sel_trk() < NTRK ? seq.player[sel_trk()].grip_mode : 0;
+    else if (!strcmp(what, "gripkeys")) {
+        *got = 0;
+        if (sel_trk() < NTRK) {
+            const player_t *p = &seq.player[sel_trk()];
+            for (int j=0; j<p->nsounding; j++) {
+                unsigned k = p->sounding[j]-key_note(0);
+                if (k<NKEYS) *got |= 1u << k;
+            }
+        }
+    }
     else if (!strcmp(what, "gridplay"))
         *got = grid_play(sel_trk());
     else if (!strcmp(what, "playpulse"))
