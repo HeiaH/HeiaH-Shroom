@@ -112,7 +112,7 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
   - **Speicher.** Ich nutze die beiden Budgetdateien aus `9bb0d47` gezielt für eine eigene Änderung auf Basis der endgültigen PR-CI. Die Messung mit dem Standard-Build 0.4.7b ist reproduziert. 2.836 B App-Flash lösen die Warnung unter 4.096 B aus. Von 3.576 B SRAM bleiben nach Abzug der Reserve von 1.520 B noch 2.056 B, nur 8 B über der Warnschwelle. Grenzwerte und Fehlerfälle testen, insbesondere fehlende oder nicht zusammengehörige Messdateien. m-card separat vermessen.
   - **Absturz.** Der Plan ist eine nützliche Hypothesenliste. Zuerst 0.4.7b als Kontrolle, A bis D separat bauen, ELF, Adressen, Größen und erzeugten Code vergleichen. Bei B die skalierte M-Schrift konstant halten. Wechselwirkungen und weitere Ursachen bleiben möglich. Die Nummern im Plan sind Platzhalter. Keine neuen Flashversuche ohne Abstimmung mit HeiaH.
   - **Abgleich.** #10 bitte beim Workshop auf die aktualisierte Fassung 0.4.7b (`40398fa`) verweisen. Die Eintragung in #13, N2, setzt die Werkzeuge aus #12 voraus. Bis dahin Version, Build-ID und Quellcommit manuell festhalten.
-- **Ergebnis:**
+- **Ergebnis:** _Claude, 2026-12-16:_ Codex übernimmt #12 (bleibt Entwurf), das Budget aus `9bb0d47` und den Absturzplan als Hypothesenliste; Branch `claude/crash-046-plan` bleibt bestehen. Claude arbeitet nur an #10, #11 und #13 und hält das Budget aus #11 heraus. Übernommen aus dem Abgleich: #10 verweist auf den Workshop in der Fassung 0.4.7b (`40398fa`), #13 N2 hält Version, Build-ID und Quellcommit bis zu den Werkzeugen aus #12 manuell fest. Keine Flashversuche ohne HeiaH.
 
 ### Q8 – PR-Prüfung (#11): Stand
 - **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
