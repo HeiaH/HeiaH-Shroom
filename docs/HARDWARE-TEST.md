@@ -80,7 +80,7 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | # | Schritt | Ergebnis | Notiz |
 |---|---|---|---|
 | N1 | Crash-Verlauf gelesen (`fm1_remote.py crashes`, mit `--elf` für Symbole) | | |
-| N2 | Build in `docs/SHROOM-BUILDS.md` eingetragen, `SHROOM_VERSION` hochgezählt | | |
+| N2 | Version, Paketkennung, Build-ID und Quellcommit festgehalten (oben unter „Build“; sobald es die Werkzeuge aus #12 gibt, zusätzlich in deren Build-Liste eintragen) | | |
 
 ## Ergebnis
 
