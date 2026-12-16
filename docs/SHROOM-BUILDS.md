@@ -42,3 +42,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.9 | FM-1_16000409 | 62F48111 | abe430ceac31b571b24279be99ddff7102942236 | m-card | Hardwaretest offen |
 | 0.4.10 | FM-1_10000410 | 1C8F4212 | 95f814a0734f8ae443569e4601a8ed522270fb3f | Standard | Hardwaretest offen |
 | 0.4.10 | FM-1_16000410 | 1C8F4212 | 95f814a0734f8ae443569e4601a8ed522270fb3f | m-card | Hardwaretest offen |
+| 0.4.11 | FM-1_10000411 | 14F0BD2A | f1db1e2c4069da494a2f33847c13999be3283125 | Standard | Hardwaretest offen |
+| 0.4.11 | FM-1_16000411 | 14F0BD2A | f1db1e2c4069da494a2f33847c13999be3283125 | m-card | Hardwaretest offen |

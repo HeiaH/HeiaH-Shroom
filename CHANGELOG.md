@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.11 · Hardwaretest offen · Build 14F0BD2A
+
+- Gerätebuild aus `f1db1e2`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.11-standard.md) 37.692 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.11-mcard.md) 39.248 und 35.688 Byte. Gegenüber 0.4.10 kostet die Anzeige 1.604 bzw. 1.608 Byte Flash. Der freie SRAM bleibt gleich.
+- Throws zeigt die gedrückten Tasten, Effektnamen, das WEAVE-Gate und die Beats bis zum Scene-Wechsel. Bei gehaltener CANCEL-Taste erklärt die Matrix die ausgewählte Zeile einschließlich Only, Gate und Schwellenwerten. Die Bedienung bleibt gleich.
+
 ## 0.4.10 · Hardwaretest offen · Build 1C8F4212
 
 - Gerätebuild aus `95f814a`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.10-standard.md) 39.296 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.10-mcard.md) 40.856 und 35.688 Byte. Gegenüber 0.4.9 sind 184 bzw. 188 Byte mehr Flash frei.
