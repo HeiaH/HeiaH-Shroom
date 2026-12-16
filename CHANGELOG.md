@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.18 · Hardwaretest offen · Build 9A426A4B
+
+- SEQ + ARP öffnet [CHORD LEARN](docs/SHROOM-HANDBUCH.md#chord-learn--einen-griff-mit-einer-taste-spielen) aus PLAY, WRITE und LIVE KEYS. Pro tonaler Spur lassen sich zwei bis acht Töne mit der ersten Taste als Bezugston lernen. Der flüchtige Griff folgt der Conductor-Skala oder festen Halbtonabständen und gilt auch für einstimmige Steps. Das Projektformat bleibt unverändert.
+- Gerätebuild aus `9a2b512`. [Standard](docs/hardware-tests/0.4.18-standard.md) hat 30.096 Byte App-Flash und 35.848 Byte SRAM frei, [m-card](docs/hardware-tests/0.4.18-mcard.md) 32.212 und 35.560 Byte. Gegenüber 0.4.17 belegt die Firmware 2.084 bzw. 1.680 Byte mehr Flash und jeweils 128 Byte mehr SRAM.
+
 ## 0.4.17 · Hardwaretest offen · Build EEA5FAA6
 
 - PLAY/STOP pulsiert bei aktivem Licht mit beiden Dioden gleichzeitig zwischen voller und niedrigster Helligkeit. Das gilt auch bei Pause und Aufnahme. Die vier Helligkeitsstufen von SEQ bleiben erhalten.

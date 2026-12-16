@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.17, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.18, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -131,6 +131,18 @@ Außerhalb des tonalen Steps-Rasters in Ansichten mit SEQ-Hilfe gilt folgendes. 
 schließt die Hilfe.
 
 ## 5 · Akkorde: Latch, ARP und Strum
+
+### CHORD LEARN · einen Griff mit einer Taste spielen
+
+Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Player für den ersten Test auf Off. Lass alle Klaviertasten los. Halte in PLAY, WRITE oder LIVE KEYS **SEQ** und tippe sofort **ARP** an, bevor die halbe Sekunde für den Moduswechsel abläuft. Lass beide Tasten los.
+
+1. Tippe C4, E4 und G4 nacheinander an. Der erste Ton (gelb) ist der Bezugston. Weitere Töne sind grün. Du kannst zwei bis acht Töne auswählen, auch schwarze Tasten und tiefere Töne. Erneutes Antippen entfernt einen Ton. Entfernst du den Bezugston, übernimmt der nächste.
+2. **K2** nach links wählt Diat, nach rechts Chrom. **K1** einen Klick drehen übernimmt den Griff. **K4** bricht ab.
+3. Spiele in PLAY oder LIVE KEYS ein D. In C-Dur und ohne weitere Transposition hörst du bei Diat D–F–A und bei Chrom D–Fis–A. Diat verwendet Tonart und Skala des Conductors. Skalenfremde Zusatztöne behalten ihre chromatische Abweichung. Bei skalenfremdem Bezugston oder Ziel verschiebt sich der Griff chromatisch.
+4. Zum Umschalten öffne SEQ + ARP erneut. Wähle mit K2 die Variante und drehe **K3 nach rechts**, um den vorhandenen Griff zu aktivieren. **K3 nach links** deaktiviert ihn. Beide Aktionen schließen den Editor. Bei ARP und Strum gilt anschließend wieder deren eigene Einstellung.
+5. In PLAY einen Grundton spielen, SEQ allein eine halbe Sekunde bis WRITE halten und einen freien Step antippen. Gespeichert wird der einzelne Grundton. Der aktive Griff verändert auch den Klang bereits vorhandener Einzelnoten auf dieser Spur. Mehrstimmige Steps behalten ihre eigene Auswahl. Für einen individuellen Akkord in WRITE weiterhin einen Step halten und SEQ antippen.
+
+Der Griff gilt pro Spur für die laufende Sitzung. Nach dem Laden eines Projekts oder einem Neustart musst du ihn neu eingeben. ARP zerlegt den Griff, Strum nutzt seine Roll-Einstellung. Bei Hold und Random steht der Editor nicht zur Verfügung. Die Zahl hörbarer Stimmen hängt vom Klang und der verfügbaren Polyphonie ab.
 
 ### K4-Latch in LIVE KEYS
 
