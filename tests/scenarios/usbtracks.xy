@@ -11,6 +11,11 @@ tapkey w4
 tapkey w12
 turn ALGO 1
 expect trk 2
+# tonal grids open in PLAY since 0.4.16: SEQ held 500 ms switches to WRITE
+press SEQ
+wait 550
+release SEQ
+expect gridplay 0
 press SEQ
 tapkey 7
 release SEQ

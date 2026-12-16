@@ -9,7 +9,7 @@ static const uint16_t cap_well[4] = {
 #define CAP_BLACK RGB(6,12,22)
 static void cap_tile(int i, int cx, int hot)
 {
-    int h = KNB_H-2, w = LARGE ? 56 : 58;
+    int h = KNB_H-2, w = 58;
     uint16_t ink = cap_ink[i];
     int top = LARGE ? 26 : 15;
     cv_round(cx-w/2, 0, w, h, 7, hot ? ink : cap_well[i]);
