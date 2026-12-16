@@ -44,7 +44,7 @@ wenn Nutzerdaten verschoben werden. Das bedeutet Migration der Projekte am Gerä
 | Maßnahme | Flash frei danach | Gewinn | SRAM frei danach | Art |
 |---|---:|---:|---:|---|
 | 0.4.8 Ausgangslage | 2.832 | – | 3.576 | – |
-| 909-tanh-Tabelle kürzen (PR #17) | ≈ 3.030 | ≈ 200 | 3.576 | verlustfrei, bitgleich |
+| 909-tanh-Tabelle kürzen (PR #17) | 3.020 | 188 | 3.576 | verlustfrei, bitgleich |
 | Crash-Historie aus (`crash_history`) | 5.092 | 2.260 | 3.592 | Diagnose fällt weg |
 | Bluetooth-MIDI-Geräte aus (`ble_central`) | 14.732 | 11.900 | 5.416 | **Funktion fällt weg** |
 | Bluetooth-Audio aus (`bt_audio`) | 37.076 | 34.244 | 35.856 | **Funktion fällt weg** |
