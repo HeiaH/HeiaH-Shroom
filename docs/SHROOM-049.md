@@ -47,7 +47,7 @@ wenn Nutzerdaten verschoben werden. Das bedeutet Migration der Projekte am Gerä
 | 909-tanh-Tabelle kürzen (PR #17) | 3.020 | 188 | 3.576 | verlustfrei, bitgleich |
 | Crash-Historie aus (`crash_history`) | 5.092 | 2.260 | 3.592 | Diagnose fällt weg |
 | Bluetooth-MIDI-Geräte aus (`ble_central`) | 14.732 | 11.900 | 5.416 | **Funktion fällt weg** |
-| Bluetooth-Audio aus (`bt_audio`) | 37.076 | 34.244 | 35.856 | **Funktion fällt weg** |
+| Bluetooth-Audio aus (`bt_audio`) | 37.076 | 34.244 | 35.856 | **Funktion fällt weg** (gewählt) |
 
 Gemessen wurde jeweils eine Änderung allein gegen 0.4.8, nur im Standard-Build. Kombinationen addieren sich
 ungefähr, nicht exakt.
@@ -55,6 +55,8 @@ ungefähr, nicht exakt.
 - `ble_central`: Das FM-1 verbindet sich selbst mit Bluetooth-MIDI-Controllern (Keyboards, Pads).
   Bluetooth-MIDI mit Computer und Handy (das FM-1 als Gerät) bleibt erhalten.
 - `bt_audio`: Ton über Bluetooth an Kopfhörer oder Lautsprecher.
+- USB-Audio mit 2 statt 10 Kanälen: Flash +1.164 B, SRAM +16 KB. MIDI-Zeitstempel aus: Flash +436 B.
+  BLE-Pairing aus: kein Gewinn.
 - `crash_history`: Absturzberichte im Flash. Sie werden gerade für die Ursache des 0.4.6-Absturzes gebraucht.
   Deshalb keine Empfehlung.
 
@@ -66,10 +68,15 @@ ungefähr, nicht exakt.
 2. **Das Ziel ist mit genau einer Produktentscheidung erreichbar.** Ohne Bluetooth-MIDI-Geräte (`ble_central`)
    wären es rund 14,7 KB frei, zusammen mit verlustfreien Kleinigkeiten etwa 15–16 KB. Ohne Bluetooth-Audio
    wären es rund 37 KB frei und zusätzlich 32 KB SRAM.
-3. Die Entscheidung liegt bei HeiaH. Bis dahin wird nichts entfernt.
+3. **Entscheidung (HeiaH, 2026-12-16): Bluetooth-Audio fällt weg.** Bluetooth-MIDI (mit Computer und Handy sowie
+   externe Controller), USB-Audio und die Crash-Historie bleiben. Umgesetzt von Codex in `abe430c` auf
+   `shroom-next`. Nach Codex' Messung hat Standard jetzt 39.112 B freien Flash und 35.976 B freies SRAM, m-card
+   40.668 B Flash und 35.688 B SRAM. Damit ist das Ziel von 15–25 KB übertroffen.
 
 ## Nächste Schritte
 
-- PR #17 (Tabelle) prüfen und mergen.
-- Entscheidung: Bleibt alles drin (dann Ziel auf etwa 4–5 KB senken), fällt `ble_central` weg, oder fällt `bt_audio` weg?
-- Danach weitere verlustfreie Einzel-PRs, jede mit Speicher vorher/nachher und Audio-Vergleich.
+- PR #17 (Tabelle, +188 B) prüfen und mergen.
+- Hardwaretest 0.4.9: Bluetooth-MIDI mit Rechner und mit externem Keyboard, Setup ohne Audio-Einträge, ein altes
+  Projekt mit eingeschaltetem BT-Audio laden.
+- Den gewonnenen Speicher erst nach dem Praxistest für 0.5-Funktionen einplanen. Jede neue Funktion misst ihren
+  Bedarf in der PR-CI.
