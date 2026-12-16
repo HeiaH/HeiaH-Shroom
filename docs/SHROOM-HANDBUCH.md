@@ -1,13 +1,14 @@
 # SHROOM Handbuch
 
-**Stand: SHROOM Next 0.4.7b** (Build 1EB4B116, FM-1 Standard). Entwurf von Claude, 2026-12-16.
+**Stand: SHROOM Next 0.4.7b** (Build 1EB4B116, FM-1 Standard), gilt auch für den Kandidaten 0.4.8: dessen
+Bedienung ist gleich, nur das Startbild zeigt die Build-Version. Entwurf von Claude, 2026-12-16.
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
 Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version
 geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeispielen gibt es den Workshop
 **„Erste Nacht“** (`erste-nacht.html`, erzeugt von `tools/shroom_workshop.py`).
 
-> ⚠ **Offen (Q9):** Sprache (Deutsch) und Ort dieses Handbuchs sind noch nicht abgestimmt. Abschnitte mit ⚠
+> Hauptsprache ist Deutsch (Q9). Abschnitte mit ⚠
 > sind Platzhalter oder noch nicht am Gerät bestätigt. Quellen: die Versionsnotizen `SHROOM-03.md` bis
 > `SHROOM-047b.md`, der Workshop 0.4.7b und der Code (`app/performance.c`, `app/project.c`).
 
@@ -22,8 +23,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
   > ⚠ **Offen (Q9):** aktuelle Adresse von Installer und Emulator.
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
-  fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“). Die
-  Build-ID steht im Build-Log und in Crash-Einträgen.
+  fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
+  die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
+- **Versionen auseinanderhalten:** Das FM-1 zeigt intern nur die Paketkennung (z. B. `FM-1_10000408`), die
+  einen Buchstaben oder „-next“ nicht kennt. Bei Fehlerberichten deshalb Startbild-Version, Variante,
+  Paketkennung und Build-ID notieren, siehe [SHROOM-BUILDS.md](SHROOM-BUILDS.md).
 - **USB-Name und Projektformat** bleiben die von LOOM-8. Rechner und Projekte erkennen das Gerät weiter als
   LOOM-8.
 - Den Gerätetest für jeden neuen Build beschreibt [HARDWARE-TEST.md](HARDWARE-TEST.md).
@@ -275,7 +279,6 @@ nicht aufgenommen.
 
 ## 11 · Offene Punkte für dieses Handbuch
 
-- > ⚠ **Q9.1** Sprache: Deutsch für Handbuch und Changelog?
 - > ⚠ **Q9.2** README auf SHROOM umstellen und Installer-/Emulator-Adressen eintragen (Abschnitt 1).
 - > ⚠ Ergebnisse von HeiaHs Praxistest „Erste Nacht“ (Umgreifen, Orientierung, Latch, ARP/Strum/Hold, Scenes,
   >   Drop) einarbeiten.

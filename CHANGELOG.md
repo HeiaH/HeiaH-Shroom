@@ -7,20 +7,36 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## [Unveröffentlicht] · Kandidat 0.4.8
+## [Unveröffentlicht] · Kandidat 0.4.8 · Vorschau A8870379
 
-Keine Änderung am Firmware-Verhalten seit 0.4.7b.
+- **Commits:** a359489, 6a0ac4c (Codex) · **Kennung:** FM-1_10000408 (Standard), FM-1_16000408 (m-card)
+- **Hardware:** nicht geflasht. Gerätereferenz bleibt 0.4.7b.
+- **Speicher Standard** (0.4.7b → 0.4.8-next): App 595.112 → 595.116 B, Flash frei 2.836 → 2.832 B, SRAM frei 3.576 B (davon 1.520 B Reserve) unverändert. Löst die Flash-Warnung des Budgets aus.
+- **Speicher m-card:** App 687.736 B, Flash frei 4.420 B, SRAM frei 3.336 B (davon 600 B Reserve).
+- Musikalisches Verhalten unverändert: 1.603 DSP-Prüfsummen identisch mit 0.4.7b. Am Gerät ändert sich nur das Startbild, es zeigt jetzt die Build-Version (`APP_VERSION`, Vorschau „0.4.8-next“).
+- Notizen: [docs/SHROOM-048.md](docs/SHROOM-048.md)
+
+### Build-Kennung und Speicher
+- Eigene Paketkennung je Gerätebuild: `SHROOM_VERSION` (X.Y.Z), Register [docs/SHROOM-BUILDS.md](docs/SHROOM-BUILDS.md), `tools/shroom_version.py check|record`. Ein Suffix wie `b` oder `-next` ändert die Kennung nicht.
+- `--release`-Builds laufen über `tools/shroom_device.py`: Quellcommit ins Log (nur bei sauberem Baum), Log unter `build/shroom-<variante>.log`, Speicherbudget `tools/shroom_budget.py` (Warnung unter 4.096 B Flash / 2.048 B SRAM über Reserve, Fehler unter 1.024 / 512 B).
+- Release-CI: Tag muss `SHROOM_VERSION` entsprechen, Build-Logs, Speicherinventur (`tools/shroom_inventory.py`, CSV) und SHA256SUMS als Release-Dateien. Branch-Vorschauen heißen `<version>-next` statt `0.3-next`.
+- Installer-Prüfung kontrolliert Version und Paketkennung beider Varianten (`tests/host/shroom_bundle.py`).
 
 ### Tests und Werkzeuge
+- Offline-Tests für Kennung, Herkunft und Speichergrenzen (`tests/host/shroom_build_test.py`), laufen in PR- und Release-CI.
 - Jeder PR gegen `shroom-next` baut Standard und m-card als Release-Build und führt Host- und Kartentests aus (`.github/workflows/pr.yml`, #11).
 - Regressionstest für das Grundlicht in LIVE PADS/KEYS (`tests/scenarios/shroom_keyglow.xy`, #10).
 - `modview`-Test an die adaptive ADSR-Kurve aus 0.4.6 angepasst (#9).
 
+### Analyse ohne Auslieferung
+- Isolierte Versuche zum 0.4.6-Startabsturz: nur die gepackten Zeichenmaße (B) reproduzieren den Code von `loom_adv` aus 0.4.6; Ursache weiter offen, keine dieser Änderungen kommt zurück.
+- Zeichenpuffer mit 54 statt 60 Zeilen spart 2.880 B SRAM, bleibt aber außerhalb der Firmware (Laufzeit am Gerät ungeprüft).
+
 ### Doku
 - Hardware-Testprotokoll als Vorlage (`docs/HARDWARE-TEST.md`, #13).
 - `docs/SHROOM-NEXT-UX.md` verweist auf 0.4.7b (#10).
-- Changelog und Doku-Struktur (#14).
-- Entwurf des SHROOM-Handbuchs (`docs/SHROOM-HANDBUCH.md`).
+- Changelog und Doku-Struktur (#14). Hauptsprache für Handbuch und Changelog: Deutsch (Q9).
+- Entwurf des SHROOM-Handbuchs (`docs/SHROOM-HANDBUCH.md`, #15).
 
 ## 0.4.7b · Testbuild 1EB4B116 · 2026-12
 
@@ -39,30 +55,30 @@ Keine Änderung am Firmware-Verhalten seit 0.4.7b.
 
 ## 0.4.6 · Build 40BB184E
 
-- **Commit:** 4ca463c · **Hardware:** Standard ❌ Start endet mit `resources stopped`, vier Crash-Einträge in `loom_adv`/`bot_line`
+- **Commit:** 4ca463c · **Kennung:** FM-1_10000406, m-card FM-1_16000406 · **Hardware:** Standard ❌ Start endet mit `resources stopped`, vier Crash-Einträge in `loom_adv`/`bot_line`
 - Akkord-Latch (K4), betonte Eins, musikalisches Drum-Raster, adaptive ADSR-Kurve, zentrale Rückfragen. HOME trennt Track, Pattern, Mute und Ziel-Scene; GLO-Mix-Navigation über KALG/KPRE/KSEL.
 - m-card: zweiter Sample-Startcache mit fünf statt sechs Sektoren.
 - Notizen: [docs/SHROOM-046.md](docs/SHROOM-046.md)
 
-## 0.4.5
+## 0.4.5 · Build 69CEA7F6
 
 - **Commit:** e92c6fb · **Hardware:** –
 - Platz gespart: gepackte Zeichenmaße, zusätzliche Outliner-/Tail-Merge-Optionen, mehr Dateien auf Größe optimiert; Live-Offsets pro Ziel.
 - Notizen: [docs/SHROOM-045.md](docs/SHROOM-045.md)
 
-## 0.4.4
+## 0.4.4 · Build DFE35ACC
 
 - **Commit:** 1bab71a · **Hardware:** Standard läuft (Referenz für 0.4.7b)
 - Throw-Tasten anlernen, Matrix-only-Gesten, Routen für Hüllkurven, LFO und Insert-Mix.
 - Notizen: [docs/SHROOM-044.md](docs/SHROOM-044.md)
 
-## 0.4.3
+## 0.4.3 · Build A105E9AF
 
 - **Commit:** f7d467a
 - Performance-Routen werden gespeichert (optionaler MX01-Anhang; ältere Projekte erhalten Standardrouten), Spursteuerung, WEAVE-Gates.
 - Notizen: [docs/SHROOM-043.md](docs/SHROOM-043.md)
 
-## 0.4.2
+## 0.4.2 · Build 23A0CF00
 
 - **Commit:** bb0a26c
 - Conductor-Anzeige, Live-Lichter, SEQ-Hilfe beim Halten, SEQ-Puls im Tempo auch in Pause.
