@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True, parents=True)
 parts = []
 add = parts.append
 add("""<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Erste Nacht · SHROOM Next 0.4.16</title>
+<title>Erste Nacht · SHROOM Next 0.4.17</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:820px;padding:5vw 16px;background:#0b1417;color:#e3eeee;font:18px/1.55 system-ui}
 h1,h2{line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(44px,9vw,84px);margin:16px 0}
@@ -18,7 +18,7 @@ ol,figure{padding:1em 1em 1em 2.4em;background:#17262c;border-radius:16px}
 li{font-weight:600;margin:.45em 0}figure{display:inline-block;vertical-align:top;padding:12px;width:264px;max-width:100%;margin:5px}
 figcaption{color:#ffda69;font-size:16px}svg,audio{width:100%}button,a{font:inherit;display:inline-block;background:#21363e;color:#a6f6e8;border:none;border-radius:9px;padding:6px 10px;margin:3px;cursor:pointer}
 aside{border-left:3px solid #ffda69;padding-left:14px;margin:1em 0}
-</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.16</b><h1>Erste Nacht</h1>
+</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.17</b><h1>Erste Nacht</h1>
 Vom ersten Kick bis zum Live-Drop. Du brauchst fünf Spuren und nur weiße Tasten für die Melodie. Hör zuerst die sechs Teile des Songs aus dem Firmware-Host.</header>""")
 
 
@@ -169,7 +169,7 @@ steps('Halte im Stillstand REC gedrückt.', 'Drehe K1 bei CLICK auf on.', 'Lass 
       'Zähle viermal von eins bis vier.', 'Tippe im vierten Takt auf der Drei W2 einmal an. Die 1 bleibt kurz groß, darunter erscheint das Ziel 2.',
       'Hör auf die nächste Eins. Mit der Kick wird die 2 groß.')
 shot('navigation/queued','Zeitlupe bei 60 BPM · Punkte → Abspielposition · rechts → Ziel und Restbeats', (49,26,90,104),(171,27,61,87))
-add('<p>Die Balken zeigen die Patternlängen. Die Punkte darauf sind die Playheads, also die aktuellen Positionen. PLAY/STOP blinkt auch in Pause im Tempo. Beim Abspielen ist der erste Puls länger. Die Restbeats sind keine Sekundenanzeige.</p><p>Auf Arrange gilt unter SEL → SWITCH SCENES AT entweder next bar (nächster Takt) oder T1 end (Ende des ersten Tracks). Für diese Übung gilt next bar. Zweites Antippen des Ziels springt sofort. Die aktive Scene erneut anzutippen verwirft die Vorwahl.</p>')
+add('<p>Die Balken zeigen die Patternlängen. Die Punkte darauf sind die Playheads, also die aktuellen Positionen. PLAY/STOP pulsiert auch in Pause im Tempo. Rot und Grün bleiben zwischen den Schlägen gemeinsam gedimmt. Beim Abspielen ist der erste Puls länger. Die Restbeats sind keine Sekundenanzeige.</p><p>Auf Arrange gilt unter SEL → SWITCH SCENES AT entweder next bar (nächster Takt) oder T1 end (Ende des ersten Tracks). Für diese Übung gilt next bar. Zweites Antippen des Ziels springt sofort. Die aktive Scene erneut anzutippen verwirft die Vorwahl.</p>')
 for label, bars, key in [('Beat',4,3),('Aufbau',4,4),('Drop',8,5),('Interlude',4,6),('Climax',8,1)]:
     steps(f'{label} · Zähle {bars} Takte ab dem Wechsel.', f'Tippe im letzten Takt auf der Drei W{key} an.')
 steps('Lass das Intro zwei Takte ausklingen.', 'Tippe PLAY zum Stoppen an.', 'Halte REC gedrückt.', 'Drehe K1 auf CLICK off.', 'Lass REC los.')

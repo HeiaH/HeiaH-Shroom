@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.16, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.17, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -118,7 +118,7 @@ Bei genügend Platz erscheint unten die Klaviatur. In **Steps** markieren Punkte
 
 ### Licht
 
-- **PLAY/STOP** pulsiert auch im Stillstand (Rot), bei Wiedergabe grün. Bei Aufnahme werden beide LEDs angesteuert.
+- **PLAY/STOP** pulsiert bei eingeschaltetem Licht in Pause, Wiedergabe und Aufnahme im Tempo. Rot und Grün leuchten gemeinsam hell und bleiben zwischen den Schlägen gemeinsam gedimmt.
 - **SEQ** leuchtet in WRITE konstant. In PLAY ist die Taste auf der Eins am hellsten und wird in vier Stufen dunkler.
 - **Grundlicht:** In PLAY, LIVE PADS und LIVE KEYS leuchten alle Tasten schwach, gespielte Tasten hell. In WRITE, bei
   ausgeschaltetem Licht und solange GLO die Mutes zeigt, gibt es kein Grundlicht.

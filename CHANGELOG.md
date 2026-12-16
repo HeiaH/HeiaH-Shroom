@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.17 · Hardwaretest offen · Build EEA5FAA6
+
+- PLAY/STOP pulsiert bei aktivem Licht mit beiden Dioden gleichzeitig zwischen voller und niedrigster Helligkeit. Das gilt auch bei Pause und Aufnahme. Die vier Helligkeitsstufen von SEQ bleiben erhalten.
+- Gerätebuild aus `51c006a`. [Standard](docs/hardware-tests/0.4.17-standard.md) hat 32.180 Byte App-Flash und 35.976 Byte SRAM frei, [m-card](docs/hardware-tests/0.4.17-mcard.md) 33.892 und 35.688 Byte. Gegenüber 0.4.16 belegt die Firmware 4 bzw. 8 Byte mehr Flash. Der freie SRAM bleibt gleich.
+
 ## 0.4.16 · Hardwaretest offen · Build CFFECDE4
 
 - Gerätebuild aus `90a3080`. [Standard](docs/hardware-tests/0.4.16-standard.md) hat 32.184 Byte App-Flash und 35.976 Byte SRAM frei, [m-card](docs/hardware-tests/0.4.16-mcard.md) 33.900 und 35.688 Byte. Gegenüber 0.4.15 belegt die Firmware 1.080 bzw. 1.060 Byte mehr Flash. Der freie SRAM bleibt gleich.
