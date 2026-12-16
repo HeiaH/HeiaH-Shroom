@@ -6652,7 +6652,7 @@ static void leds(void)
     if (!proj.lights || !grid_play(trk) || recording() || ui.ask || lst.open)
         level = -1;
     if (proj.lights && mode != INPUT_STEP && !glo_mutes()) dim |= (1u << NKEYS) - 1u;
-    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, rec ? 3 : playing() ? 2 : 1, level);
+    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
     plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);
 }
 
