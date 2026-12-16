@@ -24,6 +24,17 @@ for x in "$@"; do
     prev=$x
 done
 export LOOM_RELEASE
+run_builder() {
+    case " $* " in
+        *" --host "*|*" --web "*|*" --rfm1 "*|*" --no-ble "*) ;;
+        *" --release "*)
+            if [ "$LOOM_RELEASE" = 1 ]; then
+                "$PY" tools/shroom_device.py "$@"
+                return $?
+            fi;;
+    esac
+    "$PY" base/tools/build.py app "$@"
+}
 [ -f base/tools/build.py ] || { echo "build.sh: no fm1-base in base/ (git submodule update --init --recursive)"; exit 1; }
 "$PY" -c 'import PIL' 2>/dev/null || { echo "build.sh: $PY has no Pillow (pip3 install Pillow)"; exit 1; }
 case " $* " in                              # --dev: no Bluetooth, the screen mirrored (fm1-base's web/mirror/)
@@ -40,7 +51,7 @@ case " $* " in                              # --card: the card build (tools/card
         # (fm1-base writes the repository's firmware.json from every build: the standard build's stays; the card
         # build's own is app/build/firmware.json)
         cp firmware.json build-card-firmware.json.keep
-        rc=0; "$PY" base/tools/build.py app "$@" || rc=$?
+        rc=0; run_builder "$@" || rc=$?
         mv build-card-firmware.json.keep firmware.json
         exit $rc;;
 esac
@@ -49,4 +60,4 @@ case " $* " in
         "$PY" base/tools/build.py app "$@"
         exec "$PY" tools/emu_page.py;;
 esac
-exec "$PY" base/tools/build.py app "$@"
+run_builder "$@"
