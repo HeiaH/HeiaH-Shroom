@@ -1,0 +1,35 @@
+# Doku-Übersicht
+
+Aufbau und Regeln: [DOCS-STRUCTURE.md](DOCS-STRUCTURE.md).
+
+## Für Spielerinnen und Spieler
+
+| Datei | Inhalt |
+|---|---|
+| [../README.md](../README.md) | Einstieg, Installer, Emulator |
+| [../CHANGELOG.md](../CHANGELOG.md) | Was sich pro Version geändert hat |
+| `SHROOM-HANDBUCH.md` (geplant) | Bedienung von SHROOM |
+| [MANUAL.md](MANUAL.md) | LOOM-8-Handbuch (Englisch), gilt für alles, was SHROOM nicht ändert |
+| [SHROOM-04-LIVE.md](SHROOM-04-LIVE.md), [SHROOM-LIVE-042.md](SHROOM-LIVE-042.md), [SHROOM-PERFORMANCE.md](SHROOM-PERFORMANCE.md) | Live-Spielen, Performance-Matrix, Übergänge |
+| Workshop „Erste Nacht“ | `tools/shroom_workshop.py` erzeugt ihn (Stand 0.4.7b) |
+
+## Versionsnotizen (historisch, unverändert)
+
+[0.3](SHROOM-03.md) · [0.4](SHROOM-04.md) · [0.4.1](SHROOM-041.md) · [0.4.2](SHROOM-042.md) · [0.4.3](SHROOM-043.md) ·
+[0.4.4](SHROOM-044.md) · [0.4.5](SHROOM-045.md) · [0.4.6](SHROOM-046.md) · [0.4.7](SHROOM-047.md) · [0.4.7b](SHROOM-047b.md)
+
+## Entwicklung
+
+| Datei | Inhalt |
+|---|---|
+| [../BUILDING.md](../BUILDING.md) | Bauen und Release (LOOM-8) |
+| [SHROOM-NEXT-UX.md](SHROOM-NEXT-UX.md) | Bedienkonzept und Abnahmekriterien |
+| [SHROOM-PANEL.md](SHROOM-PANEL.md), [SHROOM-LAB.md](SHROOM-LAB.md) | Bedienfeld, Performance-Labor |
+| [HARDWARE-TEST.md](HARDWARE-TEST.md), [hardware-tests/](hardware-tests/) | Hardware-Testprotokolle |
+| `QUESTIONS.md` | Abstimmung Claude, Codex, HeiaH (liegt derzeit in PR #8) |
+| [../LICENSING.md](../LICENSING.md) | Lizenzen |
+
+## Von LOOM-8 geerbt
+
+[card/](card/) (m-card, Streaming) · [superpowers/](superpowers/) (Design-Specs) · [ux/](ux/) ·
+[ux-review.md](ux-review.md) · [feedback-2026-10-21.md](feedback-2026-10-21.md) · [test-plan-2026-10-21.md](test-plan-2026-10-21.md)
