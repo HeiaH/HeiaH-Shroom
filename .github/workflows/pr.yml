@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # SHROOM's checks for every pull request into shroom-next: the firmware built as a release (standard and m-card,
-# with the same toolchain, SDK and fonts as release.yml), each against the memory budget (tools/shroom_budget.json),
-# then the host tests (tests/run_tests.sh) and the card tests. Nothing is signed, attested or published here:
+# with the same toolchain, SDK and fonts as release.yml; fm1-base refuses an image over the slot or SRAM under
+# pool_spare), then the host tests (tests/run_tests.sh) and the card tests. Nothing is signed, attested or published here:
 # release.yml does that on pushes to shroom-next and on v* tags.
 name: PR checks
 
@@ -76,18 +76,13 @@ jobs:
           ln -sfn "pi32v2-llvm-$TC_VER-linux-x64" "$HOME/.pi32v2-llvm/current"
           "$HOME/.pi32v2-llvm/current/bin/clang" --version | head -1
 
-      - name: Firmware, m-card, and its memory budget
-        run: |
-          set -euo pipefail
-          mkdir -p build
-          ./build.sh --card --release "$PR_VERSION" 2>&1 | tee build/card.log
-          python3 tools/shroom_budget.py card app/build/sizes.json build/card.log
+      - name: Firmware, m-card
+        run: ./build.sh --card --release "$PR_VERSION"
 
-      - name: Firmware, standard, and its memory budget
+      - name: Firmware, standard
         run: |
           set -euo pipefail
-          ./build.sh --release "$PR_VERSION" 2>&1 | tee build/standard.log
-          python3 tools/shroom_budget.py standard app/build/sizes.json build/standard.log
+          ./build.sh --release "$PR_VERSION"
           cp "app/build/loom-$PR_VERSION.fwsc" app/build/loom.fwsc   # (the update-path test flashes this one)
 
       - name: Host tests
