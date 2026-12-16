@@ -1,0 +1,38 @@
+# SHROOM · Builds und Kennungen
+
+Jeder Build, der auf ein FM-1 geht, bekommt eine **eigene Paketkennung**. Die Kennung ist `FM-1_10` plus Major, Minor
+und Patch mit je zwei Stellen (`--release 0.4.8` → `FM-1_10000408`). Ein Buchstabe oder Suffix wie `0.4.7b` oder
+`-next` ändert die Kennung **nicht**. Deshalb melden 0.4.7 und 0.4.7b beide `FM-1_10000407`.
+
+## Verfahren
+
+1. In `SHROOM_VERSION` steht die nächste freie Nummer in der Form `X.Y.Z`. Jede Komponente umfasst 0 bis 99 ohne führende Null. Vor einem Release `python3 tools/shroom_version.py check` ausführen. Standard und m-card haben die Präfixe `FM-1_10` und `FM-1_16`. Die Tabelle ist ein historisches Teilverzeichnis. Auch ältere, hier fehlende Nummern nicht wiederverwenden.
+2. Aus einem sauberen Git-Stand mit initialisierten Submodulen beide Varianten vor dem ersten Eintrag bauen. Das Startbild übernimmt APP_VERSION. PRs verwenden die reine Testnummer 0.0.0-pr. Die Webvorschau mit Suffix -next verwendet dieselbe numerische Kennung wie der Kandidat. Deshalb Vorschauen weder als separate Hardwareversion registrieren noch zum Gerätetest verteilen.
+3. Build-Logs, FWSC, Ressourcen, ELF, Größenwerte und Prüfsummen je Variante sichern. Dann für jede tatsächlich weitergegebene Variante den Eintrag aus ihrem Log erzeugen. Das Skript prüft den Paketnamen, die Variante, die Kennung und den erfolgreichen Budgetcheck. Es übernimmt den Commit aus dem Log. Bei unbestätigter Herkunft oder mehreren Builds im Log bricht es ab. Die Build-ID kann für Standard und m-card übereinstimmen. Zur Diagnose immer auch die Paketkennung verwenden.
+4. Tags auf den gebauten Quellcommit vor dem Registereintrag setzen. Register ergänzen und SHROOM_VERSION gemeinsam in einem Folgecommit erhöhen. Aufeinanderfolgende CI-Läufe derselben Vorschau sind keine getrennten Releases.
+
+```sh
+v=$(cat SHROOM_VERSION)
+./build.sh --card --release "$v"
+./build.sh --release "$v"
+python3 tools/shroom_version.py record build/shroom-standard.log "Hardwaretest"
+python3 tools/shroom_version.py record build/shroom-card.log "Hardwaretest" m-card
+```
+
+## Speicherprüfung
+
+Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den freien SRAM nach Abzug von pool_spare. Für Standard und m-card gilt aktuell eine Warnung unter 4096 B Flash oder 2048 B zusätzlichem SRAM. Unter 1024 B Flash oder 512 B zusätzlichem SRAM schlägt der Build fehl. Das sind vorsorgliche Projektgrenzen, konfiguriert in tools/shroom_budget.json. Die technischen Grenzen der Toolchain bleiben bestehen. Die Prüfschritte laufen lokal und in der CI, einschließlich PRs. Bei Warnungen den Vergleich zum letzten Build dokumentieren. Auch bei vorhandener Paketdatei gilt ein abgebrochener Build als gesperrt.
+
+## Bekannte Builds
+
+| Version | Paketkennung | Build-ID | Commit | Variante | Notiz |
+|---|---|---|---|---|---|
+| 0.4.1 | FM-1_10000401 | 5737DC3C | f477226 | Standard | laut docs/SHROOM-041.md |
+| 0.4.2 | FM-1_10000402 | 23A0CF00 | bb0a26c | Standard | archiviertes Build-Log |
+| 0.4.3 | FM-1_10000403 | A105E9AF | f7d467a | Standard | archiviertes Build-Log |
+| 0.4.4 | FM-1_10000404 | DFE35ACC | 1bab71a | Standard | lief am Gerät, Referenz für 0.4.7b |
+| 0.4.5 | FM-1_10000405 | 69CEA7F6 | e92c6fb | Standard | archiviertes Build-Log |
+| 0.4.6 | FM-1_16000406 | 40BB184E | 4ca463c | m-card | archiviertes Build-Log |
+| 0.4.6 | FM-1_10000406 | 40BB184E | 4ca463c | Standard | Startabsturz `resources stopped`, siehe docs/SHROOM-047.md |
+| 0.4.7 | FM-1_10000407 | 988B9FA3 | 5ced83c | Standard | Testbuild |
+| 0.4.7b | FM-1_10000407 | 1EB4B116 | 3c19454 | Standard | läuft am Gerät; Kennung doppelt mit 0.4.7 |
