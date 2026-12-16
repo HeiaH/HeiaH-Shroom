@@ -60,4 +60,17 @@ assert len({target_line(name) for name in ("idle", "filter", "both", "move")}) =
 assert region("big", (4, 94, 80, 108), "targets") != region("clear", (4, 94, 80, 108), "targets")
 assert region("native", (147, 25, 238, 45)) != region("suppressed", (147, 25, 238, 45))
 
+
+# Compare the actual boot output (dirty bands) with the full final redraw.
+garden = [frame("garden", f"f{i:02}") for i in range(19)]
+assert garden[-1].tobytes() == frame("garden", "boot").tobytes()
+assert len({im.tobytes() for im in garden}) == len(garden)
+assert all(bright(im, 48, 10) for im in garden)
+def mint(im):
+    pixels = im.load()
+    return sum(pixels[x, y][1] > 220 and pixels[x, y][0] > 80
+               for x in range(63, 177) for y in range(65, 166))
+assert mint(garden[9]) > mint(garden[1]) + 1000
+for box in [(0, 0, 36, 120), (204, 0, 240, 120), (0, 180, 240, 240)]:
+    assert garden[-1].crop(box).tobytes() != garden[1].crop(box).tobytes()
 print("SHROOM views OK")
