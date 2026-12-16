@@ -72,9 +72,15 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | # | Schritt | Ergebnis | Notiz |
 |---|---|---|---|
 | D1 | Projekt speichern, Neustart, Projekt unverändert | | |
-| D2 | Backup erstellen und auf einem leeren Platz wiederherstellen | | |
+| D2 | ⚠ **Destruktiv, nur auf einem separaten Testgerät:** Backup erstellen und wiederherstellen (siehe Hinweis unten). Auf dem eigenen FM-1 überspringen (➖) | | |
 | D3 | Älteres Projekt (vor 0.4.3, ohne Matrix-Routen) lädt mit Standardrouten | | |
 | D4 | Nur m-card: Samples von der Karte, Startcache, Belastungstest | | |
+
+> ⚠ **Restore ist nicht gezielt.** Ein Restore überschreibt **alle drei Projekte und die Benutzer-Presets**,
+> mit enthaltenen Samples zusätzlich die **Sample-Bank**. Es gibt keinen „leeren Platz“ für einen Restore.
+> D2 daher nur auf einem Testgerät ohne wichtige Daten und erst nach einem frischen, geprüften Backup (V1)
+> ausführen. Auf dem eigenen FM-1 keinen Restore durchführen, solange die Projekte funktionieren. Gezielt in
+> einen einzelnen Slot speichert nur **SAVE TO** am Gerät. Quelle: [MANUAL.md, Saving](MANUAL.md#saving).
 
 ## Nach dem Test
 
