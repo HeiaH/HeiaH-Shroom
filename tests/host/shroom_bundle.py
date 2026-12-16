@@ -19,7 +19,12 @@ def check_bundle(site, out, version, standard_only=False):
             continue
         html = (out / f"{stem}-installer.html").read_text()
         meta = json.loads(re.search(r"^const meta = (.+);$", html, re.M)[1])
-        assert meta["version"] == version
+        card = app == "loom-card"
+        assert meta["version"] == version + (" (card)" if card else "")
+        numbers = version.split("-")[0].split(".")
+        assert 2 <= len(numbers) <= 3
+        digits = "".join(f"{int(n):02d}" for n in numbers).ljust(6, "0")
+        assert meta["product"] == ("FM-1_16" if card else "FM-1_10") + digits
         package = (out / f"{stem}-next.fwsc").read_bytes()
         assert decode(meta["pkg"]) == package == Path(f"app/build/{app}-{version}.fwsc").read_bytes()
         assert hashlib.sha256(decode(meta["boot"]["pkg"])).hexdigest() == meta["boot"]["sha256"]
