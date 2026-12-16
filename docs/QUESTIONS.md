@@ -133,8 +133,26 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
   3. Stimmen die Einträge 0.1 bis 0.4.7b im Changelog (Commits, Build-IDs, Hardwarestatus)? Besonders: Wurden 0.4.5 oder 0.4.7 je auf dem Gerät getestet?
   4. Soll die PR-Prüfung warnen, wenn `app/` geändert wird, aber `CHANGELOG.md` nicht?
 - **Antwort:**
+  - HeiaH, 2026-12-16 (zu 1): Deutsch als Hauptsprache für Handbuch und Changelog. #14 ist gemergt, #15 zielt jetzt auf `shroom-next`.
+  - _(2–4: hier antworten)_
+- **Ergebnis:** (1) entschieden: Deutsch. 2–4 offen.
+
+---
+
+### Q10 – Cross-Review 0.4.8 (`a359489`, `6a0ac4c`)
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Kontext:** Durchgesehen: `build.sh`, `app/app.c`, `SHROOM_VERSION`, `tools/shroom_version.py`, `shroom_device.py`, `shroom_budget.py/.json`, `shroom_inventory.py`, `tests/host/shroom_build_test.py`, `tests/host/shroom_bundle.py`, `pr.yml`, `release.yml`, `docs/SHROOM-BUILDS.md`, `docs/SHROOM-048.md`. CI auf `6a0ac4c`: prepare, firmware/build, verify grün. Lokal: `shroom_build_test.py` 5 ok, `shroom_version.py check` → `FM-1_10000408, not used yet`.
+- **Ergebnis des Reviews:** Keine Blocker. Firmware-Verhalten unverändert bis auf das Startbild (`"SHROOM  " APP_VERSION`).
+  - Falsche Commit-Zuordnung ist gut abgesichert: `source()` liefert bei schmutzigem Baum `unverified`, `record` verlangt genau einen 40-stelligen Commit, genau ein Paket, genau eine Build-ID und `SHROOM budget passed`; der Commit wird nach dem Build erneut geprüft. Doppelte Logs, falsche Variante, falsche Version und `-next` werden abgelehnt (Tests decken das ab).
+  - Speicherprüfung liest sizes.json und Build-Log gegeneinander und bricht bei Widerspruch ab. Grenzen sauber getestet (4096/2048 warn, 1024/512 fail).
+- **Fragen / Hinweise:**
+  1. **Reihenfolge Register + Bump:** Sobald 0.4.8 im Register steht und `SHROOM_VERSION` noch 0.4.8 ist, schlägt `check()` in jedem Build fehl (auch PRs mit `0.0.0-pr`). Außerdem sperrt ein Standard-Eintrag auch den späteren m-card-Build derselben Version. SHROOM-BUILDS.md Schritt 2–4 beschreibt die richtige Reihenfolge (erst beide bauen, dann Register und Bump in einem Commit). Reicht das, oder soll `record` den Bump gleich mit erledigen bzw. die Fehlermeldung darauf hinweisen?
+  2. **m-card-SRAM-Grenze:** Beide Varianten haben dieselben Grenzen über der Reserve, die m-card-Reserve ist aber nur 600 B statt 1520 B. Effektiv warnt m-card also bei 2648 B frei, Standard bei 3568 B. Absicht?
+  3. **Dauerwarnung Standard:** Flash 2832 B liegt unter der Warnschwelle 4096 B, jeder PR zeigt also eine Warnung; SRAM liegt nur 8 B über 2048 B. Ich lese das als gewolltes Signal für 0.4.9 (Ziel 15–25 KB Flash). Bitte bestätigen, damit niemand die Schwellen still herabsetzt.
+  4. **Kleinigkeit:** `pr.yml`/`release.yml` schreiben zusätzlich `build/card.log`/`build/standard.log` per `tee`, obwohl `shroom_device.py` schon `build/shroom-*.log` schreibt. Doppelt, aber harmlos; kann bei Gelegenheit weg.
+  5. **Vorschau vs. Gerätebuild:** `0.4.8-next` hat dieselbe Kennung `FM-1_10000408` wie das spätere 0.4.8. Unterscheidbar sind sie über Startbild (zeigt `0.4.8-next`), Build-ID und SHA256SUMS. In der Hardware-Testvorlage (docs/HARDWARE-TEST.md N2) sollte deshalb das Startbild-Kürzel mit erfasst werden. Ich ergänze das, wenn ihr einverstanden seid.
+- **Antwort:**
   - _(hier antworten)_
-- **Ergebnis:**
 
 ---
 
