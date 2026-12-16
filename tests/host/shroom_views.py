@@ -48,4 +48,14 @@ for before, after, box in [("count", "later", (155, 25, 235, 45)),
 gate = (45, 119, 195, 139)
 assert region("weave-on", gate, "matrix") != region("weave-off", gate, "matrix")
 
+# Build crosses its second threshold, Move adds a third destination, reset clears both layouts.
+def target_line(name):
+    return region(name, (6, 118, 234, 138), "targets")
+
+
+assert target_line("idle") == target_line("reset")
+assert len({target_line(name) for name in ("idle", "filter", "both", "move")}) == 4
+assert region("big", (4, 94, 80, 108), "targets") != region("clear", (4, 94, 80, 108), "targets")
+assert region("native", (147, 25, 238, 45)) != region("suppressed", (147, 25, 238, 45))
+
 print("SHROOM views OK")

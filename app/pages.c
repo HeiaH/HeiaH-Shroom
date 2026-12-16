@@ -2443,9 +2443,8 @@ static int latch_available(int t)
 }
 static const char *const macro_names[] = {"Build","Space","Move","Fill"};
 
-static void route_labels(const int8_t *r, char *src, char *dest)
+static void route_dest(int d, char *dest)
 {
-    int d = r[1];
     if (d < 2) s_cat(dest, d ? "Sn FX2" : "DrFilt");
     else {
         char *v = dest;
@@ -2453,6 +2452,11 @@ static void route_labels(const int8_t *r, char *src, char *dest)
         *v++ = '1' + (d < 10 ? d-2 : live_track(d));
         s_cat(v, d < 10 ? " Wv" : live_dest[live_control(d)]);
     }
+}
+
+static void route_labels(const int8_t *r, char *src, char *dest)
+{
+    route_dest(r[1], dest);
     if (r[0] <= 4) s_cat(src, r[0] ? macro_names[r[0]-1] : "off");
     else num_i((r[0]-5)%24+1, s_cat(src, r[0] > 28 ? "Only" : "Key"));
 }

@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 /* Included by pages.c. Only display live gestures, never the sequenced THROW lane. */
-static void throw_route_view(const int8_t *r)
+/* Key and Only share a physical source. Find the next matching row with wrap. */
+static int next_route(int src)
+{
+    if (src > 28) src -= 24;
+    if (src) for (int n = 1; n < 16; ++n) {
+        int i = (live.row + n) % 16;
+        int other = proj.routes[i][0];
+        if (other == src || (src > 4 && other == src + 24)) return i + 1;
+    }
+    return 0;
+}
+
+static void throw_route_view(const int8_t *r, int next)
 {
     char t[64], *e;
     char src[16], dest[16];
@@ -9,7 +21,8 @@ static void throw_route_view(const int8_t *r)
     num_s(live.row + 1, s_cat(t, "MATRIX  "));
     s_cat(t + s_len(t), " / 16");
     cv_text(7, 2, &LFONT_B, t, K_NOW);
-    text_r(233, 3, &LFONT_S, "PRESETS  row", K_DIM);
+    if (next) num_s(next, s_cat(t, "Also row "));
+    text_r(233, 3, &LFONT_S, next ? t : "PRESETS  row", next ? K_TEXT : K_DIM);
     e = s_cat(s_cat(t, src), "  >  ");
     e = s_cat(e, dest);
     num_i(r[2], s_cat(e, r[2] > 0 ? "  +" : "  "));
@@ -44,6 +57,20 @@ static void throws_view(uint32_t h)
     h = hash_u(h, live.target + live.row*32 + live.armed*512 + live.back*1024 + map*2048);
     h = hash_u(hash_u(h, live.keys), live.native);
     h = hash_u(h, seq.wv_macro | (beats << 16));
+    int next = map ? next_route(r[0]) : 0;
+    int targets = 0, shown[2];
+    if (!map && !seq.wv_macro) {
+        /* Use summed offsets after gate checks and cancellation, once per destination. */
+        for (int d = 0; d < LIVE_DESTS; ++d) {
+            if (!live.sent[d]) continue;
+            if (targets < 2) {
+                shown[targets] = d;
+                h = hash_u(hash_u(h, d), (uint16_t)live.sent[d]);
+            }
+            ++targets;
+        }
+    }
+    h = hash_u(h, map ? next : targets);
     if (map) {
         if (r[0] > 4) h = hash_u(h, live_only((r[0]-5)%24));
         for (int i = 0; i < 4; ++i) h = hash_u(h, (uint8_t)r[i]);
@@ -51,7 +78,7 @@ static void throws_view(uint32_t h)
     }
     if (!begin_main(h)) return;
     if (map) {
-        throw_route_view(r);
+        throw_route_view(r, next);
         main_blit();
         return;
     }
@@ -87,6 +114,19 @@ static void throws_view(uint32_t h)
         e = s_cat(t, "WV gate");
         for (int i = 0; i < NTRK; ++i)
             if (seq.wv_macro & (1u << i)) e = num_s(i+1, s_cat(e, " "));
+        if (LARGE) cv_text(6, 70, F_CAP, t, K_NOW);
+        else text_c(120, 95, &LFONT_S, t, K_NOW);
+    } else if (targets) {
+        int limit = LARGE ? 1 : 2;
+        e = t;
+        for (int i = 0; i < targets && i < limit; ++i) {
+            int d = shown[i];
+            if (i) e = s_cat(e, "    ");
+            route_dest(d, e);
+            e += s_len(e);
+            if (!LARGE) e = num_i(live.sent[d], s_cat(e, live.sent[d] > 0 ? " +" : " "));
+        }
+        if (targets > limit) num_s(targets-limit, s_cat(e, "  +"));
         if (LARGE) cv_text(6, 70, F_CAP, t, K_NOW);
         else text_c(120, 95, &LFONT_S, t, K_NOW);
     } else if (!LARGE) {
