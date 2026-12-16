@@ -54,6 +54,8 @@ def target_line(name):
 
 
 assert target_line("idle") == target_line("reset")
+assert target_line("cancelled") == target_line("idle")
+assert target_line("summed") == target_line("filter")
 assert len({target_line(name) for name in ("idle", "filter", "both", "move")}) == 4
 assert region("big", (4, 94, 80, 108), "targets") != region("clear", (4, 94, 80, 108), "targets")
 assert region("native", (147, 25, 238, 45)) != region("suppressed", (147, 25, 238, 45))

@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.12 · Hardwaretest offen · Build AA51EF3B
+
+- Gerätebuild aus `10ebf30`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.12-standard.md) 37.268 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.12-mcard.md) 38.828 und 35.688 Byte. Gegenüber 0.4.11 belegt die Anzeige 424 bzw. 420 Byte mehr Flash. Der freie SRAM bleibt gleich.
+- Auf Throws erscheinen die summierten Änderungen pro Ziel. Gleichen sich zwei Zeilen aus, verschwindet das Ziel. Bei offenem WEAVE-Gate bleibt die Gate-Anzeige sichtbar. „Also row“ verweist auf die nächste Zeile mit derselben Quelle.
+
 ## 0.4.11 · Hardwaretest offen · Build 14F0BD2A
 
 - Gerätebuild aus `f1db1e2`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.11-standard.md) 37.692 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.11-mcard.md) 39.248 und 35.688 Byte. Gegenüber 0.4.10 kostet die Anzeige 1.604 bzw. 1.608 Byte Flash. Der freie SRAM bleibt gleich.
