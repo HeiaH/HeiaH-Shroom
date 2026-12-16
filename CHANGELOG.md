@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.13 · Hardwaretest offen · Build 6AF35199
+
+- Gerätebuild aus `fd911e5`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.13-standard.md) 35.372 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.13-mcard.md) 36.920 und 35.688 Byte. Gegenüber 0.4.12 belegt der Startbildschirm 1.896 bzw. 1.908 Byte mehr Flash. Der freie SRAM bleibt gleich.
+- [Startanimation](docs/img/shroom-0.4.13.gif) mit 19 Bildern, eigenem SHROOM-Schriftzug, leuchtendem Hauptpilz und 27 weiteren Pilzen. Die Firmware zeichnet die Szene in 60 Zeilen hohen Streifen. Die GIF-Vorschau hält das Schlussbild länger fest. Das Tempo am Gerät hängt vom Displaytransfer ab.
+
 ## 0.4.12 · Hardwaretest offen · Build AA51EF3B
 
 - Gerätebuild aus `10ebf30`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.12-standard.md) 37.268 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.12-mcard.md) 38.828 und 35.688 Byte. Gegenüber 0.4.11 belegt die Anzeige 424 bzw. 420 Byte mehr Flash. Der freie SRAM bleibt gleich.
