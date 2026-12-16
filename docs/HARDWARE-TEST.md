@@ -60,7 +60,9 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B1 | Bestehendes Projekt laden, Pattern unverändert | | |
 | B2 | Steps setzen und löschen (Drum und Melodie) | | |
 | B3 | SEQ-Doppeltipp: LIVE PADS und LIVE KEYS, Einzeltipp zurück zu Steps | | |
-| B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in Steps aus | | |
+| B3a | T2 im Raster. PLAY ohne Aufnahme testen. SEQ nach 0,4 s loslassen, dann 0,5 s halten. Linie zwischen beiden Reihen, WRITE bleibt. Step setzen. Erneut halten bis PLAY, Step bleibt beim Spielen erhalten. Beide Schriftgrößen prüfen | | |
+| B3b | Bei 120 BPM im 4/4-Takt PLAY/STOP pausiert rot, laufend grün, bei Aufnahme Mischfarbe prüfen. SEQ in WRITE konstant, in PLAY auf der Eins hell, dann stufenweise dunkler | | |
+| B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |
 | B7 | Szenen: Ziel-Scene wählen, DROP im Takt | | |

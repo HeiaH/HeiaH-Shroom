@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.15, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.16, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -64,7 +64,7 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 | Live-Eingabe | SEQ zweimal kurz: LIVE PADS / LIVE KEYS, das Raster bleibt sichtbar | 4 |
 | Ansichten | Drum Grid und Piano Roll in Steps | 4 |
 | Akkorde | K4-Latch: bis zu vier Töne einzeln sammeln und als Akkord setzen | 5 |
-| Licht | SEQ pulsiert im Tempo, Grundlicht im Live-Modus | 4 |
+| Licht | PLAY/STOP zeigt das Tempo, SEQ den Eingabemodus | 4 |
 | Navigation | Unterseiten pro Spur gemerkt, GLO Mix mit KALG/KPRE, Arrange-Anzeige | 6 |
 | Performance | Throws-Seite mit vier Makros, Ziel-Scene und DROP | 7 |
 | Matrix | 16 Zeilen: Makros und Tasten auf Parameter, im Projekt gespeichert | 8 |
@@ -76,7 +76,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 
 ### Zwischen Steps und Live wechseln
 
-- In **Steps** (SEQ) setzt Weiß Zeitplätze. Auf Drumspuren wählt Schwarz den Klang.
+![PLAY und WRITE im gleichen Raster](img/shroom-play-write.gif)
+
+- Auf Drumspuren wählt Schwarz den Klang und Weiß setzt den Step.
+- Tonale Spuren starten im Raster mit **PLAY** (blau). Spiele mit beiden Daumen. Bei ausgeschalteter Aufnahme bleiben die Steps unverändert.
+- Halte **SEQ allein 0,5 Sekunden**. Zwischen den Step-Reihen wächst eine Linie aus der Mitte. Sobald **WRITE** (orange) erscheint, lass los. Weiß setzt jetzt Steps. Halte SEQ erneut für PLAY. Früheres Loslassen bricht ab. Beim Spurwechsel beginnt die nächste tonale Spur im Raster wieder in PLAY.
 - **SEQ zweimal kurz antippen** schaltet in den Live-Modus: **LIVE PADS** auf Drumspuren, **LIVE KEYS** auf
   Melodiespuren. Der Modus bleibt, bis SEQ wieder einmal angetippt wird.
 - Nach dem Wechsel in Steps eine halbe Sekunde warten, damit der nächste Doppeltipp als eigener erkannt wird.
@@ -89,7 +93,7 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeis
 
 | Situation | OCT− / OCT+ |
 |---|---|
-| LIVE KEYS | Oktave bzw. sichtbarer Tonbereich |
+| PLAY oder LIVE KEYS | Oktave bzw. sichtbarer Tonbereich |
 | LIVE PADS | Takt wählen und festhalten. Beide OCT zusammen: wieder dem Playhead folgen |
 | Step gehalten | Step verschieben (Feinverschiebung auf der zweiten Reglerseite des Steps) |
 | SEQ gehalten | Pattern transponieren (wie LOOM-8) |
@@ -114,16 +118,16 @@ Bei genügend Platz erscheint unten die Klaviatur. In **Steps** markieren Punkte
 
 ### Licht
 
-- **SEQ pulsiert im Tempo**, auf allen Seiten und auch im Stillstand. Auf der Eins ist der Puls länger. PLAY
-  synchronisiert ihn auf die Eins.
-- **Grundlicht:** In LIVE PADS und LIVE KEYS leuchten alle Tasten schwach, gespielte Tasten hell. In Steps, bei
+- **PLAY/STOP** pulsiert auch im Stillstand (Rot), bei Wiedergabe grün. Bei Aufnahme werden beide LEDs angesteuert.
+- **SEQ** leuchtet in WRITE konstant. In PLAY ist die Taste auf der Eins am hellsten und wird in vier Stufen dunkler.
+- **Grundlicht:** In PLAY, LIVE PADS und LIVE KEYS leuchten alle Tasten schwach, gespielte Tasten hell. In WRITE, bei
   ausgeschaltetem Licht und solange GLO die Mutes zeigt, gibt es kein Grundlicht.
 - In LIVE PADS blitzen die schwarzen Tasten für tatsächlich ausgelöste Klänge, auch bei Pattern-Wiedergabe.
 - Licht ein/aus: **GLO → SEL → Settings → Screen → Lights.**
 
 ### SEQ-Hilfe
 
-**SEQ allein etwa eine Viertelsekunde halten** zeigt die Gesten, die auf der aktuellen Spur gelten. Loslassen
+Außerhalb des tonalen Steps-Rasters in Ansichten mit SEQ-Hilfe gilt folgendes. **SEQ allein etwa eine Viertelsekunde halten** zeigt die Gesten, die auf der aktuellen Spur gelten. Loslassen
 schließt die Hilfe.
 
 ## 5 · Akkorde: Latch, ARP und Strum
@@ -135,7 +139,7 @@ schließt die Hilfe.
 2. **K4 einen Klick nach links:** Auswahl leeren. **K4 einen Klick nach rechts:** Latch an.
 3. Töne **einzeln nacheinander antippen.** Bis zu vier Töne, ein fünfter wird ignoriert. Denselben Ton erneut
    antippen entfernt ihn. Die Namen stehen über der Piano Roll.
-4. **SEQ einmal:** zurück in Steps, der Akkord ist vorgemerkt.
+4. **SEQ einmal:** zurück in Steps, der Akkord ist vorgemerkt. Falls PLAY angezeigt wird, halte SEQ bis WRITE und lass los.
 5. Freie Steps antippen setzt den Akkord, beliebig oft. Für eine lange Note den Start-Step halten und den
    End-Step antippen.
 

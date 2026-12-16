@@ -1,4 +1,6 @@
-Aktueller Stand [0.4.7b – Stabile Basis aus 0.4.4, Testbuild 1EB4B116](SHROOM-047b.md). Läuft auf dem FM-1 Standard (Hardwarebestätigung durch HeiaH). Für m-card gibt es keine Hardwarebestätigung. Den Einstieg in die Bedienung gibt der Workshop „Erste Nacht“ in der Fassung für 0.4.7b (`40398fa`, `tools/shroom_workshop.py`).
+0.4.16 · Hardwaretest offen. In Steps starten tonale Spuren in PLAY. SEQ allein 500 ms halten wechselt dauerhaft zwischen PLAY und WRITE. Die Linie wächst zwischen den beiden Reihen. Doppeltipp öffnet LIVE KEYS. Siehe [Handbuch, Kapitel 4](SHROOM-HANDBUCH.md).
+
+Früherer Stand [0.4.7b – Stabile Basis aus 0.4.4, Testbuild 1EB4B116](SHROOM-047b.md). Läuft auf dem FM-1 Standard (Hardwarebestätigung durch HeiaH). Für m-card gibt es keine Hardwarebestätigung. Den Einstieg in die Bedienung gibt der Workshop „Erste Nacht“ in der Fassung für 0.4.7b (`40398fa`, `tools/shroom_workshop.py`).
 
 Vorheriger Stand [0.4.7 – Zeichenbreiten nach den Startabstürzen von 0.4.6, Testbuild 988B9FA3](SHROOM-047.md)
 

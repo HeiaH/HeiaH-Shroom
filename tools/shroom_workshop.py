@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True, parents=True)
 parts = []
 add = parts.append
 add("""<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Erste Nacht · SHROOM Next 0.4.7b</title>
+<title>Erste Nacht · SHROOM Next 0.4.16</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:820px;padding:5vw 16px;background:#0b1417;color:#e3eeee;font:18px/1.55 system-ui}
 h1,h2{line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(44px,9vw,84px);margin:16px 0}
@@ -18,7 +18,7 @@ ol,figure{padding:1em 1em 1em 2.4em;background:#17262c;border-radius:16px}
 li{font-weight:600;margin:.45em 0}figure{display:inline-block;vertical-align:top;padding:12px;width:264px;max-width:100%;margin:5px}
 figcaption{color:#ffda69;font-size:16px}svg,audio{width:100%}button,a{font:inherit;display:inline-block;background:#21363e;color:#a6f6e8;border:none;border-radius:9px;padding:6px 10px;margin:3px;cursor:pointer}
 aside{border-left:3px solid #ffda69;padding-left:14px;margin:1em 0}
-</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.7b</b><h1>Erste Nacht</h1>
+</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.16</b><h1>Erste Nacht</h1>
 Vom ersten Kick bis zum Live-Drop. Du brauchst fünf Spuren und nur weiße Tasten für die Melodie. Hör zuerst die sechs Teile des Songs aus dem Firmware-Host.</header>""")
 
 
@@ -72,7 +72,7 @@ for i in range(16):
     add(f'<rect x="{x}" width="48" height="160" fill="{color}" rx="5"/><text x="{x+24}" y="119">{"FGAHCDE"[i%7]}</text><text x="{x+24}" y="147">W{i+1}</text>')
 for i, gap in enumerate([1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15]):
     add(f'<rect x="{gap*50-18}" width="34" height="90" fill="#17262c"/><text x="{gap*50-1}" y="76" fill="white">B{i+1}</text>')
-add('</svg><p>W3 ist die dritte weiße Klaviertaste. In Steps setzt sie Step 3, in LIVE KEYS spielt sie A und in HOME wählt sie Scene 3. B1 ist die erste schwarze Taste. Das englische B im Display entspricht dem deutschen H.</p>')
+add('</svg><p>W3 ist die dritte weiße Klaviertaste. In WRITE setzt sie Step 3, in LIVE KEYS spielt sie A und in HOME wählt sie Scene 3. B1 ist die erste schwarze Taste. Das englische B im Display entspricht dem deutschen H.</p>')
 steps('Stelle den Master leise ein.', 'Stoppe bei laufender Wiedergabe mit PLAY.', 'Sichere deine aktuelle Arbeit mit SAVE auf einem dafür vorgesehenen Platz.',
       'Tippe GLO an. Du bist in GLOBAL.', 'Tippe SEL an. Du siehst die Auswahlliste.',
       'Drehe KSEL bis PROJECTS.', 'Tippe SEL an. Du siehst die Projektplätze.',
@@ -92,13 +92,15 @@ add('<aside>1 e &amp; a sind die vier Sechzehntel eines Beats. Hörst du „bum 
 chapter(3, 'Der Bass spielt in den Lücken der Kick. Wähle erst den Ton und danach seine Zeitplätze. REC bleibt aus.')
 steps('Drehe KALG, den Algorithm-Drehregler auf der linken Seite, einen Klick nach rechts. Du bleibst in Steps. Oben links erscheint T2.')
 shot('t2', 'KALG → T2 oben links', (14,1,26,22))
-shot('place', 'SEQ → STEP KEYS, A3 ist vorgemerkt', (1,1,120,40), (61,44,28,49))
+add('<p>Im blauen PLAY kannst du mit beiden Daumen spielen. Probiere W3 aus. Das Raster bleibt leer. Zum Schreiben hältst du SEQ eine halbe Sekunde allein. Zwischen den Reihen wächst eine Linie nach außen. Sobald oben WRITE steht, lass los. Noch einmal halten bringt dich zurück zu PLAY.</p>')
+shot('gridplay/hold', 'So sieht der Wechsel aus. Die Linie wächst zwischen den Steps.')
 
 
 def melody(rows):
     for key, tone, positions in rows:
         steps('Tippe SEQ zweimal kurz an. Du bist in LIVE KEYS.',
               f'Tippe {key} für {tone} an.', 'Tippe SEQ einmal an. Du bist in Steps.',
+              'Prüfe die Anzeige. Falls PLAY leuchtet, halte SEQ eine halbe Sekunde bis WRITE und lass los.',
               f'Tippe {positions} an.')
 
 
@@ -121,6 +123,7 @@ def chords():
             steps('Tippe W5 erneut an. C4 verschwindet und die LED erlischt.',
                   'Tippe W5 noch einmal an. Du hörst den vollständigen Akkord.')
         steps('Tippe SEQ einmal an. Du bist wieder in Steps. Der Akkord ist vorgemerkt.',
+              'Bei PLAY halte SEQ eine halbe Sekunde bis WRITE und lass los. Steht dort schon WRITE, geht es direkt weiter.',
               f'Tippe {start} an. Jetzt steht der Akkord im Raster.',
               f'Halte {start} gedrückt.', f'Tippe {end} an.', f'Lass {start} los. Die Linie reicht über acht Steps.')
 
@@ -166,7 +169,7 @@ steps('Halte im Stillstand REC gedrückt.', 'Drehe K1 bei CLICK auf on.', 'Lass 
       'Zähle viermal von eins bis vier.', 'Tippe im vierten Takt auf der Drei W2 einmal an. Die 1 bleibt kurz groß, darunter erscheint das Ziel 2.',
       'Hör auf die nächste Eins. Mit der Kick wird die 2 groß.')
 shot('navigation/queued','Zeitlupe bei 60 BPM · Punkte → Abspielposition · rechts → Ziel und Restbeats', (49,26,90,104),(171,27,61,87))
-add('<p>Die Balken zeigen die Patternlängen. Die Punkte darauf sind die Playheads, also die aktuellen Positionen. SEQ blinkt auch in Pause im Tempo. Beim Abspielen ist der erste Puls länger. Die Restbeats sind keine Sekundenanzeige.</p><p>Auf Arrange gilt unter SEL → SWITCH SCENES AT entweder next bar (nächster Takt) oder T1 end (Ende des ersten Tracks). Für diese Übung gilt next bar. Zweites Antippen des Ziels springt sofort. Die aktive Scene erneut anzutippen verwirft die Vorwahl.</p>')
+add('<p>Die Balken zeigen die Patternlängen. Die Punkte darauf sind die Playheads, also die aktuellen Positionen. PLAY/STOP blinkt auch in Pause im Tempo. Beim Abspielen ist der erste Puls länger. Die Restbeats sind keine Sekundenanzeige.</p><p>Auf Arrange gilt unter SEL → SWITCH SCENES AT entweder next bar (nächster Takt) oder T1 end (Ende des ersten Tracks). Für diese Übung gilt next bar. Zweites Antippen des Ziels springt sofort. Die aktive Scene erneut anzutippen verwirft die Vorwahl.</p>')
 for label, bars, key in [('Beat',4,3),('Aufbau',4,4),('Drop',8,5),('Interlude',4,6),('Climax',8,1)]:
     steps(f'{label} · Zähle {bars} Takte ab dem Wechsel.', f'Tippe im letzten Takt auf der Drei W{key} an.')
 steps('Lass das Intro zwei Takte ausklingen.', 'Tippe PLAY zum Stoppen an.', 'Halte REC gedrückt.', 'Drehe K1 auf CLICK off.', 'Lass REC los.')
