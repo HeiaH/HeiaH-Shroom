@@ -5763,6 +5763,8 @@ static void act_remove_note(int row)             /* a step held: the row's note 
 /* ---- Bluetooth (bt.c): audio on or off, the lists' rows, and every frame what changed */
 static void bt_audio_set(int on)                 /* GLO's BT AUDIO: on connects the last device */
 {
+    if (BT_AUDIO_NONE)                           /* (no Bluetooth audio in this build: bt.c) */
+        return;
     bt_keep(on);
     mark_dirty();
     BTA(on)(on);
@@ -5783,6 +5785,8 @@ static void bt_midi_set(int on)                  /* GLO's BT MIDI: off ends its 
 }
 static void bt_list(int which)                   /* GLO's AUDIO DEVICE or MIDI DEVICE, SEL: its list */
 {
+    if (which == 1 && BT_AUDIO_NONE)             /* (no Bluetooth audio in this build: bt.c) */
+        return;
     if (which == 2 && plat_ble_linked() && !btdev_busy()) {   /* (one Bluetooth MIDI link at a time) */
         say_no("NO DEVICE", "computer connected");
         return;
@@ -7502,7 +7506,7 @@ void ui_init(void)
     memset(&lst, 0, sizeof lst);
     ui.touched = -1;
     ui.solo_tap_trk = 0xFF;
-    bt.want = (uint8_t)((proj.rsv[2] & BT_AUDIO_ON) != 0);   /* (Bluetooth audio as it was: on, the last device) */
+    bt.want = (uint8_t)(!BT_AUDIO_NONE && (proj.rsv[2] & BT_AUDIO_ON) != 0);   /* (Bluetooth audio as it was: on, the last device) */
     bt.midi = (uint8_t)((proj.rsv[2] & BT_MIDI_OFF) == 0);   /* (Bluetooth MIDI as it was: on unless switched off) */
     bt.boot = 1;
     bt.pin = -1;

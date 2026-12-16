@@ -10,8 +10,10 @@ ble_stack = "own"              # Optimist's own stack (fm1-base bt/), no JieLi l
 ble_pairing = true
 ble_central = true
 ble_diag = false               # the link layer's diagnostics left out (~2.4 KB of RAM): the room for audio_ahead
-bt_audio = true
-bt_audio_jobs = true           # Bluetooth audio's encoder as a render job: the second core's, with the effects' (engine.c fx_job_timed; 3 % of the first)
+bt_audio = false               # SHROOM 0.4.9 (HeiaH, 2026-12-16): no Bluetooth audio on the FM-1, its 34 KB of flash and
+                               # 32 KB of SRAM for SHROOM's own features; the code stays (app/bt.c BT_AUDIO_NONE): true builds it again
+                               # (was: true)
+bt_audio_jobs = false          # Bluetooth audio's encoder as a render job: the second core's, with the effects' (engine.c fx_job_timed; 3 % of the first)
 bt_audio_buffer = 12           # 12 packets (~105 ms) held back, then sent evenly: a moment over 100 % leaves no gap in the headphones
 midi_stamp = true              # MIDI in from USB and the jack timed where it lands: played a block later, on time (miditime.h)
 usb_audio_in = true            # the master output recordable over USB (Setup's USB AUDIO: follows the knob, or full)

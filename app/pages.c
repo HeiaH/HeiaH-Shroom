@@ -4285,7 +4285,7 @@ static void list_settings(int sm)
         list_pick(A_USB_HOST, plat_usb_host_state() ? "host" : "standard");
 #endif
         bt_t[0] = 0;
-        s_cat(s_cat(s_cat(bt_t, "MIDI "), bt.midi ? "on" : "off"), bt.want ? ", audio on" : ", audio off");
+        s_cat(s_cat(s_cat(bt_t, "MIDI "), bt.midi ? "on" : "off"), BT_AUDIO_NONE ? "" : bt.want ? ", audio on" : ", audio off");
         list_menu(SM_NAME[SM_BT], bt_t, SM_BT);   /* (a row's name is drawn in capitals) */
         list_pick(A_USB_AUDIO, USBA_NAME[proj.usb_full < 3u ? proj.usb_full : 0u]);
         list_menu(SM_NAME[SM_MIDI], 0, SM_MIDI);
@@ -4299,9 +4299,11 @@ static void list_settings(int sm)
         list_pick(A_BT_MIDI, bt.midi ? "on" : "off");
         bt_dev_text(bmid_t, "choose", "BT MIDI off");
         list_act(A_BT_DEVICE, bmid_t);
-        list_pick(A_BT_AUDIO, bt.want ? "on" : "off");
-        bt_adev_text(baud_t);
-        list_act(A_BT_ADEV, baud_t);
+        if (!BT_AUDIO_NONE) {                        /* (a build without Bluetooth audio: MIDI alone, bt.c) */
+            list_pick(A_BT_AUDIO, bt.want ? "on" : "off");
+            bt_adev_text(baud_t);
+            list_act(A_BT_ADEV, baud_t);
+        }
         break;
     case SM_MIDI:
         list_page_knobs(P_SETUP, 6u);                /* CLOCK, NOTES OUT */

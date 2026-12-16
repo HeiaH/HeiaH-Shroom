@@ -23,6 +23,14 @@ static struct {
 static char bt_nm[BT_ROWS][21];                      /* the list's devices' names (its rows point here) */
 static uint8_t bt_ix[BT_ROWS];                       /* each one's index: found, or 0x80 | remembered */
 
+/* BT_AUDIO_NONE: the FM-1 built without Bluetooth audio (fm1.toml bt_audio = false, SHROOM 0.4.9). Setup leaves out
+ * BT AUDIO and AUDIO DEVICE, the audio stays off, and a project's BT_AUDIO_ON bit is kept as it was, so a build with
+ * Bluetooth audio reads it again. The simulator and the browser keep their stand-in (they always had no FM1B_BT_AUDIO). */
+#if !FM1B_BT_AUDIO && !defined(PLAT_HOST)
+#define BT_AUDIO_NONE 1
+#else
+#define BT_AUDIO_NONE 0
+#endif
 #if FM1B_BT_AUDIO
 #define BTA(f) plat_bta_##f
 #else
@@ -163,6 +171,7 @@ static void bt_dev_text(char *t, const char *idle, const char *off)
 static void bt_keep(int on)                          /* the settings, into the project (saved as any change) */
 {
     bt.want = (uint8_t)(on != 0);
-    proj.rsv[2] = (uint8_t)(on ? proj.rsv[2] | BT_AUDIO_ON : proj.rsv[2] & ~BT_AUDIO_ON);
+    if (!BT_AUDIO_NONE)                              /* (without Bluetooth audio the project's bit stays as it was) */
+        proj.rsv[2] = (uint8_t)(on ? proj.rsv[2] | BT_AUDIO_ON : proj.rsv[2] & ~BT_AUDIO_ON);
     proj.rsv[2] = (uint8_t)(bt.midi ? proj.rsv[2] & ~BT_MIDI_OFF : proj.rsv[2] | BT_MIDI_OFF);
 }
