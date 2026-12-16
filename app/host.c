@@ -559,6 +559,12 @@ int app_expect(const char *what, int *got)
         *got = (int)(lit_btn >> B_SEQ & 1u);
     else if (!strcmp(what, "noteleds"))
         *got = (int)lit_keys;
+    else if (!strcmp(what, "dimleds"))              /* the keys' dim layer as plat_lights got it (mid included): a key mask */
+        *got = (int)((dim_keys | mid_keys) & ((1u << NKEYS) - 1u));
+    else if (!strcmp(what, "keyglow")) {            /* every key lit, bright or dim, and no key in both layers (1/0) */
+        const uint32_t all = (1u << NKEYS) - 1u, d = (dim_keys | mid_keys) & all;
+        *got = ((lit_keys | d) & all) == all && !(lit_keys & d);
+    }
     else if (!strcmp(what, "padmode"))
         *got = steps_input_mode(sel_trk()) == INPUT_PAD;
     else if (!strcmp(what, "keysmode"))
@@ -1952,6 +1958,9 @@ static int song_cmd(const char *cmd)
             printf("LIST\t%s\t%s\t%s\t%s\t%s\n", page_name_of(ui.page, sel_trk()), KIND[k % 6],
                    k == LK_PICK ? (set ? "setting" : "choice") : "", lst.row[i].name, lst.row[i].val);
         }
+    } else if (!strcmp(cmd, "lights")) {            /* lights 0|1|2: Settings > Screen > Lights (proj.lights) */
+        proj.lights = (uint8_t)clampi(n > 1 ? atoi(w[1]) : 1, 0, 2);
+        run_ms(40);
     } else if (!strcmp(cmd, "large")) {             /* large 0|1: large type (Setup > SEL > LARGE TYPE) off or on */
         large_type_set(n > 1 && atoi(w[1]) != 0);
         run_ms(40);
