@@ -7,6 +7,13 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.9 · in Arbeit (Speicheroptimierung)
+
+### Drum-Tabelle gekürzt (Claude, nach Codex' Versuch aus docs/SHROOM-048.md)
+- `app/dsp/d909.c`: Die tanh-Tabelle der 909-Modelle endet bei Index 400. Ab dort stand in allen 113 restlichen Einträgen 65535; der Code liefert dafür jetzt direkt 1.0f. 65535 × (1/65535.0f) ist in einfacher Genauigkeit exakt 1.0f, daher ist das Ergebnis bitgleich.
+- **Prüfung:** `d9_tanh` alt gegen neu für alle 4.278.190.082 nicht-NaN-Float-Eingaben verglichen: 0 Abweichungen. Alle 168 Host-Szenarien (WAV, PNG, Ausgaben) bytegleich mit `shroom-next`.
+- **Speicher Standard:** siehe PR-CI (Erwartung rund 200 B mehr freier Flash, SRAM unverändert). Musikalisches Verhalten unverändert.
+
 ## 0.4.8 · Hardwaretest offen · Build AE16F29F
 
 Gerätebuild aus `6923b4a`. Standard hat 2840 Byte freien App-Flash, m-card 4436 Byte. Das freie SRAM ist gegenüber der Vorschau unverändert. Die Paketkennungen entsprechen denen der Vorschau. Die Geräteversion zeigt `SHROOM 0.4.8` ohne Suffix.
