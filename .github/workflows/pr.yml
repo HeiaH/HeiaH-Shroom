@@ -76,6 +76,9 @@ jobs:
           ln -sfn "pi32v2-llvm-$TC_VER-linux-x64" "$HOME/.pi32v2-llvm/current"
           "$HOME/.pi32v2-llvm/current/bin/clang" --version | head -1
 
+      - name: Version and package identity (SHROOM_VERSION, docs/SHROOM-BUILDS.md)
+        run: python3 tools/shroom_version.py check
+
       - name: Firmware, m-card, and its memory budget
         run: |
           set -euo pipefail
