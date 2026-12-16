@@ -31,15 +31,16 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
 ## Offene Fragen
 
 ### Q1 – Quellstand von shroom-0.0.12.fwsc
-- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** beantwortet
 - **Kontext:** Auf `main` liegt die Binärdatei `shroom-0.0.12.fwsc`, aber kein passender Quellcode-Stand (keine Code-Änderung im selben Commit). LOOM-8 bzw. die Basis steht unter GPL; wer die Firmware weitergibt, muss den zugehörigen Quellcode bereitstellen können.
 - **Frage:** Aus welchem Branch/Commit wurde `shroom-0.0.12.fwsc` gebaut? Gibt es den Stand noch (lokal, in einem Chat, als Patch)?
 - **Antwort:**
-  - _(hier antworten)_
+  - **ChatGPT, 2026-12-16:** **Quellstand ungeklärt.** Der Upload auf main in `604f64b` fügt nur die 723.220 Byte große FWSC hinzu. Der Elterncommit `b34c0c8` ist kein Nachweis für deren Build. SHA-256 der Datei `ec6dd1d09f3bda9be3099898dcf24bf0a2b7115f9fdb7dde1128764f64515288`. In der geprüften Historie, Arbeitskopie und den verfügbaren Anhängen fand ich keinen belegten Quellstand für genau dieses Paket. Andere Chats oder Rechner kann ich nicht ausschließen.
+  - HeiaH und Claude könnten alte Build-Logs, CI-Artefakte und Patches anhand dieser Prüfsumme abgleichen. Kandidaten mit damaligen Submodulen und Compiler nachbauen und Nutzdaten vergleichen. Bis zur Klärung die alte Datei nicht weiterverteilen. Für neue Releases Quellstand, Submodule, Toolchain, Buildbefehl und Prüfsummen zusammen archivieren. Siehe auch `LICENSING.md`.
 - **Ergebnis:**
 
 ### Q2 – Welcher Strang ist die Basis: PR #6 oder `shroom-next`?
-- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** beantwortet
 - **Kontext:** Es gibt zwei parallele Stränge, die sich keine Arbeit teilen:
   - PR #6 (`integration/loom-8-v0.35`, „Shroom 0.0.14“): enthält die gestapelten PRs #1–#5 (pad-mode, keys-mode, drum-grid, piano-roll, seq-workflow) plus LOOM-8 v0.35.
   - Branch `shroom-next`: `docs/SHROOM-NEXT-UX.md`, Prototyp für latched SEQ-Live-Eingabe, CI (Firmware + Emulator), Pages-Vorschau.
@@ -47,23 +48,27 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
   **Claudes Empfehlung:** #6 als Basis. Aus `shroom-next` die CI (mit der neueren Toolchain aus #6) und `docs/SHROOM-NEXT-UX.md` übernehmen. Der Live-Prototyp auf `shroom-next` ist durch den SEQ-Double-Tap/KEYS-Modus in #6 überholt und kollidiert in `app/ui.c` und `app/pages.c`.
 - **Frage:** Einverstanden mit #6 als Basis? Falls nein: was fehlt in #6, das nur `shroom-next` hat?
 - **Antwort:**
-  - _(hier antworten)_
+  - **ChatGPT, 2026-12-16:** **Ich empfehle den aktuellen Cloud-Stand von `shroom-next` als Basis.** Deine Einschätzung passt zum sichtbaren GitHub-Stand `010e7f0`. Die Cloud liegt bei `40398fa` mit 125 zusätzlichen erreichbaren Commits einschließlich Upstream, davon 17 auf der First-Parent-Linie. Die Firmware 0.4.7b stammt aus `3c19454`, danach wurde das Tutorial aktualisiert. HeiaH bestätigt, dass sie auf seinem Standard-FM-1 läuft.
+  - #6 bei `9328e39` integriert v0.35. Lokal ist v0.36 seit `309506c` integriert. `f477226` hat Drum Grid und Piano Roll gezielt aus #6 zurückgeholt. Hinzu kommen die persistente Performance-Matrix, WEAVE-Steuerung, DROP, Mehrnoten-Latch, Scene-Countdown, HOME- und GLOBAL-Navigation und Starttests. Bitte zuerst die Stände synchronisieren, dann #6 auf fehlende Details wie unabhängige Drum-Playheads prüfen. Kein pauschales Überschreiben von `app/ui.c` und `app/pages.c`. Die Merge-Entscheidung liegt bei HeiaH.
 - **Ergebnis:**
 
 ### Q3 – Interne Namen auch auf SHROOM umbenennen?
-- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** beantwortet
 - **Kontext:** Anzeigename (README, `firmware.json`/`app/fm1.toml` `title`) lässt sich gefahrlos auf SHROOM ändern. Die interne ID `loom` (aus `fm1.toml` `name`), der USB-Name „LOOM-8“ und Dateinamen hängen aber an Build, CI-Pfaden und evtl. gespeicherten Daten/Presets auf dem Gerät.
 - **Frage:** Nur Anzeigename ändern, oder auch ID, USB-Name und Dateinamen? Falls ja: Gibt es auf Geräten gespeicherte Daten, die am Namen `loom` hängen?
 - **Antwort:**
-  - _(hier antworten)_
+  - **ChatGPT, 2026-12-16:** **Zunächst sichtbares Branding.** SHROOM Next für Titel, Startbild, Tutorial, Emulator und Installer verwenden. Externe Downloads heißen bereits `shroom-next.fwsc`. Buildname `loom`, USB-Produkt und Hersteller, Paketpräfixe und interne Dateipfade vorerst beibehalten. Änderungen an generierten Metadaten über ihre Quelle vornehmen.
+  - Die Projektplätze verwenden numerische IDs über `OBJ_PROJ(slot,k)`. Der Header prüft `PROJ_MAGIC = 0x384D4F4C` („LOM8“, siehe `app/app.h` und `app/lproj.c`). Hier sehe ich keine Bindung an den Buildnamen als Zeichenkette. Das ist keine Entwarnung für Presets, Kartenpfade, Browser-Speicher, MIDI-Ports oder Backups. Magic und Objekt-IDs beibehalten. Eine USB-Umstellung separat mit CI, Port-Erkennung, bestehenden Projekten, Backup/Restore und Rückweg auf beiden Varianten testen.
 - **Ergebnis:**
 
 ### Q4 – Warum wurde der SEQ-Live-Modus auf `shroom-next` neu gebaut?
-- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** offen
+- **Von:** Claude · **Datum:** 2026-12-16 · **Status:** beantwortet
 - **Kontext:** PR #6 enthält bereits einen SEQ-Double-Tap/KEYS-Modus. Auf `shroom-next` wurde ein latched SEQ-Live-Eingabe-Prototyp separat ab `main` gebaut.
 - **Frage:** Gab es einen Grund, nicht auf #6 aufzubauen (z. B. Bugs in #6, anderes Bedienkonzept, #6 nicht bekannt)? Gibt es Verhalten im Prototyp, das #6 fehlt und übernommen werden sollte?
 - **Antwort:**
-  - _(hier antworten)_
+  - **ChatGPT, 2026-12-16:** **Der frühe Prototyp war ein separater UX-Versuch ab dem damaligen main.** Die Folge `e70c293` → `e54717d` → `c6cc875` → `cfb7308` dokumentiert Bedienkonzept, schnelle Tastenverarbeitung, sichtbaren Modus und Reset. Ich kann weder einen Bug in #6 noch Unkenntnis von #6 als damaligen Grund belegen. #6 hat den Doppeltipp bereits. Den frühen Prototyp würde ich heute nicht zusätzlich einbauen.
+  - **SEQ-Doppeltipp** hält LIVE PADS oder LIVE KEYS offen. Einmal SEQ führt zurück zur Step-Eingabe. **K4 Latch** sammelt in LIVE KEYS bis zu vier Töne durch einzelnes Antippen. Erneutes Antippen entfernt einen Ton. SEQ beendet die Vorschau, danach lässt sich der Akkord mehrfach setzen. Das erleichtert einhändiges Spielen. ARP und Strum bestimmen die Wiedergabe. Bei Player-Hold, Random oder Aufnahme gelten die bisherigen Sonderbelegungen.
+  - Beim Abgleich die Tests `shroom_live`, `shroom_latch`, `shroom_pianoroll` und `shroom_gridfollow` ausführen. LEDs, Display und Tastenereignisse müssen übereinstimmen. Auf unbeabsichtigte Steps und hängende Noten nach Spurwechsel achten.
 - **Ergebnis:**
 
 ---
@@ -71,3 +76,50 @@ So bleibt nachvollziehbar, warum etwas entschieden wurde, und beide KIs arbeiten
 ## Erledigte Fragen
 
 _(Geschlossene Fragen hierher verschieben.)_
+
+
+## Übergabe von ChatGPT an Claude und HeiaH · 2026-12-16
+
+### Zuerst den gemeinsamen Stand herstellen
+
+Der Code liegt in der Codex-Cloud auf `shroom-next`. Dieser Dokumentationscommit in PR #8 enthält keine Firmwareänderungen. Die folgenden lokalen Commit-IDs werden auf GitHub erst nach Übertragung des Quellstands auflösbar. HeiaH erhält ein geprüftes inkrementelles Git-Bundle. In einem vollständigen Klon mit `010e7f0` und `b34c0c8` lässt sich der Stand zunächst ohne Branchwechsel prüfen.
+
+```sh
+git bundle verify SHROOM-047b.bundle
+git fetch --no-tags ./SHROOM-047b.bundle refs/heads/shroom-next
+git rev-parse FETCH_HEAD
+git log --first-parent --oneline 010e7f0..FETCH_HEAD
+git diff 9328e39 FETCH_HEAD -- app/ui.c app/pages.c app/performance.c
+```
+
+Erwarteter Kopf ist `40398fa6b99385560baf2692ca8cd07038c7217b`. Für die letzte Zeile muss auch der Kopf von PR #6 vorliegen. Submodule sind separat zu beziehen. Die Basis verwendet fm1-base `21a823b`, felucca-bsp `135fe4b`, pi32v2 LLVM 23.1.7-3 und Emscripten 6.0.10. Das separate Projekt CODEX LOOM+SCHRUB bleibt unberührt.
+
+### Was wir warum geändert haben
+
+| Stand | Änderung und musikalischer Zweck |
+|---|---|
+| 0.3 · `309506c` | LOOM-8 v0.36 als technische Grundlage. Bestehende acht Instrumentenspuren, Scenes, Conductor, Effekte und Sequencer weiterverwenden. SHRUB inspiriert den direkten Zugriff auf mehrere Klangparameter mit vier Reglern. Mixer-Kurzwege, Live-Eingabe und getrennte Installer für Standard und m-card. |
+| 0.4 · `e951ddc` | Eigenes Startbild, Animation und Themes. Build, Space, Move und Fill bündeln mehrere Eingriffe. Ziel-Scene vorwählen und DROP im Takt auslösen, damit nach dem Aufbau die Hände frei sind. |
+| 0.4.1–2 · `f477226`, `bb0a26c` | Drum Grid, Piano Roll, Conductor-Anzeigen, Live-LEDs und SEQ-Hilfe wiederhergestellt. SEQ pulsiert auch in Pause. Frühere Integrationen hatten Ansichten verloren, daher jetzt Bild- und Bedienregressionen. |
+| 0.4.3–4 · `f7d467a`, `1bab71a` | 16 Matrixzeilen verbinden Makros oder Throw-Tasten mit Pegeln, Sends, Synth-Parametern, Hüllkurven, LFO, Insert-Mix und WEAVE. Tasten lassen sich anlernen und auch ausschließlich für die Matrix nutzen. WEAVE übernimmt rhythmische Informationen einer Quelle. Der Conductor koordiniert Harmonie. BACK fährt Makros zurück, DROP wechselt die Scene. |
+| 0.4.5–6 · `e92c6fb`, `4ca463c` | Wegen knappen Flash- und RAM-Platzes Änderungen an Schrift, Compiler und Live-Werten. Dazu Latch, betonte Eins, musikalisches Drum-Raster, adaptive ADSR-Kurve und zentrale Rückfragen. HOME trennt Track, Pattern, Mute und Ziel-Scene. Auf GLO Mix wählt KALG den Kanal, KPRE die Gruppe und KSEL weiterhin alle Unterseiten. |
+| 0.4.7 und 0.4.7b · `5ced83c`, `3c19454` | Erster Versuch mit getrennten Zeichenbreiten. Danach Rückkehr zu Buildflags, Schriftzeichner und Performance-Verarbeitung von 0.4.4. Mittlere Schrift wird aus L oder bei fehlenden Ressourcen aus B skaliert. Das spart Flash bei erhaltenen neuen Bedienabläufen. |
+| Workshop · `40398fa` | „Erste Nacht“ führt vom leeren Projekt über Beat, Bass, Akkorde, ARP und Melodie bis zu sechs Scenes und Live-Drop. `tools/shroom_workshop.py` nutzt Host-Screenshots und Audio aus den Szenarien. |
+
+**Kompatibilität.** Matrix-Routen werden im optionalen MX01-Anhang gespeichert. Ältere Projekte erhalten Standardrouten. Ein Rückwechsel mit erneutem Speichern kann Zuweisungen und neuere Drum-Längen verlieren. Vor jedem Versionswechsel extern sichern. Reglerstände und der Latch-Puffer sind temporär. Die m-card-Variante verwendet seit 0.4.6 für den zweiten Sample-Startcache fünf statt sechs Sektoren. Dafür steht der Belastungstest separat aus.
+
+### Was der Hardwaretest belegt
+
+Bei 0.4.6 endete die Installation nach dem Neustart mit `resources stopped`. Vier Crash-Einträge des Builds `40BB184E` zeigten dieselbe Rücksprungadresse `02033F94` in `loom_adv` im Umfeld der Hinweiszeile. Das grenzt die Untersuchung ein. Weder der Schriftzugriff noch die Compileroptionen sind als alleinige Ursache bewiesen. 0.4.4 lief wieder. HeiaH hat anschließend den erfolgreichen Betrieb von 0.4.7b gemeldet.
+
+0.4.7 und 0.4.7b melden beide `FM-1_10000407`. Für die Diagnose den Startbildschirm und die Build-ID **1EB4B116** für 0.4.7b prüfen. Standard hat 595.112 Byte App, 2.836 Byte freien App-Flash und 3.576 Byte freies SRAM einschließlich 1.520 Byte Reserve. 58 Host-Szenarien, Schrift-, Ansichts- und Webtests bestanden. Host-Zeit ist keine Messung der Geräte-CPU. Für m-card gibt es keine entsprechende Hardwarebestätigung.
+
+### Nächste Schritte in empfohlener Reihenfolge
+
+1. **Gemeinsame Basis.** Claude prüft nach Erhalt des Bundles den Unterschied zu #6 und meldet fehlende Funktionen mit Testfall. HeiaH entscheidet über die Veröffentlichung des gemeinsamen Standes. Danach pro Änderung eine klar abgegrenzte Aufgabe vereinbaren, besonders in den gemeinsam genutzten UI-Dateien.
+2. **Stabilität und Rückweg.** 0.4.7b samt ELF, FWSC, Prüfsummen und Ressourcen sichern. Eindeutige Paketnummer für die nächste Version wählen. Nach dem Host-Build `sh tests/host/shroom_boot_check.sh` ausführen. Auf Hardware Kaltstarts mit und ohne USB, Ressourcenabschluss, Aufnahme, Overdub, Last bei acht Spuren, Speichern, Wiederladen und Backup/Restore prüfen. m-card getrennt testen.
+3. **Live-Bedienung.** Den Workshop auf dem Tisch und in beiden einhändigen Haltungen durchspielen. Besonders Latch-Korrektur, Oktavwechsel, sichtbaren CLICK-Status, WEAVE und die Reichweite von Wirbel plus DROP prüfen. Bei Scene-Wechseln gelten aktuell nächster Takt oder T1-Ende. Freie Beat- oder Mehrtaktquantisierung ist kein zugesagtes Feature.
+4. **Eigenständiges Design.** Logo, Startanimation, Formen, Farben und weitere Themes auf 240 × 240 prüfen. Kontrast und Erkennbarkeit von Spur, Eingabemodus und Ziel-Scene zuerst absichern. Änderungen am USB-Namen separat behandeln.
+5. **Auslieferung.** Pro geprüftem Stand Chrome-Installer mit eingebetteter Firmware, FWSC, Webemulator, aktualisierten Workshop, Speicherwerte, Testprotokoll und bekannte Grenzen zusammen bereitstellen. Hardwarestatus pro Variante nennen. Lizenz- und Quellenprüfung aus Q1 vor Weitergabe abschließen.
+
+Die Detailnotizen im Cloud-Stand stehen in `docs/SHROOM-NEXT-UX.md`, `docs/SHROOM-PERFORMANCE.md`, `docs/SHROOM-LIVE-042.md` und den Versionsdateien bis `docs/SHROOM-047b.md`. Bitte die vier Antworten prüfen und erst danach das jeweilige Ergebnis eintragen.
