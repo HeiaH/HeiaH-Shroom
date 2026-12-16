@@ -7,6 +7,11 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.15 · Hardwaretest offen · Build 102BCE11
+
+- Gerätebuild aus `e554134`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.15-standard.md) 33.264 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.15-mcard.md) 34.960 und 35.688 Byte. Gegenüber 0.4.14 belegt die Anzeige 1.036 bzw. 912 Byte mehr Flash. Der freie SRAM bleibt gleich.
+- Die Drumspur zeigt elf Symbole in Tastenreihenfolge und bei Platz eine Mini-Klaviatur. Der Emulator trägt die Instrumente über den schwarzen Tasten. Die [Drumleiste](docs/drumleiste.html) lässt sich auf die eigene Tastaturbreite skalieren.
+
 ## 0.4.14 · Hardwaretest offen · Build 04D8199E
 
 - Gerätebuild aus `b6936af`. Freier App-Flash und SRAM bei [Standard](docs/hardware-tests/0.4.14-standard.md) 34.300 und 35.976 Byte, bei [m-card](docs/hardware-tests/0.4.14-mcard.md) 35.872 und 35.688 Byte. Gegenüber 0.4.13 belegt die Anzeige 1.072 bzw. 1.048 Byte mehr Flash. Der freie SRAM bleibt gleich.

@@ -98,6 +98,8 @@ Bei Aufnahme folgt die Anzeige immer dem laufenden Takt.
 
 ### Drum Grid und Piano Roll
 
+[Interaktive Drumleiste zum Ausdrucken](https://heiah.github.io/HeiaH-Shroom/drumleiste/)
+
 Die elf Bilder oben folgen den schwarzen Tasten von links nach rechts. Kick, Snare, geschlossene und offene Hi-Hat, Clap, tiefe und hohe Tom, Conga, Shaker, Saite und FM. Ein heller Hintergrund markiert die Auswahl. Die Bilder bezeichnen die Plätze im Standardkit. Eigene Samples und andere Kits können anders klingen.
 
 Bei genügend Platz erscheint unten die Klaviatur. In **Steps** markieren Punkte auf den weißen Tasten die gesetzten Schläge der ausgewählten Spur. Bei **Live Pads** zeigen die weißen Tasten ihre Instrumente. Nach dem elften beginnt die Reihenfolge erneut. Probiere B3 und B4 aus und achte auf den Abstand zwischen den Becken.
