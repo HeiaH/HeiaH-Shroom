@@ -15,12 +15,14 @@ expect route1 100
 turn K1 65
 wait 100
 expect macro_weave 2
+shot weave-on.png
 turn K1 -10
 wait 100
 expect macro_weave 2
 turn K1 -10
 wait 100
 expect macro_weave 0
+shot weave-off.png
 tap GLO
 projsave 1
 projnew

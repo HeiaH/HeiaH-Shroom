@@ -2441,6 +2441,29 @@ static int latch_available(int t)
     return seq_live && ui.page == P_STEPS && t < NTRK && !is_drum(t) &&
            pl_type(t) <= PL_STRUM && (!pl_type(t) || !proj.trk[t].par[TP_P4]) && !recording();
 }
+static const char *const macro_names[] = {"Build","Space","Move","Fill"};
+
+static void route_labels(const int8_t *r, char *src, char *dest)
+{
+    int d = r[1];
+    if (d < 2) s_cat(dest, d ? "Sn FX2" : "DrFilt");
+    else {
+        char *v = dest;
+        *v++ = 'T';
+        *v++ = '1' + (d < 10 ? d-2 : live_track(d));
+        s_cat(v, d < 10 ? " Wv" : live_dest[live_control(d)]);
+    }
+    if (r[0] <= 4) s_cat(src, r[0] ? macro_names[r[0]-1] : "off");
+    else num_i((r[0]-5)%24+1, s_cat(src, r[0] > 28 ? "Only" : "Key"));
+}
+
+static int live_only(int key)
+{
+    for (int i = 0; i < 16; ++i)
+        if (proj.routes[i][0] == key + 29) return 1;
+    return 0;
+}
+
 static void page_knobs(knob_t *k)
 {
     int trk = sel_trk(), p = ui.page;
@@ -2619,25 +2642,16 @@ static void page_knobs(knob_t *k)
         break;
     }
     case P_THROWS: {
-        static const char *const names[] = {"Build","Space","Move","Fill"};
         if (routing()) {
             int8_t *r = proj.routes[live.row];
             kn(k, "Source", r[0], LIVE_SOURCES);
             int d = r[1];
             kn(k+1, "Target", d, LIVE_DESTS-1);
-            if (d < 2) s_cat(k[1].val, d ? "Sn FX2" : "DrFilt");
-            else {
-                char *v = k[1].val;
-                *v++ = 'T';
-                *v++ = '1' + (d < 10 ? d-2 : live_track(d));
-                s_cat(v, d < 10 ? " Wv" : live_dest[live_control(d)]);
-            }
-            if (r[0] <= 4) s_cat(k->val, r[0] ? names[r[0]-1] : "off");
-            else num_i((r[0]-5)%24+1, s_cat(k->val, r[0] > 28 ? "Only" : "Key"));
+            route_labels(r, k->val, k[1].val);
             kn(k+2, "Depth", r[2], 100);
             kn(k+3, "Gate", r[3], 24);
         } else
-            for (int i = 0; i < 4; ++i) kn(k+i, names[i], live.level[i], 100);
+            for (int i = 0; i < 4; ++i) kn(k+i, macro_names[i], live.level[i], 100);
         break;
     }
     case P_MIX:
@@ -3260,7 +3274,7 @@ static const char *page_footer_str(int trk)
                : mod_lane_now() < 0 ? "SEL add a lane|SEL then turn a knob to learn"
                : ui.held ? "KNOB 4 set step value|SEL clear it"
                : "WHITE add a value|hold to set it|PRESET shape|OCT bar";
-    case P_THROWS: return "PRESETS target|hold CANCEL to map";
+    case P_THROWS: return routing() ? "PRESETS row|release CANCEL to exit" : "PRESETS target|hold CANCEL to map";
     case P_WEAVE: return "BLACK source|WHITE pattern";
     case P_MASTER3: return "SEL set pump and level|KEYS play";
     case P_GLFO: return "BLACK choose tracks|WHITE kit sound, 12 for all";
@@ -7043,20 +7057,14 @@ static void draw_brain(void)
     brain_chips(src, 86, 90);
     main_blit();
 }
+#include "throws_view.c"
 static void draw_punch(void)
 {
     uint32_t dm = eng_punch_drum, mm = eng_punch_mel;
     uint32_t h = hash_u(hash_tag(0xD0u), dm ^ (mm << 12) ^ (ui.keys << 3) ^ (ui.punch_latched << 7));
     char t[64], *e;
     if (ui.page == P_THROWS) {
-        h = hash_u(h, live.target + live.row*32 + live.armed*512 + live.back*1024);
-        if (!begin_main(h)) return;
-        num_s((routing() ? live.row : live.target)+1,
-              s_cat(t, routing() ? "MATRIX   " : live.armed ? "DROP   " : live.back ? "BACK   " : "TARGET   "));
-        text_c(120, 10, &FONT_L, t, K_NOW);
-        text_c(120, 53, &FONT_S, routing() ? "PRESETS  /  route" : "1-12 drums   13-24 melody", K_TEXT);
-        text_c(120, 86, &FONT_B, "BACK   CANCEL   DROP", K_DIM);
-        main_blit();
+        throws_view(h);
         return;
     }
     int n = 0;

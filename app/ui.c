@@ -2545,8 +2545,7 @@ static void key_down(int k)
             live.keys |= 1u << k;
             ui.kmode[k] = KM_LIVE;
             /* OnlyN suppresses the native gesture for the whole press. */
-            for (int i = 0; i < 16; ++i)
-                if (proj.routes[i][0] == k + 29) return;
+            if (live_only(k)) return;
             live.native |= 1u << k;
             engine_punch(punch_of_key(k), 1, -1);
         }

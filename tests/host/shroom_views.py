@@ -32,4 +32,20 @@ for y, col in [(62, 7), (90, 2)]:
 
 roll = frame("pianoroll", "piano-roll")
 assert [79 - row for row in range(27) if bright(roll, 40, 49 + 3 * row)] == [67, 64, 60]
+# Throws uses physical key numbers, including a Key suppressed by another Only row.
+def region(name, box, case="throws"):
+    return frame(case, name).crop(box).tobytes()
+
+
+for key in range(24):
+    x, y = 30 + 17 * (key % 12), 50 + 21 * (key // 12)
+    tile = (x, y, x + 16, y + 18)
+    assert (region("idle", tile) != region("pair", tile)) == (key in (7, 18)), key
+for before, after, box in [("count", "later", (155, 25, 235, 45)),
+                           ("native", "suppressed", (5, 76, 235, 115)),
+                           ("route", "late", (5, 50, 235, 93))]:
+    assert region(before, box) != region(after, box), before
+gate = (45, 119, 195, 139)
+assert region("weave-on", gate, "matrix") != region("weave-off", gate, "matrix")
+
 print("SHROOM views OK")

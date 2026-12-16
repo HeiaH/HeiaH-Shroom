@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.9, Entwicklung.** Ab dieser Version entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.11, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
 Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version
@@ -170,6 +170,10 @@ Live-Eingriffe zurück und verwirft einen vorgemerkten Drop.
 | B11 (F♯5, Key26) | **CANCEL** | bricht nur den vorgemerkten Drop ab, der Aufbau bleibt. **Halten öffnet die Matrix** (Abschnitt 8) |
 | W16 (G5, Key27) | **DROP** | wechselt auf der **nächsten Taktgrenze** zur Ziel-Scene. Danach gehen Makros und Throws zurück |
 
+Auf der Throws-Seite leuchten gehaltene Tasten in zwei Reihen auf. DRM zeigt 1–12, MEL zeigt 13–24. Darunter stehen die ersten beiden Effekte in Tastennummernfolge und gegebenenfalls die Anzahl weiterer Tasten. „Only“ bedeutet, dass die Taste nur die Matrix steuert. Das gilt auch, wenn eine andere Zeile für dieselbe Taste „Key“ verwendet.
+
+Halte CANCEL (26) und wähle mit PRESETS eine Matrixzeile. Lies von links nach rechts Quelle, Ziel und Stärke. „Hold Key“ nennt die zusätzlich nötige Taste. Bei WEAVE bedeutet „set FROM“, dass noch ein Quellpattern fehlt. „WV gate 2“ zeigt das offene Matrix-Gate für T2. Ob WEAVE tatsächlich spielt, hängt auch von der WEAVE-Einstellung ab.
+
 DROP braucht laufende Wiedergabe, eine andere Ziel-Scene und ausgeschalteten Songbetrieb. Sonst erscheint
 „play a different scene“.
 Warte nach BACK einen Beat. Während des Rücklaufs sind DROP, Makros und Throws gesperrt.
@@ -217,7 +221,7 @@ Key1–12 wirken auf die Drums, Key13–24 auf die Melodiespuren. Halten = Effek
 
 1. Ziel-Scene mit KPRE wählen.
 2. Mit Build, Space, Move aufbauen, Throws halten.
-3. Vor der Eins **DROP** antippen. „DROP n“ erscheint.
+3. Vor der Eins **DROP** antippen. „DROP S2“ zeigt beispielsweise Scene 2 als Ziel. Die Beats zählen bis zum Wechsel herunter.
 4. Auf der Eins wechselt die Scene, Makros und Live-Throws gehen zurück.
 
 ## 8 · Die Performance-Matrix
