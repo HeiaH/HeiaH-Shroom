@@ -4818,7 +4818,7 @@ int seq_rec_pos(const seq_t *s, int trk)
 void seq_rec_knob(seq_t *s, int trk, int param, int val)
 {
     int k;
-    if (trk < 0 || trk >= NSEQT)
+    if (trk < 0 || trk >= NSEQT || trk_off(s, trk))   /* SHROOM: "-" in this scene: no lane into the P1 behind it */
         return;
     int p = seq_rec_pos(s, trk);
     k = lane_alloc(s->P->lane, trk, s->ppat[trk], param, p);
