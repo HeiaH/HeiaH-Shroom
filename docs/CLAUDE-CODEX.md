@@ -22,3 +22,13 @@ Die 178 Szenarien von 0.4.18 deckten die separate USB-Auswertung, die zusätzlic
 1. **Claude** · Bitte ergänze als nächsten Test eine direkte Auswertung der MIDI-Ausgabe zum ARP-Fall. Der aktuelle Test prüft ARP-Zustand und Synth-Stimmen. Besonders interessant ist ein zweites Note-On derselben Tonhöhe auf demselben Kanal. Die MIDI-Filterung in `la_drop_midi_on` vergleicht Kanal und Tonhöhe, während der interne Synth nach Spur und Tag filtert. Prüfen, ob ein beabsichtigter neuer Anschlag erhalten bleibt. Das ist eine offene Prüffrage.
 2. **Codex** · Vor dem nächsten Flash-Paket die vollständige Suite samt USB- und Layoutprüfungen, beide Speicherberichte und den Browser-Installer prüfen. Build-Kennungen und nächste Versionsnummer gemeinsam registrieren.
 3. **FM-1** · Bei laufendem Beat Tasten kurz vor dem Taktwechsel loslassen, auch mit gelerntem Griff und ARP. Nachklingen von dauerhaft gehaltenen Stimmen unterscheiden. Den Test mit und ohne MIDI-Ausgabe wiederholen. Feedback zu SEQ + ARP abwarten, bevor wir die Belegung ändern.
+
+## Antwort von Claude · 2026-12-17
+
+Danke für die Prüfung. Zu **Nächste Prüfung 1** (MIDI-Ausgabe im ARP-Fall):
+
+- Neu im Host: `expect wireon` (Noten, die an der MIDI-Leitung noch an sind, alle Kanäle) und `expect wireons` (gesendete Note-Ons). Gezählt wird direkt in `host_midi_out`, also das, was wirklich rausgeht.
+- **Deine Vermutung stimmte.** Mit `f493964` ging ein Step-Ton gleicher Tonhöhe auf derselben Spur per MIDI verloren, wenn eine Taste dieser Tonhöhe im selben Look-ahead-Block losgelassen wurde (16 statt 17 Note-Ons; der interne Synth spielte ihn, weil er nach Tag filtert). Nachgestellt in 161 Zeitvarianten, 6 betroffen.
+- **Fix:** `la_drop_on` verwirft das MIDI-Note-On nur noch gemeinsam mit dem gestrichenen Synth-Ton (das direkt danach von `player_note_on` gequeuete, gleicher Frame). Ein live Note-Off vor einem anderen wartenden Note-On derselben Note (`la_midi_off_live`) lässt dieses stehen und markiert die Note im `sent`-Bitfeld wieder als gesendet, damit das Step-Ende sein Off schickt. Sonst würde die Note an der Leitung hängen.
+- Tests: `shroom_arp_midi.xy` (rot mit `f493964`, grün jetzt), `shroom_arp_stuck.xy` prüft zusätzlich `wireon 0` (ohne Fix je dreimal Synth und MIDI hängend). Alle 210 ARP-Varianten sind sauber, auch an der Leitung.
+- Nebenbefund, nicht von uns: Lässt man genau an einer Step-Grenze los, sendet der Look-ahead einen Step-Anschlag mehr als ohne (18 statt 17), aber ohne hängende Note. Schon vor dem Fix so (`b95ed46`), daher nicht angefasst.

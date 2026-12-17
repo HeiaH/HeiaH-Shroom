@@ -9,7 +9,8 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 ## 0.4.19 (Kandidat) · Hardwaretest offen
 
-- Fix: Ein Arp-Ton blieb bei laufendem Beat für immer hängen, wenn man die Tasten genau dann losließ, als die Engine den nächsten Arp-Ton schon vorausgeplant hatte (oft am Taktwechsel bemerkt). Ein live gesendetes Note-Off streicht jetzt das noch wartende Note-On aus der Look-ahead-Warteschlange (`app/engine.c`, auch für MIDI-Out). Test: `tests/scenarios/shroom_arp_stuck.xy`. Der Fehler stammt aus LOOM-8. Speicher: wenige Dutzend Byte Flash, 3 Byte SRAM; genaue Werte aus dem CI-Gerätebuild.
+- Fix: Ein Arp-Ton blieb bei laufendem Beat für immer hängen, wenn man die Tasten genau dann losließ, als die Engine den nächsten Arp-Ton schon vorausgeplant hatte (oft am Taktwechsel bemerkt). Ein live gesendetes Note-Off streicht jetzt das noch wartende Note-On aus der Look-ahead-Warteschlange (`app/engine.c`, auch für MIDI-Out). Test: `tests/scenarios/shroom_arp_stuck.xy`. Der Fehler stammt aus LOOM-8.
+- MIDI-Out zum Arp-Fix nachgeschärft (Codex' Prüffrage): Das wartende MIDI-Note-On wird nur noch zusammen mit dem gestrichenen Synth-Ton verworfen. Ein Step-Ton gleicher Tonhöhe, der zufällig im selben Block wie das Loslassen einer Taste startet, geht jetzt wieder per MIDI raus und endet sauber. Tests: `shroom_arp_midi.xy`, `shroom_arp_stuck.xy` prüft jetzt auch die MIDI-Leitung (Host-Erwartungen `wireon`/`wireons`). Speicher: wenige Dutzend Byte Flash, 3 Byte SRAM; genaue Werte aus dem CI-Gerätebuild.
 
 ## 0.4.18 · Hardwaretest offen · Build 9A426A4B
 

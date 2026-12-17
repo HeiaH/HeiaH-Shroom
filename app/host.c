@@ -110,9 +110,22 @@ static uint64_t host_instr(void)                          /* instructions so far
     return host_instr_raw() - work_ov * ++work_calls - work_skip;
 }
 static int work_enabled(void);
+static uint8_t wire_on[16][128];                         /* SHROOM: the notes on at MIDI out's wire (expect wireon) */
+static uint32_t wire_ons;                                /* note-ons sent so far (expect wireons) */
+static void wire_note(uint32_t pkt)
+{
+    const uint8_t st = (uint8_t)(pkt >> 8), d1 = (uint8_t)(pkt >> 16) & 127, d2 = (uint8_t)(pkt >> 24);
+    if ((st & 0xF0) == 0x90 && d2) {
+        wire_ons++;
+        if (wire_on[st & 15][d1] < 255)
+            wire_on[st & 15][d1]++;
+    } else if ((st & 0xF0) == 0x80 || (st & 0xF0) == 0x90)
+        wire_on[st & 15][d1] = 0;                        /* (one off ends the note, however often it was struck) */
+}
 static void host_midi_out(uint32_t pkt)                   /* MIDI out from the render: the FM-1 queues it, the simulator
                                                            * also writes it to its log, which is not the FM-1's work */
 {
+    wire_note(pkt);
     if (work_enabled()) {
         uint64_t a = host_instr_raw();
         plat_midi_out(pkt);
@@ -541,6 +554,13 @@ int app_expect(const char *what, int *got)
     }
     else if (!strcmp(what, "braindegree"))
         *got = (int8_t)seq.brain_deg;
+    else if (!strcmp(what, "wireon")) {              /* SHROOM: notes left on at MIDI out's wire, all channels */
+        *got = 0;
+        for (int c = 0; c < 16; c++)
+            for (int n = 0; n < 128; n++)
+                *got += wire_on[c][n] != 0;
+    } else if (!strcmp(what, "wireons"))             /* SHROOM: note-ons sent at MIDI out so far */
+        *got = (int)wire_ons;
     else if (!strcmp(what, "midinote")) {            /* first note still on, on the selected instrument */
         int trk = sel_trk();
         *got = 0;

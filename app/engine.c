@@ -567,7 +567,7 @@ static void apply_all(int trk)                             /* ISR: C_ALL (a load
 static uint16_t la_next;                                  /* the look-ahead's first queued event not played yet */
 static uint8_t la_live;                                   /* seq_keys_live is calling the sink: the keys, now */
 static void la_drop_on(int trk, uint32_t tag);            /* (the look-ahead, below: a live off takes its queued on) */
-static void la_drop_midi_on(uint8_t ch, uint8_t note);
+static void la_midi_off_live(uint8_t ch, uint8_t note);
 /* the master's PUMP keys while the second core runs the master on a stretch (engine_render: beside the sequencer's
  * next call): held, then given in order once it is done (mst_finish), when the master would have had them anyway */
 static uint8_t mst_pend, mk_n;
@@ -802,7 +802,7 @@ static void s_midi(void *x, uint8_t st, uint8_t d1, uint8_t d2)
             if (tp_midi_ch(epar[t], t) == (st & 15))
                 eng_midi_hit[t] = 255;
     if (la_live && ((st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !d2)))
-        la_drop_midi_on((uint8_t)(st & 15), d1);          /* (a live note-off: its queued note-on with it) */
+        la_midi_off_live((uint8_t)(st & 15), d1);         /* (a live note-off ahead of a queued note-on: below) */
     ENG_MIDI_OUT(cin | ((uint32_t)st << 8) | ((uint32_t)d1 << 16) | ((uint32_t)d2 << 24));
 }
 static void s_step(void *x, int trk, int step)
@@ -851,18 +851,37 @@ uint32_t engine_lookahead_lost(void) { return la_lost; }
 static const seq_sink_t SINK;
 /* SHROOM: a live key that ends a note the look-ahead has queued but not yet played (an arp's note, fired ahead in the
  * last block, its key let go at this block's start) must take the queued start with it: the off goes now, the queued
- * on would come after it and hang, the sequencer believing it ended (a stuck arp note, HeiaH, 2026-12-16) */
+ * on would come after it and hang, the sequencer believing it ended (a stuck arp note, HeiaH, 2026-12-16). The note's
+ * MIDI note-on goes with it: the one its player_note_on queued right after it (seq.c midi_on), at the same frame */
+static int la_midi_on_at(uint32_t j, uint8_t ch_any, uint8_t ch, uint8_t note)   /* a queued note-on of note, from j */
+{
+    for (; j < la_n; j++)
+        if (la_q[j].kind == LA_MIDI && (la_q[j].a & 0xF0) == 0x90 && (ch_any || (la_q[j].a & 0x0F) == ch) &&
+            ((la_q[j].a >> 8) & 0xFF) == note && la_q[j].b)
+            return (int)j;
+    return -1;
+}
 static void la_drop_on(int trk, uint32_t tag)
 {
     for (uint32_t j = la_next; j < la_n; j++)
-        if (la_q[j].kind == LA_NOTE_ON && la_q[j].trk == trk && la_q[j].c == tag)
+        if (la_q[j].kind == LA_NOTE_ON && la_q[j].trk == trk && la_q[j].c == tag) {
+            const int m = la_midi_on_at(j + 1, 1, 0, (uint8_t)(la_q[j].a & 0xFF));
             la_q[j].kind = LA_SKIP;
+            if (m >= 0 && la_q[m].at == la_q[j].at)
+                la_q[m].kind = LA_SKIP;
+        }
 }
-static void la_drop_midi_on(uint8_t ch, uint8_t note)
+/* a live MIDI note-off (a key let go) while a note-on of the same note waits in the queue that is no player's
+ * stale note (la_drop_on took those): another start of it, a step's, that should sound. It plays after the off, as
+ * the look-ahead planned; the sequencer, which cleared the note as sent at the live off, marks it sent again, so the
+ * step's own end sends its off (else that note would hang on the wire; Codex's question, 2026-12-17) */
+static void la_midi_off_live(uint8_t ch, uint8_t note)
 {
-    for (uint32_t j = la_next; j < la_n; j++)
-        if (la_q[j].kind == LA_MIDI && (la_q[j].a & 0xFF) == (0x90 | ch) && ((la_q[j].a >> 8) & 0xFF) == note && la_q[j].b)
-            la_q[j].kind = LA_SKIP;
+    if (la_midi_on_at(la_next, 0, ch, note) < 0)
+        return;
+    for (int t = 0; t < NTRK; t++)
+        if (seq.player[t].sent_ch == ch)
+            seq.player[t].sent[note >> 5 & 3] |= 1u << (note & 31);
 }
 static la_ev_t *la_put(int kind, int trk)
 {

@@ -22,6 +22,7 @@ key w2 up
 wait 3000
 expect arp2 0
 expect held2 0
+expect wireon 0
 tap PLAY
 wait 500
 expect playing 0
@@ -42,6 +43,7 @@ key w2 up
 wait 3000
 expect arp2 0
 expect held2 0
+expect wireon 0
 tap PLAY
 wait 500
 expect playing 0
@@ -62,6 +64,7 @@ key w2 up
 wait 3000
 expect arp2 0
 expect held2 0
+expect wireon 0
 tap PLAY
 wait 500
 expect playing 0
