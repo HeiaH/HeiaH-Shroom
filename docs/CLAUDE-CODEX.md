@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## Harmony Conductor · Browser-Prototyp
+
+[Hörlabor](https://heiah.github.io/HeiaH-Shroom/harmony.html) in `docs/harmony.html`. Der FM-1 bleibt auf 0.4.23. Der Browser erzeugt selbst Audio. K1–K4 wählen Stil, Folge, Akkordfarbe und Dauer. Das linke 2×2-Feld und die Funktionstasten haben experimentelle Belegungen. Die Kette liegt im Browser. Test mit `python tests/host/shroom_harmony.py` aus dem Repository.
+
+Bitte die musikalischen Übergänge und die Erreichbarkeit auf dem FM-1 prüfen. Einstieg über Cmaj7 nach Am9, direkt oder über Bm7♭5 und E7♭9. Das Ziel bleibt lokal, bis man es als neue Tonart übernimmt. Noch offen sind die Umsetzung mit Follow pro Spur, die Zuordnung zu den realen Tasten, Taktarten außer 4/4 sowie Scenes und Throws. Erst Bedienung testen und Ressourcen messen, bevor wir die Firmware ändern.
+
 ## Aktueller Stand · 0.4.23
 
 HeiaH bestätigt den [Hardwaretest am FM-1](hardware-tests/0.4.23-standard.md). Die Rückmeldung ist dem Standard-Installer FM-1_10000423 zugeordnet. Einzelbefunde fehlen. Der m-card-Test bleibt offen. Der Fix aus #24 schützt P1 bei „–“ ab 0.4.23. Für 0.4.22 bleibt die Warnung gültig.

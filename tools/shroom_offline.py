@@ -65,6 +65,8 @@ def installer(site, out, card=False):
 def bundle(site, out):
     out.mkdir(parents=True, exist_ok=True)
     installer(site, out)
+    if (site / "harmony.html").exists():
+        shutil.copyfile(site / "harmony.html", out / "harmony.html")
     if (site / "wegweiser.html").exists():
         shutil.copyfile(site / "wegweiser.html", out / "wegweiser.html")
     if (site / "install/card/index.html").exists():
