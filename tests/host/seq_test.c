@@ -4948,6 +4948,94 @@ static void t_mod_master(void)
     printf("ok %s\n", cur);
 }
 
+static void t_harmony_band(void)
+{
+    cur="harmony-band";
+    /* Same pitch classes across all six voicings. The display has four
+     * octaves beginning at MIDI 48, and chords must never duplicate voices. */
+    for (int q=0;q<13;q++) for (int r=0;r<12;r++) {
+        unsigned mask=0;
+        for (int v=0;v<HV_COUNT;v++) {
+            uint32_t w=hm_voicing((uint8_t)(q*16+r),0,v);
+            unsigned pitches=0, last=0;
+            CHECK(w!=0);
+            for (;w;w>>=8) {
+                unsigned n=w&255;
+                CHECK(n>=48 && n<=95 && n>last && !(pitches & (1u<<(n%12))));
+                last=n;
+                pitches|=1u<<(n%12);
+            }
+            if (!v) mask=pitches;
+            CHECK(mask==pitches);
+        }
+    }
+    /* Drop 2 on Cmaj7 = G3 C4 E4 B4, independent root = C2. */
+    CHECK(hm_voicing(0x20,0,HV_DROP2)==0x47403c37u);
+    reset();
+    S.hm.band.bass=2;
+    S.hm.band.voice=HV_DROP2;
+    S.hm.bank.count=2;
+    S.hm.bank.block[0]=(hm_block_t){19,0,0,2};
+    S.hm.bank.block[1]=(hm_block_t){24,9,0,2};
+    S.hm.band.link[0]=1;
+    S.hm.band.link[1]=2;
+    S.hm.band.link[2]=HL_STOP;
+    S.hm.band.link[3]=HL_CHAIN;
+    P.song.meter=MET_68;
+    start();
+    run(L16);
+    CHECK(S.hm.bass_note==36 && S.hm.sounding==0x47403c37u);
+    seq_cue_scene(&S,1,2);
+    run(L16+40);
+    CHECK(S.scene==1 && S.hm.bass_note==47 && S.hm.active==HM_MOVE);
+    CHECK(near(nth(E_ON,1,1)->t,2*L16+1,1));
+    S.mute|=2;
+    run(256);
+    CHECK(S.hm.bass_note==0 && S.hm.sounding && count(E_OFF,1)==2);
+    seq_cue_scene(&S,2,2);
+    run(2*L16);
+    CHECK(!S.hm.active && !S.hm.sounding && S.playing);
+    seq_cue_scene(&S,3,2);
+    run(2*L16);
+    CHECK(S.hm.active==HM_CHAIN && S.hm.bass_note==36);
+    seq_cue_scene(&S,4,2);  /* Keep: no retrigger */
+    run(2*L16);
+    CHECK(S.hm.active==HM_CHAIN && count(E_ON,1)==3);
+    stop();
+    CHECK(count(E_ON,1)==count(E_OFF,1) && count(E_ON,3)==count(E_OFF,3));
+    /* Explicit Move takes priority at launch. No bass on '-' or a drum kit. */
+    reset();
+    S.hm.band.link[0]=HL_STOP;
+    S.hm.band.bass=2;
+    S.hm.queued.count=1;
+    S.hm.queued.block[0]=(hm_block_t){0,0,0,0};
+    S.hm.request=HM_MOVE;
+    P.scene[0].pat[1]=PAT_NONE;
+    start();
+    run(L16);
+    CHECK(!S.hm.bass_note && S.hm.active==HM_MOVE);
+    P.scene[0].pat[1]=0;
+    par[1][TP_ENGINE]=EG_DRUMLINE;
+    run(4*L16);
+    CHECK(!count(E_ON,1) && !count(E_DRUM,1));
+    stop();
+    /* Song repeats must not restart a multi-bar progression. */
+    reset();
+    S.hm.band.link[0]=HL_CHAIN;
+    S.hm.bank.count=1;
+    S.hm.bank.block[0]=(hm_block_t){0,0,0,2};
+    P.song.len=1;
+    P.song.loop=0;
+    P.song.slot[0].rep=2;
+    S.song_on=1;
+    start();
+    run(17*L16);
+    CHECK(S.hm.pos==1 && (S.hm.chord&15)==7);
+    run(16*L16);
+    CHECK(!S.hm.active && !S.hm.sounding);
+    puts("ok harmony-band");
+}
+
 static void t_harmony_chain(void)
 {
     cur = "harmony-chain";
@@ -5044,6 +5132,7 @@ int main(void)
     t_follow();
     t_harmony();
     t_harmony_chain();
+    t_harmony_band();
     t_hold();
     t_multiply();
     t_velocity();

@@ -59,3 +59,49 @@ static __attribute__((noinline)) void draw_harmony(void)
     } else text_c(120,63,&FONT_XS,"13 Play 14 All 15 Off 16 Hear",K_TEXT);
     main_blit();
 }
+
+/* Four octaves from C3. Show the real inversion, even with Out muted. */
+static void draw_band(void)
+{
+    harmony_init();
+    int scene=harmony.scene, link=proj.band.link[scene];
+    hm_state_t *h=&seq.hm;
+    uint32_t flags=plat_lock();
+    unsigned active=h->active, chord=h->chord, bass=h->bass_note;
+    uint32_t notes=h->prior;
+    plat_unlock(flags);
+    if (!active) {
+        chord=hm_chord(harmony.edit,0);
+        notes=hm_voicing((uint8_t)chord,0,proj.band.voice);
+    }
+    uint32_t hash=hash_u(hash_tag(0x424e4431u),notes);
+    hash=hash_u(hash,scene | link<<6 | proj.hm_out<<12 | proj.band.bass<<16 | cur_scene()<<20);
+    hash=hash_u(hash,active | chord<<4 | bass<<12 | pats.scene[scene].used<<20);
+    if (!begin_main(hash)) return;
+    char t[40],n[16];
+    harmony_name(n,(uint8_t)chord);
+    s_cat(s_cat(t,active?"Now  ":"Try  "),n);
+    text_fit(4,0,&FONT_B,t,123,cap_ink[1]);
+    s_cat(s_cat(s_cat(t,LINK_NAME[proj.hm_out])," + "),LINK_NAME[proj.band.bass]);
+    text_fit(135,1,&FONT_XS,t,100,cap_ink[0]);
+    int height=LARGE?28:44;
+    for (int i=0;i<28;i++) cv_rect(8+8*i,24,7,height,K_TEXT);
+    static const uint8_t offset[12]={0,4,8,12,16,24,28,32,36,40,44,48};
+    for (int pass=0;pass<2;pass++) {
+        for (int i=0;i<48;i++) {
+            int dx=offset[i%12], black=!!(dx&4), on=0;
+            if (black!=pass) continue;
+            for (uint32_t w=notes;w;w>>=8) if ((w&255u)==(unsigned)(48+i)) on=1;
+            if (on || black) cv_rect(8+56*(i/12)+dx,24,black?6:7,black?height*3/5:height,on?cap_ink[1]:CAP_BLACK);
+        }
+    }
+    char *end=num_s(scene+1,s_cat(t,"S"));
+    s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),band_links[link]),scene==cur_scene()?"  *":"");
+    text_fit(5,LARGE?56:75,&FONT_XS,t,160,cap_ink[3]);
+    if (bass) {
+        s_cat(s_cat(t,NOTE_NAME[bass%12]),"2");
+        text_fit(190,LARGE?56:75,&FONT_XS,t,45,cap_ink[0]);
+    }
+    if (!LARGE) text_c(120,96,&FONT_XS,"1-8 Slot   16 Hear   > Harmony",K_DIM);
+    main_blit();
+}

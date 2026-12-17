@@ -1844,6 +1844,8 @@ static void scene_read(seq_t *s, int k, uint8_t *next, int harmony)
     for (t = 0; t < NKITM; t++)
         s->kmute[t] = sc->kmute[t];
     if (harmony) {
+        /* Apply only when the scene really changes, never on a song repeat. */
+        s->hm.scene_pending = s->playing ? (uint8_t)(k+1) : 0;
         s->brain_key = (uint8_t)(sc->brain_key % 12);
         s->brain_scale = sc->brain_scale < NBS ? sc->brain_scale : BS_MAJOR;
         s->brain_deg = sc->brain_deg;
@@ -4020,6 +4022,7 @@ static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
                 s->cl_on = 0, bars_in = 0;
         }
         bar_end(s, 1, o, &end);
+        s->hm.scene_pending = s->scene+1;
         if (bars_in)
             s->song_rep = (uint8_t)(s->song_rep - bars_in);
         for (t = 0; t < NSEQT; t++)
@@ -4097,6 +4100,7 @@ static void do_stop(seq_t *s, const seq_sink_t *o)
 {
     int t;
     hm_end(s,o);
+    s->hm.scene_pending = s->hm.request = 0;
     s->playing = 0;
     ext_trim(s);
     s->cl_on = 0;

@@ -1053,7 +1053,9 @@ static int settings_pack(void)
     put32(io_buf + o.fill, 0x3130584d);
     memcpy(io_buf + o.fill + 4, proj.routes, sizeof proj.routes);
     uint32_t end = o.fill + 4 + sizeof proj.routes;
-    if (proj.harmony.count) {
+    int band = proj.band.bass || proj.band.voice;
+    for (int j=0;j<NSCENE;j++) band |= proj.band.link[j];
+    if (proj.harmony.count || band || proj.hm_out!=4) {
         uint32_t bytes = proj.harmony.count * 4u;
         if (proj.harmony.count > HM_SLOTS || end + 6 + bytes > sizeof io_buf) return -1;
         put32(io_buf + end, 0x31304348);
@@ -1061,6 +1063,12 @@ static int settings_pack(void)
         memcpy(io_buf + end + 5, proj.harmony.block, bytes);
         io_buf[end+5+bytes] = proj.hm_out;
         end += 6 + bytes;
+        if (band) {
+            if (end + 4 + sizeof proj.band > sizeof io_buf) return -1;
+            put32(io_buf+end,0x31304248);
+            memcpy(io_buf+end+4,&proj.band,sizeof proj.band);
+            end += 4 + sizeof proj.band;
+        }
     }
     return (int)end;
 }
@@ -1108,6 +1116,15 @@ static int settings_unpack(int n)
                     proj.harmony.count = (uint8_t)(ok == count ? count : 0);
                     unsigned tail = end+5+count*4u;
                     if (ok == count && tail < (uint32_t)n && io_buf[tail] <= NTRK) proj.hm_out = io_buf[tail];
+                    if (ok==count && tail+5+sizeof proj.band<=(uint32_t)n && get32(io_buf+tail+1)==0x31304248) {
+                        memcpy(&proj.band,io_buf+tail+5,sizeof proj.band);
+                        if (proj.band.voice>=HV_COUNT) proj.band.voice=HV_AUTO;
+                        if (proj.band.bass>NTRK || proj.band.bass==proj.hm_out) proj.band.bass=0;
+                        for (int j=0;j<NSCENE;j++) {
+                            int l=proj.band.link[j];
+                            if (l>HL_STOP || (l>count && l<HL_CHAIN)) proj.band.link[j]=HL_KEEP;
+                        }
+                    }
                 }
             }
         }
@@ -1870,10 +1887,18 @@ int kit_put(int k, const uint8_t *src, uint32_t fmt, uint32_t len)
 }
 
 /* every value to the engine (boot, load): the tracks, the FX, the master, the transport */
+static void harmony_publish(void)
+{
+    uint32_t flags=plat_lock();
+    seq.hm.out=proj.hm_out;
+    seq.hm.bank=proj.harmony;
+    seq.hm.band=proj.band;
+    plat_unlock(flags);
+}
 void project_apply(void)
 {
     int t, k;
-    seq.hm.out = proj.hm_out;
+    harmony_publish();
     engine_cuts_refs(1);
     for (t = 0; t < NALLTRK; t++)
         engine_set_all(t);

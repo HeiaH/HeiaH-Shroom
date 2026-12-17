@@ -2450,9 +2450,10 @@ static void key_down(int k)
     }
     if (home_held())                             /* (HOME shifts the knobs and buttons, not the keys) */
         return;
-    if (trk==AUX_BRAIN && p==P_PLAY2 && !ui.btn) {
+    if (trk==AUX_BRAIN && (p==P_PLAY2 || p==P_OSC2) && !ui.btn) {
         ui.kmode[k]=KM_ROUTE;
         if (recording()) {say_no("HARMONY","stop REC first");return;}
+        if (p==P_OSC2 && ((w>=8 && w<12) || b>=8)) {say_no("HARMONY","SELECT right");return;}
         harmony_key(w,b);
         return;
     }
@@ -4526,7 +4527,8 @@ static void knob_do(int k, int32_t e)
         return;
     }
     if (is_aux(trk) && ui.page != P_MIX) {
-        if (trk==AUX_BRAIN && ui.page==P_PLAY2) harmony_turn(k,one);
+        if (trk==AUX_BRAIN && ui.page==P_OSC2) band_turn(k,one);
+        else if (trk==AUX_BRAIN && ui.page==P_PLAY2) harmony_turn(k,one);
         else aux_knob(trk, k, e);
         return;
     }
@@ -4591,6 +4593,7 @@ static void presets(int32_t e)
         sl_step(d);
         return;
     }
+    if (trk==AUX_BRAIN && ui.page==P_OSC2) {band_turn(2,d);return;}
     if (trk==AUX_BRAIN && ui.page==P_PLAY2) {harmony_turn(4,d);return;}
     switch (ui.page) {
     case P_ARRANGE:
@@ -7000,14 +7003,15 @@ static void leds(void)
         if ((proj.rsv[9] >> 6) == 1) mid |= dim;
         if ((proj.rsv[9] >> 6) == 2) dim = mid = 0;
     }
-    if (proj.lights && trk==AUX_BRAIN && ui.page==P_PLAY2 && !ui.btn && !ui.ask && !lst.open && !recording()) {
+    if (proj.lights && trk==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2) && !ui.btn && !ui.ask && !lst.open && !recording()) {
         dim=mid=0;
         k=ui.keys;
         for (i=0;i<proj.harmony.count;i++) mid |= 1u<<WHITE_K[i];
         if (seq.hm.out && seq.hm.out<=8) k |= 1u<<BLACK_K[seq.hm.out-1];
         if (seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[seq.hm.slot%8];
         if (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[11+seq.hm.active];
-        dim = (1u<<WHITE_K[8]) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
+        if (ui.page==P_OSC2 && proj.band.bass) mid |= 1u<<BLACK_K[proj.band.bass-1];
+        dim = (ui.page==P_PLAY2 ? 1u<<WHITE_K[8] : 0u) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
     }
     loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
     plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);

@@ -356,6 +356,7 @@ typedef struct {
     uint8_t mixk[NTRK][2];              /* a kit's keys muted there (bit k: key k + 1; low byte first) */
     int8_t routes[16][4]; /* optional MX01 trailer after the format 39 settings stream */
     uint8_t hm_out;
+    hm_band_t band;                    /* optional HB01 after HC01 */
     hm_chain_t harmony;               /* optional HC01 after the MX01 routes */
 } settings_t;
 enum { LIVE_DESTS = 114, LIVE_SOURCES = 52 };

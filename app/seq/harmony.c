@@ -55,7 +55,16 @@ uint8_t hm_chord(hm_block_t b, unsigned index)
 }
 
 #define TAG_HM 0x500u
-static void hm_release(seq_t *s, const seq_sink_t *o)
+#define TAG_BASS 0x600u
+static void hm_bass_off(seq_t *s, const seq_sink_t *o)
+{
+    hm_state_t *h = &s->hm;
+    if (h->bass_note) {
+        player_note_off(s,h->bass_track,h->bass_note,TAG_BASS | h->bass_note,o);
+        h->bass_note = 0;
+    }
+}
+static void hm_chords_off(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
     for (uint32_t w = h->sounding; w; w >>= 8) {
@@ -63,6 +72,11 @@ static void hm_release(seq_t *s, const seq_sink_t *o)
         player_note_off(s, h->track, n, TAG_HM | (unsigned)n, o);
     }
     h->sounding = 0;
+}
+static void hm_release(seq_t *s, const seq_sink_t *o)
+{
+    hm_bass_off(s,o);
+    hm_chords_off(s,o);
 }
 static void hm_end(seq_t *s, const seq_sink_t *o)
 {
@@ -74,7 +88,7 @@ static void hm_end(seq_t *s, const seq_sink_t *o)
 
 /* Place each chord tone in a compact register. Rotate the inversion to
  * minimize motion between adjacent voicings. Root remains separate for bass. */
-static uint32_t hm_voicing(uint8_t chord, uint32_t prev)
+uint32_t hm_voicing(uint8_t chord, uint32_t prev, int voice)
 {
     uint8_t note[4];
     int count = 0, cost = 999;
@@ -83,6 +97,15 @@ static uint32_t hm_voicing(uint8_t chord, uint32_t prev)
         int n = hm_shape[chord >> 4][i];
         if (i && !n) break;
         note[count++] = (uint8_t)(54 + ((chord & 15) + n + 6) % 12);
+    }
+    if (voice != HV_AUTO) {
+        /* Root position from C4 to B4. Sort again after octave displacements. */
+        for (int i=0;i<count;i++) note[i]=(uint8_t)(60+(chord&15)+hm_shape[chord>>4][i]);
+        if (voice == HV_OPEN && count >= 3) note[1]+=12;
+        if (voice == HV_DROP2 && count >= 3) note[count-2]-=12;
+        if (voice == HV_INV1 || voice == HV_INV2) note[0]+=12;
+        if (voice == HV_INV2 && count >= 3) note[1]+=12;
+        return chord_word(note,count);
     }
     uint32_t sorted = chord_word(note,count);
     for (int start=0; start<count; start++) {
@@ -100,12 +123,17 @@ static uint32_t hm_voicing(uint8_t chord, uint32_t prev)
     }
     return best;
 }
+static int hm_audible(const seq_t *s,int t)
+{
+    return t>=0 && t<NTRK && !is_drum(s,t) && s->par[t][TP_ENGINE]!=EG_MIDI &&
+        s->par[t][TP_ENGINE]!=EG_SLICE && !trk_off(s,t) && !(s->mute >> t & 1u) && !punch_muted(s,t);
+}
 static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
     hm_release(s,o);
     h->chord = chord;
-    uint32_t voiced = hm_voicing(chord,h->prior);
+    uint32_t voiced = hm_voicing(chord,h->prior,h->band.voice);
     h->prior = voiced;
     uint8_t notes[4] = {0};
     for (int i=0; i<4; i++) {
@@ -114,9 +142,15 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     }
     h->word = chord_word(notes,4);
     s->brain_hit++;
+    /* Dedicated root in C2..B2, independent of the inversion and Follow. */
+    int bass = h->band.bass - 1;
+    if (bass != h->out-1 && hm_audible(s,bass)) {
+        h->bass_note = (uint8_t)(36+(chord&15));
+        h->bass_track = (uint8_t)bass;
+        player_note_on(s,bass,h->bass_note,90,0,TAG_BASS | h->bass_note,o);
+    }
     int t = h->out - 1;
-    if (t < 0 || t >= NTRK || is_drum(s,t) || s->par[t][TP_ENGINE] == EG_MIDI ||
-        s->par[t][TP_ENGINE] == EG_SLICE || trk_off(s,t) || (s->mute >> t & 1u) || punch_muted(s,t)) return;
+    if (!hm_audible(s,t)) return;
     h->track = (uint8_t)t;
     h->sounding = voiced;
     for (uint32_t w=h->sounding; w; w >>= 8) {
@@ -127,11 +161,29 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
 static void hm_tick(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
+    int link = h->scene_pending && h->scene_pending<=NSCENE ?
+        h->band.link[h->scene_pending-1] : HL_KEEP;
+    h->scene_pending=0;
+    /* Explicit W13/W14 wins on launch. Scene cues can fall inside a bar. */
     if (!s->in_bar && (h->request == HM_MOVE || h->request == HM_CHAIN)) {
         h->run = h->queued;
         h->active = h->request;
         h->request = 0;
         h->slot = h->pos = 0;
+    } else if (link != HL_KEEP) {
+        h->request=0;
+        if (link==HL_CHAIN && h->bank.count) {
+            h->run=h->bank;
+            h->active=HM_CHAIN;
+        } else if (link>=HL_FIRST && link<=h->bank.count) {
+            h->run.count=1;
+            h->run.block[0]=h->bank.block[link-1];
+            h->active=HM_MOVE;
+        } else {
+            hm_end(s,o);
+            return;
+        }
+        h->slot=h->pos=0;
     } else {
         if (h->active != HM_MOVE && h->active != HM_CHAIN) return;
         if (--h->left) return;
@@ -148,6 +200,7 @@ static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
     if (h->request == HM_OFF) {
+        h->scene_pending=0;
         h->request = 0;
         hm_end(s,o);
     } else if (h->request == HM_PREVIEW) {
@@ -161,6 +214,7 @@ static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
         if (s->playing || h->remaining <= samples) hm_end(s,o);
         else h->remaining -= samples;
     }
-    if (h->sounding && (h->out != h->track+1 || (s->mute >> h->track & 1u) ||
-        trk_off(s,h->track) || punch_muted(s,h->track))) hm_release(s,o);
+    if (h->sounding && (h->out != h->track+1 || !hm_audible(s,h->track))) hm_chords_off(s,o);
+    if (h->bass_note && (h->band.bass != h->bass_track+1 || h->band.bass==h->out ||
+        !hm_audible(s,h->bass_track))) hm_bass_off(s,o);
 }

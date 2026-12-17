@@ -828,6 +828,7 @@ static const char *page_name_of(int p, int trk)
         return "Sends";
     if (trk == AUX_WEAVE && p == P_ENGINE)
         return "Weave";
+    if (trk == AUX_BRAIN && p == P_OSC2) return "Band";
     if (trk == AUX_BRAIN && p == P_PLAY2) return "Harmony";
     if (trk == AUX_BRAIN && p == P_SUB)
         return "Follow";
@@ -978,7 +979,7 @@ static int group_n(int g)
     if (b == B_SEQ && trk == AUX_WEAVE)
         return 1;                                    /* (WEAVE's steps: no Bar page) */
     if (b == B_EDIT)                                 /* (grp_page: the conductor's Sub third; a kit, an FX track: two) */
-        return trk == AUX_PUNCH || trk == AUX_WEAVE ? 1 : trk == AUX_BRAIN ? 4 : is_aux(trk) ? 2
+        return trk == AUX_PUNCH || trk == AUX_WEAVE ? 1 : trk == AUX_BRAIN ? 5 : is_aux(trk) ? 2
              : is_knit(trk) ? 6 : is_rayon(trk) || is_tulle(trk) || is_tartan(trk) ? 5 : x_page(trk) ? 4 : 3;   /* (a kit: Engine, Key, Sends: the
                                           * key's own; Engine 2 after Engine when the key's model has eight knobs;
                                           * knit: Osc 2, Mod, Levels, Play, Play 2; rayon: Sub, Ops, Play, Play 2;
@@ -1043,7 +1044,7 @@ static int grp_page(int g, int i)
         return is_acid(sel_trk()) && i >= 2 ? P_MENV1 + (i & 1) : ENP[i >= 0 && i < 5 ? i : 0];
     }
     if (PAGE_BTN[g].btn == B_EDIT && sel_trk() == AUX_BRAIN)   /* Engine, Play (routing), Sub (Follow) */
-        return i == 3 ? P_PLAY2 : i == 2 ? P_SUB : P_ENGINE + i;
+        return i == 4 ? P_PLAY2 : i == 3 ? P_OSC2 : i == 2 ? P_SUB : P_ENGINE + i;
     if (PAGE_BTN[g].btn == B_EDIT && is_knit(sel_trk())) {   /* knit: osc 2, its Mod page, the levels, then how it
                                                       * plays */
         static const uint8_t KNP[6] = {P_ENGINE, P_OSC2, P_KMOD, P_SUB, P_PLAY, P_PLAY2};
@@ -2549,6 +2550,7 @@ static void page_knobs(knob_t *k)
         sl_knobs(k);
         return;
     }
+    if (trk == AUX_BRAIN && p == P_OSC2) {band_knobs(k);return;}
     if (trk == AUX_BRAIN && p == P_PLAY2) {harmony_knobs(k);return;}
     if (trk == AUX_BRAIN && p == P_SUB) {            /* the Follow page: the track whose notes set the chords */
         kname(&k[0], "FOLLOW", LINK_NAME, proj.trk[AUX_BRAIN].par[TP_E1] % 9u, 9);
@@ -3041,6 +3043,10 @@ static void page_tag(char *t)
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
+        if (ui.page==P_OSC2 && sel_trk()==AUX_BRAIN) {
+            s_cat(t,LARGE?"13 Play 14 All 15 Off":"13 Move  14 Chain  15 Off");
+            break;
+        }
         if (ui.page==P_PLAY2 && sel_trk()==AUX_BRAIN) {
             s_cat(t,LARGE?"9 Add 10 Set 11 Del 12 Key":"B9 V   B10 ii V   B11 sub");
             break;
@@ -3366,6 +3372,7 @@ static const char *page_footer_str(int trk)
             return "KEYS write|OCT move|REC+OCT clear|REC done";
         if (sl_page())
             return "hold a key, OCT+ splits, OCT- merges";
+        if (trk==AUX_BRAIN && ui.page==P_OSC2) return "BLACK out|1-8 slot|16 Hear";
         if (trk==AUX_BRAIN && ui.page==P_PLAY2) return "PRESETS key|BLACK out|1-8 slot";
         if (trk == AUX_BRAIN)
             return ui.page == P_PLAY ? "BLACK route track" : ui.page == P_SUB ? "BLACK choose source" : "KEYS chord";
@@ -5090,7 +5097,8 @@ static void draw_arrange(void)
         num_s((uint32_t)cue + 1u, s_cat(t, "> "));
         text_c(204, 62, &FONT_B, t, K_TEXT);
         if (left >= 0) {                         /* when it comes: the beats left, a bar counting down */
-            int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? meter_beat(pats.song.meter) : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1), beats = (left + 4) / 4;
+            int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? meter_beat(pats.song.meter) : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1);
+            int beat = meter_beat(meter_of(pats.song.meter)), beats = (left + beat) / beat;
             s_cat(num_s((uint32_t)beats, s_cat(t, "in ")), beats == 1 ? " beat" : " beats");
             text_c(204, 74, &FONT_XS, t, K_DIM);
             cv_rect(180, 87, 48, 2, K_PANEL2);
@@ -9338,7 +9346,8 @@ static void draw_main(int trk)
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_ENV2: case P_KITF:
     case P_MENV1: case P_MENV2:
     case P_FILTER: case P_LFO: case P_LFO2: case P_PLAYERS: case P_PLAYERS2: case P_PLAYERS3:
-        if (trk == AUX_BRAIN && ui.page==P_PLAY2) draw_harmony();
+        if (trk == AUX_BRAIN && ui.page==P_OSC2) draw_band();
+        else if (trk == AUX_BRAIN && ui.page==P_PLAY2) draw_harmony();
         else if (trk == AUX_BRAIN)
             draw_brain();
         else if (trk == AUX_PUNCH)

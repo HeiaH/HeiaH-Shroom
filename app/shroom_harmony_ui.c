@@ -42,9 +42,10 @@ static void harmony_key(int w,int black)
             if (is_drum(black) || is_midi(black) || proj.trk[black].par[TP_ENGINE]==EG_SLICE) {
                 say_no("OUTPUT","choose synth");return;
             }
-            seq.hm.out=(uint8_t)(seq.hm.out==black+1?0:black+1);
-            proj.hm_out=seq.hm.out;
-            if (c->count) mark_dirty();
+            if (black+1==proj.band.bass) {say_no("SMART BASS","choose other");return;}
+            proj.hm_out=(uint8_t)(proj.hm_out==black+1?0:black+1);
+            harmony_publish();
+            mark_dirty();
             say("CHORD OUT",LINK_NAME[seq.hm.out]);
         } else {
             /* B9/B10/B11 select V, ii V or substitute. Repeat for major/minor. */
@@ -78,6 +79,11 @@ static void harmony_key(int w,int black)
         harmony.erase=0;
         for (int j=i;j+1<c->count;j++) c->block[j]=c->block[j+1];
         c->count--;
+        for (int j=0;j<NSCENE;j++) {
+            uint8_t l=proj.band.link[j];
+            if (l==i+1 || (!c->count && l==HL_CHAIN)) proj.band.link[j]=HL_STOP;
+            else if (l>i+1 && l<=HM_SLOTS) proj.band.link[j]--;
+        }
         if (c->count) {
             if (i>=c->count) harmony.selected--;
             *b=c->block[harmony.selected];
@@ -91,10 +97,41 @@ static void harmony_key(int w,int black)
     case 14: seq.hm.request=HM_OFF;break;
     case 15:
         if (playing()) {say_no("HEAR","stop first");return;}
-        if (!seq.hm.out) {say_no("OUT OFF","black key: track");return;}
+        if (!seq.hm.out && !proj.band.bass) {say_no("OUT OFF","black key: track");return;}
         seq.hm.audition=hm_chord(*b,harmony.audition);
         harmony.audition=(uint8_t)((harmony.audition+1)%hm_moves[b->move].count);
         seq.hm.request=HM_PREVIEW;
         break;
     }
+    if (w>=8 && w<=10) harmony_publish();
+}
+
+/* Only the yellow knob selects a destination. Turning it never recalls a scene. */
+static void band_turn(int k,int d)
+{
+    harmony_init();
+    hm_band_t *b=&proj.band;
+    if (k==2) {
+        harmony.scene=(uint8_t)clampi(harmony.scene+d,0,NSCENE-1);
+        return;
+    }
+    if (!k) {
+        int n=b->bass;
+        do {
+            n+=d;
+            if (n<0 || n>NTRK) return;
+        } while (n && (n==proj.hm_out || is_drum(n-1) || is_midi(n-1) || proj.trk[n-1].par[TP_ENGINE]==EG_SLICE));
+        b->bass=(uint8_t)n;
+    } else if (k==1) {
+        b->voice=(uint8_t)clampi(b->voice+d,0,HV_COUNT-1);
+    } else {
+        int l=b->link[harmony.scene];
+        do {
+            l+=d;
+            if (l<0 || l>HL_STOP) return;
+        } while ((l>proj.harmony.count && l<HL_CHAIN) || (l==HL_CHAIN && !proj.harmony.count));
+        b->link[harmony.scene]=(uint8_t)l;
+    }
+    harmony_publish();
+    mark_dirty();
 }

@@ -3,7 +3,7 @@
  * of the project on Add or Replace. Editing never mutates a running chain. */
 static struct {
     hm_block_t edit;
-    uint8_t ready, selected, audition, erase;
+    uint8_t ready, selected, audition, erase, scene;
     uint32_t erase_at;
 } harmony;
 
@@ -11,6 +11,7 @@ static void harmony_init(void)
 {
     if (harmony.ready) return;
     harmony.ready = 1;
+    harmony.scene=(uint8_t)cur_scene();
     harmony.selected = harmony.audition = harmony.erase = 0;
     harmony.edit = proj.harmony.count ? proj.harmony.block[0] :
         (hm_block_t){0, (uint8_t)(seq.brain_key % 12), 0, 1};
@@ -33,4 +34,16 @@ static void harmony_knobs(knob_t *k)
     kv(&k[1],"MOVE",m->name,b.move-first,harmony_first(m->group+1)-first-1);
     kname(&k[2],"COLOR",color,b.color,HM_COLORS);
     kname(&k[3],"TIME",time,b.time,HM_TIMES);
+}
+
+static const char *const band_voice[]={"Auto","Close","Open","Drop2","Inv 1","Inv 2"};
+static const char *const band_links[]={"Keep","Slot1","Slot2","Slot3","Slot4","Slot5","Slot6","Slot7","Slot8","Chain","Stop"};
+static void band_knobs(knob_t *k)
+{
+    harmony_init();
+    int scene=harmony.scene;
+    kname(&k[0],"BASS",LINK_NAME,proj.band.bass,NTRK+1);
+    kname(&k[1],"VOICE",band_voice,proj.band.voice,HV_COUNT);
+    kn(&k[2],"SCENE",scene+1,NSCENE);
+    kname(&k[3],"LINK",band_links,proj.band.link[scene],HL_STOP+1);
 }
