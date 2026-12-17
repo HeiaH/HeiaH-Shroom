@@ -5082,7 +5082,7 @@ static void draw_arrange(void)
         num_s((uint32_t)cue + 1u, s_cat(t, "> "));
         text_c(204, 62, &FONT_B, t, K_TEXT);
         if (left >= 0) {                         /* when it comes: the beats left, a bar counting down */
-            int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? 4 : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1), beats = (left + 4) / 4;
+            int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? meter_beat(pats.song.meter) : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1), beats = (left + 4) / 4;
             s_cat(num_s((uint32_t)beats, s_cat(t, "in ")), beats == 1 ? " beat" : " beats");
             text_c(204, 74, &FONT_XS, t, K_DIM);
             cv_rect(180, 87, 48, 2, K_PANEL2);
