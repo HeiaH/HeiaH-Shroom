@@ -4,7 +4,7 @@
 
 [Gerätetest offen](docs/hardware-tests/0.4.26-standard.md). Vor dem Flashen Projekte und Samples extern sichern. Der Link oben gilt für den Standard-FM-1. Die ursprünglichen LOOM-8-Links unten gehören zum Ausgangsprojekt.
 
-**Planung für 0.5.0** · [Gesamtreview](docs/SHROOM-050-REVIEW.md) · [Bedienprobe mit Symbolen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [Vom Loop zum Song](docs/SHROOM-050-SONG.md). Die Bedienprobe simuliert Vorschläge im Browser. Sie enthält kein Firmware-Update.
+**Planung für 0.5.0** · [Gesamtreview](docs/SHROOM-050-REVIEW.md) · [Bedienprobe mit Symbolen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [Vom Loop zum Song](docs/SHROOM-050-SONG.md) · [20 Takte anhören](https://heiah.github.io/HeiaH-Shroom/20-takte/). Die Bedienprobe simuliert Vorschläge im Browser. Sie enthält kein Firmware-Update.
 
 ## LOOM-8 for the M-VAVE FM-1
 

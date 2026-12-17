@@ -4,6 +4,8 @@
 
 **Aktuelle Priorität.** [Gesamtreview](SHROOM-050-REVIEW.md) mit [20-Takte-Probe](SHROOM-050-SONG.md), [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) und [405 HOME-Kombinationen](SHROOM-050-HOME.csv), jeweils in vier Varianten gemessen. Direkte Griffe erhalten, HOME zusätzlich einrasten lassen. Erst danach mit SELECT blättern und genau das Ziel pulsieren lassen. Beim Halten bleibt SELECT fürs Tempo.
 
+**Takte und Zählzeiten.** Im [Hörbeispiel](https://heiah.github.io/HeiaH-Shroom/20-takte/) Takt 8 und 9 wiederholen. Auf die Eins von 9 fällt die Kick, auf das erste „und“ antwortet T3. Die [Host-Probe](../tests/host/shroom_song.xy) bestand mit 92, 120 und 148 BPM je 117 Prüfungen auf 0.4.26 Standard. Positionen und Wechsel in der Anleitung musikalisch zählen. Die Dauer eines Tastengriffs bleibt unabhängig vom Tempo. Die Verbindung von externer Clock und Anzeige ist noch zu prüfen.
+
 Vor dem Ausbau den Schreibfehler bei einer über den Wechsel gehaltenen REC-Note auf T3 korrigieren. In `shroom_record_probe.c` landet die Dauer in P2 oder beim Wechsel auf „–“ im verdeckten P1. Weiterer Befund im Standard-Host mit `shroom_grip_load.xy`. Ein Griff aus Projekt 2 blieb nach dem Laden von Projekt 1 aktiv. Neustart löscht ihn. Bitte bei der Prüfung gleicher Tonhöhe, anderer Tonhöhe, externem MIDI, Replace und Slotwechsel nachgehen. STOP und die Vorschaukennung bleiben ebenfalls offen. Jede Reparatur separat und anschließend als regulärer Regressionstest. Keine neue Firmware oder Freigabe durch diese Planung.
 
 ## Frühere Bestandsaufnahme nach 0.4.26 · Bedienplan und STOP

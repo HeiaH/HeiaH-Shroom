@@ -125,7 +125,7 @@ footer span{max-width:760px}a{color:var(--blue)}
  <div class="keys"></div>
 </div>
 <div id="message" role="status"></div>
-<footer><span>Entwurf für den FM-1 · An 12 Symbolen übst du die Wege. Klang und Regler sind auf Filter, Harmony und Band beispielhaft simuliert. Weitere Ziele zeigen die Position der Funktion. Die Töne kommen aus dem Browser. Das Gerät bleibt unberührt. Am Rechner geht auch Leertaste für HOME mit 1, 2, 3 oder 0 für W1, W2, W3 oder W16.</span><a href="heimweg.html" download>Offline speichern ↓</a></footer>
+<footer><span>Entwurf für den FM-1 · An 12 Symbolen übst du die Wege. Klang und Regler sind auf Filter, Harmony und Band beispielhaft simuliert. Weitere Ziele zeigen die Position der Funktion. Die Töne kommen aus dem Browser. Das Gerät bleibt unberührt. Am Rechner geht auch Leertaste für HOME mit 1, 2, 3 oder 0 für W1, W2, W3 oder W16.</span><a href="https://heiah.github.io/HeiaH-Shroom/20-takte/">20 Takte anhören ↗</a><a href="heimweg.html" download>Offline speichern ↓</a></footer>
 </main>
 <script>
 'use strict'
@@ -467,7 +467,7 @@ function guide(){
  document.querySelector('#focus svg').innerHTML=hint?'<path d="'+hint+'"/>':''
  const shortcut=!!target&&(pageKeys.includes(target)||target==='W1'||target==='W16')
  blinkKey=shortcut?target:''
- $('how').textContent=shortcut?(pinned?'Tippe jetzt '+target+'.':bMode?'HOME halten, bis der Balken voll ist (0,65 s). Loslassen, dann '+target+' antippen.':'HOME halten und '+target+' drücken. Mit der Maus von HOME auf '+target+' ziehen.'):help
+ $('how').textContent=shortcut?(pinned?'Tippe jetzt '+target+'.':bMode?'HOME halten, bis der Balken voll ist. Loslassen, dann '+target+' antippen.':'HOME halten und '+target+' drücken. Mit der Maus von HOME auf '+target+' ziehen.'):help
  if(target&&(!blind||explore))$(shortcut&&(!held||used)&&!pinned?'HOME':target).classList.add('target')
  draw()
 }

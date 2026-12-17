@@ -20,7 +20,7 @@ Heute muss man häufig vorher wissen, welche Taste sich in welcher Ansicht verwa
 
 **Einmal zeigen.** HOME drücken, bis der Balken aus der Mitte beide Ränder erreicht. Loslassen. Jetzt ist die Karte offen und beide Hände sind frei. Mit SELECT ein Bild weiterschalten. Bei einem Akkord wachsen drei Töne übereinander. Bei Harmony wandert die Gruppe weiter. Bei Band kommt unten eine eigene Basslinie hinzu. Nur die zugehörige Taste pulsiert. Antippen öffnet die Seite. Bild und kurzer englischer Name wandern in die Kopfzeile. Ein Haken bestätigt die Aktion.
 
-**Am Rechner ausprobieren.** [Symbole entdecken](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) und B wählen. HOME 650 ms halten und loslassen. Ohne ein Ziel oben auszuwählen mit dem Mausrad über SELECT, per Klick oder mit den Pfeiltasten durch die Bilder gehen. Dann die leuchtende Taste drücken. Für einen direkten Vergleich „Ohne Texthilfe“ wählen. Beim nächsten Mal reicht HOME plus Ziel. Die Wege bleiben gleich.
+**Am Rechner ausprobieren.** [Symbole entdecken](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) und B wählen. HOME halten, bis der Balken voll ist, dann loslassen. Ohne ein Ziel oben auszuwählen mit dem Mausrad über SELECT, per Klick oder mit den Pfeiltasten durch die Bilder gehen. Dann die leuchtende Taste drücken. Für einen direkten Vergleich „Ohne Texthilfe“ wählen. Beim nächsten Mal reicht HOME plus Ziel. Die Wege bleiben gleich.
 
 **Eine wichtige Trennung.** Solange der Finger HOME noch hält, bleibt HOME + SELECT das Tempo. Erst **nach dem Einrasten und Loslassen** sucht SELECT. Dabei werden weder Tempo noch Klang verändert. Die Suche spielt keine Beispiele über die PA. HOME schließt sie ohne Übernahme. PLAY/STOP bleibt nach dem Einrasten erreichbar. Beim direkten Griff bleiben HOME + PLAY und HOME + REC die heutigen Redo- und Undo-Befehle. Mit eingerasteter Karte werden diese beiden Befehle und SPORE nicht scharfgeschaltet.
 
@@ -47,7 +47,7 @@ Die drei Akkordsymbole unterscheiden sich über **Anzahl, Richtung und Basslinie
 
 | Entscheidung | Begründung und Bedingung |
 |---|---|
-| **Behalten** · T2–T8 auf tonalen Steps direkt spielbar, SEQ 500 ms für PLAY/WRITE, SEQ doppelt für Piano Roll oder Drum Grid, Step zuerst + SEQ für einen Step-Akkord | Das Raster bleibt während des Wechsels stehen. Ein sichtbarer Füllbalken und der Wechsel zwischen Tastatur und Stift reichen. Bei Kit- oder MIDI-Wechsel nach tatsächlichem Spurtyp entscheiden. |
+| **Behalten** · T2–T8 auf tonalen Steps direkt spielbar, SEQ bis zum vollen Balken für PLAY/WRITE, SEQ doppelt für Piano Roll oder Drum Grid, Step zuerst + SEQ für einen Step-Akkord | Das Raster bleibt während des Wechsels stehen. Ein sichtbarer Füllbalken und der Wechsel zwischen Tastatur und Stift reichen. Bei Kit- oder MIDI-Wechsel nach tatsächlichem Spurtyp entscheiden. |
 | **Behalten** · GLO halten für Mixer, HOME + FX für Throws, HOME + ARP für Chord Learn, SEL lokal für „Was geht hier?“ | Der Direktgriff bleibt trainierbar. In Listen und Hilfe muss HOME trotzdem vor der lokalen Auswahl erkannt werden. |
 | **Erproben** · HOME als einzige Karte, über die linke Kante zurück, W2/W3 für verwandte Werkzeuge, rechte Kante zum Hören | Die Außenkanten findet man im Dunkeln. W2 und W3 sind ohne Hinweis schwer zu erraten. Deshalb Bild plus echte Tastenbeleuchtung testen. Bei Verwechslung zuerst das Bild ändern. |
 | **Erproben** · Einrasten und SELECT, mit und ohne Hinweistext | Für kleine Hände darf keine Spannweite erforderlich sein. Dieselben Ziele müssen auch über den sofortigen Griff funktionieren. Keine Bestätigung über einen vermeintlichen Druck auf einen Drehregler. |
@@ -61,7 +61,7 @@ Die drei Akkordsymbole unterscheiden sich über **Anzahl, Richtung und Basslinie
 | Zeitpunkt | Bild und Licht | Fallback ohne Farbe oder Bewegung |
 |---|---|---|
 | Bereitschaft | Aktive Sektion ruhig hell, auswählbare Ziele schwach. Auf der Klaviatur Skalenhinweis oder Kit-Bilder. | Spurzahl, Instrumentbild und Tastaturform bleiben stehen. |
-| Suche | HOME-Karte nach 180 ms, Mitte wächst bis zur Rastschwelle. Beim Durchdrehen genau eine zusätzliche Taste sanft von schwach nach hell und zurück. | Starker Rahmen auf der Karte, dieselbe Position auf dem Panel. |
+| Suche | Die HOME-Karte öffnet sich von der Mitte zu beiden Rändern. Beim Durchdrehen genau eine zusätzliche Taste sanft von schwach nach hell und zurück. | Starker Rahmen auf der Karte, dieselbe Position auf dem Panel. |
 | Berührung | Dieselbe Taste leuchtet in der kleinen Bildschirmklaviatur. Ein gedrehter Regler bewegt nur sein eigenes Bild. | Ein bis vier Punkte und Position entsprechen den Kappen. |
 | Auswahl | Hohle Ringe um gemerkte Noten, volle Punkte im gesetzten Step, bewegter Abspielstrich für den Sequencer. | Anzahl und Lage der Punkte bleiben unterscheidbar. |
 | Erfolg oder Sperre | Kurzer Haken am Ergebnis. Bei Sperre bleibt das alte Bild mit Schloss an der Ursache und einem möglichen Ausweg. | Ein unzulässiges Ziel wird nicht als Erfolg bestätigt. |
@@ -72,6 +72,19 @@ Die drei Akkordsymbole unterscheiden sich über **Anzahl, Richtung und Basslinie
 PLAY/STOP behält den rot-grünen gemeinsamen Puls mit Grundlicht. SEQ behält den vom Spieler bestätigten Taktverlauf im PLAY-Raster. Vier Regler bleiben hellblau, mint, gelb und orange. Ein zusätzlicher Suchpuls endet mit Auswahl oder Abbruch. Bei wartendem DROP gewinnt die Warnung, das Suchziel erhält nur einen ruhigen Rahmen. Mit Lights off bleibt der Bildschirm vollständig nutzbar. USB-Sprachausgabe meldet auf Wunsch einmal „Band, bass T2, keys T3“ statt jedes Blinken oder jeden Schlag vorzutragen.
 
 **Das Lernziel prüfen.** Einmal vormachen, dann ohne Sprechen nachmachen lassen. Zeige nacheinander einen einzelnen Ton, drei Töne, eine Folge und die Folge mit Bass. Danach in anderer Reihenfolge. Eine Person ohne Lesekenntnisse soll die vier Wege finden, T3 spielen, auf die alte Seite zurückkehren und einen Fehler selbst abbrechen können. Messen, wie oft sie zurückweicht, einen Hinweis braucht, eine falsche Seite oder eine schreibende Aktion auslöst. Keine Aussage über die Bedienbarkeit für Kinder, solange diese Probe mit Menschen fehlt.
+
+### Takte zeigen, die Eins hörbar machen
+
+**Ein Takt bleibt ein Takt, egal welches Tempo ich wähle.** Auf dem Gerät sollen Aufbau, Übergang, Schleife und Rücklauf in Takten und Zählzeiten erscheinen. Eine Haltegeste folgt der Hand und wird durch den Füllbalken erklärt. Ein Wechsel folgt der Musik und wird durch die Taktposition erklärt. Die Tastenerkennung bleibt auch im Stopp und bei einem Tempowechsel gleich.
+
+| Moment im [Hörbeispiel](https://heiah.github.io/HeiaH-Shroom/20-takte/) | Vorgeschlagene Anzeige am FM-1 | Was das Spiel sichtbar macht |
+|---|---|---|
+| Takt 8, Zählzeit 3, DROP vorgemerkt | `S2   BAR 8   · · ● ·   → S3` | Die dritte Position leuchtet. Das hohle Ziel wartet. |
+| Takt 8, Zählzeit 4 | `S2   BAR 8   · · · ●   → S3` | Letzte Zählzeit. Der Abbruch bleibt erreichbar. |
+| Takt 9, Zählzeit 1 | `S3   BAR 9   ● · · ·` | S3 wird ausgefüllt, der Pfeil verschwindet. Die Kick ist da. |
+| Takt 9, erstes „und“ | Der erste Punkt bleibt aktiv, der T3-Ton leuchtet dazu. | Der Ton fällt zwischen zwei Zählzeiten. Die Taktanzeige springt nicht vor. |
+
+Die Zahl ist die durchlaufende Songposition. In einer freien Scene ohne Song nur ab dem tatsächlichen Start zählen. Bei anderem Metrum dasselbe Raster wie im Sequencer verwenden. Im Stopp steht die Positionsanzeige. Der gemeinsame Grundpuls von PLAY/STOP darf weiterlaufen. Bei 92, 120 und 148 BPM prüfen, ob der Einsatz auf derselben musikalischen Position bleibt, auch bei einer Tempoänderung im letzten Takt. Den externen Taktgeber separat testen.
 
 ## 3 · Wie daraus ein Lied wird
 
@@ -168,4 +181,4 @@ Die Vergleichstabelle und der optionale Chromium-Test sind grün. `--strict`, ST
 
 **Was ich für die erste 0.5 priorisieren würde.** A bis D plus sichere Hinweise auf gemeinsame Patterns und eine aktuelle Anleitung. Der sichere Wechsel vom Klang über die Folge und den Bass zurück ist die musikalische Mindestprobe. Der bleibende Bühnenaufbau aus E ist sinnvoll, sobald die globale Rücknahme und der erste Schlag bewiesen sind. Bis dahin das bisherige Verhalten deutlich kennzeichnen. Keinen weiteren Stil, neuen Klangerzeuger oder zusätzlichen Shift-Modus dazwischenziehen.
 
-**Drei offene Entscheidungen für den Praxistest.** Reicht das Einrasten nach 650 ms oder wird es aus Versehen ausgelöst? Sind „Akkord greifen“, „Akkorde verbinden“ und „Band“ ohne Erklärung unterscheidbar? Ist bei laufender Musik klar, wann die Tasten das Instrument spielen und wann sie das sichtbare Werkzeug bedienen? Für jede Frage denselben Ablauf wiederholen und nur eine Sache am Gerät ändern. Erst danach die Belegung festschreiben.
+**Drei offene Entscheidungen für den Praxistest.** Lässt sich HOME bewusst einrasten, ohne dass es beim schnellen Griff aus Versehen passiert? Sind „Akkord greifen“, „Akkorde verbinden“ und „Band“ ohne Erklärung unterscheidbar? Ist bei laufender Musik klar, wann die Tasten das Instrument spielen und wann sie das sichtbare Werkzeug bedienen? Für jede Frage denselben Ablauf wiederholen und nur eine Sache am Gerät ändern. Erst danach die Belegung festschreiben.

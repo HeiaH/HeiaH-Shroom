@@ -8,7 +8,7 @@
 
 > **Vorsicht auf 0.4.26** · In der Host-Probe sprang der Neustart nach einem gestoppten DROP unerwartet zu S2. Solange du noch auf Throws bist, **vor STOP B11 CANCEL drücken**. W15 BACK geht auch und fährt den Aufbau zurück. Beide Wege hielten im Test S1. Am Gerät ist das noch zu prüfen.
 
-## Die erste Minute
+## Vom Klang zur Begleitung und zurück
 
 Du hältst auf T3 ein C. Gerade hast du am Filter gedreht. Jetzt willst du hören, ob eine andere Akkordfolge besser dazu passt. Und ob ein Bass auf T2 das Ganze zu voll macht. Anschließend möchtest du **genau den Filter von eben** wieder in der Hand haben.
 
