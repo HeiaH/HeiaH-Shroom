@@ -76,7 +76,7 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 #how{line-height:1.75}
 @media(max-width:600px){#tree button{gap:4px;padding:10px 5px;font-size:12px}#tree .sig{font-size:14px}#journey button{flex:1 0 42%;justify-content:flex-start}.twigs button{font-size:12px;padding:8px 4px;gap:4px}#guide{min-width:0}}
 </style>
-<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.26</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
+<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.27</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
 <div id="layout"><section id="map"><small>01　/　WÄHLE EINEN WEG</small><h1>Was möchtest du machen?</h1>
 <div id="legend"><b>Mein erster Song</b><p>Baue auf deinem FM-1 einen Song vom ersten Kick bis zum Live-Drop. Bestätige die Schritte selbst. Öffne zwischendurch ein Thema im Baum und kehre mit ↩︎ zurück. Dein Fortschritt bleibt in diesem Browser.</p>
 <div class="row"><button id="resume"></button><progress id="meter" aria-label="Kursfortschritt"></progress><span id="count"></span><button id="reset" aria-label="Fortschritt zurücksetzen">↺</button></div><span id="savehint"></span><div class="row" id="journey"></div>
@@ -102,7 +102,7 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 const data=[
 ['Orientierung','#aaf1c6',[
 ['Die HOME-Ebene finden','Lass die Klaviatur los, schließe Listen und beende die Aufnahme.',
-['home/home','!HOME','Halte HOME mindestens 0,18 s. Die Übersicht entspricht den zwei Tastenreihen.'],
+['home/home','!HOME','Halte HOME, bis die Karte erscheint. Die Übersicht entspricht den zwei Tastenreihen.'],
 ['home/edit','!HOME EDIT','Tippe bei gehaltenem HOME auf EDIT. Lass beide los. Du siehst jetzt die Klangparameter deiner Spur.'],
 ['home/home','!HOME','Halte HOME erneut. Lass nach Erscheinen der Übersicht ohne Auswahl los. Du bleibst auf der bisherigen Seite.']],
 ['Eine Spur wählen','Starte in Steps. Die Beispiele verwenden die Standardbelegung eines neuen Projekts.',
@@ -132,11 +132,11 @@ const data=[
 ['Bass & Melodie','#99d4ff',[
 ['Mit zwei Daumen spielen','Eine tonale Spur in Steps, REC aus.',
 ['gridplay/play','ALGO','Drehe ALGO auf T2. Steht bereits PLAY im Raster, spiele sofort.'],
-['gridplay/hold','!SEQ','Nur bei WRITE hältst du SEQ allein 0,5 s bis PLAY erscheint. Lass los.'],
+['gridplay/hold','!SEQ','Nur bei WRITE hältst du SEQ allein, bis PLAY erscheint. Lass los.'],
 ['gridplay/play','W3 W5 W7','Spiele A, C und E. Die Skala leuchtet schwach, Grundtöne heller.']],
 ['Einen Basslauf setzen','T2 in Steps, Latch und REC aus. Die Bilder zeigen Ausschnitte des Workshop-Basslaufs.',
 ['choose','SEQ W3','Tippe SEQ zweimal schnell. Tippe W3 für A.'],
-['gridplay/write','SEQ','Tippe SEQ einmal. Falls PLAY erscheint, halte SEQ 0,5 s bis WRITE und lass los.'],
+['gridplay/write','SEQ','Tippe SEQ einmal. Falls PLAY erscheint, halte SEQ bis WRITE und lass los.'],
 ['bass','W3 W7','Setze A mit W3 und W7 auf Step 3 und 7.'],
 ['bass','SEQ W7 W6','Für E wiederhole den Weg. Zweimal SEQ, dann W7, einmal SEQ, in WRITE W6.'],
 ['bass','PLAY','Tippe PLAY. Wiederhole den Weg mit W2 für G auf W11 und W15, dann W6 für D auf W14.']],
@@ -147,7 +147,7 @@ const data=[
 ]],
 ['Akkorde & Arp','#c3adff',[
 ['Einen Step bearbeiten','T3 mit polyphonem Sound. Player, gelernter Griff und REC aus. Jede Änderung gilt sofort.',
-['gridplay/write','!SEQ','In Steps bei PLAY die SEQ-Taste 0,5 s halten. Bei WRITE direkt weiter.'],
+['gridplay/write','!SEQ','In Steps bei PLAY die SEQ-Taste bis WRITE halten. Bei WRITE direkt weiter.'],
 ['chordedit/chord','!W1 SEQ','Halte Step 1 auf W1 und tippe SEQ einmal. Lass beide los. Bereits gesetzte Töne bleiben erhalten.'],
 ['chordedit/chord','W5 W7 W9 W11','Auf leerem Step C4, E4, G4 und B4 einzeln antippen. Erneutes Tippen entfernt einen Ton.'],
 ['chordedit/grid','SEQ','Tippe SEQ einmal zum Verlassen. CM7 ist die Kurzform von Cmaj7.']],
@@ -157,7 +157,7 @@ const data=[
 ['amin','W3 W5 W7','Tippe A3, C4 und E4 einzeln an. Jetzt ist A-Moll vorgemerkt.'],
 ['place','SEQ','Tippe SEQ einmal. Falls noch PLAY angezeigt wird, halte SEQ bis WRITE.'],
 ['latch/chords','W1 W9','Tippe auf zwei freie Steps, etwa W1 und W9. Beide spielen denselben Akkord.']],
-['Mit einem Finger verschieben','T3 polyphon, Player und REC aus. CHORD LEARN gilt pro Spur für die aktuelle Sitzung.',
+['Mit einem Finger verschieben','T3 polyphon, Player und REC aus. CHORD LEARN gilt pro Spur bis zum nächsten Laden oder neuen Projekt. Speichern und Spurwechsel behalten den Griff.',
 ['home/home','!HOME ARP','Halte HOME und tippe ARP. Lass beide los.'],
 ['templates/maj7','W5 SELECT','Tippe W5 für C4. Drehe SELECT vier einzelne Klicks nach rechts bis Cmaj7.'],
 ['grip/learn','W11','Tippe W11 für B4 erneut an. Es bleiben C, E und G.'],
@@ -188,12 +188,12 @@ const data=[
 ['Eine Scene wechseln','Die Bilder stammen aus einem vorbereiteten Song mit mehreren Scenes.',
 ['scene1','HOME','Tippe HOME kurz bis Arrange erscheint.'],
 ['scene1','W1 PLAY','Wähle im Stopp W1 für Scene 1 und tippe PLAY.'],
-['navigation/queued','W2','Tippe während der Wiedergabe W2 für Scene 2. Die Zielanzeige zeigt den bevorstehenden Wechsel.']],
+['navigation/queued','W2','Tippe während der Wiedergabe W2 für Scene 2. Die Zielanzeige zeigt den bevorstehenden Wechsel. STOP verwirft die Vormerkung. Im Stopp wählst du die Scene direkt.']],
 ['Einen Drop aufbauen','Beispiel mit vorbereitetem Aufbau in Scene 3 und Bass-Einsatz in Scene 4.',
 ['scene3','W3 PLAY','Auf Arrange im Stopp W3 wählen und PLAY tippen.'],
 ['throws/idle','!HOME FX','Halte HOME und tippe FX. Lass beide los. Du bist auf Throws.'],
 ['target','PRESETS K1','Drehe PRESETS auf Ziel S4 und K1 Build langsam nach rechts.'],
-['dropping','!W5 W16','Optional W5 für den Snare-Wirbel halten. Vor der Eins W16 antippen. Beim Wechsel W5 loslassen.'],
+['dropping','!W5 W16','Optional W5 für den Snare-Wirbel halten. Vor der Eins W16 antippen. Beim Wechsel W5 loslassen. STOP vor der Eins verwirft den DROP. Mit B11 CANCEL läuft die aktuelle Scene weiter.'],
 ['scene4','HOME','Die Makros gehen beim Wechsel zurück. Tippe HOME, um die Scene auf Arrange zu prüfen.']],
 ['Ein Makro zuweisen','In Throws. Ein vorgemerkter DROP wird beim Öffnen dieser Matrix abgebrochen.',
 ['throws/idle','!HOME FX','Halte HOME und tippe FX. Lass beide los.'],
@@ -209,15 +209,15 @@ data[4][2].push(['Preset sicher wechseln','Teste das nur auf einer Übungsspur.'
 ['home/edit','!HOME EDIT','Halte HOME, tippe EDIT und lass beide los. Ändere einen Klangparameter mit K1.'],
 ['guide/guard','PRESETS','Drehe PRESETS. Bei EDITED bleibt der Klang erhalten. Willst du ihn behalten, hör hier auf.'],
 ['guide/guard','PRESETS','Nur zum Wechseln kurz pausieren und nach 0,25 bis 2,5 Sekunden erneut drehen. Das ersetzt deinen bearbeiteten Klang.']])
-data[5][2].push(['Den Wechsel timen','Bei 120 BPM und 4/4 dauern zwei Takte vier Sekunden.',
+data[5][2].push(['Den Wechsel timen','Zähle zwei Takte im 4/4-Takt. Das Tempo kannst du frei wählen.',
 ['scene1','HOME SEL','Tippe HOME bis Arrange erscheint, danach SEL.'],
 ['guide/quant','SELECT ALGO','Wähle SWITCH SCENES AT mit SELECT. Drehe ALGO auf 2 bars. Auch beat, next bar, T1 end und 4 bars stehen zur Wahl.'],
-['navigation/queued','HOME W1 PLAY W2','Zurück mit HOME. Im Stopp W1 wählen, PLAY drücken und nach einer Sekunde W2 einmal antippen. Scene 2 beginnt auf der Eins von Takt drei. Zweimal tippen springt sofort.']])
+['navigation/queued','HOME W1 PLAY W2','Zurück mit HOME. Im Stopp W1 wählen, PLAY drücken und auf die Drei in Takt 1 W2 einmal antippen. Scene 2 beginnt auf der Eins von Takt drei. Zweimal tippen springt sofort.']])
 data[2][2].push(['PLAY oder WRITE?','Auf einer tonalen Spur in Steps. Die 16 Felder bleiben in beiden Modi sichtbar.',
 ['gridplay/play','ALGO','Drehe ALGO auf T2. Bei PLAY hörst du mit den weißen Tasten direkt den Klang. REC muss aus sein.'],
-['gridplay/hold','!SEQ','Halte SEQ allein eine halbe Sekunde, bis die Anzeige wechselt. Lass los. Der Modus bleibt bestehen.'],
+['gridplay/hold','!SEQ','Halte SEQ allein, bis sich die Linie ganz öffnet und die Anzeige wechselt. Lass los. Der Modus bleibt bestehen.'],
 ['gridplay/write','W1','Bei WRITE setzt ein Tipp auf W1 die vorgemerkte Note auf Step 1. Auf einem belegten Step löschst du den Treffer.'],
-['gridplay/play','!SEQ','Halte SEQ bei WRITE erneut eine halbe Sekunde für PLAY. Für die Piano Roll tippe stattdessen zweimal kurz.']])
+['gridplay/play','!SEQ','Halte SEQ bei WRITE erneut, bis PLAY erscheint. Für die Piano Roll tippe stattdessen zweimal kurz.']])
 data[5][2].push(['Eine Spur stummschalten','In Arrange gilt Mute pro Scene. Mit GLO erreichst du die globalen Mixer-Mutes.',
 ['scene2','HOME','Tippe HOME, bis Arrange erscheint. Prüfe, welche Scene gerade aktiv ist.'],
 ['scene2','B2','Tippe die zweite schwarze Taste für T2. War der Bass aktiv, bleibt er jetzt stumm. Nochmal tippen hebt das auf.'],
@@ -253,11 +253,11 @@ data[5][2].push(['Spannung auflösen','Starte in Harmony Jazz ii V I in C mit W1
 ['tension/resolve','!B11 PRESETS W1 K2 K3','Halte B11 weiter. Wähle eine weitere freie Zeile. Tippe W1 zweimal für Only1. K2 einen Klick links von DrFilt auf Resolve, K3 auf +100. Lass B11 los.'],
 ['tension/tension','K1','Drehe Build bis 100. Beim nächsten Akkord hörst du G7b9.'],
 ['tension/resolve','W1 K1','Tippe W1 vor der Eins und drehe Build zurück. Auf der Eins hörst du C-Dur für einen Takt. Die nächste Scene hat Vorrang.']])
-const notes=(im,rows)=>rows.map(([pitch,name,...keys])=>[im,'SEQ '+pitch+' SEQ '+keys.join(' '),'Tippe zweimal SEQ, dann '+pitch+' für '+name+'. Einmal SEQ zurück. Bei PLAY im Raster halte SEQ 0,5 s bis WRITE. Setze den Ton auf '+keys.join(' und ')+'.'])
+const notes=(im,rows)=>rows.map(([pitch,name,...keys])=>[im,'SEQ '+pitch+' SEQ '+keys.join(' '),'Tippe zweimal SEQ, dann '+pitch+' für '+name+'. Einmal SEQ zurück. Bei PLAY im Raster halte SEQ bis WRITE. Setze den Ton auf '+keys.join(' und ')+'.'])
 function chords(im){return [['W3 W5 W7','A-Moll','W1','W8'],['W2 W4 W6','G-Dur','W9','W16']].flatMap(([keys,name,start,end])=>[
 ['latch','SEQ K4','Für '+name+' zweimal SEQ tippen. K4 einmal links zum Leeren, dann einmal rechts auf Latch on. Falls Groove erscheint, schalte zuerst den Player unter ARP mit K1 aus und kehre mit SEQ zu Steps zurück.'],
 [name=='A-Moll'?'amin':'latch',keys,'Tippe '+keys.split(' ').join(', ')+' einzeln an. Alle drei Töne von '+name+' bleiben ausgewählt.'],
-[im,'SEQ '+start,'Einmal SEQ zurück. Falls PLAY erscheint, halte SEQ 0,5 s bis WRITE. Tippe '+start+' einmal an.'],
+[im,'SEQ '+start,'Einmal SEQ zurück. Falls PLAY erscheint, halte SEQ bis WRITE. Tippe '+start+' einmal an.'],
 [im,'!'+start+' '+end,'Halte jetzt '+start+', tippe '+end+' an und lass los. Die Linie muss acht Steps lang sein.']])}
 const course=[
 ['Beat','Beginne mit einem leeren Übungsprojekt in der Standardbelegung. REC aus, Transport gestoppt. Sichere vorhandene Projekte vorher.',

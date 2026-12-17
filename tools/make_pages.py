@@ -365,7 +365,7 @@ def card_install(card, version, out, page, lib, boot, boot_name):
 
 def publish_installers(out):
     """Keep the hardware test links pinned to the exact packages in the register."""
-    for version in ("0.4.24", "0.4.25", "0.4.26"):
+    for version in ("0.4.24", "0.4.25", "0.4.26", "0.4.27"):
         archive = SRC / "docs" / "downloads" / f"SHROOM-{version}-standard.zip"
         folder = out / "install" / version
         folder.mkdir(parents=True, exist_ok=True)

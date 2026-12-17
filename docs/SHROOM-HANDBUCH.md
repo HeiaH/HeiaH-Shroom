@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.26, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.27, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## Harmony Conductor
 
@@ -9,9 +9,9 @@
 ### Zum ersten Mal hören
 
 1. Nimm ein leeres Übungsprojekt in C, stoppe die Wiedergabe und lass REC aus. Halte HOME, tippe SEL und lass beide los. Von **Live Pitch** aus drehe SELECT **einen Klick nach links**. Oben steht **Harmony** mit **Out T4**.
-2. Lass **Jazz · ii V I · Orig** stehen. Tippe die letzte weiße Taste **W16** dreimal mit etwas Abstand. Du hörst Dm7, G7 und Cmaj7. Jeder Tipp spielt den nächsten Akkord etwa eine Sekunde.
+2. Lass **Jazz · ii V I · Orig** stehen. Tippe die letzte weiße Taste **W16** dreimal mit etwas Abstand. Du hörst Dm7, G7 und Cmaj7. Jeder Tipp spielt den nächsten Akkord kurz an.
 3. Drehe **K4 auf 1/4** und tippe **W9**. Die Folge in C belegt Platz 1. Tippe die vorletzte schwarze Taste **B10 zweimal** und drehe **PRESETS drei Klicks nach links**. Oben steht Am. Prüfe mit W16 nacheinander Bm7b5, E7b9 und Am9.
-4. **W9** hängt diese Folge an. **W14** startet die ganze Kette. Hör zu, wie das G♯ im E7b9 nach A zieht. Bei 120 BPM dauert ein Durchlauf drei Sekunden. Mit **W15** hörst du wieder nur dein normales Projekt. **PLAY/STOP** stoppt die Wiedergabe.
+4. **W9** hängt diese Folge an. **W14** startet die ganze Kette. Hör zu, wie das G♯ im E7b9 nach A zieht. Bei K4 auf 1/4 dauert die Folge sechs Viertel. Im 4/4-Takt beginnt der nächste Durchlauf auf der Drei des zweiten Takts. Mit **W15** hörst du wieder nur dein normales Projekt. **PLAY/STOP** stoppt die Wiedergabe.
 
 ### Was du veränderst
 
@@ -116,12 +116,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ## 1 · Installieren und zurück
 
-- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Am Gerät
-  bestätigt ist bisher nur Standard 0.4.7b.
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.27 steht der Gerätetest noch aus.
 - **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
   Firmware-Datei griffbereit halten.
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
-  > ⚠ **Offen (Q9):** aktuelle Adresse von Installer und Emulator.
+  [Standard 0.4.27 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/wegweiser.html)
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
   fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
   die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
@@ -176,6 +175,7 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 - Nur bei aktiver Aufnahme entstehen im Live-Modus Steps. Bei laufender Wiedergabe REC mindestens 0,4 Sekunden
   halten und zum Beenden loslassen. **Kurz antippen lässt die Aufnahme weiterlaufen.** Zum Stoppen erneut REC drücken.
   Den Aufnahmemodus wählst du im Stillstand mit REC + K4.
+- Hältst du beim Aufnehmen eine Taste über einen Scene- oder Pattern-Wechsel, landet die Notenlänge beim Loslassen im ursprünglichen Pattern. Das gilt auch beim Wechsel auf „–“. Eine dort neu gespielte Note schreibt nichts ins verborgene P1.
 - Ein Drehregler oder eine andere Taste bricht einen angefangenen Doppeltipp ab.
 
 ### Was OCT macht
@@ -266,7 +266,7 @@ Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Pl
 
 In LIVE KEYS siehst du beim Spielen die gedrückte Taste gelb und die weiteren Grifftöne im sichtbaren Bereich grün. Bei einem einzelnen gespeicherten Auslöser zeigt die Piano Roll auch die abgeleiteten Töne. Die Step-Zelle zeigt bei erkannten Akkorden einen Kurznamen wie CM7 für Cmaj7. Im Step selbst bleibt nur der Auslöser gespeichert. Schaltest du den Griff aus, hörst du wieder die einzelne Note.
 
-Der Griff gilt pro Spur für die laufende Sitzung. Nach dem Laden eines Projekts oder einem Neustart musst du ihn neu eingeben. ARP zerlegt den Griff, Strum nutzt seine Roll-Einstellung. Bei Hold und Random steht der Editor nicht zur Verfügung. Die Zahl hörbarer Stimmen hängt vom Klang und der verfügbaren Polyphonie ab.
+Beim Speichern und beim Spurwechsel bleibt der Griff aktiv. Laden, ein neues Projekt und ein Neustart beenden die Sitzung. Dabei werden gelernte Griffe und Latch-Auswahlen verworfen. Auch K3 kann einen alten Griff danach nicht zurückholen. Bereits gespeicherte Mehrton-Steps bleiben erhalten. ARP zerlegt den Griff, Strum nutzt seine Roll-Einstellung. Bei Hold und Random steht der Editor nicht zur Verfügung. Die Zahl hörbarer Stimmen hängt vom Klang und der verfügbaren Polyphonie ab.
 
 ### K4-Latch in LIVE KEYS
 
@@ -305,7 +305,7 @@ schematisch, maßgeblich sind die Zahlen.
   groß die aktive Scene, darunter Vorwahl und Restbeats. Weiß wählt Scenes, Schwarz mutet Spuren.
   Eine freie weiße Taste übernimmt die Pattern-Zuordnung der aktuellen Scene. Die neue Scene startet ohne MOD.
 - **Scene-Wechsel bei laufender Wiedergabe:** Arrange → SEL → **SWITCH SCENES AT**. Mit ALGO wählst du *next bar*, *T1 end*, *beat*, *2 bars* oder *4 bars*. *beat* wechselt auf der nächsten Viertelnote oder am früheren Taktanfang. Die längeren Raster zählen ab Transportstart. Ein zweiter Tipp auf die vorgemerkte Scene wechselt sofort. Bei gestoppter Wiedergabe wechselt der erste Tipp direkt.
-- **Zum Ausprobieren** bei 120 BPM und 4/4 auf *2 bars* stellen. PLAY starten, nach einer Sekunde die zweite Scene antippen. Sie kommt bei Sekunde vier.
+- **Zum Ausprobieren** in 4/4 auf *2 bars* stellen. PLAY starten, auf die Drei im ersten Takt die zweite Scene antippen. Sie kommt auf der Eins von Takt 3. STOP verwirft vorgemerkte Scene-Wechsel auf allen fünf Rastern. Eine danach gewählte Scene bleibt gültig.
 - **KEY GLOW** findest du unter GLO → SEL → Settings → Screen. Mit ALGO wählst du *normal*, *bright* oder *off* für das Grundlicht. Angeschlagene Tasten bleiben bei eingeschalteten LIGHTS sichtbar. *bright* hebt die schwachen Tasten auf die mittlere Stufe, dadurch entfällt der Helligkeitsunterschied zum Grundton.
 - **PRESETS** warnt beim Durchblättern nach einer Änderung der Spurparameter mit *EDITED*. Lass den Regler kurz ruhen. Nach 0,25 bis 2,5 Sekunden erneut drehen übernimmt den Wechsel. Zum Abbrechen den Regler in Ruhe lassen. Dieser Schutz gilt für das Drehen durch Sounds, andere Ladewege bleiben unverändert.
 - **HOME** zeigt derzeit nicht verfügbare Kombinationen abgedunkelt, etwa ARP auf der Drumspur.
@@ -347,7 +347,7 @@ Halte CANCEL (26) und wähle mit PRESETS eine Matrixzeile. Lies von links nach r
 DROP braucht laufende Wiedergabe, eine andere Ziel-Scene und ausgeschalteten Songbetrieb. Sonst erscheint
 „play a different scene“.
 Warte nach BACK einen Beat. Während des Rücklaufs sind DROP, Makros und Throws gesperrt.
-Ein zweiter Druck auf einen vorgemerkten DROP beschleunigt den Wechsel nicht.
+Ein zweiter Druck auf einen vorgemerkten DROP beschleunigt den Wechsel nicht. STOP vor der Eins verwirft den DROP, auch bei MIDI-STOP. Nach dem Neustart musst du ihn neu vormerken. Mit B11 CANCEL kannst du die laufende Scene ohne Unterbrechung weiterspielen.
 
 ### Die vier Makros
 

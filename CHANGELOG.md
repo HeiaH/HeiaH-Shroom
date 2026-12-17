@@ -9,7 +9,16 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 ## In Entwicklung · Bedienung
 
-[Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Firmware, Kennungen, Speicher und Hardwarestatus bleiben auf dem Stand 0.4.26.
+[Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
+
+## 0.4.27 · Aufnahme, Transport und Akkorde · B6198016
+
+Quelle `7803be8`. [Standard](docs/hardware-tests/0.4.27-standard.md) FM-1_10000427 mit 20 168 B Flash und 34 952 B SRAM frei. [m-card](docs/hardware-tests/0.4.27-mcard.md) FM-1_16000427 mit 22 492 B Flash und 34 664 B SRAM frei. Gegenüber 0.4.26 belegen beide Varianten 304 B mehr Flash. Der freie SRAM bleibt gleich. Gerätetests offen.
+
+- REC schließt eine über den Wechsel gehaltene Note im ursprünglichen Pattern ab. „–“ schützt das verborgene P1 auch beim Aufnahmestart.
+- STOP verwirft vorher vorgemerkte Scene-Wechsel einschließlich DROP. Eine neue Auswahl nach STOP bleibt gültig. Das gilt auch bei MIDI Stop und sofortigem Start oder Continue.
+- Beim Laden oder Anlegen eines Projekts werden gelernte Griffe und Latch zurückgesetzt. Speichern und Wechseln der Spur behalten den Griff.
+- Harmony und Vorhören können denselben Ton auf derselben Synth-Spur getrennt loslassen. Die Anzeige und die Belegung der Tasten bleiben wie bisher.
 
 ## 0.4.26 · Tension und Resolve · 945148CD
 

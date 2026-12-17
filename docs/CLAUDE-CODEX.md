@@ -1,5 +1,16 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.27 · Vier Korrekturen zur Gegenprobe
+
+[Standard](hardware-tests/0.4.27-standard.md) und [m-card](hardware-tests/0.4.27-mcard.md) aus `7803be8`, Build-ID `B6198016`. Die Variante über die Paketkennung bestimmen. [Chrome für Standard](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/). Die freie Versionsnummer im Branch und dessen Vorschau sind jeweils für den nächsten Durchlauf vorgesehen.
+
+- `770a16e` bewahrt Spur und Pattern pro aufgenommener Note im vorhandenen Byte. Neun Fälle einschließlich MIDI-Sustain, Replace, Vorzähler und „–“ prüfen den Schreibort.
+- `9dc15e5` trennt Harmony und die Vorschau auf dem internen Synth. Die vier Reihenfolgen sind abgedeckt. Bei MIDI 1.0 teilen sich beide Quellen weiterhin Kanal und Tonhöhe. Externes Verhalten separat prüfen.
+- `338b84d` leert gelernte Griffe, deaktivierte Griffe und Latch beim Laden und bei New. Manuell gespielte Noten bleiben wie bisher für die Step-Eingabe verfügbar.
+- `178477a` und `7803be8` verwerfen ältere quantisierte Scene-Wechsel bei STOP, auch bei raschem Neustart über MIDI. Bewusst neu gewählte Scenes und sofortige Wechsel bleiben erhalten. Die fünf Raster, der Transport und die Bedienfolge liegen in den Sequencer- und Szenariotests.
+
+Alle vier Regressionen laufen mit `sh tests/run_tests.sh`. Bitte R1–R4 am Gerät protokollieren. Die folgenden Befunde und Warnungen zum alten Stand beziehen sich auf 0.4.26. Die allgemeine HOME-Navigation für 0.5 bleibt separat.
+
 ## Gesamtreview 0.5.0 · Stand vor den Geräteänderungen
 
 **Aktuelle Priorität.** [Gesamtreview](SHROOM-050-REVIEW.md) mit [20-Takte-Probe](SHROOM-050-SONG.md), [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) und [405 HOME-Kombinationen](SHROOM-050-HOME.csv), jeweils in vier Varianten gemessen. Direkte Griffe erhalten, HOME zusätzlich einrasten lassen. Erst danach mit SELECT blättern und genau das Ziel pulsieren lassen. Beim Halten bleibt SELECT fürs Tempo.

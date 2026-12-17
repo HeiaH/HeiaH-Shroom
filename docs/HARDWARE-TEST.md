@@ -92,6 +92,17 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B8 | Throws/Matrix: Makro anlernen, BACK fährt zurück | | |
 | B9 | Workshop „Erste Nacht“ bis zum Live-Drop durchgespielt | | |
 
+## Seit 0.4.27 · Vier Prüfungen am Instrument
+
+Nur mit gesicherten Übungsprojekten arbeiten. Ein Test im Simulator ist keine Bestätigung am Gerät. Bei einer Abweichung die Scene, das Pattern, die Zählzeit, die Eingangsquelle und den letzten Tastengriff notieren.
+
+| Nr. | Versuch und erwartetes Ergebnis | Ergebnis | Notiz |
+|---|---|---|---|
+| R1 | Zwei Übungs-Scenes in 4/4 vorbereiten. T3 in S1 auf P2 und in S2 auf „–“. In P1 einen kurzen C4-Step als Kontrolle setzen. Mit Overdub im letzten Viertel von S1 ein C4 an derselben Step-Position aufnehmen und über die Eins von S2 halten. Erst den Ton loslassen, dann REC beenden. Nur P2 enthält die längere Note. P1 bleibt unverändert. Mit zwei aktiven Patterns wiederholen. | ➖ | |
+| R2 | S1 spielen, HOME + FX, mit PRESETS S2 wählen. Auf die Zwei W16 DROP drücken, auf die Drei STOP. Neu starten. S1 bleibt über die nächste Eins hinaus aktiv. Anschließend W16 erneut drücken. Jetzt kommt S2 auf der nächsten Eins. Auch bei MIDI Stop und Start oder Continue prüfen. | ➖ | |
+| R3 | Übungsprojekt A auf T3 mit polyphonem Klang und Player Off. Mit SEQ + ARP die Töne C4, E4 und G4 lernen, mit K1 übernehmen. Nach Speichern und Spurwechsel spielt eine Taste den Griff. Projekt B laden. Auf T3 spielt eine Taste nur einen Ton. SEQ + ARP und K3 rechts holt den alten Griff nicht zurück. Auch mit einem neuen Übungsprojekt prüfen. | ➖ | |
+| R4 | Auf T4 einen polyphonen Klang mit langem Sustain verwenden. Harmony auf T4 mit Cmaj7 laufen lassen. C4 auf T4 im Akkordeditor vorhören und wieder lösen. Die Akkordstimme bleibt bis zum Akkordwechsel stehen. Umgekehrte Reihenfolge und externes MIDI separat prüfen. | ➖ | |
+
 ## Speichern und Wiederherstellen
 
 | # | Schritt | Ergebnis | Notiz |

@@ -1,5 +1,7 @@
 **In Planung** · [Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Masterplan 0.5.0](SHROOM-050-MASTERPLAN.md) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Interaktive Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Erster Entwurf](SHROOM-WORKFLOW-PLAN.md). Die vorgeschlagenen Gesten sind in der Firmware noch nicht aktiv.
 
+0.4.27 · Aufnahmen über Scene-Grenzen, DROP nach STOP, gelernte Griffe nach Projektwechsel und gemeinsamer Ton bei Harmony und Vorschau korrigiert. [Vier Geräteproben](hardware-tests/0.4.27-standard.md) offen. Die Symbolsuche bleibt ein Browserentwurf.
+
 0.4.26 · [Tension und Resolve](SHROOM-HANDBUCH.md#tension-und-resolve) als optionale Matrixziele. [Gerätetest offen](hardware-tests/0.4.26-standard.md).
 
 0.4.25 · [Band](SHROOM-HANDBUCH.md#band) mit Smart Bass, sechs Voicings und Scene-Links. HOME + SEL loslassen, SELECT zwei Klicks nach links. [Mitmachen](wegweiser.html#3-7-0) · [Gerätetest offen](hardware-tests/0.4.25-standard.md).

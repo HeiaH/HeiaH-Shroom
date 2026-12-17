@@ -6,11 +6,11 @@
 
 Zähle **1 und 2 und 3 und 4 und**. Die Kick markiert die Zahlen. Die Hi-Hat spielt auf jedem „und“. In Takt 9 spielt T3 die ersten drei „und“ mit. Auf dem letzten hörst du die Hi-Hat allein im Vordergrund. Wechsle im Player zwischen 92, 120 und 148 BPM. Deine Position im Takt bleibt erhalten.
 
-## Heute spielbar mit 0.4.26
+## Spielbar mit 0.4.26 und 0.4.27
 
 Nimm ein leeres Übungsprojekt mit dem Standardkit, C-Dur, 4/4 und 16 Steps pro Takt. Arbeite zunächst im Stopp. **HOME** öffnet Arrange, dort stellt **K1** das Tempo auf 120. **W** zählt die weißen und **B** die schwarzen Tasten jeweils von links. **ALGORITHM** wählt die Spur.
 
-> **REC aus lassen.** Im Sequencer-Test konnte eine über den Scene-Wechsel gehaltene Aufnahmenote beim Loslassen das falsche Pattern verändern. Für dieses Stück genügen Steps und Scene-Links.
+> **REC aus lassen.** In 0.4.26 konnte eine über den Scene-Wechsel gehaltene Aufnahmenote beim Loslassen das falsche Pattern verändern. 0.4.27 korrigiert das im Simulator. Für dieses Stück genügen Steps und Scene-Links.
 
 ### 1 · Erst den vollen Groove bauen
 
@@ -64,7 +64,7 @@ Nun in **Arrange** jede Scene einmal anwählen und die genannten schwarzen Taste
 | Takt 16 | In Arrange W5 antippen. | Ab Takt 17 kommen Bass und Beat mit Clap und dichteren Hi-Hats zurück. |
 | Ende von Takt 20 | Nach der letzten Hi-Hat stoppen. | Das Stück ist zu Ende. |
 
-Wenn du den vorgemerkten DROP abbrechen willst, auf Throws **vor STOP B11 CANCEL** tippen. W15 BACK fährt zusätzlich die Makros zurück. In 0.4.26 kann ein vorgemerkter DROP ohne vorheriges CANCEL oder BACK beim Neustart noch die Ziel-Scene auslösen.
+Wenn du den vorgemerkten DROP abbrechen willst, auf Throws **vor STOP B11 CANCEL** tippen. W15 BACK fährt zusätzlich die Makros zurück. In 0.4.26 kann ein vorgemerkter DROP ohne vorheriges CANCEL oder BACK beim Neustart noch die Ziel-Scene auslösen. Ab 0.4.27 verwirft auch STOP den vorgemerkten Wechsel.
 
 **Song.** Im Stopp von Arrange mit SELECT auf **Song** wechseln. Bei leerem Song W1 bis W5 der Reihe nach tippen. Jede Taste fügt hier einen Slot ein. Mit K1 die Slots durchgehen und mit K3 jeweils vier Takte einstellen. K4 auf Stop, K1 zurück zu Slot 1, **SAVE** kurz drücken und PLAY starten. Die fünf Besetzungen sind gespeichert. Die von Hand gefahrenen Makros aus dem Live-Durchgang sind im Song nicht aufgezeichnet. Im Songbetrieb bestimmt der Song den Wechsel, W16 DROP ist gesperrt.
 
@@ -72,7 +72,7 @@ Wenn du den vorgemerkten DROP abbrechen willst, auf Throws **vor STOP B11 CANCEL
 
 ## So ist das Hörbeispiel entstanden
 
-Die [Host-Probe](../tests/host/shroom_song.xy) baut das Stück im Standard-Simulator von 0.4.26 auf, speichert es im simulierten Projektplatz und lädt es neu. Der Test setzt Patterns, Scenes und Song mit Host-Befehlen. Er prüft für jeden Takt die Scene, den Grundton und die Bassnote oder Basspause sowie am Ende den automatischen Stopp. Bei 92, 120 und 148 BPM waren jeweils 117 Prüfungen grün. Der Test deckt die manuelle Performance und die Hardware noch nicht ab.
+Die [Host-Probe](../tests/host/shroom_song.xy) baut das Stück im Standard-Simulator von 0.4.26 auf, speichert es im simulierten Projektplatz und lädt es neu. Der Test setzt Patterns, Scenes und Song mit Host-Befehlen. Er prüft für jeden Takt die Scene, den Grundton und die Bassnote oder Basspause sowie am Ende den automatischen Stopp. Bei 92, 120 und 148 BPM waren jeweils 117 Prüfungen grün. Die Renderings und MIDI-Ereignisse von 0.4.27 Standard stimmen in allen drei Tempi bytegenau mit 0.4.26 überein. Der Test deckt die manuelle Performance und die Hardware noch nicht ab.
 
 Mit gebautem Standard-Host vom Repository aus in einen frischen Ausgabeordner rendern. Für eine andere Geschwindigkeit in einer Kopie der Probe die Zeile `bpm 120` anpassen. Jede Fassung wurde separat gerendert. Das Hörbeispiel enthält den gespeicherten Song ohne Live-Makros.
 
@@ -91,4 +91,4 @@ ffmpeg -i "$out/twenty.wav" -af volume=17dB -b:a 128k "$out/120.mp3"
 | Ein Akkord soll sich erst beim Drop ändern | Stift für den Entwurf, Dreieck für die laufende Folge und Uhr für den vorgemerkten Start. | Den Platz im Lauf öffnen und ändern, ohne die Begleitung zu unterbrechen. |
 | Der Übergang sitzt noch nicht | Schleifenpfeil über der Grenze zweier Song-Slots als sichtbarer Hinweis auf SEQ + PLAY. | Dieselben sechs Takte zweimal üben, ohne den ganzen Song neu zu starten. |
 
-Der entscheidende Hörtest folgt nach dem erneuten Laden des Übungsprojekts. Stimmen Akkordfolge, Pausen und die zusätzliche Clap auf S5 noch? Für diese Probe benutzen wir gespeicherte Töne und die Harmony-Kette. Ein mit CHORD LEARN gelernter Griff ist kein gespeicherter Mehrton-Step. Er blieb in der Host-Probe sogar nach dem Laden eines anderen Projekts aktiv. Vor dem Vergleich den Griff abschalten oder nach gesichertem Speichern neu starten.
+Der entscheidende Hörtest folgt nach dem erneuten Laden des Übungsprojekts. Stimmen Akkordfolge, Pausen und die zusätzliche Clap auf S5 noch? Für diese Probe benutzen wir gespeicherte Töne und die Harmony-Kette. Ein mit CHORD LEARN gelernter Griff ist kein gespeicherter Mehrton-Step. In 0.4.26 blieb er in der Host-Probe sogar nach dem Laden eines anderen Projekts aktiv. 0.4.27 löscht die Griffe beim Laden. Vor dem Vergleich den Griff abschalten oder nach gesichertem Speichern neu starten.
