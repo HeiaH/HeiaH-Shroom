@@ -508,6 +508,7 @@ def main(pkg, version, out, card=None):
     (out / "throws").mkdir()
     shutil.copy(SRC / "docs" / "throws.html", out / "throws" / "index.html")
     shutil.copy(SRC / "docs" / "harmony.html", out / "harmony.html")
+    shutil.copy(SRC / "docs" / "heimweg.html", out / "heimweg.html")
     shutil.copy(SRC / "docs" / "wegweiser.html", out / "wegweiser.html")
     (out / "drumleiste").mkdir()
     shutil.copy(SRC / "docs" / "drumleiste.html", out / "drumleiste" / "index.html")
