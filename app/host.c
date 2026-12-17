@@ -2215,6 +2215,23 @@ static int song_cmd(const char *cmd)
                 if (vel > st->vel)
                     st->vel = (uint8_t)vel;
             }
+    } else if (!strcmp(cmd, "chordname")) {         /* SHROOM: chordname NAME N1 N2 [N3 ..]: the chord editor names
+                                                      * the notes NAME ("-": no name) */
+        extern const char *pages_chord_name(const uint8_t *notes, int n, char *out);
+        uint8_t nn[8];
+        char got[32];
+        int m = 0;
+        if (n < 3)
+            host_die("chordname NAME N1 ..", "");
+        for (int i = 2; i < n && m < 8; i++)
+            nn[m++] = (uint8_t)note_of(w[i]);
+        pages_chord_name(nn, m, got);
+        if (!strcmp(got, strcmp(w[1], "-") ? w[1] : ""))
+            printf("  ok chordname %s\n", w[1]);
+        else {
+            printf("FAIL chordname %s, got \"%s\"\n", w[1], got);
+            host_fails++;
+        }
     } else if (!strcmp(cmd, "notes")) {             /* notes T PAT S LEN VEL N1 [N2 [N3 [N4]]] */
         tpat_t *tp = pat_or_die(w[1], w[2]);
         step_t *st = step_or_die(tp, w[3]);

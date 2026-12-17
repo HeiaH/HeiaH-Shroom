@@ -5191,6 +5191,17 @@ static char *chord_name(const uint8_t *notes, int n, char *e)
     int root = 0, sh = chord_shape(notes, n, &root);
     return sh ? s_cat(s_cat(s_cat(e, NOTE_NAME[root]), CHORD_SHAPE[sh - 1].suf), "  ") : e;
 }
+#ifdef PLAT_HOST
+/* SHROOM: the chord editor's name for notes (host.c chordname: the names' regression test), "" when none */
+const char *pages_chord_name(const uint8_t *notes, int n, char *out)
+{
+    char *e = chord_name(notes, n, out);
+    *e = 0;
+    while (e > out && e[-1] == ' ')
+        *--e = 0;
+    return out;
+}
+#endif
 static void cell_note(int n, char *b)               /* a note's name in a cell; the octave -1's "C#-1" too wide: "C#" */
 {
     note_name(n, b);
