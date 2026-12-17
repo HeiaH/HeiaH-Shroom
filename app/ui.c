@@ -2521,7 +2521,8 @@ static void key_down(int k)
     if (steps_page(p)) {                         /* Steps and Bar */
         if (!is_seqt(trk))
             return;
-        if (pat_none(trk) && (w >= 0 || (ui.btn >> B_SEQ & 1u) || ui.rec_armed || seq.rec)) {   /* "-": no steps to write */
+        if (pat_none(trk) && (ui.rec_armed || seq.rec || seq.rec_wait || ui.chordmode ||
+                              (!plays_notes(trk) && w >= 0) || (is_drum(trk) && (ui.btn >> B_SEQ & 1u)))) {   /* "-": no steps to write */
             ui.kmode[k] = KM_IDLE;
             say_no("NO PATTERN", "turn KNOB 1");
             return;

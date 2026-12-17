@@ -5470,8 +5470,9 @@ static void grip_title(int trk, int root, char *t)
 static void draw_piano_roll(int trk)
 {
     const tpat_t *tp = tpat(trk);
-    const int first = ui.bar * 16;
-    const int end = clampi(tp_len(tp) - first, 0, 16);
+    const int none = pat_none(trk);
+    const int first = none ? 0 : ui.bar * 16;
+    const int end = none ? 0 : clampi(tp_len(tp) - first, 0, 16);
     const int low = KEY_BASE + ui.oct * 12;
     const int play = playing() ? (int)eng_step[trk] - first : -1;
     const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
@@ -5481,7 +5482,7 @@ static void draw_piano_roll(int trk)
     uint32_t hash = hash_u(hash_tag(0xD7u), ui.keys);
     char label[8], title[32] = {0};
     uint32_t tones = 0;
-    hash = grip_hash(hash,trk);
+    hash = grip_hash(hash_u(hash,none),trk);
     if (seq.player[trk].grip_mode && pl_type(trk)<=PL_STRUM) {
         int root = ui.nrem ? ui.rem[0] : seq.player[trk].grip[0];
         for (int i=0; i<NKEYS; i++) {
@@ -5523,13 +5524,13 @@ static void draw_piano_roll(int trk)
         text_fit(4, 0, &LFONT_XS, notes, 232, K_NOW);
     } else if (title[0]) {
         text_fit(5,0,&LFONT_XS,title,162,cap_ink[1]);
-        draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk]/16 : -1,174,0);
+        if (!none) draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk]/16 : -1,174,0);
     } else if (!LARGE) {
         char range[24];
         char *end_note = note_name(low, s_cat(range, "KEYS  "));
         note_name(low + NKEYS - 1, s_cat(end_note, " - "));
         cv_text(5, 0, &LFONT_XS, range, K_TEXT);
-        draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
+        if (!none) draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
     }
     for (int row = 0; row < NKEYS; row++) {
         const int pitch = low + NKEYS - 1 - row;
