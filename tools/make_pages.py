@@ -168,6 +168,7 @@ firmware, and the installer can always put M-VAVE's own firmware back. Install a
   <a href="emu/"><strong>Try it in the browser</strong><span>Play it right here, with sound. It runs the same code as the FM-1, so you don't need one.</span></a>
   <a href="throws/"><strong>SHROOM · Throws und Makros</strong><span>Alle 27 Tasten und die Standardrouten der Performance-Matrix interaktiv ausprobieren.</span></a>
   <a href="harmony.html"><strong>SHROOM · Harmony Conductor</strong><span>Browser-Prototyp mit hörbaren Kadenzen, Stimmführung und eigenen Akkordketten. Kein Flashen nötig.</span></a>
+  <a href="spielprobe/"><strong>SHROOM · Bass &amp; Beats</strong><span>Dieselbe Basslinie mit fünf Klängen hören und die neue SEQ-Belegung im Versuch spielen.</span></a>
   <a href="wegweiser.html"><strong>SHROOM · Interaktive Mindmap &amp; Songkurs</strong><span>Baue deinen ersten Song oder erkunde einzelne Funktionen. Von jedem Abzweig kommst du zurück zum aktuellen Schritt.</span></a>
   <a href="drumleiste/"><strong>SHROOM · Drumleiste</strong><span>Die elf Klänge der schwarzen Tasten entdecken und die Symbole passend zum FM-1 ausdrucken.</span></a>
   <a href="manual/"><strong>Read the manual</strong><span>Start with the ten-minute quick start, then look up any page or gesture.</span></a>
@@ -509,6 +510,7 @@ def main(pkg, version, out, card=None):
     shutil.copy(SRC / "docs" / "throws.html", out / "throws" / "index.html")
     shutil.copy(SRC / "docs" / "harmony.html", out / "harmony.html")
     shutil.copy(SRC / "docs" / "heimweg.html", out / "heimweg.html")
+    shutil.copytree(SRC / "docs" / "spielprobe", out / "spielprobe", dirs_exist_ok=True)
     shutil.copytree(SRC / "docs" / "20-takte", out / "20-takte", dirs_exist_ok=True)
     shutil.copy(SRC / "docs" / "wegweiser.html", out / "wegweiser.html")
     (out / "drumleiste").mkdir()

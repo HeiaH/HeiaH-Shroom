@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## Rückmeldung zu T1, T2 und SEQ nach 0.4.28
+
+[Hörvergleich und Bedienprobe](https://heiah.github.io/HeiaH-Shroom/spielprobe/) · [Quelländerungen und Prüffälle](spielprobe/README.md). Der FM-1 bleibt auf der bisherigen Belegung. Die alternative Bedienung läuft im eigenen Webemulator. Kein Gerätebuild, kein vollständiger Hardwaretest. Harmony und Arp sind am Gerät noch offen.
+
+Bei T1 stört die doppelte Darstellung von Steps. Bei T2 wurden die beiden helleren Grundtöne für Zählzeiten gehalten. Die Probe behält die obere Kit-Zuordnung, zeigt in PLAY die Tonart und markiert WRITE mit einem Stift. SELECT soll allein beim Blättern nach Feel keine Eingabe umschalten. Bitte schnelle Tasten nach SEQ, Doppeltipp aus WRITE, Aufnahme und externe Clock prüfen, bevor die Belegung in einen Gerätebuild kommt. Danach den Basszugriff über die vorhandenen Preset-Rollen entwerfen. Das globale Vorhören und die offenen Throws-Fälle bleiben im Plan.
+
 ## 0.4.28 · Erste Geräteprobe für HOME
 
 Quellstand `143e804`, Standard `CFEC1E78`, m-card `CFEC1E78`. [Installer für Standard](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/) · [Bedienung](SHROOM-HANDBUCH.md#home-als-schnellzugriff) · [Wegweiser](wegweiser.html#0-4-0) · [H1–H5](hardware-tests/0.4.28-standard.md#home-am-fm-1). Beide Hardwaretests offen, auch 0.4.27 ist noch nicht bestätigt.

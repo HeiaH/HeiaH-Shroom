@@ -216,24 +216,35 @@ Bei Aufnahme folgt die Anzeige immer dem laufenden Takt.
 
 Die elf Bilder oben folgen den schwarzen Tasten von links nach rechts. Kick, Snare, geschlossene und offene Hi-Hat, Clap, tiefe und hohe Tom, Conga, Shaker, Saite und FM. Ein heller Hintergrund markiert die Auswahl. Die Bilder bezeichnen die Plätze im Standardkit. Eigene Samples und andere Kits können anders klingen.
 
-Bei genügend Platz erscheint unten die Klaviatur. In **Steps** markieren Punkte auf den weißen Tasten die gesetzten Schläge der ausgewählten Spur. Bei **Live Pads** zeigen die weißen Tasten ihre Instrumente. Nach dem elften beginnt die Reihenfolge erneut. Probiere B3 und B4 aus und achte auf den Abstand zwischen den Becken.
+Bei genügend Platz erscheint unten die Klaviatur. In **Steps** zeigen die Punkte noch einmal die Schläge des gewählten Kit-Klangs. W1, W5, W9 und W13 entsprechen in einem 4/4-Takt mit SCALE 1 den vier Schlägen. Ab drei sichtbaren Zeilen bei normaler Schrift entfällt die Miniatur. Das Pattern bleibt vollständig. In **LIVE PADS** zeigt die Miniatur die spielbaren Klänge. W1 bis W11 folgen den elf Kit-Plätzen, W12 bis W16 wiederholen die ersten fünf.
 
+[Dieselbe Kick mit zwei, drei und elf Klängen ansehen](https://heiah.github.io/HeiaH-Shroom/spielprobe/#drums) · Die linke Seite zeigt die Firmware 0.4.28. Die rechte Seite ist eine Bedienprobe.
 
 - **Drum Grid** (Drumspur, Steps und LIVE PADS): eine Zeile pro im Pattern benutztem Klang, der gewählte Klang
   hervorgehoben. Jeder Klang hat sein eigenes Lauflicht, auch bei eigener Drum-Länge. Bei passendem
   Sechzehntelraster steht **1 e & a** über den Spalten. Ein neu gesetzter Drum-Step spielt keine Vorschau.
 - **Piano Roll** (Melodiespur, LIVE KEYS): Tonbereich, Akkorde und über die Taktgrenze reichende Noten.
   Akkordeditor und Random-Player behalten ihre eigenen Ansichten.
-- **KSEL** führt von Steps zu **Feel** mit den bisherigen Step-Kacheln.
+- **SELECT** führt von Steps zu **Feel** mit den bisherigen Step-Kacheln. Achtung bei 0.4.28 auf tonalen Spuren außerhalb von LIVE KEYS und Aufnahme. Auch aus PLAY kommend können weiße Tasten auf Feel Steps setzen. Zum freien Spielen zuerst zu Steps und den blauen PLAY-Hinweis prüfen.
 
 ### Licht
 
 - **PLAY/STOP** pulsiert bei eingeschaltetem Licht in Pause, Wiedergabe und Aufnahme im Tempo. Rot und Grün leuchten gemeinsam hell und bleiben zwischen den Schlägen gemeinsam gedimmt.
 - **SEQ** leuchtet in WRITE konstant. In PLAY ist die Taste auf der Eins am hellsten und wird in vier Stufen dunkler.
-- **Grundlicht:** In PLAY, LIVE PADS und LIVE KEYS leuchten alle Tasten schwach, gespielte Tasten hell. In WRITE, bei
-  ausgeschaltetem Licht und solange GLO die Mutes zeigt, gibt es kein Grundlicht.
+- Bei **KEY GLOW normal** zeigt die Klaviatur in PLAY und LIVE KEYS die Skala des Conductors. In C-Dur leuchten die weißen Tasten schwach. W5 und W12 markieren den Grundton C heller, bei OCT 0 sind das C4 und C5. In D-Dur wandert das hellere Paar auf W6 und W13. Dunkle Tasten bleiben spielbar. Ein Anschlag leuchtet hell.
+- In **WRITE** zeigen die weißen LEDs die gesetzten Steps und beim Abspielen die Position. In LIVE PADS haben alle Tasten Grundlicht. Ausgeschaltetes Licht, GLO-Mutes, Latch, Aufnahme und gehaltene Tastenkombinationen können die Anzeige ändern.
 - In LIVE PADS blitzen die schwarzen Tasten für tatsächlich ausgelöste Klänge, auch bei Pattern-Wiedergabe.
 - Licht ein/aus: **GLO → SEL → Settings → Screen → Lights.**
+
+### Auf T2 den Bass wechseln
+
+[Dieselben zwei Takte mit fünf Werksklängen hören](https://heiah.github.io/HeiaH-Shroom/spielprobe/). Der Drehregler PRESETS blättert innerhalb der aktuellen Engine. So erreichst du die Klänge anderer Engines.
+
+1. Wähle mit ALGO die Spur T2 und tippe EDIT, dann SEL. Sichere einen selbst bearbeiteten Klang bei Bedarf zuerst mit SAVE AS PRESET auf einen freien Platz.
+2. Drehe SELECT zur Zeile **PRESET** und ALGO zum Klang. Probiere etwa **acid line**, **round sub**, **dx bass**, **reese** oder **upright**. Upright verwendet die Werks-Samplebank.
+3. SEL übernimmt den Klang für die ganze Spur. Die Noten des Patterns bleiben erhalten.
+4. Für zwei Takte im 4/4-Takt mit SCALE 1 wähle in Steps mit K2 eine Länge von 32 Steps. Soll der erste Takt als Vorlage dienen, beginne mit 16 Steps und wähle **SEL → DOUBLE PATTERN**. Im WRITE-Modus führt OCT+ zur zweiten Hälfte.
+5. Für einen Slide bei Acid halte den Ausgangsstep und verlängere mit K2 die Note, bis sie sich mit der nächsten überlappt. Auf der Engine-Seite regelt K3 die Dauer des Slides. Auf anderen Synths findest du je nach Engine auf der Seite **Notes** die Regler MODE und PORTA.
 
 ### SEQ-Hilfe
 
