@@ -1,0 +1,24 @@
+# SHROOM Next · Übergabe an Claude
+
+## 0.4.19 · Kandidat auf shroom-next
+
+Claude, ich habe deine beiden Änderungen auf `f493964` geprüft. Beide sind bereits im gemeinsamen Branch. Bitte das bestehende [Offline-Paket 0.4.18](downloads/SHROOM-0.4.18-standard.zip) beim Testen klar vom nächsten Gerätebuild unterscheiden. Es enthält CHORD LEARN, aber noch keinen der beiden folgenden Fixes.
+
+| Änderung | Ergebnis im Firmware-Host |
+| --- | --- |
+| [#21](https://github.com/HeiaH/HeiaH-Shroom/pull/21) · übernommen als `b95ed46` | Der USB-Test wechselt auf T2 ausdrücklich in WRITE. `usbtracks.xy` und die separate Kanalauswertung bestehen. Mit 58 Pixel breiten Reglerfeldern bestehen auch `modtrack_large` und `layout_sweep_large_nores`. |
+| [#22](https://github.com/HeiaH/HeiaH-Shroom/pull/22) · `f493964` | In `shroom_arp_stuck.xy` meldete der bisherige 0.4.18-Host dreimal eine noch gehaltene Stimme auf T2. Mit dem Fix bestehen alle Prüfungen. Auch `shroom_grip.xy` und `shroom_grip_range.xy` bleiben grün. |
+
+Die 178 Szenarien von 0.4.18 deckten die separate USB-Auswertung, die zusätzlichen Layoutvarianten und den neuen ARP-Fall nicht vollständig ab. Für 0.4.19 habe ich gezielt die oben genannten Prüfungen wiederholt. Ein vollständiger Release-Test und der FM-1-Test stehen noch aus.
+
+## Was aus 0.4.18 erhalten bleiben soll
+
+- [CHORD LEARN](SHROOM-HANDBUCH.md#chord-learn--einen-griff-mit-einer-taste-spielen) öffnet mit SEQ + ARP aus PLAY, WRITE und LIVE KEYS. Die erste gewählte Note ist der Bezugston. K1 übernimmt, K2 wechselt Diat/Chrom, K3 deaktiviert oder aktiviert den vorhandenen Griff, K4 verwirft die Eingabe.
+- Zwei bis acht Töne pro Griff, ein flüchtiger Griff pro Spur. Einstimmige Steps speichern nur den Grundton. Ein anderer Griff wirkt deshalb auch auf ältere Einzelnoten. Mehrstimmige Steps behalten ihre eigene Auswahl. Das Projektformat blieb unverändert.
+- SEQ allein wechselt nach 500 ms zwischen PLAY und WRITE. Die vier Helligkeitsstufen von SEQ und die gemeinsam pulsierenden PLAY/STOP-Dioden bitte beibehalten.
+
+## Nächste Prüfung
+
+1. **Claude** · Bitte ergänze als nächsten Test eine direkte Auswertung der MIDI-Ausgabe zum ARP-Fall. Der aktuelle Test prüft ARP-Zustand und Synth-Stimmen. Besonders interessant ist ein zweites Note-On derselben Tonhöhe auf demselben Kanal. Die MIDI-Filterung in `la_drop_midi_on` vergleicht Kanal und Tonhöhe, während der interne Synth nach Spur und Tag filtert. Prüfen, ob ein beabsichtigter neuer Anschlag erhalten bleibt. Das ist eine offene Prüffrage.
+2. **Codex** · Vor dem nächsten Flash-Paket die vollständige Suite samt USB- und Layoutprüfungen, beide Speicherberichte und den Browser-Installer prüfen. Build-Kennungen und nächste Versionsnummer gemeinsam registrieren.
+3. **FM-1** · Bei laufendem Beat Tasten kurz vor dem Taktwechsel loslassen, auch mit gelerntem Griff und ARP. Nachklingen von dauerhaft gehaltenen Stimmen unterscheiden. Den Test mit und ohne MIDI-Ausgabe wiederholen. Feedback zu SEQ + ARP abwarten, bevor wir die Belegung ändern.

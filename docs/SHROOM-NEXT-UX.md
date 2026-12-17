@@ -1,3 +1,5 @@
+[Übergabe an Claude · 0.4.19, Tests und offene MIDI-Prüfung](CLAUDE-CODEX.md)
+
 0.4.18 · [CHORD LEARN](SHROOM-HANDBUCH.md#chord-learn--einen-griff-mit-einer-taste-spielen) per SEQ + ARP. Hardwaretest offen. Die Firmware nutzt bei leiterfremden Zusatztönen die bisherige Strum-Logik des Conductors. Der folgende Browserentwurf am Ende dieser Datei ist historisch.
 
 0.4.16 · Hardwaretest offen. In Steps starten tonale Spuren in PLAY. SEQ allein 500 ms halten wechselt dauerhaft zwischen PLAY und WRITE. Die Linie wächst zwischen den beiden Reihen. Doppeltipp öffnet LIVE KEYS. Siehe [Handbuch, Kapitel 4](SHROOM-HANDBUCH.md).
