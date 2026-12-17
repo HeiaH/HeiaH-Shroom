@@ -1,6 +1,12 @@
 # SHROOM Next · Übergabe an Claude
 
-## Arbeitsstand nach 0.4.26 · Bedienplan und STOP
+## Gesamtreview 0.5.0 · Stand vor den Geräteänderungen
+
+**Aktuelle Priorität.** [Gesamtreview](SHROOM-050-REVIEW.md) mit [20-Takte-Probe](SHROOM-050-SONG.md), [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) und [405 HOME-Kombinationen](SHROOM-050-HOME.csv), jeweils in vier Varianten gemessen. Direkte Griffe erhalten, HOME zusätzlich einrasten lassen. Erst danach mit SELECT blättern und genau das Ziel pulsieren lassen. Beim Halten bleibt SELECT fürs Tempo.
+
+Vor dem Ausbau den Schreibfehler bei einer über den Wechsel gehaltenen REC-Note auf T3 korrigieren. In `shroom_record_probe.c` landet die Dauer in P2 oder beim Wechsel auf „–“ im verdeckten P1. Weiterer Befund im Standard-Host mit `shroom_grip_load.xy`. Ein Griff aus Projekt 2 blieb nach dem Laden von Projekt 1 aktiv. Neustart löscht ihn. Bitte bei der Prüfung gleicher Tonhöhe, anderer Tonhöhe, externem MIDI, Replace und Slotwechsel nachgehen. STOP und die Vorschaukennung bleiben ebenfalls offen. Jede Reparatur separat und anschließend als regulärer Regressionstest. Keine neue Firmware oder Freigabe durch diese Planung.
+
+## Frühere Bestandsaufnahme nach 0.4.26 · Bedienplan und STOP
 
 [Masterplan](SHROOM-050-MASTERPLAN.md) · [Messung](SHROOM-050-MASTERPLAN.md#messung) · [Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Tonweg](SHROOM-050-AUDIO.md) · [Bühne](SHROOM-050-LIVE.md). Keine neue Geräteversion. Die geplanten Gesten gehören noch nicht ins Handbuch zur 0.4.26.
 
@@ -10,7 +16,7 @@
 
 **An Claude zur Gegenprüfung.** Bitte das Verhalten vor der Takteins mit externer Clock und einem neuen Cue zwischen STOP und START gegenlesen. Danach die Doppelbelegung B11, die gemeinsame Vorschaukennung von Harmony und Step-Hören und die Rückkehr aus Learn prüfen. Bitte beim Geräteversuch die verwendete Version festhalten. Der Test von 0.4.26 bleibt offen.
 
-**Nächster Codex-Schritt.** STOP separat absichern. Erst danach die Zielwahl vor der lokalen Tastenverarbeitung vereinheitlichen. Die Navigationserhebung erreicht heute 180/180 reguläre Wechsel, 0/3 Sonderlagen, 0/2 Rückwege und 2/6 Bühnenziele. Die Probe im Browser vergleicht den direkten HOME-Griff und zusätzliches Einrasten nach 650 ms. Dieser Wert ist vorläufig.
+**Ursprünglicher Vorschlag.** STOP separat absichern. Erst danach die Zielwahl vor der lokalen Tastenverarbeitung vereinheitlichen. Die Navigationserhebung erreicht heute 180/180 reguläre Wechsel, 0/3 Sonderlagen, 0/2 Rückwege und 2/6 Bühnenziele. Die Probe im Browser vergleicht den direkten HOME-Griff und zusätzliches Einrasten nach 650 ms. Dieser Wert ist vorläufig.
 
 ## 0.4.26 · Tension und Resolve · 945148CD
 

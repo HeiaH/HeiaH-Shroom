@@ -9,7 +9,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 ## In Entwicklung · Bedienung
 
-[Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Firmware, Kennungen, Speicher und Hardwarestatus bleiben auf dem Stand 0.4.26.
+[Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Firmware, Kennungen, Speicher und Hardwarestatus bleiben auf dem Stand 0.4.26.
 
 ## 0.4.26 · Tension und Resolve · 945148CD
 

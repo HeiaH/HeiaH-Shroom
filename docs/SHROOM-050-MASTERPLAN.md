@@ -1,5 +1,7 @@
 # SHROOM · Wie finde ich beim Spielen wieder zurück?
 
+[Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Symbole suchen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [20-Takte-Song](SHROOM-050-SONG.md)
+
 **Bedienplan für 0.5.0** · Gemessen am Standard-Host von 0.4.26. Alle Änderungen an der Bedienung sind Vorschläge. Der [aktuelle FM-1](SHROOM-HANDBUCH.md) und die [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.26/wegweiser.html) behalten vorerst ihre Belegung.
 
 [Bedienprobe öffnen](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [HTML für offline](heimweg.html) · [Tasten heute](SHROOM-050-TASTEN.md) · [Tonweg](SHROOM-050-AUDIO.md) · [Bühne](SHROOM-050-LIVE.md) · [Messung](#messung) · [Reihenfolge](#reihenfolge)
@@ -83,7 +85,7 @@ Die gepunkteten Wege sind ein Schalter. Sie verlängern den Rückweg nicht. Nach
 
 **Normale Bedienung bleibt schnell.** HOME kurz bleibt Arrange bzw. Song. Vor 180 ms ist der direkte Griff bereits gültig. Ab 180 ms erscheint die Karte. Bei Variante B wächst ein Balken bis 650 ms. Ausschließlich ein unbenutztes HOME darf beim Loslassen einrasten. Das nächste Ziel verbraucht die Karte, auch wenn es gesperrt ist. Erneutes HOME verwirft sie.
 
-**Schutz bei eingerasteter Karte.** Ausschließlich Seitenziele, Zurück und Ohr sind einzeln wählbar. Kein verzögertes Undo, Redo, SPORE, Parameter-Reset, DROP oder REC. Ein expliziter Druck auf PLAY/STOP beendet die eingerastete Karte und bedient den Transport. Ein gehaltenes HOME + PLAY bleibt Redo. Ein Regler bei eingerasteter Karte schließt sie mit Hinweis ohne Wertänderung. Bei physisch gehaltenem HOME bleiben die bisherigen Reglergesten für Tempo, Scene, Vorgabe und lokale Ausnahmen erhalten. Jede benutzte Geste verhindert das Einrasten. Die Browserprobe bildet davon nur die vier weißen Ziele ab.
+**Schutz bei eingerasteter Karte.** Ausschließlich Seitenziele, Zurück und Ohr sind einzeln wählbar. Kein verzögertes Undo, Redo, SPORE, Parameter-Reset, DROP oder REC. Ein expliziter Druck auf PLAY/STOP beendet die eingerastete Karte und bedient den Transport. Ein gehaltenes HOME + PLAY bleibt Redo. Bei eingerasteter Karte blättert SELECT durch Symbole und zeigt die zugehörige Taste. K1–K4 schließen die Karte mit Hinweis ohne Wertänderung. Bei physisch gehaltenem HOME bleiben die bisherigen Reglergesten für Tempo, Scene, Vorgabe und lokale Ausnahmen erhalten. Jede benutzte Geste verhindert das Einrasten. Die Browserprobe bildet die vier weißen Ziele und die acht Sektionsziele ab. Undo, Redo und Spore sind in der Probe gesperrt.
 
 ### Was ist mit den Akkorden?
 
@@ -111,6 +113,8 @@ Der [Navigationstest](../tests/host/shroom_ux_probe.py) stellt jede Situation mi
 | Bühne | 2/6 | CANCEL vor STOP und BACK vor STOP bestehen. Ohne Abbruch startet S2. Seitenwechsel löscht den vorgemerkten DROP und setzt Build von 15 auf 0. STOP ohne DROP lässt Build auf 15. |
 
 Das sind neun Abweichungen von den Zielregeln. Mehrere sind bisher beabsichtigte Bedienung. Der **verdeckte Scene-Wechsel nach STOP** ist auch ohne Neugestaltung ein Fehler. Eine bestandene Seitenprüfung sagt nichts über MIDI-Ausgabe, Stimmabbrüche oder Audio-Latenz.
+
+Die ergänzende [Vergleichstabelle](SHROOM-050-HOME.csv) erfasst neun Ziele in denselben 45 Ausgangslagen. Mit beiden Transportzuständen und Loslassreihenfolgen stimmen 1 620 von 1 620 Beobachtungen mit dem Stand 0.4.26 überein. Mit `python3 tests/host/shroom_ux_probe.py --baseline` wiederholbar. Auch eine erwartete Sperre ist hier eine Übereinstimmung.
 
 ### STOP isoliert wiederholen
 
@@ -203,7 +207,7 @@ Die Vorschläge passen in die vorhandene Struktur. [app.c](../app/app.c) bindet 
 | Groß | 0–29 | 30–111 | 112–135 | 136–207 | 208–239 |
 | Groß, Steps | 0–29 | 30–127 | 128–151 | 152–223 | 224–239 |
 
-Für die HOME-Karte im Hauptbild die zwölf Positionen als zwei Reihen von sechs Piktogrammen darstellen. Die Tag-Zeile zeigt Haltefortschritt oder eingerastete Karte. Der Reglerbereich darf vorübergehend die kleine Klaviatur mit den vier Zielen, B11 und W15 zeigen. Bei großer Schrift ein Wort zum aktuell berührten Ziel statt zwölf langen Namen. Nach dem Sprung steht das Symbol am gleichen Platz im Zielkopf. Die Browserprobe isoliert zuerst den Klaviaturteil.
+Für die HOME-Karte im Hauptbild die zwölf Positionen als zwei Reihen von sechs Piktogrammen darstellen. Die Tag-Zeile zeigt Haltefortschritt oder eingerastete Karte. Der Reglerbereich darf vorübergehend die kleine Klaviatur mit den vier Zielen, B11 und W15 zeigen. Bei großer Schrift ein Wort zum aktuell berührten Ziel statt zwölf langen Namen. Nach dem Sprung steht das Symbol am gleichen Platz im Zielkopf. Die Browserprobe zeigt beide Tastenreihen und die vier weißen Ziele. Abbruch und Makrorücklauf bleiben für die spätere Bühnenprobe reserviert.
 
 **Physische Grenzen.** [loom_lights](../app/app.c) und [plat_lights](../base/device/plat_fm1.c) kennen für die meisten Tasten aus, schwach, mittel und hell. Die zusätzliche grüne PLAY-Diode unterstützt zusammen mit Rot schwach und hell. Beide Dioden behalten im Takt die gemeinsame Grundhelligkeit und den hellen Puls, auch im Stopp. Kein neues Farbversprechen an die Klaviatur. Die gemeinsame Dimmstärke eignet sich nicht für ein unabhängiges Atmen jeder Taste.
 
@@ -247,4 +251,4 @@ Je Zeile ein unabhängiger Prüfschritt. Die Zahlen sind Arbeitsreihenfolge und 
 
 [Budget](../tools/shroom_budget.json) für beide Varianten mit Warnung unter 4 096 B Flash oder 2 048 B SRAM oberhalb der Reserve. Unter 1 024 bzw. 512 B schlägt die Prüfung fehl. Bis zur Flash-Warnschwelle verbleiben bei Standard 16 376 B. Als erste Größenprobe 4 × 16 B Rückweg, 8 × 8 B Instrumentposition und 27 × 4 B Tastenbesitz, zusammen 236 B vor Ausrichtung, Synchronisation, Entwürfen und Stimmen. Alle Werte mit `sizeof` und Linkerkarte verifizieren. Für den Flash ist ein gebauter Vergleich nötig. Kein neuer Projektblock und keine geänderten Compileroptionen für die Navigation.
 
-**Entscheidung für den ersten Geräteversuch.** Erst den STOP-Fehler einzeln absichern. Danach Filter → Harmony → Band → Filter als kleinsten durchgehenden Bedienweg. Weitere Stile, Euclid, neue Themes und eine große Neuordnung der Knöpfe warten auf den Praxistest. Wenn dieser Weg schon am Rücksprung scheitert, wird zuerst der Rücksprung verbessert.
+**Entscheidung für den ersten Geräteversuch.** Die Einzelkorrekturen aus dem [Gesamtreview](SHROOM-050-REVIEW.md) haben Vorrang. Zuerst die Aufnahme über Scene-Grenzen, STOP und das Laden von Projekten absichern. Danach Filter → Harmony → Band → Filter als kleinsten durchgehenden Bedienweg. Weitere Stile, Euclid, neue Themes und eine große Neuordnung der Knöpfe warten auf den Praxistest. Wenn dieser Weg schon am Rücksprung scheitert, wird zuerst der Rücksprung verbessert.

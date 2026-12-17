@@ -7,6 +7,7 @@ Use --strict for a nonzero exit on any unmet goal. An invalid starting state,
 unknown command or host failure always fails the probe.
 """
 import argparse
+import csv
 from pathlib import Path
 import subprocess
 import tempfile
@@ -84,16 +85,47 @@ def probes():
            "press HOME\ntap SEL\nrelease HOME", "trk 3", "keysmode 1")
 
 
+def baseline():
+    """Replay the measured 0.4.26 table. This snapshot includes intentional rejections."""
+    sources = dict(origins())
+    with (ROOT / "docs/SHROOM-050-HOME.csv").open(encoding="utf-8") as file:
+        header, *rows = csv.reader(file)
+    buttons = ["FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "SAVE", "ARP", "SEQ"]
+    if header[1:] != ["HOME + " + b for b in buttons] or [r[0] for r in rows] != list(sources):
+        raise SystemExit("Unexpected HOME snapshot axes")
+    for name, *expected in rows:
+        if len(expected) != len(buttons):
+            raise SystemExit("Incomplete HOME snapshot: " + name)
+        for button, value in zip(buttons, expected):
+            if value == "SPORE?":
+                target = ["ask 1"]
+            elif value.startswith("Learn T"):
+                target = ["learning " + value[7:]]
+            else:
+                track, page = value.split(" · ")
+                target = ["trk " + ("9" if track == "COND" else track[1:]),
+                          "page " + page.replace(" ", "_"), "learning 0", "ask 0"]
+            for running in (0, 1):
+                prefix = "tap PLAY\nwait 100\n" if running else ""
+                setup = prefix + sources[name] + f"\nexpect playing {running}"
+                for first, last in [(button, "HOME"), ("HOME", button)]:
+                    gesture = f"press HOME\npress {button}\nrelease {first}\nrelease {last}"
+                    label = f"{name} HOME+{button} run={running} up={first}"
+                    yield ("0.4.26", label, setup, gesture, *target, f"playing {running}", "tkmiss 0")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", type=Path, default=ROOT / "app/build/host/loom_host")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--baseline", action="store_true", help="compare only the 0.4.26 HOME table")
     opts = parser.parse_args()
     totals = {}
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "probe.xy"
-        for group, name, setup, gesture, *checks in probes():
+        cases = baseline() if opts.baseline else probes()
+        for group, name, setup, gesture, *checks in cases:
             path.write_text("wait 380\nprojnew\n" + setup + "\n" + gesture + "\n"
                             + "".join(f"expect {x}\n" for x in checks))
             run = subprocess.run([opts.host.resolve(), path, folder], cwd=ROOT, timeout=15,
@@ -111,7 +143,7 @@ def main():
                 print(group, name, " | ".join(bad) if bad else "OK")
     for group, (passed, total) in totals.items():
         print(f"{group}: {passed}/{total} goals met")
-    return int(opts.strict and any(p != t for p, t in totals.values()))
+    return int((opts.strict or opts.baseline) and any(p != t for p, t in totals.values()))
 
 
 if __name__ == "__main__":

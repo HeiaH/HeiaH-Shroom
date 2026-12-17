@@ -1,0 +1,39 @@
+# A song on T3 with no learned grip. Its tempo identifies the loaded slot.
+wait 380
+projnew
+turn ALGO 2
+preset 3 dusty_pad knit
+knob 3 vmode poly
+bpm 111
+wait 100
+projsave 1 Neutral
+projnew
+turn ALGO 2
+expect trk 3
+bpm 122
+wait 100
+projsave 2 Other
+press SEQ
+tap ARP
+release SEQ
+tapkey 7
+tapkey 11
+tapkey 14
+turn K1 1
+wait 200
+expect grip 1
+expect tempo 122
+expect dirty 0
+# Same handler as choosing a saved slot in GLO. A single key must play one note.
+projpick 1
+wait 380
+expect ask 0
+expect tempo 111
+expect trk 3
+expect grip 0
+key 9 down
+wait 160
+expect held3 1
+key 9 up
+wait 400
+expect keysheld 0

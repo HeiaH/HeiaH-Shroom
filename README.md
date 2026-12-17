@@ -1,4 +1,12 @@
-# LOOM-8 for the M-VAVE FM-1
+# SHROOM Next · M-VAVE FM-1
+
+**SHROOM Standard 0.4.26** · [Chrome-Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.26/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.26/shroom-emulator.html) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/install/0.4.26/wegweiser.html) · [Handbuch](docs/SHROOM-HANDBUCH.md)
+
+[Gerätetest offen](docs/hardware-tests/0.4.26-standard.md). Vor dem Flashen Projekte und Samples extern sichern. Der Link oben gilt für den Standard-FM-1. Die ursprünglichen LOOM-8-Links unten gehören zum Ausgangsprojekt.
+
+**Planung für 0.5.0** · [Gesamtreview](docs/SHROOM-050-REVIEW.md) · [Bedienprobe mit Symbolen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [Vom Loop zum Song](docs/SHROOM-050-SONG.md). Die Bedienprobe simuliert Vorschläge im Browser. Sie enthält kein Firmware-Update.
+
+## LOOM-8 for the M-VAVE FM-1
 
 LOOM-8 turns the M-VAVE FM-1 into a pocket groovebox: eight instrument tracks, each in its own colour, on
 fourteen engines (nine synths: knit, rayon, jacquard, bellows, cane, voile, lace, tartan and acid, a TB-303; a sample player, a break slicer, a grain cloud, a drum kit, and MIDI out to drive another synth), 176 factory presets and 64 of your own; a sequencer of up to 256 steps with step tricks and parameter locks; players (arp,

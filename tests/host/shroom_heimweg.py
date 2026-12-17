@@ -82,6 +82,30 @@ def exercise(page):
     for width in [390, 1024, 1440]:
         page.set_viewport_size(dict(width=width, height=800))
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+    hit("find")
+    hit("restart")
+    page.locator("#HOME").click(delay=730)
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("goal==='FX' && pinned && page===0 && cut===60 && !loop")
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate("goal==='W16' && pinned && !ear")
+    hit("HOME")
+    # Only the chosen button pulses. The second gesture must return to Filter.
+    for key in ["ARP", "SEQ", "ENV", "EDIT", "LFO", "FX", "SEL", "GLO", "W2", "W3"]:
+        hit("goal-" + key)
+        assert page.locator(".panel .target").get_attribute("id") == "HOME"
+        page.keyboard.down("Space")
+        assert page.locator(".panel .target").get_attribute("id") == key
+        hit(key)
+        page.keyboard.up("Space")
+        assert page.evaluate("key=>pageKeys[page]===key && !goal && path.length===1", key)
+        hit("goal-W1")
+        jump("W1", False)
+        check("Filter", 0)
+    hit("goal-W16")
+    jump("W16", True)
+    check("Filter", 0, True)
+    assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
     assert not errors, errors
 
 
