@@ -54,7 +54,8 @@ uint8_t hm_chord(hm_block_t b, unsigned index)
     return (uint8_t)((q << 4) | ((v & 15) + b.root) % 12);
 }
 
-#define TAG_HM 0x500u
+/* KQ_PREVIEW owns 0x500. A Step/Learn preview can share the chord's track and pitch. */
+#define TAG_HM 0x700u
 #define TAG_BASS 0x600u
 static void hm_bass_off(seq_t *s, const seq_sink_t *o)
 {
