@@ -1910,7 +1910,8 @@ static void chord_add(int note)
 }
 /* The preview owns only the notes it started. Step insertion reads the same
  * four slots after SEQ releases the preview. */
-static uint8_t latch_saved;
+enum { LEARN_ROOT = NTRK + 1 };
+static uint8_t chord_source;  /* 0: hand/MIDI, 1..NTRK: latch, LEARN_ROOT: the grip's reference */
 static void latch_sound(int on)
 {
     for (int i = 0; i < ui.nrem; i++)
@@ -1978,7 +1979,7 @@ static void learn_knob(int k, int e)
     if (p->grip_mode) {
         ui.nrem = 1;
         ui.rem[0] = p->grip[0];
-        latch_saved = 0;
+        chord_source = LEARN_ROOT;
     }
     learn_close();
     say("CHORD", !p->grip_mode ? "off" : p->grip_mode == 1 ? "diatonic" : "chromatic");
@@ -2000,7 +2001,7 @@ static void latch_toggle(int note)
 }
 static void chord_remember(int note)   /* the key's note into the chord down, and the chord is what a step writes next */
 {
-    latch_saved = 0;
+    chord_source = 0;
     chord_add(note);
     for (int i = 0; i < SN && i < ui.nchord; i++)
         ui.rem[i] = ui.chord[i];
@@ -4502,9 +4503,9 @@ static void knob_do(int k, int32_t e)
             if (ui.keys) return;
             if (e < 0 || !latch_track) {
                 latch_end();
-                if (e < 0 || latch_saved != trk+1) ui.nrem = 0;
+                if (e < 0 || chord_source != trk+1) ui.nrem = 0;
                 if (e > 0) {
-                    latch_saved = latch_track = trk+1;
+                    chord_source = latch_track = trk+1;
                     latch_sound(1);
                 }
             }
@@ -5841,8 +5842,25 @@ static void act_save_slot(int slot)
     } else
         do_save_slot();
 }
+static void reset_chord_input(int boot)
+{
+    learn.last = learn.track = learn.n = 0;
+    ui.nchord = 0;
+    /* Hand-played notes stay available for step entry across projects. */
+    if (boot || chord_source) {
+        ui.rem[0] = 60;
+        ui.nrem = 1;
+    }
+    chord_source = latch_track = 0;
+}
 static void after_load(void)
 {
+    /* Learned shapes belong to the open project only. K3 can recall even a disabled shape. */
+    uint32_t flags = plat_lock();
+    for (int t = 0; t < NTRK; t++)
+        seq.player[t].grip_mode = seq.player[t].grip_n = 0;
+    plat_unlock(flags);
+    reset_chord_input(0);
     harmony.ready=0;
     seq.hm.request=HM_OFF;
     sound_edits = 0;
@@ -7785,7 +7803,6 @@ void ui_init(void)
 {
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
-    learn.last = learn.track = learn.n = 0;
     seq_live = step_write = seq_switched = 0;
     seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);
@@ -7800,9 +7817,7 @@ void ui_init(void)
     cards_audit();
 #endif
     ui.page = P_STEPS;
-    latch_saved = latch_track = 0;
-    ui.rem[0] = 60;
-    ui.nrem = 1;
+    reset_chord_input(1);
     ui.wv_step = 0xFF;
     ui.act_t = plat_ms();
     for (int t = 0; t < NSEQT; t++)
