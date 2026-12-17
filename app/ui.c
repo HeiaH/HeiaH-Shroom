@@ -4479,7 +4479,9 @@ static void knob_do(int k, int32_t e)
         if (routing()) {
             static const int maxval[] = {LIVE_SOURCES,LIVE_DESTS-1,100,24};
             int8_t *v = &proj.routes[live.row][k];
-            *v = clampi(*v + (k == 2 ? e : one), k == 2 ? -100 : 0, maxval[k]);
+            if (k==1 && !*v && one<0) *v=LIVE_RESOLVE;
+            else if (k==1 && *v==LIVE_RESOLVE && one>0) *v=0;
+            else *v = clampi(*v + (k == 2 ? e : one), k == 2 ? -100 : 0, maxval[k]);
             mark_dirty();
         } else if (!live.back)
             live.level[k] = clampi(live.level[k] + e, 0, 100);

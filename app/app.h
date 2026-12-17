@@ -359,7 +359,7 @@ typedef struct {
     hm_band_t band;                    /* optional HB01 after HC01 */
     hm_chain_t harmony;               /* optional HC01 after the MX01 routes */
 } settings_t;
-enum { LIVE_DESTS = 114, LIVE_SOURCES = 52 };
+enum { LIVE_TENSION = 114, LIVE_RESOLVE, LIVE_DESTS, LIVE_SOURCES = 52 };
 enum { MIX_ON, MIX_MUTE, MIX_WET };
 #define RSV_SCENES 8                    /* proj.rsv[RSV_SCENES]: the scenes used when saved (0: saved before 0.15) */
 

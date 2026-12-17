@@ -16,6 +16,11 @@ static void live_mod(int dest, int offset)
 {
     static const uint16_t param[] = {TP_LEVEL, TP_SEND1, TP_SEND2, TP_CUT, TP_RES,
         TP_A, TP_D, TP_S, TP_R, TP_FENV, TP_LAMT, TP_CMIX, TP_S2MIX};
+    if (dest==LIVE_TENSION) {
+        seq.hm.tension=(uint8_t)clampi(offset,0,100);
+        return;
+    }
+    if (dest==LIVE_RESOLVE) return;
     if (!dest) {
         engine_master(MS_DFILT, clampi(proj.master[MS_DFILT] + offset, 0, 127));
         return;
@@ -47,6 +52,7 @@ static void live_command(int k)
     }
     if (live.armed && playing()) engine_scene(cur_scene(), SCENE_BAR);
     live.armed = 0;
+    seq.hm.resolve=0;
     if (k == 24) {
         live_release();
         live.back = 1;
@@ -60,6 +66,7 @@ static void live_tick(void)
     int active = ui.page == P_THROWS;
     if (!active && !live.entered) return;
     live.entered = active;
+    if (!active) seq.hm.resolve=0;
     if (!active || (live.armed && (!playing() || cur_scene() == live.target))) {
         if (live.armed && playing() && cur_scene() != live.target)
             engine_scene(cur_scene(), SCENE_BAR);
@@ -85,6 +92,12 @@ static void live_tick(void)
     unsigned weave = 0;
     for (int i = 0; i < LIVE_DESTS; ++i) {
         int v = sum[i] / 100;
+        if (i==LIVE_RESOLVE && v>=50 && live.sent[i]<50) {
+            if (playing() && (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN)) {
+                seq.hm.resolve=1;
+                ui_say("RESOLVE","next bar");
+            } else ui_say("RESOLVE","start Harmony");
+        }
         if (i >= 2 && i < 10) {
             unsigned bit = 1u << (i-2);
             if (v >= ((seq.wv_macro & bit) ? 50 : 60)) weave |= bit;

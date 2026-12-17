@@ -5033,6 +5033,25 @@ static void t_harmony_band(void)
     CHECK(S.hm.pos==1 && (S.hm.chord&15)==7);
     run(16*L16);
     CHECK(!S.hm.active && !S.hm.sounding);
+    reset();
+    S.hm.bank.count=2;
+    S.hm.bank.block[0]=(hm_block_t){0,0,0,0};
+    S.hm.bank.block[1]=(hm_block_t){24,9,0,0};
+    S.hm.band.link[0]=1;
+    S.hm.band.link[1]=2;
+    start();
+    S.hm.tension=100;
+    run(5*L16);
+    CHECK(S.hm.chord==0x67);
+    S.hm.resolve=1;
+    seq_cue_scene(&S,1,0);
+    run(12*L16);
+    CHECK(S.scene==1 && S.hm.chord==0x5b && !S.hm.resolve);
+    S.hm.resolve=1;
+    run(16*L16);
+    CHECK(S.hm.chord==0x19 && !S.hm.resolve);
+    stop();
+    CHECK(count(E_ON,3)==count(E_OFF,3));
     puts("ok harmony-band");
 }
 

@@ -81,6 +81,7 @@ static void hm_release(seq_t *s, const seq_sink_t *o)
 static void hm_end(seq_t *s, const seq_sink_t *o)
 {
     hm_release(s,o);
+    s->hm.resolve=0;
     s->hm.active = HM_IDLE;
     s->hm.word = s->hm.prior = 0;
     s->hm.remaining = 0;
@@ -163,7 +164,18 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
     hm_state_t *h = &s->hm;
     int link = h->scene_pending && h->scene_pending<=NSCENE ?
         h->band.link[h->scene_pending-1] : HL_KEEP;
+    int scene=h->scene_pending;
     h->scene_pending=0;
+    /* A linked launch owns its downbeat, even when the UI has not yet
+     * cleared the drop macros. Never transpose the incoming scene. */
+    if (scene || h->request) h->resolve=0;
+    if (h->resolve && !s->in_bar && (h->active==HM_MOVE || h->active==HM_CHAIN)) {
+        hm_block_t key=h->run.block[h->slot];
+        h->resolve=0;
+        h->left=(uint8_t)bar_now(s);
+        hm_sound(s,(uint8_t)(key.root | ((hm_moves[key.move].minor?H_m:H_M)<<4)),o);
+        return;
+    }
     /* Explicit W13/W14 wins on launch. Scene cues can fall inside a bar. */
     if (!s->in_bar && (h->request == HM_MOVE || h->request == HM_CHAIN)) {
         h->run = h->queued;
@@ -194,7 +206,16 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
     }
     hm_block_t b = h->run.block[h->slot];
     h->left = (uint8_t)(b.time < 2 ? 4u << b.time : bar_now(s) << (b.time-2));
-    hm_sound(s,hm_chord(b,h->pos),o);
+    unsigned x=scene?0:h->tension;
+    uint8_t chord=hm_chord(b,h->pos);
+    if (x>=75) {
+        /* Dominant of the local tonic. Strongest level adds a flat ninth. */
+        chord=(uint8_t)(((b.root+7)%12) | ((x>=90?H_flat9:H_7)<<4));
+    } else if (x>=25) {
+        b.color=x>=50?3:2;
+        chord=hm_chord(b,h->pos);
+    }
+    hm_sound(s,chord,o);
 }
 static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
 {

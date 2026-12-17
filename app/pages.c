@@ -2481,7 +2481,8 @@ static const char *const macro_names[] = {"Build","Space","Move","Fill"};
 
 static void route_dest(int d, char *dest)
 {
-    if (d < 2) s_cat(dest, d ? "Sn FX2" : "DrFilt");
+    if (d >= LIVE_TENSION) s_cat(dest,d==LIVE_TENSION?"Tension":"Resolve");
+    else if (d < 2) s_cat(dest, d ? "Sn FX2" : "DrFilt");
     else {
         char *v = dest;
         *v++ = 'T';

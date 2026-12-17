@@ -29,6 +29,7 @@ typedef struct {
     hm_chain_t queued, run, bank;
     hm_band_t band;
     uint8_t scene_pending, bass_track, bass_note;
+    volatile uint8_t tension, resolve;
     volatile uint8_t request, active, slot, pos, chord, out, audition;
     volatile uint32_t word;
     uint32_t sounding, remaining, prior;
