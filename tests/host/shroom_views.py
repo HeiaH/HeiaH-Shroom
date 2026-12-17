@@ -112,4 +112,10 @@ for name, keys in [("down", {0,4,7}), ("pair", {0,7}), ("up", set())]:
         xy = (24, 127 - 3*key)
         assert (shot.getpixel(xy) != idle.getpixel(xy)) == (key in keys), (name, key)
 
+# The learned C major shape moves to D minor in diatonic mode.
+down, up = frame("grip", "diat"), frame("grip", "clear")
+for key in range(27):
+    xy = (24, 127 - 3*key)
+    assert (down.getpixel(xy) != up.getpixel(xy)) == (key in {9, 12, 16}), key
+
 print("SHROOM views OK")

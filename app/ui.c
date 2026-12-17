@@ -1779,11 +1779,60 @@ static void step_rec_key_up(void)
     if (ui.srec_down && !--ui.srec_down)
         step_rec_move(1);
 }
-/* chord mode (a step held, SEQ tapped to turn it on): the keys write the chord onto chord_held's steps instead
- * of playing or picking a step (a drum track already toggles its sounds with the held step's black keys: this
- * is melodic tracks only) - on, even past the step's own release, until SEQ turns it off. A fresh group of keys
- * (none of this chord's still down) replaces the notes the steps held (not their length, tricks, nudge or
- * locks: this edits an existing step, unlike step record's brand-new one); held together, they all land on it */
+/* Panel edits toggle individual pitches. The first selected step supplies
+ * the shape for a multi-step edit. Keep timing, locks and velocity intact. */
+static void step_chord_toggle(int v)
+{
+    int trk = sel_trk();
+    if (!ui.chord_held || v < 1 || v > 127) return;
+    uint8_t notes[SN] = {0};
+    const step_t *src = chord_step(trk, __builtin_ctz(ui.chord_held));
+    int found = 0, n = 0;
+    for (int i=0; i<SN; i++) {
+        if (src->note[i] == v) found = 1;
+        else if (src->note[i]) notes[n++] = src->note[i];
+    }
+    if (!found) {
+        if (n == SN) { say_no("4 NOTES", "tap to remove"); return; }
+        notes[n] = (uint8_t)v;
+    }
+    undo_pat(trk, ui.chord_pat % NPATT, UNDO_RUN_MS);
+    for (int i=0; i<16; i++)
+        if (ui.chord_held >> i & 1u) {
+            step_t *st = chord_step(trk, i);
+            memcpy(st->note, notes, SN);
+            if (!st->vel) st->vel = 100;
+        }
+    ui.held_used = 1;
+    mark_dirty();
+}
+
+/* Preview only the panel editor. End its voices on any exit, even a track
+ * change. Incoming MIDI retains the existing held-group recording gesture. */
+static int chord_contains(const uint8_t *notes, int v)
+{
+    for (int i=0; i<SN; i++) if (notes[i]==v) return 1;
+    return 0;
+}
+static void step_chord_listen(void)
+{
+    static uint8_t last[SN], owner;
+    if (!ui.chordmode && !last[0]) return;
+    uint8_t now[SN] = {0};
+    int t = sel_trk();
+    if (ui.chordmode && !ui.chord_pool && ui.chord_held && t < NTRK && !recording())
+        memcpy(now, chord_step(t,__builtin_ctz(ui.chord_held))->note, SN);
+    for (int i=0; i<SN; i++)
+        if (last[i] && (owner != t || !chord_contains(now,last[i])))
+            seq_preview(&seq,owner,last[i],0);
+    for (int i=0; i<SN; i++)
+        if (now[i] && (owner != t || !chord_contains(last,now[i])))
+            seq_preview(&seq,t,now[i],1);
+    memcpy(last,now,SN);
+    owner = (uint8_t)t;
+}
+
+/* MIDI input replaces a group when no chord keys are held. */
 static void step_chord_key(int v)
 {
     int trk = sel_trk();
@@ -2474,13 +2523,13 @@ static void key_down(int k)
             return;
         if (p == P_STEPS && ui.chordmode && !is_drum(trk)) {   /* chord mode: a key writes the chord */
             int note = key_note(k);
-            ui.kmode[k] = KM_STEPCHORD;
+            ui.kmode[k] = ui.chord_pool ? KM_STEPCHORD : KM_IDLE;
             ui.knote[k] = (uint8_t)note;
-            engine_key(trk, note, 1, 127);
+            if (ui.chord_pool) engine_key(trk, note, 1, 127);
             if (ui.chord_pool)
                 pool_toggle(trk, ui.chord_pat % NPATT, note % 12);
             else
-                step_chord_key(note);
+                step_chord_toggle(note);
             return;
         }
         if (b >= 0 && is_drum(trk) && !ui.held && (ui.btn >> B_SEQ & 1u) && !ui.rec_armed && !seq.rec && !seq.rec_wait) {
@@ -6719,6 +6768,15 @@ static void leds(void)
             }
         }
     }
+    if (ui.chordmode && !ui.chord_pool && ui.chord_held && proj.lights) {
+        const step_t *st = chord_step(trk,__builtin_ctz(ui.chord_held));
+        k = mid = 0;
+        dim = (1u << NKEYS)-1u;
+        for (int j=0; j<SN; j++) {
+            unsigned idx = st->note[j]-key_note(0);
+            if (st->note[j] && idx<NKEYS) k |= 1u << idx;
+        }
+    }
     if (learn.track && proj.lights) {
         k = 0;
         for (int j=0; j<learn.n; j++) {
@@ -7582,6 +7640,7 @@ void ui_frame(void)
                                                   * it, SELECT to Bar, an engine turned kit, ends it) */
         ui.chord_pool = 0;
     }
+    step_chord_listen();
     if (playing() != ui.playing) {
         ui.playing = (uint8_t)playing();
         if (!ui.playing)

@@ -29,6 +29,12 @@ expect grip 1
 tap SEQ
 tap SEQ
 expect keysmode 1
+key 9 down
+wait 180
+shot diat.png
+key 9 up
+wait 200
+shot clear.png
 press SEQ
 tap ARP
 release SEQ

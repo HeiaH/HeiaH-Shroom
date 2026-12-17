@@ -17,6 +17,7 @@ tap SEQ
 wait 30
 key w0 up
 wait 30
+tapkey 7
 key 9 down
 wait 30
 key 11 down
@@ -26,11 +27,14 @@ key 11 up
 wait 30
 expect note 2 1 1 62
 expect slen 2 1 16
+tapkey 9
+tapkey 11
 tap OCT+
 wait 30
 tapkey 9
 wait 30
 expect note 2 1 1 74
+tapkey 9
 spin K1 1
 wait 30
 tapkey 14

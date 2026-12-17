@@ -3122,6 +3122,19 @@ static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out)
     }
     return n;
 }
+/* UI projection. A step shows its pattern harmony before performance FX.
+ * Live ARP applies the conductor to each tone, STRUM to its trigger. */
+int seq_grip_notes(const seq_t *s, int t, int key, int live, uint8_t *out)
+{
+    if ((unsigned)t >= NTRK || !s->player[t].grip_mode || is_drum(s,t) ||
+        s->par[t][TP_PLAYER] > PL_STRUM || key < 1 || key > 127) return 0;
+    int arp = s->par[t][TP_PLAYER] == PL_ARP;
+    if (live && !arp) key = clamp_note(brain_note(s,t,key));
+    int n = chord_at(s, &s->player[t], key, out);
+    if (live && arp)
+        for (int i=0; i<n; i++) out[i] = (uint8_t)clamp_note(brain_note(s,t,out[i]));
+    return n;
+}
 static void maestro_play(seq_t *s, int t, int key, int vel, const seq_sink_t *o)
 {
     player_t *pl = &s->player[t];

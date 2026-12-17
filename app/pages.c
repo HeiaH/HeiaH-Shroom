@@ -3290,7 +3290,7 @@ static const char *page_footer_str(int trk)
         if (ui.trickpg)
             return "KNOB 1 3 trick|KNOB 2 4 value";
         if (ui.chordmode && ui.page == P_STEPS)
-            return ui.chord_pool ? "KEYS choose notes|SEQ exit" : "KEYS choose chord|SEQ exit";
+            return ui.chord_pool ? "KEYS choose notes|SEQ exit" : "tap +/- notes|4 max|SEQ exit";
         if (ui.len_key && (ui.held >> (ui.len_key - 1) & 1u))
             return "let go to set length|KNOBS both steps";
         if (ui.held && is_drum(trk))
@@ -5398,6 +5398,34 @@ static void draw_drum_grid(int trk)
 }
 
 /* The KEYS keyboard's pitch range and one bar of the existing pattern. */
+static uint32_t grip_hash(uint32_t h, int trk)
+{
+    if (trk >= NTRK || !seq.player[trk].grip_mode) return h;
+    const player_t *p = &seq.player[trk];
+    h = hash_u(h, p->grip_mode | seq.brain_key << 4 | seq.brain_scale << 8 | pl_type(trk) << 16);
+    for (int i=0; i<p->grip_n; i++) h = hash_u(h,p->grip[i]);
+    return h;
+}
+static int display_notes(int trk, const uint8_t *raw, int count, uint8_t *out)
+{
+    if (count == 1) {
+        int n = seq_grip_notes(&seq,trk,raw[0],0,out);
+        if (n) return n;
+    }
+    for (int i=0; i<count; i++) out[i] = raw[i];
+    return count;
+}
+static void grip_title(int trk, int root, char *t)
+{
+    uint8_t notes[SN*2];
+    int n = seq_grip_notes(&seq,trk,root,1,notes);
+    if (!n) return;
+    t[0] = 0;
+    char *e = chord_name(notes,n,t);
+    if (e == t) num_s(n,s_cat(t,"NOTES "));
+    else note_name(root,e);
+}
+
 static void draw_piano_roll(int trk)
 {
     const tpat_t *tp = tpat(trk);
@@ -5406,11 +5434,28 @@ static void draw_piano_roll(int trk)
     const int low = KEY_BASE + ui.oct * 12;
     const int play = playing() ? (int)eng_step[trk] - first : -1;
     const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
-    const int x0 = 38, cw = 12, top = LARGE && !latch_track ? 4 : 24;
+    const int x0 = 38, cw = 12, top = LARGE && !latch_track && !seq.player[trk].grip_mode ? 4 : 24;
     const int rh = (MAIN_H - top - 4) / NKEYS;
     const int gate = cw * clampi(tp->nlen, 0, 100) / 100;
     uint32_t hash = hash_u(hash_tag(0xD7u), ui.keys);
-    char label[8];
+    char label[8], title[32] = {0};
+    uint32_t tones = 0;
+    hash = grip_hash(hash,trk);
+    if (seq.player[trk].grip_mode && pl_type(trk)<=PL_STRUM) {
+        int root = ui.nrem ? ui.rem[0] : seq.player[trk].grip[0];
+        for (int i=0; i<NKEYS; i++) {
+            if (!(ui.keys >> i & 1u)) continue;
+            uint8_t notes[SN*2];
+            int n = seq_grip_notes(&seq,trk,low+i,1,notes);
+            for (int j=0; j<n; j++) {
+                unsigned bit = notes[j]-low;
+                if (bit < NKEYS) tones |= 1u << bit;
+            }
+            root = low+i;
+        }
+        grip_title(trk,root,title);
+        hash = hash_s(hash_u(hash,tones),title);
+    }
 
     if (!main_r0) {
         hash = hash_u(hash, (uint32_t)trk | (uint32_t)ui.bar << 4 | (uint32_t)low << 8 |
@@ -5435,6 +5480,9 @@ static void draw_piano_roll(int trk)
         char notes[48], nm[NAME_LEN+1];
         steps_head(trk, nm, notes);
         text_fit(4, 0, &LFONT_XS, notes, 232, K_NOW);
+    } else if (title[0]) {
+        text_fit(5,0,&LFONT_XS,title,162,cap_ink[1]);
+        draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk]/16 : -1,174,0);
     } else if (!LARGE) {
         char range[24];
         char *end_note = note_name(low, s_cat(range, "KEYS  "));
@@ -5448,8 +5496,8 @@ static void draw_piano_roll(int trk)
         const int black = 0x54Au >> (pitch % 12) & 1u;
         int key = NKEYS-1-row, down = (ui.keys >> key) & 1u, latched = 0;
         if (latch_track) for (int j = 0; j < ui.nrem; ++j) latched |= ui.rem[j] == pitch;
-        if (down || latched)
-            cv_rect(23, y, 14, rh, down ? K_NOW : cap_ink[3]);
+        if (down || latched || (tones >> key & 1u))
+            cv_rect(23, y, 14, rh, down ? K_NOW : latched ? cap_ink[3] : cap_ink[1]);
         else
             cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
         if (pitch % 12 == 0) {
@@ -5473,8 +5521,12 @@ static void draw_piano_roll(int trk)
         const int to = clampi(x + (width > 1 ? width : 2), 0, end * cw);
         if (to <= from)
             continue;
-        for (int j = 0; j < SN; j++) {
-            const int pitch = st->note[j] - low;
+        uint8_t shown[SN*2];
+        int count = 0;
+        while (count<SN && st->note[count]) count++;
+        count = display_notes(trk,st->note,count,shown);
+        for (int j = 0; j < count; j++) {
+            const int pitch = shown[j] - low;
             if ((unsigned)pitch < NKEYS)
                 cv_rect(x0 + from, top + (NKEYS - 1 - pitch) * rh, to - from, rh - 1,
                         step - first == play ? K_NOW : K_SEL);
@@ -5508,7 +5560,7 @@ static void draw_steps_as(void)
                       (uint32_t)ui.lockpg << 24 | (uint32_t)(seq.rec_wait != 0) << 30);
     h = hash_u(h, ui.trickpg | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
     int progress = mode_hold(trk) ? clampi(((int)(plat_ms()-ui.btn_t[B_SEQ])-60)*116/(SEQ_SWITCH_MS-60),0,116) : 0;
-    h = hash_u(h, step_write | (progress << 1));
+    h = grip_hash(hash_u(h, step_write | (progress << 1)),trk);
     h = hash_pat(h, tp);
     h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
@@ -5545,6 +5597,7 @@ static void draw_steps_as(void)
             cv_round(4,0,50,16,5,c);
             text_c(29,1,&LFONT_XS,step_write ? "WRITE" : "PLAY",CAP_BLACK);
             x = 60;
+            if (ui.nrem == 1) grip_title(trk,ui.rem[0],t);
             if (t[0]) nm[0] = 0;
         }
         if (nm[0])
@@ -5620,13 +5673,13 @@ static void draw_steps_as(void)
                 char l1[12], l2[12];
                 int nn = 0, lo = 0, root = 0, sh;
                 uint16_t c2 = fg;
-                for (int k = 0; k < SN && st->note[k]; k++) {
-                    if (st->note[k] < st->note[lo])
-                        lo = k;
-                    nn++;
-                }
+                uint8_t shown[SN*2];
+                while (nn<SN && st->note[nn]) nn++;
+                nn = display_notes(trk,st->note,nn,shown);
+                for (int k=1; k<nn; k++)
+                    if (shown[k] < shown[lo]) lo = k;
                 l2[0] = 0;
-                if ((sh = chord_shape(st->note, nn, &root)) != 0) {
+                if ((sh = chord_shape(shown, nn, &root)) != 0) {
                     /* a chord: its name, the bass note under it (dim). The quality in full when the name fits and
                      * the quality has no descender (it would touch the line under it), else short ("CM7", "C+", "Co",
                      * "Ds2"); when even that is too wide ("C#M7", "Ebm7", "F#s4"), the root over its quality (in full
@@ -5644,11 +5697,11 @@ static void draw_steps_as(void)
                         if (text_w(&FONT_XS, l2) > ST_TW)
                             s_cat(l2, CHORD_SHAPE[sh - 1].sh);
                     } else
-                        cell_note(st->note[lo], l2), c2 = dim;
+                        cell_note(shown[lo], l2), c2 = dim;
                 } else {                             /* the first note; under it the second, or "+3": three more */
-                    cell_note(st->note[0], l1);
+                    cell_note(shown[0], l1);
                     if (nn == 2)
-                        cell_note(st->note[1], l2);
+                        cell_note(shown[1], l2);
                     else if (nn > 2)
                         num_s((uint32_t)nn - 1u, s_cat(l2, "+"));
                 }
@@ -9117,7 +9170,9 @@ static void draw_main(int trk)
         for (int i=0; i<learn.n; i++) h = hash_u(h, learn.notes[i]);
         if (!begin_main(h)) return;
         text_c(120, 2, &LFONT_B, "CHORD LEARN", cap_ink[0]);
-        text_c(120, 28, &LFONT_XS, learn.n ? "First note = root" : "Tap root, then notes", K_TEXT);
+        char name[16] = {0};
+        chord_name(learn.notes,learn.n,name);
+        text_c(120, 28, &LFONT_XS, name[0] ? name : learn.n ? "First note = root" : "Tap root, then notes", K_TEXT);
         for (int i=0; i<8; i++) {
             int x = 4+58*(i%4), y = 49+25*(i/4);
             cv_round(x,y,54,22,4,i>=learn.n ? K_PANEL : cap_ink[i ? 1 : 2]);

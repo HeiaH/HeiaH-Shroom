@@ -413,6 +413,7 @@ void seq_pedal(seq_t *s, int trk, int on);
 void seq_keys_let_go(seq_t *s, int trk);
 /* ALL NOTES OFF's last word: an off for every MIDI note still on out there (after the tracks' seq_key_all_off) */
 void seq_midi_notes_off(seq_t *s);
+int seq_grip_notes(const seq_t *s, int t, int key, int live, uint8_t *out);
 void seq_preview(seq_t *s, int t, int note, int on);
 void seq_maestro_record(seq_t *s, int trk, const uint8_t *notes, int n);   /* the maestro's chord (up to 8) */
 /* a key on the BRAIN track: the lowest key held is the chord's root, its pitch class against the key's tonic
