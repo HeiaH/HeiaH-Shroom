@@ -7,10 +7,13 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
-## 0.4.19 (Kandidat) · Hardwaretest offen
+## 0.4.19 · Hardwaretest offen · Build 086C1544
+
+- Gerätebuild aus `e1e555c`. [Standard](docs/hardware-tests/0.4.19-standard.md) hat 29708 Byte App-Flash und 35848 Byte SRAM frei, [m-card](docs/hardware-tests/0.4.19-mcard.md) 31784 und 35560 Byte. Gegenüber 0.4.18 belegt die Firmware 388 bzw. 428 Byte mehr Flash. Der freie SRAM bleibt gleich.
+- Breitere Reglerfelder für große Schrift. Der USB-Audiotest wechselt auf der tonalen Spur in WRITE. Ein neuer Test wertet den USB-MIDI-Mitschnitt aus und prüft das erneute Anschlagen derselben Taste.
 
 - Fix: Ein Arp-Ton blieb bei laufendem Beat für immer hängen, wenn man die Tasten genau dann losließ, als die Engine den nächsten Arp-Ton schon vorausgeplant hatte (oft am Taktwechsel bemerkt). Ein live gesendetes Note-Off streicht jetzt das noch wartende Note-On aus der Look-ahead-Warteschlange (`app/engine.c`, auch für MIDI-Out). Test: `tests/scenarios/shroom_arp_stuck.xy`. Der Fehler stammt aus LOOM-8.
-- MIDI-Out zum Arp-Fix nachgeschärft (Codex' Prüffrage): Das wartende MIDI-Note-On wird nur noch zusammen mit dem gestrichenen Synth-Ton verworfen. Ein Step-Ton gleicher Tonhöhe, der zufällig im selben Block wie das Loslassen einer Taste startet, geht jetzt wieder per MIDI raus und endet sauber. Tests: `shroom_arp_midi.xy`, `shroom_arp_stuck.xy` prüft jetzt auch die MIDI-Leitung (Host-Erwartungen `wireon`/`wireons`). Speicher: wenige Dutzend Byte Flash, 3 Byte SRAM; genaue Werte aus dem CI-Gerätebuild.
+- MIDI-Out zum Arp-Fix nachgeschärft (Codex' Prüffrage): Das wartende MIDI-Note-On wird nur noch zusammen mit dem gestrichenen Synth-Ton verworfen. Ein Step-Ton gleicher Tonhöhe, der zufällig im selben Block wie das Loslassen einer Taste startet, geht jetzt wieder per MIDI raus und endet sauber. Tests: `shroom_arp_midi.xy`, `shroom_arp_stuck.xy` prüft jetzt auch die MIDI-Leitung (Host-Erwartungen `wireon`/`wireons`).
 
 ## 0.4.18 · Hardwaretest offen · Build 9A426A4B
 

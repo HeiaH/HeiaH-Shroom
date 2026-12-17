@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.18, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.19, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 

@@ -64,6 +64,7 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3b | Bei 120 BPM im 4/4-Takt PLAY/STOP in Pause, Wiedergabe und Aufnahme prüfen. Rot und Grün pulsieren gemeinsam zwischen hell und gedimmt, ohne Dunkelphase. SEQ in WRITE konstant, in PLAY auf der Eins hell, dann stufenweise dunkler | | |
 | B3c | T3 polyphon, Player aus, C-Dur. SEQ + ARP aus PLAY, WRITE und LIVE KEYS testen. C4 E4 G4, K1. D4 ergibt D F A. SEQ + ARP, K2 rechts, K3 rechts. D4 ergibt D Fis A. K3 links deaktiviert den Griff | | |
 | B3d | Acht Töne inklusive schwarzer Tasten und None, K4 abbrechen. Keine hängenden Stimmen. Einzelnoten im Pattern, ARP und Strum prüfen. Nach Neustart Griff erneut lernen | | |
+| B3e | Auf T2 ARP bei 120 BPM starten. Tasten vor und nach dem Taktwechsel loslassen, dieselbe Taste sofort erneut spielen. Mit und ohne CHORD LEARN prüfen. Am Gerät und am externen MIDI-Ziel auf fehlende Anschläge und hängende Töne achten | | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

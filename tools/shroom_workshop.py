@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True, parents=True)
 parts = []
 add = parts.append
 add("""<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Erste Nacht · SHROOM Next 0.4.18</title>
+<title>Erste Nacht · SHROOM Next 0.4.19</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:820px;padding:5vw 16px;background:#0b1417;color:#e3eeee;font:18px/1.55 system-ui}
 h1,h2{line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(44px,9vw,84px);margin:16px 0}
@@ -18,7 +18,7 @@ ol,figure{padding:1em 1em 1em 2.4em;background:#17262c;border-radius:16px}
 li{font-weight:600;margin:.45em 0}figure{display:inline-block;vertical-align:top;padding:12px;width:264px;max-width:100%;margin:5px}
 figcaption{color:#ffda69;font-size:16px}svg,audio{width:100%}button,a{font:inherit;display:inline-block;background:#21363e;color:#a6f6e8;border:none;border-radius:9px;padding:6px 10px;margin:3px;cursor:pointer}
 aside{border-left:3px solid #ffda69;padding-left:14px;margin:1em 0}
-</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.18</b><h1>Erste Nacht</h1>
+</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.19</b><h1>Erste Nacht</h1>
 Vom ersten Kick bis zum Live-Drop. Du brauchst fünf Spuren und nur weiße Tasten für die Melodie. Hör zuerst die sechs Teile des Songs aus dem Firmware-Host.</header>""")
 
 

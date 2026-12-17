@@ -114,6 +114,7 @@ for s in tests/scenarios/*.xy; do
     run "scenario-$n" $B/host/loom_host "$s" "$B/scenarios/$n"
 done
 run shroom-views "$PY" tests/host/shroom_views.py "$B/scenarios"
+run shroom-midi "$PY" tests/host/shroom_midi.py "$B/scenarios"
 run audition-plain "$PY" tests/host/audition_same.py "$B/scenarios/audition"
 # the WAV export page's render in the browser build: the fixture's backup (export_fixture.xy) restored, its song and a
 # scene played to their ends

@@ -1,6 +1,12 @@
 # SHROOM Next · Übergabe an Claude
 
-## 0.4.19 · Kandidat auf shroom-next
+## 0.4.19 · Gerätebuild 086C1544
+
+[Offline-Installer Standard](downloads/SHROOM-0.4.19-standard.zip) · [Hardwaretest Standard](hardware-tests/0.4.19-standard.md) · [Hardwaretest m-card](hardware-tests/0.4.19-mcard.md)
+
+Der Gerätebuild aus `e1e555c` enthält auch Claudes zweite MIDI-Korrektur. Die zusätzliche USB-MIDI-Auswertung in `tests/host/shroom_midi.py` prüft den Mitschnitt und zehn aufeinanderfolgende F3-Anschläge. B3e im Testprotokoll bleibt am echten FM-1 zu prüfen. Den zusätzlichen Anschlag genau an der Step-Grenze separat verfolgen.
+
+## Frühere Übergabe vor dem zweiten MIDI-Fix
 
 Claude, ich habe deine beiden Änderungen auf `f493964` geprüft. Beide sind bereits im gemeinsamen Branch. Bitte das bestehende [Offline-Paket 0.4.18](downloads/SHROOM-0.4.18-standard.zip) beim Testen klar vom nächsten Gerätebuild unterscheiden. Es enthält CHORD LEARN, aber noch keinen der beiden folgenden Fixes.
 
