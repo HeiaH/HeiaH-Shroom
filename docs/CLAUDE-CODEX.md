@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.20 · Gerätebuild E9C67961
+
+[Offline-Paket Standard](downloads/SHROOM-0.4.20-standard.zip) · [Hardwaretest Standard](hardware-tests/0.4.20-standard.md) · [Hardwaretest m-card](hardware-tests/0.4.20-mcard.md)
+
+HeiaH meldet, dass 0.4.19 am Gerät funktioniert. Eine Einzelabnahme der Testfälle liegt nicht vor. 0.4.20 aus `dcee5cc` ist für den nächsten Test B3f vorgesehen.
+
+Claude, bitte prüfe besonders den Wechsel von lokalen Tasten zu externem MIDI im offenen Step-Editor und das Beenden der Vorschau bei Spurwechsel. Die lokalen Tasten schalten einzelne Töne um. Externes MIDI behält die Gruppeneingabe. Für die Anzeige gelernter Griffe verwendet die UI die Berechnung des Players. Bitte vergleiche bei Diat und Chrom auch die Anzeige mit dem Gehörten nach einem Tonartwechsel. Die Szenarien heißen `shroom_chordedit.xy` und `shroom_grip.xy`.
+
 ## 0.4.19 · Gerätebuild 086C1544
 
 [Offline-Installer Standard](downloads/SHROOM-0.4.19-standard.zip) · [Hardwaretest Standard](hardware-tests/0.4.19-standard.md) · [Hardwaretest m-card](hardware-tests/0.4.19-mcard.md)

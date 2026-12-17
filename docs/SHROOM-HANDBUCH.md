@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.19, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.20, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -132,6 +132,20 @@ schließt die Hilfe.
 
 ## 5 · Akkorde: Latch, ARP und Strum
 
+### Akkord direkt im Step bearbeiten
+
+Für einen einzelnen Akkord auf einem bestimmten Step wählst du einen polyphonen Klang auf T3. Für die erste Übung bleiben REC, Player und der gelernte Griff aus.
+
+1. In Steps muss **WRITE** stehen. Bei PLAY hältst du SEQ eine halbe Sekunde und lässt los.
+2. Halte den gewünschten Step, tippe **SEQ** einmal an und lass den Step los. Oben siehst du die Step-Nummer. Bereits gesetzte Töne bleiben erhalten.
+3. Tippe auf einem leeren Step nacheinander C4, E4, G4 und H4 (auf dem Gerät B4) an. Du kannst jede Taste sofort loslassen. Die vier Töne leuchten und du hörst Cmaj7.
+4. Tippe B4 erneut an. Jetzt bleibt C-Dur. Ein fünfter Ton passt erst, wenn du einen entfernst. Entfernst du alle Töne, verstummt der Step.
+5. Tippe **SEQ** zum Verlassen. Jede Änderung gilt sofort im Pattern. Speichere das Projekt wie gewohnt.
+
+Bei mehreren ausgewählten Steps dient der erste in der Reihe als Vorlage. Schon die erste Änderung überträgt seine neue Tonfolge auf alle gewählten Steps. Über ein externes MIDI-Keyboard gibst du weiterhin zusammen gehaltene Noten als Gruppe ein.
+
+Für denselben Akkord auf mehreren freien Steps nutze K4-Latch. Für einen mit jeder gespielten Taste verschobenen Griff nutze CHORD LEARN.
+
 ### CHORD LEARN · einen Griff mit einer Taste spielen
 
 Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Player für den ersten Test auf Off. Lass alle Klaviertasten los. Halte in PLAY, WRITE oder LIVE KEYS **SEQ** und tippe sofort **ARP** an, bevor die halbe Sekunde für den Moduswechsel abläuft. Lass beide Tasten los.
@@ -141,6 +155,8 @@ Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Pl
 3. Spiele in PLAY oder LIVE KEYS ein D. In C-Dur und ohne weitere Transposition hörst du bei Diat D–F–A und bei Chrom D–Fis–A. Diat verwendet Tonart und Skala des Conductors. Skalenfremde Zusatztöne behalten ihre chromatische Abweichung. Bei skalenfremdem Bezugston oder Ziel verschiebt sich der Griff chromatisch.
 4. Zum Umschalten öffne SEQ + ARP erneut. Wähle mit K2 die Variante und drehe **K3 nach rechts**, um den vorhandenen Griff zu aktivieren. **K3 nach links** deaktiviert ihn. Beide Aktionen schließen den Editor. Bei ARP und Strum gilt anschließend wieder deren eigene Einstellung.
 5. In PLAY einen Grundton spielen, SEQ allein eine halbe Sekunde bis WRITE halten und einen freien Step antippen. Gespeichert wird der einzelne Grundton. Der aktive Griff verändert auch den Klang bereits vorhandener Einzelnoten auf dieser Spur. Mehrstimmige Steps behalten ihre eigene Auswahl. Für einen individuellen Akkord in WRITE weiterhin einen Step halten und SEQ antippen.
+
+In LIVE KEYS siehst du beim Spielen die gedrückte Taste gelb und die weiteren Grifftöne im sichtbaren Bereich grün. Bei einem einzelnen gespeicherten Auslöser zeigt die Piano Roll auch die abgeleiteten Töne. Die Step-Zelle zeigt bei erkannten Akkorden einen Kurznamen wie CM7 für Cmaj7. Im Step selbst bleibt nur der Auslöser gespeichert. Schaltest du den Griff aus, hörst du wieder die einzelne Note.
 
 Der Griff gilt pro Spur für die laufende Sitzung. Nach dem Laden eines Projekts oder einem Neustart musst du ihn neu eingeben. ARP zerlegt den Griff, Strum nutzt seine Roll-Einstellung. Bei Hold und Random steht der Editor nicht zur Verfügung. Die Zahl hörbarer Stimmen hängt vom Klang und der verfügbaren Polyphonie ab.
 

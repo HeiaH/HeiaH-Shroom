@@ -1,3 +1,5 @@
+0.4.20 · [Akkord direkt im Step bearbeiten](SHROOM-HANDBUCH.md#akkord-direkt-im-step-bearbeiten). Einzelne Töne antippen, Grifftöne in LIVE KEYS sehen. Hardwaretest B3f offen.
+
 [Übergabe an Claude · 0.4.19, ARP-Fix und Hardwaretest](CLAUDE-CODEX.md)
 
 0.4.18 · [CHORD LEARN](SHROOM-HANDBUCH.md#chord-learn--einen-griff-mit-einer-taste-spielen) per SEQ + ARP. Hardwaretest offen. Die Firmware nutzt bei leiterfremden Zusatztönen die bisherige Strum-Logik des Conductors. Der folgende Browserentwurf am Ende dieser Datei ist historisch.

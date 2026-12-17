@@ -7,6 +7,12 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.20 · Hardwaretest offen · Build E9C67961
+
+- Gerätebuild aus `dcee5cc`, Paket `FM-1_10000420`. Freier App-Flash / freies SRAM in Byte gegenüber 0.4.19 bei [Standard](docs/hardware-tests/0.4.20-standard.md) 29708 / 35848 → 28528 / 35848 und [m-card](docs/hardware-tests/0.4.20-mcard.md) 31784 / 35560 → 30192 / 35560.
+- Im Step-Editor bis zu vier Töne einzeln antippen, vorhören und wieder entfernen. Bereits gesetzte Töne erscheinen beim Öffnen.
+- Akkordnamen für gelernte Griffe im Raster und zusätzliche Grifftöne in LIVE KEYS. [Anleitung](docs/SHROOM-HANDBUCH.md#akkord-direkt-im-step-bearbeiten).
+
 ## 0.4.19 · Hardwaretest offen · Build 086C1544
 
 - Gerätebuild aus `e1e555c`. [Standard](docs/hardware-tests/0.4.19-standard.md) hat 29708 Byte App-Flash und 35848 Byte SRAM frei, [m-card](docs/hardware-tests/0.4.19-mcard.md) 31784 und 35560 Byte. Gegenüber 0.4.18 belegt die Firmware 388 bzw. 428 Byte mehr Flash. Der freie SRAM bleibt gleich.
