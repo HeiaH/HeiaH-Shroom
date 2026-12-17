@@ -43,15 +43,18 @@ static void live_command(int k)
 {
     if (k == 26) {
         if (live.armed) return;
-        if (!playing() || live.back || live.target == cur_scene() || (seq.song_on && pats.song.len)) {
+        /* MIDI STOP can arrive between checking playback and enqueuing the DROP. */
+        live.stop_id = seq.stop_id;
+        if (!playing() || seq.req_stop || live.back || live.target == cur_scene() || (seq.song_on && pats.song.len)) {
             ui_say("DROP", "play a different scene");
             return;
         }
         live.armed = 1;
-        live.stop_id = engine_scene(live.target, SCENE_BAR);
+        engine_scene_at_stop_id(live.target, SCENE_BAR, live.stop_id);
         return;
     }
-    if (live.armed && live.stop_id == seq.stop_id && playing()) engine_scene(cur_scene(), SCENE_BAR);
+    if (live.armed && playing())
+        engine_scene_at_stop_id(cur_scene(), SCENE_BAR, live.stop_id);
     live.armed = 0;
     seq.hm.resolve=0;
     if (k == 24) {
@@ -73,7 +76,7 @@ static void live_tick(void)
     int stopped = live.stop_id != seq.stop_id;
     if (!active || (live.armed && (stopped || !playing() || cur_scene() == live.target))) {
         if (live.armed && !stopped && playing() && cur_scene() != live.target)
-            engine_scene(cur_scene(), SCENE_BAR);
+            engine_scene_at_stop_id(cur_scene(), SCENE_BAR, live.stop_id);
         live.armed = live.back = 0;
         live_release();
         memset(live.level, 0, 4);

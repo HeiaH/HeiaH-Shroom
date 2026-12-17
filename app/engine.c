@@ -356,13 +356,15 @@ void engine_groove(int type)
     if (type >= 0 && type < NGROOVE)
         cq_put(C_GROOVE, (uint32_t)type, 0, 0);
 }
-uint8_t engine_scene(int scene, int when)
+void engine_scene_at_stop_id(int scene, int when, uint8_t id)
 {
     /* STOP is direct. A quantised request may still be waiting for drain(). */
-    uint8_t id = seq.stop_id;
     if (scene >= 0 && scene < NSCENE)
         cq_put(C_SCENE, (uint32_t)scene, (uint32_t)when, id);
-    return id;
+}
+void engine_scene(int scene, int when)
+{
+    engine_scene_at_stop_id(scene, when, seq.stop_id);
 }
 void engine_transport(int what)                 /* the sequencer's flags: written from any context */
 {
