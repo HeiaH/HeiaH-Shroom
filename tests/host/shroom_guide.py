@@ -16,8 +16,14 @@ with sync_playwright() as pw:
         assert p.locator('#tree .glyph').first.bounding_box()['width'] < 32
         assert p.locator('#knobs .dots em').count() == 10
         assert p.locator('#board .glyph').count() == 11
+        assert p.locator('#side span').all_text_contents() == ['MASTER', 'SELECT', 'PRESETS', 'ALGORITHM']
+        knobs = [e.bounding_box() for e in p.locator('#side i').all()]
+        assert knobs[0]['x'] == knobs[2]['x'] < knobs[1]['x'] == knobs[3]['x']
+        assert knobs[0]['y'] == knobs[1]['y'] < knobs[2]['y'] == knobs[3]['y']
+        assert p.locator('#side i.hit').get_attribute('aria-label') == 'ALGORITHM'
         p.click('#next')
         p.click('#related button')
+        assert p.locator('#fork #side i').count() == 4
         p.click('#forward')
         p.click('#further button')
         p.click('#earlier')
