@@ -150,3 +150,40 @@ oder später. „Risiko“ meint das Risiko für Stabilität und Projektformat.
 3. **Härtung zwischendurch:** 5 und 12 als eigene kleine Version mit Gerätetest.
 4. **Akkorde (Codex):** 7 nach den Akkordvorlagen aus 0.4.21.
 5. **0.5.0:** 16, 17, 18 im eigenen Installer und Handbuch. 14 und 15 nur nach Produktentscheidung.
+
+## 7 · Abgleich mit Codex' Analyse (17.12.2026, Code-Stand 0.4.21 `f2aa716`)
+
+**Einig:** Auffindbarkeit ist der größte Hebel. Skalenlicht, weitere Matrixziele, Wechsel-Quantisierung und ein
+Browser-Prototyp vor der Firmware. Live Transpose über den Conductor ist eine starke Idee.
+
+**Kollisionen im Code:**
+
+- **SEQ 500 ms** (`holds()` in `app/ui.c`, `mode_hold()` in `app/pages.c`): Der Wechsel PLAY/WRITE feuert beim
+  Erreichen der Schwelle, solange SEQ allein und ungenutzt gehalten wird. Eine zweite Taste vor 500 ms verhindert ihn
+  (`btn_used`). Wer länger überlegt, wechselt also den Modus. Abhilfe: Eine Kombitaste nach dem Wechsel macht ihn
+  rückgängig, oder die neue Ebene liegt auf HOME.
+- **SEQ ist schon Modifier:** SEQ + Tasten (Noten merken), SEQ + OCT (Pattern-Oktave), SEQ + PRESETS (Klänge),
+  SEQ + ARP (CHORD LEARN), SEQ + PLAY auf Song, Step + SEQ (Akkordeditor), Doppeltipp, Hilfe nach 250 ms außerhalb
+  des tonalen Rasters. SEQ + K1–K4 und SEQ + Sektionstasten sind frei.
+- **HOME** ist Shift für Knöpfe: HOME + K1–K4 setzt auf Standard zurück, HOME + SELECT Tempo, HOME + PRESETS
+  Scenes, HOME + REC/PLAY Undo/Redo. HOME + Sektionstasten sind frei.
+- **SEL:** SEL + Knopf löscht Automation, SEL + PLAY = All Notes Off, auf Mix SEL + schwarz = Wet only.
+  „Step halten + SEL“ öffnet die Step-Liste. SEL + weiße Taste für Akzente hinge also an der Reihenfolge.
+- **GLO halten** zeigt nach 250 ms auf jeder Seite die Mixer-Mutes. Ein Generator auf „GLO lang“ kollidiert.
+- **Schon vorhanden:** Mixer-Mutes und Solo von jeder Seite (GLO halten), Mutes einzelner Kit-Klänge (GLO halten,
+  Kit-Taste halten, weiße Tasten), Pattern-Werkzeuge in der SEL-Liste von Steps, Hilfekarte bei 0,9 s Halten jeder
+  Taste, RANDOMIZE SOUND pro Engine.
+
+**Flash grob für Codex' Liste** (frei auf 0.4.21 Standard: 32 188 B, Warnschwelle 4 096 B):
+
+| # | Punkt | Flash grob |
+|---|---|---|
+| 1 | Shortcut-Ebene mit Tastenlicht und Fußzeile | 1–2 KB plus die Funktionen dahinter |
+| 2 | Registerkarten | 1–1,5 KB |
+| 3 | Grafische Regler mit Symbolen (Farben gibt es seit 0.4.14) | 2–4 KB |
+| 4 | Live Transpose über den Conductor | 1–2 KB |
+| 5 | Drum-Akzente per SEL (Mutes gibt es schon) | 0,2–0,4 KB |
+| 6 | Skalenlicht | 0,2–0,4 KB |
+| 7 | Weitere Matrixziele | 0,3–0,8 KB |
+| 8 | SPORE-Generator mit Animation | 3–6 KB |
+| | Summe | etwa 9–17 KB |
