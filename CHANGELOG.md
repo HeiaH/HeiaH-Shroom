@@ -7,6 +7,12 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.22 · Hardwaretest offen · Build 45920724
+
+- Quelle `0d5861e`. [Standard](docs/hardware-tests/0.4.22-standard.md) FM-1_10000422, freier Flash / SRAM in Byte 32188 / 35208 → 30292 / 35208. [m-card](docs/hardware-tests/0.4.22-mcard.md) FM-1_16000422, 33988 / 34952 → 32672 / 34952.
+- [HOME halten](docs/SHROOM-HANDBUCH.md#home-als-schnellzugriff) zeigt die beleuchteten Schnellzugriffe. Separate Ansicht für große Schrift. Drehzeiger bei kurzen Parameterwerten in normaler Schrift.
+- Conductor-Skalenlicht in PLAY und LIVE KEYS. SPORE mit Bestätigung und Undo für eine zufällige Klangvariante.
+
 ## 0.4.21 · Hardwaretest offen · Build 799EC5A1
 
 - Quelle `9447920`, base `72e48cb`. [Standard](docs/hardware-tests/0.4.21-standard.md) FM-1_10000421, freier Flash / SRAM in Byte 28528 / 35848 → 32188 / 35208. [m-card](docs/hardware-tests/0.4.21-mcard.md) FM-1_16000421, 30192 / 35560 → 33988 / 34952.

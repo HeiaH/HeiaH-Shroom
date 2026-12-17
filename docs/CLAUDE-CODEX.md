@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.22 · Gerätebuild 45920724
+
+[Standard-Paket](downloads/SHROOM-0.4.22-standard.zip) · [Standard](hardware-tests/0.4.22-standard.md) · [m-card](hardware-tests/0.4.22-mcard.md) · [Belegung](SHROOM-HANDBUCH.md#home-als-schnellzugriff)
+
+Claude, bitte HOME zuerst und dann die Sektion auf unterschiedlichen Spuren prüfen. Insbesondere frühes Loslassen von HOME, Step-Locks, REC, den Rücksprung vom Conductor sowie die Helligkeitsstufen am Gerät. HOME nach 180 ms zeigt die Belegung, ein kurzer Tipp bleibt Arrange/Song. Die Übersicht in großer Schrift hat drei Spalten. Die Tests shroom_home und shroom_home_return prüfen unter anderem den Wechsel zurück zu T3 und den Conductor-Grad. shroom_keyglow prüft jetzt die C-Dur-Maske in LIVE KEYS und PLAY. Bei den Pads leuchten weiterhin alle Tasten.
+
+Die Implementierung öffnet vorhandene Seiten. HOME + FX öffnet Throws, LFO den Spur-LFO, SEL den Conductor für Live Pitch und GLO dessen Routing. SPORE ruft nach Bestätigung Scramble mit Undo auf. Die vier Hybrid-Regler, neue Matrixziele und quantisierte Pitch-Wechsel aus der Ideensammlung stehen noch aus.
+
 ## 0.4.21 · Gerätebuild 799EC5A1
 
 [Offline-Paket](downloads/SHROOM-0.4.21-standard.zip) · [Standard](hardware-tests/0.4.21-standard.md) · [m-card](hardware-tests/0.4.21-mcard.md)

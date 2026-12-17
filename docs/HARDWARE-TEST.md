@@ -70,6 +70,8 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3h | DROP zu Scene mit T2 „–“. Kein Pattern hörbar, PLAY und LIVE KEYS weiß und schwarz testen. Rückkehr auf Step 1 und Makro-Reset prüfen. | ➖ | |
 | B3i | Shared Pump nur T2/T3, CLEAR HAT und Undo, jet/deep Sync und Plate-Ausklang unter Last prüfen. | ➖ | |
 | B3j | USB und TRS jeweils externe Clock, SPP im Stopp und Continue, danach Start ab Slot 1 prüfen. | ➖ | |
+| B3k | HOME halten, Lampen und beide Schriftgrößen prüfen. Loslassen ohne Aktion. HOME + FX, SEL, ENV, LFO, EDIT, GLO, ARP und SEQ einzeln prüfen. HOME + SAVE mit HOME abbrechen. Undo und Redo separat testen. | ➖ | |
+| B3l | PLAY und LIVE KEYS auf T3. C-Dur, dann andere Tonart. Grundtöne, Skalentöne, leiterfremde Tasten und LED bei Anschlag vergleichen. LIVE PADS, SEQ 500 ms und Doppeltipp erneut prüfen. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

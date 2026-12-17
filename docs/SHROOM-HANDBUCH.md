@@ -1,6 +1,25 @@
 # SHROOM Handbuch
 
-**Stand 0.4.21, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.22, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+
+## HOME als Schnellzugriff
+
+Lass die Spieltasten los und beende die Aufnahme. Halte HOME zuerst gedrückt. Nach 180 ms erscheint eine Übersicht. Tippe die zweite Taste an und lass beide los. Du kannst direkt nach dem Drücken von HOME die zweite Taste nehmen. Ohne Auswahl kommst du nach der Übersicht zurück zur bisherigen Seite. Ein kurzer HOME-Tipp bleibt Arrange bzw. Song.
+
+| HOME plus | Ziel |
+|---|---|
+| FX | Throws mit den vier Performance-Makros. Die Matrix bleibt über die bisherige Geste erreichbar. |
+| SEL | Live Pitch im Conductor. Die Tasten ändern die Harmonie folgender Spuren. Erneut HOME + SEL führt aus dieser Ansicht zur letzten Instrumentenspur in Steps. |
+| ENV | Notes mit dem Stimmenmodus auf Synth-Spuren. Bei Drums die entsprechende Kit-Seite. |
+| LFO | LFO der Spur. |
+| EDIT | Engine und direkte Klangparameter. |
+| GLO | Routing des Conductors. Die ersten acht schwarzen Tasten schalten die entsprechenden Spuren um. Erneut HOME + GLO führt zurück zur Instrumentenspur in Steps. |
+| SAVE | SPORE erzeugt über die vorhandene Zufallsfunktion eine Variante des aktuellen Klangs. SEL bestätigt, HOME verwirft die Anfrage. Es wird kein Projekt gespeichert. Kein Mischen von Presets. |
+| ARP | CHORD LEARN auf einer tonalen Spur mit Player Off, Arp oder Strum. |
+| SEQ | Feel. SEQ allein behält den bisherigen Wechsel zwischen PLAY und WRITE nach 500 ms und den Doppeltipp für LIVE KEYS. |
+| PLAY / REC | Redo / Undo. |
+
+Mit aktivierter Beleuchtung zeigt die Klaviatur in PLAY und LIVE KEYS die Conductor-Skala gedimmt, Grundtöne heller und gedrückte Tasten voll. Das Licht ist eine Orientierung, auch leere Tasten bleiben spielbar. LIVE PADS behält das Grundlicht aller Tasten. Bei K4-Latch und CHORD LEARN hat die jeweilige Auswahl Vorrang.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
