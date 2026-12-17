@@ -1921,6 +1921,24 @@ static void learn_key(int note)
     learn.notes[learn.n++] = (uint8_t)note;
     seq_preview(&seq, learn.track-1, note, 1);
 }
+/* Use the recognition table as editable templates. Keep the reference
+ * sounding when scrolling. add9 and madd9 voice the second an octave up. */
+static void learn_template(int delta)
+{
+    if (!learn.n) { say_no("TAP ROOT", "then turn SELECT"); return; }
+    const int count = sizeof CHORD_SHAPE / sizeof CHORD_SHAPE[0];
+    int index = delta > 0 ? learn.shape % count : (learn.shape + count - 2) % count;
+    if (!learn.shape && delta < 0) index = count - 1;
+    unsigned mask = CHORD_SHAPE[index].mask;
+    if ((mask & 4u) && (mask & 0x18u)) mask = (mask ^ 4u) | (1u << 14);
+    int root = learn.notes[0];
+    if (root + 31 - __builtin_clz(mask) > 127) { say_no("TOO HIGH", "lower root"); return; }
+    while (learn.n > 1) learn_key(learn.notes[learn.n-1]);
+    for (int d=1; d<=14; d++)
+        if (mask & (1u << d)) learn_key(root+d);
+    learn.shape = index+1;
+}
+
 static void learn_knob(int k, int e)
 {
     player_t *p = &seq.player[learn.track-1];
@@ -2389,7 +2407,7 @@ static void key_down(int k)
     ui.kmode[k] = KM_NONE;
     ui.sl_keys &= ~(1u << k);
     ui.key_t[k] = plat_ms();
-    if (learn.track) { ui.kmode[k] = KM_IDLE; learn_key(key_note(k)); return; }
+    if (learn.track) { ui.kmode[k] = KM_IDLE; learn.shape = 0; learn_key(key_note(k)); return; }
     if (ui.ask) {
         if (ui.ask_yes == act_clear_scene && w >= 0)   /* CLEAR SCENE?: a scene's key (that one again too) is no */
             ask_end(0);
@@ -6370,7 +6388,7 @@ static void input(void)
                 latch_end();
                 learn.track = t+1;
                 learn.mode = seq.player[t].grip_mode == 2 ? 2 : 1;
-                learn.n = 0;
+                learn.n = learn.shape = 0;
                 continue;
             }
             if (i == B_HOME && ui.ask) {
@@ -6494,6 +6512,7 @@ static void input(void)
     if (ui.ask)
         return;
     if (learn.track) {
+        if (ev[EN_SELECT]) { learn_template(ev[EN_SELECT]); return; }
         for (i=0; i<4; i++)
             if (ev[EN_K1+i]) { learn_knob(i,ev[EN_K1+i]); break; }
         return;

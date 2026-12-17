@@ -2440,7 +2440,7 @@ static void mv_end(void)                              /* an edit: steps moved st
 #include "performance.c"
 static struct {
     uint32_t guard;
-    uint8_t track, mode, n, notes[SN * 2], last;
+    uint8_t track, mode, n, notes[SN * 2], last, shape;
 } learn;
 static uint8_t seq_live, latch_track, step_write, seq_switched;
 enum { SEQ_SWITCH_MS = 500 };
@@ -3318,7 +3318,7 @@ static const char *page_footer_str(int trk)
             return "KEYS write|OCT move|REC+OCT clear|REC done";
         if (seq.rec || seq.rec_wait)
             return "KEYS record|REC stop";
-        if (ui.page == P_STEPS && learn.track) return "tap notes|K1 apply|K4 exit";
+        if (ui.page == P_STEPS && learn.track) return "SELECT shape|K1 apply|K4 exit";
         if (ui.page == P_STEPS && trk < NTRK && !is_drum(trk) && seq.player[trk].grip_mode)
             return seq.player[trk].grip_mode == 1 ? "CHORD|diatonic|SEQ+ARP" : "CHORD|chromatic|SEQ+ARP";
         if (seq_live)
@@ -9285,6 +9285,7 @@ static void draw_main(int trk)
                 text_c(x+27,y+3,&LFONT_XS,name,CAP_BLACK);
             }
         }
+        text_c(120, 101, &LFONT_XS, "SELECT shape", K_DIM);
         main_blit();
         return;
     }
