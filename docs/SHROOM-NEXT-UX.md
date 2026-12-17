@@ -1,4 +1,4 @@
-**In Planung** · [Bedienkonzept für den FM-1](SHROOM-WORKFLOW-PLAN.md). Vorgeschlagene Gesten sind noch nicht aktiv.
+**In Planung** · [Masterplan 0.5.0](SHROOM-050-MASTERPLAN.md) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Interaktive Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Erster Entwurf](SHROOM-WORKFLOW-PLAN.md). Die vorgeschlagenen Gesten sind in der Firmware noch nicht aktiv.
 
 0.4.26 · [Tension und Resolve](SHROOM-HANDBUCH.md#tension-und-resolve) als optionale Matrixziele. [Gerätetest offen](hardware-tests/0.4.26-standard.md).
 

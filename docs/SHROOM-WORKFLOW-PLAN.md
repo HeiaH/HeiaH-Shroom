@@ -1,5 +1,7 @@
 # SHROOM · Bedienkonzept für den FM-1
 
+**Erster Entwurf.** Maßgeblich für die weitere Planung sind der [Masterplan](SHROOM-050-MASTERPLAN.md), die [gemessenen Grenzen](SHROOM-050-MASTERPLAN.md#messung) und die [Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Insbesondere schreibt Step + SEQ bereits beim Tippen. Siehe auch das [Tasteninventar](SHROOM-050-TASTEN.md).
+
 Entwurf zur Erprobung auf Basis von 0.4.26. Alle neuen Gesten in diesem Dokument sind Vorschläge. Die aktuelle Belegung steht im [Handbuch](SHROOM-HANDBUCH.md).
 
 ## Die erste Probe
@@ -33,13 +35,14 @@ flowchart TD
     F --> G["HOME + W1 · zurück zum T3-Klang"]
     C --> H["HOME + W3 · Band"]
     H --> I["T2 als Bass auswählen, Fokus bleibt T3"]
-    I --> D
+    I --> J1["HOME + W1 · Harmony"]
+    J1 --> D
     C --> J["HOME + FX · Throws"]
     J --> K["Ziel wählen, Drop vormerken"]
     K --> L["Zurück zum Klang, Countdown bleibt sichtbar"]
 ```
 
-Der direkte Rückweg aus Band führt zuerst zu Harmony. Das Ohr ist ein Schalter und erzeugt keinen weiteren Eintrag im Rückweg. Der Weg über Band erfordert daher zweimal Zurück zum Klang. **HOME + EDIT** bleibt als direkter Weg zur Klangseite verfügbar.
+Der direkte Rückweg aus Band führt zuerst zu Harmony. Das Ohr ist ein Schalter und erzeugt keinen weiteren Eintrag im Rückweg. Der Pfeil zum Klang gilt direkt von Harmony aus. Der Weg über Band erfordert daher zweimal Zurück zum Klang. **HOME + EDIT** bleibt als direkter Weg zur Klangseite verfügbar.
 
 ### Alternative für kleine Hände
 
@@ -84,7 +87,7 @@ Die wichtigsten bisherigen Kombinationen bleiben zunächst HOME + FX für Throws
 - Während Ohr aktiv ist, schreiben die Spieltasten keine Steps, Automation oder Akkorde und lösen keine Scenes, Throws oder Matrixzuweisungen aus. Der laufende Transport bleibt unverändert. REC und ein Wechsel in WRITE brauchen ein sichtbares Ende des Vorhörens. Zunächst kein Vorhören in eine aktive Aufnahme hinein, bis der getrennte Eingabepfad geprüft ist.
 - Bei stummer Spur, „–“ oder MIDI-Ausgang zeigt das Ohr den Grund für Stille. Nie ungefragt entstummen, den Master umgehen oder externes MIDI senden. Unabhängiges Abhören einer stummen Spur setzt eine Prüfung des Audiowegs voraus.
 - Jede gedrückte Taste erhält beim Anschlag einen Besitzer. Beim Loslassen erhält nur dieser Besitzer das Ende. Wechsel während eines gehaltenen Tons, STOP, Laden und USB-Trennung dürfen keine Stimme hängen lassen.
-- Im Akkordeditor sind gedrückte, gesammelte und bereits in den Step übernommene Töne optisch verschieden. Ein Rücksprung bewahrt den Entwurf und beendet temporär klingende Noten. Übernehmen bleibt eine eigene, sichtbare Aktion.
+- In CHORD LEARN sind gedrückte und gesammelte Töne optisch verschieden. Ein Rücksprung bewahrt den Entwurf und beendet temporär klingende Noten. Übernehmen bleibt hier eine eigene, sichtbare Aktion. Step + SEQ ändert dagegen den Step sofort.
 
 ## Aus jeder Ansicht erreichbar
 
@@ -94,10 +97,10 @@ Die wichtigsten bisherigen Kombinationen bleiben zunächst HOME + FX für Throws
 | Step gehalten, Latch, Learn | Entwurf sichern, Wechsel an sicheren Tastenübergang koppeln | Step-ID, Töne und ursprüngliche Tastenbesitzer |
 | Laufende Aufnahme | Sichere Navigation zulassen, Aufnahme sichtbar weiterführen | Spur, Ziel und REC-Status |
 | Throws mit vorgemerktem Drop | Ziel mit Countdown im Kopf anzeigen, kurzer Rückweg | Ziel, Zeitpunkt und Makros |
-| Bestätigung zum Löschen oder Laden | Karte anzeigen, Dialog parken oder Abbruch anbieten | Nie automatisch bestätigen |
+| Bestätigung zum Löschen oder Laden | Karte anzeigen, ausdrücklichen Abbruch anbieten | Nie automatisch bestätigen |
 | Tatsächlicher Schreibvorgang oder Firmware-Update | Schloss und Fortschritt anzeigen, Eingaben nicht nachholen | Konsistenter Speicherstand |
 
-Eine universelle Navigation darf keine unbestätigten Daten schreiben. Jede blockierte Aktion bekommt sofort einen sichtbaren Grund und einen erkennbaren Ausweg. Dialoge werden nur dann geparkt, wenn das zugehörige Ziel beim Zurückkehren noch gültig ist.
+Eine universelle Navigation darf keine unbestätigten Daten schreiben. Jede blockierte Aktion bekommt sofort einen sichtbaren Grund und einen erkennbaren Ausweg. Eine Rückfrage erfordert vor dem Sprung einen ausdrücklichen Abbruch.
 
 ## Sehen, ohne zu lesen
 

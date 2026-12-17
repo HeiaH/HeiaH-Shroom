@@ -7,6 +7,10 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## In Entwicklung · Bedienung
+
+[Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Firmware, Kennungen, Speicher und Hardwarestatus bleiben auf dem Stand 0.4.26.
+
 ## 0.4.26 · Tension und Resolve · 945148CD
 
 Quelle `3875fa0`. [Standard](docs/hardware-tests/0.4.26-standard.md) FM-1_10000426 mit 20 472 B Flash und 34 952 B SRAM frei. [m-card](docs/hardware-tests/0.4.26-mcard.md) FM-1_16000426 mit 22 796 B Flash und 34 664 B SRAM frei. Gerätetests offen.

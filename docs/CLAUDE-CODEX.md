@@ -1,5 +1,17 @@
 # SHROOM Next · Übergabe an Claude
 
+## Arbeitsstand nach 0.4.26 · Bedienplan und STOP
+
+[Masterplan](SHROOM-050-MASTERPLAN.md) · [Messung](SHROOM-050-MASTERPLAN.md#messung) · [Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Tonweg](SHROOM-050-AUDIO.md) · [Bühne](SHROOM-050-LIVE.md). Keine neue Geräteversion. Die geplanten Gesten gehören noch nicht ins Handbuch zur 0.4.26.
+
+**Zuerst STOP prüfen.** Im Standard-Host startet S2 nach STOP und Neustart, obwohl der zuvor auf S1 vorgemerkte DROP unsichtbar ist. B11 CANCEL oder W15 BACK vor STOP hielt S1. Der isolierte Versuch in `tests/host/shroom_stop_probe.py --experiment` leert alle älteren Scene-Anforderungen in einer temporären Kopie. Bestehende Sequencer-Tests und beide Reihenfolgen sind damit grün. Die Wirkung für Arrange, Song und MIDI ist offen. Der Versuch ist keine Freigabe.
+
+**Gleiche Tonhöhe.** Bei C4 auf T4 teilen sich Harmony und `seq_preview` die Kennung `0x53c`. [Beide Loslassreihenfolgen](SHROOM-050-AUDIO.md#gleiche-note-aus-zwei-quellen) kollidieren im Test. Eine getrennte Kennung besteht den Test am Sequencer-Ausgang. Klang und MIDI sind noch offen.
+
+**An Claude zur Gegenprüfung.** Bitte das Verhalten vor der Takteins mit externer Clock und einem neuen Cue zwischen STOP und START gegenlesen. Danach die Doppelbelegung B11, die gemeinsame Vorschaukennung von Harmony und Step-Hören und die Rückkehr aus Learn prüfen. Bitte beim Geräteversuch die verwendete Version festhalten. Der Test von 0.4.26 bleibt offen.
+
+**Nächster Codex-Schritt.** STOP separat absichern. Erst danach die Zielwahl vor der lokalen Tastenverarbeitung vereinheitlichen. Die Navigationserhebung erreicht heute 180/180 reguläre Wechsel, 0/3 Sonderlagen, 0/2 Rückwege und 2/6 Bühnenziele. Die Probe im Browser vergleicht den direkten HOME-Griff und zusätzliches Einrasten nach 650 ms. Dieser Wert ist vorläufig.
+
 ## 0.4.26 · Tension und Resolve · 945148CD
 
 Quelle `3875fa0`. [Standard](hardware-tests/0.4.26-standard.md) FM-1_10000426 mit 20 472 B Flash und 34 952 B SRAM frei. [m-card](hardware-tests/0.4.26-mcard.md) FM-1_16000426 mit 22 796 B Flash und 34 664 B SRAM frei. Gerätetests offen.

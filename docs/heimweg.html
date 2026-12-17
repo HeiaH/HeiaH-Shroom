@@ -236,7 +236,10 @@ function guide(){
  }
  $('steps').innerHTML=exercises.map((_,i)=>'<i class="'+(i<stage?'done':i===stage?'now':'')+'"></i>').join('')
  const complete=stage===exercises.length
- const [target,title,help]=task()
+ let [target,title,help]=task()
+ if(pinned&&target&&!['W1','W2','W3','W16'].includes(target)){
+  target='HOME';title='Schließe die Karte.';help='Tippe noch einmal auf HOME.'
+ }
  const shortcut=target.startsWith('W')&&target!=='W5'
  $('how').textContent=shortcut?(pinned?'Tippe jetzt '+target+'.':bMode?'HOME halten, bis der Balken voll ist (0,65 s). Loslassen, dann '+target+' antippen.':'HOME halten und '+target+' drücken. Mit der Maus von HOME auf '+target+' ziehen.'):help
  if(target)$(shortcut&&(!held||used)&&!pinned?'HOME':target).classList.add('target')
@@ -255,7 +258,7 @@ function jump(key){
   const dest=key==='W2'?1:2
   if(dest===page){if(path.length)page=path.pop()}
   else{if(path.length===4)path.splice(1,1);path.push(page);page=dest}
- }else if(key==='W16')ear=!ear
+ }else if(key==='W16'){ear=!ear;if(!ear)silence()}
  else return say('Hier sind W1, W2, W3 und W16 belegt.')
  advance(key)
  say('T3   ·   '+pages[page]+'   ·   '+(ear?'Ohr an':'Ohr aus')+'   ·   Bass '+(bass?'T2':'aus')+'   ·   '+moves[move])
@@ -272,6 +275,9 @@ function down(key){
   if(held)return
   used=pinned;pinned=false;held=true;started=performance.now()
   if(!used)requestAnimationFrame(animate)
+ }else if(pinned&&/^K/.test(key)){
+  pinned=false
+  say('Karte geschlossen. Der Regler behält seinen Wert.')
  }else if(/^K/.test(key)){
   if(held)used=true
   pinned=false
@@ -280,11 +286,12 @@ function down(key){
   else if(page===2&&key==='K1')bass=!bass
   else return
   advance(key);say(rows[page][+key[1]-1]+'   ·   '+[cut,moves[move],bass?'T2':'Off'][page])
- }else if(pinned||held){
+ }else if((pinned&&key!=='PLAY')||held){
   used=true;pinned=false
   if(key!=='PLAY')jump(key)
   else say('HOME + PLAY gehört zu Redo und ist in der Probe gesperrt.')
  }else if(key==='PLAY'){
+  pinned=false
   if(loop){stop();say('Stopp   ·   Ohr aus')}
   else{hear();loop=setInterval(hear,1000);say('Die Begleitung läuft. PLAY stoppt sie und schließt das Ohr.')}
  }else if(!page||ear){
@@ -323,9 +330,10 @@ function button(group,key,label,enabled=true){
   pointer=null;up(key)
  }
  b.onlostpointercapture=()=>{if(pointer!==null){pointer=null;up(key,true)}}
- b.onkeydown=e=>{if(e.code==='Enter'&&!e.repeat)down(key)}
- b.onkeyup=e=>{if(e.code==='Enter')up(key)}
- b.onblur=()=>{if(pointer===null&&key!=='HOME')up(key,true)}
+ let enter=false
+ b.onkeydown=e=>{if(e.code==='Enter'&&!e.repeat){enter=true;down(key)}}
+ b.onkeyup=e=>{if(e.code==='Enter'){enter=false;up(key)}}
+ b.onblur=()=>{if(enter){enter=false;up(key,true)}}
  return b
 }
 caps.forEach((v,i)=>button('knobs','K'+(i+1),'K'+(i+1),i===0).style.setProperty('--cap',v))
