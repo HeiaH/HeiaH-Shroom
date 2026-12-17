@@ -3845,6 +3845,31 @@ static void t_meter(void)
     printf("ok %s\n", cur);
 }
 
+/* Stop can arrive between audio callbacks. Discard its old quantised scene
+ * but keep a newer selection and immediate scene changes (including a load). */
+static void t_stop_scene(void)
+{
+    cur = "stop-scene";
+    for (int grid = 0; grid < 5; grid++)
+        for (int next = 0; next < 3; next++) {
+            reset();
+            P.scene[1].used = P.scene[2].used = 1;
+            start();
+            run(L16);
+            seq_cue_scene(&S, 1, grid);
+            CHECK(S.cue == 1);
+            seq_stop(&S);
+            if (next == 1)
+                seq_cue_scene(&S, 2, 0);
+            if (next == 2)
+                seq_set_scene(&S, 2);
+            seq_start(&S, 1);
+            run(L16);
+            CHECK(S.playing && S.scene == (next ? 2 : 0) && S.cue == 0xFF);
+        }
+    printf("ok %s\n", cur);
+}
+
 /* a scene cued while playing starts at the next bar line, or (cued to the end) when track 1's pattern ends; the
  * scene playing cued takes the cue off; seq_cue_left counts the sixteenths before it */
 static void t_cue_scene(void)
@@ -5136,6 +5161,7 @@ int main(void)
     t_cue_bar();
     t_flam();
     t_cue_scene();
+    t_stop_scene();
     t_len_live();
     t_meter();
     t_weave();

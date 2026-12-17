@@ -7,7 +7,8 @@ static int live_control(int d) { return d < 50 ? d%5 : 5 + (d-50)%8; }
 static const char *const live_dest[] = {"Vol","FX1","FX2","Cut","Res","Atk","Dec","Sus","Rel","Env","LFO","Mx1","Mx2"};
 static struct {
     int16_t sent[LIVE_DESTS];
-    int row, target, armed, back, entered;
+    int row, target, back, entered;
+    uint8_t armed, stop_id;
     uint32_t keys, native, start;
     uint8_t level[4], from[4];
 } live;
@@ -47,10 +48,10 @@ static void live_command(int k)
             return;
         }
         live.armed = 1;
-        engine_scene(live.target, SCENE_BAR);
+        live.stop_id = engine_scene(live.target, SCENE_BAR);
         return;
     }
-    if (live.armed && playing()) engine_scene(cur_scene(), SCENE_BAR);
+    if (live.armed && live.stop_id == seq.stop_id && playing()) engine_scene(cur_scene(), SCENE_BAR);
     live.armed = 0;
     seq.hm.resolve=0;
     if (k == 24) {
@@ -67,8 +68,11 @@ static void live_tick(void)
     if (!active && !live.entered) return;
     live.entered = active;
     if (!active) seq.hm.resolve=0;
-    if (!active || (live.armed && (!playing() || cur_scene() == live.target))) {
-        if (live.armed && playing() && cur_scene() != live.target)
+    /* MIDI Stop + Start can both arrive between UI frames. The old DROP
+     * is over even if playback is already running on the next frame. */
+    int stopped = live.stop_id != seq.stop_id;
+    if (!active || (live.armed && (stopped || !playing() || cur_scene() == live.target))) {
+        if (live.armed && !stopped && playing() && cur_scene() != live.target)
             engine_scene(cur_scene(), SCENE_BAR);
         live.armed = live.back = 0;
         live_release();

@@ -4737,6 +4737,8 @@ void seq_stop(seq_t *s)
     /* Cancel only requests older than this Stop. A subsequent Start/Continue
      * queued before seq_advance must survive the deferred Stop cleanup. */
     s->req_start = s->req_cont = 0;
+    ++s->stop_id;
+    s->cue = 0xFF;                    /* cancel the old quantised scene, never a later selection */
     s->req_stop = 1;
 }
 void seq_continue(seq_t *s)

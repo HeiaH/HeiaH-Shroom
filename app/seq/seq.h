@@ -296,6 +296,7 @@ typedef struct {
                                        * the next Continue's place; 0 none */
     volatile uint8_t req_at_trk;      /* and the track whose step it is (its scale: the others' steps at that time) */
     uint8_t ext_src;                  /* the port followed while ext is on (seq_ext_from) */
+    volatile uint8_t stop_id;          /* invalidates older scene commands still in the audio queue */
     uint32_t rng;
     uint32_t step_tick;               /* sixteenths since start (the metronome, the arp grid) */
     uint8_t metro_beat;

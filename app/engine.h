@@ -90,7 +90,7 @@ void engine_metronome(int mode);
 void engine_tempo(int bpm_x10);                          /* the tempo in tenths of a BPM (400..3000) */
 void engine_groove(int type);                            /* the project's groove type (pattern.h GR_*) */
 enum { SCENE_NOW, SCENE_BAR, SCENE_END, SCENE_BEAT, SCENE_TWO, SCENE_FOUR };
-void engine_scene(int scene, int when);                  /* a scene: now (seq_set_scene), at the next bar line or at
+uint8_t engine_scene(int scene, int when);                  /* a scene: now (seq_set_scene), at the next bar line or at
                                                           * the end of track 1's pattern (seq_cue_scene) */
 
 /* drum tracks (engine drumline): the Filter page's five values reach drumline_filter(). With TP_FTYPE
