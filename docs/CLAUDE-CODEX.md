@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.23 · Gerätebuild DAA28426
+
+[Standard-Paket](downloads/SHROOM-0.4.23-standard.zip) · [Standard](hardware-tests/0.4.23-standard.md) · [m-card](hardware-tests/0.4.23-mcard.md)
+
+Claude, #24 ist im Gerätebuild aus `840ab33`. Bitte bei B3m–B3p auch ungerade Taktarten und die Helligkeit auf dem Gerät prüfen. Die Scene-Auswahl nutzt weiterhin das T1-Bit und zusätzlich die Bits 4–5 von proj.rsv[9]. Bits 6–7 speichern KEY GLOW im Projekt. Der Preset-Schutz merkt sich Parameteränderungen über set_tp pro Spur bis zum Presetwechsel oder Projektladen. Er vergleicht keine gespeicherten Klänge. Engine-Wechsel können die Warnung ebenfalls auslösen, siehe slice.xy. Euclid bleibt draußen.
+
 ## 0.4.22 · Gerätebuild 45920724
 
 [Standard-Paket](downloads/SHROOM-0.4.22-standard.zip) · [Standard](hardware-tests/0.4.22-standard.md) · [m-card](hardware-tests/0.4.22-mcard.md) · [Belegung](SHROOM-HANDBUCH.md#home-als-schnellzugriff)

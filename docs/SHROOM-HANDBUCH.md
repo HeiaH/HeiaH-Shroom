@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.22, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.23, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## HOME als Schnellzugriff
 
@@ -234,7 +234,12 @@ schematisch, maßgeblich sind die Zahlen.
 - **HOME → Arrange:** links T1–T8 mit Pattern (P1 …) und Längenbalken, Punkte zeigen die Abspielposition. Rechts
   groß die aktive Scene, darunter Vorwahl und Restbeats. Weiß wählt Scenes, Schwarz mutet Spuren.
   Eine freie weiße Taste übernimmt die Pattern-Zuordnung der aktuellen Scene. Die neue Scene startet ohne MOD.
-- **Scene-Wechsel bei laufender Wiedergabe:** Arrange → SEL → **SWITCH SCENES AT** = *next bar* oder *T1 end*.
+- **Scene-Wechsel bei laufender Wiedergabe:** Arrange → SEL → **SWITCH SCENES AT**. Mit ALGO wählst du *next bar*, *T1 end*, *beat*, *2 bars* oder *4 bars*. *beat* wechselt auf der nächsten Viertelnote oder am früheren Taktanfang. Die längeren Raster zählen ab Transportstart. Ein zweiter Tipp auf die vorgemerkte Scene wechselt sofort. Bei gestoppter Wiedergabe wechselt der erste Tipp direkt.
+- **Zum Ausprobieren** bei 120 BPM und 4/4 auf *2 bars* stellen. PLAY starten, nach einer Sekunde die zweite Scene antippen. Sie kommt bei Sekunde vier.
+- **KEY GLOW** findest du unter GLO → SEL → Settings → Screen. Mit ALGO wählst du *normal*, *bright* oder *off* für das Grundlicht. Angeschlagene Tasten bleiben bei eingeschalteten LIGHTS sichtbar. *bright* hebt die schwachen Tasten auf die mittlere Stufe, dadurch entfällt der Helligkeitsunterschied zum Grundton.
+- **PRESETS** warnt beim Durchblättern nach einer Änderung der Spurparameter mit *EDITED*. Lass den Regler kurz ruhen. Nach 0,25 bis 2,5 Sekunden erneut drehen übernimmt den Wechsel. Zum Abbrechen den Regler in Ruhe lassen. Dieser Schutz gilt für das Drehen durch Sounds, andere Ladewege bleiben unverändert.
+- **HOME** zeigt derzeit nicht verfügbare Kombinationen abgedunkelt, etwa ARP auf der Drumspur.
+- **REC** lässt bei „–“ das versteckte Pattern 1 auch bei Reglerbewegungen unberührt.
   Das vorgemerkte Ziel erneut antippen wechselt sofort. Die aktive Scene antippen verwirft die Vorwahl. Im
   Stillstand wird sofort gewechselt.
 - **Klick:** im Stillstand REC halten und K1 drehen: CLICK *off*, *rec only* oder *on*.

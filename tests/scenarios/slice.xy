@@ -64,6 +64,10 @@ wait 400
 wavstop
 bpm 120
 # jungle: sixteen slices, mono (each note cuts the last), on every sixteenth
+# Switching engine changed this track. A first turn must leave breaks intact.
+turn PRESET 1
+expect par3.2 1
+wait 400
 turn PRESET 4
 expect par3.2 2
 expect par3.5 1

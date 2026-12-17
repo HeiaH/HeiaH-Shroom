@@ -1,3 +1,5 @@
+0.4.23 · Scene-Raster, KEY GLOW, PRESETS-Schutz und HOME. [Praxistest](hardware-tests/0.4.23-standard.md) B3m–B3p offen.
+
 0.4.22 · [HOME-Schnellzugriff und Skalenlicht](SHROOM-HANDBUCH.md#home-als-schnellzugriff). Hardwaretest B3k und B3l offen.
 
 0.4.21 · [SELECT wählt in CHORD LEARN eine Vorlage](SHROOM-HANDBUCH.md#akkordvorlagen-mit-select). No Pattern lässt Live-Spiel zu. [Testprotokoll](hardware-tests/0.4.21-standard.md) B3g–B3j offen.

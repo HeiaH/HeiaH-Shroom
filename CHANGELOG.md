@@ -7,6 +7,12 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.23 · Hardwaretest offen · Build DAA28426
+
+- Quelle `840ab33`. [Standard](docs/hardware-tests/0.4.23-standard.md) FM-1_10000423 mit 29 528 B Flash und 35 208 B SRAM frei. [m-card](docs/hardware-tests/0.4.23-mcard.md) FM-1_16000423 mit 31 904 B Flash und 34 888 B SRAM frei.
+- #24 schützt P1 bei deaktivierter Scene-Spur. Arrange bietet zusätzlich Beat und Raster von zwei oder vier Takten. KEY GLOW steuert das Grundlicht. HOME dimmt nicht verfügbare Aktionen.
+- PRESETS warnt nach Parameteränderungen beim Durchblättern. Nach kurzer Pause erneut drehen bestätigt den Wechsel. [Offline-Paket](docs/downloads/SHROOM-0.4.23-standard.zip).
+
 ## 0.4.22 · Hardwaretest offen · Build 45920724
 
 - Quelle `0d5861e`. [Standard](docs/hardware-tests/0.4.22-standard.md) FM-1_10000422, freier Flash / SRAM in Byte 32188 / 35208 → 30292 / 35208. [m-card](docs/hardware-tests/0.4.22-mcard.md) FM-1_16000422, 33988 / 34952 → 32672 / 34952.

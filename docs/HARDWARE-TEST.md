@@ -72,6 +72,10 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3j | USB und TRS jeweils externe Clock, SPP im Stopp und Continue, danach Start ab Slot 1 prüfen. | ➖ | |
 | B3k | HOME halten, Lampen und beide Schriftgrößen prüfen. Loslassen ohne Aktion. HOME + FX, SEL, ENV, LFO, EDIT, GLO, ARP und SEQ einzeln prüfen. HOME + SAVE mit HOME abbrechen. Undo und Redo separat testen. | ➖ | |
 | B3l | PLAY und LIVE KEYS auf T3. C-Dur, dann andere Tonart. Grundtöne, Skalentöne, leiterfremde Tasten und LED bei Anschlag vergleichen. LIVE PADS, SEQ 500 ms und Doppeltipp erneut prüfen. | ➖ | |
+| B3m | Arrange → SEL → SWITCH SCENES AT. 120 BPM, 4/4. Beat, 1, 2 und 4 Takte sowie T1 end prüfen. Zweiter Tipp springt sofort. | ➖ | |
+| B3n | Settings → Screen → KEY GLOW. Normal, bright, off auf Pads und T3 testen. Gespielte Tasten sichtbar? HOME + ARP auf T1 gedimmt? | ➖ | |
+| B3o | T3 EDIT, K1 ändern. PRESETS schnell drehen, Sound bleibt. 0,5 s pausieren, erneut drehen, Sound wechselt. | ➖ | |
+| B3p | Auf Testprojekt T3 ohne Pattern aufnehmen, Regler bewegen. Zurück auf P1 keine neue Automation. Mit P1 wiederholen, Aufnahme hörbar. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |
