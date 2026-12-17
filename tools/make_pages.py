@@ -165,6 +165,7 @@ firmware, and the installer can always put M-VAVE's own firmware back. Install a
 <nav class="ways" aria-label="Get LOOM-8">
   <a href="emu/"><strong>Try it in the browser</strong><span>Play it right here, with sound. It runs the same code as the FM-1, so you don't need one.</span></a>
   <a href="throws/"><strong>SHROOM · Throws und Makros</strong><span>Alle 27 Tasten und die Standardrouten der Performance-Matrix interaktiv ausprobieren.</span></a>
+  <a href="wegweiser.html"><strong>SHROOM · Interaktiver Wegweiser</strong><span>Wähle ein musikalisches Ziel und folge den Tasten, Reglern und Displaybildern am FM-1.</span></a>
   <a href="drumleiste/"><strong>SHROOM · Drumleiste</strong><span>Die elf Klänge der schwarzen Tasten entdecken und die Symbole passend zum FM-1 ausdrucken.</span></a>
   <a href="manual/"><strong>Read the manual</strong><span>Start with the ten-minute quick start, then look up any page or gesture.</span></a>
   <a href="install/"><strong>Install</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
@@ -479,6 +480,7 @@ def main(pkg, version, out, card=None):
                                     .replace("__REPO__", REPO).replace("__THREADS__", threads), encoding="utf-8")
     (out / "throws").mkdir()
     shutil.copy(SRC / "docs" / "throws.html", out / "throws" / "index.html")
+    shutil.copy(SRC / "docs" / "wegweiser.html", out / "wegweiser.html")
     (out / "drumleiste").mkdir()
     shutil.copy(SRC / "docs" / "drumleiste.html", out / "drumleiste" / "index.html")
     (out / "manual").mkdir()
