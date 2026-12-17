@@ -76,6 +76,12 @@ static int cap_picture(int i, const knob_t *k, int cx)
         cv_rect(x+6,y-5,5,4,cap_well[i]);
         if (!k->num) cv_rect(x+10,y-5,4,4,cap_well[i]);
         cv_rect(x+7,y+2,3,4,CAP_BLACK);
+    } else if (k->max > 1 && !LARGE) {
+        static const int8_t mark[][2]={{-4,4},{-6,1},{-5,-3},{-3,-5},{0,-6},{3,-5},{5,-3},{6,1},{4,4}};
+        int n=clampi(8*k->num/k->max,0,8);
+        cv_round(x,y-7,15,15,7,ink);
+        cv_round(x+2,y-5,11,11,5,CAP_BLACK);
+        cv_line(x+7,y,x+7+mark[n][0],y+mark[n][1],ink);
     } else return 0;
     return 1;
 }

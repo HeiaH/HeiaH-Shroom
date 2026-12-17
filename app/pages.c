@@ -9266,8 +9266,10 @@ static void draw_page(void)
         draw_main(sel_trk());
     main_r0 = 0;
 }
+#include "shroom_home.c"
 static void draw_main(int trk)
 {
+    if (home_show()) { draw_home_map(); return; }
     if (learn.track) {
         uint32_t h = hash_tag(0x6700u + learn.mode*16 + learn.n);
         for (int i=0; i<learn.n; i++) h = hash_u(h, learn.notes[i]);

@@ -3151,7 +3151,7 @@ static void holds(void)
                 ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
         }
-    if (home_held() && now - ui.btn_t[B_HOME] >= CARD_MS)
+    if (home_show() || (home_held() && now - ui.btn_t[B_HOME] >= CARD_MS))
         ui.btn_used |= 1u << B_HOME;
     for (int k = 0; k < NKEYS; k++)               /* Mix: a track's key held: solo while held (at the mixer) */
         if ((ui.keys >> k & 1u) && ui.kmode[k] == KM_SOLO && ui.knote[k] < NTRK && !(ui.solo >> ui.knote[k] & 1u) &&
@@ -6351,11 +6351,56 @@ static void save_key(int k)
     }
     act_save_slot(w);
 }
+/* Keep the stock page handlers and their parameter bindings. */
+static void home_jump(int b)
+{
+    int t = sel_trk();
+    if (b == B_SEL || b == B_GLO) {
+        if (t == AUX_BRAIN && ui.page == (b == B_SEL ? P_ENGINE : P_PLAY)) {
+            track_select(ui.last_inst);
+            page_button(B_SEQ);
+            return;
+        }
+        track_select(AUX_BRAIN);
+        page_button(B_EDIT);
+        ui.page = b == B_SEL ? P_ENGINE : P_PLAY;
+        say(b == B_SEL ? "LIVE PITCH" : "ROUTING", b == B_SEL ? "play keys" : "black keys");
+        return;
+    }
+    if (is_aux(t)) t = ui.last_inst;
+    if (t < 0 || t >= NTRK) return;
+    if (b == B_ARP && (is_drum(t) || pl_type(t) > PL_STRUM)) {
+        say_no("CHORD", "use tonal track");
+        return;
+    }
+    if ((b == B_SAVE || b == B_LFO || b == B_ENV) && is_midi(t)) {
+        say_no("MIDI", "use synth track");
+        return;
+    }
+    track_select(t);
+    latch_end();
+    switch (b) {
+    case B_FX: page_button(B_FX); ui.page=P_THROWS; break;
+    case B_ENV: page_button(B_EDIT); ui.page=P_PLAY; break;
+    case B_LFO: page_button(B_LFO); break;
+    case B_EDIT: page_button(B_EDIT); break;
+    case B_SAVE: ask("SPORE: NEW SOUND?",act_scramble); break;
+    case B_ARP:
+        page_button(B_SEQ);
+        learn.track=t+1;
+        learn.mode=seq.player[t].grip_mode == 2 ? 2 : 1;
+        learn.n=learn.shape=0;
+        break;
+    case B_SEQ: page_button(B_SEQ); ui.page=P_BAR; break;
+    }
+}
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = tk_keys, ch, i;   /* (the keys as the tick saw them: app_tick) */
     int32_t e, ev[NE];
     ch = btn ^ ui.btn;
+    if ((ch & btn) & (1u << B_HOME)) home_used = 0;
     ui.btn = btn;
     if (ch || keys != ui.keys)
         sp_in_t = plat_ms();
@@ -6377,6 +6422,14 @@ static void input(void)
             ui.btn_used |= btn & ~m;
             ui.btn_used &= ~m;
             ui.btn_t[i] = plat_ms();
+            if (i <= B_SEQ && i != B_HOME && btn == (m | (1u << B_HOME)) &&
+                !(ch & (1u << B_HOME))) {
+                int ready = home_ready();
+                ui.btn_used |= btn;
+                home_used = 1;
+                if (ready) home_jump(i);
+                continue;
+            }
             if (btn == ((1u << B_SEQ) | (1u << B_ARP)) &&
                 (i == B_ARP || i == B_SEQ) && !(ch & btn & ~((m << 1)-1u)) &&
                 ui.page == P_STEPS && sel_trk() < NTRK && !is_drum(sel_trk()) &&
@@ -6397,6 +6450,7 @@ static void input(void)
                 continue;
             }
             if ((i == B_REC || i == B_PLAY) && home_held() && !ui.ask) {
+                home_used = 1;
                 do_undo(i == B_PLAY);
                 ui.btn_used |= m | 1u << B_HOME;
                 continue;
@@ -6506,6 +6560,7 @@ static void input(void)
             sp_in_t = plat_ms();
             ui.card = 0;
             ui.btn_used |= btn;
+            if (home_held()) home_used = 1;
         }
     if (btn || keys || ch)
         ui.act_t = plat_ms();
@@ -6886,6 +6941,21 @@ static void leds(void)
     if (!proj.lights || !grid_play(trk) || recording() || ui.ask || lst.open)
         level = -1;
     if (proj.lights && mode != INPUT_STEP && !glo_mutes()) dim |= (1u << NKEYS) - 1u;
+    if (home_show() && proj.lights) {
+        b |= (1u << (B_REC+1))-1u;
+        level = -1;
+    }
+    if (proj.lights && mode == INPUT_KEYS && trk < NTRK && !is_drum(trk) &&
+        !recording() && !ui.ask && !lst.open && !learn.track && !latch_track &&
+        !ui.chordmode && !glo_mutes() && !ui.btn && steps_page(ui.page)) {
+        uint16_t mask = BRAIN_SCALE[seq.brain_scale % NBS];
+        dim = mid = 0;
+        for (i=0;i<NKEYS;i++) {
+            int pc = (key_note(i)+12-seq.brain_key%12)%12;
+            if (!pc) mid |= 1u << i;
+            else if (mask & (1u << pc)) dim |= 1u << i;
+        }
+    }
     loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
     plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);
 }
