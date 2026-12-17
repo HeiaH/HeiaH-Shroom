@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Interaktive Anleitung
+
+Die [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) ist die Basis für Kurs und Nachschlagen. „Erste Nacht“ bleibt im Archiv. Neue Wege in `tools/wegweiser.html` pflegen. Nach den Host-Szenarien mit `python tools/shroom_guide.py` die eingebetteten Bilder und das Hörbeispiel aktualisieren (Pillow und ffmpeg). Anschließend `python tests/host/shroom_guide.py` mit Playwright und Chromium ausführen. Die Firmware bleibt bei 0.4.23.
+
 ## 0.4.23 · Gerätebuild DAA28426
 
 [Standard-Paket](downloads/SHROOM-0.4.23-standard.zip) · [Standard](hardware-tests/0.4.23-standard.md) · [m-card](hardware-tests/0.4.23-mcard.md)

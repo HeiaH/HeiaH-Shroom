@@ -65,6 +65,8 @@ def installer(site, out, card=False):
 def bundle(site, out):
     out.mkdir(parents=True, exist_ok=True)
     installer(site, out)
+    if (site / "wegweiser.html").exists():
+        shutil.copyfile(site / "wegweiser.html", out / "wegweiser.html")
     if (site / "install/card/index.html").exists():
         installer(site, out, card=True)
     emu = Path("app/build/emu")

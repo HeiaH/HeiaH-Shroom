@@ -35,8 +35,7 @@ Auf **SEQ → Steps** siehst du bei normaler Schrift ein Raster für das Pattern
 
 Dieses Handbuch beschreibt nur, was SHROOM anders macht als LOOM-8. Für alles andere (Engines, Presets,
 Effekte, Mixer, Song, Samples, Backup) gilt das [LOOM-8-Handbuch](MANUAL.md). Was sich von Version zu Version
-geändert hat, steht im [Changelog](../CHANGELOG.md). Zum Einstieg mit Klangbeispielen gibt es den Workshop
-**„Erste Nacht“** (`erste-nacht.html`, erzeugt von `tools/shroom_workshop.py`).
+geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiven Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html). Im Kurs „Mein erster Song“ kannst du bei jedem Schritt ein Thema öffnen und mit ↩ zum Song zurückkehren. Die Anleitung merkt sich deine Häkchen im Browser. Änderungen am Gerät musst du selbst zurücknehmen.
 
 > Hauptsprache ist Deutsch (Q9). Abschnitte mit ⚠
 > sind Platzhalter oder noch nicht am Gerät bestätigt. Quellen: die Versionsnotizen `SHROOM-03.md` bis

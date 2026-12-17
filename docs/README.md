@@ -11,7 +11,7 @@ Aufbau und Regeln: [DOCS-STRUCTURE.md](DOCS-STRUCTURE.md).
 | [SHROOM-HANDBUCH.md](SHROOM-HANDBUCH.md) (Entwurf) | Bedienung von SHROOM |
 | [MANUAL.md](MANUAL.md) | LOOM-8-Handbuch (Englisch), gilt für alles, was SHROOM nicht ändert |
 | [SHROOM-04-LIVE.md](SHROOM-04-LIVE.md), [SHROOM-LIVE-042.md](SHROOM-LIVE-042.md), [SHROOM-PERFORMANCE.md](SHROOM-PERFORMANCE.md) | Live-Spielen, Performance-Matrix, Übergänge |
-| Workshop „Erste Nacht“ | `tools/shroom_workshop.py` erzeugt ihn (Stand 0.4.7b) |
+| [Interaktive Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) | Einstieg für 0.4.23 mit Songkurs, Abzweigungen und Hörbeispiel. [Offline-Datei](wegweiser.html) |
 
 ## Versionsnotizen (historisch, unverändert)
 
