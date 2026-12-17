@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.25, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.26, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## Harmony Conductor
 
@@ -417,10 +417,22 @@ dann droppen.
   Bei vollem Build bleiben mit der Standardroute rund 15 % des Ausgangspegels von T2 übrig.
 - **Pegel** wirkt relativ zum Ausgangspegel der Spur.
 
+### Tension und Resolve
+
+[In der Mindmap ausprobieren](wegweiser.html#5-5-0). Beide Ziele sind optional und wirken auf eine laufende Harmony-Folge. Sie ändern weder gespeicherte Akkorde noch Pattern-Noten. Die bestehenden Makros bleiben erhalten.
+
+1. Starte Jazz ii V I in C mit W13, K4 auf 1/4. Gehe mit FX und SELECT zu Throws.
+2. Halte CANCEL und wähle mit PRESETS eine freie Matrixzeile. Stelle K1 auf Build. Von DrFilt aus drehe K2 zwei Klicks nach links zu **Tension**. K3 auf +100, K4 auf 0.
+3. Wähle eine zweite freie Zeile. Tippe die erste weiße Taste zweimal bis **Only1** erscheint. Drehe K2 von DrFilt einen Klick nach links zu **Resolve**, K3 auf +100, K4 auf 0. Lass CANCEL los.
+4. Drehe Build langsam hoch. Ab 25 wird beim nächsten Akkord die Septimfarbe verwendet, ab 50 die Nonenfarbe. Ab 75 hörst du die Dominante deiner lokalen Zieltonart, ab 90 mit kleiner None. In C ist das G7b9. Die Klangfarben folgen den Ausnahmen von Harmony.
+5. Tippe W1 vor der nächsten Eins und drehe Build zurück. **Resolve** reagiert beim Überschreiten der Schwelle von 50. Ein kurzer Tipp reicht. Auf der Eins erklingt der Dur- oder Moll-Dreiklang des aktuellen Platzes für einen Takt. Danach geht die Folge mit dem nächsten Akkord weiter. Bleibt Build oben, kommt die Spannung wieder.
+6. Ein Scene-Wechsel hat Vorrang. BACK, CANCEL, Stop oder das Verlassen von Throws verwerfen eine wartende Auflösung. Beim DROP übernimmt die Ziel-Scene ihren Band-Link. Wähle einen verknüpften Slot, wenn die nächste Folge genau auf der Eins beginnen soll.
+
 ### Ziele (K2)
 
 | Gruppe | Ziele |
 |---|---|
+| Harmony | Tension, Resolve |
 | Global | DrFilt (Drum-Filter), Sn FX2 (Snare-Hall) |
 | WEAVE | T1 Wv … T8 Wv |
 | Pro Spur T1–T8 | Vol, FX1, FX2 (Sends), Cut, Res |

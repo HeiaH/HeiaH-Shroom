@@ -84,6 +84,7 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3v | S1 → Slot1 in C und S2 → Slot2 in Am. Start auf S1, W2 in Arrange. Wechsel bei next bar gemeinsam auf der Eins, alternativ beat in 6/8. Keep, Chain und Stop prüfen. | ➖ | |
 | B3w | Mute, Spur „–“, Out off, W15 und PLAY/STOP ohne Hänger prüfen. Eigene T2-Noten unverändert? Speichern, laden und Scene-Links erneut testen. | ➖ | |
 | B3x | 0.4.24-Projekt mit Kette als Kopie öffnen. Bass off, Voice Auto, Links Keep. Vor erneutem Speichern vorhandene Matrix und beide Slots prüfen. | ➖ | |
+| B3y | Throws, Tension über Build und Resolve über Only1. G7b9 auf C, bei Am E7b9 auf Am. Resolve vor der Eins antippen, Loslassen, BACK und DROP mit Slot2 prüfen. Keine hängenden Stimmen. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

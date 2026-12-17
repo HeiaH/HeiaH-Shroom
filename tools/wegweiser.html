@@ -76,7 +76,7 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 #how{line-height:1.75}
 @media(max-width:600px){#tree button{gap:4px;padding:10px 5px;font-size:12px}#tree .sig{font-size:14px}#journey button{flex:1 0 42%;justify-content:flex-start}.twigs button{font-size:12px;padding:8px 4px;gap:4px}#guide{min-width:0}}
 </style>
-<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.25</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
+<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.26</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
 <div id="layout"><section id="map"><small>01　/　WÄHLE EINEN WEG</small><h1>Was möchtest du machen?</h1>
 <div id="legend"><b>Mein erster Song</b><p>Baue auf deinem FM-1 einen Song vom ersten Kick bis zum Live-Drop. Bestätige die Schritte selbst. Öffne zwischendurch ein Thema im Baum und kehre mit ↩︎ zurück. Dein Fortschritt bleibt in diesem Browser.</p>
 <div class="row"><button id="resume"></button><progress id="meter" aria-label="Kursfortschritt"></progress><span id="count"></span><button id="reset" aria-label="Fortschritt zurücksetzen">↺</button></div><span id="savehint"></span><div class="row" id="journey"></div>
@@ -248,6 +248,11 @@ data[3][2].push(
 ['band/link','K3 K4','Wähle mit K3 die Scene 2 und mit K4 Slot2. Die Zuordnung gilt sofort beim nächsten Start dieser Scene. Der Zusatz new zeigt eine noch leere Scene.'],
 ['band/link','SELECT HOME W1 PLAY W2','Drehe SELECT nach rechts zurück zu Harmony oder tippe direkt HOME bis Arrange erscheint. Wähle W1, starte mit PLAY und tippe noch im ersten Takt W2. Bei next bar wechseln Bass und Akkorde auf der Eins nach A-Moll.'],
 ['band/link','K3 K4','Zurück auf Band kannst du über K4 auch Keep für eine durchlaufende Harmonie, Chain für die ganze Kette oder Stop für eine Pause wählen. Speichere das Projekt.']])
+data[5][2].push(['Spannung auflösen','Starte in Harmony Jazz ii V I in C mit W13. Öffne über FX und SELECT die Seite Throws. Benutze zwei freie Matrixzeilen.',
+['tension/tension','!B11 PRESETS K1 K2 K3','Halte B11, wähle mit PRESETS eine freie Zeile und mit K1 Build. Drehe K2 von DrFilt zweimal nach links zu Tension und K3 auf +100.'],
+['tension/resolve','!B11 PRESETS W1 K2 K3','Halte B11 weiter. Wähle eine weitere freie Zeile. Tippe W1 zweimal für Only1. K2 einen Klick links von DrFilt auf Resolve, K3 auf +100. Lass B11 los.'],
+['tension/tension','K1','Drehe Build bis 100. Beim nächsten Akkord hörst du G7b9.'],
+['tension/resolve','W1 K1','Tippe W1 vor der Eins und drehe Build zurück. Auf der Eins hörst du C-Dur für einen Takt. Die nächste Scene hat Vorrang.']])
 const notes=(im,rows)=>rows.map(([pitch,name,...keys])=>[im,'SEQ '+pitch+' SEQ '+keys.join(' '),'Tippe zweimal SEQ, dann '+pitch+' für '+name+'. Einmal SEQ zurück. Bei PLAY im Raster halte SEQ 0,5 s bis WRITE. Setze den Ton auf '+keys.join(' und ')+'.'])
 function chords(im){return [['W3 W5 W7','A-Moll','W1','W8'],['W2 W4 W6','G-Dur','W9','W16']].flatMap(([keys,name,start,end])=>[
 ['latch','SEQ K4','Für '+name+' zweimal SEQ tippen. K4 einmal links zum Leeren, dann einmal rechts auf Latch on. Falls Groove erscheint, schalte zuerst den Player unter ARP mit K1 aus und kehre mit SEQ zu Steps zurück.'],
@@ -284,7 +289,7 @@ let [g,j,m]=[0,0,0],controls={}
 const caps=CAP_COLORS, homePixels=HOME_PIXELS, drumPixels=DRUM_PIXELS
 const sections='FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC'.split(' ')
 const groupIcon=['HOME','D1','SEQ','ARP','EDIT','FX','GLO']
-const goalIcon=[['HOME','SEQ','REC','GLO'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ'],['ARP','K4','ARP','ARP','K1','SEL','SEQ','K2','HOME'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
+const goalIcon=[['HOME','SEQ','REC','GLO'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ'],['ARP','K4','ARP','ARP','K1','SEL','SEQ','K2','HOME'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO','FX'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
 function ink(k){
  const n=sections.indexOf(k)
  if(/^K[1-4]$/.test(k))return caps[k[1]-1]
@@ -365,7 +370,7 @@ function paths(id,a,b,d){
   20:[23,22,3],21:[23,22,20],22:[23,31,20],23:[22,21,30],
   30:[31,32,33,34],31:[30,32,33],32:[41,31,30],33:[34,31,30,40],34:[35,37,36,31],35:[36,38,34],36:[38,37,34,35],37:[38,34,35],38:[35,37,53],
   40:[43,42,33],41:[32,3,20],42:[40,54,11],43:[40,2,1],
-  50:[53,54,51],51:[52,53,54],52:[51,50,53],53:[38,50,51,54],54:[50,51,42]
+  50:[53,54,51],51:[55,52,53,54],52:[51,50,53],53:[38,50,51,54],54:[50,51,42],55:[34,38,51]
  }
  let related=a===6?[]:[...neighbors[a*10+b]]
  if(a===6&&[2,4].includes(b))related.push(...(buttons.includes('K4')?[31,33]:[30,32]))

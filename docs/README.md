@@ -11,9 +11,10 @@ Aufbau und Regeln: [DOCS-STRUCTURE.md](DOCS-STRUCTURE.md).
 | [SHROOM-HANDBUCH.md](SHROOM-HANDBUCH.md) (Entwurf) | Bedienung von SHROOM |
 | [MANUAL.md](MANUAL.md) | LOOM-8-Handbuch (Englisch), gilt für alles, was SHROOM nicht ändert |
 | [SHROOM-04-LIVE.md](SHROOM-04-LIVE.md), [SHROOM-LIVE-042.md](SHROOM-LIVE-042.md), [SHROOM-PERFORMANCE.md](SHROOM-PERFORMANCE.md) | Live-Spielen, Performance-Matrix, Übergänge |
+| [FM-1 Standard 0.4.26](https://heiah.github.io/HeiaH-Shroom/install/0.4.26/) | [Tension und Resolve](wegweiser.html#5-5-0) · [Offline-Paket](downloads/SHROOM-0.4.26-standard.zip) |
 | [FM-1 Standard 0.4.25](https://heiah.github.io/HeiaH-Shroom/install/0.4.25/) | Fester Chrome-Installer · [Offline-Paket](downloads/SHROOM-0.4.25-standard.zip) · [Band](SHROOM-HANDBUCH.md#band) |
 | [Harmony Conductor](https://heiah.github.io/HeiaH-Shroom/harmony.html) | Früheres Hörlabor. [Bedienung am FM-1 ab 0.4.24](SHROOM-HANDBUCH.md#harmony-conductor) |
-| [Interaktive Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) | Einstieg für 0.4.25 mit Songkurs, Abzweigungen und Hörbeispiel. [Offline-Datei](wegweiser.html) |
+| [Interaktive Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) | Einstieg für 0.4.26 mit Songkurs, Abzweigungen und Hörbeispiel. [Offline-Datei](wegweiser.html) |
 
 ## Versionsnotizen (historisch, unverändert)
 

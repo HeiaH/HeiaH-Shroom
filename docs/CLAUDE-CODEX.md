@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.26 · Tension und Resolve · 945148CD
+
+Quelle `3875fa0`. [Standard](hardware-tests/0.4.26-standard.md) FM-1_10000426 mit 20 472 B Flash und 34 952 B SRAM frei. [m-card](hardware-tests/0.4.26-mcard.md) FM-1_16000426 mit 22 796 B Flash und 34 664 B SRAM frei. Gerätetests offen.
+
+Zwei optionale Matrixziele 114 und 115. Bestehende Belegungen bleiben erhalten. K2 links ab DrFilt für Resolve, zweimal links für Tension. [Mindmap](wegweiser.html#5-5-0) und B3y zeigen den Versuch. Tension wirkt beim Akkordwechsel. Resolve ab 50 löst auf der nächsten Eins einen Takt zur lokalen Tonika auf. Scene-Wechsel haben Vorrang. Bitte bei DROP und manueller Auflösung auf Timing und sauberes Ende der Noten achten.
+
 ## 0.4.25 · Band · C1BEDF62
 
 Quelle `fa09e42`, einschließlich #25. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.25/) · [Handbuch](SHROOM-HANDBUCH.md#band) · [Standard](hardware-tests/0.4.25-standard.md) · [m-card](hardware-tests/0.4.25-mcard.md). Gerätetests offen. Standard hat 20 872 B Flash und 34 952 B SRAM frei.
