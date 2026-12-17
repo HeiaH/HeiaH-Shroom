@@ -334,8 +334,8 @@ static uint32_t bar_now(const seq_t *s) { return seq_bar_six(s->P); }
 static uint32_t grid_left(const seq_t *s)
 {
     uint32_t bar = bar_now(s);
-    if (s->cue_end == 2) {
-        uint32_t beat = (4u - s->in_bar % 4u) % 4u;
+    if (s->cue_end == 2) {                 /* a beat: the time signature's (x/4 a quarter, x/8 an eighth) */
+        uint32_t b = (uint32_t)meter_beat(s->P->song.meter), beat = (b - s->in_bar % b) % b;
         return beat < bar - s->in_bar ? beat : bar - s->in_bar;
     }
     if (s->cue_end >= 3) {
