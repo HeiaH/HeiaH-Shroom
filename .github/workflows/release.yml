@@ -188,6 +188,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -202,9 +203,25 @@ jobs:
           mkdir -p build/site
           tar -xzf build/attested/build/release-assets/shroom-next-site.tar.gz -C build/site
           test -f build/site/install/index.html
+          test -s build/site/wegweiser.html
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
+        id: site
         with:
           path: build/site
-      - uses: actions/deploy-pages@v4
+      - name: Wait for the uploaded site to appear in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_ID: ${{ steps.site.outputs.artifact_id }}
+        run: |
+          for delay in 10 15 20 30 45; do
+            sleep "$delay"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$SITE_ID"; then
+              exit 0
+            fi
+          done
+          echo "::error::Pages artifact $SITE_ID unavailable after 120 seconds"
+          exit 1
+      - uses: actions/deploy-pages@v5
         id: deployment
