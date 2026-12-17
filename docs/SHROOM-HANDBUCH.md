@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.23, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.23, Hardwaretest Standard erfolgt, m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## HOME als Schnellzugriff
 

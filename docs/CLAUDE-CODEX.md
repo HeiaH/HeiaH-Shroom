@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Aktueller Stand · 0.4.23
+
+HeiaH bestätigt den [Hardwaretest am FM-1](hardware-tests/0.4.23-standard.md). Die Rückmeldung ist dem Standard-Installer FM-1_10000423 zugeordnet. Einzelbefunde fehlen. Der m-card-Test bleibt offen. Der Fix aus #24 schützt P1 bei „–“ ab 0.4.23. Für 0.4.22 bleibt die Warnung gültig.
+
+Die Mindmap enthält 57 geführte Schritte und freie Abzweigungen. Seit `a39cc98` zeigt sie links oben MASTER und SELECT, darunter PRESETS und ALGORITHM. Das ältere ZIP enthält noch den ursprünglichen Workshop. Für die nächste Ausgabe bitte die Mindmap aus dem Offline-Bundle verwenden.
+
+Als Nächstes die Veröffentlichung auf Pages kontrollieren und #23 sowie die älteren PRs auf noch fehlende Änderungen prüfen. Vorschlag für einen Browser-Prototyp ist ein quantisierter Conductor-Wechsel mit bestehendem Follow pro Spur. Euclid bleibt zurückgestellt. 0.4.24 ist die nächste freie Kennung.
+
 ## Interaktive Anleitung
 
 Die [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) ist die Basis für Kurs und Nachschlagen. „Erste Nacht“ bleibt im Archiv. Neue Wege in `tools/wegweiser.html` pflegen. Nach den Host-Szenarien mit `python tools/shroom_guide.py` die eingebetteten Bilder und das Hörbeispiel aktualisieren (Pillow und ffmpeg). Anschließend `python tests/host/shroom_guide.py` mit Playwright und Chromium ausführen. Die Firmware bleibt bei 0.4.23.

@@ -1,4 +1,4 @@
-0.4.23 · Scene-Raster, KEY GLOW, PRESETS-Schutz und HOME. [Praxistest](hardware-tests/0.4.23-standard.md) B3m–B3p offen.
+0.4.23 · Scene-Raster, KEY GLOW, PRESETS-Schutz und HOME. [Praxistest am FM-1](hardware-tests/0.4.23-standard.md) erfolgt. Einzelergebnisse B3m–B3p nicht dokumentiert.
 
 0.4.22 · [HOME-Schnellzugriff und Skalenlicht](SHROOM-HANDBUCH.md#home-als-schnellzugriff). Hardwaretest B3k und B3l offen.
 
