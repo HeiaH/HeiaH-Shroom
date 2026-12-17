@@ -114,10 +114,25 @@ release SEQ
 expect page Slices
 wait 900
 expect slicenow 3 0
+# W2 (key 2) now visits Harmony. Neither the visit nor the return with W1
+# may play a slice or change the selection. W4 has no HOME destination.
 press HOME
 tapkey 2
 expect slicenow 3 0
 release HOME
+expect page Harmony
+press HOME
+tapkey w0
+release HOME
+expect page Slices
+expect sel 2
+expect slicenow 3 0
+press HOME
+tapkey w3
+release HOME
+expect page Slices
+expect sel 2
+expect slicenow 3 0
 press SAVE
 key 2 down
 wait 20
