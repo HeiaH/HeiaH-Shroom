@@ -1,6 +1,52 @@
 # SHROOM Handbuch
 
-**Stand 0.4.23, Hardwaretest Standard erfolgt, m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.24, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+
+## Harmony Conductor
+
+[Im Wegweiser mit Bild und Ton mitmachen](wegweiser.html#3-4-0) · [Kette bauen](wegweiser.html#3-5-0) · [Live wechseln](wegweiser.html#3-6-0)
+
+### Zum ersten Mal hören
+
+1. Nimm ein leeres Übungsprojekt in C, stoppe die Wiedergabe und lass REC aus. Halte HOME, tippe SEL und lass beide los. Von **Live Pitch** aus drehe SELECT **einen Klick nach links**. Oben steht **Harmony** mit **Out T4**.
+2. Lass **Jazz · ii V I · Orig** stehen. Tippe die letzte weiße Taste **W16** dreimal mit etwas Abstand. Du hörst Dm7, G7 und Cmaj7. Jeder Tipp spielt den nächsten Akkord etwa eine Sekunde.
+3. Drehe **K4 auf 1/4** und tippe **W9**. Die Folge in C belegt Platz 1. Tippe die vorletzte schwarze Taste **B10 zweimal** und drehe **PRESETS drei Klicks nach links**. Oben steht Am. Prüfe mit W16 nacheinander Bm7b5, E7b9 und Am9.
+4. **W9** hängt diese Folge an. **W14** startet die ganze Kette. Hör zu, wie das G♯ im E7b9 nach A zieht. Bei 120 BPM dauert ein Durchlauf drei Sekunden. Mit **W15** hörst du wieder nur dein normales Projekt. **PLAY/STOP** stoppt die Wiedergabe.
+
+### Was du veränderst
+
+| Regler | Bedeutung |
+|---|---|
+| 🔵 K1 STYLE | Jazz, Soul, R&B, Blues, Rock, Pop, EDM, Film, Gospel und Bridge |
+| 🟢 K2 MOVE | Folge innerhalb des Stils. Für einen zwölftaktigen Blues wähle Blues → 12 und K4 → Bar. |
+| 🟡 K3 COLOR | Orig, Triad, 7th, 9th, Sus4, 9/13. Halbverminderte Akkorde, 7b9 und Powerchords behalten ihre Funktion. Die vier Stimmen lassen bei erweiterten Akkorden die Quinte weg. |
+| 🟠 K4 TIME | Dauer **pro Akkord** in Vierteln, Halben, ganzen oder zwei Takten. Bar folgt der Taktart. |
+| PRESETS | Grundton in Halbtonschritten. Bei Bridge wählst du damit die Zieltonart. |
+
+### Kurzer Ausflug oder neue Tonart?
+
+Für eine Zwischendominante nach A-Moll genügt **B9** für V–I und noch einmal **B9** für V–i. Wähle A mit PRESETS. Jetzt führt E7b9 nach Am9. **B10** fügt die zweite Stufe davor ein. **B11** ersetzt die Dominante durch ihre Tritonussubstitution. Erneutes Tippen derselben schwarzen Taste wechselt Dur und Moll. Diese drei Kurzbefehle setzen COLOR auf Orig. Für einen einzelnen Zielakkord wähle Bridge und I oder i mit K1 und K2.
+
+Die Kette kann verschiedene Zieltonarten verbinden. **W12 Key** übernimmt die aktuell oben eingestellte Tonart samt Dur oder natürlichem Moll **sofort** für den Conductor. Wenn du nur einen kurzen Ausflug willst, lass W12 aus. W15 nimmt einen mit W12 gesetzten Tonartwechsel nicht zurück.
+
+### Kette bearbeiten und aufführen
+
+| Weiße Tasten von links | Aktion |
+|---|---|
+| W1–W8 | Belegten Platz in den Editor holen. Im Lauf beginnt diese einzelne Folge auf der nächsten Takteins als Schleife. |
+| W9 Add / W10 Set | Aktuelle Folge anhängen oder den ausgewählten Platz ersetzen. Bis zu acht Folgen pro Projekt. |
+| W11 Del | Zum Löschen des markierten Platzes innerhalb von 1,8 Sekunden ein zweites Mal tippen. |
+| W12 Key | Grundton und Dur oder Moll sofort übernehmen. |
+| W13 Move / W14 Chain | Aktuellen Entwurf oder komplette Kette starten. Bei laufendem Transport klingt der Wechsel auf der nächsten Eins. |
+| W15 Off / W16 Hear | Harmony sofort beenden und den Transport weiterlaufen lassen oder im Stopp den nächsten Akkord vorhören. |
+
+Die Akkordfelder zeigen den Entwurf. Die Kopfzeile nennt den klingenden Akkord, die gelbe Platzmarkierung zeigt den Fortschritt der Kette. Während der Wiedergabe bleiben Änderungen zunächst im Editor. Mit W10 übernimmst du sie in einen Platz, mit W14 startest du die aktualisierte Kette. Speichere das Projekt wie gewohnt. Gespeichert werden die Plätze und bei belegter Kette auch Out. Nach dem Laden startest du selbst mit W14.
+
+### Mit Bass und Melodie verwenden
+
+**B1–B8** wählen eine Synth-Spur für den direkten Akkordklang. Bei einem neuen Projekt ist das T4. Ein erneuter Tipp auf die gewählte Taste schaltet Out ab. Nutze eine freie, hörbare polyphone Spur. Ihr Pattern und Harmony teilen sich die Stimmen. Eine stumme oder abgeschaltete Spur bleibt still. Drum-Kits, MIDI und Slice sind keine direkten Ausgänge.
+
+Mit **Follow** pro Spur legst du fest, welche Patterns reagieren. Probiere für Bass **transpose**, für eine Melodie **diatonic** und für Begleitung **harmony** oder **degree**. Bei siebentönigen Skalen erhält diatonic die Stufen der Phrase relativ zum aktuellen Akkord, bei anderen Skalen transponiert es in Halbtonschritten. Harmony zieht zum nächsten Akkordton, degree wählt über Stufen. **no** und Drums bleiben unverändert. Bei Out Off hörst du nur, was deine laufenden Spuren spielen. Die gespeicherten Pattern-Noten bleiben erhalten.
 
 ## HOME als Schnellzugriff
 

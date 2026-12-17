@@ -76,6 +76,10 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3n | Settings → Screen → KEY GLOW. Normal, bright, off auf Pads und T3 testen. Gespielte Tasten sichtbar? HOME + ARP auf T1 gedimmt? | ➖ | |
 | B3o | T3 EDIT, K1 ändern. PRESETS schnell drehen, Sound bleibt. 0,5 s pausieren, erneut drehen, Sound wechselt. | ➖ | |
 | B3p | Auf Testprojekt T3 ohne Pattern aufnehmen, Regler bewegen. Zurück auf P1 keine neue Automation. Mit P1 wiederholen, Aufnahme hörbar. | ➖ | |
+| B3q | Freies Testprojekt in C, REC aus. HOME + SEL loslassen, SELECT einmal links. Harmony, Out T4. W16 dreimal ergibt Dm7, G7, Cmaj7 mit sauberem Ende. Große Schrift prüfen. | ➖ | |
+| B3r | K4 auf 1/4, W9. B10 zweimal, PRESETS drei Klicks links, W9 und W14. Folge C nach Am über Bm7b5, E7b9, Am9. W1 und W14 im Lauf wechseln je auf der Eins. W15 lässt PLAY laufen. | ➖ | |
+| B3s | T2 mit Bass-Pattern und Follow transpose. T1 unverändert, B4 schaltet den direkten Klang ab. W14, PLAY, STOP und Spur-Mute ohne Hänger prüfen. Mit K4 Bar in 3/4 wiederholen. | ➖ | |
+| B3t | Nur Testprojekt speichern und laden. W1, W2, Out und Matrix prüfen. W12 in Am ändert den Conductor sofort. W11 zweimal löscht genau einen Platz. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

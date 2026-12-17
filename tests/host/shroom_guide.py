@@ -44,6 +44,16 @@ with sync_playwright() as pw:
         p.wait_for_function('song.currentTime>=24 && !song.paused')
         p.evaluate('song.pause()')
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        p.evaluate("jump(3,4,0)")
+        assert p.is_visible('#cadence')
+        p.evaluate("document.getElementById('changes').play()")
+        p.wait_for_function("document.getElementById('changes').currentTime > 0.1")
+        p.click('#related button')
+        assert p.is_visible('#fork #cadence') and 'A-Moll' in p.inner_text('#subject')
+        p.click('#return')
+        p.wait_for_selector('#socket #device')
+        p.evaluate("jump(3,0,0)")
+        assert not p.is_visible('#cadence') and p.evaluate("document.getElementById('changes').paused")
         print(width, p.evaluate("""()=>{let n=0
         data.forEach((g,a)=>g[2].forEach((w,b)=>w.slice(2).forEach((s,i)=>{
           jump(a,b,i)

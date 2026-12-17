@@ -7,6 +7,12 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.24 · Gerätetest offen · Build B1716086
+
+- Quelle `05f3dc6`. [Standard](docs/hardware-tests/0.4.24-standard.md) FM-1_10000424 mit 23 380 B Flash und 35 080 B SRAM frei. [m-card](docs/hardware-tests/0.4.24-mcard.md) FM-1_16000424 mit 25 752 B Flash und 34 760 B SRAM frei.
+- [Harmony](docs/SHROOM-HANDBUCH.md#harmony-conductor) im Conductor verbindet bis zu acht Folgen. 19 Stilfolgen, acht Übergänge, hörbare Akkorde auf einer Synth-Spur, Follow und ein eigener Befehl für den Tonartwechsel. Das Projekt speichert belegte Ketten in HC01.
+- [Wegweiser](docs/wegweiser.html#3-4-0) mit FM-1-Ansichten und Hörbeispiel. [Offline-Paket](docs/downloads/SHROOM-0.4.24-standard.zip).
+
 ## 0.4.23 · Hardwaretest Standard erfolgt, m-card offen · Build DAA28426
 
 - Quelle `840ab33`. [Standard](docs/hardware-tests/0.4.23-standard.md) FM-1_10000423 mit 29 528 B Flash und 35 208 B SRAM frei. [m-card](docs/hardware-tests/0.4.23-mcard.md) FM-1_16000423 mit 31 904 B Flash und 34 888 B SRAM frei.

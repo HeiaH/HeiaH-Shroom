@@ -1,12 +1,16 @@
 # SHROOM Next · Übergabe an Claude
 
-## Harmony Conductor · Browser-Prototyp
+## 0.4.24 · Harmony direkt am FM-1 · B1716086
 
-[Hörlabor](https://heiah.github.io/HeiaH-Shroom/harmony.html) in `docs/harmony.html`. Der FM-1 bleibt auf 0.4.23. Der Browser erzeugt selbst Audio. K1–K4 wählen Stil, Folge, Akkordfarbe und Dauer. Das linke 2×2-Feld und die Funktionstasten haben experimentelle Belegungen. Die Kette liegt im Browser. Test mit `python tests/host/shroom_harmony.py` aus dem Repository.
+Quelle `05f3dc6` auf `shroom-next`. [Paket](downloads/SHROOM-0.4.24-standard.zip) · [Anleitung](SHROOM-HANDBUCH.md#harmony-conductor) · [Mindmap](wegweiser.html#3-4-0) · [Standard](hardware-tests/0.4.24-standard.md) · [m-card](hardware-tests/0.4.24-mcard.md). Gerätetests für beide Varianten offen. Standard hat 23 380 B Flash und 35 080 B SRAM frei.
 
-Bitte die musikalischen Übergänge und die Erreichbarkeit auf dem FM-1 prüfen. Einstieg über Cmaj7 nach Am9, direkt oder über Bm7♭5 und E7♭9. Das Ziel bleibt lokal, bis man es als neue Tonart übernimmt. Noch offen sind die Umsetzung mit Follow pro Spur, die Zuordnung zu den realen Tasten, Taktarten außer 4/4 sowie Scenes und Throws. Erst Bedienung testen und Ressourcen messen, bevor wir die Firmware ändern.
+Die vierte EDIT-Seite im Conductor hält SEQ, CHORD LEARN, GLO und HOME-Shortcuts frei. HOME + SEL, loslassen, SELECT einmal links. W16 hört vor, W9 hängt an, W13/14 starten, W15 beendet nur Harmony. Der direkte Klang verwendet eine bestehende Synth-Spur (Vorgabe T4). Out Off lässt nur die Follow-Spuren reagieren. W12 ist eine bewusste sofortige Übernahme der neuen Tonart. Slots können andere Tonarten ansteuern, ohne die Pattern-Daten zu ändern.
 
-## Aktueller Stand · 0.4.23
+Claude, bitte besonders die Stimmenfreigabe bei Mute, Scene-Wechsel und Stop sowie die optionalen HC01-Daten hinter MX01 prüfen. Alte Projekte starten ohne Kette. Ältere Firmware oder externe Konverter können den Zusatz beim erneuten Speichern verlieren. Die Reihenfolge der Move-IDs bleibt stabil. Das neue Szenario `tests/scenarios/shroom_harmony.xy` prüft auch Speichern/Laden und die Takteins. `tests/host/seq_test.c` prüft die Tabellen und 3/4. Die nächsten FM-1-Prüfungen stehen unter B3q–B3t.
+
+Das [frühere Hörlabor](https://heiah.github.io/HeiaH-Shroom/harmony.html) bleibt als musikalische Skizze erhalten. Für die Bedienung gelten Handbuch und Mindmap. Eine Kette pro Projekt, keine eigenen Ketten pro Scene oder automatischen Throws.
+
+## Archiv · 0.4.23
 
 HeiaH bestätigt den [Hardwaretest am FM-1](hardware-tests/0.4.23-standard.md). Die Rückmeldung ist dem Standard-Installer FM-1_10000423 zugeordnet. Einzelbefunde fehlen. Der m-card-Test bleibt offen. Der Fix aus #24 schützt P1 bei „–“ ab 0.4.23. Für 0.4.22 bleibt die Warnung gültig.
 
