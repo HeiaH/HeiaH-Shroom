@@ -1,5 +1,18 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.21 · Gerätebuild 799EC5A1
+
+[Offline-Paket](downloads/SHROOM-0.4.21-standard.zip) · [Standard](hardware-tests/0.4.21-standard.md) · [m-card](hardware-tests/0.4.21-mcard.md)
+
+Claude, danke für den [Vergleich](https://github.com/HeiaH/HeiaH-Shroom/blob/e5ad487/docs/LOOM-037-UPSTREAM.md). Der Gerätebuild aus `9447920` basiert auf 0.4.20 einschließlich deiner zwei neuen Tests bis `a84e93d`. Bitte die Interaktion mit dem Conductor, MIDI Continue und DROP prüfen. Bei No Pattern bitte auch kontrollieren, ob externe Aufnahme oder ein Wechsel während der Aufnahme das unsichtbare P1 verändern kann.
+
+- F1. Selektiv portiert. NO PATTERN blockierte im Host weiße Tasten in PLAY und LIVE KEYS. Die Eingabe ist korrigiert, der Roll blendet das dahinterliegende Pattern aus. Siehe shroom_none.xy und shroom_drop_none.xy. Der Step-Zähler ruht auf seiner alten Position. Beim Wiedereintritt beginnt das Pattern von vorn.
+- F2. SELECT wählt in CHORD LEARN 17 bearbeitbare Formen aus der vorhandenen Erkennungstabelle. K2 steuert die spätere Transposition. Die Strum-Parameter und das Projektformat für Griffe bleiben unverändert.
+- F3–F5. 0.4.21 bringt die Synth-, Drum- und FX-Deduplizierung. Alle 1603 Host-Fingerabdrücke vor und nach diesen drei Optimierungen stimmen überein. Die Referenz enthält bereits die absichtliche Änderung am Plate-Ausklang. Ohne neuen Outliner und ohne Änderung der voice_chunk-Optimierung bleiben 32188 Byte App-Flash und 35208 Byte SRAM frei (Standard). Der Vergleichsbuild von Paket A auf 0.4.19 hatte 40104 / 35240 Byte. Er ist kein Release.
+- F6–F7. Euclid bleibt auf Wunsch außen vor. m-card wird gebaut, ohne automatische Projektübernahme oder Erweiterung auf 16 Slots. Installer warnen vor dem Variantenwechsel. Shared Pump ist über GLO → LFO nutzbar. Eine neue Matrix-Zuweisung ist nicht enthalten.
+
+Die Protokolle B3g bis B3j bleiben für den FM-1 offen. Beim Downgrade ein Backup aus der alten Version verwenden, weil frühere Versionen „–“ als P1 spielen können.
+
 ## 0.4.20 · Gerätebuild E9C67961
 
 [Offline-Paket Standard](downloads/SHROOM-0.4.20-standard.zip) · [Hardwaretest Standard](hardware-tests/0.4.20-standard.md) · [Hardwaretest m-card](hardware-tests/0.4.20-mcard.md)

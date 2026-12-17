@@ -9,7 +9,7 @@ out.mkdir(exist_ok=True, parents=True)
 parts = []
 add = parts.append
 add("""<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Erste Nacht · SHROOM Next 0.4.20</title>
+<title>Erste Nacht · SHROOM Next 0.4.21</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:820px;padding:5vw 16px;background:#0b1417;color:#e3eeee;font:18px/1.55 system-ui}
 h1,h2{line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(44px,9vw,84px);margin:16px 0}
@@ -18,7 +18,7 @@ ol,figure{padding:1em 1em 1em 2.4em;background:#17262c;border-radius:16px}
 li{font-weight:600;margin:.45em 0}figure{display:inline-block;vertical-align:top;padding:12px;width:264px;max-width:100%;margin:5px}
 figcaption{color:#ffda69;font-size:16px}svg,audio{width:100%}button,a{font:inherit;display:inline-block;background:#21363e;color:#a6f6e8;border:none;border-radius:9px;padding:6px 10px;margin:3px;cursor:pointer}
 aside{border-left:3px solid #ffda69;padding-left:14px;margin:1em 0}
-</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.20</b><h1>Erste Nacht</h1>
+</style><header id=top><b>FM-1　/　SHROOM NEXT　/　0.4.21</b><h1>Erste Nacht</h1>
 Vom ersten Kick bis zum Live-Drop. Du brauchst fünf Spuren und nur weiße Tasten für die Melodie. Hör zuerst die sechs Teile des Songs aus dem Firmware-Host.</header>""")
 
 
@@ -114,6 +114,8 @@ steps('Drehe KALG einen Klick weiter. In Steps erscheint T3.')
 add('<aside>Optionaler Test mit leerem Pattern und polyphonem Klang. Halte SEQ und tippe sofort ARP an. Tippe C4, E4 und G4, drehe K1 einen Klick und spiele D4. In C-Dur hörst du D-Moll. Öffne SEQ + ARP erneut, drehe K2 nach rechts und K3 nach rechts. D4 ergibt jetzt D-Dur. Bevor du mit der Übung weitermachst, öffne SEQ + ARP und drehe K3 nach links. Dadurch schaltest du den Griff wieder aus.</aside>')
 shot('grip/learn','CHORD LEARN · Gelb markiert den Bezugston, Grün die weiteren Noten.')
 add('<aside>Für später, wenn du nur einen Step korrigieren willst. In WRITE den Step halten, SEQ kurz antippen und den Step loslassen. Tippe einen Ton zum Hinzufügen oder Entfernen an. Bis zu vier Töne bleiben ausgewählt. Jede Änderung gilt sofort. Mit SEQ verlässt du den Editor. Für die folgende Übung lassen wir das Pattern noch leer.</aside>')
+add('<aside>Vorlagen ausprobieren. Öffne SEQ + ARP, tippe C4 an und drehe SELECT langsam vier einzelne Klicks nach rechts. Cmaj7 erscheint. Tippe B4 erneut an, um C-Dur zu hören. Drehe K4 zum Abbrechen, damit die Übung unverändert bleibt.</aside>')
+shot('templates/maj7','Cmaj7 aus einem einzigen Bezugston mit SELECT aufbauen.')
 shot('chordedit/chord','Ein einzelner Step mit Cmaj7. B4 entspricht dem deutschen H4.')
 shot('grip/diat','LIVE KEYS · D4 gedrückt, F4 und A4 kommen vom gelernten Griff.')
 
@@ -188,5 +190,7 @@ shot('dropping','K1 → Build · W16 → DROP 4', (3,156,54,49),(62,29,116,38))
 steps('Halte auf Schlag drei W5 gedrückt. Das erste C heißt hier Key8, weil schwarze Tasten mitzählen. Du hörst den Snare-Wirbel.',
       'Tippe vor der nächsten Eins W16 an. DROP 4 erscheint.', 'Lass W5 beim Wechsel los. Der Bass setzt ein und die Makros gehen zurück.',
       'Tippe HOME an. Du bist wieder in Arrange.', 'Tippe W5 an. Beim Wechsel zum Interlude bleiben nur Fläche und Melodie.')
+add('<h3>Zum Weiterprobieren</h3>')
+steps('Speichere deinen Song. Wähle GLO und drehe SELECT bis LFO. Stelle K1 auf pump.', 'Wähle mit den schwarzen Tasten nur Bass und Fläche als Ziele. K2 wählt die Kick, K3 die Stärke und K4 die Erholungszeit.', 'Für ein Intro ohne Bass kannst du in Arrange bei T2 mit K4 unter P1 auf „–“ drehen. Beim nächsten zugewiesenen Pattern setzt der Bass auf Step 1 ein.')
 add('<aside>Einhandvariante für den ersten Durchgang · Lass den Wirbel weg. Drehe erst Build auf und tippe dann W16 an. Auf Arrange ist W16 wieder eine Scene.</aside><a href="#top">Zurück zum Song</a></html>')
 (out / 'erste-nacht.html').write_text('\n'.join(parts), encoding='utf-8')

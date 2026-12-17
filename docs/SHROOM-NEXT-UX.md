@@ -1,3 +1,5 @@
+0.4.21 · [SELECT wählt in CHORD LEARN eine Vorlage](SHROOM-HANDBUCH.md#akkordvorlagen-mit-select). No Pattern lässt Live-Spiel zu. [Testprotokoll](hardware-tests/0.4.21-standard.md) B3g–B3j offen.
+
 0.4.20 · [Akkord direkt im Step bearbeiten](SHROOM-HANDBUCH.md#akkord-direkt-im-step-bearbeiten). Einzelne Töne antippen, Grifftöne in LIVE KEYS sehen. Hardwaretest B3f offen.
 
 [Übergabe an Claude · 0.4.19, ARP-Fix und Hardwaretest](CLAUDE-CODEX.md)

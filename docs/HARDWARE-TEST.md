@@ -66,6 +66,10 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3d | Acht Töne inklusive schwarzer Tasten und None, K4 abbrechen. Keine hängenden Stimmen. Einzelnoten im Pattern, ARP und Strum prüfen. Nach Neustart Griff erneut lernen | | |
 | B3e | Auf T2 ARP bei 120 BPM starten. Tasten vor und nach dem Taktwechsel loslassen, dieselbe Taste sofort erneut spielen. Mit und ohne CHORD LEARN prüfen. Am Gerät und am externen MIDI-Ziel auf fehlende Anschläge und hängende Töne achten | | |
 | B3f | T3 poly, Player und Griff aus. In WRITE leeren Step halten, SEQ tippen, loslassen. C4 E4 G4 B4 einzeln antippen. Cmaj7 und vier LEDs prüfen. B4 entfernen, SEQ tippen, erneut öffnen. C E G erhalten? Nach Verlassen keine gehaltenen Stimmen? Mit gelerntem C-Dur-Griff in LIVE KEYS D4 spielen und D F A in Diat bzw. D Fis A in Chrom prüfen. | ➖ | |
+| B3g | T3 C4 in CHORD LEARN, SELECT vier Klicks bis Cmaj7, B4 entfernen, übernehmen und abbrechen getrennt prüfen. | ➖ | |
+| B3h | DROP zu Scene mit T2 „–“. Kein Pattern hörbar, PLAY und LIVE KEYS weiß und schwarz testen. Rückkehr auf Step 1 und Makro-Reset prüfen. | ➖ | |
+| B3i | Shared Pump nur T2/T3, CLEAR HAT und Undo, jet/deep Sync und Plate-Ausklang unter Last prüfen. | ➖ | |
+| B3j | USB und TRS jeweils externe Clock, SPP im Stopp und Continue, danach Start ab Slot 1 prüfen. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

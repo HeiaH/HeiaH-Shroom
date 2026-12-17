@@ -7,6 +7,13 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.21 · Hardwaretest offen · Build 799EC5A1
+
+- Quelle `9447920`, base `72e48cb`. [Standard](docs/hardware-tests/0.4.21-standard.md) FM-1_10000421, freier Flash / SRAM in Byte 28528 / 35848 → 32188 / 35208. [m-card](docs/hardware-tests/0.4.21-mcard.md) FM-1_16000421, 30192 / 35560 → 33988 / 34952.
+- 17 editierbare Akkordvorlagen über SELECT, No Pattern mit Live-Eingabe, CLEAR pro Drum-Sound, korrigierte Break-Auswahl und Shared Pump.
+- Plate-Ausklang, Phaser jet/deep mit Sync, USB/TRS Song Position Pointer und Warnungen beim Installationswechsel. Ältere Firmware kann „–“ als P1 abspielen.
+- DSP-Code zusammengeführt. Die Compileroptionen bleiben unverändert. [Übergabe und Hinweise](docs/CLAUDE-CODEX.md).
+
 ## 0.4.20 · Hardwaretest offen · Build E9C67961
 
 - Gerätebuild aus `dcee5cc`, Paket `FM-1_10000420`. Freier App-Flash / freies SRAM in Byte gegenüber 0.4.19 bei [Standard](docs/hardware-tests/0.4.20-standard.md) 29708 / 35848 → 28528 / 35848 und [m-card](docs/hardware-tests/0.4.20-mcard.md) 31784 / 35560 → 30192 / 35560.

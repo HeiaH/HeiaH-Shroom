@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.20, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.21, Gerätetest offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 Beim [Einschalten](img/shroom-0.4.13.gif) wächst ein leuchtender Pilz unter dem SHROOM-Schriftzug. Weitere Pilze füllen das Display. Unter dem Logo steht die Firmware-Version. Das Projekt öffnet sich anschließend automatisch.
 
@@ -131,6 +131,25 @@ Außerhalb des tonalen Steps-Rasters in Ansichten mit SEQ-Hilfe gilt folgendes. 
 schließt die Hilfe.
 
 ## 5 · Akkorde: Latch, ARP und Strum
+
+### Akkordvorlagen mit SELECT
+
+1. Wähle auf T3 einen polyphonen Klang. Schalte REC, Hold und zum ersten Ausprobieren den Player aus.
+2. Halte SEQ, tippe sofort ARP und lass beide los. Tippe C4 an. Das ist der gelbe Bezugston.
+3. Drehe SELECT langsam nach rechts. Die ersten vier Vorlagen sind Dur, Moll, Dominantseptakkord und maj7. Bei Cmaj7 siehst du C4, E4, G4 und B4 (deutsches H4).
+4. Tippe einzelne Töne an, um sie hinzuzufügen oder zu entfernen. SELECT ersetzt beim nächsten Drehen die Zusatztöne wieder durch eine Vorlage. K4 verwirft den Entwurf.
+5. Mit K2 wählst du Diat oder Chrom für das spätere Verschieben, K1 übernimmt den Griff. Spiele verschiedene Einzeltasten, dann probiere ARP oder Strum.
+
+Die 17 Vorlagen nutzen dieselben Intervalle wie die Namensanzeige. Die None bei add9 und madd9 liegt eine Oktave über der Sekunde. Die Vorlage ist ein Ausgangspunkt und bleibt wie ein selbst gelernter Griff nur während der Sitzung aktiv.
+
+### Arrangement und Sound ab 0.4.21
+
+- **No Pattern.** Wähle in Arrange eine Spur und drehe K4 unter P1 auf „–“. In Steps erreichst du das auch mit K1. Die Spur pausiert in dieser Scene. Im nächsten zugewiesenen Pattern beginnt sie auf Step 1. PLAY und LIVE KEYS bleiben spielbar. Zum Schreiben zuerst mit K1 ein Pattern wählen. Für einen bloßen Lautstärkewechsel mit durchlaufender Phase nutze Mute. Ältere Firmware kann „–“ als P1 abspielen. Vor dem Update extern sichern.
+- **Shared Pump.** Lege eine Kick auf die Steps 1, 5, 9 und 13. Halte einen Flächenklang auf T3. Öffne GLO, drehe SELECT bis LFO und K1 auf pump. Mit den schwarzen Tasten 1 bis 8 wählst du die Zielspuren. Lass nur T3 leuchten. K2 wählt die Quelle, K3 die Stärke und K4 die Erholungszeit. Starte mit Kick als Quelle und höre, wie die Fläche nach jedem Schlag zurückkommt.
+- **Drum Clear.** Wähle in Steps einen Drum-Sound, öffne SEL und wähle beispielsweise CLEAR HAT. SEL bestätigt. HOME halten und REC antippen macht den letzten Eingriff rückgängig.
+- **FX.** Beim Phaser bietet SEL die Stile jet und deep. Mit Sync läuft der Sweep über 1, 2, 4 oder 8 Takte. Bei knappem Effekt-Speicher kann NO MEMORY erscheinen. Der Plate-Hall klingt leiser aus.
+- **MIDI.** Bei externer Clock und gestopptem Transport setzt ein Song Position Pointer über USB oder TRS die Position für Continue. Start beginnt beim ersten Song-Slot.
+- **Installer.** Der Wechsel zwischen Standard und m-card kann lokale Projekte und Presets löschen. Bei einer Warnung ohne geprüftes Backup abbrechen.
 
 ### Akkord direkt im Step bearbeiten
 
