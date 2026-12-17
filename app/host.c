@@ -605,6 +605,7 @@ int app_expect(const char *what, int *got)
         *got = (int)lit_keys;
     else if (!strcmp(what, "dimleds"))              /* the keys' dim layer as plat_lights got it (mid included): a key mask */
         *got = (int)((dim_keys | mid_keys) & ((1u << NKEYS) - 1u));
+    else if (!strcmp(what, "soundedit")) *got = (sound_edits >> sel_trk()) & 1u;
     else if (!strcmp(what, "keyglow")) {            /* every key lit, bright or dim, and no key in both layers (1/0) */
         const uint32_t all = (1u << NKEYS) - 1u, d = (dim_keys | mid_keys) & all;
         *got = ((lit_keys | d) & all) == all && !(lit_keys & d);

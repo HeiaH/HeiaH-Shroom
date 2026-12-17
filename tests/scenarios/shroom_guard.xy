@@ -1,0 +1,14 @@
+wait 350
+projnew
+turn ALGO 2
+tap EDIT
+turn K1 2
+expect soundedit 1
+turn PRESET 1
+expect soundedit 1
+wait 60
+turn PRESET 1
+expect soundedit 1
+wait 400
+turn PRESET 1
+expect soundedit 0

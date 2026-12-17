@@ -179,6 +179,9 @@ static void apply_aux(int trk)                   /* (an FX track's values reach 
 }
 static void undo_keep(void);
 static void undo_sound(int trk);
+static unsigned sound_edits;
+static int guard_track = -1;
+static uint32_t guard_time;
 static void undo_sounds(int first, int n);
 static void undo_master(void);
 static void undo_arr(void);
@@ -226,6 +229,10 @@ static void set_tp(int trk, int p, int v)
         v = clampi(v, 0, 127);
     if (par[p] == v)
         return;
+    if (trk < NTRK) {
+        sound_edits |= 1u << trk;
+        guard_track = -1;
+    }
     undo_sound(trk);
     was_rand = !is_aux(trk) && !is_drum(trk) && par[TP_PLAYER] % NPL == PL_RAND;
     if (p == TP_LTYPE && !is_aux(trk)) {         /* another LFO type: a knob that means the same there keeps its
@@ -487,7 +494,16 @@ static void preset_step(int trk, int d)
     for (i = 0, n = 0; i < presets_all(); i++)
         if (preset_engine(i) == eng && n++ == to)
             break;
-    preset_apply(trk, i);
+    if (sound_edits & (1u << trk)) {
+        uint32_t now = plat_ms(), gap = now - guard_time;
+        guard_time = now;
+        if (guard_track != trk || gap < 250 || gap > 2500) {
+            guard_track = trk;
+            say_no("EDITED", "pause, turn again");
+            return;
+        }
+    }
+    if (!preset_apply(trk, i)) return;
     ui.preset_i = (uint16_t)i;
     ui.pick_preset = (uint16_t)(i < NPRESETS ? i : 0);
     num_s((uint32_t)all, s_cat(num_s((uint32_t)to + 1u, s_cat(s_cat(a, i < NPRESETS ? RL_NAME[PRESETS[i].role % NRL] : "PRESET"), " ")), "/"));
@@ -510,11 +526,15 @@ static int preset_apply(int trk, int i)
     user_preset_t up;                            /* (a user preset read from the flash: project.c user_preset_get) */
     if (i < NPRESETS) {
         load_preset(trk, &PRESETS[i]);
+        sound_edits &= ~(1u << trk);
+        guard_track = -1;
         return 1;
     }
     if (user_preset_get(i - NPRESETS, &up))
         return 0;
     preset_apply_u(trk, &up);
+    sound_edits &= ~(1u << trk);
+    guard_track = -1;
 #if LOOM_CARD
     lcard_bring(i - NPRESETS, trk);               /* (its card samples, in this project's slots) */
     engine_set_all(trk);
@@ -2060,7 +2080,7 @@ static void scene_go(int n, int when)
 }
 static int scene_when(void)                      /* SWITCH SCENES AT: next bar, or T1's pattern's end (PRESETS too: #54) */
 {
-    return proj.rsv[2] & SCENES_AT_END ? SCENE_END : SCENE_BAR;
+    return SCENE_BAR + scene_grid();
 }
 static int scene_aim(void) { return seq.cue < NSCENE ? seq.cue : cur_scene(); }   /* the knob steps from the cue */
 static int scene_next(int d)                     /* PRESETS (HOME held anywhere, Arrange alone): the next scene in use
@@ -2085,7 +2105,7 @@ static void scene_key(int k, int w, int when)    /* a white key on Arrange; agai
         when = SCENE_NOW;
     else if (playing() && w != cur_scene()) {
         num_s((uint32_t)w + 1u, s_cat(t, "S"));
-        sp_msg(t, when == SCENE_END ? "at T1 end" : "next bar", 0);
+        sp_msg(t, GRID_TEXT[when - SCENE_BAR], 0);
     }
     scene_go(w, when);
 }
@@ -4924,8 +4944,15 @@ static void list_change_do(int32_t e)
             if (!playing() && proj_slot < NPROJ)
                 save_project(proj_slot);
             break;
-        case A_SCENE_AT:
-            proj.rsv[2] = (uint8_t)(d > 0 ? proj.rsv[2] | SCENES_AT_END : proj.rsv[2] & ~SCENES_AT_END);
+        case A_SCENE_AT: {
+            int g = clampi(scene_grid() + d, 0, 4);
+            proj.rsv[2] = (uint8_t)((proj.rsv[2] & ~SCENES_AT_END) | (g == 1 ? SCENES_AT_END : 0));
+            proj.rsv[9] = (uint8_t)((proj.rsv[9] & ~48u) | (unsigned)(g > 1 ? g - 1 : 0) << 4);
+            mark_dirty();
+            break;
+        }
+        case A_GLOW:
+            proj.rsv[9] = (uint8_t)((proj.rsv[9] & 63u) | (unsigned)clampi((proj.rsv[9] >> 6) + d, 0, 2) << 6);
             mark_dirty();
             break;
         case A_AUDITION:
@@ -5802,6 +5829,8 @@ static void act_save_slot(int slot)
 }
 static void after_load(void)
 {
+    sound_edits = 0;
+    guard_track = -1;
     bt_keep();                            /* (Bluetooth stays as it is, whichever project) */
     project_apply();
     apply_brain();
@@ -6228,7 +6257,7 @@ static void action_run(int a)
     case A_MIDI_OUT: case A_MIDI_CH: case A_LOOP_FREE: case A_CC_OUT: case A_SCENES_OUT: case A_MIDI_CC: case A_USB_HOST:
     case A_KIT_FILTER:
     case A_CC_IN: case A_OTHER_CH: case A_MOD_VIEW: case A_CPU: case A_SLOT_X1: case A_SLOT_X2: case A_SLOT_X3: case A_SLOT_X4:
-    case A_K1LEVEL: case A_KSWTO: case A_METER: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_AUDITION:
+    case A_K1LEVEL: case A_KSWTO: case A_METER: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_GLOW: case A_AUDITION:
     case A_ME_TGT1: case A_ME_SUS1: case A_ME_LOOP1: case A_ME_TGT2: case A_ME_SUS2: case A_ME_LOOP2:
         return;   /* (ALGORITHM sets them; SEL
                                                                                     * leaves the list) */
@@ -6955,6 +6984,10 @@ static void leds(void)
             if (!pc) mid |= 1u << i;
             else if (mask & (1u << pc)) dim |= 1u << i;
         }
+    }
+    if (mode != INPUT_STEP && !glo_mutes() && !learn.track && !ui.chordmode && !latch_track && !ui.btn) {
+        if ((proj.rsv[9] >> 6) == 1) mid |= dim;
+        if ((proj.rsv[9] >> 6) == 2) dim = mid = 0;
     }
     loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
     plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);

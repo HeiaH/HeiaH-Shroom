@@ -347,7 +347,7 @@ typedef struct {
                                          * [4..7] the save count (project.c: the slot saved or loaded last opens at
                                          * power-on); [8] the scenes used, written by every save (GLO's list shows
                                          * it without unpacking the patterns); [9] bits: 1 DRIVE_USB, 2 USB_HOST_ON,
-                                         * 4 AUD_ALWAYS, 8 AUD_NEVER */
+                                         * 4 AUD_ALWAYS, 8 AUD_NEVER, bits 4-5 scene grid, 6-7 key glow */
     uint8_t master[NMS];                /* fx.h MS_*: format 4's twelve end where these sixteen end (MS_NMS29; the
                                          * slot's five more since 30, MS_NMS30; the filter's four since 31) */
     trk_t trk[NALLTRK];

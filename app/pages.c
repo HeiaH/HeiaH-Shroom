@@ -66,6 +66,13 @@ static const theme_t *theme = &THEMES[THEME_BW];
 #define REC_OVERDUB 64u                                /* proj.rsv[3]: REC's MODE overdub (none of the three: auto) */
 #define OTHER_CH_OFF 128u                              /* proj.rsv[3]: MIDI on channels no track, FX or master is
                                                         * on is ignored (Setup's OTHER CHANNELS; issue #68) */
+static const char *const GRID_TEXT[] = {"next bar","T1 end","beat","2 bars","4 bars"};
+static const char *const GLOW_TEXT[] = {"normal","bright","off","normal"};
+static int scene_grid(void)
+{
+    int n = (proj.rsv[9] >> 4) & 3;
+    return n ? n + 1 : !!(proj.rsv[2] & SCENES_AT_END);
+}
 static const char *const AUDITION_TEXT[3] = {"off", "when stopped", "on"};
 static __attribute__((noinline)) int audition(void)                              /* SETTINGS > PLAYING: 0 off, 1 when stopped (the default), 2 on */
 {
@@ -348,7 +355,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
-       A_AUDITION, A_METER, A_CLEAR_SOUND,
+       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW,
 #if FM1B_USB_DRIVE
        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
 #endif
@@ -370,7 +377,7 @@ static const char *const ACTION_NAME[NACTIONS] = {
     "ADD LANE", "LEARN", "SHAPE", "TARGET TRACK", "TARGET PAGE", "TARGET KNOB", "LEARN TARGET", "FX I", "FX II", "OSC 1 LEVEL", "SWEEP TO", "EXTRA 1", "EXTRA 2", "EXTRA 3", "EXTRA 4",
     "TARGET", "RELEASE", "LOOP", "TARGET", "RELEASE", "LOOP", "SPLIT SLICE", "MERGE SLICE", "EVEN SLICES",
     "USE SAMPLE'S SLICES", "MIDI CHANNEL", "LOOP LEAD-IN", "RISER", "RISER TAIL", "DELETE BAR", "CLEAR STEP",
-    "AUDITION", "TIME SIGNATURE", "CLEAR SOUND",
+    "AUDITION", "TIME SIGNATURE", "CLEAR SOUND", "KEY GLOW",
 #if FM1B_USB_DRIVE
     "CARD",
 #endif
@@ -390,7 +397,7 @@ static int pick_sets(int a)
     case A_SCENE_AT: case A_AUTOSAVE: case A_MIDI_OUT: case A_MIDI_CH: case A_LOOP_FREE: case A_CC_OUT: case A_SCENES_OUT: case A_MIDI_CC:
     case A_USB_HOST: case A_KIT_FILTER: case A_CC_IN: case A_OTHER_CH: case A_MOD_VIEW: case A_CPU:
     case A_MOD_TRK: case A_MOD_PG: case A_MOD_KNOB: case A_MOD_KIND: case A_MOD_TTRK: case A_MOD_TPG: case A_MOD_TKNOB:
-    case A_K1LEVEL: case A_KSWTO: case A_METER: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_AUDITION:
+    case A_K1LEVEL: case A_KSWTO: case A_METER: case A_LOOP_LEAD: case A_RISE: case A_TAIL: case A_GLOW: case A_AUDITION:
 #if FM1B_USB_DRIVE
     case A_CARD:
 #endif
@@ -3189,7 +3196,7 @@ static void draw_tag(void)
             e = num_s((uint32_t)cue + 1u, s_cat(e, " > "));
             if (left >= 0)
                 s_cat(num_s((uint32_t)(left + 4) / 4, s_cat(e, " in ")), "");
-            else if (seq.cue_end)
+            else if (seq.cue_end == 1)
                 s_cat(e, " at end");
         }
         {   /* (no room for all of it, on another track's narrower tag or in a wider face: without "scene ") */
@@ -4144,7 +4151,7 @@ static void list_home(int keep)
             list_act0(A_CLEAR_SONG);
         } else {
             list_head("scenes");
-            list_pick(A_SCENE_AT, proj.rsv[2] & SCENES_AT_END ? "T1 end" : "next bar");
+            list_pick(A_SCENE_AT, GRID_TEXT[scene_grid()]);
             list_pick(A_METER, METER_NAME[pats.song.meter % NMETER]);
             list_act0(A_COPY_SCENE);
             scl_t[0] = 0;
@@ -4370,6 +4377,7 @@ static void list_settings(int sm)
     case SM_SCREEN:
         list_page_knobs(P_SETUP, 9u);                /* LIGHTS, THEME */
         list_pick(A_LARGE_TYPE, !large_type() ? "off" : loom_l ? "on" : "on (reinstall)");
+        list_pick(A_GLOW, GLOW_TEXT[proj.rsv[9] >> 6]);
         list_pick(A_MOD_VIEW, proj.rsv[3] & MOD_VIEW_OFF ? "off" : "on");
         break;
     case SM_PLAYING:
@@ -5067,14 +5075,14 @@ static void draw_arrange(void)
             cv_text(140, y - 5, &FONT_XS, "mute", K_DIM);   /* (centred on its row's line) */
     }
     cv_rect(168, 4, 1, 112, K_LINE);
-    text_c(204, 8, &FONT_XS, cue == 0xFF || cue == sc ? "scene" : seq.cue_end ? "at T1 end" : "next bar", K_DIM);
+    text_c(204, 8, &FONT_XS, cue == 0xFF || cue == sc ? "scene" : GRID_TEXT[seq.cue_end % 5], K_DIM);
     num_s((uint32_t)sc + 1u, t);
     text_c(204, 24, &FONT_L, t, playing() ? K_NOW : K_TEXT);
     if (cue != 0xFF && cue != sc) {
         num_s((uint32_t)cue + 1u, s_cat(t, "> "));
         text_c(204, 62, &FONT_B, t, K_TEXT);
         if (left >= 0) {                         /* when it comes: the beats left, a bar counting down */
-            int span = seq.cue_end ? (int)seq.bar_len : (int)seq_bar_six(&pats), beats = (left + 4) / 4;
+            int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? 4 : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1), beats = (left + 4) / 4;
             s_cat(num_s((uint32_t)beats, s_cat(t, "in ")), beats == 1 ? " beat" : " beats");
             text_c(204, 74, &FONT_XS, t, K_DIM);
             cv_rect(180, 87, 48, 2, K_PANEL2);

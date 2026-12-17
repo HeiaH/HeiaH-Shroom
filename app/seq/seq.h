@@ -250,7 +250,7 @@ typedef struct {
     volatile uint8_t playing;
     volatile uint8_t scene;           /* the scene playing */
     volatile uint8_t cue;             /* the scene cued, 0xFF none */
-    volatile uint8_t cue_end;         /* it waits for track 1's pattern to end, not the next bar line */
+    volatile uint8_t cue_end;         /* 0 bar, 1 T1 end, 2 beat, 3 two bars, 4 four bars */
     volatile uint8_t song_on;         /* the song decides the scenes */
     volatile uint8_t song_pos, song_rep;
     volatile uint8_t ppat[NSEQT];     /* each track's pattern (the scene's, or cued per track) */
