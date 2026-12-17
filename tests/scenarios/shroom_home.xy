@@ -37,10 +37,18 @@ tap GLO
 release HOME
 wait 350
 shot route.png
+# Repeating the current direct target retraces the visit, one at a time.
 press HOME
 tap GLO
 release HOME
+expect trk 9
+expect page Engine
+press HOME
+tap SEL
+release HOME
 expect trk 3
+expect page Feel
+tap SEQ
 expect page Steps
 press HOME
 tap SAVE

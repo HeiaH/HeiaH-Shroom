@@ -1,0 +1,153 @@
+# The host advances two ticks on press. Check release just before, on and
+# just after the two boundaries. Only a short tap opens Arrange.
+wait 380
+projnew
+turn ALGO 2
+bpm 120
+press HOME
+wait 177
+release HOME
+expect page Arrange
+tap SEQ
+press HOME
+wait 178
+release HOME
+expect page Steps
+expect homemap 0
+press HOME
+wait 179
+release HOME
+expect page Steps
+expect homemap 0
+
+press HOME
+wait 647
+release HOME
+expect homemap 0
+expect page Steps
+press HOME
+wait 648
+release HOME
+expect homemap 1
+turn SELECT 1
+expect homefocus 1
+expect tempo 120
+expect page Steps
+tap HOME
+expect homemap 0
+expect page Steps
+press HOME
+wait 649
+release HOME
+expect homemap 1
+tap FX
+expect page Throws
+expect homemap 0
+
+# While HOME is still down, SELECT adjusts tempo, even after the bar fills.
+press HOME
+wait 700
+turn SELECT 1
+release HOME
+expect tempo 121
+expect homemap 0
+expect page Throws
+tap HOME
+expect page Arrange
+
+# No SAVE, SPORE, REC or DROP from a latched map. PLAY remains transport.
+press HOME
+wait 700
+release HOME
+expect homemap 1
+expect dirty 1
+tap SAVE
+expect ask 0
+expect dirty 1
+expect homemap 0
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+press HOME
+tap FX
+release HOME
+expect page Throws
+turn PRESET 1
+tap PLAY
+press HOME
+wait 700
+release HOME
+expect homemap 1
+tapkey w15
+expect dropready 0
+expect homemap 0
+bars 1.25
+expect scene 1
+press HOME
+wait 700
+release HOME
+expect homemap 1
+tap REC
+expect rec 0
+expect playing 1
+expect homemap 0
+press HOME
+wait 700
+release HOME
+expect homemap 1
+tap PLAY
+expect playing 0
+expect homemap 0
+
+# A wrong turn on the map in large type must not edit the sound.
+large 1
+tap ENV
+turn SELECT 1
+expect page Filter
+knob 3 cut 60
+press HOME
+wait 700
+release HOME
+expect homemap 1
+turn SELECT 2
+wait 80
+shot nav_large.png
+turn K1 1
+expect par3.cut 60
+expect homemap 0
+expect page Filter
+expect tkmiss 0
+
+# One highlighted white key on the downbeat. W1 (no way back) stays dark.
+# Bit 2 is W2, bit 4 is W3. Lights off still permits a selection.
+projnew
+track 3
+bpm 120
+tap PLAY
+press HOME
+wait 700
+release HOME
+turn SELECT -2
+expect homefocus 9
+bars 1.125
+expect noteleds 4
+expect dimleds 16
+bars 0.25
+expect noteleds 0
+expect dimleds 20
+bars 0.25
+expect noteleds 0
+expect dimleds 20
+bars 0.25
+expect noteleds 0
+expect dimleds 20
+turn SELECT 1
+expect homefocus 10
+bars 0.25
+expect noteleds 16
+expect dimleds 4
+lights 0
+wait 100
+expect noteleds 0
+expect dimleds 0
+tapkey w2
+expect page Band

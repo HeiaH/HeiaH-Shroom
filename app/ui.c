@@ -3,9 +3,8 @@
  * Part of the unity build, after pages.c; the host simulator includes it too. The gestures are the OP-XY
  * notebook's, with HOME as shift and a held step as "what is on it":
  *
- *   HOME   Arrange (again: Song); held: HOME + key = punch-in fx, + step + white key = a component (black
- *          key = its value), + REC undo, + PLAY redo, + SELECT tempo, + K1 fine tempo, + PRESETS scene,
- *          + white key on Arrange = the scene at the end of track 1's pattern, + black key on Mix = mute
+ *   HOME   Arrange (again: Song). Held with a section or W1..3: visit or return. Held alone until the
+ *          bar fills: release for one-handed search. + REC undo, + PLAY redo, + SELECT tempo, + PRESETS scene.
  *   SEQ    Steps (page 2 Bar)      EDIT Engine (Play; a drum key's pages)   ENV Envelope (filter envelope)
  *   FX     Filter (Sends)          LFO  LFO (LFO 2)        ARP  Players (its page 2, hold)
  *   GLO    Mix, Master, Setup, Status
@@ -2284,6 +2283,7 @@ static void keyboard_down(int k)
     {
         int note = is_drum(trk) ? key_sound(k) : key_note(k);
         ui.kmode[k] = KM_PLAY;
+        ui.owner[k] = (uint8_t)trk;
         ui.knote[k] = (uint8_t)note;
         if (!tk_take(k, trk, note))              /* (the tick played it at its press: app_tick) */
             engine_key(trk, note, 1, 127);
@@ -2354,7 +2354,7 @@ void app_tick(void)
         if (!(ch & 1u))
             continue;
         if (now >> k & 1u) {                     /* down: its note now, if it plays one */
-            r = tk_route[k];
+            r = (plat_buttons() & HOME_BIT) ? 0 : tk_route[k];
             tk_on[k] = r;
             if (r)
                 engine_key((r - 1u) >> 8, (r - 1u) & 0xFFu, 1, 127);
@@ -2650,6 +2650,7 @@ static void key_down(int k)
                                                   * couldn't preview while it played, 2026-12-04; SEQ held: a pick
                                                   * alone, above) */
             ui.kmode[k] = KM_SOUND;
+            ui.owner[k] = (uint8_t)trk;
             ui.dsound = (uint8_t)b;
             ui.knote[k] = (uint8_t)(b + 1);
             engine_key(trk, b + 1, 1, 127);
@@ -2747,12 +2748,10 @@ static int key_plays(int k, int *tr, int *nt)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
     const int recording = plays_notes(trk);
-    if (latch_track || learn.track) return 0;
+    if (latch_track || learn.track || home.pinned || home_held()) return 0;
     if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO)))   /* (GLO held: Mix's mutes, silent) */
         return 0;
     if (!lst.open) {
-        if (home_held())
-            return 0;
         if (p == P_GLFO && ((w >= 0 && w < NDRUM + 1) || (b >= 0 && b < NTRK)))
             return 0;
         if (p == P_ARRANGE || p == P_SONG || p == P_MOD || p == P_WEAVE || p == P_THROWS)
@@ -2806,7 +2805,7 @@ static void key_up(int k)
         if (tk_mine >> k & 1u)                   /* (the tick sent its off at the release: app_tick) */
             tk_mine &= ~(1u << k);
         else
-            engine_key(is_aux(trk) ? inst_trk() : trk, ui.knote[k], 0, 0);
+            engine_key(ui.owner[k], ui.knote[k], 0, 0);
         chord_del(ui.knote[k]);
         if (ui.rec_armed && !playing())
             step_rec_key_up();
@@ -2903,7 +2902,7 @@ static void key_up(int k)
             step_rec_key_up();
         break;
     case KM_SOUND:
-        engine_key(trk, ui.knote[k], 0, 0);
+        engine_key(ui.owner[k], ui.knote[k], 0, 0);
         break;
     case KM_SOLO: {                               /* Mix: a track's black key (the mixer's: audio) */
         int b = ui.knote[k];
@@ -3180,8 +3179,13 @@ static void holds(void)
                 ui.card = (uint8_t)(b + 1);
             ui.btn_used |= 1u << b;
         }
-    if (home_show() || (home_held() && now - ui.btn_t[B_HOME] >= CARD_MS))
-        ui.btn_used |= 1u << B_HOME;
+    if (home_held() && !home.used && now-ui.btn_t[B_HOME]>=HOME_OPEN_MS) {
+        if (!home_ready()) {
+            home.used=1;
+            say_no("HOME LOCKED",recording() ? "stop REC first" : live.armed ? "B11 CANCEL" : "close editor");
+        }
+        ui.btn_used |= HOME_BIT;
+    }
     for (int k = 0; k < NKEYS; k++)               /* Mix: a track's key held: solo while held (at the mixer) */
         if ((ui.keys >> k & 1u) && ui.kmode[k] == KM_SOLO && ui.knote[k] < NTRK && !(ui.solo >> ui.knote[k] & 1u) &&
             now - ui.key_t[k] >= STEP_TAP_MS)        /* (more held: more soloed) */
@@ -5861,6 +5865,7 @@ static void after_load(void)
         seq.player[t].grip_mode = seq.player[t].grip_n = 0;
     plat_unlock(flags);
     reset_chord_input(0);
+    home.depth=home.pinned=0;
     harmony.ready=0;
     seq.hm.request=HM_OFF;
     sound_edits = 0;
@@ -6414,56 +6419,14 @@ static void save_key(int k)
     }
     act_save_slot(w);
 }
-/* Keep the stock page handlers and their parameter bindings. */
-static void home_jump(int b)
-{
-    int t = sel_trk();
-    if (b == B_SEL || b == B_GLO) {
-        if (t == AUX_BRAIN && ui.page == (b == B_SEL ? P_ENGINE : P_PLAY)) {
-            track_select(ui.last_inst);
-            page_button(B_SEQ);
-            return;
-        }
-        track_select(AUX_BRAIN);
-        page_button(B_EDIT);
-        ui.page = b == B_SEL ? P_ENGINE : P_PLAY;
-        say(b == B_SEL ? "LIVE PITCH" : "ROUTING", b == B_SEL ? "left: Harmony" : "black keys");
-        return;
-    }
-    if (is_aux(t)) t = ui.last_inst;
-    if (t < 0 || t >= NTRK) return;
-    if (b == B_ARP && (is_drum(t) || pl_type(t) > PL_STRUM)) {
-        say_no("CHORD", "use tonal track");
-        return;
-    }
-    if ((b == B_SAVE || b == B_LFO || b == B_ENV) && is_midi(t)) {
-        say_no("MIDI", "use synth track");
-        return;
-    }
-    track_select(t);
-    latch_end();
-    switch (b) {
-    case B_FX: page_button(B_FX); ui.page=P_THROWS; break;
-    case B_ENV: page_button(B_EDIT); ui.page=P_PLAY; break;
-    case B_LFO: page_button(B_LFO); break;
-    case B_EDIT: page_button(B_EDIT); break;
-    case B_SAVE: ask("SPORE: NEW SOUND?",act_scramble); break;
-    case B_ARP:
-        page_button(B_SEQ);
-        learn.track=t+1;
-        learn.mode=seq.player[t].grip_mode == 2 ? 2 : 1;
-        learn.n=learn.shape=0;
-        break;
-    case B_SEQ: page_button(B_SEQ); ui.page=P_BAR; break;
-    }
-}
+#include "shroom_nav.c"
 
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = tk_keys, ch, i;   /* (the keys as the tick saw them: app_tick) */
     int32_t e, ev[NE];
+    int nav_press=home_input(&btn,&keys);
     ch = btn ^ ui.btn;
-    if ((ch & btn) & (1u << B_HOME)) home_used = 0;
     ui.btn = btn;
     if (ch || keys != ui.keys)
         sp_in_t = plat_ms();
@@ -6485,14 +6448,6 @@ static void input(void)
             ui.btn_used |= btn & ~m;
             ui.btn_used &= ~m;
             ui.btn_t[i] = plat_ms();
-            if (i <= B_SEQ && i != B_HOME && btn == (m | (1u << B_HOME)) &&
-                !(ch & (1u << B_HOME))) {
-                int ready = home_ready();
-                ui.btn_used |= btn;
-                home_used = 1;
-                if (ready) home_jump(i);
-                continue;
-            }
             if (btn == ((1u << B_SEQ) | (1u << B_ARP)) &&
                 (i == B_ARP || i == B_SEQ) && !(ch & btn & ~((m << 1)-1u)) &&
                 ui.page == P_STEPS && sel_trk() < NTRK && !is_drum(sel_trk()) &&
@@ -6513,7 +6468,7 @@ static void input(void)
                 continue;
             }
             if ((i == B_REC || i == B_PLAY) && home_held() && !ui.ask) {
-                home_used = 1;
+                home.used = 1;
                 do_undo(i == B_PLAY);
                 ui.btn_used |= m | 1u << B_HOME;
                 continue;
@@ -6623,10 +6578,20 @@ static void input(void)
             sp_in_t = plat_ms();
             ui.card = 0;
             ui.btn_used |= btn;
-            if (home_held()) home_used = 1;
+            if (home_held()) home.used = 1;
         }
-    if (btn || keys || ch)
+    if (btn || keys || ch || nav_press)
         ui.act_t = plat_ms();
+    if (nav_press) return;
+    if (home.pinned) {
+        if (ev[EN_SELECT]) home_turn(ev[EN_SELECT]);
+        for (i=0;i<NE;i++) if (i!=EN_SELECT && ev[i]) {
+            home.pinned=0;
+            say_no("HOME","turn SELECT");
+            break;
+        }
+        return;
+    }
     if (ui.ask)
         return;
     if (learn.track) {
@@ -6796,6 +6761,7 @@ static void leds(void)
 
     int level;
     int pulse = play_pulse(&level);
+    home.beat=(uint8_t)level;
     if (proj.lights ? pulse : playing())
         b |= 1u << B_PLAY;
     if (rec)
@@ -7004,10 +6970,6 @@ static void leds(void)
     if (!proj.lights || !grid_play(trk) || recording() || ui.ask || lst.open)
         level = -1;
     if (proj.lights && mode != INPUT_STEP && !glo_mutes()) dim |= (1u << NKEYS) - 1u;
-    if (home_show() && proj.lights) {
-        b |= (1u << (B_REC+1))-1u;
-        level = -1;
-    }
     if (proj.lights && mode == INPUT_KEYS && trk < NTRK && !is_drum(trk) &&
         !recording() && !ui.ask && !lst.open && !learn.track && !latch_track &&
         !ui.chordmode && !glo_mutes() && !ui.btn && steps_page(ui.page)) {
@@ -7033,8 +6995,32 @@ static void leds(void)
         if (ui.page==P_OSC2 && proj.band.bass) mid |= 1u<<BLACK_K[proj.band.bass-1];
         dim = (ui.page==P_PLAY2 ? 1u<<WHITE_K[8] : 0u) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
     }
-    loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
-    plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);
+    uint32_t half=level==2 ? 1u<<B_SEQ : 0u;
+    uint32_t guides=0;
+    int glow=proj.lights==1;
+    if (home_show() && proj.lights) {
+        int target=home_order[home.focus];
+        int bright=home.beat==3, medium=home.beat==2 || home.beat==0;
+        glow=0;
+        b=(b & ((1u<<B_PLAY)|(1u<<B_REC)|(1u<<B_SAVE)|(1u<<B_SEQ))) | HOME_BIT;
+        dim=mid=k=0;
+        for (int j=0; j<3; ++j)
+            if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
+        for (int j=0; j<=B_SEQ; ++j)
+            if (j!=B_SAVE && j!=B_SEQ && !home_blocked(j,home_instrument())) guides |= 1u<<j;
+        if (home.pinned && target>=HOME_BACK) {
+            uint32_t m=1u<<WHITE_K[target-HOME_BACK];
+            if (bright) k=m;
+            else if (medium) mid=m;
+        } else if (home.pinned && (target!=B_SEQ || !grid_play(trk))) {
+            guides |= 1u<<target;
+            b &= ~(1u<<target);
+            if (bright) b |= 1u<<target;
+            else if (medium) half |= 1u<<target;
+        }
+    }
+    loom_lights(b,k,glow,(dim|mid)&~k,proj.lights!=0,level,guides);
+    plat_lights_mid(half,mid&~k);
 }
 
 /* ------------------------------------------------------ screen reader --- */
@@ -7801,6 +7787,7 @@ static void speak_dump(void)
 
 void ui_init(void)
 {
+    memset(&home, 0, sizeof home);
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
     seq_live = step_write = seq_switched = 0;
@@ -7938,14 +7925,19 @@ void ui_frame(void)
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
     pad_fade(sel_trk());
+    int map=home_show();
+    if (map) ui.msg_until=0;
     draw_header();
-    draw_page();
-    draw_rec_strip();
-    if (!(lst.open && !ui.card) && !(ui.card && LARGE)) {   /* (large type: a card over them too) */
-        draw_tag();
-        draw_knobs();
+    if (map) draw_home_map();
+    else {
+        draw_page();
+        draw_rec_strip();
+        if (!(lst.open && !ui.card) && !(ui.card && LARGE)) {   /* (large type: a card over them too) */
+            draw_tag();
+            draw_knobs();
+        }
+        draw_footer();
     }
-    draw_footer();
     leds();
     speak();
     ann_tick(plat_ms());

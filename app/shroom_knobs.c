@@ -71,11 +71,11 @@ static int cap_picture(int i, const knob_t *k, int cx)
         cv_rect(x+13,y-6,3,12,ink);
         cv_rect(x+6+(k->num-99)/25,y-3,3,6,ink);
     } else if (s_eq(k->name,"Latch") && k->max == 1) {
-        cv_round(x+2, y-1, 13, 9, 2, ink);
-        cv_round(x+4, y-8, 9, 10, 4, ink);
-        cv_rect(x+6,y-5,5,4,cap_well[i]);
-        if (!k->num) cv_rect(x+10,y-5,4,4,cap_well[i]);
-        cv_rect(x+7,y+2,3,4,CAP_BLACK);
+        /* A held note, distinct from the map's unavailable padlock. */
+        cv_round(x+1,y-7,14,14,7,ink);
+        cv_round(x+3,y-5,10,10,5,cap_well[i]);
+        if (k->num) cv_round(x+5,y-3,6,6,3,ink);
+        else cv_rect(x+11,y-3,5,6,cap_well[i]);
     } else if (k->max > 1 && !LARGE) {
         static const int8_t mark[][2]={{-4,4},{-6,1},{-5,-3},{-3,-5},{0,-6},{3,-5},{5,-3},{6,1},{4,4}};
         int n=clampi(8*k->num/k->max,0,8);

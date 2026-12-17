@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: MPL-2.0
+/* A visit changes the controls on screen. track_select is the more
+ * destructive operation for deliberately picking a different instrument. */
+static void home_save(int to)
+{
+    if (home.depth == 4) {
+        home.trail[1]=home.trail[2];
+        home.trail[2]=home.trail[3];
+        --home.depth;
+    }
+    home_pos_t *p=&home.trail[home.depth++];
+    *p=(home_pos_t){.dest=to, .trk=proj.trk_sel, .inst=ui.last_inst, .page=ui.page,
+        .live=seq_live, .write=step_write, .sound=ui.dsound, .oct=ui.oct,
+        .bar=ui.bar, .want=ui.bar_want, .cut=ui.bar_cut, .hold=ui.bar_hold, .from=ui.mod_from};
+    if (lst.open && !ui.held && lst.sel<lst.n) {
+        p->list=1;
+        p->sub=lst.sub;
+        p->row=lst.sel;
+        p->top=lst.top;
+        p->kind=lst.row[lst.sel].kind;
+        p->id=lst.row[lst.sel].id;
+    }
+}
+static void home_leave(void)
+{
+    if (!is_aux(sel_trk()) && !mod_sel()) {
+        int g=page_group(ui.page);
+        if (g>0 && g<G_GLO) track_pages[sel_trk()][g-1]=ui.page;
+    }
+    /* A still-held Step must never toggle or stretch on the new page. */
+    for (int k=0; k<NKEYS; k++)
+        if (ui.kmode[k]==KM_STEP) ui.kmode[k]=KM_IDLE;
+    smv.keys=0;
+    smv.on &= smv.rot;
+    ui.held=ui.len_key=ui.trickpg=ui.lockpg=ui.card=0;
+    ui.wv_step=0xff;
+    ui.sl_keys=0;
+    ui.mod_learn=0;
+    ui.touched=-1;
+    lst.open=lst.bt=0;
+    seq_live=step_write=seq_tap_pending=0;
+    latch_end();
+}
+static void home_return(void)
+{
+    const home_pos_t *p=&home.trail[--home.depth];
+    proj.trk_sel=p->trk;
+    ui.last_inst=p->inst;
+    ui.mod_from=p->from;
+    ui.page=p->page;
+    ui.oct=p->oct;
+    ui.dsound=p->sound;
+    ui.bar=p->bar;
+    ui.bar_cut=p->cut;
+    ui.bar_want=p->want;
+    ui.bar_hold=p->hold;
+    int t=sel_trk();
+    if (is_seqt(t) && ui.bar*16>=tp_len(tpat(t)))
+        ui.bar=ui.bar_cut=(uint8_t)((tp_len(tpat(t))-1)/16);
+    if (ui.page!=P_MOD && grp_index(ui.page)<0) {
+        ui.page=(uint8_t)grp_page(page_group(ui.page),0);
+        say_no("BACK","page changed");
+        return;
+    }
+    seq_live=p->live;
+    step_write=p->write;
+    if (p->list && (p->sub<SM_PAGE || grp_index(p->sub-SM_PAGE)>=0)) {
+        list_open();
+        if (lst.open) {
+            lst.sub=p->sub;
+            lst.sel=p->row;
+            lst.top=p->top;
+            list_build();
+            if (!lst.n) lst.open=0;
+            else {
+                if (lst.row[lst.sel].kind!=p->kind || lst.row[lst.sel].id!=p->id) {
+                    list_first();
+                    for (int r=0; r<lst.n; ++r)
+                        if (lst.row[r].kind==p->kind && lst.row[r].id==p->id) { lst.sel=r; break; }
+                }
+                list_scroll(0);
+            }
+        }
+    }
+    say("BACK",ui_page_name());
+    ui.msg_kind=AL_DONE;
+}
+static void home_jump(int b)
+{
+    int t=home_instrument();
+    if (!home_ready()) {
+        say_no("HOME LOCKED",recording() ? "stop REC first" : live.armed ? "B11 CANCEL" :
+               ui.chordmode ? "SEQ exits chord" : "close editor");
+        return;
+    }
+    if (b==B_SAVE && (lst.open || ui.keys)) {
+        say_no("SPORE","release keys");
+        return;
+    }
+    if (home_blocked(b,t)) {
+        if (b==HOME_BACK) say_no("BACK","at start");
+        else if (b==B_ARP) say_no("CHORD","use tonal track");
+        else say_no("MIDI","use synth track");
+        return;
+    }
+    if (b==B_SAVE) {
+        track_select(t);
+        latch_end();
+        ask("SPORE: NEW SOUND?",act_scramble);
+        return;
+    }
+    int brain=b==B_SEL || b==B_GLO || b==HOME_HARMONY || b==HOME_BAND;
+    int target=brain ? AUX_BRAIN : t;
+    int page=b==B_SEL ? P_ENGINE : b==B_GLO ? P_PLAY : b==HOME_HARMONY ? P_PLAY2 :
+             b==HOME_BAND ? P_OSC2 : b==B_FX ? P_THROWS : b==B_ENV ? P_PLAY : b==B_SEQ ? P_BAR :
+             b==B_EDIT ? P_ENGINE : b==B_LFO ? P_LFO : -1;
+    int same=proj.trk_sel==target && page==ui.page && !lst.open;
+    if (b==HOME_BACK || (same && home.depth && home.trail[home.depth-1].dest==b)) {
+        home_leave();
+        home_return();
+        return;
+    }
+    if (same) { say(home_name[b],0); return; }
+    home_save(b);
+    home_leave();
+    proj.trk_sel=(uint8_t)target;
+    ui.last_inst=(uint8_t)t;
+    if (page>=0) ui.page=(uint8_t)page;
+    else if (b==B_ARP) {
+        page_button(B_SEQ);
+        learn.track=t+1;
+        learn.mode=seq.player[t].grip_mode==2 ? 2 : 1;
+        learn.n=learn.shape=0;
+    }
+    say(home_name[b], "HOME + W1  BACK");
+    ui.msg_kind=AL_DONE;
+}
+
+/* Remove navigation presses before local handlers see them. Their releases
+ * are consumed too, including when HOME is released first. Keys already
+ * sounding keep their original release path. */
+static int home_input(uint32_t *buttons, uint32_t *notes)
+{
+    home.buttons &= *buttons;
+    home.keys &= *notes;
+    uint32_t btn=*buttons &= ~home.buttons;
+    uint32_t keys=*notes &= ~home.keys;
+    uint32_t down=btn & ~ui.btn, fresh=keys & ~ui.keys;
+    int start=(down & HOME_BIT)!=0;
+    /* A pending slot key saves on release. HOME cancels this gesture even
+     * when SAVE itself was already released. Never re-evaluate a slot after
+     * changing page. A scene's long-press action is similarly page-local. */
+    if (start) {
+        harmony.erase=0;
+        int saving=(ui.btn & (1u<<B_SAVE)) && ui.card!=B_SAVE+1;
+        for (int k=0;k<NKEYS;k++) {
+            if (ui.kmode[k]==KM_SAVE) saving=1;
+            if (ui.kmode[k]==KM_SAVE || ui.kmode[k]==KM_SCENE) ui.kmode[k]=KM_IDLE;
+        }
+        if (saving) {
+            home.buttons |= HOME_BIT | (1u<<B_SAVE);
+            ui.btn_used |= 1u<<B_SAVE;
+            say_no("SAVE","cancelled");
+        } else if (ui.ask || learn.track) {
+            /* Cancel is a complete gesture. No further effect until HOME up.
+             * An unfinished Learn draft stays until its own K1/K4 decision. */
+            if (ui.ask) ask_end(0);
+            else say_no("CHORD","K1 set K4 exit");
+            home.buttons |= HOME_BIT;
+        } else if (ui.card) {
+            /* The help button already belongs to its card, not the page. */
+            uint32_t card=1u<<(ui.card-1);
+            home.buttons |= card & btn;
+            btn=*buttons &= ~card;
+            ui.card=0;
+        }
+    }
+    if (home.buttons & HOME_BIT) {
+        home.buttons |= down;
+        home.keys |= fresh;
+        *buttons &= ~home.buttons;
+        *notes &= ~home.keys;
+        return 1;
+    }
+    if (home.pinned && !home_ready()) home.pinned=0;
+    if (!home.pinned && start) home.used=0;
+    if (!home.pinned && home_held() && !(btn & HOME_BIT) && !home.used && home_ready()) {
+        uint32_t ms=plat_ms()-ui.btn_t[B_HOME];
+        if (ms>=HOME_OPEN_MS) ui.btn_used|=HOME_BIT;
+        if (ms>=HOME_PIN_MS) {
+            home.pinned=1;
+            home.focus=0;
+            ui.msg_until=0;
+            sp_msg("HOME",home_name[home_order[0]],ANN_NOW);
+        }
+    }
+    int pinned=home.pinned;
+    if (!pinned && !(btn & HOME_BIT)) return 0;
+    uint32_t other=pinned ? down : down & ~HOME_BIT;
+    if (!(other || fresh)) {
+        if (start && (ui.ask || (ui.btn & ~HOME_BIT))) home.used=1;
+        return 0;
+    }
+    if (!pinned && !start && !fresh && other && !(other & (other-1u)) &&
+        (other & ~((1u<<B_PLAY)-1u))) return 0;
+    if (!pinned && (btn & ~other & ~HOME_BIT)) {
+        home.keys |= fresh;
+        *notes &= ~fresh;
+        return 0;
+    }
+    home.pinned=0;
+    home.used=1;
+    ui.card=0;
+    seq_tap_pending=0;
+    sp_in_t=plat_ms();
+    if (pinned && other==(1u<<B_PLAY) && !fresh) return 0; /* transport */
+    if (!pinned) {
+        ui.btn_used |= HOME_BIT;
+        if (start) other |= HOME_BIT;
+    }
+    home.buttons |= other;
+    home.keys |= fresh;
+    *buttons &= ~other;
+    *notes &= ~fresh;
+    if (!pinned && start) other &= ~HOME_BIT;
+    if (pinned && other==HOME_BIT && !fresh) return 1;
+    int b=-1;
+    if (other && !(other & (other-1u)) && !fresh) b=__builtin_ctz(other);
+    if (!other)
+        for (int i=0;i<3;i++)
+            if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
+    if (b<0 || (other && b>B_SEQ) ||
+        (b==B_SAVE && (pinned || start)) || ui.ask)
+        say_no("HOME","choose one target");
+    else home_jump(b);
+    return 1;
+}
+static void home_turn(int d)
+{
+    int n=(int)sizeof home_order, targets=0;
+    int dir=d>0 ? 1 : -1;
+    for (int j=0; j<n; ++j) targets+=!home_blocked(home_order[j],home_instrument());
+    d%=targets;
+    /* The cursor never invites a tap on a locked destination. */
+    while (d) {
+        do home.focus=(uint8_t)((home.focus+n+dir)%n);
+        while (home_blocked(home_order[home.focus],home_instrument()));
+        d-=dir;
+    }
+    sp_msg(home_name[home_order[home.focus]],home_label[home_order[home.focus]],ANN_NOW);
+}

@@ -233,6 +233,7 @@ enum { KM_NONE, KM_PLAY, KM_STEP, KM_SCENE, KM_MUTE, KM_PUNCH, KM_LIVE, KM_BRAIN
 /* the input's and the screen's state */
 static struct {
     uint32_t btn, keys, btn_used, btn_t[NB];
+    uint8_t owner[NKEYS];             /* note-off follows the key, even across a HOME visit */
     uint32_t enc_t[NE];
     uint32_t act_t;
     char msg[2][32];                             /* (the second part up to 31: "set Weave on the ARP page") */
@@ -9295,7 +9296,6 @@ static void draw_page(void)
 #include "shroom_home.c"
 static void draw_main(int trk)
 {
-    if (home_show()) { draw_home_map(); return; }
     if (learn.track) {
         uint32_t h = hash_tag(0x6700u + learn.mode*16 + learn.n);
         for (int i=0; i<learn.n; i++) h = hash_u(h, learn.notes[i]);

@@ -55,10 +55,10 @@ static int store_clear_of_bank(void)
 
 /* PLAY has two physical LEDs. SEQ has three nonzero intensities plus off.
  * Never vary global glow to fade one button: the keyboard shares that layer. */
-void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int pulse_enabled, int level)
+void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int pulse_enabled, int level, uint32_t guides)
 {
     const uint32_t play = 1u << B_PLAY, sel = 1u << B_SEQ;
-    uint32_t dim = glow ? ((1u << NB) - 1u) & ~buttons : 0u;
+    uint32_t dim = (glow ? (1u << NB) - 1u : guides) & ~buttons;
     if (level >= 0) {
         buttons = (buttons & ~sel) | (level == 3 ? sel : 0u);
         dim = (dim & ~sel) | (level == 1 ? sel : 0u);

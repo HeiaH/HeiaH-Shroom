@@ -85,6 +85,33 @@ def probes():
            "press HOME\ntap SEL\nrelease HOME", "trk 3", "keysmode 1")
 
 
+def navigation():
+    """HOME visits from 45 page/track combinations, with transport on or off."""
+    for test in probes():
+        if test[0] != "stage":
+            yield test
+    for name, source in origins():
+        group, page = name.split("/")
+        track = 9 if group == "COND" else 1 if group in ("KIT", "PAD") else 3
+        for key, target in [(1, "Harmony"), (2, "Band")]:
+            if page == target:
+                continue  # no detour to the page already on screen
+            for running in (0, 1):
+                prefix = "tap PLAY\nwait 60\n" if running else ""
+                setup = prefix + source + f"\nexpect trk {track}"
+                for pinned in (False, True):
+                    def visit(k):
+                        if pinned:
+                            return ("press HOME\nwait 670\nrelease HOME\nexpect homemap 1\n"
+                                    f"tapkey w{k}\nexpect homemap 0")
+                        return f"press HOME\nkey w{k} down\nrelease HOME\nkey w{k} up"
+
+                    gesture = f"{visit(key)}\nexpect page {target}\nexpect trk 9\n{visit(0)}"
+                    label = f"{name} -> {target} run={running} pinned={pinned}"
+                    yield ("visits", label, setup, gesture, f"trk {track}", f"page {page}",
+                           f"playing {running}", "tkmiss 0", "wireons 0")
+
+
 def baseline():
     """Replay the measured 0.4.26 table. This snapshot includes intentional rejections."""
     sources = dict(origins())
@@ -119,12 +146,14 @@ def main():
     parser.add_argument("--host", type=Path, default=ROOT / "app/build/host/loom_host")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--verbose", action="store_true")
-    parser.add_argument("--baseline", action="store_true", help="compare only the 0.4.26 HOME table")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--navigation", action="store_true", help="0.4.28 HOME visits and returns")
+    mode.add_argument("--baseline", action="store_true", help="compare only the 0.4.26 HOME table")
     opts = parser.parse_args()
     totals = {}
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "probe.xy"
-        cases = baseline() if opts.baseline else probes()
+        cases = baseline() if opts.baseline else navigation() if opts.navigation else probes()
         for group, name, setup, gesture, *checks in cases:
             path.write_text("wait 380\nprojnew\n" + setup + "\n" + gesture + "\n"
                             + "".join(f"expect {x}\n" for x in checks))
@@ -143,7 +172,7 @@ def main():
                 print(group, name, " | ".join(bad) if bad else "OK")
     for group, (passed, total) in totals.items():
         print(f"{group}: {passed}/{total} goals met")
-    return int((opts.strict or opts.baseline) and any(p != t for p, t in totals.values()))
+    return int((opts.strict or opts.baseline or opts.navigation) and any(p != t for p, t in totals.values()))
 
 
 if __name__ == "__main__":

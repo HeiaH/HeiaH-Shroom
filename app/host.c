@@ -514,6 +514,9 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what,"htension")) { *got=seq.hm.tension; return 1; }
     if (!strcmp(what,"hresolve")) { *got=seq.hm.resolve; return 1; }
     if (!strcmp(what,"hbass")) { *got=seq.hm.bass_note; return 1; }
+    if (!strcmp(what,"homemap")) { *got=home.pinned; return 1; }
+    if (!strcmp(what,"homedepth")) { *got=home.depth; return 1; }
+    if (!strcmp(what,"homefocus")) { *got=home.focus; return 1; }
     if (!strcmp(what,"hbtrack")) { *got=seq.hm.band.bass; return 1; }
     if (!strcmp(what,"hvoice")) { *got=seq.hm.band.voice; return 1; }
     if (!strcmp(what,"hlink")) { *got=seq.hm.band.link[harmony.scene]; return 1; }
