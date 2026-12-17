@@ -75,7 +75,7 @@ for i in range(16):
     add(f'<rect x="{x}" width="48" height="160" fill="{color}" rx="5"/><text x="{x+24}" y="119">{"FGAHCDE"[i%7]}</text><text x="{x+24}" y="147">W{i+1}</text>')
 for i, gap in enumerate([1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15]):
     add(f'<rect x="{gap*50-18}" width="34" height="90" fill="#17262c"/><text x="{gap*50-1}" y="76" fill="white">B{i+1}</text>')
-add('</svg><p>W3 ist die dritte weiße Klaviertaste. In WRITE setzt sie Step 3, in LIVE KEYS spielt sie A und in HOME wählt sie Scene 3. B1 ist die erste schwarze Taste. Das englische B im Display entspricht dem deutschen H.</p>')
+add('</svg><p>W3 ist die dritte weiße Klaviertaste. In WRITE setzt sie Step 3, in LIVE KEYS spielt sie A und in HOME wählt sie Scene 3. B1 ist die erste schwarze Taste. Die Notennamen folgen der internationalen Schreibweise.</p>')
 steps('Stelle den Master leise ein.', 'Stoppe bei laufender Wiedergabe mit PLAY.', 'Sichere deine aktuelle Arbeit mit SAVE auf einem dafür vorgesehenen Platz.',
       'Tippe GLO an. Du bist in GLOBAL.', 'Tippe SEL an. Du siehst die Auswahlliste.',
       'Drehe KSEL bis PROJECTS.', 'Tippe SEL an. Du siehst die Projektplätze.',
@@ -119,7 +119,7 @@ shot('grip/learn','CHORD LEARN · Gelb markiert den Bezugston, Grün die weitere
 add('<aside>Für später, wenn du nur einen Step korrigieren willst. In WRITE den Step halten, SEQ kurz antippen und den Step loslassen. Tippe einen Ton zum Hinzufügen oder Entfernen an. Bis zu vier Töne bleiben ausgewählt. Jede Änderung gilt sofort. Mit SEQ verlässt du den Editor. Für die folgende Übung lassen wir das Pattern noch leer.</aside>')
 add('<aside>Vorlagen ausprobieren. Öffne SEQ + ARP, tippe C4 an und drehe SELECT langsam vier einzelne Klicks nach rechts. Cmaj7 erscheint. Tippe B4 erneut an, um C-Dur zu hören. Drehe K4 zum Abbrechen, damit die Übung unverändert bleibt.</aside>')
 shot('templates/maj7','Cmaj7 aus einem einzigen Bezugston mit SELECT aufbauen.')
-shot('chordedit/chord','Ein einzelner Step mit Cmaj7. B4 entspricht dem deutschen H4.')
+shot('chordedit/chord','Ein einzelner Step mit Cmaj7. B4 liegt in der Standardlage auf W11.')
 shot('grip/diat','LIVE KEYS · D4 gedrückt, F4 und A4 kommen vom gelernten Griff.')
 
 def chords():

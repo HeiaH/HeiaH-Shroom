@@ -155,7 +155,7 @@ schließt die Hilfe.
 
 1. Wähle auf T3 einen polyphonen Klang. Schalte REC, Hold und zum ersten Ausprobieren den Player aus.
 2. Halte SEQ, tippe sofort ARP und lass beide los. Tippe C4 an. Das ist der gelbe Bezugston.
-3. Drehe SELECT langsam nach rechts. Die ersten vier Vorlagen sind Dur, Moll, Dominantseptakkord und maj7. Bei Cmaj7 siehst du C4, E4, G4 und B4 (deutsches H4).
+3. Drehe SELECT langsam nach rechts. Die ersten vier Vorlagen sind Dur, Moll, Dominantseptakkord und maj7. Bei Cmaj7 siehst du C4, E4, G4 und B4.
 4. Tippe einzelne Töne an, um sie hinzuzufügen oder zu entfernen. SELECT ersetzt beim nächsten Drehen die Zusatztöne wieder durch eine Vorlage. K4 verwirft den Entwurf.
 5. Mit K2 wählst du Diat oder Chrom für das spätere Verschieben, K1 übernimmt den Griff. Spiele verschiedene Einzeltasten, dann probiere ARP oder Strum.
 
@@ -176,7 +176,7 @@ Für einen einzelnen Akkord auf einem bestimmten Step wählst du einen polyphone
 
 1. In Steps muss **WRITE** stehen. Bei PLAY hältst du SEQ eine halbe Sekunde und lässt los.
 2. Halte den gewünschten Step, tippe **SEQ** einmal an und lass den Step los. Oben siehst du die Step-Nummer. Bereits gesetzte Töne bleiben erhalten.
-3. Tippe auf einem leeren Step nacheinander C4, E4, G4 und H4 (auf dem Gerät B4) an. Du kannst jede Taste sofort loslassen. Die vier Töne leuchten und du hörst Cmaj7.
+3. Tippe auf einem leeren Step nacheinander C4, E4, G4 und B4 an. Du kannst jede Taste sofort loslassen. Die vier Töne leuchten und du hörst Cmaj7.
 4. Tippe B4 erneut an. Jetzt bleibt C-Dur. Ein fünfter Ton passt erst, wenn du einen entfernst. Entfernst du alle Töne, verstummt der Step.
 5. Tippe **SEQ** zum Verlassen. Jede Änderung gilt sofort im Pattern. Speichere das Projekt wie gewohnt.
 
@@ -190,7 +190,7 @@ Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Pl
 
 1. Tippe C4, E4 und G4 nacheinander an. Der erste Ton (gelb) ist der Bezugston. Weitere Töne sind grün. Du kannst zwei bis acht Töne auswählen, auch schwarze Tasten und tiefere Töne. Erneutes Antippen entfernt einen Ton. Entfernst du den Bezugston, übernimmt der nächste.
 2. **K2** nach links wählt Diat, nach rechts Chrom. **K1** einen Klick drehen übernimmt den Griff. **K4** bricht ab.
-3. Spiele in PLAY oder LIVE KEYS ein D. In C-Dur und ohne weitere Transposition hörst du bei Diat D–F–A und bei Chrom D–Fis–A. Diat verwendet Tonart und Skala des Conductors. Skalenfremde Zusatztöne behalten ihre chromatische Abweichung. Bei skalenfremdem Bezugston oder Ziel verschiebt sich der Griff chromatisch.
+3. Spiele in PLAY oder LIVE KEYS ein D. In C-Dur und ohne weitere Transposition hörst du bei Diat D–F–A und bei Chrom D–F#–A. Diat verwendet Tonart und Skala des Conductors. Skalenfremde Zusatztöne behalten ihre chromatische Abweichung. Bei skalenfremdem Bezugston oder Ziel verschiebt sich der Griff chromatisch.
 4. Zum Umschalten öffne SEQ + ARP erneut. Wähle mit K2 die Variante und drehe **K3 nach rechts**, um den vorhandenen Griff zu aktivieren. **K3 nach links** deaktiviert ihn. Beide Aktionen schließen den Editor. Bei ARP und Strum gilt anschließend wieder deren eigene Einstellung.
 5. In PLAY einen Grundton spielen, SEQ allein eine halbe Sekunde bis WRITE halten und einen freien Step antippen. Gespeichert wird der einzelne Grundton. Der aktive Griff verändert auch den Klang bereits vorhandener Einzelnoten auf dieser Spur. Mehrstimmige Steps behalten ihre eigene Auswahl. Für einen individuellen Akkord in WRITE weiterhin einen Step halten und SEQ antippen.
 
