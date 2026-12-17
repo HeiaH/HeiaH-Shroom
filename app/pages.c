@@ -828,6 +828,7 @@ static const char *page_name_of(int p, int trk)
         return "Sends";
     if (trk == AUX_WEAVE && p == P_ENGINE)
         return "Weave";
+    if (trk == AUX_BRAIN && p == P_PLAY2) return "Harmony";
     if (trk == AUX_BRAIN && p == P_SUB)
         return "Follow";
     if (trk == AUX_BRAIN && p == P_PLAY)             /* (which tracks follow it: black keys 1-8) */
@@ -977,7 +978,7 @@ static int group_n(int g)
     if (b == B_SEQ && trk == AUX_WEAVE)
         return 1;                                    /* (WEAVE's steps: no Bar page) */
     if (b == B_EDIT)                                 /* (grp_page: the conductor's Sub third; a kit, an FX track: two) */
-        return trk == AUX_PUNCH || trk == AUX_WEAVE ? 1 : trk == AUX_BRAIN ? 3 : is_aux(trk) ? 2
+        return trk == AUX_PUNCH || trk == AUX_WEAVE ? 1 : trk == AUX_BRAIN ? 4 : is_aux(trk) ? 2
              : is_knit(trk) ? 6 : is_rayon(trk) || is_tulle(trk) || is_tartan(trk) ? 5 : x_page(trk) ? 4 : 3;   /* (a kit: Engine, Key, Sends: the
                                           * key's own; Engine 2 after Engine when the key's model has eight knobs;
                                           * knit: Osc 2, Mod, Levels, Play, Play 2; rayon: Sub, Ops, Play, Play 2;
@@ -1042,7 +1043,7 @@ static int grp_page(int g, int i)
         return is_acid(sel_trk()) && i >= 2 ? P_MENV1 + (i & 1) : ENP[i >= 0 && i < 5 ? i : 0];
     }
     if (PAGE_BTN[g].btn == B_EDIT && sel_trk() == AUX_BRAIN)   /* Engine, Play (routing), Sub (Follow) */
-        return i == 2 ? P_SUB : P_ENGINE + i;
+        return i == 3 ? P_PLAY2 : i == 2 ? P_SUB : P_ENGINE + i;
     if (PAGE_BTN[g].btn == B_EDIT && is_knit(sel_trk())) {   /* knit: osc 2, its Mod page, the levels, then how it
                                                       * plays */
         static const uint8_t KNP[6] = {P_ENGINE, P_OSC2, P_KMOD, P_SUB, P_PLAY, P_PLAY2};
@@ -2502,6 +2503,7 @@ static int live_only(int key)
     return 0;
 }
 
+#include "shroom_harmony.c"
 static void page_knobs(knob_t *k)
 {
     int trk = sel_trk(), p = ui.page;
@@ -2547,6 +2549,7 @@ static void page_knobs(knob_t *k)
         sl_knobs(k);
         return;
     }
+    if (trk == AUX_BRAIN && p == P_PLAY2) {harmony_knobs(k);return;}
     if (trk == AUX_BRAIN && p == P_SUB) {            /* the Follow page: the track whose notes set the chords */
         kname(&k[0], "FOLLOW", LINK_NAME, proj.trk[AUX_BRAIN].par[TP_E1] % 9u, 9);
         return;
@@ -3038,6 +3041,10 @@ static void page_tag(char *t)
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
+        if (ui.page==P_PLAY2 && sel_trk()==AUX_BRAIN) {
+            s_cat(t,LARGE?"9 Add 10 Set 11 Del 12 Key":"B9 V   B10 ii V   B11 sub");
+            break;
+        }
         track_crumb(t);
         if (is_drum(sel_trk()))                      /* the key the knobs edit (the kit's own pages: the whole kit) */
             s_cat(s_cat(t + s_len(t), ">"), ui.page == P_KITF ? "all sounds"
@@ -3090,7 +3097,7 @@ static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
     const int key = seq.brain_key % 12, scale = seq.brain_scale % NBS;
     const int degree = (int8_t)seq.brain_deg, root = seq_brain_root(&seq);
     const int source = seq.brain_src == track + 1;
-    const uint32_t chord = seq.brain_chord;
+    const uint32_t chord = seq_chord(&seq);
     plat_unlock(flags);
     const int degrees = __builtin_popcount((unsigned)BRAIN_SCALE[scale]);
     const int mode = source || is_drum(track) ? BM_NO : proj.trk[track].par[TP_BRAIN] % NBM;
@@ -3359,6 +3366,7 @@ static const char *page_footer_str(int trk)
             return "KEYS write|OCT move|REC+OCT clear|REC done";
         if (sl_page())
             return "hold a key, OCT+ splits, OCT- merges";
+        if (trk==AUX_BRAIN && ui.page==P_PLAY2) return "PRESETS key|BLACK out|1-8 slot";
         if (trk == AUX_BRAIN)
             return ui.page == P_PLAY ? "BLACK route track" : ui.page == P_SUB ? "BLACK choose source" : "KEYS chord";
         if (trk == AUX_PUNCH)
@@ -7166,8 +7174,8 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
                 text_r(r, 30, &FONT_XS, "keys to", K_FAINT);
                 r -= text_w(&FONT_XS, "keys to") + 8;
             }
-            if (seq.brain_chord) {
-                brain_tones(r, 30, seq.brain_chord);
+            if (seq_chord(&seq)) {
+                brain_tones(r, 30, seq_chord(&seq));
             }
         }
         cv_text(12, 36, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
@@ -7191,11 +7199,12 @@ static int32_t title_sub(const char *title, const char *sub, uint16_t sc)
     cv_text(12, 25, F_CAP, sub, sc);
     return 40;
 }
+#include "shroom_harmony_view.c"
 static void draw_brain(void)
 {
     const uint8_t *p = proj.trk[AUX_BRAIN].par;
     int key = seq.brain_key % 12, sc = seq.brain_scale % NBS, deg = (int8_t)seq.brain_deg, src = p[TP_E1] % 9u;
-    uint32_t chord = seq.brain_chord;
+    uint32_t chord = seq_chord(&seq);
     uint32_t h = hash_u(hash_u(hash_tag(0xB0u), (uint32_t)key | (uint32_t)sc << 4 |
                                           (uint32_t)(deg + 64) << 8 | (uint32_t)src << 16 | (uint32_t)ui.page << 20 |
                                           (uint32_t)p[TP_E4] << 26), chord);
@@ -8389,9 +8398,9 @@ static int rand_in_scale(int t, int pc)
     int mode = proj.trk[t].par[TP_BRAIN] % NBM;
     if (!((seq.brain_route >> t) & 1u) || mode == BM_NO)
         return 0;
-    if (mode >= BM_HARMONY && seq.brain_chord) {
+    if (mode >= BM_HARMONY && seq_chord(&seq)) {
         for (int i = 0; i < SN; i++) {
-            int n = (int)(seq.brain_chord >> (8 * i)) & 0xFF;
+            int n = (int)(seq_chord(&seq) >> (8 * i)) & 0xFF;
             if (n && n % 12 == pc)
                 return 1;
         }
@@ -8410,7 +8419,7 @@ static void draw_step_pool(void)
     char t[48], *e;
     for (int i = 0; i < NKEYS; i++)
         h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
-    h = hash_u(hash_u(h, seq.brain_chord), (uint32_t)seq.brain_key | (uint32_t)seq.brain_scale << 8 |
+    h = hash_u(hash_u(h, seq_chord(&seq)), (uint32_t)seq.brain_key | (uint32_t)seq.brain_scale << 8 |
                                                   (uint32_t)seq.brain_route << 16);
     if (!begin_main(h))
         return;
@@ -9329,7 +9338,8 @@ static void draw_main(int trk)
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_ENV2: case P_KITF:
     case P_MENV1: case P_MENV2:
     case P_FILTER: case P_LFO: case P_LFO2: case P_PLAYERS: case P_PLAYERS2: case P_PLAYERS3:
-        if (trk == AUX_BRAIN)
+        if (trk == AUX_BRAIN && ui.page==P_PLAY2) draw_harmony();
+        else if (trk == AUX_BRAIN)
             draw_brain();
         else if (trk == AUX_PUNCH)
             draw_punch();

@@ -2421,6 +2421,7 @@ static int mix_key(int k, int b, int w)
     }
     return 0;
 }
+#include "shroom_harmony_ui.c"
 static void key_down(int k)
 {
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
@@ -2449,6 +2450,12 @@ static void key_down(int k)
     }
     if (home_held())                             /* (HOME shifts the knobs and buttons, not the keys) */
         return;
+    if (trk==AUX_BRAIN && p==P_PLAY2 && !ui.btn) {
+        ui.kmode[k]=KM_ROUTE;
+        if (recording()) {say_no("HARMONY","stop REC first");return;}
+        harmony_key(w,b);
+        return;
+    }
     if (p == P_GLFO && w >= 0 && w < NDRUM + 1) {   /* the shared LFO on a kit: white keys 1-11 its sound, 12 every one */
         set_tp(AUX_BRAIN, TP_P1, w == NDRUM ? 0 : w + 1);
         say("KIT SOUND", w == NDRUM ? "all" : DL_SOUND_NAME[w]);
@@ -4519,7 +4526,8 @@ static void knob_do(int k, int32_t e)
         return;
     }
     if (is_aux(trk) && ui.page != P_MIX) {
-        aux_knob(trk, k, e);
+        if (trk==AUX_BRAIN && ui.page==P_PLAY2) harmony_turn(k,one);
+        else aux_knob(trk, k, e);
         return;
     }
     if (ui.page == P_PLAY2 && k == 0 && grp_knob(trk)) {   /* GROUP: drums or melodic (trk_drums) */
@@ -4583,6 +4591,7 @@ static void presets(int32_t e)
         sl_step(d);
         return;
     }
+    if (trk==AUX_BRAIN && ui.page==P_PLAY2) {harmony_turn(4,d);return;}
     switch (ui.page) {
     case P_ARRANGE:
         scene_go(scene_next(d), scene_when());
@@ -5829,6 +5838,8 @@ static void act_save_slot(int slot)
 }
 static void after_load(void)
 {
+    harmony.ready=0;
+    seq.hm.request=HM_OFF;
     sound_edits = 0;
     guard_track = -1;
     bt_keep();                            /* (Bluetooth stays as it is, whichever project) */
@@ -6393,7 +6404,7 @@ static void home_jump(int b)
         track_select(AUX_BRAIN);
         page_button(B_EDIT);
         ui.page = b == B_SEL ? P_ENGINE : P_PLAY;
-        say(b == B_SEL ? "LIVE PITCH" : "ROUTING", b == B_SEL ? "play keys" : "black keys");
+        say(b == B_SEL ? "LIVE PITCH" : "ROUTING", b == B_SEL ? "left: Harmony" : "black keys");
         return;
     }
     if (is_aux(t)) t = ui.last_inst;
@@ -6687,7 +6698,7 @@ static uint32_t keys_note_lights(int trk)
         note_lights_take(-1, hits);
         memset(hits, 0, sizeof hits);
         uint32_t flags = plat_lock();
-        uint32_t count = seq.brain_hit, chord = seq.brain_chord;
+        uint32_t count = seq.brain_hit, chord = seq_chord(&seq);
         plat_unlock(flags);
         if (!switched && count != last_brain_hit && count) {
             memset(pulse, 0, sizeof pulse);
@@ -6988,6 +6999,15 @@ static void leds(void)
     if (mode != INPUT_STEP && !glo_mutes() && !learn.track && !ui.chordmode && !latch_track && !ui.btn) {
         if ((proj.rsv[9] >> 6) == 1) mid |= dim;
         if ((proj.rsv[9] >> 6) == 2) dim = mid = 0;
+    }
+    if (proj.lights && trk==AUX_BRAIN && ui.page==P_PLAY2 && !ui.btn && !ui.ask && !lst.open && !recording()) {
+        dim=mid=0;
+        k=ui.keys;
+        for (i=0;i<proj.harmony.count;i++) mid |= 1u<<WHITE_K[i];
+        if (seq.hm.out && seq.hm.out<=8) k |= 1u<<BLACK_K[seq.hm.out-1];
+        if (seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[seq.hm.slot%8];
+        if (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[11+seq.hm.active];
+        dim = (1u<<WHITE_K[8]) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
     }
     loom_lights(b, k, proj.lights == 1, (dim | mid) & ~k, proj.lights != 0, level);
     plat_lights_mid(level == 2 ? 1u << B_SEQ : 0u, mid & ~k);

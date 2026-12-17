@@ -33,6 +33,7 @@
 #pragma once
 #include <stdint.h>
 #include "pattern.h"
+#include "harmony.h"
 #include "../dsp/synth.h"
 #define NTP_ALL NTP                   /* aux tracks use the same parameter array as the instrument tracks */
 
@@ -368,7 +369,13 @@ typedef struct {
     uint8_t mod_lane[NMODL];
     uint16_t mod_tgt[NMODL], mod_hq[4], mod_epoch;
     const uint8_t *mst;
+    hm_state_t hm;
 } seq_t;
+static inline uint32_t seq_chord(const seq_t *s)
+{
+    uint32_t w = s->hm.word;
+    return w ? w : s->brain_chord;
+}
 
 void seq_init(seq_t *s, patterns_t *P, uint8_t (*par)[NTP_ALL]);
 uint32_t seq_until_event(seq_t *s, uint32_t n);

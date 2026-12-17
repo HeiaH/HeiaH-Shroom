@@ -499,6 +499,7 @@ void project_defaults(void)
         {3,23,50,0}, {3,24,26,0}, {3,28,32,0}, {4,1,74,8}, {23,21,22,0}
     };
     memcpy(proj.routes, defaults, sizeof defaults);
+    proj.hm_out = 4;
     proj.swing = 0;                                       /* unused (a reserved byte) */
     proj.groove = GR_SWING;                               /* the project's groove type; each track's amount is 0 */
     proj.metronome = 1;                                   /* while recording */
@@ -1051,7 +1052,17 @@ static int settings_pack(void)
     if (o.fill + 4 + sizeof proj.routes > sizeof io_buf) return -1;
     put32(io_buf + o.fill, 0x3130584d);
     memcpy(io_buf + o.fill + 4, proj.routes, sizeof proj.routes);
-    return (int)o.fill + 4 + sizeof proj.routes;
+    uint32_t end = o.fill + 4 + sizeof proj.routes;
+    if (proj.harmony.count) {
+        uint32_t bytes = proj.harmony.count * 4u;
+        if (proj.harmony.count > HM_SLOTS || end + 6 + bytes > sizeof io_buf) return -1;
+        put32(io_buf + end, 0x31304348);
+        io_buf[end+4] = proj.harmony.count;
+        memcpy(io_buf + end + 5, proj.harmony.block, bytes);
+        io_buf[end+5+bytes] = proj.hm_out;
+        end += 6 + bytes;
+    }
+    return (int)end;
 }
 typedef struct { const uint8_t *p; uint32_t left; } set_in_t;
 static int set_get(void *ctx)
@@ -1087,6 +1098,18 @@ static int settings_unpack(int n)
                 if ((unsigned)r[0] <= LIVE_SOURCES && (unsigned)r[1] < LIVE_DESTS &&
                     r[2] >= -100 && r[2] <= 100 && (unsigned)r[3] <= 24)
                     memcpy(proj.routes[j], r, 4);
+            end += 4 + sizeof proj.routes;
+            if (end + 5 <= (uint32_t)n && get32(io_buf + end) == 0x31304348) {
+                unsigned count = io_buf[end+4];
+                if (count <= HM_SLOTS && end + 5 + count*4u <= (uint32_t)n) {
+                    memcpy(proj.harmony.block, io_buf + end + 5, count*4u);
+                    unsigned ok = 0;
+                    while (ok < count && hm_valid(proj.harmony.block[ok])) ok++;
+                    proj.harmony.count = (uint8_t)(ok == count ? count : 0);
+                    unsigned tail = end+5+count*4u;
+                    if (ok == count && tail < (uint32_t)n && io_buf[tail] <= NTRK) proj.hm_out = io_buf[tail];
+                }
+            }
         }
         uint32_t ntp = fmt >= 39u ? (uint32_t)NTP : fmt >= 36u ? NTP38 : fmt >= 28u ? NTP35 : fmt >= 26u ? NTP27 : fmt >= 25u ? NTP25
                      : fmt >= 24u ? NTP24 : fmt >= 23u ? NTP23 : fmt >= 22u ? NTP22 : fmt >= 19u ? NTP21
@@ -1850,6 +1873,7 @@ int kit_put(int k, const uint8_t *src, uint32_t fmt, uint32_t len)
 void project_apply(void)
 {
     int t, k;
+    seq.hm.out = proj.hm_out;
     engine_cuts_refs(1);
     for (t = 0; t < NALLTRK; t++)
         engine_set_all(t);

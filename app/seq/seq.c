@@ -657,10 +657,25 @@ static int chord_deg(int note, uint32_t w, int key, int scale)   /* the scale's 
 static int brain_note(const seq_t *s, int t, int note)
 {
     int mode = brain_follows(s, t) ? s->par[t][TP_BRAIN] : 0;
-    if (!mode)
+    if (!mode || is_drum(s,t))
         return note;
+    if (s->hm.word && mode < BM_HARMONY) {
+        int root = s->hm.chord & 15;
+        int offset = mod12(root - s->brain_key + 6) - 6;
+        if (mode == BM_TRANSPOSE) return clamp_note(note + offset);
+        /* Keep the phrase's scale degrees, but map them into this chord's mode.
+         * The tonic follows even an accidental secondary dominant exactly. */
+        int minor = (s->hm.word >> 8 & 255) == (s->hm.word & 255) + 3;
+        int k = s->brain_key, a = 60+k;
+        uint16_t src = scale_mask(s->brain_scale), dst = scale_mask(minor ? BS_MINOR : BS_MAJOR);
+        int start = note_to_deg(a,k,src), degree = note_to_deg(note,k,src);
+        int accidental = s->par[AUX_BRAIN][TP_BSNAP] & 1 ? 0 : note - deg_to_note(degree,k,src);
+        int len = mask_len(src), delta = degree - start;
+        if (len != 7) return clamp_note(note + offset);
+        return clamp_note(deg_to_note(note_to_deg(a+offset,root,dst)+delta,root,dst)+accidental);
+    }
     if (mode >= BM_HARMONY) {
-        uint32_t w = s->brain_chord;                  /* (one read: a chord never changes halfway through) */
+        uint32_t w = seq_chord(s);                  /* (one read: a chord never changes halfway through) */
         if (w)
             return mode == BM_HARMONY ? chord_snap(note, w)
                                       : chord_deg(note, w, s->brain_key, s->brain_scale);
@@ -681,6 +696,7 @@ static void brain_set_root(seq_t *s, int root)
 /* the root note the degree stands for (what pressing it on the conductor's keys sets): brain_set_root undone */
 int seq_brain_root(const seq_t *s)
 {
+    if (s->hm.word) return 60 + (s->hm.chord & 15);
     uint16_t mask = scale_mask(s->brain_scale < NBS ? s->brain_scale : BS_MAJOR);
     int key = s->brain_key % 12;
     return deg_to_note(note_to_deg(60 + key, key, mask) + brain_deg(s), key, mask);
@@ -886,7 +902,9 @@ static int step_note(seq_t *s, int t, int note, int tv)
     if (tr->ramp_deg)
         note = scale_step(note, s->brain_key, s->brain_scale, tr->ramp_deg);
     if (tv == 1)                      /* transpose only: chromatic by the brain's degree (a routed track) */
-        note = brain_follows(s, t) ? brain_shift(note, s->brain_key, s->brain_scale, brain_deg(s), 2, 0) : note;
+        note = !brain_follows(s,t) ? note : s->hm.word ?
+            clamp_note(note + mod12((s->hm.chord & 15)-s->brain_key+6)-6) :
+            brain_shift(note, s->brain_key, s->brain_scale, brain_deg(s), 2, 0);
     else if (tv != 0)                 /* 0 = ignore the progression: this step sits out the brain */
         note = brain_note(s, t, note);
     if (tv >= 2)
@@ -2827,7 +2845,7 @@ static void fire_fills(seq_t *s, const seq_sink_t *o)
             vel = 70 + (int)(r >> 10) % 41;
         }
         note = brain_note(s, t, note);
-        if (!brain_follows(s, t) || s->par[t][TP_BRAIN] < BM_HARMONY || !s->brain_chord)
+        if (!brain_follows(s, t) || s->par[t][TP_BRAIN] < BM_HARMONY || !seq_chord(s))
             note = scale_snap(note, s->brain_key, s->brain_scale);   /* (a chord tone is no scale note) */
         if (fx_on(s, t, PX_OCTAVE))
             note -= 12;
@@ -2850,6 +2868,8 @@ static void player_note_off(seq_t *s, int t, int note, uint32_t tag, const seq_s
         o->note_off(o->ctx, t, tag);
     midi_off(s, t, note, o);
 }
+
+#include "harmony.c"
 
 static void sounding_add(player_t *pl, int note)
 {
@@ -4076,6 +4096,7 @@ static void ext_trim(seq_t *s)
 static void do_stop(seq_t *s, const seq_sink_t *o)
 {
     int t;
+    hm_end(s,o);
     s->playing = 0;
     ext_trim(s);
     s->cl_on = 0;
@@ -4116,6 +4137,8 @@ static void do_stop(seq_t *s, const seq_sink_t *o)
 static void stop_now(seq_t *s, const seq_sink_t *o)
 {
     int t;
+    s->hm.request = 0;
+    if (!s->playing) hm_end(s,o);
     s->wv_rec = 0;                    /* (the recorded weaves end with the transport) */
     for (t = 0; t < NSEQT; t++)
         s->wv_left[t] = 0, s->wv_rec_at[t] = 0xFF;
@@ -4262,6 +4285,7 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
     s->bar16 = s->in_bar;
     if (click && s->bar16 % beat == 0 && o->metro)
         o->metro(o->ctx, s->bar16 == 0);
+    hm_tick(s,o);
     fire_fills(s, o);
     weave_tick(s);
     s->bar_six++;
@@ -4352,6 +4376,7 @@ void seq_init(seq_t *s, patterns_t *P, uint8_t (*par)[NTP_ALL])
     for (i = 0; i < sizeof *s; i++)
         z[i] = 0;
     s->P = P;
+    s->hm.out = 4;
     s->par = par;
     s->bpm = 120.0f;
     s->ext_bpm = 120.0f;
@@ -4484,6 +4509,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         s->req_cont = 0;
         do_start(s, 0, o);
     }
+    hm_poll(s,k,o);
     if (s->req_scene != 0xFF) {       /* a scene now */
         uint8_t next[NSEQT];
         uint32_t ch = 0;

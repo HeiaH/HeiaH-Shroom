@@ -4948,6 +4948,66 @@ static void t_mod_master(void)
     printf("ok %s\n", cur);
 }
 
+static void t_harmony_chain(void)
+{
+    cur = "harmony-chain";
+    reset();
+    /* A minor ii half-diminished, E7b9, Am9. Routed C follows the three
+     * roots. The original C pattern, its unrouted copy and the kit stay put. */
+    S.hm.queued.count = 1;
+    S.hm.queued.block[0] = (hm_block_t){24,9,0,0};
+    S.hm.request = HM_MOVE;
+    par[0][TP_BRAIN] = BM_DIATONIC;
+    par[2][TP_ENGINE] = EG_DRUMLINE;
+    par[2][TP_BRAIN] = BM_DEGREE;
+    for (int i=0;i<3;i++) {
+        note(0,4*i,60,100);
+        note(1,4*i,60,100);
+        note(2,4*i,1,100);
+    }
+    start();
+    run(9*L16);
+    CHECK(count(E_ON,0)==3 && on_n(0)->a==59 && on_n(1)->a==64 && on_n(2)->a==57);
+    CHECK(count(E_ON,1)==3 && nth(E_ON,1,2)->a==60 && st(0,8)->note[0]==60);
+    CHECK(count(E_DRUM,2)==3 && count(E_ON,3)==12 && count(E_OFF,3)==8);
+    CHECK((seq_chord(&S)&255)==69);
+    S.hm.request = HM_OFF;
+    run(256);
+    CHECK(seq_chord(&S)==S.brain_chord && count(E_OFF,3)==12 && S.playing);
+    stop();
+    reset();
+    P.song.meter=MET_34;
+    S.hm.queued.count=1;
+    S.hm.queued.block[0]=(hm_block_t){0,0,0,2};
+    S.hm.request=HM_CHAIN;
+    start();
+    run(11*L16);
+    CHECK(S.hm.pos==0 && (S.hm.chord&15)==2);
+    run(2*L16);
+    CHECK(S.hm.pos==1 && (S.hm.chord&15)==7);
+    S.hm.queued.block[0]=(hm_block_t){26,9,0,2};
+    S.hm.request=HM_MOVE;
+    run(10*L16);
+    CHECK(S.hm.active==HM_CHAIN && S.hm.request==HM_MOVE);
+    run(2*L16);
+    CHECK(S.hm.active==HM_MOVE && (S.hm.chord&15)==11);
+    run(12*L16);
+    CHECK((S.hm.chord&15)==10);  /* Bb7 substitutes for E7 */
+    stop();
+    CHECK(S.hm.word==0 && !S.hm.sounding && count(E_ON,3)==count(E_OFF,3));
+    for (int move=0;move<HM_MOVES;move++)
+        for (int root=0;root<12;root++)
+            for (int color=0;color<HM_COLORS;color++) {
+                hm_block_t b={(uint8_t)move,(uint8_t)root,(uint8_t)color,0};
+                CHECK(hm_valid(b) && hm_moves[move].count && hm_moves[move].count<=12);
+                for (int i=0;i<hm_moves[move].count;i++) {
+                    uint8_t c=hm_chord(b,i);
+                    CHECK((c&15)<12 && (c>>4)<13);
+                }
+            }
+    puts("ok harmony-chain");
+}
+
 int main(void)
 {
     t_mod_glide();
@@ -4983,6 +5043,7 @@ int main(void)
     t_pulse_kit();
     t_follow();
     t_harmony();
+    t_harmony_chain();
     t_hold();
     t_multiply();
     t_velocity();

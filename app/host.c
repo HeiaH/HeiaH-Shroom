@@ -511,6 +511,16 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "dropready")) { *got = live.armed; return 1; }
     if (!strcmp(what, "macro_weave")) { *got = seq.wv_macro; return 1; }
     if (!strcmp(what, "live_offset")) { *got = live.sent[proj.routes[live.row][1]]; return 1; }
+    if (!strcmp(what,"hslots")) { *got=proj.harmony.count; return 1; }
+    if (!strcmp(what,"hmove")) { *got=harmony.edit.move; return 1; }
+    if (!strcmp(what,"hkey")) { *got=harmony.edit.root; return 1; }
+    if (!strcmp(what,"hslot")) { *got=seq.hm.slot+1; return 1; }
+    if (!strcmp(what,"hmode")) { *got=seq.hm.active; return 1; }
+    if (!strcmp(what,"hcue")) { *got=seq.hm.request; return 1; }
+    if (!strcmp(what,"hroot")) { *got=seq.hm.chord & 15; return 1; }
+    if (!strcmp(what,"hshape")) { *got=seq.hm.chord >> 4; return 1; }
+    if (!strcmp(what,"hout")) { *got=seq.hm.out; return 1; }
+    if (!strcmp(what,"hnotes")) { *got=!!seq.hm.sounding; return 1; }
     if (!strcmp(what, "route1")) { *got = proj.routes[0][2]; return 1; }
     if (!strcmp(what, "snaremod")) { *got = live.sent[1]; return 1; }
     if (!strcmp(what, "buffer")) { *got = ui.nrem; return 1; }

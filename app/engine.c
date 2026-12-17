@@ -1889,7 +1889,7 @@ static void render_sub(uint32_t n, uint32_t at)
 #if TRK_TAP
     tap_set(n, at);                                       /* the USB audio input's tracks: this stretch's sinks */
 #endif
-    synth_conductor(seq.brain_key, BRAIN_SCALE[seq.brain_scale % NBS], seq.brain_chord);   /* (tartan's in key and
+    synth_conductor(seq.brain_key, BRAIN_SCALE[seq.brain_scale % NBS], seq_chord(&seq));   /* (tartan's in key and
                                                            * conductor chords) */
     {
         uint32_t dm = 0;                                  /* the synth tracks in the drums group (seq: a slice track's) */
