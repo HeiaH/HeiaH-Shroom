@@ -1,5 +1,14 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.28 · Erste Geräteprobe für HOME
+
+Quellstand `143e804`, Standard `CFEC1E78`, m-card `CFEC1E78`. [Installer für Standard](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/) · [Bedienung](SHROOM-HANDBUCH.md#home-als-schnellzugriff) · [Wegweiser](wegweiser.html#0-4-0) · [H1–H5](hardware-tests/0.4.28-standard.md#home-am-fm-1). Beide Hardwaretests offen, auch 0.4.27 ist noch nicht bestätigt.
+
+- HOME direkt oder nach dem Einrasten. Beim Halten bleibt SELECT Tempo. Nach dem Loslassen findet SELECT die Symbole. W2 und W3 öffnen Harmony und Band. W1 geht einen Sprung zurück. Mehr als vier Ziele behalten die Ausgangsseite und drei Zwischenhalte. Das Projektformat ist unverändert.
+- Klang und Regler bleiben beim Weg Filter → Harmony → Band → zurück erhalten. Bereits gehaltene Noten haben einen festen Empfänger. Neue Noten folgen nach dem Sprung den lokalen Tastenfunktionen. Der Entwurf für das Ohr auf W16 kommt erst nach der Geräteprobe. W16 behält seine heutige Wirkung.
+- [Fünf Szenarien](../tests/scenarios/shroom_nav.xy) laufen über die gewöhnliche Suite. Zusätzlich `python3 tests/host/shroom_ux_probe.py --navigation` für Seitensprünge, Listen, gehaltene Tasten und Rückwege. Die Option `--baseline` vergleicht weiterhin mit dem unveränderten Stand von 0.4.26. Die neue Rückkehr bei wiederholtem HOME + GLO kann davon bewusst abweichen.
+- Bitte besonders den Abbruch eines SAVE-Griffs, T3-Note durch Band, die Taktanzeige bei externer Clock und die Erkennbarkeit der Bilder bei beiden Schriftgrößen prüfen. Im nächsten Schritt Instrumentenvorhören und Live-Steuerung getrennt testen. Bei vorgemerktem DROP bleibt HOME gesperrt. Ein gewöhnlicher Seitenwechsel aus Throws kann den DROP und den Aufbau weiterhin verwerfen. STOP ohne vorgemerkten DROP kann den Aufbau stehen lassen. Die drei offenen Bühnenfälle sind weiter in `shroom_ux_probe.py` reproduzierbar.
+
 ## 0.4.27 · Vier Korrekturen zur Gegenprobe
 
 [Standard](hardware-tests/0.4.27-standard.md) und [m-card](hardware-tests/0.4.27-mcard.md) aus `7803be8`, Build-ID `B6198016`. Die Variante über die Paketkennung bestimmen. [Chrome für Standard](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/). Die freie Versionsnummer im Branch und dessen Vorschau sind jeweils für den nächsten Durchlauf vorgesehen.

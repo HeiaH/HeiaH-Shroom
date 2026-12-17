@@ -11,6 +11,19 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
+## 0.4.28 · HOME am Gerät · CFEC1E78
+
+Quelle `143e804`. Gerätetests für beide Varianten offen.
+
+| Variante | Paket | Build | Flash frei in B, 0.4.27 → 0.4.28 | SRAM frei in B, 0.4.27 → 0.4.28 |
+|---|---|---|---|---|
+| [Standard](docs/hardware-tests/0.4.28-standard.md) | FM-1_10000428 | CFEC1E78 | 20168 → 17100 | 34952 → 34832 |
+| [m-card](docs/hardware-tests/0.4.28-mcard.md) | FM-1_16000428 | CFEC1E78 | 22492 → 19264 | 34664 → 34544 |
+
+- [HOME](docs/SHROOM-HANDBUCH.md#home-als-schnellzugriff) kann einrasten. Nach dem Loslassen sucht SELECT nach Bildern. Die passende Taste pulsiert im Takt. Während HOME gehalten wird, bleibt SELECT beim Tempo.
+- W2 mit HOME öffnet Harmony, W3 mit HOME öffnet Band. HOME + W1 geht einen Sprung zurück. Die letzten vier Positionen einschließlich Ausgangsseite bleiben abrufbar. Ein gehaltener Instrumententon bleibt bis zum Loslassen bei seiner Spur.
+- HOME unterbricht einen noch offenen SAVE-Griff. Auf der eingerasteten Karte lösen SAVE und REC keine Aktionen aus. Latch erhält ein Ringsymbol. Der [Wegweiser](docs/wegweiser.html#0-4-0) zeigt den Weg mit echten Displaybildern.
+
 ## 0.4.27 · Aufnahme, Transport und Akkorde · B6198016
 
 Quelle `7803be8`. [Standard](docs/hardware-tests/0.4.27-standard.md) FM-1_10000427 mit 20 168 B Flash und 34 952 B SRAM frei. [m-card](docs/hardware-tests/0.4.27-mcard.md) FM-1_16000427 mit 22 492 B Flash und 34 664 B SRAM frei. Gegenüber 0.4.26 belegen beide Varianten 304 B mehr Flash. Der freie SRAM bleibt gleich. Gerätetests offen.

@@ -1,4 +1,6 @@
-**In Planung** · [Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Masterplan 0.5.0](SHROOM-050-MASTERPLAN.md) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Interaktive Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Erster Entwurf](SHROOM-WORKFLOW-PLAN.md). Die vorgeschlagenen Gesten sind in der Firmware noch nicht aktiv.
+0.4.28 · [HOME-Suche](SHROOM-HANDBUCH.md#home-als-schnellzugriff) mit Tastenlicht, Harmony, Band und Rückweg. [Geführte Bedienung](wegweiser.html#0-4-0) · [Gerätetest offen](hardware-tests/0.4.28-standard.md).
+
+**In Planung** · [Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Masterplan 0.5.0](SHROOM-050-MASTERPLAN.md) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Interaktive Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Erster Entwurf](SHROOM-WORKFLOW-PLAN.md). Der erste Teil der HOME-Navigation ist in 0.4.28 enthalten. Ohr und seitenübergreifende Live-Steuerung sind Entwürfe.
 
 0.4.27 · Aufnahmen über Scene-Grenzen, DROP nach STOP, gelernte Griffe nach Projektwechsel und gemeinsamer Ton bei Harmony und Vorschau korrigiert. [Vier Geräteproben](hardware-tests/0.4.27-standard.md) offen. Die Symbolsuche bleibt ein Browserentwurf.
 
