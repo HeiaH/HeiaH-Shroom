@@ -32,6 +32,9 @@ for name in sorted(set(re.findall(r"'([@a-z0-9_/-]+)'", html))):
         buf = io.BytesIO()
         Image.open(image).convert('RGB').save(buf, format='PNG', optimize=True)
         images[name] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+band = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(src / 'shroom_band/band.wav'),
+                                '-af', 'volume=15dB', '-b:a', '128k', '-f', 'mp3', '-'])
+html = html.replace('src="BAND_DEMO"', 'src="data:audio/mpeg;base64,' + base64.b64encode(band).decode() + '"')
 cadence = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(src / 'shroom_harmony/changes.wav'),
                                    '-af', 'volume=15dB', '-b:a', '128k', '-f', 'mp3', '-'])
 html = html.replace('src="CADENCE"', 'src="data:audio/mpeg;base64,' + base64.b64encode(cadence).decode() + '"')

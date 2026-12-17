@@ -26,6 +26,7 @@
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_10XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
+import base64
 import hashlib
 import html
 import json
@@ -34,6 +35,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC / "base" / "tools"))
@@ -361,6 +363,30 @@ def card_install(card, version, out, page, lib, boot, boot_name):
     return name
 
 
+def publish_installers(out):
+    """Keep the hardware test links pinned to the exact packages in the register."""
+    for version in ("0.4.24", "0.4.25"):
+        archive = SRC / "docs" / "downloads" / f"SHROOM-{version}-standard.zip"
+        folder = out / "install" / version
+        folder.mkdir(parents=True, exist_ok=True)
+        with ZipFile(archive) as z:
+            installer = z.read("shroom-installer.html").decode()
+            fwsc = f"loom-{version}.fwsc"
+            package = z.read(fwsc)
+            meta = json.loads(re.search(r"^const meta = (.+);$", installer, re.M)[1])
+            report = (SRC / "docs" / "hardware-tests" / f"{version}-standard.md").read_text()
+            if (meta["version"] != version or hashlib.sha256(package).hexdigest() not in report
+                    or base64.b64decode(meta["pkg"].split(",", 1)[1], validate=True) != package):
+                raise ValueError(f"{archive.name}: installer and hardware report disagree")
+            # This URL is for the standard device. Don't mix in a different card build.
+            installer = re.sub(r'(?m)^.*<p class="note">.*href="shroom-card-installer.html".*</p>.*$', '', installer)
+            installer = installer.replace('href="../backup/"', 'href="../../backup/"')
+            (folder / "index.html").write_text(installer, encoding="utf-8")
+            (folder / fwsc).write_bytes(package)
+            for name in ("wegweiser.html", "shroom-emulator.html"):
+                (folder / name).write_bytes(z.read(name))
+
+
 def main(pkg, version, out, card=None):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
@@ -520,6 +546,7 @@ def main(pkg, version, out, card=None):
     for path, here in pages:
         f = out / path
         f.write_text(dress(f.read_text(encoding="utf-8"), here), encoding="utf-8")
+    publish_installers(out)
     (out / ".nojekyll").write_text("")
     print(f"site: {out}: index.html, manual/, install/ ({product}), backup/, samples/, export/, emu/, words/, firmware/{name} ({len(raw)} B)")
 

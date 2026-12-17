@@ -7,6 +7,13 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.25 · Gerätetest offen · Build C1BEDF62
+
+- Quelle `fa09e42`. [Standard](docs/hardware-tests/0.4.25-standard.md) FM-1_10000425 mit 20 872 B Flash und 34 952 B SRAM frei. [m-card](docs/hardware-tests/0.4.25-mcard.md) FM-1_16000425 mit 23 188 B Flash und 34 664 B SRAM frei.
+- [Band](docs/SHROOM-HANDBUCH.md#band) im Conductor. Smart Bass, sechs Lagen, vier Oktaven im Display und pro Scene Keep, Slot, Chain oder Stop. Einstellungen über den optionalen HB01-Zusatz. Bestehende Projekte starten mit Bass off, Auto und Keep.
+- #25 korrigiert die Scene-Quantisierung für Achteltakte. Auch die Beat-Anzeige in Arrange berücksichtigt die Taktart.
+- [Interaktive Anleitung](docs/wegweiser.html#3-7-0) mit Hörbeispiel, [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.25/) und [Offline-Paket](docs/downloads/SHROOM-0.4.25-standard.zip).
+
 ## 0.4.24 · Gerätetest offen · Build B1716086
 
 - Quelle `05f3dc6`. [Standard](docs/hardware-tests/0.4.24-standard.md) FM-1_10000424 mit 23 380 B Flash und 35 080 B SRAM frei. [m-card](docs/hardware-tests/0.4.24-mcard.md) FM-1_16000424 mit 25 752 B Flash und 34 760 B SRAM frei.

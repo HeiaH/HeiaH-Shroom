@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.24, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.25, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## Harmony Conductor
 
@@ -47,6 +47,31 @@ Die Akkordfelder zeigen den Entwurf. Die Kopfzeile nennt den klingenden Akkord, 
 **B1–B8** wählen eine Synth-Spur für den direkten Akkordklang. Bei einem neuen Projekt ist das T4. Ein erneuter Tipp auf die gewählte Taste schaltet Out ab. Nutze eine freie, hörbare polyphone Spur. Ihr Pattern und Harmony teilen sich die Stimmen. Eine stumme oder abgeschaltete Spur bleibt still. Drum-Kits, MIDI und Slice sind keine direkten Ausgänge.
 
 Mit **Follow** pro Spur legst du fest, welche Patterns reagieren. Probiere für Bass **transpose**, für eine Melodie **diatonic** und für Begleitung **harmony** oder **degree**. Bei siebentönigen Skalen erhält diatonic die Stufen der Phrase relativ zum aktuellen Akkord, bei anderen Skalen transponiert es in Halbtonschritten. Harmony zieht zum nächsten Akkordton, degree wählt über Stufen. **no** und Drums bleiben unverändert. Bei Out Off hörst du nur, was deine laufenden Spuren spielen. Die gespeicherten Pattern-Noten bleiben erhalten.
+
+## Band
+
+[Smart Bass und Voicing ausprobieren](wegweiser.html#3-7-0) · [Scenes mit Akkorden verbinden](wegweiser.html#3-8-0)
+
+**HOME halten, SEL tippen, loslassen.** Drehe SELECT von **Live Pitch** zwei Klicks nach links. Der erste Klick öffnet **Harmony**, der zweite **Band**. In der Mitte siehst du die Lage der Akkordtöne auf vier Oktaven. **Try** zeigt im Stopp den ersten Akkord des Entwurfs, **Now** den aktuellen. Der Basston steht beim Spielen unten rechts.
+
+| Regler | So benutzt du ihn |
+|---|---|
+| 🔵 K1 BASS | Wähle eine freie, aktive Synth-Spur, zum Beispiel T2. Smart Bass spielt den Grundton jedes Akkords im Bereich C2 bis B2. Die Akkordspur, Kits, MIDI und Slice werden übersprungen. Auf **off** bleibt dein eigener Basslauf allein. |
+| 🟢 K2 VOICE | **Auto** sucht kurze Wege zwischen den Akkorden. **Close** setzt den Grundton nach unten. **Open** hebt die zweite Stimme an. **Drop2** legt die zweithöchste Stimme eine Oktave tiefer. **Inv 1** und **Inv 2** heben den Grundton oder die beiden tiefsten Stimmen an. Die geänderte Lage hörst du beim nächsten Akkord. |
+| 🟡 K3 SCENE | Wähle das Ziel von 1 bis 32. PRESETS geht auch. Der Stern markiert die laufende Scene, **new** einen freien Platz. Du kannst einen Link vor dem Anlegen der Scene einstellen. |
+| 🟠 K4 LINK | Ordne der gewählten Scene eine Aktion zu. Die Einstellung gilt beim nächsten Aufruf. Sie löst beim Drehen keinen Wechsel aus. |
+
+Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nummern. Die Stimmen für Bass und direkte Akkorde kommen aus den gewählten Spuren und können sich mit Pattern-Stimmen überschneiden. Wähle zum Testen leere Patterns mit eingeschalteten Spuren. Eine stumme Spur oder eine Spur mit „–“ bleibt still. Ist Out ausgeschaltet, kann der Bass allein laufen. Die Voicings betreffen die direkte Akkordausgabe. Follow verwendet weiterhin die harmonische Grundstellung.
+
+### Vom Intro in den Drop
+
+1. Baue in **Harmony** die beiden Folgen aus „Zum ersten Mal hören“ und stoppe die Wiedergabe. W1 wählt wieder die Folge in C. Drehe SELECT einen Klick nach links.
+2. Stelle auf **Band** K1 auf **T2**, K2 auf **Drop2**. Tippe W16 und höre Dm7 über D2. Die Klaviatur zeigt die Akkordtöne. Der Bass folgt dem Grundton auch dann, wenn die tiefste Akkordstimme ein anderer Ton ist.
+3. Wähle mit K3 **1** und mit K4 **Slot1**, danach K3 **2** und K4 **Slot2**. Jede Scene wiederholt ihre eigene Folge.
+4. Wechsle mit HOME zu **Arrange**. Wähle im Stopp W1, starte mit PLAY und tippe W2. Bei **next bar** wechseln auf der nächsten Eins die Patterns, die Akkorde und der Bass zusammen. Für das Hörbeispiel steht K4 auf der Harmony-Seite auf 1/4 und das Tempo auf 120 BPM.
+5. Für ein Interlude kannst du auf Band der nächsten Scene **Stop** geben. So laufen ihre Patterns ohne Harmony weiter. **Keep** lässt die bisherige Folge durchlaufen. **Chain** startet die ganze Kette von vorn. Speichere das Projekt.
+
+**W13** und **W14** haben beim manuellen Start Vorrang vor einem Link. **W15** beendet die laufende Harmonie bis zum nächsten verknüpften Scene-Wechsel. **W16** hört im Stopp vor. Auf Band sind W9–W12 gesperrt. Drehe SELECT einen Klick nach rechts, um auf Harmony die Kette zu bearbeiten. Wenn du einen Platz löschst, wechseln seine Links auf Stop und Links zu höheren Plätzen rücken mit. Eine wiederholte Scene im Song setzt die Folge fort.
 
 ## HOME als Schnellzugriff
 

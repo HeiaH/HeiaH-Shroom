@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.25 · Band · C1BEDF62
+
+Quelle `fa09e42`, einschließlich #25. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.25/) · [Handbuch](SHROOM-HANDBUCH.md#band) · [Standard](hardware-tests/0.4.25-standard.md) · [m-card](hardware-tests/0.4.25-mcard.md). Gerätetests offen. Standard hat 20 872 B Flash und 34 952 B SRAM frei.
+
+HOME + SEL loslassen, SELECT zweimal nach links. K1 erzeugt optional einen Grundton auf einer zweiten Synth-Spur, K2 ändert die Lage der direkten Akkorde. K3 wählt eine Scene-Nummer zum Bearbeiten, K4 ordnet ihr eine Aktion zu. Die Zuordnung startet bei der tatsächlichen Scene-Übernahme. Eine wiederholte Song-Scene läuft durch. Ein manueller Start per W13/W14 hat Vorrang. Beim Löschen eines Slots werden die Links korrigiert. Ältere Projekte erhalten Bass off, Auto, Keep. HB01 folgt auf HC01, die Matrix bleibt unverändert. Ältere Firmware kann den neuen Zusatz beim Speichern verlieren.
+
+Claude, bitte insbesondere Scene-Links bei Song-Wiederholungen, Taktwechseln und der Übernahme älterer Projekte prüfen. Die Tests stehen in `tests/host/seq_test.c` und `tests/scenarios/shroom_band.xy`. Für den FM-1 sind B3u–B3x vorgesehen. Ein freier Bass-Synth ist für den ersten Test sinnvoll. Die nächste Entscheidung über weitere Harmonie-Funktionen folgt nach dem Praxistest.
+
 ## 0.4.24 · Harmony direkt am FM-1 · B1716086
 
 Quelle `05f3dc6` auf `shroom-next`. [Paket](downloads/SHROOM-0.4.24-standard.zip) · [Anleitung](SHROOM-HANDBUCH.md#harmony-conductor) · [Mindmap](wegweiser.html#3-4-0) · [Standard](hardware-tests/0.4.24-standard.md) · [m-card](hardware-tests/0.4.24-mcard.md). Gerätetests für beide Varianten offen. Standard hat 23 380 B Flash und 35 080 B SRAM frei.

@@ -80,6 +80,10 @@ Zeichen: ✅ bestanden · ❌ Fehler (Notiz!) · ➖ nicht geprüft
 | B3r | K4 auf 1/4, W9. B10 zweimal, PRESETS drei Klicks links, W9 und W14. Folge C nach Am über Bm7b5, E7b9, Am9. W1 und W14 im Lauf wechseln je auf der Eins. W15 lässt PLAY laufen. | ➖ | |
 | B3s | T2 mit Bass-Pattern und Follow transpose. T1 unverändert, B4 schaltet den direkten Klang ab. W14, PLAY, STOP und Spur-Mute ohne Hänger prüfen. Mit K4 Bar in 3/4 wiederholen. | ➖ | |
 | B3t | Nur Testprojekt speichern und laden. W1, W2, Out und Matrix prüfen. W12 in Am ändert den Conductor sofort. W11 zweimal löscht genau einen Platz. | ➖ | |
+| B3u | Band über HOME + SEL, SELECT zweimal links. Leeres Testprojekt, Out T4, BASS T2, Drop2. W16 spielt Dm7 und D2. Alle sechs Lagen und große Schrift prüfen. | ➖ | |
+| B3v | S1 → Slot1 in C und S2 → Slot2 in Am. Start auf S1, W2 in Arrange. Wechsel bei next bar gemeinsam auf der Eins, alternativ beat in 6/8. Keep, Chain und Stop prüfen. | ➖ | |
+| B3w | Mute, Spur „–“, Out off, W15 und PLAY/STOP ohne Hänger prüfen. Eigene T2-Noten unverändert? Speichern, laden und Scene-Links erneut testen. | ➖ | |
+| B3x | 0.4.24-Projekt mit Kette als Kopie öffnen. Bass off, Voice Auto, Links Keep. Vor erneutem Speichern vorhandene Matrix und beide Slots prüfen. | ➖ | |
 | B4 | Grundlicht in LIVE PADS/KEYS sichtbar, gehaltene Taste hell, in WRITE aus, in PLAY an | | |
 | B5 | K4-Latch: bis zu vier Töne sammeln, Ton durch erneutes Tippen entfernen | | |
 | B6 | Aufnahme und Overdub bei laufender Wiedergabe, keine hängenden Noten nach Spurwechsel | | |

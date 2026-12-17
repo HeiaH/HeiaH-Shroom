@@ -1,3 +1,5 @@
+0.4.25 · [Band](SHROOM-HANDBUCH.md#band) mit Smart Bass, sechs Voicings und Scene-Links. HOME + SEL loslassen, SELECT zwei Klicks nach links. [Mitmachen](wegweiser.html#3-7-0) · [Gerätetest offen](hardware-tests/0.4.25-standard.md).
+
 0.4.24 · [Harmony im Conductor](SHROOM-HANDBUCH.md#harmony-conductor) direkt am FM-1. HOME + SEL loslassen, SELECT einen Klick nach links. W16 hört vor, W9 hängt an, W14 spielt die Kette. Die [Mindmap](wegweiser.html#3-4-0) enthält das Klangbeispiel aus dem Simulator. [Gerätetest offen](hardware-tests/0.4.24-standard.md).
 
 0.4.23 · Scene-Raster, KEY GLOW, PRESETS-Schutz und HOME. [Praxistest am FM-1](hardware-tests/0.4.23-standard.md) erfolgt. Einzelergebnisse B3m–B3p nicht dokumentiert.
