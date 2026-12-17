@@ -12,7 +12,7 @@ src = root / 'app/build/scenarios'
 html = Path(__file__).with_name('wegweiser.html').read_text(encoding='utf-8')
 # Reuse the firmware's actual HOME and drum glyphs, including its bit order.
 def pixels(source, label, count):
-    code = (root / 'app' / source).read_text().split(label, 1)[1].split('};', 1)[0]
+    code = (root / 'app' / source).read_text().split(label, 1)[1].split('};', 1)[0] + '}'
     rows = [[int(v, 0) for v in group.split(',')]
             for group in re.findall(r'\{([0-9a-fx, ]+)\}', code)]
     assert len(rows) == count and all(len(row) == 7 for row in rows)
@@ -22,7 +22,8 @@ knobs = (root / 'app/shroom_knobs.c').read_text().split('cap_ink[4]', 1)[1].spli
 colors = ['#%02x%02x%02x' % tuple(map(int, rgb.split(','))) for rgb in re.findall(r'RGB\(([^)]+)\)', knobs)]
 assert len(colors) == 4
 html = html.replace('CAP_COLORS', json.dumps(colors))
-html = html.replace('HOME_PIXELS', pixels('shroom_home.c', 'icon[12][7]', 12))
+html = html.replace('HOME_PIXELS', pixels('shroom_home.c', 'icon[15][7]', 15))
+html = html.replace('LOCK_PIXELS', pixels('shroom_home.c', 'lock[7]', 1))
 html = html.replace('DRUM_PIXELS', pixels('shroom_drums.c', 'kit_pic[NDRUM][7]', 11))
 images = {}
 for name in sorted(set(re.findall(r"'([@a-z0-9_/-]+)'", html))):

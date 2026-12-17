@@ -1,6 +1,8 @@
 # SHROOM Handbuch
 
-**Stand 0.4.27, Gerätetest für Standard und m-card offen.** Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+**Stand 0.4.28, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
+
+Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
 ## Harmony Conductor
 
@@ -8,7 +10,7 @@
 
 ### Zum ersten Mal hören
 
-1. Nimm ein leeres Übungsprojekt in C, stoppe die Wiedergabe und lass REC aus. Halte HOME, tippe SEL und lass beide los. Von **Live Pitch** aus drehe SELECT **einen Klick nach links**. Oben steht **Harmony** mit **Out T4**.
+1. Nimm ein leeres Übungsprojekt in C, stoppe die Wiedergabe und lass REC aus. Halte HOME, tippe die zweite weiße Taste **W2** von links und lass beide los. Oben steht **Harmony** mit **Out T4**.
 2. Lass **Jazz · ii V I · Orig** stehen. Tippe die letzte weiße Taste **W16** dreimal mit etwas Abstand. Du hörst Dm7, G7 und Cmaj7. Jeder Tipp spielt den nächsten Akkord kurz an.
 3. Drehe **K4 auf 1/4** und tippe **W9**. Die Folge in C belegt Platz 1. Tippe die vorletzte schwarze Taste **B10 zweimal** und drehe **PRESETS drei Klicks nach links**. Oben steht Am. Prüfe mit W16 nacheinander Bm7b5, E7b9 und Am9.
 4. **W9** hängt diese Folge an. **W14** startet die ganze Kette. Hör zu, wie das G♯ im E7b9 nach A zieht. Bei K4 auf 1/4 dauert die Folge sechs Viertel. Im 4/4-Takt beginnt der nächste Durchlauf auf der Drei des zweiten Takts. Mit **W15** hörst du wieder nur dein normales Projekt. **PLAY/STOP** stoppt die Wiedergabe.
@@ -52,7 +54,7 @@ Mit **Follow** pro Spur legst du fest, welche Patterns reagieren. Probiere für 
 
 [Smart Bass und Voicing ausprobieren](wegweiser.html#3-7-0) · [Scenes mit Akkorden verbinden](wegweiser.html#3-8-0)
 
-**HOME halten, SEL tippen, loslassen.** Drehe SELECT von **Live Pitch** zwei Klicks nach links. Der erste Klick öffnet **Harmony**, der zweite **Band**. In der Mitte siehst du die Lage der Akkordtöne auf vier Oktaven. **Try** zeigt im Stopp den ersten Akkord des Entwurfs, **Now** den aktuellen. Der Basston steht beim Spielen unten rechts.
+**HOME halten, dritte weiße Taste W3 antippen, loslassen.** In der Mitte siehst du die Lage der Akkordtöne auf vier Oktaven. **Try** zeigt im Stopp den ersten Akkord des Entwurfs, **Now** den aktuellen. Der Basston steht beim Spielen unten rechts.
 
 | Regler | So benutzt du ihn |
 |---|---|
@@ -65,7 +67,7 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 
 ### Vom Intro in den Drop
 
-1. Baue in **Harmony** die beiden Folgen aus „Zum ersten Mal hören“ und stoppe die Wiedergabe. W1 wählt wieder die Folge in C. Drehe SELECT einen Klick nach links.
+1. Baue in **Harmony** die beiden Folgen aus „Zum ersten Mal hören“ und stoppe die Wiedergabe. W1 allein wählt wieder die Folge in C. Öffne mit **HOME + W3** die Seite **Band**.
 2. Stelle auf **Band** K1 auf **T2**, K2 auf **Drop2**. Tippe W16 und höre Dm7 über D2. Die Klaviatur zeigt die Akkordtöne. Der Bass folgt dem Grundton auch dann, wenn die tiefste Akkordstimme ein anderer Ton ist.
 3. Wähle mit K3 **1** und mit K4 **Slot1**, danach K3 **2** und K4 **Slot2**. Jede Scene wiederholt ihre eigene Folge.
 4. Wechsle mit HOME zu **Arrange**. Wähle im Stopp W1, starte mit PLAY und tippe W2. Bei **next bar** wechseln auf der nächsten Eins die Patterns, die Akkorde und der Bass zusammen. Für das Hörbeispiel steht K4 auf der Harmony-Seite auf 1/4 und das Tempo auf 120 BPM.
@@ -75,20 +77,39 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 
 ## HOME als Schnellzugriff
 
-Lass die Spieltasten los und beende die Aufnahme. Halte HOME zuerst gedrückt. Nach 180 ms erscheint eine Übersicht. Tippe die zweite Taste an und lass beide los. Du kannst direkt nach dem Drücken von HOME die zweite Taste nehmen. Ohne Auswahl kommst du nach der Übersicht zurück zur bisherigen Seite. Ein kurzer HOME-Tipp bleibt Arrange bzw. Song.
+[Mit den Bildern vom FM-1 mitmachen](wegweiser.html#0-0-0) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
+
+**Wenn du das Ziel schon kennst**, drücke zuerst HOME, halte es fest und tippe die Zieltaste. Lass beide los. Das geht sofort. Ein kurzer Tipp auf HOME allein öffnet wie bisher Arrange oder Song. In einer Liste führt er eine Ebene zurück.
+
+**Mit einer Hand suchen**
+
+1. Lass die Spieltasten los und beende die Aufnahme. Halte HOME allein, bis der Balken beide Ränder erreicht und **Release HOME** erscheint. Lass HOME los. Die Karte bleibt offen.
+2. Drehe jetzt **SELECT** oben links neben dem Display durch die Bilder. Das mintgrüne Feld zeigt dir die passende Taste. Bei Harmony pulsiert W2 einmal pro Takt, auch im Stopp. Dafür muss die Beleuchtung eingeschaltet sein. Solange du HOME noch festhältst, verändert SELECT das Tempo.
+3. Tippe die passende Taste an. Du kannst auch direkt ein anderes Ziel wählen. **HOME** schließt die Karte ohne Auswahl. **PLAY/STOP** steuert bei offener Karte nach dem Loslassen weiter die Wiedergabe.
+
+**Vom Filter zur Band und zurück** · Wähle in Steps mit ALGO die Spur T3. Tippe ENV und drehe SELECT bis **Filter**. Verändere mit dem hellblauen K1 den Klang und merke dir den Wert. Öffne mit **HOME + W2** die Akkordfolge, dann mit **HOME + W3** die Band. Stelle dort mit K1 den Bass auf T2. Mit **HOME + W1** kommst du zur Akkordfolge zurück. Wiederhole den Griff für den Filter auf T3. Der Filterwert und die Basszuordnung bleiben erhalten.
+
+**Beim Spielen** kannst du auf dem Filter von T3 einen Ton auf W5 halten und mit der freien Hand die Karte öffnen. Lass HOME nach dem vollen Balken los und tippe W2. Die gehaltene Taste gehört bis zum Loslassen zu T3. Neu gedrückte Tasten bedienen jetzt Harmony. Mit HOME + W1 kommst du zum Filter zurück. Dort spielst du wieder frei.
+
+**W1, W2 und W3** sind die ersten drei weißen Tasten von links. Die Striche unter W1 zählen die möglichen Rücksprünge. Das Schloss bedeutet, dass es noch keinen Rückweg gibt. Ohne HOME und bei geschlossener Karte bedienen die Tasten wieder die aktuelle Seite. Auf Harmony wählt W1 zum Beispiel Platz 1, wenn er belegt ist, auf Arrange die erste Scene.
+
+**Wenn ein Sprung gesperrt ist**, bleibst du auf der bisherigen Seite. Beende eine laufende Aufnahme oder schließe den Akkordeditor mit SEQ. Schließe auch CHORD LEARN vor dem nächsten Sprung. Ein vorgemerkter DROP hat Vorrang. Lass ihn auf der Eins kommen oder brich ihn vorher in Throws mit B11 ab.
 
 | HOME plus | Ziel |
 |---|---|
+| W1 | Einen Sprung zurück. Der FM-1 merkt sich die Ausgangsseite und bis zu drei Zwischenstationen. Bei einem weiteren Sprung entfällt die älteste Zwischenstation. |
+| W2 | Harmony mit Akkordfolgen und Kette. |
+| W3 | Band mit Bass, Akkordlage und Scene-Links. |
 | FX | Throws mit den vier Performance-Makros. Die Matrix bleibt über die bisherige Geste erreichbar. |
-| SEL | Live Pitch im Conductor. Die Tasten ändern die Harmonie folgender Spuren. Erneut HOME + SEL führt aus dieser Ansicht zur letzten Instrumentenspur in Steps. |
+| SEL | Live Pitch im Conductor. Die Tasten ändern die Harmonie folgender Spuren. Erneut HOME + SEL führt zurück zur Seite vor diesem Sprung. |
 | ENV | Notes mit dem Stimmenmodus auf Synth-Spuren. Bei Drums die entsprechende Kit-Seite. |
 | LFO | LFO der Spur. |
 | EDIT | Engine und direkte Klangparameter. |
-| GLO | Routing des Conductors. Die ersten acht schwarzen Tasten schalten die entsprechenden Spuren um. Erneut HOME + GLO führt zurück zur Instrumentenspur in Steps. |
-| SAVE | SPORE erzeugt über die vorhandene Zufallsfunktion eine Variante des aktuellen Klangs. SEL bestätigt, HOME verwirft die Anfrage. Es wird kein Projekt gespeichert. Kein Mischen von Presets. |
+| GLO | Routing des Conductors. Die ersten acht schwarzen Tasten schalten die entsprechenden Spuren um. Erneut HOME + GLO führt zurück zur Seite vor diesem Sprung. |
+| SAVE | Nur mit gedrücktem HOME. SPORE erzeugt eine Zufallsvariante des aktuellen Klangs. SEL bestätigt, HOME verwirft die Anfrage. Es wird kein Projekt gespeichert. |
 | ARP | CHORD LEARN auf einer tonalen Spur mit Player Off, Arp oder Strum. |
 | SEQ | Feel. SEQ allein behält den bisherigen Wechsel zwischen PLAY und WRITE nach 500 ms und den Doppeltipp für LIVE KEYS. |
-| PLAY / REC | Redo / Undo. |
+| PLAY / REC | Nur mit gedrücktem HOME. PLAY stellt die letzte zurückgenommene Änderung wieder her, REC nimmt eine Bearbeitung zurück. |
 
 Mit aktivierter Beleuchtung zeigt die Klaviatur in PLAY und LIVE KEYS die Conductor-Skala gedimmt, Grundtöne heller und gedrückte Tasten voll. Das Licht ist eine Orientierung, auch leere Tasten bleiben spielbar. LIVE PADS behält das Grundlicht aller Tasten. Bei K4-Latch und CHORD LEARN hat die jeweilige Auswahl Vorrang.
 
@@ -116,11 +137,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ## 1 · Installieren und zurück
 
-- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.27 steht der Gerätetest noch aus.
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.28 steht der Gerätetest noch aus.
 - **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
   Firmware-Datei griffbereit halten.
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
-  [Standard 0.4.27 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.27/wegweiser.html)
+  [Standard 0.4.28 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/wegweiser.html)
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
   fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
   die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
