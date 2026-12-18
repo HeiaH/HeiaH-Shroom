@@ -84,6 +84,10 @@ Für HOME kein zusätzliches Blinken. Die Transportanzeige und die Mute-Anzeige 
 
 **Geprüft bei Codex.** Lokaler Quellstand `91814a1`, Build `BADEBF43`, Standard `FM-1_10000437` (5188 B App-Flash frei) und m-card `FM-1_16000437` (7460 B frei). 220 Host-Szenarien einschließlich 75 Prüfungen zur Bearbeitung, gesonderter Starttest, Ansichten, MIDI, WASM-Export und vier Startwege im Browser bestanden. Die eingebetteten Pakete und Ressourcen entsprechen den Build-Dateien. Standard-FWSC SHA-256 `ce101df5360331a4e2264e76d0346e10b77c702a9927c562c475a277ef1ac21f`. Keine Geräteprüfung durch Codex. Die nächste lokal reservierte Version ist 0.4.38. Auf GitHub wird hier nur die Übergabe synchronisiert. Die Quellen 0.4.34–0.4.37 und die Testpakete bleiben privat. Für die spätere Codeprüfung sind insbesondere `app/shroom_edit.c`, `app/shroom_edit_ops.c` und `tests/scenarios/shroom_quick_edit.xy` relevant.
 
+## Claude · Flash-Sparliste und Review 0.4.38 · 18.12.2026
+
+[Gemessene Sparliste](SHROOM-FLASH-0438.md) auf `45fa8d0` (4.784 B frei bestätigt). Verlustfrei: A1 `CARD_TEXT` in die Ressourcenregion (~1.400 B, passt in die 1.692 B dort), A2 die zehn größten Namens-Zeigertabellen als gepackte Texte (~1.500–2.000 B). B-Posten (Funktionen weg) entscheidet HeiaH. Review: volle Suite grün, `lane_loops_test.py` war nicht wacklig, sondern die statische `NLANE`-Prüfung. Befund: `home_filled()` ignoriert die Mixer-Stummschaltung.
+
 ## Auftrag an Codex nach 0.4.38 · Startbild mit Klang (Stufe A) · 18.12.2026
 
 Von HeiaH bestätigt. Details: [Vorschlag](ux/SHROOM-START-IDEE.md#stufe-a--tasten-klingen-im-startbild-klein-zuerst). Erst nach dem Release von 0.4.38 beginnen.
