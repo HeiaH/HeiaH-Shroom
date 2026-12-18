@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.30 · Bässe vorhören
+
+Quelle `eae9370`, Build `FD9F1251`. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/) · [Handbuch](SHROOM-HANDBUCH.md#bass-auf-t2) · [BASS1–4](hardware-tests/0.4.30-standard.md#bass-am-fm-1). Geräteproben offen. HOME + W4 und das Suchlicht öffnen den Vergleich. Der Generator ordnet alle 31 Bass-Presets aus sieben Engines nach Klang. Die Vorschau nutzt die Audiokopie. Erst SEL übernimmt in das Projekt mit Undo. Tests in `shroom_bass.xy` und `shroom_nav_map.xy`. Bitte Pegelsprünge, MIDI-CC während der Vorschau, gehaltene externe Noten und Locks bei Engine-Wechsel prüfen. Nächster eigener Schritt sind binäre und triolische Bassbausteine mit gleicher Taktdauer. Zeitbasis, Song und Projektformat blieben in diesem Build unverändert.
+
 ## 0.4.29 · Vom Versuch ins Gerät
 
 Quelle `7f97477`, Build `6CAC4E7B`. [Flashen](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/) · [Q1–Q4](hardware-tests/0.4.29-standard.md#seq-am-fm-1). SEQ und die Drum-Anzeige sind übernommen. Die frühere Spielprobe bleibt als Vergleich mit 0.4.28 erhalten. 36 Szenarien verwenden die neue Bedienung, `shroom_seq_tap.xy` prüft schnelle Folgegriffe. Bitte besonders SEQ mit sofortigem Anschlag und das Zurückkehren aus LIVE KEYS prüfen. Stand des Gerätetests offen, auch für Harmony und ARP. Bassauswahl nach Rollen, das Ohr und die offenen Throws-Fälle stehen noch aus.

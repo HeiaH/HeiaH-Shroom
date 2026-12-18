@@ -11,6 +11,18 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
+## 0.4.30 · Bass · FD9F1251
+
+Quelle `eae9370`. Beide Gerätetests offen.
+
+| Variante | Paket | Flash frei in B, 0.4.29 → 0.4.30 | SRAM frei in B |
+|---|---|---|---|
+| [Standard](docs/hardware-tests/0.4.30-standard.md) | FM-1_10000430 | 17096 → 14428 | 34832 → 34816 |
+| [m-card](docs/hardware-tests/0.4.30-mcard.md) | FM-1_16000430 | 19156 → 16392 | 34544 → 34528 |
+
+- HOME + W4 öffnet 31 Werksbässe in sechs Klanggruppen. K3 wählt die Spielweise. K4 vergleicht die eigene Spur mit der Vorschau. SEL übernimmt, HOME kehrt zurück. Die Aufnahme ist während des Vergleichs gesperrt.
+- Die Mindmap enthält eine Übung mit sechs Hörbeispielen. Projektformat, Zeitraster und Syntheseverfahren bleiben gleich.
+
 ## 0.4.29 · SEQ und Drum Grid · 6CAC4E7B
 
 Quelle `7f97477`. Die Gerätetests sind für beide Varianten offen.

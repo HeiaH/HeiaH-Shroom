@@ -1,8 +1,29 @@
 # SHROOM Handbuch
 
-**Stand 0.4.29, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
+**Stand 0.4.30, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
 
 Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+
+## Bass auf T2
+
+[Mit Bildern und Hörbeispiel üben](wegweiser.html#2-4-0) · [Sechs Klänge anhören](spielprobe/bass-0430.mp3)
+
+Wähle in Steps mit ALGO **T2**. Stelle MASTER leise ein, schalte REC und Latch aus und lass die Spieltasten los. Halte HOME, tippe **W4** (die vierte weiße Taste von links) und lass beides los. Das geht auch über die HOME-Karte mit dem Bassschlüssel. Prüfe oben im Bassfenster die Spur. Das Fenster bearbeitet die gewählte tonale Spur, auf einer übergeordneten Seite das zuletzt gewählte Instrument. Kits, MIDI und Slice sind gesperrt.
+
+**A** ist dein aktueller Klang. Du kannst sofort mit beiden Händen spielen, auch aus WRITE. PLAY/STOP startet und stoppt die Wiedergabe. Für einen Vergleich mit der eigenen Linie lasse das Pattern laufen und wechsle alle zwei Takte. Lass die Klaviertasten vor dem Drehen oder Beenden los. Die Vorschau kann beim Wechsel eine klingende Note abschneiden. Der nächste Anschlag verwendet den neuen Sound. Die Pegel im Gerät unterscheiden sich. Nur im Hörbeispiel sind sie angeglichen.
+
+| Regler | Was du hörst |
+|---|---|
+| 🔵 K1 TYPE | Deep für tiefe Synths, Acid für 303 und Verwandte, FM für perkussive Bässe, Wide für Reese und Growl, Pluck für gezupfte Bässe und Keys für Orgel und Juno. |
+| 🟢 K2 SOUND | Alle 31 Werksbässe der Reihe nach. SELECT und PRESETS gehen ebenfalls durch die Liste. Oben steht die Engine. |
+| 🟡 K3 FEEL | Auto verwendet die Werkseinstellung. Snap setzt den Anschlag neu an und schaltet das normale Portamento aus. Slide kombiniert Legato und Portamento. Bei der Acid-Engine wählst du Auto, Fast oder Slow für die eigene Slide-Zeit. Die Wahl bleibt beim Durchblättern aktiv. |
+| 🟠 K4 A / B | Links hörst du das Original A, rechts den Kandidaten B. Die Felder unten beziehen sich auf B. |
+
+**Probier den Unterschied** mit Deep → round sub. Halte C4 auf W5 und tippe G4 auf W9 dazu. Vergleiche Snap und Slide. Im Raster verlängerst du bei WRITE eine Note mit gehaltenem Step und K2 bis über den nächsten Einsatz. Bei Acid erzeugt das den Slide. Kürzere Noten trennen die Anschläge. Ein ausdrücklich gesetzter Glide-Trick kann auch bei kurzen Noten gleiten.
+
+**Behalten** geht in B mit SEL. Bei „Edited!“ tippe SEL zur Bestätigung ein zweites Mal. HOME verwirft vorher die Vorschau. Die Übernahme ist ein Klangwechsel samt zugehörigen Effekten. HOME + REC direkt danach macht ihn rückgängig. Deine Steps bleiben erhalten. Locks und Automationen können auf einer anderen Engine anders klingen. Nutze SAVE wie gewohnt für das Projekt.
+
+**HOME + W3** legt im Bereich Band fest, wer die Grundtöne der Akkorde spielt. **HOME + W4** wählt die Klangfarbe. Für eine selbst programmierte Basslinie kannst du Smart Bass ausgeschaltet lassen.
 
 ## Harmony Conductor
 
@@ -91,7 +112,7 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 
 **Beim Spielen** kannst du auf dem Filter von T3 einen Ton auf W5 halten und mit der freien Hand die Karte öffnen. Lass HOME nach dem vollen Balken los und tippe W2. Die gehaltene Taste gehört bis zum Loslassen zu T3. Neu gedrückte Tasten bedienen jetzt Harmony. Mit HOME + W1 kommst du zum Filter zurück. Dort spielst du wieder frei.
 
-**W1, W2 und W3** sind die ersten drei weißen Tasten von links. Die Striche unter W1 zählen die möglichen Rücksprünge. Das Schloss bedeutet, dass es noch keinen Rückweg gibt. Ohne HOME und bei geschlossener Karte bedienen die Tasten wieder die aktuelle Seite. Auf Harmony wählt W1 zum Beispiel Platz 1, wenn er belegt ist, auf Arrange die erste Scene.
+**W1 bis W4** sind die ersten vier weißen Tasten von links. Die Striche unter W1 zählen die möglichen Rücksprünge. Das Schloss bedeutet, dass es noch keinen Rückweg gibt. Ohne HOME und bei geschlossener Karte bedienen die Tasten wieder die aktuelle Seite. Auf Harmony wählt W1 zum Beispiel Platz 1, wenn er belegt ist, auf Arrange die erste Scene.
 
 **Wenn ein Sprung gesperrt ist**, bleibst du auf der bisherigen Seite. Beende eine laufende Aufnahme oder schließe den Akkordeditor mit SEQ. Schließe auch CHORD LEARN vor dem nächsten Sprung. Ein vorgemerkter DROP hat Vorrang. Lass ihn auf der Eins kommen oder brich ihn vorher in Throws mit B11 ab.
 
@@ -100,6 +121,7 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 | W1 | Einen Sprung zurück. Der FM-1 merkt sich die Ausgangsseite und bis zu drei Zwischenstationen. Bei einem weiteren Sprung entfällt die älteste Zwischenstation. |
 | W2 | Harmony mit Akkordfolgen und Kette. |
 | W3 | Band mit Bass, Akkordlage und Scene-Links. |
+| W4 | [Bassklang vergleichen](#bass-auf-t2) auf der gewählten tonalen Spur. |
 | FX | Throws mit den vier Performance-Makros. Die Matrix bleibt über die bisherige Geste erreichbar. |
 | SEL | Live Pitch im Conductor. Die Tasten ändern die Harmonie folgender Spuren. Erneut HOME + SEL führt zurück zur Seite vor diesem Sprung. |
 | ENV | Notes mit dem Stimmenmodus auf Synth-Spuren. Bei Drums die entsprechende Kit-Seite. |
@@ -137,11 +159,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ## 1 · Installieren und zurück
 
-- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.29 steht der Gerätetest noch aus.
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.30 steht der Gerätetest noch aus.
 - **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
   Firmware-Datei griffbereit halten.
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
-  [Standard 0.4.29 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/wegweiser.html)
+  [Standard 0.4.30 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/wegweiser.html)
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
   fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
   die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.

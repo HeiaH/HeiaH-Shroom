@@ -80,3 +80,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.28 | FM-1_16000428 | CFEC1E78 | 143e80485b4d93ced496c07a3d547cf593e4e223 | m-card | HOME und Rückweg · Gerätetest offen |
 | 0.4.29 | FM-1_10000429 | 6CAC4E7B | 7f974774c37fe90137a6975706ad609832df3d6c | Standard | SEQ und Drum Grid · Gerätetest offen |
 | 0.4.29 | FM-1_16000429 | 6CAC4E7B | 7f974774c37fe90137a6975706ad609832df3d6c | m-card | SEQ und Drum Grid · Gerätetest offen |
+| 0.4.30 | FM-1_10000430 | FD9F1251 | eae93704b173d7991845d79901cc13f1ae9f96c4 | Standard | Bassauswahl · Gerätetest offen |
+| 0.4.30 | FM-1_16000430 | FD9F1251 | eae93704b173d7991845d79901cc13f1ae9f96c4 | m-card | Bassauswahl · Gerätetest offen |

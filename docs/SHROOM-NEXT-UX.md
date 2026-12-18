@@ -1,3 +1,5 @@
+0.4.30 · [Bass auf T2](SHROOM-HANDBUCH.md#bass-auf-t2) über HOME + W4. [A/B-Vergleich üben](wegweiser.html#2-4-0) · [Gerätetest offen](hardware-tests/0.4.30-standard.md#bass-am-fm-1).
+
 0.4.29 · [SEQ im Raster](SHROOM-HANDBUCH.md) · [Gerätetest Q1–Q4](hardware-tests/0.4.29-standard.md#seq-am-fm-1) · Auf T2 einmal tippen für PLAY und WRITE. SELECT behält den Modus bei.
 
 0.4.28 · [HOME-Suche](SHROOM-HANDBUCH.md#home-als-schnellzugriff) mit Tastenlicht, Harmony, Band und Rückweg. [Geführte Bedienung](wegweiser.html#0-4-0) · [Gerätetest offen](hardware-tests/0.4.28-standard.md).

@@ -25,6 +25,8 @@ html = html.replace('CAP_COLORS', json.dumps(colors))
 html = html.replace('HOME_PIXELS', pixels('shroom_home.c', 'icon[16][7]', 16))
 html = html.replace('LOCK_PIXELS', pixels('shroom_home.c', 'lock[7]', 1))
 html = html.replace('DRUM_PIXELS', pixels('shroom_drums.c', 'kit_pic[NDRUM][7]', 11))
+bass = (root / 'docs/spielprobe/bass-0430.mp3').read_bytes()
+html = html.replace('src="BASS_DEMO"', 'src="data:audio/mpeg;base64,' + base64.b64encode(bass).decode() + '"')
 images = {}
 for name in sorted(set(re.findall(r"'([@a-z0-9_/-]+)'", html))):
     path = name[1:] if name.startswith('@') else 'shroom_' + (name if '/' in name else 'workshop/' + name)

@@ -13,7 +13,7 @@
 #legend .row,#listen{gap:6px}#legend button,#listen button{padding:7px 10px}
 #journey{margin-top:12px}#count{font:12px monospace}progress{accent-color:var(--mint);flex:1;min-width:40px;width:80px}
 .complete:after{content:' ✓'}#legend .complete,#listen .on{color:#acffcf;border-color:#76cc97}
-#reset{background:none;border:0;color:#abc7be}#song,#changes,#bandSound{display:block;width:100%;height:38px;margin:12px 0 6px}
+#reset{background:none;border:0;color:#abc7be}#song,#changes,#bandSound,#bassSound{display:block;width:100%;height:38px;margin:12px 0 6px}
 #listen button{font-size:12px}#audiohint{font-size:13px;color:#bdd2ca}
 #guide{align-self:start}#steps button.now{border-left:4px solid var(--a)}
 #steps button{min-height:42px}
@@ -83,7 +83,7 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 #how{line-height:1.75}
 @media(max-width:600px){#tree button{gap:4px;padding:10px 5px;font-size:12px}#tree .sig{font-size:14px}#journey button{flex:1 0 42%;justify-content:flex-start}.twigs button{font-size:12px;padding:8px 4px;gap:4px}#guide{min-width:0}}
 </style>
-<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.29</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
+<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.30</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
 <div id="layout"><section id="map"><small>01　/　WÄHLE EINEN WEG</small><h1>Was möchtest du machen?</h1>
 <div id="legend"><b>Mein erster Song</b><p>Baue auf deinem FM-1 einen Song vom ersten Kick bis zum Live-Drop. Bestätige die Schritte selbst. Öffne zwischendurch ein Thema im Baum und kehre mit ↩︎ zurück. Dein Fortschritt bleibt in diesem Browser.</p>
 <div class="row"><button id="resume"></button><progress id="meter" aria-label="Kursfortschritt"></progress><span id="count"></span><button id="reset" aria-label="Fortschritt zurücksetzen">↺</button></div><span id="savehint"></span><div class="row" id="journey"></div>
@@ -97,6 +97,9 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 <audio id="changes" controls preload="metadata" aria-label="Kette von C-Dur nach A-Moll" src="CADENCE"></audio></div>
 <div id="bandDemo" hidden><small>SIMULATOR · SMART BASS + DROP2 · S1 → S2</small>
 <audio id="bandSound" controls preload="metadata" aria-label="Bass und Akkorde beim Scene-Wechsel" src="BAND_DEMO"></audio></div>
+<div id="bassDemo" hidden><small>SIMULATOR · 2 TAKTE JE KLANG · PEGEL ANGEGLICHEN</small>
+<audio id="bassSound" controls preload="metadata" aria-label="Sechs Bassklänge auf derselben Linie" src="BASS_DEMO"></audio>
+<div id="bassChoices" class="row"></div></div>
 <div id="steps"></div><nav><button id="prev">← Zurück</button><span id="pos"></span><button id="next">Weiter →</button></nav><div class="forks"><small>WAS KANN ICH HIER NOCH MACHEN?</small><div class="twigs" id="related"></div><select id="all" aria-label="Alle Themen"></select></div><button id="showall">Alle Schritte anzeigen</button></section></div></main>
 <dialog id="fork" aria-labelledby="subject">
 <div class="row"><button id="return"></button><small id="where"></small></div>
@@ -303,14 +306,24 @@ const course=[
 ['scene6','W6 PLAY','Nach vier Takten mit W6 ins Finale. Hör alle fünf Spuren zusammen und stoppe mit PLAY.']]]
 data.push(['Mein erster Song','#adf2c4',course])
 
+data[2][2].push(['Bässe vergleichen','Wähle T2. In dieser Übung ist acid line der Ausgangsklang. REC und Latch bleiben aus. Stell den Master leise ein.',
+['bass/map','!HOME W4','Halte HOME und tippe die vierte weiße Taste von links. Lass beide los. Alternativ halte HOME bis zum vollen Balken, lass los und suche mit SELECT den Bassschlüssel. Tippe W4.','W4'],
+['bass/original','PLAY','A ist dein bisheriger Klang. Starte mit PLAY eine vorhandene Basslinie oder spiele frei. Auch aus WRITE setzt du hier keine Steps.'],
+['bass/deep','K1','Lass alle Spieltasten los. Drehe K1 auf Deep. B zeigt round sub. Wechsle für einen direkten Vergleich nach je zwei Takten die Gruppe.'],
+['bass/keys','W5','Spiele C auf W5. Die Taste leuchtet. Lass sie los, bevor du weiterdrehst.'],
+['bass/slide','K3','Probiere bei round sub erst Snap, dann Slide. Halte C auf W5 und drücke vor dem Loslassen G auf W9. Mit Slide gleitet die Tonhöhe. Lass beide los.'],
+['bass/compare','K4','Drehe K4 links zu A, rechts zurück zu B. Die Basslinie läuft weiter. HOME beendet den Vergleich mit A.'],
+['bass/fm','K1 K2','Teste FM mit K1 und gehe mit K2 durch die Klänge. Für dieses Beispiel drehe K1 zurück auf Deep. K3 bleibt bei Slide.'],
+['bass/set','SEL','Prüfe B und tippe SEL. Bei Edited! bestätige nur zum Ersetzen noch einmal mit SEL. HOME bricht vorher ab. Zurück im Raster bleiben deine Steps erhalten.']])
+
 const shots=IMAGES
 const $=id=>document.getElementById(id),el=(p,t,f)=>{let b=document.createElement('button');b.innerHTML=t;b.onclick=f;$(p).append(b);return b}
 let [g,j,m]=[0,0,0],controls={}
 const caps=CAP_COLORS, homePixels=HOME_PIXELS.concat(LOCK_PIXELS), drumPixels=DRUM_PIXELS
 const sections='FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC'.split(' ')
-const homeKeys=['W1','W2','W3'], homePanel=sections.concat(homeKeys,'lock')
+const homeKeys=['W1','W2','W3','W4'], homePanel=sections.concat(homeKeys,'lock')
 const groupIcon=['HOME','D1','SEQ','ARP','EDIT','FX','GLO']
-const goalIcon=[['HOME','SEQ','REC','GLO','W1'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ'],['ARP','K4','ARP','ARP','W2','W2','W2','W3','W3'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO','FX'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
+const goalIcon=[['HOME','SEQ','REC','GLO','W1'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ','W4'],['ARP','K4','ARP','ARP','W2','W2','W2','W3','W3'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO','FX'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
 function ink(k){
  const n=sections.indexOf(k)
  if(/^K[1-4]$/.test(k))return caps[k[1]-1]
@@ -389,7 +402,7 @@ function paths(id,a,b,d){
  const neighbors={
   0:[4,1,3,40],1:[23,10,22,4],2:[0,1,11],3:[20,22,10],4:[40,34,37,0],
   10:[11,3,12],11:[10,12,2,54],12:[53,50,11],
-  20:[23,22,3],21:[23,22,20],22:[23,31,20],23:[22,21,30],
+  20:[24,23,22,3],21:[24,23,22,20],24:[21,23,37,43],22:[23,31,20],23:[22,21,30],
   30:[31,32,33,34],31:[30,32,33],32:[41,31,30],33:[34,31,30,40],34:[35,37,36,4],35:[36,38,34],36:[38,37,34,35],37:[38,34,35,4],38:[35,37,53],
   40:[43,4,42,33],41:[32,3,20],42:[40,54,11],43:[40,2,1],
   50:[53,54,51],51:[55,52,53,54],52:[51,50,53],53:[38,50,51,54],54:[50,51,42],55:[34,38,51]
@@ -400,6 +413,7 @@ function paths(id,a,b,d){
  if(im==='nav/nav_band'||im==='nav/nav_bass')related=[37,38,53,34]
  if(a===6&&[2,4].includes(b))related.push(...(buttons.includes('K4')?[31,33]:[30,32]))
  if(a===6&&b===2)related.push(34)
+ if(a===6&&b===1)related.unshift(24)
  if(a===6&&[1,5].includes(b))related.push(23,22)
  if(a===6&&b===6)related.push(54,50)
  if(a===6&&b===7)related.push(...(d<3?[53,54]:[52,51]))
@@ -420,6 +434,10 @@ function paths(id,a,b,d){
  }
 }
 function light(step){
+ const bass=step[0].startsWith('bass/')
+ $('bassDemo').hidden=!bass
+ if(bass)$('device').append($('bassDemo'))
+ else $('bassSound').pause()
  const band=step[0].startsWith('band/')
  $('bandDemo').hidden=!band
  if(band)$('device').append($('bandDemo'))
@@ -430,9 +448,9 @@ function light(step){
  else $('changes').pause()
  const kit=['pads','start','beat'].includes(step[0])
  for(let i=1;i<=11;i++)controls['B'+i].innerHTML=(kit?pic('D'+i):'')+'<span>B'+i+'</span>'
- // The three navigation symbols belong to HOME, never to plain notes or steps.
+ // The four navigation symbols belong to HOME, never to plain notes or steps.
  const focus=step[3],keys=step[1].split(' ')
- const firstMap=['home/home','nav/nav_hold','nav/nav_map'].includes(step[0])
+ const firstMap=['home/home','nav/nav_hold','nav/nav_map','bass/map'].includes(step[0])
  for(const k of homeKeys){
   const mapped=firstMap||k===focus||(keys.includes('!HOME')&&keys.includes(k))
   const glyph=firstMap&&k==='W1'?'lock':k
@@ -533,7 +551,11 @@ course.forEach(([title],i)=>el('journey',symbol(goalIcon[6][i])+title,()=>jump(6
  let a=$('song');a.currentTime=[0,8,16,24,40,48][i];a.play().catch(()=>{$('audiohint').textContent='Starte den Player direkt.'})
 }))
 $('song').ontimeupdate=()=>Array.from($('listen').children).forEach((b,i)=>b.classList.toggle('on',$('song').currentTime>=[0,8,16,24,40,48][i]&&$('song').currentTime<[8,16,24,40,48,64][i]))
-const players=['song','changes','bandSound'].map($)
+;['Round sub','Acid line','DX bass','Reese','Upright','Juno bass'].forEach((name,i)=>el('bassChoices',name,()=>{
+ const a=$('bassSound');a.currentTime=i*4;a.play().catch(()=>{})
+}))
+$('bassSound').ontimeupdate=()=>Array.from($('bassChoices').children).forEach((b,i)=>b.classList.toggle('on',Math.floor($('bassSound').currentTime/4)===i))
+const players=['song','changes','bandSound','bassSound'].map($)
 players.forEach(a=>a.onplay=()=>players.forEach(b=>{if(a!==b)b.pause()}))
 function progress(){
  $('meter').max=total;$('meter').value=done.size
