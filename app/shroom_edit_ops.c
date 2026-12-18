@@ -49,6 +49,11 @@ changed:
     say_no("TARGET CHANGED","edit cancelled");
 }
 
+static void quick_range(char *p,int step,int single)
+{
+    p=num_s(step+1,s_cat(p,single ? " STEP " : " "));
+    if(!single) num_s(step+16,s_cat(p,"-"));
+}
 static void quick_edit(int op)
 {
     int scope=quick_scope(), t=sel_trk();
@@ -58,22 +63,16 @@ static void quick_edit(int op)
     int scene=cur_scene(), at=scope==QE_SCENE ? scene : step_shown(scope==QE_STEP ? ui.held_first : 0);
     int n=quick_size(scope), dest=at;
     if (scope==QE_SCENE && op==QE_CLEAR) { say_no("SCENE","SEL > CLEAR SCENE"); return; }
-    if (scope!=QE_SCENE && at>=tp_len(tpat(t)) && op!=QE_PASTE) { say_no("EMPTY","outside pattern"); return; }
-    /* Do not silently materialise the invisible tail of a partial grid. */
-    if (scope==QE_BAR || scope==QE_ROW) {
-        int len=tp_len(tpat(t));
-        if (at+16>len || (op==QE_DUP && at+16<len && at+32>len)) {
-            say_no("PARTIAL GRID","edit single steps");
-            return;
-        }
+    if(scope!=QE_SCENE) {
+        const char *err=quick_limit(scope,op,at,tp_len(tpat(t)));
+        if(err) { say_no(err,scope==QE_STEP ? "pattern end" : "edit single steps"); return; }
     }
     if (op==QE_DUP) {
         if (scope==QE_SCENE) {
-            for (dest=0;dest<NSCENE && pats.scene[dest].used;dest++) {}
+            dest=quick_next_scene();
             if (dest==NSCENE) { say_no("NO FREE SCENE",0); return; }
         } else {
             dest+=n;
-            if (dest+n>NSTEP) { say_no("NO ROOM","pattern end"); return; }
         }
     }
     quick_clip_t *c=&quick.src;
@@ -109,7 +108,7 @@ static void quick_edit(int op)
     } else {
         end=num_s(quick.pt+1,s_cat(s_cat(end,TRACK_NAME[t])," P"));
         if (scope==QE_ROW) end=s_cat(s_cat(end," "),DL_SOUND_NAME[quick.snd]);
-        end=num_s(scope==QE_STEP ? dest+1 : dest/16+1,s_cat(end,scope==QE_STEP ? " STEP " : " GRID "));
+        quick_range(end,dest,scope==QE_STEP);
         for (int i=0;i<n;i++) {
             unsigned bit=1u<<(scope==QE_STEP ? dest%16 : i);
             const step_t *a=pat_st(&pats,tpat(t),dest+i), *b=&c->data.step[i];
@@ -132,7 +131,7 @@ static void quick_edit(int op)
     else {
         source=num_s(c->pt+1,s_cat(s_cat(source,TRACK_NAME[c->tr])," P"));
         if (scope==QE_ROW) source=s_cat(s_cat(source," "),DL_SOUND_NAME[c->snd]);
-        num_s(scope==QE_STEP ? c->pos+1 : c->pos/16+1,s_cat(source,scope==QE_STEP ? " STEP " : " GRID "));
+        quick_range(source,c->pos,scope==QE_STEP);
     }
     char q[48];
     s_cat(s_cat(s_cat(q,op==QE_CLEAR ? "CLEAR " : op==QE_DUP ? "DUP TO " : "PASTE TO "),quick.target),"?");

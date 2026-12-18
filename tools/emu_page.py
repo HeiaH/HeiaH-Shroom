@@ -76,6 +76,21 @@ def main():
         page = once(page, "</details>\n", "</details>\n" + parts["reader"] + "\n", "the Screen Reader box")
     if "end" in parts:
         page = once(page, "</main>", parts["end"] + "\n</main>", "</main>")
+    # fm1-base combines the two quieter LED levels. Keep HOME's middle
+    # level and map state available for the instrument's own panel.
+    # compose() forwards attach and message only. Expose the frame hook
+    # explicitly from the already imported SHROOM module.
+    app = PAGE.with_name("app.js")
+    app.write_text(once(app.read_text(), 'import * as own from "./app_own.js";',
+                        'import * as own from "./app_own.js";\nexport const homeLights = own.homeLights;',
+                        "instrument module"))
+    worklet = PAGE.with_name("worklet.js")
+    marker = "dimKeys: ex.web_dim_keys()"
+    worklet.write_text(once(worklet.read_text(), marker,
+                            "homeMap: ex.web_home_map(), midKeys: ex.web_mid_keys() >>> 0, " + marker,
+                            "key lights"))
+    page = once(page, "window.emuLast = m;", "window.emuLast = m;\n          "
+                "if (appPart && appPart.homeLights) appPart.homeLights(m);", "frame")
     PAGE.write_text(page)
     print(f"emu      page: fm1-base's, with {', '.join(parts)} from {PARTS.relative_to(ROOT)}")
 

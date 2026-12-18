@@ -4,9 +4,17 @@
 <!-- emu-page: name -->
 SHROOM Next
 <!-- emu-page: description -->
-Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.
+Play SHROOM Next, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.
 <!-- emu-page: head -->
 <style>
+.home-mark, #panel.overview .kit-mark { display: none; }
+#panel.overview .home-mark { display: block; font: bold 15px system-ui; fill: #b7c8c8; }
+#panel.overview .keyface.black { fill: #181f25; }
+#panel.overview .dim .keyface.black { fill: #345251; }
+#panel.overview .medium .keyface.black { fill: #55af96; }
+#panel.overview .lit .keyface.black { fill: #c0ffdd; }
+#panel.overview .medium .home-mark { fill: #6ec7a8; }
+#panel.overview .lit .home-mark { fill: #c0ffdd; }
 .ctl.lit .kit-mark, .ctl.held .kit-mark { stroke: #c2ff76; }
 /* Match the four physical FM-1 caps before the emulator is switched on. */
 .knobface[cx="610"] { fill: #90d4ff; }
@@ -27,7 +35,7 @@ Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: t
 <!-- emu-page: top -->
 <!-- (in the main part: the site's own header is the page's banner, tools/make_pages.py dress) -->
 <header>
-  <h1>LOOM-8</h1>
+  <h1>SHROOM Next</h1>
   <p>a pocket groovebox for the FM-1, in the browser: the same code the FM-1 runs</p>
 </header>
 <!-- emu-page: end -->
@@ -37,8 +45,10 @@ Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: t
     <ul>
       <li><b>SEQ</b> the steps: on a drum track, a black key picks the sound and the white keys are steps 1–16.</li>
       <li>Double-tap <b>SEQ</b> (/) for live pads or chords over the roll. Tap once to return to steps.</li>
-      <li><b>SEQ</b> held, play notes, let go, then press steps: the notes go on them.</li>
-      <li><b>HOME</b> held is the shift key: a step for its tricks, a key for a throw, <b>REC</b> undo, <b>PLAY</b> redo.</li>
+      <li>On tonal tracks hold <b>SEQ</b> to switch between PLAY and WRITE in Steps.</li>
+      <li>Hold <b>HOME</b> until “Release HOME” appears, then let go. Turn K1–K4 for Beat, Bass, Melody or Harmony. If several tracks match, pick a pulsing key.</li>
+      <li>With HOME held or pinned, the first eight black keys select tracks. The last three copy, paste and duplicate. White key 5 clears. Check the target before confirming with <b>SEL</b>. <b>HOME</b> cancels.</li>
+      <li>Hold <b>HOME</b> and press <b>REC</b> to undo or <b>PLAY</b> to redo.</li>
       <li><b>EDIT</b> the sound, <b>ENV</b> envelope and filter, <b>FX</b> sends, <b>LFO</b>, <b>ARP</b> players, <b>GLO</b> mix and master.</li>
       <li><b>PLAY</b> start / stop. <b>REC</b> held while playing records; stopped, a tap starts step record.</li>
       <li><b>SEL</b> the page's list: copy, paste, weave, presets.</li>
@@ -57,7 +67,7 @@ Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: t
     <h2>Keyboard</h2>
     <ul>
       <li>White keys 1–8: <kbd>Q</kbd>–<kbd>I</kbd>, 9–16: <kbd>A</kbd>–<kbd>K</kbd>. Black keys 1–11: <kbd>1</kbd>–<kbd>0</kbd>, <kbd>-</kbd>.</li>
-      <li>Hold <kbd>Esc</kbd> for HOME (the shift key), <kbd>/</kbd> for SEQ (held: play the notes a step will take).</li>
+      <li>Hold <kbd>Esc</kbd> for HOME (the shift key), <kbd>/</kbd> for SEQ.</li>
       <li><kbd>Space</kbd> PLAY, <kbd>Enter</kbd> REC, <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+.</li>
       <li><kbd>↑</kbd> <kbd>↓</kbd> turn SELECT.</li>
       <li><kbd>Tab</kbd> moves through the knobs, buttons and keys; there <kbd>Space</kbd> or <kbd>Enter</kbd> presses the one you are on, and the arrow keys turn a knob.</li>
@@ -66,7 +76,7 @@ Play LOOM-8, a pocket groovebox firmware for the M-VAVE FM-1, in your browser: t
   <div>
     <h2>Saving</h2>
     <p>SAVE keeps your projects in this browser, as the FM-1 keeps them in its memory. Factory reset forgets them.
-      It is the firmware, not a recording: what you hear is LOOM-8 running, at the FM-1's 44.1 kHz.
+      SHROOM Next runs here at the FM-1’s 44.1 kHz.
       The idea of running FM-1 firmware in the browser comes from <a href="https://www.groove-os.com/">Groove OS</a>'s emulator.</p>
   </div>
 </section>

@@ -152,3 +152,6 @@ WEB_EXPORT void lab_throw(int key, int on)
     if (fx >= 0) engine_punch(fx, on != 0, -1);
 }
 WEB_EXPORT void lab_mod(int dest, int offset) { live_mod(dest, offset); }
+
+WEB_EXPORT uint32_t web_home_map(void) { return home_show(); }
+WEB_EXPORT uint32_t web_mid_keys(void) { return mid_keys; }

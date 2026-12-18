@@ -3182,6 +3182,24 @@ int main(void)
         printf("synth_t: %d of %d bytes\n", synth_sizeof(), SYNTH_BYTES);
     }
     mod_env_test();
+    /* Names must survive the parameter ring wrapping and out-of-range bytes. */
+    {
+        uint8_t values[NTP] = {0};
+        const char *names[NMIDI_CC];
+        int ok = 1;
+        values[TP_ENGINE] = EG_MIDI;
+        for (int j = 0; j < NMIDI_CC; ++j) {
+            values[midi_cc_par(0)] = (uint8_t)j;
+            names[j] = tp_info_par(TP_E1, values)->name;
+        }
+        for (int j = 255; j >= 0; --j) {
+            int knob = j % 8, p = knob < 4 ? TP_E1 + knob : TP_X1 + knob - 4;
+            values[midi_cc_par(knob)] = (uint8_t)j;
+            snprintf(num, sizeof num, "cc %d", j % NMIDI_CC);
+            if (strcmp(tp_info_par(p, values)->name, num) || strcmp(names[j % NMIDI_CC], num)) ok = 0;
+        }
+        check("SHROOM: all MIDI CC labels remain valid across knob reads", ok);
+    }
     /* the parameter tables */
     check("every parameter has info and text", 1);
     for (k = 0; k < NTP; k++) {

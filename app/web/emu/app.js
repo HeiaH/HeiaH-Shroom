@@ -19,8 +19,8 @@ function moveStore() {
 
 // what each control does, on hover and for a screen reader (the Buttons list below the panel says the same)
 const TIP = { FX: "Sends and effects", SEL: "The page's list: copy, paste, weave, presets", ENV: "Envelope and filter",
-  LFO: "LFO", EDIT: "The sound", GLO: "Mix, master and setup", HOME: "Arrange; held, the shift key", SAVE: "Save",
-  ARP: "Players: arp, strum, hold", SEQ: "Steps; held, play the notes a step takes", PLAY: "Start / stop",
+  LFO: "LFO", EDIT: "The sound", GLO: "Mix, master and setup", HOME: "Arrange, hold for shortcuts, release at Release HOME to pin", SAVE: "Save",
+  ARP: "Players: arp, strum, hold", SEQ: "Steps, hold to switch PLAY and WRITE, double tap for LIVE", PLAY: "Start / stop",
   REC: "Held: record; stopped, a tap: step record", "OCT-": "An octave down", "OCT+": "An octave up", SELECT: "Page",
   ALGORITHM: "Track", PRESETS: "Next sound", MASTER: "Volume" };
 function tips() {
@@ -80,11 +80,19 @@ function drawKitMarks() {
     const group = keys[key].g;
     const face = group.querySelector(".keyface");
     const cx = Number(face.getAttribute("x")) + Number(face.getAttribute("width")) / 2;
+    const mark = panel.el("text", { x: cx, y: 332, class: "home-mark",
+      "text-anchor": "middle", "pointer-events": "none", "aria-hidden": "true" }, group);
+    mark.textContent = i < 8 ? "T" + (i + 1) : ["COPY", "PASTE", "DUP"][i - 8];
     const [name, d] = kitMarks[i];
     panel.el("path", { d, class: "kit-mark", transform: `translate(${cx-14} 309)`,
       "aria-label": name, stroke: "#dce9ec", "stroke-width": 1.8, fill: "none",
       "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none" }, group);
   });
+}
+
+export function homeLights(m) {
+  $("panel").classList.toggle("overview", !!m.homeMap);
+  for (const k of BLACK_K) keys[k].g.classList.toggle("medium", !!(m.midKeys & (1 << k)));
 }
 
 export function attach() {

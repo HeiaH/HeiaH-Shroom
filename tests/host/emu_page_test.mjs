@@ -14,6 +14,10 @@ check(page.includes("{{") === false, "no placeholder left in the page");
 const read = (f) => existsSync(`${dir}/${f}`) ? readFileSync(`${dir}/${f}`, "utf8") : "";
 check(read("app_own.js").includes("LOOM-8") && read("app.js").includes("app_own.js"), "LOOM-8's app.js on the page");
 check(read("app_worklet.js").includes("resample_worklet.js") && existsSync(`${dir}/parts/resample_worklet.js`), "the worklet has the part resample");
+check(read("app.js").includes("export const homeLights = own.homeLights;") &&
+      read("app_own.js").includes("export function homeLights(") &&
+      read("worklet.js").includes("midKeys: ex.web_mid_keys()") &&
+      page.includes("appPart.homeLights(m)"), "HOME light levels reach the panel");
 const emu = await startEmu(dir, { sampleRate: 48000 });
 emu.run(500);
 const t0 = emu.ex.web_now();

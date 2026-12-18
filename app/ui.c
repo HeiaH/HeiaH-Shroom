@@ -6646,7 +6646,23 @@ static void input(void)
         ui.act_t = plat_ms();
     if (nav_press) return;
     if (home.pinned) {
-        if (ev[EN_SELECT]) home_turn(ev[EN_SELECT]);
+        if (ev[EN_SELECT]) { home.choose=0; home_turn(ev[EN_SELECT]); }
+        for (i=0;i<4;i++) if(ev[EN_K1+i]) {
+            if(i==3) {
+                home.choose=home.pinned=0;
+                home_jump(HOME_HARMONY);
+            } else if(!home_tracks()) {
+                home.pinned=0;
+                say_no("HOME LOCKED","release keys");
+            } else {
+                unsigned candidates=role_keys(i);
+                if(candidates && !(candidates&(candidates-1))) {
+                    home.choose=home.pinned=0;
+                    for(int t=0;t<NTRK;t++) if(candidates & (1u<<BLACK_K[t])) home_track(t);
+                } else home.choose=(uint8_t)(i+1);
+            }
+            return;
+        }
         for (i=0;i<NE;i++) if (i!=EN_SELECT && ev[i]) {
             home.pinned=0;
             say_no("HOME","turn SELECT");
@@ -7077,16 +7093,24 @@ static void leds(void)
         glow=half=mid=k=0;
         level=-1;
         b=(b & (1u<<B_PLAY)) | HOME_BIT;
-        dim=home_tracks() | quick_lights();
+        unsigned upper=home_tracks();
+        unsigned choices=home_candidates(upper);
+        unsigned editing=home.edits;
+        dim=upper | editing;
+        k=home_current(upper);
+        mid=home.filled & ~choices;
+        if(bright) k|=choices;
+        else if(medium) mid|=choices;
+        if(editing & (1u<<BLACK_K[9])) mid|=1u<<BLACK_K[9];
         for (int j=0; j<4; ++j)
             if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
         for (int j=0; j<=B_SEQ; ++j)
             if (j!=B_SAVE && !home_blocked(j,home_instrument())) guides |= 1u<<j;
-        if (home.pinned && target>=HOME_BACK) {
+        if (home.pinned && !home.choose && target>=HOME_BACK) {
             uint32_t m=1u<<WHITE_K[target-HOME_BACK];
-            if (bright) k=m;
-            else if (medium) mid=m;
-        } else if (home.pinned) {
+            if (bright) k|=m;
+            else if (medium) mid|=m;
+        } else if (home.pinned && !home.choose) {
             guides |= 1u<<target;
             b &= ~(1u<<target);
             if (bright) b |= 1u<<target;
@@ -8037,7 +8061,11 @@ void ui_frame(void)
         return;
     }
     int map=home_show();
-    if (map) ui.msg_until=0;
+    if (map) {
+        ui.msg_until=0;
+        home_snapshot();
+        leds();  /* Set home.beat before rendering the same frame. */
+    }
     draw_header();
     if (bass.on) draw_bass();
     else if (map) draw_home_map();
@@ -8050,7 +8078,7 @@ void ui_frame(void)
         }
         draw_footer();
     }
-    leds();
+    if (!map) leds();
     speak();
     ann_tick(plat_ms());
     ui.frame++;

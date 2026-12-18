@@ -98,7 +98,7 @@ tap PLAY
 expect playing 0
 expect homemap 0
 
-# A wrong turn on the map in large type must not edit the sound.
+# A K1 turn on the pinned map goes to T1 and leaves the previous sound intact.
 large 1
 tap ENV
 turn SELECT 1
@@ -114,11 +114,12 @@ shot nav_large.png
 turn K1 1
 expect par3.cut 60
 expect homemap 0
-expect page Filter
+expect trk 1
+expect page Steps
 expect tkmiss 0
 
 # One highlighted white key on the downbeat. W1 (no way back) stays dark.
-# W2/W3/W4 use bits 2/4/6. Upper shortcuts B1-B8 add 173354. Lights off still permits a selection.
+# W2/W3/W4 use bits 2/4/6. B3 stays bright while the white key pulses.
 projnew
 track 3
 bpm 120
@@ -129,22 +130,22 @@ release HOME
 turn SELECT -3
 expect homefocus 9
 bars 1.125
-expect noteleds 4
-expect dimleds 173434
+expect noteleds 36
+expect dimleds 34776538
 bars 0.25
-expect noteleds 0
-expect dimleds 173438
+expect noteleds 32
+expect dimleds 34776542
 bars 0.25
-expect noteleds 0
-expect dimleds 173438
+expect noteleds 32
+expect dimleds 34776542
 bars 0.25
-expect noteleds 0
-expect dimleds 173438
+expect noteleds 32
+expect dimleds 34776542
 turn SELECT 1
 expect homefocus 10
 bars 0.25
-expect noteleds 16
-expect dimleds 173422
+expect noteleds 48
+expect dimleds 34776526
 lights 0
 wait 100
 expect noteleds 0
@@ -166,7 +167,7 @@ expect homefocus 0
 # T1 has no Chord Learn. SAVE is locked, SEQ is available.
 expect homepanel 639
 expect dirty 1
-expect dimleds 173438
+expect dimleds 173436
 shot home_lights.png
 tapkey b1
 expect trk 2
@@ -178,7 +179,7 @@ release HOME
 wait 100
 expect homepanel 895
 # New in 0.4.37: B9 copy, B11 duplicate, W5 clear. Paste stays dark.
-expect dimleds 34776575
+expect dimleds 34776567
 tapkey b4
 expect trk 5
 press HOME

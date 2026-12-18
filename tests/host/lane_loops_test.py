@@ -11,6 +11,9 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
 REVIEWED = {
+    # HOME rejects non-instrument owners (including LANE_CUTS) before using trk.
+    # shroom_home_lights.xy checks that cuts stay intact and never light an empty track.
+    "app/shroom_home.c": {"home_filled": 1},
     # Only checks ownership (instrument track and pattern). Never reads val or
     # indexes by lane.trk. shroom_rhythm.xy keeps a custom slice lane intact.
     "app/shroom_rhythm.c": {"rh_slot": 1, "rhythm_make": 1},
