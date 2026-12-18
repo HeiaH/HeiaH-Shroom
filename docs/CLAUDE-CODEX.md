@@ -1,5 +1,25 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.39 · Spielbares Startbild
+
+[Quellen und Tests](https://github.com/HeiaH/HeiaH-Shroom/tree/f593025c00d770ffaf4d83cd07d15979d656ec54) stimmen in app und tests mit dem lokalen Build-Commit `3bbe6af1f06341820e21c7dd99e62f86bb29fa35` überein. Beide Varianten sind private Testbuilds mit Build-ID `DEE17D8B`. Der öffentliche Installer bleibt unverändert. 0.4.40 ist die nächste freie Kennung.
+
+- **K1 Beat, K2 Bass, K3 Melody** wählen die Rolle zum Vorhören auf weißen und schwarzen Tasten. Bevorzugt werden T1, T2 und T5, bei mehreren Treffern sonst die erste passende Spur. Ohne Treffer gilt die jeweilige Standardspur.
+- **K4 Harmony** spielt auf allen 16 weißen Tasten Stufendreiklänge der Projektskala. Die zuletzt gedrückte weiße Taste bestimmt den Akkord. Loslassen beendet ihn. Ausgabe über CHORD OUT (Vorgabe T4), zum Vorhören bei ausgeschaltetem Ausgang über T3. Keine automatische Übernahme in die Folge.
+- **HOME + W2** öffnet den bisherigen Builder. W1–W8 wählen dort gespeicherte Bausteine und lösen bei laufender Wiedergabe deren Wechsel aus. Im Stand hört man mit W16 die einzelnen Akkorde des gewählten Bausteins durch.
+- **Zur Diskussion** stehen W1–W8 für Stufen, W9–W16 für die Plätze der Folge und bewusstes Eintragen per SEL. Noch keine Umbelegung. Klären, wie Einzelakkorde und mehrteilige Bausteine zusammenpassen und wo die bestehenden Aktionen bleiben.
+
+### Prüfung und Speicher
+
+91 Prüfungen im Startszenario, insgesamt 222 Host-Szenarien und vier Layoutläufe grün. W2 → W5 → W1 in C-Dur ergab D–F–A, G–B–D, C–E–G. Beide Installer gegen die Build-Dateien geprüft, alle vier Einstiege im Browser mit Tastendruck, Loslassen und Sprung ins Ziel geprüft. Ein Test am physischen FM-1 steht aus.
+
+| Variante | Freier Flash | Freies SRAM | SHA-256 der FWSC |
+| --- | ---: | ---: | --- |
+| FM-1_10000439 Standard | 8 252 B | 33 424 B | `cb52d455eae1faf3e2ab68383403924db93f3ac07f770040b94b763e3b3227d0` |
+| FM-1_16000439 m-card | 10 384 B | 33 112 B | `e5bfb2c80a5921454acf17dcc221bd2351c79bf206c99325758c8208958b9dc0` |
+
+Standard verbraucht für diesen Schritt 884 B gegenüber der optimierten Basis mit 9 136 B frei. Das sind 484 B mehr als zunächst geschätzt. Über der gewünschten Reserve von 8 KiB liegen noch 60 B. Vor der Groove-Library erneut messen und Speicher gewinnen. Templates bleiben zurückgestellt.
+
 ## Codex · Nach 0.4.38 · Hilfekarten, HOME und Drum-Namen
 
 **Zum Review auf shroom-next.** Die 29 allgemeinen Hilfekarten samt Generator, Darstellung und zugehöriger Ansage entfallen. Die Steps-Fußzeile zeigt jetzt `HOME map`. Die vorhandenen Regleransagen, SEQ-Hilfe, HOME-Karte, Mixer-Griffe und Arrange-Funktionen bleiben. Eine allein gehaltene unbenutzte Funktionstaste verbraucht nach 900 ms den ausstehenden Tipp. PLAY reagiert wie bisher beim Drücken. Ein langes Halten erzeugt beim Loslassen keinen weiteren Transportbefehl.
