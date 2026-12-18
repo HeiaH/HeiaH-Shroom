@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Aktueller Einstieg ab 0.4.30
+
+**Zuerst [Projektwissen](SHROOM-WISSEN.md), [Kompositionshilfen](SHROOM-RHYTHM.md) und [Quellen](SHROOM-QUELLEN.md) lesen.** Öffentliche Firmware 0.4.31, lokaler Versuch 0.4.32. Die jüngste Arbeit und die Trennung von Instrument und Hilfen haben Vorrang. Auf GitHub sind hierfür nur die Erkenntnisse freigegeben. Der öffentliche Installer bleibt unverändert. Nach dem Weitermachen-Signal gilt die zugehörige Hardwareprobe als vom Nutzer bestanden gemeldet, ohne weitere Protokollabfrage.
+
 ## 0.4.31 · Rollen pro Projekt
 
 Quelle `1bccccf`, Build `E4662F02`. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Bedienung](SHROOM-HANDBUCH.md#rollen-pro-projekt) · [Hardwaretest R1–4](hardware-tests/0.4.31-standard.md#rollen-am-fm-1) offen.
@@ -9,6 +13,12 @@ Quelle `1bccccf`, Build `E4662F02`. [Installer](https://heiah.github.io/HeiaH-Sh
 ## 0.4.30 · Bässe vorhören
 
 Quelle `eae9370`, Build `FD9F1251`. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/) · [Handbuch](SHROOM-HANDBUCH.md#bass-auf-t2) · [BASS1–4](hardware-tests/0.4.30-standard.md#bass-am-fm-1). Geräteproben offen. HOME + W4 und das Suchlicht öffnen den Vergleich. Der Generator ordnet alle 31 Bass-Presets aus sieben Engines nach Klang. Die Vorschau nutzt die Audiokopie. Erst SEL übernimmt in das Projekt mit Undo. Tests in `shroom_bass.xy` und `shroom_nav_map.xy`. Bitte Pegelsprünge, MIDI-CC während der Vorschau, gehaltene externe Noten und Locks bei Engine-Wechsel prüfen. Nächster eigener Schritt sind binäre und triolische Bassbausteine mit gleicher Taktdauer. Zeitbasis, Song und Projektformat blieben in diesem Build unverändert.
+
+---
+
+# Archiv vor 0.4.30
+
+Historische Befunde und frühere Prioritäten. Für neue Entscheidungen den aktuellen Einstieg oben verwenden.
 
 ## 0.4.29 · Vom Versuch ins Gerät
 
