@@ -32,6 +32,7 @@ Aufbau und Regeln: [DOCS-STRUCTURE.md](DOCS-STRUCTURE.md).
 | [SHROOM-PANEL.md](SHROOM-PANEL.md), [SHROOM-LAB.md](SHROOM-LAB.md) | Bedienfeld, Performance-Labor |
 | [SHROOM-BUILDS.md](SHROOM-BUILDS.md) | Versionen, Paketkennungen, Build-Register, Speicherbudget |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md), [hardware-tests/](hardware-tests/) | Hardware-Testprotokolle |
+| [auftraege/](auftraege/README.md) | Auftrags-Briefkasten: Aufträge von Claude an Codex, Status und Abnahme |
 | `QUESTIONS.md` | Abstimmung Claude, Codex, HeiaH (liegt derzeit in PR #8) |
 | [../LICENSING.md](../LICENSING.md) | Lizenzen |
 
