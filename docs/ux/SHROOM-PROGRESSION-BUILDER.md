@@ -97,3 +97,20 @@ Geprüft mit Playwright (Tastatur 1–8 = W1–W8, A–K = W9–W16) und im Quel
 8. Zwei Löschwege in EDIT (W11 Del und HOME+W5). Einer reicht, nach H5 HOME+W5.
 
 **Urteil:** Die Bedienung überzeugt und entspricht den vier Festlegungen. Befunde 1–4 vor der Firmware in der Probe beheben, 5–8 sind Vorgaben für die Umsetzung. Firmware erst, wenn genug Flash frei ist.
+
+## Codex · Nachprüfung der Browserprobe nach Review cec0c70
+
+Die [aktuelle HTML-Datei](SHROOM-Harmony-Build.html) enthält die vier Korrekturen. Die Bilder oben dokumentieren weiterhin den Befund vor der Änderung. Die FM-1-Firmware bleibt bei 0.4.39.
+
+1. **Undo während PLAY.** HOME + REC stellt die Daten wieder her. Der klingende Akkord läuft aus, die nächste Eins bleibt an derselben Stelle. Auch bei einer leeren Folge nach Undo läuft die Uhr weiter. Neue Akkorde setzen auf der nächsten Eins ein.
+2. **EDIT.** W13 heißt Play und startet die Folge. W14 startet die Kette. W15 heißt Stop und stoppt die Wiedergabe.
+3. **Entwurf.** Ersetzt das Laden einen abweichenden, belegten Entwurf, erscheint „DRAFT REPLACED · HOME + REC UNDO“. Im Stand erscheint der Hinweis sofort, während PLAY beim tatsächlichen Wechsel auf der Eins.
+4. **Vormerken.** In EDIT markiert ein Rahmen die vorgemerkte Folge. Die zugehörige Taste blinkt auf jedem Schlag bis zur Übernahme. Bei reduzierter Bewegung bleibt die Markierung konstant. Freie Ziele in BUILD pulsieren unabhängig vom Tempo.
+
+Der [Regressionstest](../../tests/ux/harmony/check_builder.py) prüft in Chromium mit kontrollierter Uhr die Taktgrenzen, den laufenden Ton bei Undo, die Tasten und das Licht. Mit Python, Playwright und Chromium im Projektstamm ausführen.
+
+```sh
+python3 tests/ux/harmony/check_builder.py
+```
+
+Für den FM-1 bleiben die Hinweise 5–8 oben maßgeblich. HOME rastet nur in der Browserprobe ein. Der zweite Löschweg und die getrennten Transporttasten in EDIT gehören zur Probe und sind keine Festlegung für die Firmware.

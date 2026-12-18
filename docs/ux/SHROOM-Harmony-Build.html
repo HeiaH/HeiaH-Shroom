@@ -69,7 +69,11 @@ button:active{transform:translateY(1px)}
 .key.sounding{background:var(--g);box-shadow:inset 0 -3px #4ba877}
 .key.held i{background:#fff}
 .black{pointer-events:none;position:absolute;top:-1px;width:3.85%;height:41%;background:linear-gradient(#111718 60%,#30393a);border:2px solid #111516;box-shadow:0 4px 0 #080a0b,2px 6px 5px #0004;border-radius:0 0 5px 5px;transform:translateX(-50%)}
-.pulse i{animation:pulse var(--pulse,0.6s) ease-in-out infinite}
+.pulse i{animation:pulse 1.6s ease-in-out infinite}
+.slot.queued{outline:2px solid var(--y);outline-offset:-2px}
+.key.queued{box-shadow:inset 0 -6px #ca8b18}
+.key.queued i{background:#956016}
+.keys.beat-flash .queued i{background:#fff7c0;box-shadow:0 0 10px 4px var(--y);transform:scaleX(1.7)}
 @keyframes pulse{50%{background:#27bd70;box-shadow:0 0 11px #43ff9e;transform:scaleX(1.7)}
 }
 .hints{margin:19px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -119,6 +123,7 @@ kbd{color:#fff}
 .intro p{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.pulse i{animation:none;background:#17b16a}
+.keys.beat-flash .queued i,.key.queued i{background:#c48400;box-shadow:none;transform:none}
 }
 </style></head>
 <body><main>
@@ -158,7 +163,7 @@ kbd{color:#fff}
 </footer>
 <details><summary>Bedienung am Rechner und auf dem Touchscreen</summary><p>Die linke Hälfte entspricht <kbd>1 2 3 4 5 6 7 8</kbd>, die rechte <kbd>A S D F G H J K</kbd>. Halte beispielsweise <kbd>2</kbd> gedrückt und tippe <kbd>A</kbd>. Mit Tastatur und Maus kannst du auch <kbd>2</kbd> halten und auf W9 klicken. Mit der Maus allein klickst du erst die Stufe und dann SEL zum Anhängen. Auf dem Touchscreen hältst du mit einem Finger die Stufe und tippst mit dem anderen auf die Position. Auf schmalen Bildschirmen liegen die Hälften untereinander.</p>
 <p><kbd>Enter</kbd> hängt die letzte Stufe an. <kbd>Leertaste</kbd> startet oder stoppt den Transport. HOME schaltet für einen Griff um. HOME + W5 löscht die ausgewählte Position, HOME + REC macht die letzte Änderung rückgängig. REC allein nimmt in dieser Probe nichts auf. Schwarze Tasten sind hier nur Orientierung.</p>
-<p>Im Modus BUILD entspricht jede Position einem Takt. Lücken werden übersprungen. In EDIT kannst du die aktuelle Folge mit W9 in die Kette übernehmen. W1–W8 wählen eine gespeicherte Folge. W14 startet die Kette. Wenn du während der Kette in BUILD wechselst, kannst du den Entwurf getrennt bearbeiten. Zum Abspielen des Entwurfs stoppe die Kette und drücke PLAY. Die Probe vereinfacht Harmony und enthält keine FM-1-Klangbibliothek. Die Tonart gilt in der Probe für alle Folgen.</p>
+<p>Im Modus BUILD entspricht jede Position einem Takt. Lücken werden übersprungen. In EDIT kannst du die aktuelle Folge mit W9 in die Kette übernehmen. W1–W8 laden eine gespeicherte Folge in den Entwurf. Bei laufender Wiedergabe blinkt die gewählte Taste bis zum nächsten Takt. Mit HOME und dann REC holst du den vorherigen Entwurf zurück. W13 spielt den Entwurf, W14 startet die Kette und W15 stoppt die Wiedergabe. Wenn du während der Kette in BUILD wechselst, kannst du den Entwurf getrennt bearbeiten. Zum Abspielen des Entwurfs stoppe die Kette und drücke PLAY. Die Probe vereinfacht Harmony und enthält keine FM-1-Klangbibliothek. Die Tonart gilt in der Probe für alle Folgen.</p>
 </details>
 </main><script>
 'use strict'
@@ -197,7 +202,28 @@ function tone(c,hold=false,track=false){
  if(track)backing=mute;else preview=mute
 }
 function remember(){undo.push(structuredClone({slots,chain,sel,pick}));if(undo.length>48)undo.shift()}
-function restore(){if(!undo.length)return say('NOTHING TO UNDO');halt();({slots,chain,sel,pick}=undo.pop());shown=slots[sel];say('UNDO  ✓')}
+function restore(){
+ if(!undo.length)return say('NOTHING TO UNDO')
+ // Never restart the clock or cut a sounding chord when undoing an edit.
+ const snapshot=undo.pop()
+ slots=snapshot.slots;chain=snapshot.chain;sel=snapshot.sel;pick=snapshot.pick
+ if(!chain[queue])queue=-1
+ if(all&&!chain[part]){part=-1;step=-1;all=chain.length>0}
+ hearIndex=0
+ if(!rolling)shown=slots[sel]||slots.find(Boolean)
+ say('UNDO  ✓')
+}
+function loadPhrase(i){
+ const changed=slots.some(Boolean)&&slots.some((c,j)=>
+  c?.d!==chain[i][j]?.d||c?.s!==chain[i][j]?.s)
+ remember()
+ pick=i
+ slots=structuredClone(chain[i])
+ sel=-1
+ hearIndex=0
+ if(!rolling)shown=slots.find(Boolean)
+ return 'PHRASE '+(i+1)+(changed?'   ·   DRAFT REPLACED   ·   HOME + REC UNDO':'')
+}
 function say(msg){hint=msg;draw()}
 function show(c){shown=c;tone(c)}
 function put(i,c){
@@ -217,7 +243,12 @@ function removeMove(){
  if(!chain[pick])return say('SELECT A PHRASE')
  remember();halt();chain.splice(pick,1);pick=Math.min(pick,chain.length-1);say('REMOVED  ·  HOME + REC   UNDO')
 }
-function halt(){clearTimeout(clock);rolling=false;all=false;backing?.();step=part=queue=-1;beat=0}
+let flashEnd
+function halt(){
+ clearTimeout(clock);clearTimeout(flashEnd)
+ $('keys').classList.remove('beat-flash')
+ rolling=false;all=false;backing?.();step=part=queue=-1;beat=0
+}
 function play(full=false){
  if(full?!chain.length:!slots.some(Boolean))return say(full?'ADD A PHRASE FIRST':'ADD A CHORD FIRST')
  halt();all=full;rolling=true;nextTime=performance.now();tick()
@@ -225,24 +256,39 @@ function play(full=false){
 function tick(){
  if(!rolling)return
  if(!beat){
-  if(queue>=0){remember();pick=queue;queue=-1;slots=structuredClone(chain[pick]);step=-1;all=false;part=-1;sel=-1}
+  let notice=''
+  if(queue>=0){
+   notice=loadPhrase(queue)
+   queue=step=part=-1
+   all=false
+  }
   let source=all?chain[part]:slots
   if(!source||!source.slice(step+1).some(Boolean)){
    if(all){part=(part+1)%chain.length;source=chain[part]}
    step=-1
   }
-  if(!source?.some(Boolean)){halt();return say('STOP')}
-  do{step++}while(!source[step])
-  tone(source[step],false,true);if(!down)shown=source[step]
-  hint=(all?'CHAIN '+(part+1)+'   ·   ':'')+'CHORD '+(step+1)+'   /   1 BAR'
+  if(source?.some(Boolean)){
+   do{step++}while(!source[step])
+   tone(source[step],false,true);if(!down)shown=source[step]
+   hint=notice||((all?'CHAIN '+(part+1)+'   ·   ':'')+'CHORD '+(step+1)+'   /   1 BAR')
+  }else{
+   // Undo can return to an empty draft. Keep time until it has notes again.
+   step=-1
+   if(!down)shown=null
+   hint='EMPTY   ·   ADD A CHORD'
+  }
  }
- displayBeat=beat;draw();beat=(beat+1)%4;nextTime+=60000/+$('tempo').value;clock=setTimeout(tick,Math.max(0,nextTime-performance.now()))
+ const period=60000/+$('tempo').value
+ clearTimeout(flashEnd)
+ $('keys').classList.add('beat-flash')
+ flashEnd=setTimeout(()=>$('keys').classList.remove('beat-flash'),period/3)
+ displayBeat=beat;draw();beat=(beat+1)%4;nextTime+=period;clock=setTimeout(tick,Math.max(0,nextTime-performance.now()))
 }
 function editKey(i){
  if(i<8){
   if(!chain[i])return say('EMPTY   ·   W9 ADD')
   if(rolling){queue=i;return say('CUE '+(i+1)+'   ·   NEXT BAR')}
-  remember();pick=i;slots=structuredClone(chain[i]);sel=-1;hearIndex=0;shown=slots.find(Boolean);return say('PHRASE '+(i+1))
+  return say(loadPhrase(i))
  }
  if(i===8||i===9){
   if(!slots.some(Boolean))return say('EMPTY   ·   EDIT → BUILD')
@@ -300,7 +346,7 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('keyup',e=>release(e.code||e.key.toLowerCase()))
 window.onblur=()=>{cancel();halt();draw()}
-const actions=['Add','Set','Del','Key','Move','Chain','Off','Hear']
+const actions=['Add','Set','Del','Key','Play','Chain','Stop','Hear']
 function draw(){
  const current=slots,a=editing?chain:current,count=a.filter(Boolean).length,
  hot=rolling?(editing?(all?part:-1):(all?-1:step)):-1
@@ -311,7 +357,7 @@ function draw(){
  $('toast').textContent=hint
  $('slots').innerHTML=range(8).map(i=>{
   let p=a[i],c=editing?p?.find(Boolean):p,info=c&&details(c)
-  return '<div class="slot '+(p?'filled ':'')+((editing?pick:sel)===i?'sel ':'')+(hot===i?'on':'')+'"><small>W'+(i+(editing?1:9))+'</small><span>'+(c?(editing?p.filter(Boolean).length+'×':info.r):'·')+'</span><b>'+(c?info.name:'–')+'</b></div>'
+  return '<div class="slot '+(p?'filled ':'')+((editing?pick:sel)===i?'sel ':'')+(hot===i?'on ':'')+(editing&&queue===i?'queued':'')+'"><small>W'+(i+(editing?1:9))+'</small><span>'+(c?(editing?p.filter(Boolean).length+'×':info.r):'·')+'</span><b>'+(c?info.name:'–')+'</b></div>'
  }).join('')
  document.querySelectorAll('.beat i').forEach((el,i)=>el.classList.toggle('lit',rolling&&i===displayBeat))
  $('play').classList.toggle('active',rolling);$('play').textContent=rolling?'■ STOP':'▶ PLAY'
@@ -319,13 +365,14 @@ function draw(){
  $('sel').disabled=editing;$('sel').style.opacity=editing?'.45':'1'
  $('left').textContent=editing?'W1–8   /   PHRASES':'W1–8   /   DEGREES'
  $('right').textContent=editing?'W9–16   /   ACTIONS':'W9–16   /   CHORDS'
- document.body.style.setProperty('--pulse',60/+$('tempo').value+'s')
  buttons.forEach((b,i)=>{
   let left=i<8,j=left?i:i-8,c=editing?(left?chain[j]?.find(Boolean):null):left?chord(i):current[j],v=c&&details(c)
   b.className='key'+(!editing&&left&&(i===0||i===7)?' root':'')+(c&&editing===left?' used':'')+(down?.i===i||home&&i===4?' held':'')+(hot===j&&editing===left?' sounding':'')+(down&&!left&&!slots[j]?' pulse':'')
+  const cued=editing&&queue===i
+  b.classList.toggle('queued',cued)
   b.children[1].textContent=home&&i===4?'Del':editing&&!left?actions[j]:v?(editing?v.name:left?v.r:v.name):'–'
   b.children[2].textContent=home&&i===4?'×':editing?(left?'P'+(i+1):'·'):left?v.name:v?v.r:'·'
-  b.setAttribute('aria-label','W'+(i+1)+' '+b.children[1].textContent+' '+b.children[2].textContent)
+  b.setAttribute('aria-label','W'+(i+1)+' '+b.children[1].textContent+' '+b.children[2].textContent+(cued?' · Next bar':''))
  })
  if($('hints').dataset.state===String(editing))return
  $('hints').dataset.state=String(editing)
