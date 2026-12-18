@@ -63,16 +63,24 @@ static void home_glyph(int i, int x, int y, int size, uint16_t ink)
         for (int c=0; c<7; ++c)
             if (rows[r] & (64>>c)) cv_rect(x+c*size,y+r*size,size,size,ink);
 }
+/* HOME + upper key selects a track by number, independent of its role. */
+static uint32_t home_tracks(void)
+{
+    if (ui.rec_armed || ui.keys) return 0;
+    uint32_t mask=0;
+    for (int t=0; t<NTRK; ++t) mask |= 1u<<BLACK_K[t];
+    return mask;
+}
 static void draw_home_map(void)
 {
     int height=240-HDR_H, t=home_instrument(), active=home.pinned ? home_order[home.focus] : B_HOME;
     uint32_t age=plat_ms()-ui.btn_t[B_HOME];
     int fill=home.pinned || age>=HOME_PIN_MS ? 116 : (int)(age-HOME_OPEN_MS)*116/(HOME_PIN_MS-HOME_OPEN_MS);
-    unsigned blocked=0;
+    unsigned upper=home_tracks(), blocked=0;
     for (int i=0; i<=HOME_BASS; ++i)
         if (home_blocked(i,t)) blocked |= 1u<<i;
     uint32_t body=hash_u(hash_tag(0x484f4d45u+height),blocked | (unsigned)active<<16 |
-                     (unsigned)home.depth<<27 | (unsigned)home.pinned<<30);
+                     (unsigned)home.depth<<27 | (unsigned)home.pinned<<30 | (unsigned)!!upper<<31);
     /* The hold animation only changes the first strip. */
     uint32_t h=hash_u(body,home.pinned ? home.beat : fill);
     if (ui.sig[1]==h) return;
@@ -110,10 +118,13 @@ static void draw_home_map(void)
         for (int i=0; i<16; i++) {
             int on=i+HOME_BACK==active;
             cv_round(1+i*15,164,13,16,2,on ? mint : i<4 && !(blocked>>(i+HOME_BACK)&1) ? gold : K_LINE);
-            if (i && WHITE_K[i]-WHITE_K[i-1]==2) cv_rect(i*15-4,164,8,9,CAP_BLACK);
+            if (i && WHITE_K[i]-WHITE_K[i-1]==2) {
+                cv_rect(i*15-5,164,10,11,CAP_BLACK);
+                if (upper & (1u<<(WHITE_K[i]-1))) cv_rect(i*15-3,164,6,9,blue);
+            }
         }
         for (int i=0; i<home.depth; ++i) cv_rect(11+10*i,155,7,2,active==HOME_BACK ? CAP_BLACK : gold);
-        text_c(120,184,&FONT_XS,home.pinned ? "SELECT    >    TAP" : "HOME  +  TAP",K_TEXT);
+        text_c(120,184,&FONT_XS,!home.pinned ? "HOME  +  TAP" : upper ? "TAP     B1-B8  >  T1-T8" : "TAP KEY",K_TEXT);
         cv_blit(0,(uint32_t)(HDR_H+r0));
         if (progress) break;
     }

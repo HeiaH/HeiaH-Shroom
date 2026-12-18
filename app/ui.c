@@ -7058,18 +7058,21 @@ static void leds(void)
     if (home_show() && proj.lights) {
         int target=home_order[home.focus];
         int bright=home.beat==3, medium=home.beat==2 || home.beat==0;
-        glow=0;
-        b=(b & ((1u<<B_PLAY)|(1u<<B_REC)|(1u<<B_SAVE)|(1u<<B_SEQ))) | HOME_BIT;
-        dim=mid=k=0;
+        /* On the map SEQ means Feel, not the current grid mode. Keep
+         * transport, but don't invite SAVE/REC from the pinned map. */
+        glow=half=mid=k=0;
+        level=-1;
+        b=(b & (1u<<B_PLAY)) | HOME_BIT;
+        dim=home_tracks();
         for (int j=0; j<4; ++j)
             if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
         for (int j=0; j<=B_SEQ; ++j)
-            if (j!=B_SAVE && j!=B_SEQ && !home_blocked(j,home_instrument())) guides |= 1u<<j;
+            if (j!=B_SAVE && !home_blocked(j,home_instrument())) guides |= 1u<<j;
         if (home.pinned && target>=HOME_BACK) {
             uint32_t m=1u<<WHITE_K[target-HOME_BACK];
             if (bright) k=m;
             else if (medium) mid=m;
-        } else if (home.pinned && (target!=B_SEQ || !grid_play(trk))) {
+        } else if (home.pinned) {
             guides |= 1u<<target;
             b &= ~(1u<<target);
             if (bright) b |= 1u<<target;

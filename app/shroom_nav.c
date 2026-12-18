@@ -140,18 +140,16 @@ static void home_jump(int b)
 
 /* HOME + the black key matching the track number. Preserve a return via W1,
  * including when the current page is a list or a WRITE grid. */
-static void start_jump(int i)
+static void home_track(int t)
 {
-    if(i==3) { home_jump(HOME_HARMONY); return; }
     if(!home_ready() || ui.rec_armed || ui.keys) { say_no("HOME LOCKED","finish edit"); return; }
-    const int t=start_track[i];
     if(sel_trk()!=t || ui.page!=P_STEPS || lst.open || seq_live || step_write) {
-        home_save(HOME_BASS+1+i);
+        home_save(HOME_BASS+1+t);
         home_leave();
         track_select(t);
         ui.page=P_STEPS;
     }
-    say(start_name[i],home.depth ? "HOME + W1  BACK" : 0);
+    say(TRACK_NAME[t],home.depth ? "HOME + W1  BACK" : 0);
     ui.msg_kind=AL_DONE;
 }
 /* Swallow the whole gesture including releases. Never forward a wrong key
@@ -190,7 +188,8 @@ static int start_input(uint32_t btn,uint32_t keys)
         int i=home.start-START_BEAT;
         if(home.armed && !(btn & ~HOME_BIT) && fresh && keys==fresh && fresh==(1u<<start_key(i))) {
             home.start=home.armed=0;
-            start_jump(i);
+            if(i==3) home_jump(HOME_HARMONY);
+            else home_track(start_track[i]);
         }
     } else if(down && !keys && !(down & (HOME_BIT | (1u<<B_REC) | (1u<<B_SAVE))) && btn==down && !(down & (down-1u))) {
         /* Experienced users can go straight to an ordinary section. */
@@ -296,8 +295,8 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (!other && fresh)
-        for (int i=0;i<3;i++)
-            if (fresh==(1u<<start_key(i))) { start_jump(i); return 1; }
+        for (int t=0;t<NTRK;t++)
+            if (fresh==(1u<<BLACK_K[t])) { home_track(t); return 1; }
     if (b<0 || (other && b>B_SEQ) ||
         (b==B_SAVE && (pinned || start)) || ui.ask)
         say_no("HOME","choose one target");

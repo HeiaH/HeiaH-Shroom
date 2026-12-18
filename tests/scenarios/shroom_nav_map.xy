@@ -118,7 +118,7 @@ expect page Filter
 expect tkmiss 0
 
 # One highlighted white key on the downbeat. W1 (no way back) stays dark.
-# Bit 2 is W2, bit 4 is W3, bit 6 is W4. Lights off still permits a selection.
+# W2/W3/W4 use bits 2/4/6. Upper shortcuts B1-B8 add 173354. Lights off still permits a selection.
 projnew
 track 3
 bpm 120
@@ -130,24 +130,221 @@ turn SELECT -3
 expect homefocus 9
 bars 1.125
 expect noteleds 4
-expect dimleds 80
+expect dimleds 173434
 bars 0.25
 expect noteleds 0
-expect dimleds 84
+expect dimleds 173438
 bars 0.25
 expect noteleds 0
-expect dimleds 84
+expect dimleds 173438
 bars 0.25
 expect noteleds 0
-expect dimleds 84
+expect dimleds 173438
 turn SELECT 1
 expect homefocus 10
 bars 0.25
 expect noteleds 16
-expect dimleds 68
+expect dimleds 173422
 lights 0
 wait 100
 expect noteleds 0
 expect dimleds 0
 tapkey w2
 expect page Band
+
+
+# Direct taps work even with the search focus still on FX.
+projnew
+lights 1
+track 1
+press HOME
+wait 750
+release HOME
+wait 100
+expect homemap 1
+expect homefocus 0
+# T1 has no Chord Learn. SAVE is locked, SEQ is available.
+expect homepanel 639
+expect dirty 1
+expect dimleds 173438
+shot home_lights.png
+tapkey b1
+expect trk 2
+expect homemap 0
+expect dirty 1
+press HOME
+wait 750
+release HOME
+wait 100
+expect homepanel 895
+expect dimleds 173439
+tapkey b4
+expect trk 5
+press HOME
+wait 750
+release HOME
+tapkey b0
+expect trk 1
+expect drumhits 0
+press HOME
+wait 750
+release HOME
+tapkey w1
+expect page Harmony
+expect homemap 0
+# An unassigned upper key must not play or change tracks from the map.
+press HOME
+wait 750
+release HOME
+tapkey b8
+expect page Harmony
+expect homemap 0
+expect tkmiss 0
+
+
+# A direct track visit returns to the exact instrument page. Check all
+# eight upper keys in both the held and the released HOME gesture.
+projnew
+track 3
+tap ENV
+turn SELECT 1
+expect page Filter
+press HOME
+tapkey b0
+release HOME
+expect trk 1
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b1
+release HOME
+expect trk 2
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b2
+release HOME
+expect trk 3
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b3
+release HOME
+expect trk 4
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b4
+release HOME
+expect trk 5
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b5
+release HOME
+expect trk 6
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b6
+release HOME
+expect trk 7
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+tapkey b7
+release HOME
+expect trk 8
+expect page Steps
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect page Filter
+press HOME
+wait 750
+release HOME
+tapkey b0
+expect trk 1
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b1
+expect trk 2
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b2
+expect trk 3
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b3
+expect trk 4
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b4
+expect trk 5
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b5
+expect trk 6
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b6
+expect trk 7
+expect page Steps
+expect homemap 0
+press HOME
+wait 750
+release HOME
+tapkey b7
+expect trk 8
+expect page Steps
+expect homemap 0
+
+expect drumhits 0
+expect tkmiss 0

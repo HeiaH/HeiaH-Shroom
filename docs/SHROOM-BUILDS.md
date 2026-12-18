@@ -7,7 +7,7 @@ und Patch mit je zwei Stellen (`--release 0.4.8` → `FM-1_10000408`). Ein Buchs
 ## Verfahren
 
 1. In `SHROOM_VERSION` steht die nächste freie Nummer in der Form `X.Y.Z`. Jede Komponente umfasst 0 bis 99 ohne führende Null. Vor einem Release `python3 tools/shroom_version.py check` ausführen. Standard und m-card haben die Präfixe `FM-1_10` und `FM-1_16`. Die Tabelle ist ein historisches Teilverzeichnis. Auch ältere, hier fehlende Nummern nicht wiederverwenden.
-2. Aus einem sauberen Git-Stand mit initialisierten Submodulen beide Varianten vor dem ersten Eintrag bauen. Das Startbild übernimmt APP_VERSION. PRs verwenden die reine Testnummer 0.0.0-pr. Die Webvorschau mit Suffix -next verwendet dieselbe numerische Kennung wie der Kandidat. Deshalb Vorschauen weder als separate Hardwareversion registrieren noch zum Gerätetest verteilen.
+2. Aus einem sauberen Git-Stand mit initialisierten Submodulen beide Varianten vor dem ersten Eintrag bauen. Seit 0.4.34 zeigt der Start keine Version mehr. Vor dem Flashen die Kennung im Installer prüfen. PRs verwenden die reine Testnummer 0.0.0-pr. Die Webvorschau mit Suffix -next verwendet dieselbe numerische Kennung wie der Kandidat. Deshalb Vorschauen weder als separate Hardwareversion registrieren noch zum Gerätetest verteilen.
 3. Build-Logs, FWSC, Ressourcen, ELF, Größenwerte und Prüfsummen je Variante sichern. Dann für jede tatsächlich weitergegebene Variante den Eintrag aus ihrem Log erzeugen. Das Skript prüft den Paketnamen, die Variante, die Kennung und den erfolgreichen Budgetcheck. Es übernimmt den Commit aus dem Log. Bei unbestätigter Herkunft oder mehreren Builds im Log bricht es ab. Die Build-ID kann für Standard und m-card übereinstimmen. Zur Diagnose immer auch die Paketkennung verwenden.
 4. Tags auf den gebauten Quellcommit vor dem Registereintrag setzen. Register ergänzen und SHROOM_VERSION gemeinsam in einem Folgecommit erhöhen. Aufeinanderfolgende CI-Läufe derselben Vorschau sind keine getrennten Releases.
 
@@ -90,3 +90,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.33 | FM-1_16000433 | 1FFA0986 | 08b2dd955d93ba926d6b8b68839df47e393e2e53 | m-card | Ringflug · privater Testbuild |
 | 0.4.34 | FM-1_10000434 | 7D132CF4 | 3408fb2973aef219b9cfe698fa6a40430bdf76af | Standard | Direktstart ohne Animation · privater Testbuild |
 | 0.4.34 | FM-1_16000434 | 7D132CF4 | 3408fb2973aef219b9cfe698fa6a40430bdf76af | m-card | Direktstart ohne Animation · privater Testbuild |
+| 0.4.35 | FM-1_10000435 | C2886A02 | 5e1c5a4d36e4746cc3029acfa602c206fb946cd9 | Standard | Startauswahl und HOME-Griffe · privater Testbuild |
+| 0.4.35 | FM-1_16000435 | C2886A02 | 5e1c5a4d36e4746cc3029acfa602c206fb946cd9 | m-card | Startauswahl und HOME-Griffe · privater Testbuild |
