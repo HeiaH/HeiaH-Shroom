@@ -358,6 +358,7 @@ typedef struct {
     uint8_t hm_out;
     hm_band_t band;                    /* optional HB01 after HC01 */
     hm_chain_t harmony;               /* optional HC01 after the MX01 routes */
+    hm_block_t local[NSCENE];         /* HS01, one independent Builder phrase per scene */
 } settings_t;
 enum { LIVE_TENSION = 114, LIVE_RESOLVE, LIVE_DESTS, LIVE_SOURCES = 52 };
 enum { MIX_ON, MIX_MUTE, MIX_WET };

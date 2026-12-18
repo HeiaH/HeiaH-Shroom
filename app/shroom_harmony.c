@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-/* The fourth EDIT page of the Conductor. The scratch move only becomes part
- * of the project on Add or Replace. Editing never mutates a running chain. */
+/* Build edits the current scene. Library moves enter the independent
+ * project chain only via Add or Replace. */
 static struct {
     hm_block_t edit;
     uint8_t ready, selected, audition, erase, scene;
     uint32_t erase_at;
-    uint8_t build, degree, target, key, out, cue, undo;
+    uint8_t build, degree, target, key, out, cue, undo, owner;
     uint32_t heard;
     hm_block_t previous;
 } harmony;
@@ -19,6 +19,16 @@ static void harmony_init(void)
     harmony.selected = harmony.audition = harmony.erase = 0;
     harmony.edit = proj.harmony.count ? proj.harmony.block[0] :
         (hm_block_t){0, (uint8_t)(seq.brain_key % 12), 0, 1, 0};
+}
+static void build_scene(void)
+{
+    int n=cur_scene();
+    harmony.edit=proj.local[n];
+    if (!harmony.edit.degrees)
+        harmony.edit=(hm_block_t){seq.brain_scale==BS_MINOR ? 2 : 0,seq.brain_key%12,0,2,0};
+    harmony.owner=n;
+    harmony.target=8;
+    harmony.degree=harmony.undo=harmony.audition=harmony.cue=0;
 }
 static int harmony_page(void)
 {

@@ -1057,7 +1057,12 @@ static int settings_pack(void)
     memcpy(io_buf + o.fill + 4, proj.routes, sizeof proj.routes);
     uint32_t end = o.fill + 4 + sizeof proj.routes;
     int band = proj.band.bass || proj.band.voice;
-    for (int j=0;j<NSCENE;j++) band |= proj.band.link[j];
+    unsigned locals=0;
+    for (int j=0;j<NSCENE;j++) {
+        if (proj.local[j].degrees) locals=j+1;
+        band |= proj.band.link[j];
+    }
+    band |= locals;
     if (proj.harmony.count || band || proj.hm_out!=4) {
         /* Keep HC01 byte-for-byte for library-only projects. HC02 adds
          * four degree bytes to each block, leaving the following HB01 intact. */
@@ -1078,6 +1083,15 @@ static int settings_pack(void)
             put32(io_buf+end,0x31304248);
             memcpy(io_buf+end+4,&proj.band,sizeof proj.band);
             end += 4 + sizeof proj.band;
+            /* Keep HC01/HC02 and HB01 intact. Only store through the last
+             * populated scene. Older readers ignore this optional suffix. */
+            if (locals) {
+                unsigned bytes=locals*sizeof(hm_block_t);
+                if (end+4+bytes>sizeof io_buf) return -1;
+                put32(io_buf+end,0x31305348);
+                memcpy(io_buf+end+4,proj.local,bytes);
+                end+=4+bytes;
+            }
         }
     }
     return (int)end;
@@ -1133,6 +1147,15 @@ static int settings_unpack(int n)
                     if (ok == count && tail < (uint32_t)n && io_buf[tail] <= NTRK) proj.hm_out = io_buf[tail];
                     if (ok==count && tail+5+sizeof proj.band<=(uint32_t)n && get32(io_buf+tail+1)==0x31304248) {
                         memcpy(&proj.band,io_buf+tail+5,sizeof proj.band);
+                        unsigned at=tail+5+sizeof proj.band;
+                        if (at+4<=(unsigned)n && get32(io_buf+at)==0x31305348) {
+                            unsigned bytes=n-at-4;
+                            if (bytes<=sizeof proj.local && bytes%sizeof(hm_block_t)==0) {
+                                memcpy(proj.local,io_buf+at+4,bytes);
+                                for (unsigned j=0;j<NSCENE;j++)
+                                    if (!hm_valid(proj.local[j])) proj.local[j]=(hm_block_t){0};
+                            }
+                        }
                         if (proj.band.voice>=HV_COUNT) proj.band.voice=HV_AUTO;
                         if (proj.band.bass>NTRK || proj.band.bass==proj.hm_out) proj.band.bass=0;
                         for (int j=0;j<NSCENE;j++) {
@@ -1906,6 +1929,7 @@ static void harmony_publish(void)
 {
     uint32_t flags=plat_lock();
     seq.hm.out=proj.hm_out;
+    seq.hm.local=proj.local;
     seq.hm.bank=proj.harmony;
     seq.hm.band=proj.band;
     plat_unlock(flags);

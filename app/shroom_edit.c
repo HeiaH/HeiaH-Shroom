@@ -5,7 +5,7 @@ enum { QE_STEP=1, QE_ROW, QE_BAR, QE_SCENE };
 enum { QE_COPY, QE_PASTE, QE_DUP, QE_CLEAR };
 typedef struct {
     uint8_t kind, tr, pt, kit, snd, pos, mod;
-    union { step_t step[16]; scene_t scene; } data;
+    union { step_t step[16]; struct { scene_t scene; hm_block_t local; }; } data;
 } quick_clip_t;
 static quick_clip_t quick_clip;
 static struct {

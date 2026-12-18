@@ -1976,6 +1976,10 @@ static uint32_t bar_end(seq_t *s, int start, const seq_sink_t *o, int *end)
     int t, scene_now = -1;
     for (t = 0; t < NSEQT; t++)
         next[t] = s->ppat[t];
+    /* A manually cued scene takes over at the bar, including its harmony.
+     * Drop song following here, not at key-down: the cue can be cancelled. */
+    if (!start && s->cue < NSCENE && s->cue != s->scene && song_plays(s))
+        s->song_on = 0;
     if (song_plays(s)) {
         const song_t *sg = &s->P->song;
         int k = s->song_pos < sg->len ? s->song_pos : 0;   /* (a start: the slot song_pos names, the UI's pick) */

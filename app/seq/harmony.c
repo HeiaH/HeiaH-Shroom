@@ -14,45 +14,54 @@ static const uint8_t hm_shape[][4] = {
  * Rows are group, minor destination, display title and the actual chords. */
 const char *const hm_style[HM_GROUPS] = {"Jazz", "Soul", "R&B", "Blues", "Rock", "Pop", "EDM", "Film", "Gospel", "Bridge", "Forms"};
 #define HM_LIBRARY(X) \
-    X(0, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M7)) \
-    X(0, 0, "Turn", HC(0,M7),HC(9,7),HC(2,m7),HC(7,7)) \
-    X(0, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
-    X(1, 0, "Down", HC(5,M9),HC(4,m7),HC(2,m9),HC(0,M9)) \
-    X(1, 0, "Back", HC(5,m7),HC(10,7),HC(0,M9)) \
-    X(2, 0, "Slow", HC(9,m9),HC(5,M7),HC(0,M7),HC(7,7)) \
-    X(2, 0, "Loop", HC(2,m9),HC(7,7),HC(4,m7),HC(9,7)) \
-    X(3, 0, "12", HC(0,7),HC(0,7),HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(0,7),HC(7,7),HC(5,7),HC(0,7),HC(7,7)) \
-    X(3, 0, "IV", HC(0,7),HC(5,7),HC(0,7),HC(0,7)) \
-    X(4, 0, "Mixo", HC(0,M),HC(10,M),HC(5,M)) \
-    X(4, 1, "Power", HC(0,power),HC(3,power),HC(5,power),HC(10,power)) \
-    X(5, 0, "Axis", HC(0,M),HC(7,M),HC(9,m),HC(5,M)) \
-    X(5, 0, "Four", HC(9,m),HC(5,M),HC(0,M),HC(7,M)) \
-    X(6, 1, "Lift", HC(0,m),HC(5,M),HC(3,M),HC(10,M)) \
-    X(6, 1, "Fest", HC(0,m),HC(8,M),HC(3,M),HC(10,M)) \
-    X(7, 1, "Wide", HC(0,m),HC(8,M),HC(3,M),HC(5,m)) \
-    X(7, 1, "Dark", HC(0,m),HC(10,M),HC(8,M),HC(7,flat9)) \
-    X(8, 0, "Pass", HC(2,m7),HC(7,7),HC(4,m7),HC(9,7)) \
-    X(8, 0, "Amen", HC(5,M7),HC(5,m7),HC(0,M9)) \
-    X(9, 0, "I", HC(0,M7)) \
-    X(9, 1, "i", HC(0,m9)) \
-    X(9, 0, "V I", HC(7,7),HC(0,M9)) \
-    X(9, 1, "V i", HC(7,flat9),HC(0,m9)) \
-    X(9, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M9)) \
-    X(9, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
-    X(9, 0, "sub I", HC(2,m7),HC(1,7),HC(0,M9)) \
-    X(9, 1, "sub i", HC(2,half),HC(1,7),HC(0,m9)) \
-    X(10, 0, "Vamp", HC(0,M),HC(9,m)) \
-    X(10, 0, "Doo Wop", HC(0,M),HC(9,m),HC(5,M),HC(7,M)) \
-    X(10, 0, "Standard", HC(0,M7),HC(9,m7),HC(2,m7),HC(7,7)) \
-    X(10, 0, "Rag", HC(0,M),HC(9,7),HC(2,7),HC(7,7)) \
-    X(10, 0, "Lydian", HC(0,M),HC(2,M),HC(5,M),HC(0,M)) \
-    X(10, 0, "Ballad", HC(0,M),HC(4,m),HC(5,M),HC(7,M)) \
-    X(10, 0, "Blues 8", HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(7,7),HC(0,7),HC(7,7)) \
-    X(10, 1, "Minor 12", HC(0,m7),HC(0,m7),HC(0,m7),HC(0,m7),HC(5,m7),HC(5,m7),HC(0,m7),HC(0,m7),HC(7,m7),HC(5,m7),HC(0,m7),HC(0,m7))
-#define HM_TITLE(g, minor, name, ...) name "\0"
+    X(m0, 0, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M7)) \
+    X(m1, 0, 0, "Turn", HC(0,M7),HC(9,7),HC(2,m7),HC(7,7)) \
+    X(m2, 0, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
+    X(m3, 1, 0, "Down", HC(5,M9),HC(4,m7),HC(2,m9),HC(0,M9)) \
+    X(m4, 1, 0, "Back", HC(5,m7),HC(10,7),HC(0,M9)) \
+    X(m5, 2, 0, "Slow", HC(9,m9),HC(5,M7),HC(0,M7),HC(7,7)) \
+    X(m6, 2, 0, "Loop", HC(2,m9),HC(7,7),HC(4,m7),HC(9,7)) \
+    X(m7, 3, 0, "12", HC(0,7),HC(0,7),HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(0,7),HC(7,7),HC(5,7),HC(0,7),HC(7,7)) \
+    X(m8, 3, 0, "IV", HC(0,7),HC(5,7),HC(0,7),HC(0,7)) \
+    X(m9, 4, 0, "Mixo", HC(0,M),HC(10,M),HC(5,M)) \
+    X(m10, 4, 1, "Power", HC(0,power),HC(3,power),HC(5,power),HC(10,power)) \
+    X(m11, 5, 0, "Axis", HC(0,M),HC(7,M),HC(9,m),HC(5,M)) \
+    X(m12, 5, 0, "Four", HC(9,m),HC(5,M),HC(0,M),HC(7,M)) \
+    X(m13, 6, 1, "Lift", HC(0,m),HC(5,M),HC(3,M),HC(10,M)) \
+    X(m14, 6, 1, "Fest", HC(0,m),HC(8,M),HC(3,M),HC(10,M)) \
+    X(m15, 7, 1, "Wide", HC(0,m),HC(8,M),HC(3,M),HC(5,m)) \
+    X(m16, 7, 1, "Dark", HC(0,m),HC(10,M),HC(8,M),HC(7,flat9)) \
+    X(m17, 8, 0, "Pass", HC(2,m7),HC(7,7),HC(4,m7),HC(9,7)) \
+    X(m18, 8, 0, "Amen", HC(5,M7),HC(5,m7),HC(0,M9)) \
+    X(m19, 9, 0, "I", HC(0,M7)) \
+    X(m20, 9, 1, "i", HC(0,m9)) \
+    X(m21, 9, 0, "V I", HC(7,7),HC(0,M9)) \
+    X(m22, 9, 1, "V i", HC(7,flat9),HC(0,m9)) \
+    X(m23, 9, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M9)) \
+    X(m24, 9, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
+    X(m25, 9, 0, "sub I", HC(2,m7),HC(1,7),HC(0,M9)) \
+    X(m26, 9, 1, "sub i", HC(2,half),HC(1,7),HC(0,m9)) \
+    X(m27, 10, 0, "Vamp", HC(0,M),HC(9,m)) \
+    X(m28, 10, 0, "Doo Wop", HC(0,M),HC(9,m),HC(5,M),HC(7,M)) \
+    X(m29, 10, 0, "Standard", HC(0,M7),HC(9,m7),HC(2,m7),HC(7,7)) \
+    X(m30, 10, 0, "Rag", HC(0,M),HC(9,7),HC(2,7),HC(7,7)) \
+    X(m31, 10, 0, "Lydian", HC(0,M),HC(2,M),HC(5,M),HC(0,M)) \
+    X(m32, 10, 0, "Ballad", HC(0,M),HC(4,m),HC(5,M),HC(7,M)) \
+    X(m33, 10, 0, "Blues 8", HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(7,7),HC(0,7),HC(7,7)) \
+    X(m34, 10, 1, "Minor 12", HC(0,m7),HC(0,m7),HC(0,m7),HC(0,m7),HC(5,m7),HC(5,m7),HC(0,m7),HC(0,m7),HC(7,m7),HC(5,m7),HC(0,m7),HC(0,m7))
+#define HM_TITLE(id, g, minor, name, ...) name "\0"
 const char hm_titles[] = HM_LIBRARY(HM_TITLE);
 #undef HM_TITLE
-#define HM_ROW(g, minor, name, ...) {g, minor, sizeof((const uint8_t[]){__VA_ARGS__}), (const uint8_t[]){__VA_ARGS__}},
+/* Byte offsets instead of flash pointers. Layout, data and offsets come
+ * from the same rows so the HC01 IDs cannot drift between tables. */
+#define HM_BYTES(id,g,m,name,...) uint8_t id[sizeof((uint8_t[]){__VA_ARGS__})];
+typedef struct { HM_LIBRARY(HM_BYTES) } hm_data_t;
+#undef HM_BYTES
+#define HM_BYTES(id,g,m,name,...) __VA_ARGS__,
+static const uint8_t hm_data[]={ HM_LIBRARY(HM_BYTES) };
+#undef HM_BYTES
+_Static_assert(sizeof hm_data==sizeof(hm_data_t) && sizeof hm_data<=256,"Harmony offsets");
+#define HM_ROW(id,g,minor,name,...) {g,minor,sizeof((uint8_t[]){__VA_ARGS__}),__builtin_offsetof(hm_data_t,id)},
 const hm_move_t hm_moves[] = { HM_LIBRARY(HM_ROW) };
 #undef HM_ROW
 #undef HM_LIBRARY
@@ -72,7 +81,7 @@ uint8_t hm_chord(hm_block_t b, unsigned index)
                            d==4 && b.color>=2 ? H_7 :
                            (d==1 || d==2 || d==5) ? H_m : H_M;
         v = (int)(quality<<4) | ((12*d+5)/7 + (m->minor ? 3 : 0))%12;
-    } else v = m->chord[index % m->count];
+    } else v = hm_data[m->at + index % m->count];
     int q = v >> 4;
     if (b.color && q != H_dim && q != H_half && q != H_flat9 && q != H_power) {
         static const uint8_t colors[][3] = {
@@ -112,6 +121,7 @@ static void hm_end(seq_t *s, const seq_sink_t *o)
 {
     hm_release(s,o);
     s->hm.resolve=0;
+    s->hm.from_scene=0;
     s->hm.active = HM_IDLE;
     s->hm.word = s->hm.prior = 0;
     s->hm.remaining = 0;
@@ -197,10 +207,21 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
 static void hm_tick(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
-    int link = h->scene_pending && h->scene_pending<=NSCENE ?
-        h->band.link[h->scene_pending-1] : HL_KEEP;
     int scene=h->scene_pending;
     h->scene_pending=0;
+    /* A scene change wins over a pending edit. While playing, keep the
+     * cursor on edits, but re-evaluate the old link on last-note removal. */
+    if (h->request==HM_PATCH && (scene || !s->in_bar)) {
+        h->request=0;
+        if (!scene && h->local && s->scene<NSCENE) {
+            const hm_block_t *edit=&h->local[s->scene];
+            if (h->from_scene && edit->degrees) h->run.block[0]=*edit;
+            else if (edit->degrees || h->from_scene) scene=s->scene+1;
+        }
+    }
+    int valid=scene && scene<=NSCENE;
+    const hm_block_t *local=valid && h->local ? &h->local[scene-1] : 0;
+    int link=valid ? h->band.link[scene-1] : HL_KEEP;
     /* A linked launch owns its downbeat, even when the UI has not yet
      * cleared the drop macros. Never transpose the incoming scene. */
     if (scene || h->request) h->resolve=0;
@@ -213,11 +234,19 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
     }
     /* Explicit W13/W14 wins on launch. Scene cues can fall inside a bar. */
     if (!s->in_bar && (h->request == HM_MOVE || h->request == HM_CHAIN)) {
+        h->from_scene=0;
         h->run = h->queued;
         h->active = h->request;
         h->request = 0;
         h->slot = h->pos = 0;
-    } else if (link != HL_KEEP) {
+    } else if (local && local->degrees) {
+        h->request=0;
+        h->run.block[0]=*local;
+        h->run.count=h->from_scene=1;
+        h->active=HM_MOVE;
+        h->slot=h->pos=0;
+    } else if (link != HL_KEEP || (scene && h->from_scene)) {
+        h->from_scene=0;
         h->request=0;
         if (link==HL_CHAIN && h->bank.count) {
             h->run=h->bank;
@@ -232,11 +261,6 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
         }
         h->slot=h->pos=0;
     } else {
-        if (!s->in_bar && h->request==HM_PATCH) {
-            h->request=0;
-            if (!h->queued.block[0].degrees) { hm_end(s,o); return; }
-            h->run=h->queued;
-        }
         if (h->active != HM_MOVE && h->active != HM_CHAIN) return;
         if (--h->left) return;
         ++h->pos;

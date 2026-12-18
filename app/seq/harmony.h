@@ -19,7 +19,7 @@ static inline uint32_t hm_upper(uint32_t notes)
 typedef struct { hm_block_t block[HM_SLOTS]; uint8_t count; } hm_chain_t;
 typedef struct {
     uint8_t group, minor, count;
-    const uint8_t *chord;
+    uint8_t at;
 } hm_move_t;
 extern const hm_move_t hm_moves[];
 extern const char hm_titles[];
@@ -39,6 +39,8 @@ typedef struct { uint8_t bass, voice, link[NSCENE]; } hm_band_t;
 enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH };
 typedef struct {
     /* UI publishes a snapshot under plat_lock. Audio owns the running copy. */
+    const hm_block_t *local;   /* project-owned. Copied at a downbeat, never followed mid-chord */
+    uint8_t from_scene;
     hm_chain_t queued, run, bank;
     hm_band_t band;
     uint8_t scene_pending, bass_track, bass_note;

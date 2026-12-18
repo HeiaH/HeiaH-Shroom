@@ -1,4 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
+static void build_commit(int knob)
+{
+    int n=harmony.owner;
+    if (n!=cur_scene() || recording()) { build_scene(); return; }
+    if (!memcmp(&proj.local[n],&harmony.edit,sizeof harmony.edit)) return;
+    if (!undo_run(U_BUILD,0,n,knob,knob ? UNDO_RUN_MS : 0)) undo.u.a.local[0]=proj.local[n];
+    build_write(n,harmony.edit);
+    mark_dirty();
+}
 static void harmony_turn(int k,int d)
 {
     harmony_init();
@@ -22,6 +31,7 @@ static void harmony_turn(int k,int d)
         default: b->root=(uint8_t)((b->root+12+d)%12); break;
         }
     }
+    if (harmony.build && b->degrees) build_commit(k);
     harmony.audition=harmony.erase=0;
 }
 static void harmony_launch(int chain)
@@ -60,18 +70,6 @@ static void build_hear(int w,unsigned d)
     harmony.heard=notes;
     for(;notes;notes>>=8) seq_preview(&seq,harmony.out,notes&255,1);
 }
-static void build_patch(void)
-{
-    if (!playing()) return;
-    uint32_t f=plat_lock();
-    hm_state_t *h=&seq.hm;
-    if (h->active!=HM_CHAIN && h->request!=HM_CHAIN) {
-        h->queued.count=1;
-        h->queued.block[0]=harmony.edit;
-        h->request=h->active==HM_MOVE ? HM_PATCH : harmony.edit.degrees ? HM_MOVE : HM_IDLE;
-    }
-    plat_unlock(f);
-}
 static void build_remember(void)
 {
     harmony.previous=harmony.edit;
@@ -81,12 +79,11 @@ static void build_put(int i,unsigned degree)
 {
     if (!degree && (i>=8 || !build_at(i))) return;
     if (i>=8) {say_no("FULL","W9-16"); return;}
-    build_remember();
     hm_block_t *b=&harmony.edit;
     harmony.audition=0;
     b->degrees=(b->degrees & ~(15u<<(4*i))) | degree<<(4*i);
     harmony.target=i;
-    build_patch();
+    build_commit(0);
 }
 static void build_key(int w)
 {

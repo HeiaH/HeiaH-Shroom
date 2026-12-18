@@ -17,11 +17,13 @@ static __attribute__((noinline)) void draw_harmony(void)
     for (int i=0;i<proj.harmony.count;i++)
         hash = hash_u(hash,proj.harmony.block[i].root | proj.harmony.block[i].move<<8);
     hash=hash_u(hash,b.degrees);
+    hash=hash_u(hash,harmony.owner);
     hash=hash_u(hash,harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
     if (!begin_main(hash)) return;
     char t[40];
     if (harmony.build) {
-        char *end=s_cat(t,"BUILD ");
+        char *end=num_s(harmony.owner+1,s_cat(t,"S"));
+        end=s_cat(end," BUILD ");
         end=s_cat(end,NOTE_NAME[b.root]);
         end=s_cat(end,m->minor ? "m  " : "  ");
         int d=harmony.key && harmony.key<=8 ? harmony.key :

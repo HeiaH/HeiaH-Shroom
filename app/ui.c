@@ -715,6 +715,7 @@ static void undo_arr(void)                        /* before a change to the song
         return;
     undo.u.a.song = pats.song;
     memcpy(undo.u.a.scene, pats.scene, sizeof pats.scene);
+    memcpy(undo.u.a.local,proj.local,sizeof proj.local);
     memcpy(undo.u.a.weave, pats.weave, sizeof pats.weave);
 }
 /* ---- the Slices page (pages.c slices_on) */
@@ -854,6 +855,15 @@ static int sl_reset(int k)                        /* HOME + a knob: 0 (why is sa
 }
 static void weave_apply(int t);
 static void pattern_pick(int trk, int p);
+/* Publish only the current scene. A cued scene is never an edit target. */
+static void build_write(int n,hm_block_t phrase)
+{
+    uint32_t f=plat_lock();
+    proj.local[n]=phrase;
+    if (playing() && cur_scene()==n && seq.hm.active!=HM_CHAIN && seq.hm.request!=HM_CHAIN)
+        seq.hm.request=HM_PATCH;
+    plat_unlock(f);
+}
 static void do_undo(int redo)
 {
     char t[24];
@@ -862,12 +872,24 @@ static void do_undo(int redo)
         return;
     }
     switch (undo.kind) {
+    case U_BUILD: {
+        hm_block_t was=proj.local[undo.n];
+        build_write(undo.n,undo.u.a.local[0]);
+        undo.u.a.local[0]=was;
+        if (harmony.build) build_scene();
+        num_s(undo.n+1,s_cat(t,"S"));
+        break;
+    }
     case U_QUICK_SCENE: {
         int n=undo.n;
         if (!undo.u.a.scene[0].used && (n==cur_scene() || seq.cue==n)) {
             say_no("UNDO","leave scene first");
             return;
         }
+        hm_block_t was=proj.local[n];
+        build_write(n,undo.u.a.local[0]);
+        undo.u.a.local[0]=was;
+        if (harmony.build) build_scene();
         swap_bytes(&pats.scene[n],&undo.u.a.scene[0],sizeof(scene_t));
         swap_bytes(&pats.scene_mod[n],&undo.rsv,1);
         if (n==cur_scene()) engine_scene(n,playing()?SCENE_BAR:SCENE_NOW);
@@ -955,6 +977,8 @@ static void do_undo(int redo)
             lens_get(&pats, &l);
             meter_fit(&pats, &l, met, pats.song.meter, 0);
         }
+        swap_bytes(proj.local,undo.u.a.local,sizeof proj.local);
+        if (harmony.build) build_scene();
         swap_bytes(pats.scene, undo.u.a.scene, sizeof pats.scene);
         swap_bytes(pats.weave, undo.u.a.weave, sizeof pats.weave);
         {                                        /* the scene playing keeps its patterns and mutes: they are live */
@@ -2094,6 +2118,7 @@ static void scene_go(int n, int when)
     if (!pats.scene[n].used) {
         undo_arr();
         pats.scene[n] = pats.scene[cur];
+        proj.local[n]=proj.local[cur];
         pats.scene[n].used = 1;
         pats.scene_mod[n] = 0;                   /* (a new scene's MOD: none, "-") */
         mark_dirty();
@@ -2149,6 +2174,7 @@ static int scene_hold(int w)
         proj.scene = (uint8_t)from;
     }
     pats.scene[w].used = 0;
+    proj.local[w]=(hm_block_t){0};
     num_s((uint32_t)w + 1u, s_cat(t, "S"));
     say("EMPTY", t);
     return 1;
@@ -3034,11 +3060,7 @@ static void page_turn(int d)
 }
 static void button_down(int b)
 {
-    if (b == B_PLAY) {
-        if (harmony_page() && harmony.build && harmony.edit.degrees && !playing() && !ui.rec_armed && ui.btn==(1u<<B_PLAY))
-            harmony_launch(0);
-        else play_press();
-    }
+    if (b == B_PLAY) play_press();
 }
 static void switch_grid(void)
 {
@@ -3076,6 +3098,7 @@ static void button_up(int b)
         if (b==B_EDIT) {
             build_off();
             harmony.build^=1;
+            if (harmony.build) build_scene();
             return;
         }
         if (harmony.build && b==B_SEL) {
@@ -5494,6 +5517,7 @@ static void act_paste_scene(void)
         return;
     undo_arr();
     pats.scene[n] = pats.scene[src];
+    proj.local[n]=proj.local[src];
     pats.scene[n].used = 1;
     pats.scene_mod[n] = pats.scene_mod[src];
     engine_scene(n, playing() ? SCENE_BAR : SCENE_NOW);
@@ -5825,6 +5849,7 @@ static void act_clear_scene(void)
     int n = ui.ask_arg % NSCENE, to = -1;
     char t[16];
     undo_arr();
+    build_write(n,(hm_block_t){0});
     if (seq.cue == n)
         engine_scene(cur_scene(), SCENE_BAR);    /* (cued: the cue is off) */
     if (n == cur_scene()) {
@@ -6497,6 +6522,10 @@ static void input(void)
     if (bass.on) { bass_input(btn, keys); return; }
     if (home.start && start_input(btn,keys)) return;
     if (harmony.key && (!harmony_page() || btn || !(keys>>WHITE_K[harmony.key-1]&1u))) build_off();
+    if (harmony.build && harmony.owner!=cur_scene()) {
+        build_off();
+        build_scene();
+    }
     if (harmony.cue && seq.hm.request!=HM_MOVE) {
         if (seq.hm.active==HM_MOVE && harmony.cue<=proj.harmony.count) harmony_load(harmony.cue-1);
         harmony.cue=0;
@@ -6548,13 +6577,10 @@ static void input(void)
             }
             if ((i == B_REC || i == B_PLAY) && home_held() && !ui.ask) {
                 home.used = 1;
-                if (i==B_REC && harmony_page() && (harmony.build || harmony.undo)) {
-                    if (harmony.undo) {
-                        harmony.edit=harmony.previous;
-                        harmony.undo=0;
-                        build_patch();
-                        say("UNDO",0);
-                    }
+                if (i==B_REC && harmony_page() && !harmony.build && harmony.undo) {
+                    harmony.edit=harmony.previous;
+                    harmony.undo=0;
+                    say("UNDO",0);
                 } else do_undo(i == B_PLAY);
                 ui.btn_used |= m | 1u << B_HOME;
                 continue;

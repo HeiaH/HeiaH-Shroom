@@ -654,6 +654,8 @@ int app_expect(const char *what, int *got)
         *got = lights_glow ? ((lights_db >> B_PLAY) & 1u) | ((lights_db & LED_PLAY_GREEN) ? 2 : 0) : 0;
     else if (!strcmp(what, "homepanel"))       /* section buttons, no transport */
         *got = (lit_btn | (lights_glow ? lights_db : 0)) & ((1u<<B_PLAY)-1u);
+    else if (!strcmp(what, "saveled"))
+        *got = (int)(lit_btn >> B_SAVE & 1u);
     else if (!strcmp(what, "seqled"))
         *got = (int)(lit_btn >> B_SEQ & 1u);
     else if (!strcmp(what, "noteleds"))

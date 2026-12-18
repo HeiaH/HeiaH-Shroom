@@ -108,11 +108,7 @@ static void home_jump(int b)
     if (b==HOME_HARMONY) {
         harmony_init();
         harmony.build=1;
-        if (!harmony.edit.degrees) {
-            harmony.edit.root=seq.brain_key%12;
-            harmony.edit.move=seq.brain_scale==BS_MINOR ? 2 : 0;
-            harmony.edit.time=2;
-        }
+        build_scene();
     }
     if (b==B_SAVE) {
         track_select(t);

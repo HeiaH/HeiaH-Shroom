@@ -19,6 +19,8 @@ static void quick_apply(void)
         undo_run(U_QUICK_SCENE,0,dest,0,0);
         undo.u.a.scene[0]=pats.scene[dest];
         undo.rsv=pats.scene_mod[dest];
+        undo.u.a.local[0]=proj.local[dest];
+        build_write(dest,c->data.local);
         pats.scene[dest]=c->data.scene;
         pats.scene[dest].used=1;
         pats.scene_mod[dest]=c->mod;
@@ -92,6 +94,7 @@ static void quick_edit(int op)
         c->snd=quick.snd;
         if (scope==QE_SCENE) {
             c->data.scene=pats.scene[scene];
+            c->data.local=proj.local[scene];
             c->mod=pats.scene_mod[scene];
         } else {
             c->kit=!!is_drum(t);

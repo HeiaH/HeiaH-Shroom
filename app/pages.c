@@ -501,7 +501,7 @@ static const char *list_title(void);                /* (below: the list's name, 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
-enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE };
+enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD };
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -513,7 +513,7 @@ static struct {
         struct { trk_t s; cuts_t cut; } sc;          /* U_CUTS: cut, a track's points (v[0] 0: none). PASTE SOUND's
                                                       * U_SOUND (nl 1): its sound and them */
         uint8_t master[NMS];
-        struct { song_t song; scene_t scene[NSCENE]; wvpat_t weave[NPATT]; } a;
+        struct { song_t song; scene_t scene[NSCENE]; wvpat_t weave[NPATT]; hm_block_t local[NSCENE]; } a;
     } u;
 } undo LOOM_CR;
 /* steps being moved (a step held, OCT-/OCT+: ui.c step_move) or just pasted: where they came from and how far they are.
@@ -651,6 +651,48 @@ static void text_c(int32_t cx, int32_t y, const felucca_font_t *f, const char *s
 static void text_r(int32_t xr, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     cv_text(xr - text_w(f, s), y, f, s, c);
+}
+/* Like LOOM-8's compact drawing calls, pass a style as one argument.
+ * Resolve the current theme and large-type faces only at paint time. */
+enum {
+    TX_XS, TX_S, TX_B, TX_L, TX_FXS, TX_FS,
+    INK_TEXT=0, INK_DIM=16, INK_FAINT=32, INK_NOW=48, INK_REC=64,
+    INK_BG=80,
+    TX_CENTER=256, TX_RIGHT=512
+};
+/* Common opaque fills also fit in four registers. */
+#define PAGE_RECT(name, color) \
+    static __attribute__((noinline)) void rect_##name(int x,int y,int w,int h) { cv_rect(x,y,w,h,color); }
+PAGE_RECT(line, K_LINE)
+PAGE_RECT(dim, K_DIM)
+PAGE_RECT(text, K_TEXT)
+PAGE_RECT(now, K_NOW)
+PAGE_RECT(tint, K_TINT)
+PAGE_RECT(faint, K_FAINT)
+#undef PAGE_RECT
+static int32_t page_text(int x,int y,const char *s,unsigned style)
+{
+    const felucca_font_t *f;
+    switch (style&15) {
+    case TX_XS: f=&FONT_XS; break;
+    case TX_S: f=&FONT_S; break;
+    case TX_B: f=&FONT_B; break;
+    case TX_FXS: f=&LFONT_XS; break;
+    case TX_FS: f=&LFONT_S; break;
+    default: f=&LFONT_L;
+    }
+    uint16_t c;
+    switch (style&240) {
+    case INK_DIM: c=K_DIM; break;
+    case INK_FAINT: c=K_FAINT; break;
+    case INK_NOW: c=K_NOW; break;
+    case INK_REC: c=K_REC; break;
+    case INK_BG: c=K_BG; break;
+    default: c=K_TEXT;
+    }
+    if (style&TX_CENTER) x-=text_w(f,s)/2;
+    if (style&TX_RIGHT) x-=text_w(f,s);
+    return cv_text(x,y,f,s,c);
 }
 static int32_t cap_y(int32_t top, int32_t h, const felucca_font_t *f)
 {
@@ -1429,23 +1471,23 @@ static void draw_header(void)
     if (pk >= 0) {                                   /* (first: a pairing waits only so long) */
         int32_t x;
         alert_box(AL_INFO);
-        x = cv_text(AL_X, 4, &FONT_B, "PIN", K_TEXT);
+        x = page_text(AL_X, 4, "PIN", TX_B | INK_TEXT);
         for (int i = 5, v = pk; i >= 0; i--, v /= 10)
             t[i] = (char)('0' + v % 10);
         t[6] = 0;
-        cv_text(x + 8, 4, &FONT_B, t, K_TEXT);
+        page_text(x + 8, 4, t, TX_B | INK_TEXT);
     } else if (ask) {
         alert_box(AL_ASK);
         if (text_w(&FONT_B, ui.ask_q) <= 206)
-            cv_text(AL_X, 4, &FONT_B, ui.ask_q, K_TEXT);
+            page_text(AL_X, 4, ui.ask_q, TX_B | INK_TEXT);
         else if (text_w(&FONT_S, ui.ask_q) <= 208)
-            cv_text(AL_X, 5, &FONT_S, ui.ask_q, K_TEXT);
+            page_text(AL_X, 5, ui.ask_q, TX_S | INK_TEXT);
         else
             text_fit(AL_X, 5, &FONT_XS, ui.ask_q, 232 - AL_X, K_TEXT);
     } else if (cnt && playing()) {
-        int32_t x = cv_text(8, 4, &FONT_B, "Count-in", K_TEXT);
+        int32_t x = page_text(8, 4, "Count-in", TX_B | INK_TEXT);
         num_s((uint32_t)cnt, t);
-        cv_text(x + 8, 4, &FONT_B, t, K_REC);
+        page_text(x + 8, 4, t, TX_B | INK_REC);
         cv_round(222, 8, 9, 9, 4, K_REC);
     } else if (msg) {
         int no = ui.msg_no;
@@ -1491,7 +1533,7 @@ static void draw_header(void)
             }
         }
     } else if (seq.rec_wait && playing()) {      /* recording on the first note: waiting for it */
-        cv_text(8, 4, &FONT_B, "Play a note", K_TEXT);
+        page_text(8, 4, "Play a note", TX_B | INK_TEXT);
         cv_round(222, 8, 9, 9, 4, K_REC);
     } else {
         int32_t r = 232, x = 8, py = LARGE ? 3 : 4, ph = LARGE ? 24 : 17;   /* (large type: taller pills, 30 px) */
@@ -1512,7 +1554,7 @@ static void draw_header(void)
                 cv_round(x, py + ph - mh * ph / HM_H, 5, mh * ph / HM_H, 2, trk_ink(pt));
             x += 9;
             cv_round(x, py, tw, ph, ph / 2, trk_ink(pt));
-            cv_text(x + 5, cap_y(py, ph, &FONT_XS) - 1, &FONT_XS, tn, K_BG);
+            page_text(x + 5, cap_y(py, ph, &FONT_XS) - 1, tn, TX_XS | INK_BG);
             x += tw + 5;
         }
         int32_t end;                                 /* (where the tempo starts, 8 px before it) */
@@ -1527,7 +1569,7 @@ static void draw_header(void)
         if (!LARGE || x + w + 6 + text_w(&LFONT_B, pn) <= end) {
             cv_round(x, py, w, ph, 3, K_DIM);
             cv_round(x + 1, py + 1, w - 2, ph - 2, 2, K_BG);
-            cv_text(x + (LARGE ? 5 : 3), cap_y(py, ph, &FONT_XS) - 1, &FONT_XS, bn, K_DIM);
+            page_text(x + (LARGE ? 5 : 3), cap_y(py, ph, &FONT_XS) - 1, bn, TX_XS | INK_DIM);
             x += w + 6;
         }
         {   /* the page's name (large type: a size down when it would meet the tempo, the battery) */
@@ -1556,7 +1598,7 @@ static void draw_header(void)
             r -= 5;
         }
         r -= text_w(&FONT_S, t);
-        cv_text(r, cap_y(0, HDR_H, &FONT_S), &FONT_S, t, K_TEXT);
+        page_text(r, cap_y(0, HDR_H, &FONT_S), t, TX_S | INK_TEXT);
         r -= 6;
         if (rec) {                                   /* (before the scene: the scene gives way) */
             r -= 10;
@@ -1566,13 +1608,13 @@ static void draw_header(void)
         num_s((uint32_t)cur_scene() + 1u, s_cat(t, "S"));   /* the scene playing, on every page */
         if (r - text_w(&FONT_S, t) >= x + 6) {
             r -= text_w(&FONT_S, t);
-            cv_text(r, cap_y(0, HDR_H, &FONT_S), &FONT_S, t, K_DIM);
+            page_text(r, cap_y(0, HDR_H, &FONT_S), t, TX_S | INK_DIM);
             r -= 6;
         }
         if (ui.dirty && LARGE && r - 8 >= x + 4)    /* large type: unsaved, a dot */
             cv_round(r - 7, HDR_H / 2 - 3, 7, 7, 3, K_DIM);
         else if (ui.dirty && r - text_w(&FONT_XS, "unsaved") >= x + 6)   /* (where it fits: a long name before it) */
-            cv_text(r - text_w(&FONT_XS, "unsaved"), 5, &FONT_XS, "unsaved", K_DIM);
+            page_text(r - text_w(&FONT_XS, "unsaved"), 5, "unsaved", TX_XS | INK_DIM);
     }
     cv_blit(0, 0);
 }
@@ -2847,7 +2889,7 @@ static void knob_tick(const knob_t *k, int32_t x, int32_t w, int32_t y)   /* MOD
         return;
     x += w * (k->mod - 1) / k->max;
     cv_rect(x - 1, y, 4, 11, K_PANEL);
-    cv_rect(x, y + 1, 2, 9, K_TEXT);
+    rect_text(x, y + 1, 2, 9);
 }
 /* a knob's bar (x, w wide, at y): its value's share from the left, or (ctr) from the centre to it */
 static void knob_bar(const knob_t *k, int32_t x, int32_t w, int32_t y, uint16_t c)
@@ -3085,7 +3127,7 @@ static void page_tag(char *t)
             break;
         }
         if (ui.page==P_PLAY2 && sel_trk()==AUX_BRAIN) {
-            s_cat(t,harmony.build ? "HOME+W5 Del   +REC Undo" : "9 Add 10 Set 11 Del 12 Key");
+            s_cat(t,harmony.build ? (LARGE ? "HOME+REC Undo" : "HOME+W5 Del   +REC Undo") : "9 Add 10 Set 11 Del 12 Key");
             break;
         }
         track_crumb(t);
@@ -3130,6 +3172,7 @@ typedef struct {
     char harmony[32], routing[32];
 } brain_steps_head_t;
 
+static void harmony_name(char *text, uint8_t v);
 static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
 {
     static const char *const roman[] = {
@@ -3141,23 +3184,27 @@ static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
     const int degree = (int8_t)seq.brain_deg, root = seq_brain_root(&seq);
     const int source = seq.brain_src == track + 1;
     const uint32_t chord = seq_chord(&seq);
+    const int live = seq.hm.word ? seq.hm.chord : -1;
     plat_unlock(flags);
     const int degrees = __builtin_popcount((unsigned)BRAIN_SCALE[scale]);
     const int mode = source || is_drum(track) ? BM_NO : proj.trk[track].par[TP_BRAIN] % NBM;
     char *end = s_cat(s_cat(s_cat(head->harmony, NOTE_NAME[key]), " "), BS_NAME[scale]);
-    char *numeral = s_cat(end, "   ");
-    end = s_cat(numeral, roman[(degree % degrees + degrees) % degrees]);
-    unsigned thirds = 0;
-    const unsigned bass = chord & 0xFFu;
-    for (uint32_t tones = chord >> 8; tones; tones >>= 8) {
-        const unsigned tone = tones & 0xFFu;
-        if (tone)
-            thirds |= 1u << ((tone + 120u - bass) % 12u);
+    if (live>=0) harmony_name(s_cat(end,"   "),live);
+    else {
+        char *numeral = s_cat(end, "   ");
+        end = s_cat(numeral, roman[(degree % degrees + degrees) % degrees]);
+        unsigned thirds = 0;
+        const unsigned bass = chord & 0xFFu;
+        for (uint32_t tones = chord >> 8; tones; tones >>= 8) {
+            const unsigned tone = tones & 0xFFu;
+            if (tone)
+                thirds |= 1u << ((tone + 120u - bass) % 12u);
+        }
+        if ((thirds & ((1u << 3) | (1u << 4))) == (1u << 3))
+            for (char *c = numeral; c < end; c++)
+                *c = (char)(*c + ('a' - 'A'));
+        note_name(root, s_cat(end, " / "));
     }
-    if ((thirds & ((1u << 3) | (1u << 4))) == (1u << 3))
-        for (char *c = numeral; c < end; c++)
-            *c = (char)(*c + ('a' - 'A'));
-    note_name(root, s_cat(end, " / "));
 
     end = s_cat(s_cat(head->routing, TRACK_NAME[track]), "   ");
     end = s_cat(end, source ? "source" : mode ? FOLLOW_NAME[mode] : "off");
@@ -3240,7 +3287,7 @@ static void draw_tag(void)
             if (i == cue && cue != sc)
                 cv_frame(dx, dy, 5, 5, 1, K_TEXT, K_BG);
         }
-        cv_rect(r - 100, 4 + (ui.scene_pg & 1) * 8, 2, 5, K_TEXT);   /* (the white keys' 16, OCT: marked at the left) */
+        rect_text(r - 100, 4 + (ui.scene_pg & 1) * 8, 2, 5);   /* (the white keys' 16, OCT: marked at the left) */
         e = num_s((uint32_t)sc + 1u, s_cat(q, "scene "));
         if (cue != 0xFF && cue != sc) {              /* a scene cued: to which, when (beats left; the pattern's end) */
             e = num_s((uint32_t)cue + 1u, s_cat(e, " > "));
@@ -3564,12 +3611,12 @@ static int32_t bot_part(int32_t x, int32_t y, const char *s, uint32_t n, const f
             if (draw) {
                 cv_round(x, y, w, BOT_PH, enc ? 7 : 2, K_TEXT);
                 cv_round(x + 1, y + 1, w - 2, BOT_PH - 2, enc ? 6 : 1, K_BG);
-                cv_text(x + pad, cap_y(y, BOT_PH, &FONT_XS) - (s_has_q(b) ? 1 : 0), &FONT_XS, b, K_TEXT);   /* (Q's tail) */
+                page_text(x + pad, cap_y(y, BOT_PH, &FONT_XS) - (s_has_q(b) ? 1 : 0), b, TX_XS | INK_TEXT);   /* (Q's tail) */
             }
             x += w;
             if (i < c) {
                 if (draw)
-                    cv_text(x + 2, cap_y(y, BOT_PH, &FONT_XS), &FONT_XS, "+", K_TEXT);
+                    page_text(x + 2, cap_y(y, BOT_PH, &FONT_XS), "+", TX_XS | INK_TEXT);
                 x += text_w(&FONT_XS, "+") + 4;
             }
             a = i + 1;
@@ -4559,13 +4606,13 @@ static void list_paint(int32_t oy)
                                                   * with no memory there, a row not usable now: dimmed, SEL refuses it) */
         uint16_t fg = on ? K_BG : no ? K_DIM : K_TEXT;
         if (k == LK_HEAD) {                          /* a section's name: small, a rule after it */
-            int32_t e = cv_text(10, cap_y(y, LIST_HH, &FONT_XS) - 1, &FONT_XS, lst.row[i].name, K_DIM);
+            int32_t e = page_text(10, cap_y(y, LIST_HH, &FONT_XS) - 1, lst.row[i].name, TX_XS | INK_DIM);
             if (e + 6 < 226)
-                cv_rect(e + 6, y + LIST_HH / 2, 226 - (e + 6), 1, K_FAINT);
+                rect_faint(e + 6, y + LIST_HH / 2, 226 - (e + 6), 1);
             continue;
         }
         if (k == LK_NOTE) {
-            cv_text(14, ty, &FONT_S, lst.row[i].name, K_DIM);
+            page_text(14, ty, lst.row[i].name, TX_S | INK_DIM);
             continue;
         }
         cv_round(6, y, 222, LIST_RH - 1, 5, on ? K_TEXT : K_PANEL);
@@ -4722,7 +4769,7 @@ static void fb_paint(int32_t oy)
     }
     y = 1 - oy + FB_ROWS * LIST_RH + 2;              /* the picked row's whole name, in two lines */
     if (!cfb.n) {
-        cv_text(14, cap_y(1 - oy, LIST_RH - 1, &FONT_S) - 1, &FONT_S, "no WAVs here", K_DIM);
+        page_text(14, cap_y(1 - oy, LIST_RH - 1, &FONT_S) - 1, "no WAVs here", TX_S | INK_DIM);
         return;
     }
     {
@@ -4746,7 +4793,7 @@ static void fb_paint(int32_t oy)
             if (s[k] == ' ' || s[k - 1] == '_' || s[k - 1] == '-')   /* (at a space, or after _ or -) */
                 cut = k, l1[k] = 0;
         }
-        cv_text(10, y, &FONT_S, l1, K_DIM);
+        page_text(10, y, l1, TX_S | INK_DIM);
         if (s[cut]) {
             const char *rest = s + cut + (s[cut] == ' ');
             fb_fit(10, y + LIST_RH - 2, &FONT_S, rest, 222, K_DIM);
@@ -4859,15 +4906,15 @@ static void arrange_large(const int *mh, const int *amh)
         else
             s_cat(nm, tr == AUX_BRAIN ? "CO" : "TH");
         cv_round(x + 3, y + 3, 20, 17, 4, ink);
-        text_c(x + 13, cap_y(y + 3, 17, &LFONT_S), &LFONT_S, nm, K_BG);
+        page_text(x + 13, cap_y(y + 3, 17, &LFONT_S), nm, TX_FS | INK_BG | TX_CENTER);
         num_s((uint32_t)pt + 1u, s_cat(t, "P"));
         pf = text_w(&FONT_XS, t) <= cw - 28 ? &FONT_XS : &LFONT_S;
         text_c(x + 33, cap_y(y + 3, 17, pf), pf, t, muted ? K_FAINT : K_TEXT);
         if (muted)
-            cv_text(x + 4, y + 20, &LFONT_XS, "mute", K_DIM);
+            page_text(x + 4, y + 20, "mute", TX_FXS | INK_DIM);
         else if (tr < NTRK && kit_slot(tr) >= 0 && seq.kmute[kit_slot(tr)]) {
             s_cat(num_s((uint32_t)__builtin_popcount(seq.kmute[kit_slot(tr)]), t), " off");
-            cv_text(x + 4, y + 20, &LFONT_XS, t, K_DIM);
+            page_text(x + 4, y + 20, t, TX_FXS | INK_DIM);
         }
         if (m > 0)                                   /* its meter: a bar up the cell's right, under the pattern */
             cv_rect(x + cw - 6, y + 32 - 10 * m / AR_MH, 3, 10 * m / AR_MH, ink);
@@ -4875,7 +4922,7 @@ static void arrange_large(const int *mh, const int *amh)
         if (len > 0 && len <= NSTEP) {                /* the pattern's bar: its length of 64 steps, the loop bright */
             int32_t bw = (cw - 8) * len / NSTEP, bx = x + 4, by = y + ch - 5;
             cv_rect(bx, by, cw - 8, 2, K_PANEL2);
-            cv_rect(bx, by, bw, 2, K_LINE);
+            rect_line(bx, by, bw, 2);
             cv_rect(bx + bw * lf / len, by, bw * le / len - bw * lf / len, 2, muted ? K_FAINT : trk_tint(tr));
             if (playing() && !muted)
                 cv_round(bx + (lf == 0 && le == len ? (cw - 10) * (pos % len) / (len > 1 ? len - 1 : 1)
@@ -4952,7 +4999,7 @@ static void draw_arrange(void)
             if (lf == 0 && le == len)
                 cv_rect(52, y + 3, bw, 2, muted ? K_LINE : trk_tint(tr));
             else {                                   /* a cropped loop: bright inside, the rest of the pattern dim */
-                cv_rect(52, y + 3, bw, 2, K_LINE);
+                rect_line(52, y + 3, bw, 2);
                 cv_rect(52 + bw * lf / len, y + 2, bw * le / len - bw * lf / len, 4, muted ? K_FAINT : trk_tint(tr));
             }
         }
@@ -4963,11 +5010,11 @@ static void draw_arrange(void)
                 cv_round(52 + (bw - 3) * (pos % len) / (len > 1 ? len - 1 : 1), y + 1, 3, 6, 1, trk_ink(tr));
         }
         if (muted && !none)                          /* ("-": not a mute, the track stopped) */
-            cv_text(140, y - 5, &FONT_XS, "mute", K_DIM);   /* (centred on its row's line) */
+            page_text(140, y - 5, "mute", TX_XS | INK_DIM);   /* (centred on its row's line) */
         else if (tr < NTRK && kit_slot(tr) >= 0 && seq.kmute[kit_slot(tr)]) {   /* its sounds the scene mutes: how many */
             char ko[12];
             s_cat(num_s((uint32_t)__builtin_popcount(seq.kmute[kit_slot(tr)]), ko), " off");
-            cv_text(140, y - 5, &FONT_XS, ko, K_DIM);
+            page_text(140, y - 5, ko, TX_XS | INK_DIM);
         }
     }
     {                                                /* the MOD track: the scene's MOD pattern ("-" none), its step */
@@ -4982,34 +5029,34 @@ static void draw_arrange(void)
             if (playing() && !muted && seq.mod_pat == m - 1 && ml > 0)
                 cv_round(52 + 82 * (seq.mod_pos % ml) / (ml > 1 ? ml - 1 : 1), y + 1, 3, 6, 1, theme->aux);
         } else
-            text_c(37, y - 3, &FONT_XS, "-", K_FAINT);
+            page_text(37, y - 3, "-", TX_XS | INK_FAINT | TX_CENTER);
         if (muted)
-            cv_text(140, y - 5, &FONT_XS, "mute", K_DIM);   /* (centred on its row's line) */
+            page_text(140, y - 5, "mute", TX_XS | INK_DIM);   /* (centred on its row's line) */
     }
-    cv_rect(168, 4, 1, 112, K_LINE);
-    text_c(204, 8, &FONT_XS, cue == 0xFF || cue == sc ? "scene" : GRID_TEXT[seq.cue_end % 5], K_DIM);
+    rect_line(168, 4, 1, 112);
+    page_text(204, 8, cue == 0xFF || cue == sc ? "scene" : GRID_TEXT[seq.cue_end % 5], TX_XS | INK_DIM | TX_CENTER);
     num_s((uint32_t)sc + 1u, t);
     text_c(204, 24, &FONT_L, t, playing() ? K_NOW : K_TEXT);
     if (cue != 0xFF && cue != sc) {
         num_s((uint32_t)cue + 1u, s_cat(t, "> "));
-        text_c(204, 62, &FONT_B, t, K_TEXT);
+        page_text(204, 62, t, TX_B | INK_TEXT | TX_CENTER);
         if (left >= 0) {                         /* when it comes: the beats left, a bar counting down */
             int span = seq.cue_end == 1 ? (int)seq.bar_len : seq.cue_end == 2 ? meter_beat(pats.song.meter) : (int)seq_bar_six(&pats) * (seq.cue_end == 4 ? 4 : seq.cue_end == 3 ? 2 : 1);
             int beat = meter_beat(meter_of(pats.song.meter)), beats = (left + beat) / beat;
             s_cat(num_s((uint32_t)beats, s_cat(t, "in ")), beats == 1 ? " beat" : " beats");
-            text_c(204, 74, &FONT_XS, t, K_DIM);
+            page_text(204, 74, t, TX_XS | INK_DIM | TX_CENTER);
             cv_rect(180, 87, 48, 2, K_PANEL2);
             cv_rect(180, 87, 48 * (left + 1) / (span > 0 ? span : 16), 2, K_NOW);
         }
     } else if (meter_of(pats.song.meter) != MET_44)   /* (its time signature, 4/4 not said) */
-        text_c(204, 62, &FONT_XS, METER_NAME[meter_of(pats.song.meter)], K_DIM);
+        page_text(204, 62, METER_NAME[meter_of(pats.song.meter)], TX_XS | INK_DIM | TX_CENTER);
     for (int i = 0; i < NSCENE; i++) {               /* the 32 scenes, the white keys' page marked at its left */
         int32_t x = 176 + (i % 8) * 7, y = 92 + (i / 8) * 7;
         cv_round(x, y, 5, 5, 1, pats.scene[i].used ? (i == sc ? K_NOW : K_DIM) : K_LINE);
         if (i == cue && cue != sc)
             cv_frame(x, y, 5, 5, 1, K_TEXT, K_BG);
     }
-    cv_rect(172, 92 + ui.scene_pg * 14, 2, 12, K_DIM);
+    rect_dim(172, 92 + ui.scene_pg * 14, 2, 12);
     main_blit();
 }
 
@@ -5034,7 +5081,7 @@ static void draw_song(void)
     if (!begin_main(h))
         return;
     if (!sg->len) {
-        text_c(120, LY(40, 18), &FONT_B, "No scenes in the song yet", K_TEXT);
+        page_text(120, LY(40, 18), "No scenes in the song yet", TX_B | INK_TEXT | TX_CENTER);
         text_c(120, LY(62, 48), LY(&FONT_S, F_CAP), ui.scene_pg ? "Press a white key to add scene 17-32" : "Press a white key to add scene 1-16", K_DIM);
         main_blit();
         return;
@@ -5044,7 +5091,7 @@ static void draw_song(void)
         int on = seq.song_on && playing() && i == pp;
         if (i == sg->len) {
             cv_frame(x, y, 52, 22, 5, i == cur ? K_SEL : K_LINE, K_BG);
-            text_c(x + 26, y + 3, F_CAP, sg->loop ? "loop" : "stop", K_DIM);
+            page_text(x + 26, y + 3, sg->loop ? "loop" : "stop", TX_FXS | INK_DIM | TX_CENTER);
             continue;
         }
         cv_round(x, y, 52, 22, 5, on || i == cur ? (i == cur ? K_SEL : K_NOW) : K_PANEL);
@@ -5053,19 +5100,19 @@ static void draw_song(void)
         if (on) {                                    /* playing: a bar along its foot fills as it plays, to the step */
             cv_rect(x + 6, y + 17, 40, 3, K_PANEL2);
             if (fill > 0)
-                cv_rect(x + 6, y + 17, fill * 40 / 48, 3, K_NOW);
+                rect_now(x + 6, y + 17, fill * 40 / 48, 3);
         }
         num_s((uint32_t)sg->slot[i].scene + 1u, s_cat(t, "S"));
-        cv_text(x + 6, y + 3, &FONT_B, t, K_TEXT);
+        page_text(x + 6, y + 3, t, TX_B | INK_TEXT);
         if (sg->slot[i].rise)                        /* a riser into it: a wedge rising to its left edge */
             for (int c = 0; c < 5; c++)
-                cv_rect(x - 5 + c, y + 20 - (c * 2 + 2), 1, c * 2 + 2, K_NOW);
+                rect_now(x - 5 + c, y + 20 - (c * 2 + 2), 1, c * 2 + 2);
         num_s((uint32_t)sg->slot[i].rep, t);         /* its bars (the BARS knob names them) */
         text_r(x + 47, y + 4, &FONT_XS, t, on ? K_TEXT : K_DIM);
     }
     if (sg->len >= 16) {
         num_s((uint32_t)sg->len, s_cat(num_s((uint32_t)top + 1u, s_cat(t, "slots ")), " to "));
-        text_r(232, 112, &FONT_XS, t, K_DIM);
+        page_text(232, 112, t, TX_XS | INK_DIM | TX_RIGHT);
     }
     if (seq.cl_on && playing() && seq.cl_slot < sg->len) {   /* a change looping (SEQ + PLAY): into which slot, under
                                                               * the slots shown (four rows: no room, the header said it) */
@@ -5073,7 +5120,7 @@ static void draw_song(void)
         int32_t y = (int32_t)MAIN_H - (int32_t)FONT_XS.h;
         if (y >= 6 + (rows - 1) * 27 + 22 + 2) {
             num_s((uint32_t)seq.cl_slot + 1u, s_cat(t, "looping into slot "));
-            cv_text(8, y, &FONT_XS, t, K_NOW);
+            page_text(8, y, t, TX_XS | INK_NOW);
         }
     }
     main_blit();
@@ -5175,7 +5222,7 @@ static void draw_weave_steps(void)
         return;
     num_s((uint32_t)pats.scene[cur_scene()].weave % NPATT + 1u, s_cat(t, "WEAVE P"));
     if (!LARGE)                           /* (large type: the cells from the top; the knob says the pattern) */
-        cv_text(ST_X + 2, 0, &FONT_XS, t, K_TEXT);
+        page_text(ST_X + 2, 0, t, TX_XS | INK_TEXT);
     for (int i = 0; i < 16; i++) {
         int s = ui.bar % NBAR * 16 + i, in = s < len;   /* (its 64 steps: the bar of the four) */
         const wv_step_t *w = &wp->st[s];
@@ -5319,7 +5366,7 @@ static void draw_drum_grid(int trk)
     if (!begin_main(h))
         return;
 
-    cv_text(5, 0, &LFONT_XS, seq_live ? "PADS" : "STEPS", K_TEXT);
+    page_text(5, 0, seq_live ? "PADS" : "STEPS", TX_FXS | INK_TEXT);
     kit_guide(sound, top+rows*rh);
     if (!LARGE) draw_step_bar_tabs(len, pos >= 0 ? pos / 16 : -1, 174, 0);
     if (show_ticks)
@@ -5450,7 +5497,7 @@ static void draw_piano_roll(int trk)
         char range[24];
         char *end_note = note_name(low, s_cat(range, "KEYS  "));
         note_name(low + NKEYS - 1, s_cat(end_note, " - "));
-        cv_text(5, 0, &LFONT_XS, range, K_TEXT);
+        page_text(5, 0, range, TX_FXS | INK_TEXT);
         if (!none) draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk] / 16 : -1, 174, 0);
     }
     for (int row = 0; row < NKEYS; row++) {
@@ -5465,12 +5512,12 @@ static void draw_piano_roll(int trk)
             cv_rect(x0 - (black ? 8 : 13), y, black ? 6 : 11, rh - 1, black ? K_LINE : K_DIM);
         if (pitch % 12 == 0) {
             note_name(pitch, label);
-            cv_text(5, y - 4, &LFONT_XS, label, K_TEXT);
+            page_text(5, y - 4, label, TX_FXS | INK_TEXT);
         }
         cv_rect(x0, y, end * cw, rh - 1, black ? K_BG : K_PANEL);
     }
     for (int col = 0; col < end; col += 4)
-        cv_rect(x0 + col * cw, top, 1, NKEYS * rh, K_LINE);
+        rect_line(x0 + col * cw, top, 1, NKEYS * rh);
     if (play >= 0 && play < end)
         cv_rect(x0 + play * cw, top, cw, NKEYS * rh, K_NOW_T);
     if (cursor >= 0 && cursor < end)
@@ -5517,7 +5564,7 @@ static void draw_steps_as(void)
         char t[64];                                  /* (a track's name and the 49 characters after it) */
         if (!begin_main(h))
             return;
-        cv_text(12, LY(40, 6), &FONT_L, "No pattern", K_TEXT);   /* (large type: above the sound's row) */
+        page_text(12, LY(40, 6), "No pattern", TX_L | INK_TEXT);   /* (large type: above the sound's row) */
         t[0] = 0;
         s_cat(s_cat(t, TRACK_NAME[sel_trk()]), " is stopped in this scene. Turn KNOB 1 to choose.");
         wrap(12, LY(80, 40), 216, LARGE ? &LFONT_S : &FONT_XS, t, K_DIM);
@@ -5544,8 +5591,8 @@ static void draw_steps_as(void)
         h = hash_u(h, 0xFEu);
         if (!begin_main(h))
             return;
-        text_c(120, 40, &FONT_B, TRACK_NAME[trk], K_TEXT);
-        text_c(120, 62, &FONT_S, "has no steps. Turn ALGORITHM", K_DIM);
+        page_text(120, 40, TRACK_NAME[trk], TX_B | INK_TEXT | TX_CENTER);
+        page_text(120, 62, "has no steps. Turn ALGORITHM", TX_S | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -5744,13 +5791,13 @@ static void draw_steps_as(void)
                 y = ST_Y + (j / 8) * (ST_CH + 4) + ST_CH - 4;
                 x0 = k == 0 ? x + 3 : x - 2;
                 x1 = last || j == 15 || j % 8 == 7 || sj == plen - 1 ? x + ST_CW - 5 : x + ST_CW;
-                cv_rect(x0, y, x1 - x0, 2, K_DIM);   /* rows 42-43, under the marks */
+                rect_dim(x0, y, x1 - x0, 2);   /* rows 42-43, under the marks */
                 if (!last && (j == 15 || sj == plen - 1))   /* it goes on: past the bar, or round to the start */
                     for (int q = 0; q < 3; q++)
-                        cv_rect(x + ST_CW - 5 + q, y - 2 + q, 1, 6 - 2 * q, K_TEXT);
+                        rect_text(x + ST_CW - 5 + q, y - 2 + q, 1, 6 - 2 * q);
                 if (k && (j == 0 || sj == 0))     /* it came from another bar (or round from the end) */
                     for (int q = 0; q < 3; q++)
-                        cv_rect(x + q, y - 2 + q, 1, 6 - 2 * q, K_TEXT);
+                        rect_text(x + q, y - 2 + q, 1, 6 - 2 * q);
             }
         }
     }
@@ -5789,7 +5836,7 @@ static void pic_wave(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
     int32_t dx = 40, dy = 22, ww = w - dx;
     float amp = (float)(h - dy - 6) / 2.0f, cy0 = (float)(y0 + h) - amp - 3.0f;
     if (wt_missing(t)) {                             /* (the installer writes them after an update) */
-        text_c(x0 + w / 2, y0 + h / 2 - 8, &FONT_XS, GET_SOUNDS + (LARGE ? 8 : 0), K_DIM);
+        page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
         return;
     }
     for (int fr = WT_PIC - 1; fr >= 0; fr--) {    /* (16 waves in the stack: the table's 8 frames and the crossfades
@@ -5844,7 +5891,7 @@ static void pic_organ(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
         cv_round(x, y0, bw, bh, 3, K_PANEL2);
         cv_round(x, y0, bw, v, 3, k == 1 ? K_NOW : K_DIM);
         cv_rect(x + 3, y0 + v - 4, bw - 6, 2, K_BG);        /* the bar's handle */
-        text_c(x + bw / 2, y0 + bh + 4, &LFONT_XS, FT[k], K_DIM);   /* (12 px always: 27 px apart) */
+        page_text(x + bw / 2, y0 + bh + 4, FT[k], TX_FXS | INK_DIM | TX_CENTER);   /* (12 px always: 27 px apart) */
     }
     {
         float a = amt > 1 ? (float)f * 0.012f * (float)rate : 0.0f;   /* (rate 1..8: 0.5 .. 8 Hz, drawn slower) */
@@ -5856,7 +5903,7 @@ static void pic_organ(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
         }
         cv_linef((float)rx - fm_sin_turns(a + 0.25f) * r, (float)ry - fm_sin_turns(a) * r * 0.4f,
                  (float)rx + fm_sin_turns(a + 0.25f) * r, (float)ry + fm_sin_turns(a) * r * 0.4f, K_NOW, 2.0f);
-        text_c(rx, y0 + bh + 4, &LFONT_XS, "rotor", K_DIM);
+        page_text(rx, y0 + bh + 4, "rotor", TX_FXS | INK_DIM | TX_CENTER);
     }
 }
 static float knit_y(float fr, const uint8_t *p, int osc2);
@@ -5870,7 +5917,7 @@ static void pic_knit(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
     int n = p[TP_E3] < 1 ? 1 : p[TP_E3] > 7 ? 7 : p[TP_E3], on = p[TP_X2] > 0;
     float det = (float)p[TP_E2] / 127.0f, amp = (float)h / 6.0f, fan = (float)p[TP_E4] / 127.0f * ((float)h / 2.0f - amp - 2.0f);
     float ratio = fm_exp2f(((float)clampi((int)p[TP_X1] - 64, -24, 24) + (float)((int)p[TP_O2FINE] - 64) * 0.01f) * (1.0f / 12.0f));
-    cv_rect(x0, y0 + h / 2, w, 1, K_LINE);
+    rect_line(x0, y0 + h / 2, w, 1);
     for (int k = 0; k < 2; k++) {                    /* the other oscillator first, the page's on top */
         if ((k == 0) == (o2 != 0)) {                 /* osc 1: its voices, the centre one last */
             for (int j = n - 1; j >= 0; j--) {
@@ -5903,7 +5950,7 @@ static void pic_acid(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
     const float g = 0.03f + 0.25f * cut * cut + 0.2f * env, q = 2.0f - 1.85f * res;
     float lo = 0.0f, bp = 0.0f;
     pen_t pe = {0}, pn = {0};
-    cv_rect(x0, y0 + h / 2, w, 1, K_LINE);
+    rect_line(x0, y0 + h / 2, w, 1);
     for (int32_t x = 0; x <= w; x++) {               /* the decay: from the top, falling over 0.2 .. 2 s */
         float t = (float)x / (float)w;
         pen_to(&pe, (float)(x0 + x), (float)(y0 + 4) + (float)(h - 8) * (1.0f - fm_expf(-t * (5.0f - 4.0f * dec))), K_LINE);
@@ -5943,7 +5990,7 @@ static void pic_multi(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
             root[g->root >> 5] |= 1u << (g->root & 31);
     }
     if (!in || !n) {
-        text_c(x0 + w / 2, y0 + h / 2 - 6, &FONT_S, in ? "reading" : "no instrument", K_DIM);
+        page_text(x0 + w / 2, y0 + h / 2 - 6, in ? "reading" : "no instrument", TX_S | INK_DIM | TX_CENTER);
         return;
     }
     const int all = ms_inst_regions(in);
@@ -5961,11 +6008,11 @@ static void pic_multi(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
     {
         const int32_t rw = text_w(&FONT_XS, t);
         text_fit(x0, y0 + 2, &FONT_B, ms_inst_name(in), w - rw - 8, K_TEXT);
-        text_r(x0 + w, y0 + 5, &FONT_XS, t, K_DIM);
+        page_text(x0 + w, y0 + 5, t, TX_XS | INK_DIM | TX_RIGHT);
     }
     {   /* the range bar: the instrument's notes of 128, the keyboard's four octaves over it */
         const int32_t by = y0 + 22, v0 = KEY_BASE + ui.oct * 12 - (KEY_BASE + ui.oct * 12) % 12 - 12;
-        cv_rect(x0, by, w, 2, K_LINE);
+        rect_line(x0, by, w, 2);
         cv_rect(x0 + lo * w / 128, by, ((hi + 1) - lo) * w / 128 > 1 ? ((hi + 1) - lo) * w / 128 : 1, 2, K_DIM);
         cv_rect(x0 + (v0 < 0 ? 0 : v0) * w / 128, by - 1, 48 * w / 128, 1, K_NOW);
         lo = v0 < 0 ? 0 : v0;
@@ -5985,11 +6032,11 @@ static void pic_multi(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
             if (!blk && pass == 0) {
                 cv_rect(kx + wi * ww, ky, ww - 1, kh, lit ? K_NOW : K_TINT);
                 if (rt)
-                    cv_rect(cx - 1, ky + kh + 3, 2, 2, K_DIM);
+                    rect_dim(cx - 1, ky + kh + 3, 2, 2);
             } else if (blk && pass == 1) {
                 cv_rect(cx - bw / 2, ky, bw, bh, lit ? K_NOW : K_LINE);
                 if (rt)
-                    cv_rect(cx - 1, ky + kh + 3, 2, 2, K_DIM);
+                    rect_dim(cx - 1, ky + kh + 3, 2, 2);
             }
             wi += !blk;
         }
@@ -6038,7 +6085,7 @@ static void pic_cane(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
         }
         for (int k = 0; k < 4 + (int)((1.0f - tb) * 20.0f); k++) {
             r = r * 1664525u + 1013904223u;
-            cv_rect(x0 + 2 + (int32_t)((r >> 8) % 26u), (int32_t)cy - 10 + (int32_t)((r >> 20) % 20u), 2, 2, K_DIM);
+            rect_dim(x0 + 2 + (int32_t)((r >> 8) % 26u), (int32_t)cy - 10 + (int32_t)((r >> 20) % 20u), 2, 2);
         }
     } else if (md == 4) {                            /* the bell, its clapper swinging, its rings */
         float bx = (float)(x0 + w / 2), sw = 3.0f * fm_sin_turns((float)f * 0.05f);
@@ -6055,8 +6102,8 @@ static void pic_cane(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
         cv_dotf(bx + sw, (float)(y0 + h - 10), 3.5f, K_DIM);
         for (int k = 0; k < 1 + (int)(tb * 4.0f); k++) {
             float rr = 46.0f + (float)((int)(f * 2u + (uint32_t)k * 9u) % 36);
-            cv_rect((int32_t)(bx + rr), y0 + h / 2 - 4, 1, 8, K_FAINT);
-            cv_rect((int32_t)(bx - rr), y0 + h / 2 - 4, 1, 8, K_FAINT);
+            rect_faint((int32_t)(bx + rr), y0 + h / 2 - 4, 1, 8);
+            rect_faint((int32_t)(bx - rr), y0 + h / 2 - 4, 1, 8);
         }
     } else {                                         /* the drum: its head, the ripples a strike sends */
         float dx = (float)(x0 + w / 2), dy = (float)(y0 + 26), ex = 60.0f, ey = 12.0f;
@@ -6108,7 +6155,7 @@ static void pic_voile(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
     }
     for (int k = 0; k < p[TP_E4] / 3; k++) {
         r = r * 1664525u + 1013904223u;
-        cv_rect(x0 + (int32_t)((r >> 8) % (uint32_t)w), y0 + h - 4 - (int32_t)((r >> 20) % 24u), 2, 2, K_DIM);
+        rect_dim(x0 + (int32_t)((r >> 8) % (uint32_t)w), y0 + h - 4 - (int32_t)((r >> 20) % 24u), 2, 2);
     }
 }
 /* the sample engine: the sample's waveform (each column its lowest and highest), the region that plays bright,
@@ -6241,7 +6288,7 @@ static __attribute__((noinline)) void smp_col(int32_t x0, int32_t x, int32_t cy,
 }
 static __attribute__((noinline)) void smp_none(int32_t xm, int32_t cy, int idx)   /* (the three sample pictures') */
 {
-    text_c(xm, cy - 16, &FONT_S, smp_name(idx), K_DIM);
+    page_text(xm, cy - 16, smp_name(idx), TX_S | INK_DIM | TX_CENTER);
     const char *m = smp_missing(idx);            /* (large type without its faces: the widest reaches the edges) */
     text_c(xm, cy + 4, text_w(&FONT_XS, m) > 2 * (xm - 4) ? &LFONT_XS : &FONT_XS, m, K_DIM);
 }
@@ -6267,7 +6314,7 @@ static void pic_sample(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8
         const char *r = prep ? pr : MODE_ARROW[mode];
         const int32_t rw = text_w(&FONT_XS, r);
         text_fit(x0, y0 + 2, &FONT_XS, t, w - (rw > 66 ? rw + 4 : 70), K_TEXT);
-        text_r(x0 + w, y0 + 2, &FONT_XS, r, K_DIM);
+        page_text(x0 + w, y0 + 2, r, TX_XS | INK_DIM | TX_RIGHT);
     }
     smp_columns(idx, sm, SLV_W, 0);
     {
@@ -6296,15 +6343,15 @@ static void pic_sample(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8
             la = (int32_t)(ls * (float)w / n);
             lb = (int32_t)(le * (float)w / n);
         }
-        cv_rect(x0, cy, w, 1, K_LINE);
+        rect_line(x0, cy, w, 1);
         if (xb > xa)
-            cv_rect(x0 + xa, wy, xb - xa, wh, K_TINT);
+            rect_tint(x0 + xa, wy, xb - xa, wh);
         for (int32_t x = 0; x < w && x < 200; x++) {
             smp_col(x0, x, cy, wh, x >= xa && x < xb ? K_NOW : K_FAINT);
         }
         if (la >= 0) {
-            cv_rect(x0 + la, wy, 1, wh, K_TEXT);
-            cv_rect(x0 + lb - 1, wy, 1, wh, K_TEXT);
+            rect_text(x0 + la, wy, 1, wh);
+            rect_text(x0 + lb - 1, wy, 1, wh);
         }
         if (mode == SM_REVERSE)                      /* where it starts: the region's end */
             cv_round(x0 + xb - 3, wy, 6, 6, 3, K_TEXT);
@@ -6351,8 +6398,8 @@ static void pic_lace(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
         cv_line((int32_t)l, (int32_t)(top + 5.0f * sh), (int32_t)l, (int32_t)(top + t + 5.0f * sh), ink);
         cv_line((int32_t)(l + len), (int32_t)(top + 5.0f * sh), (int32_t)(l + len), (int32_t)(top + t + 5.0f * sh), ink);
         if (m == 6)                              /* (the block's slit, its base) */
-            cv_rect((int32_t)l + 8, (int32_t)(top + t * 0.5f), (int32_t)len - 16, 2, K_DIM),
-            cv_rect((int32_t)l - 10, (int32_t)(top + t + 3.0f), (int32_t)len + 20, 1, K_LINE);
+            rect_dim((int32_t)l + 8, (int32_t)(top + t * 0.5f), (int32_t)len - 16, 2),
+            rect_line((int32_t)l - 10, (int32_t)(top + t + 3.0f), (int32_t)len + 20, 1);
         else
             for (int k = 0; k < 2; k++)          /* (the cords at its nodes) */
                 cv_dotf(l + len * (k ? 0.776f : 0.224f), top + t + 3.0f, 2.0f, K_DIM);
@@ -6363,7 +6410,7 @@ static void pic_lace(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
     } else if (m == 2) {                         /* a church bell: squat, hung from its headstock on a beam, its wheel
                                                   * beside, swinging on the pivot */
         float tp = (float)y0 + 12.0f * k8, ht = (float)h - 20.0f * k8, sw = 5.0f * sh;
-        cv_rect((int32_t)cx - 50, y0 + 3, 100, 4, K_DIM);                       /* the beam */
+        rect_dim((int32_t)cx - 50, y0 + 3, 100, 4);                       /* the beam */
         cv_round((int32_t)cx - 12, (int32_t)tp - 6, 24, 6, 2, K_DIM);          /* the headstock */
         pen_oval(cx + 34.0f, (float)y0 + 5.0f + 9.0f * k8, 9.0f * k8, 9.0f * k8, K_FAINT);   /* the wheel */
         for (int k = 0; k <= 8; k++)             /* (its crown, rounded) */
@@ -6440,9 +6487,9 @@ static void pic_lace(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
         dy = rim + bh * 0.6f;
     } else {                                     /* a gong on its frame, its rim trembling */
         float gy = cy + 6.0f * k8, r = 28.0f * k8;
-        cv_rect((int32_t)cx - 52, y0 + 4, 104, 2, K_DIM);
-        cv_rect((int32_t)cx - 52, y0 + 4, 2, h - 6, K_DIM);
-        cv_rect((int32_t)cx + 50, y0 + 4, 2, h - 6, K_DIM);
+        rect_dim((int32_t)cx - 52, y0 + 4, 104, 2);
+        rect_dim((int32_t)cx - 52, y0 + 4, 2, h - 6);
+        rect_dim((int32_t)cx + 50, y0 + 4, 2, h - 6);
         cv_line((int32_t)cx - 16, y0 + 6, (int32_t)cx - 8, (int32_t)(gy - r), K_DIM);   /* (the cords) */
         cv_line((int32_t)cx + 16, y0 + 6, (int32_t)cx + 8, (int32_t)(gy - r), K_DIM);
         for (int k = 0; k <= 32; k++) {
@@ -6473,7 +6520,7 @@ static void pic_lace(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
         if (hd < 0.6f)                           /* (yarn) */
             for (int k = 0; k < 10; k++) {
                 float t = (float)k / 10.0f, fz = hr + 1.0f + (0.6f - hd) * 3.0f * (0.5f + 0.5f * fm_sin_turns(t * 3.0f + (float)f * 0.05f));
-                cv_rect((int32_t)(sx + fz * fm_sin_turns(t + 0.25f)), (int32_t)(hy + fz * fm_sin_turns(t)), 1, 1, K_DIM);
+                rect_dim((int32_t)(sx + fz * fm_sin_turns(t + 0.25f)), (int32_t)(hy + fz * fm_sin_turns(t)), 1, 1);
             }
     } else if (ex == 1) {                        /* a breath: specks drifting in */
         for (int k = 0; k < 10; k++) {
@@ -6557,7 +6604,7 @@ static void pic_tulle(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
         text_fit(x0, y0 + 2, &FONT_XS, t, w - 90, K_TEXT);
         e = s_cat(num_i(gs, t), " grains/s, ");
         s_cat(num_i(ms, e), " ms");
-        text_r(x0 + w, y0 + 2, &FONT_XS, t, K_DIM);
+        page_text(x0 + w, y0 + 2, t, TX_XS | INK_DIM | TX_RIGHT);
     }
     smp_columns(idx, sm, SLV_W, 0);
     {
@@ -6568,8 +6615,8 @@ static void pic_tulle(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
         xa = xa < 0 ? 0 : xa;
         xb = xb > w - 1 ? w - 1 : xb;
         if (xb > xa)
-            cv_rect(x0 + xa, wy, xb - xa + 1, wh, K_TINT);
-        cv_rect(x0, cy, w, 1, K_LINE);
+            rect_tint(x0 + xa, wy, xb - xa + 1, wh);
+        rect_line(x0, cy, w, 1);
         for (int32_t x = 0; x < w; x++) {
             smp_col(x0, x, cy, wh, x >= xa && x <= xb ? K_NOW : K_FAINT);
         }
@@ -6578,14 +6625,14 @@ static void pic_tulle(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_
                                                       * loud (its window rising and falling) */
             int32_t gx = (int32_t)((float)tl_gpos[k] * (float)w / n), gh = 4 + tl_glvl[k] * (wh - 4) / 255;
             if (gx >= 0 && gx < w) {
-                cv_rect(x0 + gx - 1, cy - gh / 2, 3, gh, K_TEXT);
+                rect_text(x0 + gx - 1, cy - gh / 2, 3, gh);
                 cv_round(x0 + gx - 3, cy - gh / 2 - 3, 7, 7, 3, K_TEXT);   /* (its head: easy to follow) */
             }
         }
         gw = gw < 2 ? 2 : gw > w - xp ? w - xp : gw;
-        cv_rect(x0 + xp, wy + wh + 3, gw, 2, K_TEXT);  /* a grain's length */
+        rect_text(x0 + xp, wy + wh + 3, gw, 2);  /* a grain's length */
         if (p[TP_E4])                                 /* the scan moves on: an arrow after the position */
-            text_c(x0 + xp + 12 > x0 + w - 6 ? x0 + w - 6 : x0 + xp + 12, wy + wh + 1, &LFONT_XS, ">", K_DIM);
+            page_text(x0 + xp + 12 > x0 + w - 6 ? x0 + w - 6 : x0 + xp + 12, wy + wh + 1, ">", TX_FXS | INK_DIM | TX_CENTER);
     }
 }
 /* the slice engine: the loop's waveform cut by its slice lines (where it plays them: smp_cut_at), each slice's gated
@@ -6702,7 +6749,7 @@ static void pic_slice(int32_t x0, int32_t y0, int32_t h, const uint8_t *p, const
         sx = cx[v->sel];
     }
     slv_tint(x0, wy, wh, v->a, v->b, K_TINT);
-    cv_rect(x0, cy, w, 1, K_LINE);
+    rect_line(x0, cy, w, 1);
     for (int32_t x = 0, k = 0; x < w; x++) {
         while (x >= cx[k + 1])                       /* (k < ns: cx[ns] is w or more) */
             k++;
@@ -6713,19 +6760,19 @@ static void pic_slice(int32_t x0, int32_t y0, int32_t h, const uint8_t *p, const
     for (int k = cx[0] <= 0; k < v->ns; k++)         /* the cuts: a gap through the wave, a tick above and below */
         if (cx[k] >= 0 && cx[k] < w) {
             cv_rect(x0 + cx[k], wy, 1, wh, K_BG);
-            cv_rect(x0 + cx[k], wy, 1, 3, K_LINE);
-            cv_rect(x0 + cx[k], wy + wh - 3, 1, 3, K_LINE);
+            rect_line(x0 + cx[k], wy, 1, 3);
+            rect_line(x0 + cx[k], wy + wh - 3, 1, 3);
         }
     if (v->sel >= 0)
-        cv_rect(x0 + sx, wy, 1, wh, K_TEXT);
+        rect_text(x0 + sx, wy, 1, wh);
     if (v->px >= 0)
-        cv_rect(x0 + v->px, wy, 1, wh, K_TEXT);
+        rect_text(x0 + v->px, wy, 1, wh);
     cv_round(x0 + clampi(sx - 3, 0, w - 6), wy, 6, 6, 3, K_TEXT);   /* slice 1; the page's: the one selected */
     for (int32_t j = 0; j < 4; j++) {                /* more to its left, to its right */
         if (v->vx > 0)
-            cv_rect(x0 - 8 + j, cy - j, 1, 2 * j + 1, K_DIM);
+            rect_dim(x0 - 8 + j, cy - j, 1, 2 * j + 1);
         if (v->vx < v->vw - w)
-            cv_rect(x0 + w + 7 - j, cy - j, 1, 2 * j + 1, K_DIM);
+            rect_dim(x0 + w + 7 - j, cy - j, 1, 2 * j + 1);
     }
 }
 
@@ -6871,8 +6918,8 @@ static void kit_silent_veil(int32_t x0, int32_t y0, int32_t w, int32_t h)
 {
     int32_t bw = w - 40, bh = LARGE ? 64 : 46, bx = x0 + (w - bw) / 2, by = y0 + (h - bh) / 2;
     cv_frame(bx, by, bw, bh, 6, K_REC, K_PANEL2);
-    text_c(bx + bw / 2, by + (LARGE ? 8 : 6), &FONT_B, "SILENT", K_REC);
-    text_c(bx + bw / 2, by + (LARGE ? 36 : 26), &FONT_S, "only 3 kits play", K_TEXT);
+    page_text(bx + bw / 2, by + (LARGE ? 8 : 6), "SILENT", TX_B | INK_REC | TX_CENTER);
+    page_text(bx + bw / 2, by + (LARGE ? 36 : 26), "only 3 kits play", TX_S | INK_TEXT | TX_CENTER);
 }
 static void draw_engine(void)
 {
@@ -6946,7 +6993,7 @@ static void draw_engine(void)
     h = hash_s(h, proj.trk[trk].name);
     if (!begin_main(h))
         return;
-    const int32_t nx = cv_text(10, 2, &FONT_B, EG_NAME[eg], K_TEXT);
+    const int32_t nx = page_text(10, 2, EG_NAME[eg], TX_B | INK_TEXT);
     if (eg == EG_KNIT) {                             /* the page's oscillator: osc 1, or osc 2's tuning */
         char t[24], *e = t;
         int st = clampi((int)p[TP_X1] - 64, -24, 24), ct = (int)p[TP_O2FINE] - 64;
@@ -6963,18 +7010,18 @@ static void draw_engine(void)
             if (ct)
                 s_cat(num_i(ct, s_cat(e, ct > 0 ? ", +" : ", ")), " ct");
         }
-        cv_text(50, 6, &FONT_S, t, K_DIM);
+        page_text(50, 6, t, TX_S | INK_DIM);
     }
     if (eg == EG_TARTAN)                             /* its chord */
-        cv_text(LY(56, nx + 8), 6, &FONT_S, tp_info(TP_E1, EG_TARTAN)->names[p[TP_E1] % TT_NCHORD], K_DIM);
+        page_text(LY(56, nx + 8), 6, tp_info(TP_E1, EG_TARTAN)->names[p[TP_E1] % TT_NCHORD], TX_S | INK_DIM);
     if (eg == EG_LACE) {                             /* what sets it ringing */
         static const char *const EX[3] = {"struck", "blown", "bowed"};
-        cv_text(50, 6, &FONT_S, EX[p[TP_X1] % 3], K_DIM);
+        page_text(50, 6, EX[p[TP_X1] % 3], TX_S | INK_DIM);
     }
     if (eg == EG_MIDI) {                             /* where its notes and CCs go */
         char ch[16];
         num_s((uint32_t)trk + 1u, s_cat(ch, "channel "));
-        cv_text(60, 6, &FONT_S, ch, K_DIM);
+        page_text(60, 6, ch, TX_S | INK_DIM);
     }
     {
         char nm[NAME_LEN + 1];
@@ -6982,7 +7029,7 @@ static void draw_engine(void)
             nm[i] = proj.trk[trk].name[i];
         nm[NAME_LEN] = 0;
         if (nm[0])
-            text_r(230, 3, &FONT_S, nm, K_DIM);
+            page_text(230, 3, nm, TX_S | INK_DIM | TX_RIGHT);
     }
     switch (eg) {
     case EG_JACQUARD: pic_wave(20, 24, 200, PIC_H, p, pic_f); break;
@@ -7027,7 +7074,7 @@ static void brain_chips(int src, int32_t cy, int32_t ty)
         num_s((uint32_t)i + 1u, t);
         if (src == i + 1) {                          /* the FOLLOW track: the chords come from it */
             cv_round(x, cy, 22, 22, 5, trk_ink(i));
-            text_c(x + 11, ty, &FONT_B, t, K_BG);
+            page_text(x + 11, ty, t, TX_B | INK_BG | TX_CENTER);
             continue;
         }
         if (m == BM_DIATONIC || m == BM_HARMONY)
@@ -7051,46 +7098,49 @@ static void brain_tones(int32_t xr, int32_t y, uint32_t chord)   /* the active c
             q = s_cat(q, " ");
         q = s_cat(q, NOTE_NAME[v % 12]);
     }
-    text_r(xr, y, &FONT_XS, cb, K_FAINT);
+    page_text(xr, y, cb, TX_XS | INK_FAINT | TX_RIGHT);
 }
 /* the conductor in large type (82 px): the key at 20 px (its own knobs show it at 31 on Engine), with the degree on
  * Engine; then what the page says (12 px, as the hints), and the tracks that follow as today's 22 px chips */
+/* A playing Harmony block takes precedence over the stored COND degree. */
+static void brain_label(char *t, int deg)
+{
+    if (seq.hm.word) harmony_name(t,seq.hm.chord);
+    else num_i(deg,s_cat(t,deg>0 ? "degree +" : "degree "));
+}
 static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
 {
     char t[48], *e;
     int32_t cy;                                      /* the chips' row */
     e = s_cat(s_cat(t, NOTE_NAME[key]), " ");
     s_cat(e, BS_NAME[sc]);
-    cv_text(12, cap_y(0, 26, &FONT_B), &FONT_B, t, K_TEXT);
+    page_text(12, cap_y(0, 26, &FONT_B), t, TX_B | INK_TEXT);
     if (ui.page == P_PLAY) {
-        cv_text(12, 28, F_CAP, "press black keys 1 to 8 to route tracks", K_DIM);
-        cv_text(12, 42, F_CAP, "tracks that follow", K_DIM);
+        page_text(12, 28, "press black keys 1 to 8 to route tracks", TX_FXS | INK_DIM);
+        page_text(12, 42, "tracks that follow", TX_FXS | INK_DIM);
         cy = 58;
     } else if (ui.page == P_SUB) {                   /* (the follow track's name: on its knob, and in the line) */
         /* (what the chips are: Engine says it over the same chips; here the follow track's two lines) */
         if (!src)
-            cv_text(12, 29, F_CAP, "With follow off, the conductor's", K_DIM), cv_text(12, 41, F_CAP, "own keys and steps set the chords.", K_DIM);
+            page_text(12, 29, "With follow off, the conductor's", TX_FXS | INK_DIM), page_text(12, 41, "own keys and steps set the chords.", TX_FXS | INK_DIM);
         else if (is_drum(src - 1)) {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), " is a kit, so it has no notes");
-            cv_text(12, 29, F_CAP, t, K_REC);
+            page_text(12, 29, t, TX_FXS | INK_REC);
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
-            cv_text(12, 29, F_CAP, t, K_DIM);
+            page_text(12, 29, t, TX_FXS | INK_DIM);
             cv_text(12, 41, F_CAP, "chords or bass; it follows nothing", K_DIM);
         }
         cy = 58;
     } else {
-        e = s_cat(t, "degree ");
-        if (deg > 0)
-            e = s_cat(e, "+");
-        num_i(deg, e);
+        brain_label(t,deg);
         text_r(230, cap_y(0, 26, &FONT_B), &FONT_B, t, deg ? K_NOW : K_DIM);
         {   /* under the degree: a link, and the active chord's tones (what harmony plays) left of it */
             int32_t r = 230;
             if (p[TP_E4]) {
-                text_r(r, 30, &FONT_XS, LINK_NAME[p[TP_E4] % 9], K_DIM);
+                page_text(r, 30, LINK_NAME[p[TP_E4] % 9], TX_XS | INK_DIM | TX_RIGHT);
                 r -= text_w(&FONT_XS, LINK_NAME[p[TP_E4] % 9]) + 4;
-                text_r(r, 30, &FONT_XS, "keys to", K_FAINT);
+                page_text(r, 30, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
                 r -= text_w(&FONT_XS, "keys to") + 8;
             }
             if (seq_chord(&seq)) {
@@ -7106,7 +7156,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
  * line when it fits there (else under it). Returns the y under them */
 static int32_t title_sub(const char *title, const char *sub, uint16_t sc)
 {
-    int32_t tw = cv_text(12, LY(4, cap_y(0, 26, &FONT_B)), &FONT_B, title, K_TEXT);
+    int32_t tw = page_text(12, LY(4, cap_y(0, 26, &FONT_B)), title, TX_B | INK_TEXT);
     if (!LARGE) {
         cv_text(12, 24, F_CAP, sub, sc);
         return 40;
@@ -7139,36 +7189,33 @@ static void draw_brain(void)
     }
     e = s_cat(s_cat(t, NOTE_NAME[key]), " ");
     s_cat(e, BS_NAME[sc]);
-    cv_text(12, 4, &FONT_L, t, K_TEXT);
+    page_text(12, 4, t, TX_L | INK_TEXT);
     if (src) {
         s_cat(s_cat(t, "chords from "), TRACK_NAME[src - 1]);
-        text_r(230, 6, F_CAP, t, K_DIM);
+        page_text(230, 6, t, TX_FXS | INK_DIM | TX_RIGHT);
     }
     if (ui.page == P_PLAY) {
-        cv_text(12, 44, F_CAP, "press black keys 1 to 8 to route tracks", K_DIM);
+        page_text(12, 44, "press black keys 1 to 8 to route tracks", TX_FXS | INK_DIM);
     } else if (ui.page == P_SUB) {
         if (!src)
-            cv_text(12, 34, F_CAP, "With follow off, the conductor's", K_DIM), cv_text(12, 48, F_CAP, "own keys and steps set the chords.", K_DIM);
+            page_text(12, 34, "With follow off, the conductor's", TX_FXS | INK_DIM), page_text(12, 48, "own keys and steps set the chords.", TX_FXS | INK_DIM);
         else if (is_drum(src - 1)) {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), " is a kit, so it has no notes");
-            cv_text(12, 40, F_CAP, t, K_REC);
+            page_text(12, 40, t, TX_FXS | INK_REC);
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
-            cv_text(12, 34, &FONT_XS, t, K_DIM);
+            page_text(12, 34, t, TX_XS | INK_DIM);
             cv_text(12, 48, &FONT_XS, "chords or bass; it follows nothing", K_DIM);
         }
     } else {
-        e = s_cat(t, "degree ");
-        if (deg > 0)
-            e = s_cat(e, "+");
-        num_i(deg, e);
+        brain_label(t,deg);
         cv_text(12, 44, &FONT_B, t, deg ? K_NOW : K_DIM);
         if (chord) {                         /* the active chord: the tones harmony plays */
             brain_tones(230, 44, chord);
         }
         if (p[TP_E4]) {                      /* top right, under "chords from" when that shows */
             int32_t ky = src ? 20 : 6;
-            text_r(230, ky, &FONT_XS, LINK_NAME[p[TP_E4] % 9], K_DIM), text_r(230 - text_w(&FONT_XS, LINK_NAME[p[TP_E4] % 9]) - 4, ky, &FONT_XS, "keys to", K_FAINT);
+            page_text(230, ky, LINK_NAME[p[TP_E4] % 9], TX_XS | INK_DIM | TX_RIGHT), page_text(230 - text_w(&FONT_XS, LINK_NAME[p[TP_E4] % 9]) - 4, ky, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
         }
     }
     cv_text(12, 70, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
@@ -7205,8 +7252,8 @@ static void draw_punch(void)
         const felucca_font_t *f = !n ? &FONT_S : text_w(&FONT_B, t) <= 220 ? &FONT_B : text_w(&FONT_S, t) <= 220 ? &FONT_S : &FONT_XS;
         text_fit(10, f == &FONT_XS ? 6 : 4, f, t, 220, n ? K_NOW : K_DIM);
     }
-    cv_text(10, 24, &FONT_XS, "drums", K_DIM);
-    text_r(230, 24, &FONT_XS, "melodic", K_DIM);
+    page_text(10, 24, "drums", TX_XS | INK_DIM);
+    page_text(230, 24, "melodic", TX_XS | INK_DIM | TX_RIGHT);
     for (int k = 0; k < 16; k++) {                   /* the keys: two octaves, the ones in effect lit */
         int32_t x = 8 + k * 14;
         int fx = punch_of_key(WHITE_K[k]);
@@ -7214,7 +7261,7 @@ static void draw_punch(void)
         cv_round(x, 40, 13, 60, 2, on ? K_NOW : fx < 0 ? K_PANEL : K_PANEL2);
         if (fx >= 0 && k < 7) {                      /* the drum octave's initials: m s r e b f j */
             char ini[2] = {PUNCH_NAME[fx & 15][0], 0};
-            text_c(x + 6, 102, &FONT_XS, ini, K_DIM);
+            page_text(x + 6, 102, ini, TX_XS | INK_DIM | TX_CENTER);
         }
     }
     for (int k = 0; k < 11; k++) {
@@ -7225,8 +7272,8 @@ static void draw_punch(void)
             wi++;
         cv_frame(8 + wi * 14 - 5, 40, 10, 34, 2, fx < 0 ? K_LINE : K_DIM, on ? K_NOW : K_BG);
     }
-    cv_rect(8 + 7 * 14 - 1, 36, 2, 70, K_DIM);
-    cv_text(120, 104, &FONT_XS, proj.trk[AUX_PUNCH].par[TP_E1] ? "latch on" : "while held", K_DIM);
+    rect_dim(8 + 7 * 14 - 1, 36, 2, 70);
+    page_text(120, 104, proj.trk[AUX_PUNCH].par[TP_E1] ? "latch on" : "while held", TX_XS | INK_DIM);
     main_blit();
 }
 static void draw_play(void)
@@ -7244,8 +7291,8 @@ static void draw_play(void)
     if (LARGE)                                       /* (large type: the line on the title's, right) */
         ty = title_sub(tp_info_par(TP_VMODE, p)->names[p[TP_VMODE] % 4], sub, K_DIM);
     else {
-        cv_text(12, 6, &FONT_B, tp_info_par(TP_VMODE, p)->names[p[TP_VMODE] % 4], K_TEXT);
-        cv_text(12, 26, F_CAP, sub, K_DIM);
+        page_text(12, 6, tp_info_par(TP_VMODE, p)->names[p[TP_VMODE] % 4], TX_B | INK_TEXT);
+        page_text(12, 26, sub, TX_FXS | INK_DIM);
         ty = 0;
     }
     for (int v = 0; v < NVOICE; v++)                 /* (large type: the dots as big as the line's room allows) */
@@ -7279,8 +7326,8 @@ static void draw_play2(void)
     uint32_t h = hash_u(hash_tag(0x0Cu), (uint32_t)trk | (uint32_t)o << 4);
     if (!begin_main(h))
         return;
-    cv_text(12, 6, &FONT_B, "octave", K_TEXT);
-    cv_text(12, 26, &FONT_XS, WHAT[o], K_DIM);
+    page_text(12, 6, "octave", TX_B | INK_TEXT);
+    page_text(12, 26, WHAT[o], TX_XS | INK_DIM);
     for (int i = 0; i < 5; i++) {
         static const char *const LAB[5] = {"-2", "-1", "0", "+1", "+2"};
         int x = 24 + i * 40;
@@ -7304,10 +7351,9 @@ static void draw_rayon_fall(void)
     pen_t pa = {0}, pb = {0};
     if (!begin_main(h))
         return;
-    cv_text(12, 6, &FONT_B, fl ? "the brightness falls" : "the brightness holds", K_TEXT);
-    cv_text(12, 24, F_CAP, fl ? "from the note's start, over two seconds" : "with fm decay at 0, brightness stays",
-            K_DIM);
-    cv_rect(x0, y0 + hh, w, 1, K_LINE);
+    page_text(12, 6, fl ? "the brightness falls" : "the brightness holds", TX_B | INK_TEXT);
+    page_text(12, 24, fl ? "from the note's start, over two seconds" : "with fm decay at 0, brightness stays", TX_FXS | INK_DIM);
+    rect_line(x0, y0 + hh, w, 1);
     for (int i = 0; i <= w; i++) {
         float t = 2.0f * (float)i / (float)w, e = fl ? floor_ + (1.0f - floor_) * fm_expf(-t / tau) : 1.0f;
         pen_to(&pb, (float)(x0 + i), (float)(y0 + hh) - e * hi * (float)hh, K_FAINT);
@@ -7365,7 +7411,7 @@ static void draw_knit_x(void)
         num_i(st, s_cat(t, st > 0 ? "osc 2 +" : "osc 2 ")), s_cat(t + s_len(t), " st");
     else
         s_cat(t, "osc 2 in unison");
-    text_r(230, LY(100, 64), F_CAP, t, K_DIM);
+    page_text(230, LY(100, 64), t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* knit's Mod page (P_KMOD): osc 2 (bright) over osc 1 (faint), two of osc 1's cycles, synced (starting again with
@@ -7407,7 +7453,7 @@ static void draw_knit_mod(void)
         e = s_cat(num_i(sw, s_cat(e, ", sweep +")), " st");
     if (cr)
         num_i((cr * 100 + 64) / 128, s_cat(e, ", cross "));
-    text_r(230, LY(56, 44), F_CAP, t, K_DIM);
+    page_text(230, LY(56, 44), t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* rayon's Ops page (P_KMOD): its four operators as boxes, each with its ratio, the modulators (dim) above what they
@@ -7446,18 +7492,18 @@ static void draw_rayon_ops(void)
         int32_t lo = 9999, hi = 0, yo = oy + 3 * rs + bh + 5;
         for (int k = 0; k < 4; k++)
             if (CAR[ro] >> k & 1u) {
-                cv_rect(bx[k] + bw / 2, by[k] + bh, 1, yo - by[k] - bh, K_DIM);
+                rect_dim(bx[k] + bw / 2, by[k] + bh, 1, yo - by[k] - bh);
                 lo = bx[k] + bw / 2 < lo ? bx[k] + bw / 2 : lo;
                 hi = bx[k] + bw / 2 > hi ? bx[k] + bw / 2 : hi;
             }
-        cv_rect(lo, yo, hi - lo + 1, 1, K_DIM);
+        rect_dim(lo, yo, hi - lo + 1, 1);
     }
     if (ro && fb) {                                  /* op 4's feedback: a loop on its right */
         int32_t fx = bx[3] + bw, fy = by[3] + bh / 2;
-        cv_rect(fx, fy, 6, 1, K_DIM);
-        cv_rect(fx + 6, by[3] - 4, 1, fy - by[3] + 5, K_DIM);
-        cv_rect(bx[3] + bw / 2, by[3] - 4, fx + 6 - bx[3] - bw / 2, 1, K_DIM);
-        cv_rect(bx[3] + bw / 2, by[3] - 4, 1, 4, K_DIM);
+        rect_dim(fx, fy, 6, 1);
+        rect_dim(fx + 6, by[3] - 4, 1, fy - by[3] + 5);
+        rect_dim(bx[3] + bw / 2, by[3] - 4, fx + 6 - bx[3] - bw / 2, 1);
+        rect_dim(bx[3] + bw / 2, by[3] - 4, 1, 4);
     }
     for (int k = 0; k < 4; k++) {
         int car = CAR[ro] >> k & 1u, off = !ro && k >= 2;
@@ -7467,7 +7513,7 @@ static void draw_rayon_ops(void)
         text_c(bx[k] + bw / 2, by[k] + (bh - 12) / 2, &LFONT_XS, rt[k], car ? K_BG : K_DIM);
     }
     s_cat(cap, ro == RO_OFF ? "ops 1 and 2 only" : ro == RO_STACK ? "3 and 4 modulate the pair" : "two pairs side by side");
-    text_r(230, LY(100, 2), F_CAP, cap, K_DIM);
+    page_text(230, LY(100, 2), cap, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* tulle's Grain page (P_KMOD): a grain's window as its shape makes it (synth.c tl_win: its peak from the middle toward
@@ -7483,7 +7529,7 @@ static void draw_tulle_grain(void)
     char t[32];
     if (!begin_main(h))
         return;
-    cv_rect((int32_t)x0, (int32_t)base, (int32_t)w, 1, K_LINE);
+    rect_line((int32_t)x0, (int32_t)base, (int32_t)w, 1);
     for (int i = 0; i <= 180; i++) {
         float ph = (float)i / 180.0f, u = ph < att ? 0.5f * ph / att : 0.5f + 0.5f * (ph - att) / (1.0f - att);
         float v = 4.0f * u * (1.0f - u);
@@ -7495,7 +7541,7 @@ static void draw_tulle_grain(void)
             text_c(36 + k * 18, LY(80, 49), &LFONT_XS, k < 10 - back ? ">" : "<", k < 10 - back ? K_DIM : K_NOW);
     }
     s_cat(num_i((rv * 100 + 63) / 127, s_cat(t, sh < 20 ? "smooth, " : sh < 90 ? "sharp, " : "plucked, ")), "% reverse");
-    text_r(230, LY(100, 64), F_CAP, t, K_DIM);
+    page_text(230, LY(100, 64), t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* acid's Sub page: its drive (TP_X1 amount, TP_X2 off / soft / rat; bass303.c drive_block) on two cycles of a sine,
@@ -7525,19 +7571,19 @@ static void draw_acid_x(void)
         y[x] = u;
         top = fm_maxf(top, fm_fabsf(u));
     }
-    cv_rect(56, (int32_t)cy, 171, 1, K_LINE);
+    rect_line(56, (int32_t)cy, 171, 1);
     for (int x = 0; x <= 170; x++) {
         pen_to(&a, (float)(56 + x), cy - fm_sin_turns((float)x / 85.0f) * amp, K_FAINT);
         pen_to(&b, (float)(56 + x), cy - y[x] / (top > 0.0f ? top : 1.0f) * amp, ty && d > 0.0f ? K_NOW : K_DIM);
     }
-    cv_text(8, MY(20), F_CAP, "in", K_FAINT);
+    page_text(8, MY(20), "in", TX_FXS | INK_FAINT);
     cv_text(8, MY(34), F_CAP, "out", ty && d > 0.0f ? K_NOW : K_DIM);
     if (!ty || d <= 0.0f)
         s_cat(t, "drive off");
     else
         num_i((int32_t)(d * 100.0f + 0.5f), s_cat(s_cat(s_cat(t, "drive "), ty == 1 ? "soft" : "rat"), " ")), s_cat(t + s_len(t), " %");
-    cv_text(8, LY(100, 64), F_CAP, t, K_DIM);
-    text_r(230, LY(100, 64), F_CAP, "shaper sharpens the square", K_FAINT);
+    page_text(8, LY(100, 64), t, TX_FXS | INK_DIM);
+    page_text(230, LY(100, 64), "shaper sharpens the square", TX_FXS | INK_FAINT | TX_RIGHT);
     main_blit();
 }
 /* the Sub page: the engine's second page of knobs (TP_X1..X4): knit's Levels (its layers), rayon's fall, acid's
@@ -7566,7 +7612,7 @@ static __attribute__((noinline)) void env_paint(const float *px, const float *py
             float u = px[i] > px[i - 1] ? (xi - px[i - 1]) / (px[i] - px[i - 1]) : 0.0f;
             int32_t yt = f_floor(py[i - 1] + (py[i] - py[i - 1]) * u + 1.5f);
             if (yt < (int32_t)base)
-                cv_rect(xi, yt, 1, (int32_t)base - yt, K_TINT);
+                rect_tint(xi, yt, 1, (int32_t)base - yt);
         }
     for (int i = 0; i < n; i++)
         pen_to(&pn, px[i], py[i], K_NOW);
@@ -7583,7 +7629,7 @@ static void draw_key_env(void)
     h = hash_u(h, p[DP_LAG] | (uint32_t)p[DP_MODEL] << 8);
     if (!begin_main(h))
         return;
-    cv_rect(16, 16 + 84, 208, 1, K_LINE);
+    rect_line(16, 16 + 84, 208, 1);
     px[n] = x, py[n++] = base;
     x += (float)p[DP_LAG] * 20.0f / 127.0f;          /* the lag */
     px[n] = x, py[n++] = base;
@@ -7646,7 +7692,7 @@ static __attribute__((noinline)) void filt_paint(int32_t x0, int32_t y0, int32_t
     for (int32_t x = 0; x < w; x++) {
         int32_t yt = f_floor(ys[x] + 1.5f);
         if (yt < y0 + hh)
-            cv_rect(x0 + x, yt, 1, y0 + hh - yt, K_TINT);
+            rect_tint(x0 + x, yt, 1, y0 + hh - yt);
     }
     if (draw_env_line)
         for (int32_t x = 0; x <= w; x++) {
@@ -7677,7 +7723,7 @@ static void draw_key_fenv(void)
     h = hash_u(h, (uint32_t)p[DP_ATTACK] | (uint32_t)p[DP_HOLD] << 8 | (uint32_t)p[DP_DECAY] << 16 | (uint32_t)off << 24);
     if (!begin_main(h))
         return;
-    cv_rect(16, (int32_t)mid, 208, 1, K_LINE);
+    rect_line(16, (int32_t)mid, 208, 1);
     a = (float)(q[DFE_A] ? q[DFE_A] : own ? 0 : p[DP_ATTACK]);
     a = a > 0.0f ? 2.0f + a * 60.0f / 127.0f : 0.0f;
     hd = own ? 0.0f : (float)p[DP_HOLD] * 36.0f / 127.0f;
@@ -7695,7 +7741,7 @@ static void draw_key_fenv(void)
     if (amt && !off)
         env_paint(px, py, n, mid);
     else
-        cv_rect(16, (int32_t)mid, 208, 2, K_DIM);
+        rect_dim(16, (int32_t)mid, 208, 2);
     s_cat(s_cat(t, DL_SOUND_NAME[key]), off ? ": no filter. Choose one on Filter" : !amt ? ": turn env up or down to sweep"
                                         : flat ? ": turn decay down to sweep" : amt > 0 ? ": opens the filter" : ": closes the filter");
     text_fit(16, LY(16 + 84 + 3, MAIN_H - 15), F_CAP, t, 208, K_DIM);
@@ -7715,9 +7761,9 @@ static void draw_key_filter(void)
     h = hash_u(h, p[DP_FENV] | (uint32_t)p[DP_DRIVE] << 8);
     if (!begin_main(h))
         return;
-    cv_rect(x0, y0 + hh, w, 1, K_LINE);
+    rect_line(x0, y0 + hh, w, 1);
     if (ft == DF_OFF) {
-        cv_rect(x0, y0 + 22, w, 2, K_DIM);
+        rect_dim(x0, y0 + 22, w, 2);
         s_cat(s_cat(t, DL_SOUND_NAME[key]), ": no filter. Press PRESET to add one");
         text_fit(x0, y0 + hh + 3, LY(&FONT_XS, F_CAP), t, w, K_DIM);
         main_blit();
@@ -7725,7 +7771,7 @@ static void draw_key_filter(void)
     }
     filt_paint(x0, y0, w, hh, fc, 0.7f + (float)p[DP_RES] * 6.0f / 127.0f, ft == DF_HP, ft == DF_BP, 0,
                ((float)p[DP_FENV] - 64.0f) * (6.0f / 64.0f) * 22.0f, p[DP_FENV] != 64);
-    cv_rect(fc, y0, 1, hh, K_FAINT);
+    rect_faint(fc, y0, 1, hh);
     {
         char *e = s_cat(s_cat(s_cat(t, DL_SOUND_NAME[key]), ": "), tp_info_par(TP_DRUM(key, DP_FTYPE), proj.trk[trk].par)->names[ft]);
         if (p[DP_DRIVE])
@@ -7770,17 +7816,17 @@ static void draw_env(int which)                      /* 0 the amp's, 1 the filte
         pen_t pa = {0}, pc = {0}, pl = {0};
         if (!begin_main(hash_u(h, 0xAC1Du)))
             return;
-        cv_rect(16, 16 + 84, 208, 1, K_LINE);
+        rect_line(16, 16 + 84, 208, 1);
         for (int32_t xi = 0; xi <= 208; xi++) {
             float ms = (float)xi * (3000.0f / 208.0f);
             float rise = 1.0f - fm_expf(-ms / ta), fl = rise * fm_expf(-ms / td), ac = fm_expf(-ms / tc);
             pen_to(&pl, x0 + (float)xi, base - hh * 0.9f * fm_expf(-ms / tl), K_LINE);
             pen_to(&pc, x0 + (float)xi, base - hh * ac * (1.0f - fm_expf(-ms / 15.0f)), K_DIM);
             if (xi)
-                cv_rect((int32_t)x0 + xi, (int32_t)(base - hh * fl + 1.5f), 1, (int32_t)(hh * fl), K_TINT);
+                rect_tint((int32_t)x0 + xi, (int32_t)(base - hh * fl + 1.5f), 1, (int32_t)(hh * fl));
             pen_to(&pa, x0 + (float)xi, base - hh * fl, K_NOW);
         }
-        cv_text(16, 16 + 84 + 3, &FONT_XS, "filter bright, accent dim, level as a line", K_DIM);
+        page_text(16, 16 + 84 + 3, "filter bright, accent dim, level as a line", TX_XS | INK_DIM);
         main_blit();
         return;
     }
@@ -7830,11 +7876,11 @@ static void draw_env(int which)                      /* 0 the amp's, 1 the filte
     }
     if (!begin_main(h))
         return;
-    cv_rect(16, 16 + 84, 208, 1, K_LINE);
+    rect_line(16, 16 + 84, 208, 1);
     env_paint(px, py, n, base);
     if (st)
         cv_round(mv_dot - 2, (int32_t)dy - 2, 5, 5, 2, K_NOW);   /* (a bead on the line, its colour) */
-    cv_text(16, 16 + 84 + 3, &FONT_XS, cap, K_DIM);
+    page_text(16, 16 + 84 + 3, cap, TX_XS | INK_DIM);
     main_blit();
 }
 static void draw_filter(void)
@@ -7856,28 +7902,28 @@ static void draw_filter(void)
         h = hash_u(h, (uint32_t)fm);
     if (!begin_main(h))
         return;
-    cv_rect(x0, y0 + hh, w, 1, K_LINE);
+    rect_line(x0, y0 + hh, w, 1);
     if (is_drum(trk) && !dyn) {                      /* the kit's bus filter, switched off */
-        cv_rect(x0, y0 + 22, w, 2, K_DIM);
-        cv_text(x0, y0 + hh + 3, &FONT_XS, "No kit filter. Press PRESET to add one", K_DIM);
+        rect_dim(x0, y0 + 22, w, 2);
+        page_text(x0, y0 + hh + 3, "No kit filter. Press PRESET to add one", TX_XS | INK_DIM);
         main_blit();
         return;
     }
     if (dyn) {                                       /* low cut .. hi cut: the band that passes */
         int32_t lo = x0 + p[TP_CUT] * (w - 20) / 127, hi = x0 + 20 + p[TP_KTRK] * (w - 20) / 127;
         cv_round(lo, y0 + 10, hi > lo ? hi - lo : 2, hh - 10, 4, K_NOW_T);
-        cv_rect(lo, y0 + 10, 2, hh - 10, K_NOW);
-        cv_rect(hi, y0 + 10, 2, hh - 10, K_NOW);
-        cv_text(x0, y0 + hh + 3, &FONT_XS, "kit filter: low cut, compression, drive, hi cut", K_DIM);
+        rect_now(lo, y0 + 10, 2, hh - 10);
+        rect_now(hi, y0 + 10, 2, hh - 10);
+        page_text(x0, y0 + hh + 3, "kit filter: low cut, compression, drive, hi cut", TX_XS | INK_DIM);
         main_blit();
         return;
     }
     (void)py;
     filt_paint(x0, y0, w, hh, fm, 0.7f + (float)res * 6.0f / 127.0f, ft == FT_HP12, ft == FT_BP12,
                ft == FT_LP24 || ft == FT_LADDER, 0.0f, 0);
-    cv_rect(fc, y0, 1, hh, K_FAINT);
-    cv_text(x0, y0 + hh + 3, &FONT_XS, tp_info_par(TP_FTYPE, p)->names[ft], K_DIM);
-    text_r(x0 + w, y0 + hh + 3, &FONT_XS, is_acid(trk) ? "" : p[TP_KTRK] ? "key tracking on" : "", K_DIM);
+    rect_faint(fc, y0, 1, hh);
+    page_text(x0, y0 + hh + 3, tp_info_par(TP_FTYPE, p)->names[ft], TX_XS | INK_DIM);
+    page_text(x0 + w, y0 + hh + 3, is_acid(trk) ? "" : p[TP_KTRK] ? "key tracking on" : "", TX_XS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 static float pic_atan(float x)                       /* atan x, x >= 0 (a picture's: about 0.001 rad) */
@@ -7939,15 +7985,15 @@ static void draw_slot(int pg)
         wrap(12, 74, 80, &FONT_XS, t, K_TEXT);
     s_cat(t, EFX[ef].name);
     t[0] = (char)(t[0] - 32);                        /* (its name a title: "Reverb") */
-    cv_text(12, 4, &FONT_L, t, K_TEXT);
+    page_text(12, 4, t, TX_L | INK_TEXT);
     if (nomem && LARGE)                              /* (large type: the line at the foot, across the band, is what it
                                                       * does or this note; where it is, small above it) */
-        cv_text(12, 62, &FONT_XS, "memory full, so it's silent", K_TEXT);
+        page_text(12, 62, "memory full, so it's silent", TX_XS | INK_TEXT);
     else if (ef != EF_REVERB)
-        cv_text(12, LY(40, 62), &FONT_XS, ui_label(ABOUT, ef), K_DIM);
+        page_text(12, LY(40, 62), ui_label(ABOUT, ef), TX_XS | INK_DIM);
     else {                                           /* "Reverb · hall": its type under its name */
         cv_round(12, 36 + FONT_B.h / 2, 4, 4, 2, K_DIM);
-        cv_text(20, 36, &FONT_B, RV_NAME[p[TP_SLOT[q][SL_X1]] % NRV], K_TEXT);
+        page_text(20, 36, RV_NAME[p[TP_SLOT[q][SL_X1]] % NRV], TX_B | INK_TEXT);
     }
     if (mst)
         s_cat(t, "on the whole mix");
@@ -7956,15 +8002,15 @@ static void draw_slot(int pg)
     else
         s_cat(s_cat(s_cat(t, drum && !q ? "on all of " : "after "), TRACK_NAME[trk]),
               q ? "'s insert 1" : drum ? "'s keys" : "'s filter");
-    cv_text(12, LY(56, ef == EF_REVERB && !nomem ? 64 : 42), F_CAP, t, K_DIM);
+    page_text(12, LY(56, ef == EF_REVERB && !nomem ? 64 : 42), t, TX_FXS | INK_DIM);
     if (efx_is_char(ef) || ef == EF_OFF) {           /* the curve, the dry one faint behind */
         const int pt = ef == EF_TILT || ef == EF_CRUSH || ef == EF_RING || ef == EF_SAMPLER;
         float ys[101], ds[101];
         pen_t pd = {0}, pn = {0};
         int32_t i;
-        cv_rect(x0, cy, w, 1, K_LINE);
+        rect_line(x0, cy, w, 1);
         if (!pt)
-            cv_rect(x0 + w / 2, y0, 1, hh, K_LINE);
+            rect_line(x0 + w / 2, y0, 1, hh);
         for (i = 0; i <= w; i++) {
             float u = pt ? (float)i / (float)w : (float)i * 2.0f / (float)w - 1.0f;
             float y = fm_clampf(slot_picture(p, q, -1, u), -1.2f, 1.2f), d = fm_clampf(slot_picture(p, q, 0, u), -1.2f, 1.2f);
@@ -7977,16 +8023,16 @@ static void draw_slot(int pg)
         for (i = 0; i < w; i++) {                /* between the curve and the axis, the track's colour thinned */
             int32_t yt = f_floor(ys[i] + 0.5f);
             if (yt < cy)
-                cv_rect(x0 + i, yt, 1, cy - yt, K_TINT);
+                rect_tint(x0 + i, yt, 1, cy - yt);
             else if (yt > cy)
-                cv_rect(x0 + i, cy + 1, 1, yt - cy, K_TINT);
+                rect_tint(x0 + i, cy + 1, 1, yt - cy);
         }
         for (i = 0; i <= w; i++)
             pen_to(&pn, (float)(x0 + i), ys[i], ef == EF_OFF ? K_DIM : K_NOW);
     } else if (ef == EF_TREMOLO) {
         float d = k1 * 0.5f, pn = k2 * 0.5f;
         pen_t pl = {0}, pr = {0};
-        cv_rect(x0, y0 + hh - 4, w, 1, K_LINE);
+        rect_line(x0, y0 + hh - 4, w, 1);
         for (int32_t i = 0; i <= w; i++) {
             float ph = 2.0f * (float)i / (float)w;
             float gl = 1.0f - d - d * fm_sin_turns(ph), gr = 1.0f - d - d * fm_sin_turns(ph + pn);
@@ -7997,7 +8043,7 @@ static void draw_slot(int pg)
                                                       * sweep's middle bright, its ends faint */
         static const float UV[4] = {1.0f, 0.068f, 0.032f, 3.19f};
         const float fq = ef == EF_PHASER ? 100.0f * fm_exp2f(k0 * 5.64f) : 0.0f;   /* (the send's: dsp/efx.c) */
-        cv_rect(x0, y0 + hh - 4, w, 1, K_LINE);
+        rect_line(x0, y0 + hh - 4, w, 1);
         for (int c = 0; c < 3; c++) {
             pen_t pn = {0};
             float u = c == 0 ? 0.5f : c == 1 ? 0.0f : 1.0f;   /* (where in the sweep) */
@@ -8023,7 +8069,7 @@ static void draw_slot(int pg)
     } else if (ef == EF_CHORUS || ef == EF_JUNO) {   /* its two taps' delays over two cycles, crossing */
         float dm = ef == EF_JUNO ? (p[TP_SLOT[q][SL_K1]] % 3 == 2 ? 0.15f : 0.9f) : 0.1f + 0.9f * k1;
         pen_t pl = {0}, pr = {0};
-        cv_rect(x0, cy, w, 1, K_LINE);
+        rect_line(x0, cy, w, 1);
         for (int32_t i = 0; i <= w; i++) {
             float ph = 2.0f * (float)i / (float)w, tri = 4.0f * fm_fabsf(ph - fm_floorf(ph + 0.5f)) - 1.0f;
             pen_to(&pr, (float)(x0 + i), (float)cy + tri * dm * (float)(hh / 2 - 8), K_FAINT);
@@ -8033,7 +8079,7 @@ static void draw_slot(int pg)
         const int dv = fx_delay_div(p[TP_SLOT[q][SL_K1]]);
         float fb = fx_delay_fb(p[TP_SLOT[q][SL_K2]]), lv = 1.0f;
         int32_t gap = (int32_t)(160.0f / (float)FX_DL_NOTE[dv] * (FX_DL_MARK[dv] == 'T' ? 0.667f : FX_DL_MARK[dv] ? 1.5f : 1.0f)) + 3;
-        cv_rect(x0, y0 + hh - 4, w, 1, K_LINE);
+        rect_line(x0, y0 + hh - 4, w, 1);
         for (int32_t x = 0; x <= w && lv > 0.02f; x += gap) {
             int32_t bh = (int32_t)(lv * (float)(hh - 12));
             cv_rect(x0 + x, y0 + hh - 4 - bh, 3, bh, x ? K_NOW : K_DIM);
@@ -8043,8 +8089,8 @@ static void draw_slot(int pg)
                                                       * by its decay (2 s across), its waves slower lower */
         float rt = 0.4f * fm_exp2f(k0 * 4.3f), cyc = 3.0f + 9.0f * k1;
         pen_t pt = {0}, pb = {0};
-        cv_rect(x0, cy, w, 1, K_LINE);
-        cv_rect(x0, y0 + 4, 3, hh - 8, K_DIM);
+        rect_line(x0, cy, w, 1);
+        rect_dim(x0, y0 + 4, 3, hh - 8);
         for (int32_t i = 4; i <= w; i++) {
             float tt = 2.0f * (float)(i - 4) / (float)(w - 4), du = fm_minf(tt * 8.0f, 1.0f);
             float a = mix * du * du * fm_exp2f(-9.966f * tt / rt) * (float)(hh / 2 - 6), wv = fm_sin_turns(tt * cyc);
@@ -8057,13 +8103,13 @@ static void draw_slot(int pg)
         for (int32_t i = 0; i < 16; i++) {
             const float hi = (float)(hh - 8);
             const int32_t sh = (int32_t)((1.0f - mix) * hi), op = (int32_t)((1.0f - mix + mix * (float)lv[i] / 255.0f) * hi);
-            cv_rect(x0 + 2 + i * 6, y0 + hh - 4 - sh, 5, sh + 1, K_LINE);
+            rect_line(x0 + 2 + i * 6, y0 + hh - 4 - sh, 5, sh + 1);
             cv_rect(x0 + 2 + i * 6, y0 + hh - 4 - op, 1 + (int32_t)(k2 * 4.0f + 0.5f), op, i & 3 ? K_DIM : K_NOW);
         }
     } else if (ef == EF_LOFI) {                      /* a sine held in steps, the rate's */
         const int32_t st = 4 + (int32_t)((1.0f - k0) * 12.0f);
         for (int32_t x = 0; x < w; x += st)
-            cv_rect(x0 + x, cy - (int32_t)(fm_sin_turns((float)x / (float)w) * (float)(hh / 2 - 8)), st, 3, K_NOW);
+            rect_now(x0 + x, cy - (int32_t)(fm_sin_turns((float)x / (float)w) * (float)(hh / 2 - 8)), st, 3);
     } else if (ef == EF_REVERB) {                    /* rings spreading out, fainter as they go, wider by its size */
         for (int k = 0; k < 6; k++) {
             float rr = 8.0f + (float)k * (4.0f + 4.0f * k0);
@@ -8081,8 +8127,8 @@ static void draw_slot(int pg)
             float a2 = g * g, sq = fm_rsqrtf(1.0f + a2 * a2);
             top = g * sq * fm_rsqrtf(sq);
         }
-        cv_rect(x0, cy, w, 1, K_LINE);
-        cv_rect(x0 + w / 2, y0, 1, hh, K_LINE);
+        rect_line(x0, cy, w, 1);
+        rect_line(x0 + w / 2, y0, 1, hh);
         for (int32_t i = 0; i <= w; i++) {
             float x = (float)i * 2.0f / (float)w - 1.0f, u = g * x, a2 = u * u, sq = fm_rsqrtf(1.0f + a2 * a2);
             pen_to(&pd, (float)(x0 + i), (float)cy - x * (float)(hh / 2 - 6), K_FAINT);
@@ -8104,28 +8150,28 @@ static void draw_sends(void)                         /* the instrument's two sen
     if (!begin_main(h))
         return;
     s_cat(s_cat(t, drum ? DL_SOUND_NAME[key] : TRACK_NAME[trk]), " sends to");
-    cv_text(12, 4, &FONT_B, t, K_TEXT);
+    page_text(12, 4, t, TX_B | INK_TEXT);
     for (int i = 0; i < 2; i++) {
         int32_t y = 40 + i * 32, v = sv[i] * 132 / 127;
         if (LARGE) {                                 /* large type: the name and the effect on a line, the send under */
             y = 28 + i * 27;
             v = sv[i] * 216 / 127;
-            cv_text(12, y - 2, &FONT_S, i == 0 ? "FX I" : "FX II", K_TEXT);
-            text_r(228, y, &FONT_XS, fx_label(AUX_FX1 + i), K_DIM);
+            page_text(12, y - 2, i == 0 ? "FX I" : "FX II", TX_S | INK_TEXT);
+            page_text(228, y, fx_label(AUX_FX1 + i), TX_XS | INK_DIM | TX_RIGHT);
             cv_round(12, y + 19, 216, 6, 3, K_LINE);
             if (v > 0)
                 cv_round(12, y + 19, v < 6 ? 6 : v, 6, 3, K_NOW);
             continue;
         }
-        cv_text(12, y - 2, &FONT_S, i == 0 ? "FX I" : "FX II", K_TEXT);
-        cv_text(12, y + 11, &FONT_XS, fx_label(AUX_FX1 + i), K_DIM);
+        page_text(12, y - 2, i == 0 ? "FX I" : "FX II", TX_S | INK_TEXT);
+        page_text(12, y + 11, fx_label(AUX_FX1 + i), TX_XS | INK_DIM);
         cv_round(92, y + 3, 132, 8, 4, K_LINE);
         if (v > 0)
             cv_round(92, y + 3, v < 8 ? 8 : v, 8, 4, K_NOW);
     }
     if (!LARGE && MAIN_H - 17 >= 96)                 /* (the effects are shared: a tester looked for them here,
                                                       * 2026-12-04; where there is room under FX II) */
-        cv_text(12, MAIN_H - 17, &FONT_XS, "Set up FX I and FX II on GLO", K_DIM);
+        page_text(12, MAIN_H - 17, "Set up FX I and FX II on GLO", TX_XS | INK_DIM);
     main_blit();
 }
 /* a pump's record (the track LFO's and the shared LFO's pages): how far it ducked (0..1) over the last 208 frame
@@ -8154,7 +8200,7 @@ static void duck_trace(int key, float v, int32_t x0, int32_t top, int32_t w, int
         for (int32_t x = 0; x < w; x++)
             rec[x] = x + (int32_t)n < w ? rec[x + n] : q;
     }
-    cv_rect(x0, top, w, 1, K_LINE);
+    rect_line(x0, top, w, 1);
     for (int32_t x = 0; x < w; x++)
         pen_to(&pn, (float)(x0 + x), (float)top + (float)rec[x] * (float)span * (1.0f / 255.0f), K_NOW);
     cv_round(x0 + w - 3, top + rec[w - 1] * span / 255 - 3, 6, 6, 3, K_TEXT);
@@ -8182,12 +8228,12 @@ static void draw_lfo(void)
     uint32_t r = 12345u;
     if (!begin_main(h))
         return;
-    cv_rect(x0, cy, w, 1, K_LINE);
+    rect_line(x0, cy, w, 1);
     if (lt == LT_OFF)
-        text_c(120, 40, &FONT_S, "LFO off", K_DIM);
+        page_text(120, 40, "LFO off", TX_S | INK_DIM | TX_CENTER);
     if (lt == LT_PUMP) {                          /* a pump: a record of its duck, scrolling (duck_trace) */
         duck_trace(trk, engine_duck_now(trk), x0, y0 + 6, w, hh - 12);
-        cv_text(x0, y0 + hh + 3, &FONT_XS, "pump: the last few seconds", K_DIM);
+        page_text(x0, y0 + hh + 3, "pump: the last few seconds", TX_XS | INK_DIM);
         main_blit();
         return;
     }
@@ -8222,9 +8268,9 @@ static void draw_lfo(void)
         e = s_cat(s_cat(e, num), " ");
         tp_text_par(TP_LX, p[TP_LX], p, num, unit);
         s_cat(e, num);
-        cv_text(x0, y0 + hh + 3, &FONT_XS, t, K_DIM);
+        page_text(x0, y0 + hh + 3, t, TX_XS | INK_DIM);
     } else if (lt)
-        cv_text(x0, y0 + hh + 3, &FONT_XS, tp_info_par(TP_LTYPE, p)->names[lt], K_DIM);
+        page_text(x0, y0 + hh + 3, tp_info_par(TP_LTYPE, p)->names[lt], TX_XS | INK_DIM);
     main_blit();
 }
 #define BLACK_KEY(n) ((0x54Au >> ((n) % 12)) & 1)          /* C# D# F# G# A#: a black key's semitones */
@@ -8245,8 +8291,8 @@ static void draw_players(void)
     if (!begin_main(h))
         return;
     if (is_drum(trk)) {
-        cv_text(12, 4, &FONT_B, "no player", K_DIM);
-        cv_text(12, 24, F_CAP, "kit keys play sounds, so no arp or strum", K_DIM);
+        page_text(12, 4, "no player", TX_B | INK_DIM);
+        page_text(12, 24, "kit keys play sounds, so no arp or strum", TX_FXS | INK_DIM);
         cv_text(12, LY(48, 40), LY(&FONT_S, F_CAP), "press SELECT to reach WEAVE", K_DIM);
         main_blit();
         return;
@@ -8341,8 +8387,8 @@ static void draw_step_pool(void)
     if (!begin_main(h))
         return;
     num_s((uint32_t)pat + 1u, s_cat(t, "POOL P"));
-    cv_text(12, 4, &FONT_B, t, K_REC);
-    cv_text(12 + text_w(&FONT_B, t) + 8, 4, &FONT_XS, "SEQ to exit", K_DIM);
+    page_text(12, 4, t, TX_B | INK_REC);
+    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
     e = s_cat(t, "notes: ");
     if (!pool)
         e = s_cat(e, "all");
@@ -8413,8 +8459,8 @@ static void draw_step_chord(void)
     if (!begin_main(h))
         return;
     num_s((uint32_t)s + 1u, s_cat(t, "STEP "));
-    cv_text(12, 4, &FONT_B, t, K_REC);
-    cv_text(12 + text_w(&FONT_B, t) + 8, 4, &FONT_XS, "SEQ to exit", K_DIM);
+    page_text(12, 4, t, TX_B | INK_REC);
+    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
     for (int i = 0; i < SN; i++)
         if (st->note[i])
             nt[any++] = st->note[i];
@@ -8513,7 +8559,7 @@ static void draw_mix(void)
     static const int8_t MARK[3] = {0, -12, -24};
     static const char *const MARK_NM[3] = {"0", "-12", "-24"};
     for (int i = 0; i < 3; i++)                  /* the scale, at the right */
-        text_r(236, y0 - mix_y((float)MARK[i]) - 4, &FONT_XS, MARK_NM[i], K_FAINT);
+        page_text(236, y0 - mix_y((float)MARK[i]) - 4, MARK_NM[i], TX_XS | INK_FAINT | TX_RIGHT);
     for (int t = 0; t < NALLTRK; t++) {
         if (COL[t] < 0)
             continue;
@@ -8540,7 +8586,7 @@ static void draw_mix(void)
         else
             text_c(x + 7, 94, &FONT_XS, SHORT_NM[t], t == sel ? K_TEXT : muted || !sound ? K_FAINT : K_DIM);
         if (muted)                               /* the scene's (note) mute: a dim row and a bar */
-            cv_rect(x + 2, 104, 10, 2, K_FAINT);
+            rect_faint(x + 2, 104, 10, 2);
         if (t == sel)
             cv_frame(x - 2, MIX_TOP - 2, 18, MIX_H + 4, 4, K_SEL, K_BG);
         if (!sound)
@@ -8578,7 +8624,7 @@ static void draw_master(void)
         return;
     if (pg == 0)
         w = 150;                                     /* (CLIP, KNOB 4, its column on the right) */
-    cv_rect(x0, cy, w, 1, K_LINE);
+    rect_line(x0, cy, w, 1);
     if (pg == 0) {
         pen_t pn = {0};
         const int32_t cx = 186, v = m[MS_CLIP] * (hh - 10) / 127;
@@ -8587,7 +8633,7 @@ static void draw_master(void)
         if (pv > 0)                                  /* how deep it clips now, hanging from the top, as the pump's
                                                       * duck */
             cv_round(cx + 4, y0 + 2, 22, pv < hh - 4 ? pv : hh - 4, 3, K_NOW_M);
-        text_c(cx + 15, y0 + hh + 3, &FONT_XS, m[MS_CLIP] ? "drive" : "drive off", K_DIM);
+        page_text(cx + 15, y0 + hh + 3, m[MS_CLIP] ? "drive" : "drive off", TX_XS | INK_DIM | TX_CENTER);
         for (int32_t x = 0; x <= w; x++) {           /* the three bands, eased into each other */
             float u = (float)x / (float)w * 3.0f - 0.5f, g0, g1, t, b;
             int i = u < 0.0f ? 0 : u >= 2.0f ? 2 : (int)u;
@@ -8600,7 +8646,7 @@ static void draw_master(void)
             b = g0 + (g1 - g0) * t;
             pen_to(&pn, (float)(x0 + x), (float)cy - (b - 64.0f) * (float)(hh / 2 - 6) / 64.0f, K_NOW);
         }
-        cv_text(x0, y0 + hh + 3, &FONT_XS, "64 keeps a band flat", K_DIM);
+        page_text(x0, y0 + hh + 3, "64 keeps a band flat", TX_XS | INK_DIM);
     } else {
         static const char *const NM[4] = {"drums", "melodic", "comp", "pump"};   /* (the knobs' names, MS_NAME) */
         for (int i = 0; i < 4; i++) {
@@ -8609,7 +8655,7 @@ static void draw_master(void)
             cv_round(x + 8, y0 + hh - v, 30, v, 4, i == 2 ? K_NOW_M : K_NOW);
             if (i == 3 && pv > 0)                    /* the pump: its duck now, hanging from the top */
                 cv_round(x + 12, y0 + 2, 22, pv < hh - 4 ? pv : hh - 4, 3, K_NOW_M);
-            text_c(x + 23, y0 + hh + 3, &FONT_XS, NM[i], K_DIM);
+            page_text(x + 23, y0 + hh + 3, NM[i], TX_XS | INK_DIM | TX_CENTER);
         }
     }
     main_blit();
@@ -8634,7 +8680,7 @@ static void draw_mfilt(void)
         pen_t pn = {0};
         char t[16];
         cv_round(x0, top, w, ph, 4, K_PANEL);
-        cv_rect(x0 + 4, zero, w - 8, 1, K_LINE);
+        rect_line(x0 + 4, zero, w - 8, 1);
         for (int32_t x = 0; x <= w - 8; x += 2) {
             float hz = 20.0f * fm_exp2f((float)x * (9.9657843f / (float)(w - 8))), db = master_filter_db(v, r, hz);
             db = db > 12.0f ? 12.0f : db < -24.0f ? -24.0f : db;
@@ -8645,7 +8691,7 @@ static void draw_mfilt(void)
             const int32_t ty = top + ph - 2 - FONT_XS.h, tw = text_w(&FONT_XS, t);
             cv_rect(x0 + 6, ty, text_w(&FONT_XS, NM[j]) + 4, FONT_XS.h, K_PANEL);
             cv_rect(x0 + w - 10 - tw, ty, tw + 4, FONT_XS.h, K_PANEL);
-            cv_text(x0 + 8, ty, &FONT_XS, NM[j], K_DIM);
+            page_text(x0 + 8, ty, NM[j], TX_XS | INK_DIM);
             text_r(x0 + w - 8, ty, &FONT_XS, t, on ? K_TEXT : K_DIM);
         }
     }
@@ -8674,20 +8720,20 @@ static void draw_glfo(void)
     if (!begin_main(h))
         return;
     if (!sh) {
-        text_c(120, 24 - up / 2, &FONT_B, "the shared LFO is off", K_TEXT);
+        page_text(120, 24 - up / 2, "the shared LFO is off", TX_B | INK_TEXT | TX_CENTER);
         text_c(120, 50 - up / 2, LY(&FONT_S, F_CAP), "turn KNOB 1 to choose a shape", K_DIM);
     } else if (sh - 1 == GS_PUMP) {              /* a pump: a record of its duck, scrolling (duck_trace) */
         duck_trace(NTRK, -engine_glfo_now(), x0, cy - (24 - up / 4), w, (24 - up / 4) * 2);
         s_cat(t, "ducks the volume");
-        cv_text(16, 72 - up, F_CAP, t, K_DIM);
+        page_text(16, 72 - up, t, TX_FXS | INK_DIM);
         {
             int ks = g[TP_P1];
             char kt[24];
             s_cat(s_cat(kt, "kits: "), ks >= 1 && ks <= NDRUM ? DL_SOUND_NAME[ks - 1] : "all sounds");
-            text_r(224, 72 - up, F_CAP, kt, K_DIM);
+            page_text(224, 72 - up, kt, TX_FXS | INK_DIM | TX_RIGHT);
         }
     } else {
-        cv_rect(x0, cy, w, 1, K_LINE);
+        rect_line(x0, cy, w, 1);
         for (int i = 0; i <= 52; i++) {           /* (the random shape: a few steps, as it holds a value a cycle) */
             float ph = (float)i / 52.0f, v;
             switch (sh - 1) {
@@ -8702,12 +8748,12 @@ static void draw_glfo(void)
         }
         cv_round(x0 + w + 4, cy - now - 3, 6, 6, 3, K_TEXT);   /* (where it is now, at the right) */
         s_cat(s_cat(t, "moves "), GLFO_DEST[g[TP_LDEST] % NGD]);
-        cv_text(16, 72 - up, F_CAP, t, K_DIM);
+        page_text(16, 72 - up, t, TX_FXS | INK_DIM);
         {                                         /* (on a kit: the sound it moves) */
             int ks = g[TP_P1];
             char kt[24];
             s_cat(s_cat(kt, "kits: "), ks >= 1 && ks <= NDRUM ? DL_SOUND_NAME[ks - 1] : "all sounds");
-            text_r(224, 72 - up, F_CAP, kt, K_DIM);
+            page_text(224, 72 - up, kt, TX_FXS | INK_DIM | TX_RIGHT);
         }
     }
     for (int i = 0; i < NTRK; i++) {             /* the tracks it moves: black keys 1-8 */
@@ -8735,7 +8781,7 @@ static void draw_voices(void)
                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
     if (!begin_main(h))
         return;
-    const int32_t ty = LARGE ? title_sub("voices", "", K_DIM) : (cv_text(12, 4, &FONT_B, "voices", K_TEXT), 27), d = LY(10, 13), st = LY(13, 16),
+    const int32_t ty = LARGE ? title_sub("voices", "", K_DIM) : (page_text(12, 4, "voices", TX_B | INK_TEXT), 27), d = LY(10, 13), st = LY(13, 16),
                   rh = LY(38, 40);
     e = num_s((uint32_t)eng_voices, s_cat(t, "all tracks: "));
     e = num_s((uint32_t)eng_voices_max, s_cat(e, " of "));
@@ -8874,7 +8920,7 @@ static void weave_row(int32_t y, const char *label, uint16_t lc, const tpat_t *p
         c = step_empty(st) ? K_PANEL : p ? (p == a ? ca : cb) : memcmp(&w, own, sizeof w) ? cb : ca;
         cv_round(x, y + 1, 9, 10, 2, c);
         if (j % 4 == 0 && step_empty(st))
-            cv_rect(x + 4, y + 9, 1, 2, K_LINE);     /* (the beats, where nothing is) */
+            rect_line(x + 4, y + 9, 1, 2);     /* (the beats, where nothing is) */
     }
 }
 static void draw_weave(void)
@@ -8900,7 +8946,7 @@ static void draw_weave(void)
     trk_pat(bn, f - 1, wv_pat(trk));
     s_cat(s_cat(s_cat(t, bn), " woven into "), an);   /* "T1 P3 woven into T2 P1": T2 changes, T1 plays as it was */
     if (!LARGE)                                      /* (large type: the header and the knobs say it) */
-        cv_text(8, 2, &FONT_B, t, K_TEXT);
+        page_text(8, 2, t, TX_B | INK_TEXT);
     e = s_cat(s_cat(t, "by "), WEAVE_NAME[r]);
     e = s_cat(e, ": ");
     if (r == WV_BARS || r == WV_STEPS) {             /* in words, with their names */
@@ -8922,7 +8968,7 @@ static void draw_weave(void)
         if (nb > 1) {                                /* more than a bar: which one, OCT for the others */
             char bt[16];
             num_s((uint32_t)nb, s_cat(num_s((uint32_t)bar + 1u, s_cat(bt, "bar ")), " of "));
-            cv_text(232 - text_w(F_CAP, bt), LY(98, 64), F_CAP, bt, K_DIM);
+            page_text(232 - text_w(F_CAP, bt), LY(98, 64), bt, TX_FXS | INK_DIM);
         }
     }
     if (!wv_cued(trk))
@@ -8962,7 +9008,7 @@ static void draw_weave_play(void)
                 text_c(x + 21, y + 29, &FONT_XS, WEAVE_NAME[wv_rule(t)], lit ? K_BG : K_DIM);
             any = 1;
         } else
-            text_c(x + 21, LY(y + 22, y + 16), F_CAP, "-", K_FAINT);
+            page_text(x + 21, LY(y + 22, y + 16), "-", TX_FXS | INK_FAINT | TX_CENTER);
     }
     cv_text(8, LY(99, 66), F_CAP, !any ? "no weaves yet. Add one from a track's ARP"
                              : proj.trk[AUX_WEAVE].par[TP_E1] ? "tap a key to weave, again to stop" : "hold a key to weave its track",
@@ -9029,9 +9075,9 @@ static void mod_grid(int len, int six, int32_t gx, int32_t gw, int32_t gy, int32
         if (st <= 0 || st >= len)
             continue;
         if (line)
-            cv_rect(x, gy - 3, 1, gh + 6, K_FAINT);
+            rect_faint(x, gy - 3, 1, gh + 6);
         else if (big || tu >= 2 * six)               /* (a beat's tick 2 steps apart at least; a bar's each) */
-            cv_rect(x, gy + gh + 1, 1, 3, K_DIM);
+            rect_dim(x, gy + gh + 1, 1, 3);
     }
 }
 static void draw_mod(void)
@@ -9068,7 +9114,7 @@ static void draw_mod(void)
     }
     if (!L) {
         num_s((uint32_t)pt + 1u, s_cat(t, "No lanes on P"));
-        text_c(120, LY(34, 16), &FONT_B, t, K_TEXT);
+        page_text(120, LY(34, 16), t, TX_B | INK_TEXT | TX_CENTER);
         text_c(120, LY(58, 44), LY(&FONT_S, F_CAP), ui.mod_learn ? "Turn the knob you want to move" : "Press SEL to add one", K_DIM);
         if (!ui.mod_learn)
             text_c(120, LY(74, 60), LY(&FONT_S, F_CAP), "or learn one from a knob", K_DIM);
@@ -9083,12 +9129,12 @@ static void draw_mod(void)
         e = num_s((uint32_t)ui.mod_lane % NMODL + 1u, t);
         e = s_cat(s_cat(s_cat(num_s((uint32_t)n, s_cat(e, "/")), " "), LANE_SHAPE_NAME[lane_shape(L)]), ", ");
         mod_len_text(len * six, e);
-        text_r(gx + gw, LY(2, 0), F_CAP, t, K_DIM);
+        page_text(gx + gw, LY(2, 0), t, TX_FXS | INK_DIM | TX_RIGHT);
     }
     mod_grid(len, six, gx, gw, gy, gh);
     if (len > 16) {                                  /* the keys' 16 steps: a bar under the curve */
         int b0 = ui.bar * 16 < len ? ui.bar * 16 : 0, b1 = b0 + 16 < len ? b0 + 16 : len;
-        cv_rect(gx + gw * b0 / len, gy + gh + 5, gw * b1 / len - gw * b0 / len, 2, K_DIM);
+        rect_dim(gx + gw * b0 / len, gy + gh + 5, gw * b1 / len - gw * b0 / len, 2);
     }
     mod_curve(L, mv, len, v0, cv);
     {
@@ -9136,7 +9182,7 @@ static void draw_mod(void)
         }
     }
     if (pos >= 0 && pos < len)                       /* the playhead */
-        cv_rect(gx + gw * pos / len + gw / len / 2, gy - 3, 2, gh + 6, K_TEXT);
+        rect_text(gx + gw * pos / len + gw / len / 2, gy - 3, 2, gh + 6);
     {                                                /* the pattern: its steps, a step's sixteenths; its bars */
         char *e = num_s((uint32_t)len, t);
         e = s_cat(e, len == 1 ? " step, " : " steps, ");
@@ -9145,7 +9191,7 @@ static void draw_mod(void)
                      : mp->scale == TS_4 ? "a beat each" : "a bar each");
         else
             s_cat(s_cat(e, TS_NAME[mp->scale % NTS]), " sixteenths each");
-        cv_text(gx, fy, F_CAP, t, K_DIM);
+        page_text(gx, fy, t, TX_FXS | INK_DIM);
         for (int b = 0; b < (len + 15) / 16; b++)
             cv_round(gx + gw - 4 * 12 + b * 12, fy + 3, 9, 7, 2,
                      b == ui.bar ? K_TEXT : pos >= 0 && pos / 16 == b ? K_NOW : K_LINE);
@@ -9173,7 +9219,7 @@ static void draw_seq_help(int trk)
             trk == AUX_BRAIN ? "KEYS roots" : "KEYS notes", K_TEXT);
     cv_text(8, 55, &LFONT_XS, trk < NTRK && !is_drum(trk) ? "SEQ + OCT: transpose" :
             "OCT bar", K_TEXT);
-    cv_text(8, 72, &LFONT_XS, seq_live ? "Both OCT follow" : "SELECT Steps / Feel", K_TEXT);
+    page_text(8, 72, seq_live ? "Both OCT follow" : "SELECT Steps / Feel", TX_FXS | INK_TEXT);
     main_blit();
 }
 static void draw_main(int trk);
@@ -9208,7 +9254,7 @@ static void draw_main(int trk)
         text_c(120, 2, &LFONT_B, "CHORD LEARN", cap_ink[0]);
         char name[16] = {0};
         chord_name(learn.notes,learn.n,name);
-        text_c(120, 28, &LFONT_XS, name[0] ? name : learn.n ? "First note = root" : "Tap root, then notes", K_TEXT);
+        page_text(120, 28, name[0] ? name : learn.n ? "First note = root" : "Tap root, then notes", TX_FXS | INK_TEXT | TX_CENTER);
         for (int i=0; i<8; i++) {
             int x = 4+58*(i%4), y = 49+25*(i/4);
             cv_round(x,y,54,22,4,i>=learn.n ? K_PANEL : cap_ink[i ? 1 : 2]);
@@ -9218,7 +9264,7 @@ static void draw_main(int trk)
                 text_c(x+27,y+3,&LFONT_XS,name,CAP_BLACK);
             }
         }
-        text_c(120, 101, &LFONT_XS, "SELECT shape", K_DIM);
+        page_text(120, 101, "SELECT shape", TX_FXS | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -9226,7 +9272,7 @@ static void draw_main(int trk)
         if (ui.ask_yes==quick_apply) { quick_draw(); return; }
         if (begin_main(hash_s(hash_tag(0x41534b), ui.ask_q))) {
             text_fit(10, 28, &FONT_B, ui.ask_q, 220, K_TEXT);
-            text_c(120, 66, &FONT_B, "SEL yes   HOME no", K_NOW);
+            page_text(120, 66, "SEL yes   HOME no", TX_B | INK_NOW | TX_CENTER);
             main_blit();
         }
         return;
