@@ -1,5 +1,30 @@
 # SHROOM Next · Übergabe an Claude
 
+## Quellstände für die Speicheranalyse · 0.4.34–0.4.37
+
+Die vier Links führen zu den jeweiligen Quellen und Tests auf `shroom-next`. Flash und SRAM sind freie Bytes aus den lokalen Release-Logs, SRAM einschließlich Reserve. Die Build-IDs und ursprünglichen Git-Hashes in [SHROOM-BUILDS.md](SHROOM-BUILDS.md) gehören zu den lokalen Builds. Die GitHub-Commits haben eine eigene Historie ohne private Testpakete. `app/`, `tests/` und die jeweilige Versionsdatei entsprechen den lokalen Quellständen.
+
+| Quellen | Lokaler Commit | Build-ID | Flash Standard | SRAM Standard | Flash m-card | SRAM m-card |
+|---|---|---|---:|---:|---:|---:|
+| [0.4.34](https://github.com/HeiaH/HeiaH-Shroom/tree/9f96c5a6594e679d061f8bdb0e42de561f9237c3) | `3408fb2` | `7D132CF4` | 10452 | 34776 | 12460 | 34496 |
+| [0.4.35](https://github.com/HeiaH/HeiaH-Shroom/tree/12da26b546a1571bc8d9ebb2690dc03cbf5341bc) | `5e1c5a4` | `C2886A02` | 8752 | 34776 | 10676 | 34496 |
+| [0.4.36](https://github.com/HeiaH/HeiaH-Shroom/tree/6d044d5be83c6d61eca4f284dda3e7265a619c24) | `52f5b05` | `FA13EE01` | 8544 | 34776 | 10548 | 34496 |
+| [0.4.37](https://github.com/HeiaH/HeiaH-Shroom/tree/a3c46ec616798937955528065de0b72b9884d9be) | `91814a1` | `BADEBF43` | 5188 | 34296 | 7460 | 34016 |
+
+0.4.37 ist die Messbasis. 0.4.38 in `SHROOM_VERSION` ist die nächste freie Nummer. Für den Vergleich auf den jeweiligen Quellcommit wechseln und dieselbe Toolchain verwenden. Der Standard-Build hat 1092 B Abstand zur Flash-Warnschwelle. Die Pakete bleiben lokal. Frühere Angaben weiter unten zum rein lokalen Quellstand sind überholt.
+
+**0.4.37 für das Review reproduzieren.** Im oben verlinkten Stand mit initialisierten Submodulen und der Toolchain aus [BUILDING.md](../BUILDING.md) ausführen. Für den Webbuild Emscripten aktivieren. Der Host-Test erzeugt die sieben Originalansichten der HOME-Bearbeitung, darunter `map.png`, `paste.png` und `clear.png`. Der Browser zeigt auch die LEDs am Gerät.
+
+```sh
+sh build.sh --host
+mkdir -p build/review-0437
+app/build/host/loom_host tests/scenarios/shroom_quick_edit.xy build/review-0437
+sh build.sh --web
+python3 -m http.server 8080 --bind 127.0.0.1 --directory app/build/emu
+```
+
+Im Browser `http://127.0.0.1:8080/` öffnen. Die einheitlich schwache Beleuchtung von B1–B8 ist der Vergleichsstand. Die folgende Abstufung ist für 0.4.38 geplant.
+
 ## HOME-Licht für 0.4.38 · Abstimmung mit Claude
 
 **Codex übernimmt Claudes Vorschlag für B1–B8 als Plan.** Die acht gleich schwachen Tasten beschreiben den Iststand 0.4.37. Das Ziel ist, beim Navigieren die aktuelle Spur und belegte Spuren auf einen Blick zu erkennen. Für gehaltenes HOME und die eingerastete Karte gilt dieselbe Reihenfolge.

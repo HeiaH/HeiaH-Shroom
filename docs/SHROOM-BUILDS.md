@@ -94,3 +94,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.35 | FM-1_16000435 | C2886A02 | 5e1c5a4d36e4746cc3029acfa602c206fb946cd9 | m-card | Startauswahl und HOME-Griffe · privater Testbuild |
 | 0.4.36 | FM-1_10000436 | FA13EE01 | 52f5b059740796058354f1132acaf1e2009a7605 | Standard | HOME-Spurwahl und Licht · privater Testbuild |
 | 0.4.36 | FM-1_16000436 | FA13EE01 | 52f5b059740796058354f1132acaf1e2009a7605 | m-card | HOME-Spurwahl und Licht · privater Testbuild |
+| 0.4.37 | FM-1_10000437 | BADEBF43 | 91814a161d400efea0e61abfdb3332b73c2964b1 | Standard | HOME-Bearbeitung · privater Testbuild |
+| 0.4.37 | FM-1_16000437 | BADEBF43 | 91814a161d400efea0e61abfdb3332b73c2964b1 | m-card | HOME-Bearbeitung · privater Testbuild |
