@@ -95,6 +95,8 @@ else
     echo "  skip update path (no $B/loom.fwsc: ./build.sh)"
 fi
 run host-build sh build.sh --host
+mkdir -p "$OUT/start-guide"
+run shroom-start env SHROOM_START=1 $B/host/loom_host tests/host/shroom_start.xy "$OUT/start-guide"
 run shroom-grip-load sh -c "mkdir -p $OUT/grip-load && $B/host/loom_host tests/host/shroom_grip_load.xy $OUT/grip-load"
 run lookahead sh tests/host/lookahead_test.sh    # (needs the simulator just built)
 

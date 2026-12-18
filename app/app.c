@@ -742,6 +742,12 @@ int app_sysex(const uint8_t *p, uint32_t n) { return smp_frame(p, n); }
 void app_splash(void)
 {
     res_load();
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+    /* Scripted fixtures start on their normal page unless testing the guide. */
+    start_pending = getenv("SHROOM_START") != NULL;
+#else
+    start_pending = 1;
+#endif
 }
 
 #if LOOM_CARD

@@ -21,7 +21,7 @@ typedef struct {
 static struct {
     home_pos_t trail[4];
     uint32_t buttons, keys, body, hash;
-    uint8_t depth, used, pinned, focus, beat;
+    uint8_t depth, used, pinned, focus, beat, start, armed;
 } home;
 
 static int home_instrument(void) { return mod_sel() ? ui.last_inst % NTRK : inst_trk(); }

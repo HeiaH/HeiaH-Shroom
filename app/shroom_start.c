@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: MPL-2.0
+/* A one-shot guide in the regular UI. No waits, image assets or project data. */
+enum { START_CHOOSE=1, START_BEAT, START_BASS, START_MELODY, START_HARMONY };
+static uint8_t start_pending;
+static const char *const start_name[]={"BEAT","BASS","MELODY","HARMONY"};
+static const uint8_t start_track[]={0,1,4};
+static int start_key(int i)
+{
+    return i==3 ? WHITE_K[1] : BLACK_K[start_track[i]];
+}
+static void start_icon(int i,int x,int y,uint16_t ink)
+{
+    static const uint16_t shapes[4][13]={
+        {0x1001, 0x0c06, 0x0208, 0x0110, 0x07fc, 0x1803, 0x13f9, 0x1c07, 0x1445, 0x12a9, 0x1111, 0x1803, 0x07fc},
+        {0x0000, 0x0700, 0x0d80, 0x0c80, 0x08c0, 0x1840, 0x1041, 0x0043, 0x0062, 0x0026, 0x0036, 0x001c, 0x0000},
+        {0x0007, 0x007f, 0x03fd, 0x03c1, 0x0201, 0x0201, 0x0201, 0x020f, 0x021f, 0x0e1e, 0x1e00, 0x1e00, 0x0c00},
+        {0x1fff, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x13b9, 0x1111, 0x1111, 0x1111, 0x1111, 0x1fff},
+    };
+    for(int r=0;r<13;r++)
+        for(int c=0;c<13;c++)
+            if(shapes[i][r] & (1u<<(12-c))) cv_rect(x+4*c,y+4*r,4,4,ink);
+}
+static void draw_start(void)
+{
+    const int chosen=home.start-START_BEAT;
+    uint32_t h=hash_u(hash_tag(0x53544152u),home.start | home.armed<<4);
+    if(ui.sig[1]==h) return;
+    ui.sig[1]=h;
+    for(int off=0; off<240; off+=CV_ROWS) {
+        strip_begin(240,off,CAP_BLACK);
+        if(chosen<0) {
+            for(int i=0;i<4;i++) {
+                int x=4+(i%2)*118,y=4+(i/2)*108;
+                uint16_t color=cap_ink[i];
+                cv_round(x,y,114,104,8,cap_well[i]);
+                cv_round(x+8,y+5,98,4,2,color);
+                start_icon(i,x+31,y+13,color);
+                text_c(x+57,y+67,&FONT_S,start_name[i],color);
+                for(int j=0;j<=i;j++) cv_rect(x+54-5*i+j*10,y+93,6,5,color);
+            }
+        } else {
+            int k=start_key(chosen);
+            uint16_t c=cap_ink[chosen];
+            static const char *const label[]={"B1","B2","B5","W2"};
+            start_icon(chosen,94,5,c);
+            text_c(120,62,&FONT_B,start_name[chosen],c);
+            cv_round(10,96,88,40,6,c);
+            text_c(54,105,&FONT_S,"HOME",CAP_BLACK);
+            text_c(120,105,&FONT_S,"+",c);
+            cv_round(142,96,88,40,6,home.armed ? c : cap_well[chosen]);
+            text_c(186,105,&FONT_S,label[chosen],home.armed ? CAP_BLACK : c);
+            for(int j=0;j<16;j++)
+                cv_rect(1+15*j,155,13,55,WHITE_K[j]==k ? c : RGB(176,192,210));
+            for(int j=1;j<16;j++) if(WHITE_K[j]-WHITE_K[j-1]==2) {
+                int on=WHITE_K[j]-1==k;
+                cv_rect(j*15-6,155,11,34,CAP_BLACK);
+                if(on) cv_rect(j*15-5,155,9,32,c);
+            }
+            int cx=chosen==3 ? 22 : (chosen==2 ? 90 : 15*(chosen+1));
+            for(int j=0;j<5;j++) cv_rect(cx-5+j,142+2*j,11-2*j,2,c);
+        }
+        text_c(120,218,&FONT_XS,chosen<0 ? "K1 - K4      SEQ > SKIP" : "K1 - K4      SEQ > BACK",RGB(185,202,222));
+        cv_blit(0,(uint32_t)off);
+    }
+}

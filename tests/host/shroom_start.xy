@@ -1,0 +1,91 @@
+# Cold boot. A wrong white key must not create a step or start a sound.
+wait 340
+expect startguide 1
+expect dirty 0
+shot menu.png
+turn K2 1
+expect startguide 3
+tapkey w0
+expect dirty 0
+expect tkmiss 0
+expect drumhits 0
+shot bass.png
+tap HOME
+expect startarmed 1
+tapkey b0
+expect startguide 3
+expect mute 0
+wait 350
+shot ready.png
+tapkey b1
+wait 100
+expect startguide 0
+expect trk 2
+expect gridplay 1
+expect page Steps
+expect dirty 0
+expect mute 0
+expect tkmiss 0
+press HOME
+tapkey w0
+release HOME
+expect trk 1
+# The same HOME shortcut works outside the guide. HOME up first.
+press HOME
+key b4 down
+release HOME
+key b4 up
+wait 250
+expect trk 5
+expect gridplay 1
+expect mute 0
+expect tkmiss 0
+expect dirty 0
+reboot
+wait 340
+turn K3 -1
+press HOME
+key b4 down
+release HOME
+key b4 up
+wait 80
+expect trk 5
+expect gridplay 1
+expect startguide 0
+expect tkmiss 0
+reboot
+wait 340
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+expect startguide 0
+expect page Harmony
+expect dirty 0
+expect playing 0
+reboot
+wait 340
+turn K1 1
+tap HOME
+tapkey b0
+expect startguide 0
+expect trk 1
+expect page Steps
+expect drumhits 0
+expect dirty 0
+reboot
+wait 340
+turn K4 1
+tap SEQ
+expect startguide 1
+tap SEQ
+expect startguide 0
+expect page Steps
+expect dirty 0
+reboot
+wait 340
+tap PLAY
+expect playing 1
+expect startguide 0
+tap PLAY
+expect playing 0

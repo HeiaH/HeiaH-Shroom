@@ -2402,7 +2402,7 @@ static void tk_predict(void)
 {
     for (int k = 0; k < NKEYS; k++) {
         int t, n;
-        tk_route[k] = !bass.on && seq_tap_pending != 2 && key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
+        tk_route[k] = !home.start && !bass.on && seq_tap_pending != 2 && key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
     }
 }
 /* Mix's keys, on Mix or with GLO held: 1 when k is one of them (FX I and II's, and the track picked, on Mix alone) */
@@ -6464,6 +6464,7 @@ static void input(void)
     uint32_t btn = plat_buttons(), keys = tk_keys, ch, i;   /* (the keys as the tick saw them: app_tick) */
     int32_t e, ev[NE];
     if (bass.on) { bass_input(btn, keys); return; }
+    if (home.start && start_input(btn,keys)) return;
     int nav_press=home_input(&btn,&keys);
     if (bass.on) { /* HOME + W4 belongs entirely to the overlay, including the release. */
         for (i=0;i<NE;i++) (void)plat_enc((int)i);
@@ -6810,6 +6811,14 @@ static void leds(void)
     int level;
     int pulse = play_pulse(&level);
     home.beat=(uint8_t)level;
+    if (home.start) {
+        uint32_t key=home.start>=START_BEAT && home.armed ? 1u<<start_key(home.start-START_BEAT) : 0;
+        uint32_t guide=home.start==START_CHOOSE ? 1u<<B_SEQ : HOME_BIT;
+        if (!proj.lights) key=guide=0;
+        loom_lights(home.armed || pulse ? guide : 0, pulse ? key : 0, 0, key, 0, -1, guide);
+        plat_lights_mid(0,0);
+        return;
+    }
     if (proj.lights ? pulse : playing())
         b |= 1u << B_PLAY;
     if (rec)
@@ -7856,6 +7865,8 @@ void ui_init(void)
 {
     bass.on=0;
     memset(&home, 0, sizeof home);
+    home.start=start_pending;
+    start_pending=0;  /* restoring or reconnecting USB must not relaunch the guide */
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
     seq_live = step_write = 0;
@@ -7996,6 +8007,12 @@ void ui_frame(void)
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
     pad_fade(sel_trk());
+    if (home.start) {
+        draw_start();
+        leds();
+        ui.frame++;
+        return;
+    }
     int map=home_show();
     if (map) ui.msg_until=0;
     draw_header();

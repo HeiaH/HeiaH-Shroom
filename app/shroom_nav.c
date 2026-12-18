@@ -138,6 +138,70 @@ static void home_jump(int b)
     ui.msg_kind=AL_DONE;
 }
 
+/* HOME + the black key matching the track number. Preserve a return via W1,
+ * including when the current page is a list or a WRITE grid. */
+static void start_jump(int i)
+{
+    if(i==3) { home_jump(HOME_HARMONY); return; }
+    if(!home_ready() || ui.rec_armed || ui.keys) { say_no("HOME LOCKED","finish edit"); return; }
+    const int t=start_track[i];
+    if(sel_trk()!=t || ui.page!=P_STEPS || lst.open || seq_live || step_write) {
+        home_save(HOME_BASS+1+i);
+        home_leave();
+        track_select(t);
+        ui.page=P_STEPS;
+    }
+    say(start_name[i],home.depth ? "HOME + W1  BACK" : 0);
+    ui.msg_kind=AL_DONE;
+}
+/* Swallow the whole gesture including releases. Never forward a wrong key
+ * to the grid, even when the user releases HOME before the target. */
+static int start_input(uint32_t btn,uint32_t keys)
+{
+    if(playing() || recording() || ui.ask || lst.open) {
+        home.start=0;
+        ui_redraw();
+        return 0;
+    }
+    uint32_t down=btn & ~home.buttons, fresh=keys & ~home.keys;
+    home.buttons=btn;
+    home.keys=keys;
+    if(down || fresh) ui.act_t=sp_in_t=plat_ms();
+    int pick=-1;
+    for(int i=0;i<NE;i++) {
+        int d=plat_enc(i);
+        if(d && i>=EN_K1) pick=i-EN_K1;
+    }
+    if(pick>=0) {
+        home.start=START_BEAT+pick;
+        home.armed=0;
+        ui.act_t=sp_in_t=plat_ms();
+        return 1;
+    }
+    if(down==(1u<<B_SEQ)) {
+        home.start=home.start==START_CHOOSE ? 0 : START_CHOOSE;
+        home.armed=0;
+    } else if(down==(1u<<B_PLAY) && btn==down && !keys) {
+        home.buttons=home.start=home.armed=0;
+        ui_redraw();
+        return 0;  /* actual transport press */
+    } else if(home.start>=START_BEAT) {
+        if(down==HOME_BIT) home.armed=1;
+        int i=home.start-START_BEAT;
+        if(home.armed && !(btn & ~HOME_BIT) && fresh && keys==fresh && fresh==(1u<<start_key(i))) {
+            home.start=home.armed=0;
+            start_jump(i);
+        }
+    } else if(down && !keys && !(down & (HOME_BIT | (1u<<B_REC) | (1u<<B_SAVE))) && btn==down && !(down & (down-1u))) {
+        /* Experienced users can go straight to an ordinary section. */
+        home.buttons=home.start=home.armed=0;
+        ui_redraw();
+        return 0;
+    }
+    if(!home.start) ui_redraw();
+    return 1;
+}
+
 /* Remove navigation presses before local handlers see them. Their releases
  * are consumed too, including when HOME is released first. Keys already
  * sounding keep their original release path. */
@@ -231,6 +295,9 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
     if (!other)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
+    if (!other && fresh)
+        for (int i=0;i<3;i++)
+            if (fresh==(1u<<start_key(i))) { start_jump(i); return 1; }
     if (b<0 || (other && b>B_SEQ) ||
         (b==B_SAVE && (pinned || start)) || ui.ask)
         say_no("HOME","choose one target");
