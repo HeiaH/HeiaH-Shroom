@@ -3,10 +3,15 @@
 enum { START_CHOOSE=1, START_BEAT, START_BASS, START_MELODY, START_HARMONY };
 static uint8_t start_pending;
 static const char *const start_name[]={"BEAT","BASS","MELODY","HARMONY"};
-static const uint8_t start_track[]={0,1,4};
+/* Preview owns no project state. The physical key mask is distinct from
+ * home.keys, which also includes navigation keys swallowed until release. */
+static struct {
+    uint32_t keys, notes[4];
+    uint8_t track;
+} preview;
 static int start_key(int i)
 {
-    return i==3 ? WHITE_K[1] : BLACK_K[start_track[i]];
+    return i==3 ? WHITE_K[1] : BLACK_K[preview.track];
 }
 static void start_icon(int i,int x,int y,uint16_t ink,int scale)
 {
@@ -24,6 +29,7 @@ static void draw_start(void)
 {
     const int chosen=home.start-START_BEAT;
     uint32_t h=hash_u(hash_tag(0x53544152u),home.start | home.armed<<4);
+    h=hash_u(h,preview.keys);
     if(ui.sig[1]==h) return;
     ui.sig[1]=h;
     for(int off=0; off<240; off+=CV_ROWS) {
@@ -41,25 +47,28 @@ static void draw_start(void)
         } else {
             int k=start_key(chosen);
             uint16_t c=cap_ink[chosen];
-            static const char *const label[]={"B1","B2","B5","W2"};
+            char label[]={'B',(char)('1'+preview.track),0};
+            if(chosen==3) { label[0]='W'; label[1]='2'; }
             start_icon(chosen,94,5,c,4);
             text_c(120,62,&FONT_B,start_name[chosen],c);
             cv_round(10,96,88,40,6,c);
             text_c(54,105,&FONT_S,"HOME",CAP_BLACK);
             text_c(120,105,&FONT_S,"+",c);
             cv_round(142,96,88,40,6,home.armed ? c : cap_well[chosen]);
-            text_c(186,105,&FONT_S,label[chosen],home.armed ? CAP_BLACK : c);
+            text_c(186,105,&FONT_S,label,home.armed ? CAP_BLACK : c);
             for(int j=0;j<16;j++)
-                cv_rect(1+15*j,155,13,55,WHITE_K[j]==k ? c : RGB(176,192,210));
+                cv_rect(1+15*j,155,13,55,(home.armed ? WHITE_K[j]==k : (int)(preview.keys>>WHITE_K[j]&1u)) ? c : RGB(176,192,210));
             for(int j=1;j<16;j++) if(WHITE_K[j]-WHITE_K[j-1]==2) {
-                int on=WHITE_K[j]-1==k;
+                int on=home.armed ? WHITE_K[j]-1==k : (int)(preview.keys>>(WHITE_K[j]-1)&1u);
                 cv_rect(j*15-6,155,11,34,CAP_BLACK);
                 if(on) cv_rect(j*15-5,155,9,32,c);
             }
-            int cx=chosen==3 ? 22 : (chosen==2 ? 90 : 15*(chosen+1));
-            for(int j=0;j<5;j++) cv_rect(cx-5+j,142+2*j,11-2*j,2,c);
+            if(home.armed) {
+                int cx=chosen==3 ? 22 : 15*preview.track+15+15*(preview.track>=3)+15*(preview.track>=5);
+                for(int j=0;j<5;j++) cv_rect(cx-5+j,142+2*j,11-2*j,2,c);
+            }
         }
-        text_c(120,218,&FONT_XS,chosen<0 ? "K1 - K4      SEQ > SKIP" : "K1 - K4      SEQ > BACK",RGB(185,202,222));
+        text_c(120,218,&FONT_XS,chosen<0 ? "K1 - K4      SEQ > SKIP" : home.armed ? "SEQ > BACK" : chosen==3 ? "WHITE KEYS: CHORDS    SEQ > BACK" : "PLAY KEYS    SEQ > BACK",RGB(185,202,222));
         cv_blit(0,(uint32_t)off);
     }
 }

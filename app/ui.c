@@ -6823,6 +6823,16 @@ static int play_pulse(int *level)
     *level = 3 - (int)(bar_phase / (bar*37500u) % 4u);
     return phase < (playing() && seq.bar16 >= 4 ? 180000u : 300000u);
 }
+static void scale_lights(uint32_t *dim, uint32_t *mid)
+{
+    uint16_t mask = BRAIN_SCALE[seq.brain_scale % NBS];
+    *dim = *mid = 0;
+    for (int i=0;i<NKEYS;i++) {
+        int pc = (key_note(i)+12-seq.brain_key%12)%12;
+        if (!pc) *mid |= 1u << i;
+        else if (mask & (1u << pc)) *dim |= 1u << i;
+    }
+}
 static void leds(void)
 {
     uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
@@ -6839,8 +6849,15 @@ static void leds(void)
         uint32_t key=home.start>=START_BEAT && home.armed ? 1u<<start_key(home.start-START_BEAT) : 0;
         uint32_t guide=home.start==START_CHOOSE ? 1u<<B_SEQ : HOME_BIT;
         if (!proj.lights) key=guide=0;
-        loom_lights(home.armed || pulse ? guide : 0, pulse ? key : 0, 0, key, 0, -1, guide);
-        plat_lights_mid(0,0);
+        else if(home.start>=START_BEAT && !home.armed) {
+            k=preview.keys;
+            if(home.start==START_BEAT) dim=(1u<<NKEYS)-1u;
+            else if(home.start==START_HARMONY) {
+                for(int w=0;w<16;w++) dim |= 1u<<WHITE_K[w];
+            } else scale_lights(&dim,&mid);
+        }
+        loom_lights(home.armed || pulse ? guide : 0, k | (pulse ? key : 0), 0, dim|mid|key, 0, -1, guide);
+        plat_lights_mid(0,mid&~k);
         return;
     }
     if (proj.lights ? pulse : playing())
@@ -7054,13 +7071,7 @@ static void leds(void)
     if (proj.lights && mode == INPUT_KEYS && trk < NTRK && !is_drum(trk) &&
         !recording() && !ui.ask && !lst.open && !learn.track && !latch_track &&
         !ui.chordmode && !glo_mutes() && !ui.btn && steps_page(ui.page)) {
-        uint16_t mask = BRAIN_SCALE[seq.brain_scale % NBS];
-        dim = mid = 0;
-        for (i=0;i<NKEYS;i++) {
-            int pc = (key_note(i)+12-seq.brain_key%12)%12;
-            if (!pc) mid |= 1u << i;
-            else if (mask & (1u << pc)) dim |= 1u << i;
-        }
+        scale_lights(&dim,&mid);
     }
     if (mode != INPUT_STEP && !glo_mutes() && !learn.track && !ui.chordmode && !latch_track && !ui.btn) {
         if ((proj.rsv[9] >> 6) == 1) mid |= dim;
@@ -7881,6 +7892,7 @@ void ui_init(void)
     bass.on=0;
     quick_clip.kind=0;
     memset(&home, 0, sizeof home);
+    memset(&preview,0,sizeof preview);
     home.start=start_pending;
     start_pending=0;  /* restoring or reconnecting USB must not relaunch the guide */
     memset(&live, 0, sizeof live);

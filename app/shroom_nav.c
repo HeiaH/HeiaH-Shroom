@@ -152,11 +152,46 @@ static void home_track(int t)
     say(TRACK_NAME[t],home.depth ? "HOME + W1  BACK" : 0);
     ui.msg_kind=AL_DONE;
 }
-/* Swallow the whole gesture including releases. Never forward a wrong key
- * to the grid, even when the user releases HOME before the target. */
+/* As in the sound browser, bypass step entry, recording, latch and MIDI
+ * shortcut dispatch. Two snapped notes (or two kit keys) can share one voice. */
+static void start_play(uint32_t keys)
+{
+    if(keys==preview.keys) return;
+    uint32_t notes[4]={0};
+    int key=seq.brain_key%12, scale=seq.brain_scale%NBS;
+    preview.keys=keys;
+    while(keys) {
+        int k=__builtin_ctz(keys);
+        keys &= keys-1;
+        if(home.start==START_HARMONY) {
+            int w=ordinal(WHITE_K,16,k);
+            if(w<0) continue;
+            for(int j=0;j<=4;j+=2) {
+                int n=scale_step(48+key,key,scale,w+j);
+                notes[n>>5] |= 1u<<(n&31);
+            }
+        } else {
+            int n=is_drum(preview.track) ? key_sound(k) : scale_snap(key_note(k),key,scale);
+            notes[n>>5] |= 1u<<(n&31);
+        }
+    }
+    for(int i=0;i<4;i++) {
+        unsigned changed=preview.notes[i]^notes[i];
+        while(changed) {
+            int b=__builtin_ctz(changed);
+            engine_key(preview.track,32*i+b,notes[i]>>b&1u,127);
+            changed &= changed-1;
+        }
+        preview.notes[i]=notes[i];
+    }
+}
+
+/* Consume releases across HOME, role changes and back, even when HOME
+ * comes up before the target. An unarmed press only auditions. */
 static int start_input(uint32_t btn,uint32_t keys)
 {
     if(playing() || recording() || ui.ask || lst.open) {
+        start_play(0);
         home.start=0;
         ui_redraw();
         return 0;
@@ -170,7 +205,17 @@ static int start_input(uint32_t btn,uint32_t keys)
         int d=plat_enc(i);
         if(d && i>=EN_K1) pick=i-EN_K1;
     }
+    if(btn || pick>=0) start_play(0);
     if(pick>=0) {
+        static const uint8_t fallback[]={0,1,4,2};
+        int t=fallback[pick];
+        if(pick==3) {
+            if(proj.hm_out) t=proj.hm_out-1;
+        } else {
+            unsigned mask=role_keys(pick);
+            if(mask && !(mask>>BLACK_K[t]&1u)) t=ordinal(BLACK_K,NTRK,__builtin_ctz(mask));
+        }
+        preview.track=(uint8_t)t;
         home.start=START_BEAT+pick;
         home.armed=0;
         ui.act_t=sp_in_t=plat_ms();
@@ -182,17 +227,28 @@ static int start_input(uint32_t btn,uint32_t keys)
     } else if(down==(1u<<B_PLAY) && btn==down && !keys) {
         home.buttons=home.start=home.armed=0;
         ui_redraw();
-        return 0;  /* actual transport press */
+        return 0;
     } else if(home.start>=START_BEAT) {
         if(down==HOME_BIT) home.armed=1;
         int i=home.start-START_BEAT;
-        if(home.armed && !(btn & ~HOME_BIT) && fresh && keys==fresh && fresh==(1u<<start_key(i))) {
+        if(!home.armed && !btn) {
+            uint32_t held=preview.keys & keys;
+            if(i==3) {
+                for(int w=0;w<16;w++) if(fresh>>WHITE_K[w]&1u) held=1u<<WHITE_K[w];
+            } else held |= fresh;
+            start_play(held);
+        } else if(home.armed && !(btn & ~HOME_BIT) && fresh==(1u<<start_key(i))) {
             home.start=home.armed=0;
             if(i==3) home_jump(HOME_HARMONY);
-            else home_track(start_track[i]);
+            else home_track(preview.track);
         }
+    } else if(!btn && fresh) {
+        /* Direct start uses keyboard_down's ordinary KM_PLAY release path. */
+        home.start=0;
+        home.keys &= ~fresh;
+        ui.keys=fresh;
+        for(int k=0;k<NKEYS;k++) if(fresh>>k&1u) keyboard_down(k);
     } else if(down && !keys && !(down & (HOME_BIT | (1u<<B_REC) | (1u<<B_SAVE))) && btn==down && !(down & (down-1u))) {
-        /* Experienced users can go straight to an ordinary section. */
         home.buttons=home.start=home.armed=0;
         ui_redraw();
         return 0;

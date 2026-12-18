@@ -522,6 +522,13 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what,"htension")) { *got=seq.hm.tension; return 1; }
     if (!strcmp(what,"hresolve")) { *got=seq.hm.resolve; return 1; }
     if (!strcmp(what,"hbass")) { *got=seq.hm.bass_note; return 1; }
+    if (!strcmp(what,"starttrack")) { *got=preview.track+1; return 1; }
+    if (!strcmp(what,"startpcs")) {  /* pitch classes actually held by the preview player's input */
+        const player_t *pl=&seq.player[preview.track];
+        *got=0;
+        for(int n=0;n<128;n++) if(pl->phys[n>>5]>>(n&31)&1u) *got |= 1<<(n%12);
+        return 1;
+    }
     if (!strcmp(what,"startguide")) { *got=home.start; return 1; }
     if (!strcmp(what,"startarmed")) { *got=home.armed; return 1; }
     if (!strcmp(what,"midleds")) { *got=mid_keys; return 1; }
