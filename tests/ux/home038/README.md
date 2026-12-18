@@ -22,3 +22,14 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory build/ux-home038
 5. **Grenzen.** Der Test `lights.xy` prüft zusätzlich leere und stumme Spuren, „–“, reine Automation, zwei Bassspuren und B11 am Ende von 256 Steps. Im Host zählen die Testschlüssel ab null, im Display ab eins.
 
 Die vorhandene Rückfrage vor Schreibaktionen bleibt in dieser Probe aktiv. H3 und H8 sind getrennte Änderungen. Vor einer Firmwareintegration Flash, Laufzeit der Musterprüfung und die LEDs am Gerät prüfen. Die Speicheranalyse läuft auf dem unveränderten Stand 0.4.37.
+
+## Zwei Bassspuren · zweiter Durchlauf nach dem Review
+
+Im Browser unter dem Gerät **Zwei Bassspuren ausprobieren** wählen oder [die lokale Doppelbesetzung](http://127.0.0.1:8080/?bass=2) öffnen. Das lädt die Probe neu und verwirft Änderungen. Im Testprojekt hat T3 zusätzlich zu T2 die Rolle Bass. Die Klang-Engine von T3 bleibt unverändert.
+
+1. **Probe starten → K2 Bass.** T1 ist durchgehend hell. T2 und T3 pulsieren über einen Takt auf der Klaviatur und haben pulsierende Umrisse im Display. Ohne passende Rolle bietet die Probe alle verfügbaren Spuren an.
+2. **T3 wählen**, dann HOME wieder einrasten und erneut K2 wählen. T3 ist jetzt selbst ein Treffer. Die Taste bleibt hell und die Markierung über ihrer Kachel pulsiert. Bei aktivierten Tastaturkürzeln funktioniert nach dem Klick auf K2 auch die Ziffer 3.
+3. **Symbole vergleichen.** ENV zeigt eine Hüllkurve, Keys eine Klaviatur, Pluck ein Plektrum und SAVE einen Stern. Harmony zeigt drei Notenköpfe am selben Hals. Für SAVE die gehaltene Karte prüfen, die eingerastete Karte sperrt SAVE.
+4. **Einfügen.** OLD und NEW sind grau und weiß. Bei tonalen Noten steht nur „NOTES ONLY“ im Kopf. Szenen behalten „PATTERN LINKS“. Locks am Ziel bleiben erhalten.
+
+Die Tests `multi0.png`, `multi1.png`, `multi2.png` und `multi.png` zeigen vier aufeinanderfolgende Zählzeiten mit T3 als aktuellem Treffer. `pair.png` zeigt denselben Fall von T1 aus. Display und Tasten verwenden eine gemeinsame Belegungsprüfung je HOME-Bild. Die zusätzlichen Bytes und die Laufzeit am FM-1 sind offen. Die Lesbarkeit auf Armlänge bitte in Originalgröße beurteilen.

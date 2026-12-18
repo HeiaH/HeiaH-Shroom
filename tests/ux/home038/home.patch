@@ -1,24 +1,31 @@
 --- a/app/shroom_home.c
 +++ b/app/shroom_home.c
-@@ -21,7 +21,7 @@
+@@ -20,8 +20,8 @@
+ } home_pos_t;
  static struct {
      home_pos_t trail[4];
-     uint32_t buttons, keys, body, hash;
+-    uint32_t buttons, keys, body, hash;
 -    uint8_t depth, used, pinned, focus, beat, start, armed;
++    uint32_t buttons, keys, body, hash, filled, edits, picks;
 +    uint8_t choose, depth, used, pinned, focus, beat, start, armed;
  } home;
 
  static int home_instrument(void) { return mod_sel() ? ui.last_inst % NTRK : inst_trk(); }
-@@ -54,7 +54,7 @@
+@@ -50,11 +50,11 @@
+ static void home_glyph(int i, int x, int y, int size, uint16_t ink)
+ {
+     static const uint8_t icon[16][7] = {
+-        {0,6,6,22,22,86,87}, {8,28,42,8,42,28,8}, {127,85,85,85,127,73,127},
++        {0,6,6,22,22,86,87}, {8,28,42,8,42,28,8}, {16,16,40,47,73,73,65},
          {0,32,80,73,5,2,0}, {8,26,57,121,57,26,8}, {8,8,62,34,34,119,34},
          {8,28,62,127,54,54,54}, {8,42,28,127,28,42,8}, {28,28,0,28,0,28,28},
          {8,8,8,16,36,74,4}, {0,4,2,127,2,4,0}, {0,16,32,127,32,16,0},
 -        {0,16,32,126,33,17,14}, {3,24,99,24,99,24,96}, {21,0,21,0,21,0,127}, {60,66,99,66,13,16,32}
-+        {0,16,32,126,33,17,14}, {2,14,2,30,2,62,60}, {21,0,21,0,21,0,127}, {60,66,99,66,13,16,32}
++        {0,16,32,126,33,17,14}, {2,14,2,14,2,14,12}, {21,0,21,0,21,0,127}, {60,66,99,66,13,16,32}
      };
      static const uint8_t lock[7] = {28,34,34,127,119,119,127};
      static const uint8_t transport[7] = {64,96,116,124,116,96,64};
-@@ -72,6 +72,49 @@
+@@ -72,17 +72,78 @@
      return mask;
  }
  #include "shroom_edit.c"
@@ -58,6 +65,19 @@
 +    int t=home_instrument();
 +    return t>=0 && t<NTRK ? upper&(1u<<BLACK_K[t]) : 0;
 +}
++/* Shared by the LCD and the LEDs for one map frame only. Never reuse
++ * occupancy across edits, transport changes, mutes or MIDI input. */
++static void home_snapshot(void)
++{
++    unsigned upper=home_tracks();
++    home.filled=home_filled(upper);
++    home.edits=quick_lights();
++    home.picks=home.pinned && home.choose ? role_keys(home.choose-1)&upper : 0;
++}
++static unsigned home_candidates(unsigned upper)
++{
++    return home.pinned && home.choose ? (home.picks ? home.picks : upper) : 0;
++}
 +static void bin_icon(int x,int y,uint16_t c)
 +{
 +    cv_rect(x+4,y,5,2,c); cv_rect(x,y+2,13,2,c);
@@ -68,19 +88,25 @@
  static void draw_home_map(void)
  {
      int height=240-HDR_H, t=home_instrument(), active=home.pinned ? home_order[home.focus] : B_HOME;
-@@ -82,7 +125,10 @@
+     uint32_t age=plat_ms()-ui.btn_t[B_HOME];
+     int fill=home.pinned || age>=HOME_PIN_MS ? 116 : (int)(age-HOME_OPEN_MS)*116/(HOME_PIN_MS-HOME_OPEN_MS);
+-    unsigned upper=home_tracks(), edits=quick_lights(), blocked=0;
++    unsigned upper=home_tracks(), edits=home.edits, blocked=0;
+     for (int i=0; i<=HOME_BASS; ++i)
          if (home_blocked(i,t)) blocked |= 1u<<i;
      uint32_t body=hash_u(hash_tag(0x484f4d45u+height),blocked | (unsigned)active<<16 |
                       (unsigned)home.depth<<27 | (unsigned)home.pinned<<30 | (unsigned)!!upper<<31);
 -    body=hash_u(body,edits);
-+    unsigned last=home_current(upper), mid=home_filled(upper);
-+    unsigned choice=home.pinned && home.choose ? role_keys(home.choose-1)&upper : 0;
++    unsigned last=home_current(upper), mid=home.filled;
++    unsigned choice=home_candidates(upper);
++    /* A changing candidate frame touches the bottom strip too. */
++    if(choice) body=hash_u(body,home.beat);
 +    body=hash_u(hash_u(hash_u(hash_u(body,edits),mid),last),choice | home.choose<<24);
 +    for(int i=0;i<NTRK;i++) body=hash_u(body,role_at(i));
      /* The hold animation only changes the first strip. */
      uint32_t h=hash_u(body,home.pinned ? home.beat : fill);
      if (ui.sig[1]==h) return;
-@@ -91,13 +137,17 @@
+@@ -91,13 +152,17 @@
      home.hash=h;
      ui.sig[1]=h;
      ui.sig[2]=ui.sig[3]=ui.sig[4]=ui.sig[5]=0;
@@ -90,7 +116,7 @@
          strip_begin(height,r0,K_BG);
          if (home.pinned) {
 +            if (home.choose) {
-+                text_c(120,1,&FONT_S,choice ? "PICK LIT TRACK" : "PICK TRACK",cap_ink[home.choose-1]);
++                text_c(120,1,&FONT_S,home.picks ? "PICK PULSING TRACK" : "PICK TRACK",K_TEXT);
 +            } else {
              home_glyph(active,7,3,3,mint);
              text_fit(36,1,&FONT_S,home_name[active],144,K_TEXT);
@@ -99,7 +125,7 @@
          } else {
              text_c(120,1,&FONT_S,fill==116 ? "Release HOME" : "Hold HOME",gold);
          }
-@@ -107,33 +157,58 @@
+@@ -107,33 +172,69 @@
              for (int i=0; i<4; ++i)
                  cv_rect(4+i*58,26,56,3,home.beat==3-i ? mint : cap_well[1]);
          } else if (fill) cv_rect(120-fill,26,2*fill,3,gold);
@@ -139,8 +165,6 @@
 -            for (int j=0;j<4;j++) {
 -                int bit=j==3 ? WHITE_K[4] : BLACK_K[8+j];
 -                if (edits & (1u<<bit)) text_c(30+60*j,184,&LFONT_XS,labels[j],cap_ink[j]);
--            }
--        } else text_c(120,184,&FONT_XS,upper ? "B1-B8  >  T1-T8" : "TAP KEY",K_TEXT);
 +            for(int j=0;j<=i;j++) cv_rect(x+4,36+4*j,4,2,c);
 +        }
 +        for(int i=0;i<12;i++) {
@@ -163,8 +187,8 @@
 +        for(int i=0;i<home.depth;i++) cv_rect(5+10*i,160,6,2,gold);
 +        /* Same grouping as the eleven physical upper keys: 3 + 2 + 3 + 2 + 1. */
 +        static const uint8_t marks[][7]={
-+            {0,48,72,73,9,6,0}, {2,14,2,30,2,62,60}, {28,54,99,127,99,54,28},
-+            {7,25,17,17,23,119,112}, {127,85,85,85,127,73,127}, {8,42,28,127,28,42,8},
++            {0,48,72,73,9,6,0}, {2,14,2,14,2,14,12}, {28,54,99,127,99,54,28},
++            {7,25,17,17,23,119,112}, {127,85,85,85,127,73,127}, {62,65,81,65,34,20,8},
 +            {65,34,20,8,20,34,65}, {65,34,62,65,127,65,62},
 +            {60,36,47,45,61,9,15}, {28,119,65,93,65,93,127}, {8,8,8,127,8,8,8}
 +        };
@@ -172,10 +196,22 @@
 +        for(int i=0;i<11;i++) {
 +            int x=i<8 ? 1+i*19+5*(i>=3)+5*(i>=5) : 168+(i-8)*23+3*(i==10);
 +            unsigned bit=1u<<BLACK_K[i];
-+            int on=(choice ? choice : last)&bit;
++            int on=last&bit, pick=choice&bit;
 +            int available=(upper|edits)&bit;
 +            uint16_t c=on ? CAP_BLACK : !available ? K_LINE : (mid|edits)&bit ? K_TEXT : K_DIM;
 +            cv_round(x,165,i<8 ? 18 : 22,34,3,on ? K_TEXT : available ? K_PANEL : CAP_BLACK);
++            /* Only the current track has a solid fill. Its marker can
++             * pulse independently when the current track is a candidate. */
++            if(pick) {
++                uint16_t edge=home.beat==3 ? K_TEXT : home.beat==1 ? K_LINE : K_DIM;
++                cv_rect(x+1,161,16,3,edge);
++                if(!on) {
++                    cv_round(x,165,18,34,3,edge);
++                    cv_round(x+1,166,16,32,2,CAP_BLACK);
++                    c=home.beat==1 ? K_DIM : K_TEXT;
++                }
+             }
+-        } else text_c(120,184,&FONT_XS,upper ? "B1-B8  >  T1-T8" : "TAP KEY",K_TEXT);
 +            int kind=i<8 ? role_at(i) : i;
 +            for(int r=0;r<7;r++) for(int col=0;col<7;col++)
 +                if(marks[kind][r] & (64>>col)) cv_rect(x+(i<8 ? 2 : 4)+col*2,167+r*2,2,2,c);
@@ -198,7 +234,7 @@
          {0x0000, 0x0700, 0x0d80, 0x0c80, 0x08c0, 0x1840, 0x1041, 0x0043, 0x0062, 0x0026, 0x0036, 0x001c, 0x0000},
          {0x0007, 0x007f, 0x03fd, 0x03c1, 0x0201, 0x0201, 0x0201, 0x020f, 0x021f, 0x0e1e, 0x1e00, 0x1e00, 0x0c00},
 -        {0x1fff, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x12a9, 0x13b9, 0x1111, 0x1111, 0x1111, 0x1111, 0x1fff},
-+        {0x0008, 0x0008, 0x0038, 0x0078, 0x0038, 0x0008, 0x00f8, 0x01f8, 0x00f8, 0x0008, 0x03f8, 0x07f8, 0x03f8},
++        {0x0010, 0x0010, 0x00f0, 0x01f0, 0x00f0, 0x0010, 0x00f0, 0x01f0, 0x00f0, 0x0010, 0x00f0, 0x01f0, 0x00e0},
      };
      for(int r=0;r<13;r++)
          for(int c=0;c<13;c++)
@@ -236,7 +272,7 @@
  } quick;
  static void quick_apply(void);
 
-@@ -31,25 +31,60 @@
+@@ -31,26 +31,61 @@
      return scope && scope==quick_clip.kind &&
          (scope==QE_SCENE || quick_clip.kit==!!is_drum(sel_trk()));
  }
@@ -293,14 +329,17 @@
      for (int j=0;j<2;j++) {
          unsigned mask=j ? quick.after : quick.before;
          int y=27+j*23;
-         text_c(29,y,&FONT_XS,j ? "NEW" : "OLD",j ? cap_ink[1] : cap_ink[3]);
+-        text_c(29,y,&FONT_XS,j ? "NEW" : "OLD",j ? cap_ink[1] : cap_ink[3]);
++        text_c(29,y,&FONT_XS,j ? "NEW" : "OLD",j ? K_TEXT : K_DIM);
          int inc=quick.src.kind==QE_SCENE ? 22 : 11;
          for (int i=0;i*inc<176;i++)
 -            cv_round(57+inc*i,y,inc-2,15,2,(mask>>i)&1 ? cap_ink[j ? 1 : 3] : K_LINE);
 +            cv_round(57+inc*i,y,inc-2,15,2,(mask>>i)&1 ? (j ? K_TEXT : K_DIM) : K_LINE);
      }
-     text_c(120,74,&FONT_XS,quick.src.kind==QE_SCENE ? "PATTERN LINKS" : "KEEP TARGET LOCKS",K_DIM);
+-    text_c(120,74,&FONT_XS,quick.src.kind==QE_SCENE ? "PATTERN LINKS" : "KEEP TARGET LOCKS",K_DIM);
++    if(quick.src.kind==QE_SCENE) text_c(120,74,&FONT_XS,"PATTERN LINKS",K_DIM);
      main_blit();
+ }
 --- a/app/shroom_edit_ops.c
 +++ b/app/shroom_edit_ops.c
 @@ -49,6 +49,11 @@
@@ -397,17 +436,19 @@
          for (i=0;i<NE;i++) if (i!=EN_SELECT && ev[i]) {
              home.pinned=0;
              say_no("HOME","turn SELECT");
-@@ -7077,16 +7093,22 @@
+@@ -7077,16 +7093,24 @@
          glow=half=mid=k=0;
          level=-1;
          b=(b & (1u<<B_PLAY)) | HOME_BIT;
 -        dim=home_tracks() | quick_lights();
 +        unsigned upper=home_tracks();
-+        unsigned choices=home.pinned && home.choose ? role_keys(home.choose-1)&upper : 0;
-+        unsigned editing=quick_lights();
++        unsigned choices=home_candidates(upper);
++        unsigned editing=home.edits;
 +        dim=upper | editing;
-+        k=choices ? choices : home_current(upper);
-+        mid=choices ? 0 : home_filled(upper);
++        k=home_current(upper);
++        mid=home.filled & ~choices;
++        if(bright) k|=choices;
++        else if(medium) mid|=choices;
 +        if(editing & (1u<<BLACK_K[9])) mid|=1u<<BLACK_K[9];
          for (int j=0; j<4; ++j)
              if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
@@ -425,7 +466,7 @@
              guides |= 1u<<target;
              b &= ~(1u<<target);
              if (bright) b |= 1u<<target;
-@@ -7889,6 +7911,22 @@
+@@ -7889,6 +7913,22 @@
      quick_clip.kind=0;
      memset(&home, 0, sizeof home);
      home.start=start_pending;
@@ -448,15 +489,39 @@
      start_pending=0;  /* restoring or reconnecting USB must not relaunch the guide */
      memset(&live, 0, sizeof live);
      memset(track_pages, 0, sizeof track_pages);
+@@ -8037,7 +8077,11 @@
+         return;
+     }
+     int map=home_show();
+-    if (map) ui.msg_until=0;
++    if (map) {
++        ui.msg_until=0;
++        home_snapshot();
++        leds();  /* Set home.beat before rendering the same frame. */
++    }
+     draw_header();
+     if (bass.on) draw_bass();
+     else if (map) draw_home_map();
+@@ -8050,7 +8094,7 @@
+         }
+         draw_footer();
+     }
+-    leds();
++    if (!map) leds();
+     speak();
+     ann_tick(plat_ms());
+     ui.frame++;
 --- a/app/web.c
 +++ b/app/web.c
-@@ -152,3 +152,6 @@
+@@ -152,3 +152,8 @@
      if (fx >= 0) engine_punch(fx, on != 0, -1);
  }
  WEB_EXPORT void lab_mod(int dest, int offset) { live_mod(dest, offset); }
 +
 +__attribute__((used, visibility("default"))) uint32_t web_home_page(void) { return home.pinned ? 1 : home_show() ? 2 : ui.ask ? 3 : 0; }
 +__attribute__((used, visibility("default"))) uint32_t web_mid_keys(void) { return mid_keys; }
++/* A second bass in volatile demo state, opt-in at boot only. */
++WEB_EXPORT void web_two_basses(void) { role_set(2,ROLE_BASS); }
 --- a/app/host.c
 +++ b/app/host.c
 @@ -516,6 +516,7 @@

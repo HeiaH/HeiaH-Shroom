@@ -6,7 +6,8 @@ Die [Testquellen und Startanleitung](../tests/ux/home038/README.md) ergänzen [C
 
 - Auf der eingerasteten Karte folgen K1–K3 den Rollen Kit, Bass und Lead (Melody). Mehrere Treffer stehen zur Wahl. K4 öffnet Harmony. Bei gehaltenem HOME bleibt die bisherige Reglerfunktion erhalten.
 - B1–B8 zeigen die aktuelle Spur hell, belegte hörbare Spuren mittel und leere, stumme oder abgewählte Spuren schwach. Auf dem Display ersetzen T1–T8 und B9–B11 die Mini-Klaviatur. W5 hat einen roten Papierkorb. Beim Einfügen stehen die Step-Bereiche und „NOTES ONLY“ im Bild.
-- Vier Host-Szenarien mit 292 Prüfungen bestanden. Bitte Lesbarkeit und Zuordnung der LEDs auf dieser Basis prüfen. Die Helligkeitsstufen im Browser sind simuliert.
+- [Review §5](ux/SHROOM-REVIEW-0437.md#5--home-probe-für-0438-testsuxhome038-97a338b) · P-1 bis P-4 in der Probe überarbeitet. Zum Nachspielen „Zwei Bassspuren ausprobieren“ öffnen und K2 wählen. Die aktuelle Spur bleibt hell, Kandidaten pulsieren im Takt. Ist die aktuelle Spur selbst ein Kandidat, pulsiert nur die Markierung über ihrer Kachel. ENV zeigt eine Hüllkurve, Keys eine Klaviatur, Pluck ein Plektrum. OLD/NEW sind neutral, der doppelte Lock-Hinweis entfällt.
+- P-6 ist ein neuer Entwurf mit drei gleich großen Notenköpfen. Bei P-7 verwenden LEDs und Display dieselbe Prüfung pro Bild. Die tatsächliche Laufzeit und der Flash-Bedarf sind offen. P-5 bleibt eine Sichtprüfung am Gerät. Vier Host-Szenarien mit 302 Einzelprüfungen plus Ressourcenprüfung bestanden. Die Helligkeitsstufen im Browser sind simuliert.
 - Offen bleiben unter anderem das Anhängen beim Duplizieren (H3), die bedingte Rückfrage (H8) und die Rollenwahl beim Einschalten. Die Probe behält die bestehende Schreiblogik mit Rückfrage. Vor der Übernahme in die Firmware erst Flash gewinnen und die Kosten der Spurprüfung messen. Die 1092 B Abstand zur Warnschwelle gelten für 0.4.37.
 
 ## Quellstände für die Speicheranalyse · 0.4.34–0.4.37

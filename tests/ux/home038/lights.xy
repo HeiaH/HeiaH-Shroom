@@ -152,8 +152,35 @@ wait 90
 expect homemap 1
 turn K2 1
 expect homemap 1
+# At 120 BPM the next four samples span the four beats. T3 stays bright.
+expect noteleds 32
+expect midleds 8
+shot multi0.png
+wait 500
 expect noteleds 40
+expect midleds 0
+shot multi1.png
+wait 500
+expect noteleds 32
+expect midleds 8
+shot multi2.png
+wait 500
+expect noteleds 32
+expect midleds 0
 shot multi.png
 tapkey b1
 expect trk 2
+expect homemap 0
+
+# From T1 both bass candidates pulse together. T1 is not one of the choices.
+track 1
+press HOME
+wait 740
+release HOME
+wait 90
+turn K2 1
+expect homemap 1
+shot pair.png
+tapkey b2
+expect trk 3
 expect homemap 0
