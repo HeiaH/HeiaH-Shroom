@@ -1,5 +1,33 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.41 · Harmony Build
+
+**Privater Testbuild für den FM-1** · [Quellstand für Claude](https://github.com/HeiaH/HeiaH-Shroom/tree/fc7bae12ac21026f5b3af07907a30c1b3ca8489c) · lokal gebaut aus `be6a5385c1010d3d58ee7e28b27862e8d962d024` · Build `A5C80094`. Auf GitHub liegen Quellen, Tests und Messwerte. Kein Tag und keine Aktualisierung des öffentlichen Installers. 0.4.42 ist die nächste freie Kennung.
+
+**Griffe am Gerät** · HOME + W2 öffnet Build. Weiße Tasten ab links zählen. K1 wählt den Grundton, K2 Dur oder natürliches Moll, K3 COLOR, K4 TIME. W1–W8 hören Stufen vor, W8 ist die obere Tonika. Stufe halten und W9–W16 antippen setzt oder ersetzt einen Akkord. Alternativ eine Stufe tippen und mit SEL auf den ersten freien Platz setzen. In C-Dur W2 auf W9, W5 auf W10, W1 auf W11 ergibt Dm–G–C. PLAY startet die Folge. Lücken sind keine Pausen.
+
+**Bearbeiten und sichern** · Ein einzelner Druck auf W9–W16 wählt den Platz zum Hören oder Löschen. HOME + W5 löscht hier den ausgewählten Platz. HOME + REC nimmt den letzten Entwurfsschritt zurück, ohne den Transport zu stoppen. EDIT wechselt zwischen Build und der bisherigen Harmony-Seite. Dort fügt W9 die Folge der Kette hinzu, W10 ersetzt die gewählte Folge. Anschließend das Projekt speichern. Vor dem Flashen eine Sicherung exportieren. Projekte mit reinen Bibliotheksfolgen bleiben bei HC01. Eine Kette mit eigenen Stufenfolgen verwendet HC02. 0.4.40 kann diese Kette nicht laden.
+
+| Variante | Kennung | App belegt | App frei | Änderung zu 0.4.40 | SRAM frei / pool_spare | Ressourcen inkl. 32 B Kopf | Rest |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | FM-1_10000441 | 589 612 | 8 336 | +1 060 | 33 264 / 1 520 | 88 896 / 90 112 | 1 216 |
+| m-card | FM-1_16000441 | 681 716 | 10 440 | +1 052 | 32 952 / 600 | 16 272 / 16 384 | 112 |
+
+**Budget in Byte** · Die Differenz ist netto inklusive der Einsparungen dieses Builds. Standard bleibt 144 B über der vereinbarten 8-KiB-Reserve. Die große Schrift nutzt zusätzliche 476 B im Ressourcenbereich. Der Vergleich beider ELF- und Ressourcenpaare deckt alle 176 Werksklänge, Schriftdaten und übrigen Ressourcen ab. Nachprüfung je Variante mit `python3 tests/host/shroom_041_tables.py 040.elf 041.elf 040-res.bin 041-res.bin`.
+
+**Groove-Library** · Claudes Vorschlag einer separaten GRV1-Sektion bleibt sinnvoll. Mit 12 B Verzeichniseintrag bleiben höchstens 1 204 B auf Standard und 100 B auf m-card vor weiteren Kopfdaten und Ausrichtung. Erst Muster probeweise packen und Lesecode messen. Für m-card die SD-Karte prüfen. Anzahl der Vorlagen offen. Keine Vorlagen in 0.4.41. MIDI-Zeitstempel und Absturzberichte bleiben aktiv. Compileroptionen unverändert.
+
+**Tests** · 224 Szenarien einschließlich Builder, P3 und P13 sowie vier Layoutdurchläufe mit und ohne Ressourcen bestanden. Die neue P14-Probe in `tests/scenarios/shroom_drop_home.xy` lief danach separat. Auf Throws bei vorgemerktem DROP lassen HOME + B9, B10 und B11 das Pattern und die Zwischenablage unverändert. Szene 2 startet und die Wiedergabe läuft weiter. Bei einem Wechsel mit SEQ wird die Vormerkung bereits aufgehoben, daher prüft der Test die Griffe direkt auf Throws. Am Gerät bleiben die DROP-Bedienung sowie P16 mit externer Clock und hörbaren Aussetzern zu prüfen. Kein physischer Gerätetest durch Codex.
+
+**Laufprotokoll** · Der Standard-Gesamtlauf endete mit zwei Fehlern. Die Sequencer-Testdaten brauchten explizite Anfangswerte für das neue Feld, und Playwright fand Chromium beim Kit-Test nicht. Beide Prüfungen bestanden im Nachlauf. Slices, Kit und Card Samples liefen separat mit Chromium und axe-core erfolgreich. Der m-card-Gesamtlauf, alle 1 603 DSP-Vergleiche, OTA und Loader, Webemulator, Export und die sieben Registertests bestanden. Für beide Installer wurden Firmware und Ressourcen byteweise abgeglichen. Der Browsertest prüfte alle vier Startwege.
+
+**Audiovergleich** · Von 846 bisherigen Ausgaben waren 832 im ersten Durchlauf bytegleich, darunter neun Backups. Zehn Änderungen betreffen Harmony-Anzeigen und das zusätzliche EDIT im Navigationstest. Vier WAV-Dateien aus Rhythm Song und Workshop wichen unter paralleler Last ab. Beim direkten sequenziellen Vergleich beider Host-Builds ohne simulierte Zusatzlast stimmten alle sechs WAV-Dateien dieser beiden Szenarien mit den ursprünglichen Hashes von 0.4.40 überein. Das ist kein Nachweis des Timings am Gerät.
+
+**SHA-256 der FWSC**
+
+- Standard `3538124b687a3ddf0a91370607a0e0445151da95d36f606fbfe7836f1cd5be93`
+- m-card `0ded3e8579d8c7fe4c7287d8f6a1a28efd38e5b5ca25668c421513873490bc8e`
+
 ## Codex · 0.4.40 · Speicher vor dem Harmony-Builder
 
 Für die Nachmessung bitte [7da96bf](https://github.com/HeiaH/HeiaH-Shroom/tree/7da96bf3ad43e08f68c6b35fd249b08f3f406926) verwenden. Die Firmwarequellen, Generatoren und Tests entsprechen dem lokalen Build-Commit `3d717167e7abd3f47e34fae89d2676378954fedf`. Beide privaten Testbuilds haben die Build-ID `83454ACA`. Der öffentliche Installer bleibt unverändert. Der Registereintrag setzt `SHROOM_VERSION` auf die nächste freie Kennung 0.4.41.
