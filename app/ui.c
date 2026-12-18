@@ -3,7 +3,7 @@
  * Part of the unity build, after pages.c; the host simulator includes it too. The gestures are the OP-XY
  * notebook's, with HOME as shift and a held step as "what is on it":
  *
- *   HOME   Arrange (again: Song). Held with a section or W1..3: visit or return. Held alone until the
+ *   HOME   Arrange (again: Song). Held with a section or W1..4: visit or return. Held alone until the
  *          bar fills: release for one-handed search. + REC undo, + PLAY redo, + SELECT tempo, + PRESETS scene.
  *   SEQ    Steps (page 2 Bar)      EDIT Engine (Play; a drum key's pages)   ENV Envelope (filter envelope)
  *   FX     Filter (Sends)          LFO  LFO (LFO 2)        ARP  Players (its page 2, hold)
@@ -2390,7 +2390,7 @@ static void tk_predict(void)
 {
     for (int k = 0; k < NKEYS; k++) {
         int t, n;
-        tk_route[k] = seq_tap_pending != 2 && key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
+        tk_route[k] = !bass.on && seq_tap_pending != 2 && key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
     }
 }
 /* Mix's keys, on Mix or with GLO held: 1 when k is one of them (FX I and II's, and the track picked, on Mix alone) */
@@ -5865,6 +5865,7 @@ static void after_load(void)
         seq.player[t].grip_mode = seq.player[t].grip_n = 0;
     plat_unlock(flags);
     reset_chord_input(0);
+    bass.on=0;
     home.depth=home.pinned=0;
     harmony.ready=0;
     seq.hm.request=HM_OFF;
@@ -6419,13 +6420,19 @@ static void save_key(int k)
     }
     act_save_slot(w);
 }
+#include "shroom_bass.c"
 #include "shroom_nav.c"
 
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = tk_keys, ch, i;   /* (the keys as the tick saw them: app_tick) */
     int32_t e, ev[NE];
+    if (bass.on) { bass_input(btn, keys); return; }
     int nav_press=home_input(&btn,&keys);
+    if (bass.on) { /* HOME + W4 belongs entirely to the overlay, including the release. */
+        for (i=0;i<NE;i++) (void)plat_enc((int)i);
+        return;
+    }
     ch = btn ^ ui.btn;
     ui.btn = btn;
     if (ch || keys != ui.keys)
@@ -7008,7 +7015,7 @@ static void leds(void)
         glow=0;
         b=(b & ((1u<<B_PLAY)|(1u<<B_REC)|(1u<<B_SAVE)|(1u<<B_SEQ))) | HOME_BIT;
         dim=mid=k=0;
-        for (int j=0; j<3; ++j)
+        for (int j=0; j<4; ++j)
             if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
         for (int j=0; j<=B_SEQ; ++j)
             if (j!=B_SAVE && j!=B_SEQ && !home_blocked(j,home_instrument())) guides |= 1u<<j;
@@ -7022,6 +7029,13 @@ static void leds(void)
             if (bright) b |= 1u<<target;
             else if (medium) half |= 1u<<target;
         }
+    }
+    if (bass.on && proj.lights) {
+        level=-1;
+        b=(b & (1u<<B_PLAY)) | HOME_BIT | (bass.preview ? 1u<<B_SEL : 0);
+        half=mid=guides=glow=0;
+        dim=(1u<<NKEYS)-1u;
+        k=bass.keys | keys_note_lights(bass.trk);
     }
     loom_lights(b,k,glow,(dim|mid)&~k,proj.lights!=0,level,guides);
     plat_lights_mid(half,mid&~k);
@@ -7791,6 +7805,7 @@ static void speak_dump(void)
 
 void ui_init(void)
 {
+    bass.on=0;
     memset(&home, 0, sizeof home);
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
@@ -7932,7 +7947,8 @@ void ui_frame(void)
     int map=home_show();
     if (map) ui.msg_until=0;
     draw_header();
-    if (map) draw_home_map();
+    if (bass.on) draw_bass();
+    else if (map) draw_home_map();
     else {
         draw_page();
         draw_rec_strip();

@@ -118,7 +118,7 @@ expect page Filter
 expect tkmiss 0
 
 # One highlighted white key on the downbeat. W1 (no way back) stays dark.
-# Bit 2 is W2, bit 4 is W3. Lights off still permits a selection.
+# Bit 2 is W2, bit 4 is W3, bit 6 is W4. Lights off still permits a selection.
 projnew
 track 3
 bpm 120
@@ -126,25 +126,25 @@ tap PLAY
 press HOME
 wait 700
 release HOME
-turn SELECT -2
+turn SELECT -3
 expect homefocus 9
 bars 1.125
 expect noteleds 4
-expect dimleds 16
+expect dimleds 80
 bars 0.25
 expect noteleds 0
-expect dimleds 20
+expect dimleds 84
 bars 0.25
 expect noteleds 0
-expect dimleds 20
+expect dimleds 84
 bars 0.25
 expect noteleds 0
-expect dimleds 20
+expect dimleds 84
 turn SELECT 1
 expect homefocus 10
 bars 0.25
 expect noteleds 16
-expect dimleds 4
+expect dimleds 68
 lights 0
 wait 100
 expect noteleds 0

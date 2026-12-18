@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MPL-2.0
 /* HOME on the FM-1. The first 12 indices are the physical panel, then
- * the first three white keys. Keep the same geometry in both font sizes. */
-enum { HOME_BACK = 12, HOME_HARMONY, HOME_BAND, HOME_OPEN_MS = 180, HOME_PIN_MS = 650 };
+ * the first four white keys. Keep the same geometry in both font sizes. */
+enum { HOME_BACK = 12, HOME_HARMONY, HOME_BAND, HOME_BASS, HOME_OPEN_MS = 180, HOME_PIN_MS = 650 };
 #define HOME_BIT (1u << B_HOME)
 static const uint8_t home_order[] = {
-    B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_ARP, B_SEQ, HOME_BACK, HOME_HARMONY, HOME_BAND
+    B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_ARP, B_SEQ, HOME_BACK, HOME_HARMONY, HOME_BAND, HOME_BASS
 };
 static const char *const home_name[] = {
     "Throws","Pitch","Voice","LFO","Sound","Route","Close","Spore","Chord","Feel","Redo","Undo",
-    "Back","Harmony","Band"
+    "Back","Harmony","Band","Bass"
 };
 static const char *const home_label[] = {
-    "FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","W1","W2","W3"
+    "FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","W1","W2","W3","W4"
 };
 typedef struct {
     uint8_t dest, trk, inst, page, live, write, sound, bar, want, cut, hold, from;
@@ -39,6 +39,8 @@ static int home_show(void)
 }
 static int home_blocked(int i, int t)
 {
+    if (i == HOME_BASS)
+        return t>=NTRK || is_midi(t) || is_drum(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE;
     if (i == HOME_BACK) return !home.depth;
     if (i == B_ARP) return is_drum(t) || pl_type(t) > PL_STRUM;
     if (i==B_SAVE && (lst.open || ui.keys)) return 1;
@@ -47,12 +49,12 @@ static int home_blocked(int i, int t)
 }
 static void home_glyph(int i, int x, int y, int size, uint16_t ink)
 {
-    static const uint8_t icon[15][7] = {
+    static const uint8_t icon[16][7] = {
         {0,6,6,22,22,86,87}, {8,28,42,8,42,28,8}, {127,85,85,85,127,73,127},
         {0,32,80,73,5,2,0}, {8,26,57,121,57,26,8}, {8,8,62,34,34,119,34},
         {8,28,62,127,54,54,54}, {8,42,28,127,28,42,8}, {28,28,0,28,0,28,28},
         {8,8,8,16,36,74,4}, {0,4,2,127,2,4,0}, {0,16,32,127,32,16,0},
-        {0,16,32,126,33,17,14}, {3,24,99,24,99,24,96}, {21,0,21,0,21,0,127}
+        {0,16,32,126,33,17,14}, {3,24,99,24,99,24,96}, {21,0,21,0,21,0,127}, {60,66,99,66,13,16,32}
     };
     static const uint8_t lock[7] = {28,34,34,127,119,119,127};
     static const uint8_t transport[7] = {64,96,116,124,116,96,64};
@@ -67,7 +69,7 @@ static void draw_home_map(void)
     uint32_t age=plat_ms()-ui.btn_t[B_HOME];
     int fill=home.pinned || age>=HOME_PIN_MS ? 116 : (int)(age-HOME_OPEN_MS)*116/(HOME_PIN_MS-HOME_OPEN_MS);
     unsigned blocked=0;
-    for (int i=0; i<=HOME_BAND; ++i)
+    for (int i=0; i<=HOME_BASS; ++i)
         if (home_blocked(i,t)) blocked |= 1u<<i;
     uint32_t body=hash_u(hash_tag(0x484f4d45u+height),blocked | (unsigned)active<<16 |
                      (unsigned)home.depth<<27 | (unsigned)home.pinned<<30);
@@ -95,10 +97,10 @@ static void draw_home_map(void)
             for (int i=0; i<4; ++i)
                 cv_rect(4+i*58,26,56,3,home.beat==3-i ? mint : cap_well[1]);
         } else if (fill) cv_rect(120-fill,26,2*fill,3,gold);
-        for (int i=0; i<=HOME_BAND; ++i) {
+        for (int i=0; i<=HOME_BASS; ++i) {
             int white=i>=HOME_BACK;
-            int x=white ? (i-HOME_BACK)*80+2 : i%6*40+2;
-            int y=white ? 120 : 34+i/6*43, w=white ? 76 : 36;
+            int x=white ? (i-HOME_BACK)*60+2 : i%6*40+2;
+            int y=white ? 120 : 34+i/6*43, w=white ? 56 : 36;
             int off=(blocked>>i)&1, on=i==active;
             uint16_t color=on ? mint : off ? K_DIM : white ? gold : blue;
             cv_round(x,y,w,40,5,on ? mint : off ? CAP_BLACK : K_PANEL);
@@ -107,10 +109,10 @@ static void draw_home_map(void)
         }
         for (int i=0; i<16; i++) {
             int on=i+HOME_BACK==active;
-            cv_round(1+i*15,164,13,16,2,on ? mint : i<3 && !(blocked>>(i+HOME_BACK)&1) ? gold : K_LINE);
+            cv_round(1+i*15,164,13,16,2,on ? mint : i<4 && !(blocked>>(i+HOME_BACK)&1) ? gold : K_LINE);
             if (i && WHITE_K[i]-WHITE_K[i-1]==2) cv_rect(i*15-4,164,8,9,CAP_BLACK);
         }
-        for (int i=0; i<home.depth; ++i) cv_rect(21+10*i,155,7,2,active==HOME_BACK ? CAP_BLACK : gold);
+        for (int i=0; i<home.depth; ++i) cv_rect(11+10*i,155,7,2,active==HOME_BACK ? CAP_BLACK : gold);
         text_c(120,184,&FONT_XS,home.pinned ? "SELECT    >    TAP" : "HOME  +  TAP",K_TEXT);
         cv_blit(0,(uint32_t)(HDR_H+r0));
         if (progress) break;

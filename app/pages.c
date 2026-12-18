@@ -9301,6 +9301,7 @@ static void draw_page(void)
     main_r0 = 0;
 }
 #include "shroom_home.c"
+#include "shroom_bass_view.c"
 static void draw_main(int trk)
 {
     if (learn.track) {

@@ -436,6 +436,10 @@ typedef struct {
     uint16_t at;                                  /* its differences' place (synth.c PRESET_DATA) */
 } preset_t;
 extern const preset_t PRESETS[];
+typedef struct { const char *name; uint8_t first; } bass_group_t;
+enum { BASS_GROUPS = 6 };
+extern const bass_group_t BASS_GROUP[BASS_GROUPS+1];
+extern const uint16_t BASS_INDEX[];
 extern const int NPRESETS;
 int preset_first(int engine);                       /* the first preset of an engine, -1 */
 void preset_sound(uint8_t *par, const preset_t *pr);   /* a preset's sound into a track's par[NTP]: par[0..NTP_SOUND)

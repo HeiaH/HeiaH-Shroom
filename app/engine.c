@@ -303,14 +303,18 @@ void engine_set(int trk, int param, int val)
     ppar[trk][param] = (uint8_t)val;
     cq_put(C_PARAM, (uint32_t)trk, (uint32_t)param & 0xFFu, (uint32_t)val | ((uint32_t)param >> 8) << 8);
 }
-void engine_set_all(int trk)
+void engine_set_bank(int trk, const uint8_t *par)
 {
     int k;
     if (trk < 0 || trk >= NALLTRK)
         return;
     for (k = 0; k < NTP; k++)
-        ppar[trk][k] = proj.trk[trk].par[k];
+        ppar[trk][k] = par[k];
     cq_put(C_ALL, (uint32_t)trk, 0, 0);
+}
+void engine_set_all(int trk)
+{
+    if (trk >= 0 && trk < NALLTRK) engine_set_bank(trk, proj.trk[trk].par);
 }
 void engine_key(int trk, int note, int on, int vel)
 {

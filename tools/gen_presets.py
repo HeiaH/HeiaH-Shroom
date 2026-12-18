@@ -109,6 +109,28 @@ def table(ps):
     return order, tpl, data, at
 
 
+def bass_index(ps):
+    # Browse by character across engines, independent of factory order and slot IDs.
+    groups = [
+        ("Deep", ["round sub", "deep bass", "sub glide", "rumble", "garage sq"]),
+        ("Acid", ["acid line", "squelch", "rubber", "rat acid", "devilfish", "dub acid", "acid"]),
+        ("FM", ["dx bass", "slap", "growl bass"]),
+        ("Wide", ["reese", "dirty reese", "neuro", "cross growl", "growl", "wobble"]),
+        ("Pluck", ["upright", "dusty bass", "finger bass", "pulse bass", "rubber bass", "zap bass"]),
+        ("Keys", ["juno bass", "house organ", "organ bass", "vosim bass"]),
+    ]
+    bass = {p["name"]: i for i, p in enumerate(ps) if p["role"] == "bass"}
+    indices, rows = [], []
+    for group, names in groups:
+        rows.append(f'    {{"{group}", {len(indices)}}},')
+        indices.extend(bass.pop(name) for name in names)
+    assert not bass and len(indices) == sum(p["role"] == "bass" for p in ps) < 256, bass
+    rows.append(f'    {{0, {len(indices)}}}')
+    return ("const uint16_t BASS_INDEX[] = {" + ", ".join(map(str, indices)) + "};\n"
+            "const bass_group_t BASS_GROUP[] = {\n" + "\n".join(rows) + "\n};\n"
+            f'_Static_assert(sizeof BASS_GROUP / sizeof *BASS_GROUP == {len(groups)+1}, "bass groups");\n')
+
+
 def main(argv):
     ps = load()
     if argv and argv[0] == "--json":
@@ -151,6 +173,7 @@ def main(argv):
             "const preset_t PRESETS[] = {\n" +
             "\n".join(f'    {{"{p["name"]}", EG_{p["engine"].upper()}, RL_{p["role"].upper()}, {a}}},' for p, a in zip(ps, at)) +
             "\n};\n")
+    text += bass_index(ps)
     out = Path(argv[0])
     if not out.exists() or out.read_text() != text:   # (unchanged: left alone, so nothing rebuilds for it)
         out.parent.mkdir(parents=True, exist_ok=True)

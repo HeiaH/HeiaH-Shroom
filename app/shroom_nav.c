@@ -99,10 +99,12 @@ static void home_jump(int b)
     }
     if (home_blocked(b,t)) {
         if (b==HOME_BACK) say_no("BACK","at start");
+        else if (b==HOME_BASS) say_no("BASS","use tonal track");
         else if (b==B_ARP) say_no("CHORD","use tonal track");
         else say_no("MIDI","use synth track");
         return;
     }
+    if (b==HOME_BASS) { bass_open(t); return; }
     if (b==B_SAVE) {
         track_select(t);
         latch_end();
@@ -227,7 +229,7 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
     int b=-1;
     if (other && !(other & (other-1u)) && !fresh) b=__builtin_ctz(other);
     if (!other)
-        for (int i=0;i<3;i++)
+        for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (b<0 || (other && b>B_SEQ) ||
         (b==B_SAVE && (pinned || start)) || ui.ask)

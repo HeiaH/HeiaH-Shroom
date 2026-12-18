@@ -22,7 +22,7 @@ knobs = (root / 'app/shroom_knobs.c').read_text().split('cap_ink[4]', 1)[1].spli
 colors = ['#%02x%02x%02x' % tuple(map(int, rgb.split(','))) for rgb in re.findall(r'RGB\(([^)]+)\)', knobs)]
 assert len(colors) == 4
 html = html.replace('CAP_COLORS', json.dumps(colors))
-html = html.replace('HOME_PIXELS', pixels('shroom_home.c', 'icon[15][7]', 15))
+html = html.replace('HOME_PIXELS', pixels('shroom_home.c', 'icon[16][7]', 16))
 html = html.replace('LOCK_PIXELS', pixels('shroom_home.c', 'lock[7]', 1))
 html = html.replace('DRUM_PIXELS', pixels('shroom_drums.c', 'kit_pic[NDRUM][7]', 11))
 images = {}
