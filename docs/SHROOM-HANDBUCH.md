@@ -1,6 +1,6 @@
 # SHROOM Handbuch
 
-**Stand 0.4.28, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
+**Stand 0.4.29, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
 
 Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
@@ -108,7 +108,7 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 | GLO | Routing des Conductors. Die ersten acht schwarzen Tasten schalten die entsprechenden Spuren um. Erneut HOME + GLO führt zurück zur Seite vor diesem Sprung. |
 | SAVE | Nur mit gedrücktem HOME. SPORE erzeugt eine Zufallsvariante des aktuellen Klangs. SEL bestätigt, HOME verwirft die Anfrage. Es wird kein Projekt gespeichert. |
 | ARP | CHORD LEARN auf einer tonalen Spur mit Player Off, Arp oder Strum. |
-| SEQ | Feel. SEQ allein behält den bisherigen Wechsel zwischen PLAY und WRITE nach 500 ms und den Doppeltipp für LIVE KEYS. |
+| SEQ | Feel. Zwischen Steps und Feel blätterst du mit SELECT. Der Eingabemodus bleibt erhalten. |
 | PLAY / REC | Nur mit gedrücktem HOME. PLAY stellt die letzte zurückgenommene Änderung wieder her, REC nimmt eine Bearbeitung zurück. |
 
 Mit aktivierter Beleuchtung zeigt die Klaviatur in PLAY und LIVE KEYS die Conductor-Skala gedimmt, Grundtöne heller und gedrückte Tasten voll. Das Licht ist eine Orientierung, auch leere Tasten bleiben spielbar. LIVE PADS behält das Grundlicht aller Tasten. Bei K4-Latch und CHORD LEARN hat die jeweilige Auswahl Vorrang.
@@ -137,11 +137,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ## 1 · Installieren und zurück
 
-- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.28 steht der Gerätetest noch aus.
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.29 steht der Gerätetest noch aus.
 - **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
   Firmware-Datei griffbereit halten.
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
-  [Standard 0.4.28 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/wegweiser.html)
+  [Standard 0.4.29 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/wegweiser.html)
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
   fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
   die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
@@ -185,14 +185,15 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ### Zwischen Steps und Live wechseln
 
-![PLAY und WRITE im gleichen Raster](img/shroom-play-write.gif)
+![PLAY mit Klaviatur und Skala](spielprobe/try-play.png) ![WRITE mit Stift](spielprobe/try-write.png)
 
 - Auf Drumspuren wählt Schwarz den Klang und Weiß setzt den Step.
 - Tonale Spuren starten im Raster mit **PLAY** (blau). Spiele mit beiden Daumen. Bei ausgeschalteter Aufnahme bleiben die Steps unverändert.
-- Halte **SEQ allein 0,5 Sekunden**. Zwischen den Step-Reihen wächst eine Linie aus der Mitte. Sobald **WRITE** (orange) erscheint, lass los. Weiß setzt jetzt Steps. Halte SEQ erneut für PLAY. Früheres Loslassen bricht ab. Beim Spurwechsel beginnt die nächste tonale Spur im Raster wieder in PLAY.
+- **SEQ einmal kurz tippen** wechselt auf tonalen Spuren zwischen PLAY (blaue Klaviatur) und WRITE (oranger Stift). In WRITE setzt oder löscht Weiß Steps. Lass die Tasten vor dem Wechsel los. Ein Einzeltipp wird nach der Doppeltipp-Frist oder mit der nächsten Spieltaste wirksam. Warte beim Kennenlernen auf das Symbol. Ein Doppeltipp schreibt keinen Step.
+- **SELECT** blättert zwischen Steps und Feel. Die Tasten behalten dabei ihre Aufgabe. Aus anderen Sektionen führt SEQ zunächst ins Raster. Beim Spurwechsel beginnt die nächste tonale Spur wieder in PLAY.
 - **SEQ zweimal kurz antippen** schaltet in den Live-Modus: **LIVE PADS** auf Drumspuren, **LIVE KEYS** auf
   Melodiespuren. Der Modus bleibt, bis SEQ wieder einmal angetippt wird.
-- Nach dem Wechsel in Steps eine halbe Sekunde warten, damit der nächste Doppeltipp als eigener erkannt wird.
+- Nach dem Wechsel aus einer anderen Sektion zuerst die Steps-Ansicht prüfen. Zwei schnelle Tipps auf SEQ führen direkt in die Live-Ansicht.
 - Nur bei aktiver Aufnahme entstehen im Live-Modus Steps. Bei laufender Wiedergabe REC mindestens 0,4 Sekunden
   halten und zum Beenden loslassen. **Kurz antippen lässt die Aufnahme weiterlaufen.** Zum Stoppen erneut REC drücken.
   Den Aufnahmemodus wählst du im Stillstand mit REC + K4.
@@ -216,16 +217,16 @@ Bei Aufnahme folgt die Anzeige immer dem laufenden Takt.
 
 Die elf Bilder oben folgen den schwarzen Tasten von links nach rechts. Kick, Snare, geschlossene und offene Hi-Hat, Clap, tiefe und hohe Tom, Conga, Shaker, Saite und FM. Ein heller Hintergrund markiert die Auswahl. Die Bilder bezeichnen die Plätze im Standardkit. Eigene Samples und andere Kits können anders klingen.
 
-Bei genügend Platz erscheint unten die Klaviatur. In **Steps** zeigen die Punkte noch einmal die Schläge des gewählten Kit-Klangs. W1, W5, W9 und W13 entsprechen in einem 4/4-Takt mit SCALE 1 den vier Schlägen. Ab drei sichtbaren Zeilen bei normaler Schrift entfällt die Miniatur. Das Pattern bleibt vollständig. In **LIVE PADS** zeigt die Miniatur die spielbaren Klänge. W1 bis W11 folgen den elf Kit-Plätzen, W12 bis W16 wiederholen die ersten fünf.
+In **Steps** zeigt allein das Raster die Schläge. Die Miniatur entfällt und die Zeilen nutzen den Platz. In **LIVE PADS** zeigt die Miniatur bei genügend Platz die spielbaren Klänge. W1 bis W11 folgen den elf Kit-Plätzen, W12 bis W16 wiederholen die ersten fünf.
 
-[Dieselbe Kick mit zwei, drei und elf Klängen ansehen](https://heiah.github.io/HeiaH-Shroom/spielprobe/#drums) · Die linke Seite zeigt die Firmware 0.4.28. Die rechte Seite ist eine Bedienprobe.
+[Dieselbe Kick mit zwei, drei und elf Klängen ansehen](https://heiah.github.io/HeiaH-Shroom/spielprobe/#drums) · Links steht die frühere Anzeige von 0.4.28. Rechts siehst du die neue Ansicht.
 
 - **Drum Grid** (Drumspur, Steps und LIVE PADS): eine Zeile pro im Pattern benutztem Klang, der gewählte Klang
   hervorgehoben. Jeder Klang hat sein eigenes Lauflicht, auch bei eigener Drum-Länge. Bei passendem
   Sechzehntelraster steht **1 e & a** über den Spalten. Ein neu gesetzter Drum-Step spielt keine Vorschau.
 - **Piano Roll** (Melodiespur, LIVE KEYS): Tonbereich, Akkorde und über die Taktgrenze reichende Noten.
   Akkordeditor und Random-Player behalten ihre eigenen Ansichten.
-- **SELECT** führt von Steps zu **Feel** mit den bisherigen Step-Kacheln. Achtung bei 0.4.28 auf tonalen Spuren außerhalb von LIVE KEYS und Aufnahme. Auch aus PLAY kommend können weiße Tasten auf Feel Steps setzen. Zum freien Spielen zuerst zu Steps und den blauen PLAY-Hinweis prüfen.
+- **SELECT** führt von Steps zu **Feel** mit den bisherigen Step-Kacheln.
 
 ### Licht
 
@@ -248,7 +249,7 @@ Bei genügend Platz erscheint unten die Klaviatur. In **Steps** zeigen die Punkt
 
 ### SEQ-Hilfe
 
-Außerhalb des tonalen Steps-Rasters in Ansichten mit SEQ-Hilfe gilt folgendes. **SEQ allein etwa eine Viertelsekunde halten** zeigt die Gesten, die auf der aktuellen Spur gelten. Loslassen
+**SEQ allein in Steps oder Feel halten** zeigt die Gesten, die auf der aktuellen Spur gelten. Loslassen
 schließt die Hilfe.
 
 ## 5 · Akkorde: Latch, ARP und Strum
@@ -276,7 +277,7 @@ Die 17 Vorlagen nutzen dieselben Intervalle wie die Namensanzeige. Die None bei 
 
 Für einen einzelnen Akkord auf einem bestimmten Step wählst du einen polyphonen Klang auf T3. Für die erste Übung bleiben REC, Player und der gelernte Griff aus.
 
-1. In Steps muss **WRITE** stehen. Bei PLAY hältst du SEQ eine halbe Sekunde und lässt los.
+1. In Steps muss **WRITE** stehen. Bei PLAY tippe SEQ einmal.
 2. Halte den gewünschten Step, tippe **SEQ** einmal an und lass den Step los. Oben siehst du die Step-Nummer. Bereits gesetzte Töne bleiben erhalten.
 3. Tippe auf einem leeren Step nacheinander C4, E4, G4 und B4 an. Du kannst jede Taste sofort loslassen. Die vier Töne leuchten und du hörst Cmaj7.
 4. Tippe B4 erneut an. Jetzt bleibt C-Dur. Ein fünfter Ton passt erst, wenn du einen entfernst. Entfernst du alle Töne, verstummt der Step.
@@ -288,13 +289,13 @@ Für denselben Akkord auf mehreren freien Steps nutze K4-Latch. Für einen mit j
 
 ### CHORD LEARN · einen Griff mit einer Taste spielen
 
-Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Player für den ersten Test auf Off. Lass alle Klaviertasten los. Halte in PLAY, WRITE oder LIVE KEYS **SEQ** und tippe sofort **ARP** an, bevor die halbe Sekunde für den Moduswechsel abläuft. Lass beide Tasten los.
+Wähle einen polyphonen Klang auf T3, schalte REC und Hold aus und stelle den Player für den ersten Test auf Off. Lass alle Klaviertasten los. Halte in PLAY, WRITE oder LIVE KEYS **SEQ** und tippe **ARP** an. Lass beide Tasten los.
 
 1. Tippe C4, E4 und G4 nacheinander an. Der erste Ton (gelb) ist der Bezugston. Weitere Töne sind grün. Du kannst zwei bis acht Töne auswählen, auch schwarze Tasten und tiefere Töne. Erneutes Antippen entfernt einen Ton. Entfernst du den Bezugston, übernimmt der nächste.
 2. **K2** nach links wählt Diat, nach rechts Chrom. **K1** einen Klick drehen übernimmt den Griff. **K4** bricht ab.
 3. Spiele in PLAY oder LIVE KEYS ein D. In C-Dur und ohne weitere Transposition hörst du bei Diat D–F–A und bei Chrom D–F#–A. Diat verwendet Tonart und Skala des Conductors. Skalenfremde Zusatztöne behalten ihre chromatische Abweichung. Bei skalenfremdem Bezugston oder Ziel verschiebt sich der Griff chromatisch.
 4. Zum Umschalten öffne SEQ + ARP erneut. Wähle mit K2 die Variante und drehe **K3 nach rechts**, um den vorhandenen Griff zu aktivieren. **K3 nach links** deaktiviert ihn. Beide Aktionen schließen den Editor. Bei ARP und Strum gilt anschließend wieder deren eigene Einstellung.
-5. In PLAY einen Grundton spielen, SEQ allein eine halbe Sekunde bis WRITE halten und einen freien Step antippen. Gespeichert wird der einzelne Grundton. Der aktive Griff verändert auch den Klang bereits vorhandener Einzelnoten auf dieser Spur. Mehrstimmige Steps behalten ihre eigene Auswahl. Für einen individuellen Akkord in WRITE weiterhin einen Step halten und SEQ antippen.
+5. In PLAY einen Grundton spielen, loslassen, SEQ einmal für WRITE tippen und einen freien Step antippen. Gespeichert wird der einzelne Grundton. Der aktive Griff verändert auch den Klang bereits vorhandener Einzelnoten auf dieser Spur. Mehrstimmige Steps behalten ihre eigene Auswahl. Für einen individuellen Akkord in WRITE weiterhin einen Step halten und SEQ antippen.
 
 In LIVE KEYS siehst du beim Spielen die gedrückte Taste gelb und die weiteren Grifftöne im sichtbaren Bereich grün. Bei einem einzelnen gespeicherten Auslöser zeigt die Piano Roll auch die abgeleiteten Töne. Die Step-Zelle zeigt bei erkannten Akkorden einen Kurznamen wie CM7 für Cmaj7. Im Step selbst bleibt nur der Auslöser gespeichert. Schaltest du den Griff aus, hörst du wieder die einzelne Note.
 
@@ -307,7 +308,7 @@ Beim Speichern und beim Spurwechsel bleibt der Griff aktiv. Laden, ein neues Pro
 2. **K4 einen Klick nach links:** Auswahl leeren. **K4 einen Klick nach rechts:** Latch an.
 3. Töne **einzeln nacheinander antippen.** Bis zu vier Töne, ein fünfter wird ignoriert. Denselben Ton erneut
    antippen entfernt ihn. Die Namen stehen über der Piano Roll.
-4. **SEQ einmal:** zurück in Steps, der Akkord ist vorgemerkt. Falls PLAY angezeigt wird, halte SEQ bis WRITE und lass los.
+4. **SEQ einmal:** zurück in Steps, der Akkord ist vorgemerkt. Falls PLAY angezeigt wird, tippe SEQ einmal für WRITE.
 5. Freie Steps antippen setzt den Akkord, beliebig oft. Für eine lange Note den Start-Step halten und den
    End-Step antippen.
 

@@ -1,3 +1,5 @@
+0.4.29 · [SEQ im Raster](SHROOM-HANDBUCH.md) · [Gerätetest Q1–Q4](hardware-tests/0.4.29-standard.md#seq-am-fm-1) · Auf T2 einmal tippen für PLAY und WRITE. SELECT behält den Modus bei.
+
 0.4.28 · [HOME-Suche](SHROOM-HANDBUCH.md#home-als-schnellzugriff) mit Tastenlicht, Harmony, Band und Rückweg. [Geführte Bedienung](wegweiser.html#0-4-0) · [Gerätetest offen](hardware-tests/0.4.28-standard.md).
 
 **In Planung** · [Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Masterplan 0.5.0](SHROOM-050-MASTERPLAN.md) · [Tasteninventar](SHROOM-050-TASTEN.md) · [Interaktive Bedienprobe](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Erster Entwurf](SHROOM-WORKFLOW-PLAN.md). Der erste Teil der HOME-Navigation ist in 0.4.28 enthalten. Ohr und seitenübergreifende Live-Steuerung sind Entwürfe.

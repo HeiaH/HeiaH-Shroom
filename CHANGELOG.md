@@ -11,6 +11,19 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
+## 0.4.29 · SEQ und Drum Grid · 6CAC4E7B
+
+Quelle `7f97477`. Die Gerätetests sind für beide Varianten offen.
+
+| Variante | Paket | Flash frei in B, 0.4.28 → 0.4.29 | SRAM frei in B |
+|---|---|---|---|
+| [Standard](docs/hardware-tests/0.4.29-standard.md) | FM-1_10000429 | 17100 → 17096 | 34832 |
+| [m-card](docs/hardware-tests/0.4.29-mcard.md) | FM-1_16000429 | 19264 → 19156 | 34544 |
+
+- SEQ einmal wechselt in tonalen Steps und Feel zwischen PLAY und WRITE. SELECT blättert zwischen beiden Seiten und behält den Modus bei. Der Doppeltipp öffnet die Live-Ansicht. Halten zeigt die Hilfe.
+- Eine blaue Klaviatur mit Tonart und ein oranger Stift unterscheiden PLAY und WRITE. Die Miniatur entfällt im Drum-Step-Raster. In LIVE PADS bleibt sie bei genügend Platz sichtbar.
+- Die Hörprobe bleibt im Browser. Die Klangerzeugung und das Projektformat sind unverändert.
+
 ## 0.4.28 · HOME am Gerät · CFEC1E78
 
 Quelle `143e804`. Gerätetests für beide Varianten offen.

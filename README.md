@@ -1,10 +1,12 @@
 # SHROOM Next · M-VAVE FM-1
 
-**SHROOM Standard 0.4.28** · [Chrome-Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/shroom-emulator.html) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/wegweiser.html) · [Handbuch](docs/SHROOM-HANDBUCH.md)
+**SHROOM Standard 0.4.29** · [Chrome-Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/shroom-emulator.html) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/wegweiser.html) · [Handbuch](docs/SHROOM-HANDBUCH.md)
 
-[Gerätetest offen](docs/hardware-tests/0.4.28-standard.md). Vor dem Flashen Projekte und Samples extern sichern. Der Link oben gilt für den Standard-FM-1. Die ursprünglichen LOOM-8-Links unten gehören zum Ausgangsprojekt.
+[Gerätetest offen](docs/hardware-tests/0.4.29-standard.md). Vor dem Flashen Projekte und Samples extern sichern. Der Link oben gilt für den Standard-FM-1. Die ursprünglichen LOOM-8-Links unten gehören zum Ausgangsprojekt.
 
-**HOME ausprobieren** · [Vom Filter zur Band und zurück](https://heiah.github.io/HeiaH-Shroom/install/0.4.28/wegweiser.html#0-4-0). HOME bis zum vollen Balken halten, loslassen und SELECT drehen. Die passende Taste leuchtet. Direkt mit HOME + W2 zu Harmony, HOME + W3 zu Band und mit HOME + W1 je eine Seite zurück.
+**SEQ auf T2** · Einmal tippen wechselt PLAY und WRITE, zweimal öffnet die Piano Roll. Halten zeigt die Hilfe. SELECT blättert zwischen Steps und Feel und behält die Tastenbelegung. [Bassklänge vergleichen](https://heiah.github.io/HeiaH-Shroom/spielprobe/)
+
+**HOME ausprobieren** · [Vom Filter zur Band und zurück](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/wegweiser.html#0-4-0). HOME bis zum vollen Balken halten, loslassen und SELECT drehen. Die passende Taste leuchtet. Direkt mit HOME + W2 zu Harmony, HOME + W3 zu Band und mit HOME + W1 je eine Seite zurück.
 
 **Planung für 0.5.0** · [Gesamtreview](docs/SHROOM-050-REVIEW.md) · [Bedienprobe mit Symbolen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [Vom Loop zum Song](docs/SHROOM-050-SONG.md) · [20 Takte anhören](https://heiah.github.io/HeiaH-Shroom/20-takte/). Die Bedienprobe simuliert Vorschläge im Browser. Sie enthält kein Firmware-Update.
 

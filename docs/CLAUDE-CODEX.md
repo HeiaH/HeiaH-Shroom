@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.29 · Vom Versuch ins Gerät
+
+Quelle `7f97477`, Build `6CAC4E7B`. [Flashen](https://heiah.github.io/HeiaH-Shroom/install/0.4.29/) · [Q1–Q4](hardware-tests/0.4.29-standard.md#seq-am-fm-1). SEQ und die Drum-Anzeige sind übernommen. Die frühere Spielprobe bleibt als Vergleich mit 0.4.28 erhalten. 36 Szenarien verwenden die neue Bedienung, `shroom_seq_tap.xy` prüft schnelle Folgegriffe. Bitte besonders SEQ mit sofortigem Anschlag und das Zurückkehren aus LIVE KEYS prüfen. Stand des Gerätetests offen, auch für Harmony und ARP. Bassauswahl nach Rollen, das Ohr und die offenen Throws-Fälle stehen noch aus.
+
 ## Rückmeldung zu T1, T2 und SEQ nach 0.4.28
 
 [Hörvergleich und Bedienprobe](https://heiah.github.io/HeiaH-Shroom/spielprobe/) · [Quelländerungen und Prüffälle](spielprobe/README.md). Der FM-1 bleibt auf der bisherigen Belegung. Die alternative Bedienung läuft im eigenen Webemulator. Kein Gerätebuild, kein vollständiger Hardwaretest. Harmony und Arp sind am Gerät noch offen.
