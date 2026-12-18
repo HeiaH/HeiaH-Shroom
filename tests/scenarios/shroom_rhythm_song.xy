@@ -36,6 +36,7 @@ turn ALGO -1
 turn ALGO -1
 turn ALGO -1
 turn ALGO -1
+turn ALGO -1
 expect rhythm 13
 tap SEL
 expect pat2 2
@@ -50,6 +51,7 @@ wait 580
 track 1
 tap SEL
 row RHYTHM
+turn ALGO 1
 turn ALGO 1
 turn ALGO 1
 turn ALGO 1

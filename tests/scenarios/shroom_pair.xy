@@ -22,6 +22,7 @@ row RHYTHM
 turn ALGO -1
 turn ALGO -1
 turn ALGO -1
+turn ALGO -1
 expect rhythm 15
 wait 450
 shot kick.png
