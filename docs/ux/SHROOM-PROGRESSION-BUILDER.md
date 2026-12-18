@@ -79,3 +79,21 @@ HeiaH hat entschieden: **Stufe halten + Platz tippen** statt Bestätigung über 
 4. Display zeigt „ii · Dm“; PLAY = Transport, Folge läuft in Schleife.
 
 Prüffälle für den Prototyp: Stufe ohne Platz = nur hören, nichts schreiben; zwei Plätze tippen während einer Stufe = beide belegt; Stufe loslassen vor Platz = nichts; voller Builder = kein Puls; Undo nach Ersetzen stellt den alten Akkord her.
+
+## Review Browserprobe (SHROOM-Harmony-Build.html, 5c43769)
+
+Geprüft mit Playwright (Tastatur 1–8 = W1–W8, A–K = W9–W16) und im Quelltext. Bilder: [probe-build.png](img-0439/probe-build.png), [probe-edit.png](img-0439/probe-edit.png).
+
+**Erfüllt:** kein Ziehen mehr, Halten + Tippen schreibt nur bei einem zweiten Tastendruck; Stufe tippen = nur hören; Stufe loslassen, dann Platz = nur Platz hören; eine Stufe halten und mehrere Plätze tippen = alle belegt; belegter Platz wird sofort ersetzt („REPLACED W9 · Am“), HOME+REC stellt ihn wieder her; voller Builder = kein Puls; Display „vi · Am“ mit Tonart, Plätze heißen W9–W16; zwei Zustände BUILD/EDIT in der Kopfzeile; Begriffe Akkord → Folge (Phrase) → Kette; PLAY = Transport mit Schleife; W8 = I oben.
+
+**Befunde:**
+1. **Undo stoppt die Wiedergabe** (`restore()` ruft `halt()`). Ersetzen während PLAY und dann Undo beendet den Loop. Undo soll nur die Daten zurücksetzen, der Transport läuft weiter.
+2. **EDIT-Beschriftung ≠ Funktion:** W13 heißt „Move“, startet aber die Folge; W15 „Off“ = Stopp. Entweder Beschriftung „Play/Stop“ oder echte Funktion. Für die Firmware: PLAY ist schon Transport, W13/W15 doppeln ihn.
+3. **Folge laden überschreibt den Entwurf ohne Hinweis** (EDIT W1–W8 und der Wechsel zum nächsten Takt kopieren in die Plätze). Undo rettet es, aber ein Hinweis „ENTWURF ERSETZT · HOME+REC“ fehlt (H8: kein Dialog, aber sichtbar).
+4. **Vorgemerkte Folge blinkt nicht.** „CUE 2 · NEXT BAR“ steht nur im Text; nach Lichtsprache muss die Taste im Takt blinken.
+5. **Puls im Tempo:** freie Plätze pulsieren mit 60/BPM. Das sieht aus wie „im Takt blinkend = vorgemerkt“. Am Gerät den festen Puls „nächster Druck“ verwenden.
+6. **HOME ist hier ein Einrasten** (antippen, dann W5/REC). Am FM-1 ist es Halten. Für den Browser ok, in der Firmware nicht übernehmen.
+7. **Farben:** Die Probe nutzt Grün/Orange für Zustände. Am Gerät nach Helligkeit umsetzen: gerade gespielt = hell, belegt = mittel, frei = schwach, freier Platz bei gehaltener Stufe = Puls.
+8. Zwei Löschwege in EDIT (W11 Del und HOME+W5). Einer reicht, nach H5 HOME+W5.
+
+**Urteil:** Die Bedienung überzeugt und entspricht den vier Festlegungen. Befunde 1–4 vor der Firmware in der Probe beheben, 5–8 sind Vorgaben für die Umsetzung. Firmware erst, wenn genug Flash frei ist.
