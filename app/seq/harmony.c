@@ -37,7 +37,16 @@ const hm_move_t hm_moves[HM_MOVES] = {
     {"Bridge","ii V I",9,0,3,{HC(2,m7),HC(7,7),HC(0,M9)}},
     {"Bridge","ii V i",9,1,3,{HC(2,half),HC(7,flat9),HC(0,m9)}},
     {"Bridge","sub I",9,0,3,{HC(2,m7),HC(1,7),HC(0,M9)}},
-    {"Bridge","sub i",9,1,3,{HC(2,half),HC(1,7),HC(0,m9)}}
+    {"Bridge","sub i",9,1,3,{HC(2,half),HC(1,7),HC(0,m9)}},
+    /* Forms follow Bridge to preserve every existing HC01 ID. */
+    {"Forms","Vamp",10,0,2,{HC(0,M),HC(9,m)}},
+    {"Forms","Doo Wop",10,0,4,{HC(0,M),HC(9,m),HC(5,M),HC(7,M)}},
+    {"Forms","Standard",10,0,4,{HC(0,M7),HC(9,m7),HC(2,m7),HC(7,7)}},
+    {"Forms","Rag",10,0,4,{HC(0,M),HC(9,7),HC(2,7),HC(7,7)}},
+    {"Forms","Lydian",10,0,4,{HC(0,M),HC(2,M),HC(5,M),HC(0,M)}},
+    {"Forms","Ballad",10,0,4,{HC(0,M),HC(4,m),HC(5,M),HC(7,M)}},
+    {"Forms","Blues 8",10,0,8,{HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(7,7),HC(0,7),HC(7,7)}},
+    {"Forms","Minor 12",10,1,12,{HC(0,m7),HC(0,m7),HC(0,m7),HC(0,m7),HC(5,m7),HC(5,m7),HC(0,m7),HC(0,m7),HC(7,m7),HC(5,m7),HC(0,m7),HC(0,m7)}}
 };
 #undef HC
 
