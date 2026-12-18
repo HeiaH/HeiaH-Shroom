@@ -245,11 +245,43 @@ Vier Aufgaben, je zehn Minuten, ohne Handbuch, nach einer einmaligen Vorführung
 
 Erfolg: Song mit mindestens drei Teilen, gesichert (SAVE dunkel), ohne versehentliches Löschen oder Überschreiben. Protokoll wie im [Masterplan](../SHROOM-050-MASTERPLAN.md#der-test-ohne-lesekenntnisse).
 
-## 10 · Fragen an HeiaH
+## 10 · Entscheidungen von HeiaH (18.12.2026, 22:17)
 
-- ~~F1~~ entschieden: A, direkt in die Scene mit Schutzregel, Kette bleibt.
-- **F2:** Feste Teilnamen (Intro, Aufbau, Drop, Break, Climax, Outro) oder frei?
-- **F3** bleibt aus dem Songbogen offen (Build öffnet Weave).
-- **F4:** HOME + W4 wird Vorschlag-Karte (Klang ist dann eine von vier Arten). Einverstanden?
-- **F5:** Song bauen schreibt S1-S5. Soll der Kern auf S3 (Drop) liegen, oder bleibt er auf S1 und die Teile kommen dahinter?
-- **F6:** Werksklänge teilweise als optionales Paket über den Browser, um Platz für Grooves und Stile zu schaffen?
+| Frage | Entscheidung |
+|---|---|
+| F1 Builder | Direkt in die aktive Scene, Projektkette bleibt für fortgeschrittene Arrangements |
+| F2 Songteilnamen | Vordefinierte Namen **mit Symbolen**, frei einer Scene zuweisbar |
+| F3 Build öffnet Weave | Nicht automatisch, sondern als kontextbezogener Vorschlag |
+| F4 HOME + W4 | Gemeinsame Vorschlagsseite für Klang, Rhythmus, Harmonie und Melodie |
+| F5 Song bauen | Der ursprüngliche Loop bleibt erhalten. Die fünf Songteile werden **zusätzlich** daraus abgeleitet |
+| F6 Werksklänge auslagern | Vorerst behalten |
+
+**Song bauen wird selbst ein Vorschlag.** Das Ergebnis ist zuerst komplett hörbar (Regel 1), dann mit **einer** Geste übernommen (SEL) oder verworfen (HOME). Erst beim Übernehmen werden Scenes belegt. Damit gilt die Vorschlagsform aus Abschnitt 5 auch hier. Für die Umsetzung heißt das: Die fünf Teile entstehen in freien Scenes, die Kern-Scene bleibt unverändert. Fehlen fünf freie Scenes, ist die Geste dunkel.
+
+**Die Grundregeln für ganz SHROOM** (HeiaHs Fassung, gilt für Bass, Melodie, Rhythmus und alle künftigen Vorschläge):
+
+| Symbol | Bedeutung |
+|---|---|
+| Blau · Ohr | Ich höre etwas vor. |
+| Orange · Stift | Ich verändere meine Musik. |
+| SAVE leuchtet | Änderungen sind noch ungesichert. |
+| HOME + REC | Letzte Änderung rückgängig machen. |
+
+**Referenzablauf für 0.4.42** (muss ohne Erklärung funktionieren): HOME + W2, W2 halten + W9 → Dm, W5 halten + W10 → G, W1 halten + W11 → C, PLAY, HOME + B2 zum Bass und dazu spielen. Kein Übernahmeschritt. Zurück zu Harmony: Die Folge ist noch da. Scene duplizieren, zwei Akkorde ändern → Refrain. Die Strophe ist unverändert.
+
+### Priorität
+
+**0.4.42:** direkte Scene-Harmonie · Undo inklusive Scene-Zuordnung · eindeutiges Feedback (Ohr, Stift, SAVE) · Schutz vor unbeabsichtigtem Überschreiben (Kopie bei geteiltem COND) · Speicheroptimierung (Messung zuerst).
+
+**0.4.43 als Ziel, abhängig vom Speicher:** gemeinsame Vorschlagsseite · erste automatische Songstruktur Intro → Aufbau → Drop → Break → Climax.
+
+## 11 · Abnahmekriterien 0.4.42 (für Claudes Review)
+
+1. Referenzablauf oben im Host-Szenario, mit Beat und Bass, im Stopp und bei laufender Wiedergabe.
+2. S1 und S2 teilen ein COND-Pattern: Änderung auf S2 lässt S1 bitgleich. Undo stellt die Zuordnung wieder her und gibt die Kopie frei.
+3. Kein freier COND-Platz: Änderung wird nicht ausgeführt, Grund im Display, nichts geschrieben.
+4. Vorgemerkter Scene-Wechsel: Schreibziel bleibt die beim Setzen aktive Scene.
+5. Bestehendes Projekt mit Kette: lädt und spielt unverändert, keine automatische Umwandlung.
+6. Speichern, neu laden: Scene-Harmonie und Kette sind gleich. SAVE-Licht erlischt erst nach erfolgreicher Sicherung, auch auf Build.
+7. Speicher vor/nach dokumentiert, Standard bleibt über der 8-KiB-Reserve oder HeiaH entscheidet ausdrücklich.
+8. Volle Testsuite grün.
