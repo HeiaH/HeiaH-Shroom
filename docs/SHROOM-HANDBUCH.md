@@ -1,22 +1,45 @@
 # SHROOM Handbuch
 
-**Stand 0.4.30, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
+**Stand 0.4.31, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
 
 Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
+
+## Rollen pro Projekt
+
+[Am Gerät mitmachen](wegweiser.html#2-5-0). Mit ALGO die Spur wählen, HOME halten und **W4**, die vierte weiße Taste von links, antippen. Beide loslassen. REC und Latch müssen aus sein. Oben steht die Spur. K1 wählt die Rolle, K2 den Klang, K3 die Spielweise, K4 vergleicht. Bei laufender Wiedergabe hörst du die Vorschau im Song. Bei STOP kannst du die Tasten frei spielen. Vor dem Drehen alle Spieltasten loslassen.
+
+| Spur | Startrolle | Auswahl mit K2 |
+|---|---|---|
+| T1 | Drums | 11 Kits. K1 und K3 sind gesperrt. |
+| T2 | Bass | 31 Bässe. SELECT springt zwischen Gruppen. |
+| T3 | Chords | 39 Akkordklänge, Stabs, Bläser und Keys |
+| T4 | Pads | 37 Flächen und Streicher |
+| T5 | Lead | 18 Melodieklänge |
+| T6 | Keys | 17 Tastenklänge |
+| T7 | Pluck | 22 gezupfte Klänge und Glocken |
+| T8 | FX | 13 Effektklänge |
+
+Auf Synth-Spuren kannst du jede Rolle mehrfach wählen. Für eine zweite Bassspur öffne auf T8 die Auswahl und drehe K1 von FX einen Klick nach rechts. K3 bietet je nach Klang Auto, Poly und Mono oder die Bass-Spielweisen unten. Die Engine steht oben rechts. MIDI und Slice behalten ihre eigene Bedienung. Die Zuweisung für Band und den Conductor bleibt unabhängig.
+
+- **Nur die Rolle ändern** geht nach dem Drehen von K1 mit K4 nach links auf A und SEL. Der bisherige Sound bleibt erhalten.
+- **Auch den Klang übernehmen** geht mit K4 nach rechts auf B und SEL. Bei Edited! erneut mit SEL bestätigen. HOME bricht die Vorschau ab. HOME + REC macht die Übernahme rückgängig, HOME + PLAY wiederholt sie.
+- **Pro Projekt behalten** geht nach der Übernahme mit SAVE. Ein älterer Song öffnet mit den bisherigen Klängen. Die Tabelle gibt vor, in welcher Liste die Suche startet.
+
+**Schnellzugriff** auf der Synth-Engine-Seite mit PRESETS. In Steps wechselt PRESETS das Pattern, SEQ + PRESETS öffnet den Klangvergleich. EDIT halten und PRESETS drehen schaltet außerhalb der Vorschau direkt durch die aktuelle Synth-Engine, einschließlich eigener Presets. Innerhalb der Vorschau begrenzt EDIT + PRESETS die Liste auf deren Werksklänge. Drehe PRESETS allein, um wieder in der Rolle zu suchen.
 
 ## Bass auf T2
 
 [Mit Bildern und Hörbeispiel üben](wegweiser.html#2-4-0) · [Sechs Klänge anhören](spielprobe/bass-0430.mp3)
 
-Wähle in Steps mit ALGO **T2**. Stelle MASTER leise ein, schalte REC und Latch aus und lass die Spieltasten los. Halte HOME, tippe **W4** (die vierte weiße Taste von links) und lass beides los. Das geht auch über die HOME-Karte mit dem Bassschlüssel. Prüfe oben im Bassfenster die Spur. Das Fenster bearbeitet die gewählte tonale Spur, auf einer übergeordneten Seite das zuletzt gewählte Instrument. Kits, MIDI und Slice sind gesperrt.
+Wähle in Steps mit ALGO **T2**. Stelle MASTER leise ein, schalte REC und Latch aus und lass die Spieltasten los. Halte HOME, tippe **W4** (die vierte weiße Taste von links) und lass beides los. Das geht auch über die HOME-Karte mit dem Bassschlüssel. Prüfe oben die Spur und wähle bei Bedarf mit K1 die Rolle Bass.
 
 **A** ist dein aktueller Klang. Du kannst sofort mit beiden Händen spielen, auch aus WRITE. PLAY/STOP startet und stoppt die Wiedergabe. Für einen Vergleich mit der eigenen Linie lasse das Pattern laufen und wechsle alle zwei Takte. Lass die Klaviertasten vor dem Drehen oder Beenden los. Die Vorschau kann beim Wechsel eine klingende Note abschneiden. Der nächste Anschlag verwendet den neuen Sound. Die Pegel im Gerät unterscheiden sich. Nur im Hörbeispiel sind sie angeglichen.
 
 | Regler | Was du hörst |
 |---|---|
-| 🔵 K1 TYPE | Deep für tiefe Synths, Acid für 303 und Verwandte, FM für perkussive Bässe, Wide für Reese und Growl, Pluck für gezupfte Bässe und Keys für Orgel und Juno. |
-| 🟢 K2 SOUND | Alle 31 Werksbässe der Reihe nach. SELECT und PRESETS gehen ebenfalls durch die Liste. Oben steht die Engine. |
-| 🟡 K3 FEEL | Auto verwendet die Werkseinstellung. Snap setzt den Anschlag neu an und schaltet das normale Portamento aus. Slide kombiniert Legato und Portamento. Bei der Acid-Engine wählst du Auto, Fast oder Slow für die eigene Slide-Zeit. Die Wahl bleibt beim Durchblättern aktiv. |
+| 🔵 K1 ROLE | Wähle Bass. Mit SELECT erreichst du Deep für tiefe Synths, Acid für 303 und Verwandte, FM für perkussive Bässe, Wide für Reese und Growl, Pluck für gezupfte Bässe und Keys für Orgel und Juno. |
+| 🟢 K2 SOUND | Alle 31 Werksbässe der Reihe nach. PRESETS geht ebenfalls durch die Liste. Oben steht die Engine. |
+| 🟡 K3 MODE | Auto verwendet die Werkseinstellung. Snap setzt den Anschlag neu an und schaltet das normale Portamento aus. Slide kombiniert Legato und Portamento. Bei der Acid-Engine wählst du Auto, Fast oder Slow für die eigene Slide-Zeit. Die Wahl bleibt beim Durchblättern aktiv. |
 | 🟠 K4 A / B | Links hörst du das Original A, rechts den Kandidaten B. Die Felder unten beziehen sich auf B. |
 
 **Probier den Unterschied** mit Deep → round sub. Halte C4 auf W5 und tippe G4 auf W9 dazu. Vergleiche Snap und Slide. Im Raster verlängerst du bei WRITE eine Note mit gehaltenem Step und K2 bis über den nächsten Einsatz. Bei Acid erzeugt das den Slide. Kürzere Noten trennen die Anschläge. Ein ausdrücklich gesetzter Glide-Trick kann auch bei kurzen Noten gleiten.
@@ -121,7 +144,7 @@ Bass und Voicing gelten für das Projekt. Die **Links** gehören zu den Scene-Nu
 | W1 | Einen Sprung zurück. Der FM-1 merkt sich die Ausgangsseite und bis zu drei Zwischenstationen. Bei einem weiteren Sprung entfällt die älteste Zwischenstation. |
 | W2 | Harmony mit Akkordfolgen und Kette. |
 | W3 | Band mit Bass, Akkordlage und Scene-Links. |
-| W4 | [Bassklang vergleichen](#bass-auf-t2) auf der gewählten tonalen Spur. |
+| W4 | [Rolle und Klang vergleichen](#rollen-pro-projekt) auf der gewählten Spur. |
 | FX | Throws mit den vier Performance-Makros. Die Matrix bleibt über die bisherige Geste erreichbar. |
 | SEL | Live Pitch im Conductor. Die Tasten ändern die Harmonie folgender Spuren. Erneut HOME + SEL führt zurück zur Seite vor diesem Sprung. |
 | ENV | Notes mit dem Stimmenmodus auf Synth-Spuren. Bei Drums die entsprechende Kit-Seite. |
@@ -159,11 +182,11 @@ geändert hat, steht im [Changelog](../CHANGELOG.md). Starte mit der [interaktiv
 
 ## 1 · Installieren und zurück
 
-- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.30 steht der Gerätetest noch aus.
+- **Varianten:** *Standard* für das normale FM-1. *m-card* nur mit eingebauter Speichererweiterung. Für 0.4.31 steht der Gerätetest noch aus.
 - **Vorher:** Projekte und Samples extern sichern (Backup-Seite des Installers). Die letzte funktionierende
   Firmware-Datei griffbereit halten.
 - **Installer:** in Desktop-Chrome öffnen, FM-1 per USB anschließen, den Anweisungen folgen.
-  [Standard 0.4.30 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/wegweiser.html)
+  [Standard 0.4.31 installieren](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/shroom-emulator.html) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/wegweiser.html)
 - **Nach dem Neustart** überträgt der Installer die Ressourcen. Erst bei `resources done` ist die Installation
   fertig. Das Startbild zeigt einen wachsenden grünen Pilz und die Version (z. B. „SHROOM 0.4.7b“, ab 0.4.8 genau
   die Build-Version, Vorschauen mit „-next“). Die Build-ID steht im Build-Log und in Crash-Einträgen.
@@ -261,7 +284,7 @@ In **Steps** zeigt allein das Raster die Schläge. Die Miniatur entfällt und di
 
 ### Auf T2 den Bass wechseln
 
-[Dieselben zwei Takte mit fünf Werksklängen hören](https://heiah.github.io/HeiaH-Shroom/spielprobe/). Der Drehregler PRESETS blättert innerhalb der aktuellen Engine. So erreichst du die Klänge anderer Engines.
+[Dieselben zwei Takte mit fünf Werksklängen hören](https://heiah.github.io/HeiaH-Shroom/spielprobe/). Mit HOME + W4 öffnest du den [Rollenvergleich](#rollen-pro-projekt). EDIT + PRESETS blättert innerhalb der aktuellen Engine. Die vollständige Liste erreichst du auch über SEL.
 
 1. Wähle mit ALGO die Spur T2 und tippe EDIT, dann SEL. Sichere einen selbst bearbeiteten Klang bei Bedarf zuerst mit SAVE AS PRESET auf einen freien Platz.
 2. Drehe SELECT zur Zeile **PRESET** und ALGO zum Klang. Probiere etwa **acid line**, **round sub**, **dx bass**, **reese** oder **upright**. Upright verwendet die Werks-Samplebank.

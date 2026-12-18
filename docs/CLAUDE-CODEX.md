@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.31 · Rollen pro Projekt
+
+Quelle `1bccccf`, Build `E4662F02`. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Bedienung](SHROOM-HANDBUCH.md#rollen-pro-projekt) · [Hardwaretest R1–4](hardware-tests/0.4.31-standard.md#rollen-am-fm-1) offen.
+
+`app/shroom_roles.h` definiert die Rollen und ihre Zuordnung. Bits 4–7 in `trk.rsv[3]` speichern die Rolle plus eins, 0 und unbekannte Werte laden die Spurvorgabe. Die unteren Bits bleiben für WEAVE, GROUP und ARP KEYS. Drumline folgt der Kit-Auswahl. HOME + W4 nutzt die Audiokopie, SEL übernimmt, SAVE speichert. Die Rolle ist unabhängig von der Band-Zuweisung. Prüfen mit `shroom_roles.xy`, `shroom_role_save.xy` und `shroom_bass.xy`. Ein in 0.4.30 gespeichertes Projekt mit acid line und C3 lud im neuen Host korrekt. Bitte besonders externe MIDI-Noten, Locks beim Engine-Wechsel, Pegel der Kits und Wechsel zwischen Projekten am Gerät prüfen.
+
 ## 0.4.30 · Bässe vorhören
 
 Quelle `eae9370`, Build `FD9F1251`. [Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/) · [Handbuch](SHROOM-HANDBUCH.md#bass-auf-t2) · [BASS1–4](hardware-tests/0.4.30-standard.md#bass-am-fm-1). Geräteproben offen. HOME + W4 und das Suchlicht öffnen den Vergleich. Der Generator ordnet alle 31 Bass-Presets aus sieben Engines nach Klang. Die Vorschau nutzt die Audiokopie. Erst SEL übernimmt in das Projekt mit Undo. Tests in `shroom_bass.xy` und `shroom_nav_map.xy`. Bitte Pegelsprünge, MIDI-CC während der Vorschau, gehaltene externe Noten und Locks bei Engine-Wechsel prüfen. Nächster eigener Schritt sind binäre und triolische Bassbausteine mit gleicher Taktdauer. Zeitbasis, Song und Projektformat blieben in diesem Build unverändert.

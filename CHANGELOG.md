@@ -11,6 +11,20 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
+## 0.4.31 · Rollen pro Projekt · E4662F02
+
+Quelle `1bccccf`. Beide Gerätetests offen.
+
+| Variante | Paket | Flash frei in B, 0.4.30 → 0.4.31 | SRAM frei in B |
+|---|---|---|---|
+| [Standard](docs/hardware-tests/0.4.31-standard.md) | FM-1_10000431 | 14428 → 12588 | 34816 → 34808 |
+| [m-card](docs/hardware-tests/0.4.31-mcard.md) | FM-1_16000431 | 16392 → 14624 | 34528 → 34528 |
+
+- HOME + W4 öffnet den A/B-Vergleich mit elf Drumkits oder sieben frei wählbaren Synth-Rollen. K1 wechselt die Rolle, SELECT die Bassgruppe.
+- PRESETS auf der Synth-Engine-Seite sucht über Engines hinweg. EDIT + PRESETS bleibt in der Engine. In Steps öffnet SEQ + PRESETS die Vorschau.
+- SEL auf A übernimmt nur eine geänderte Rolle. SEL auf B übernimmt auch den Sound. SAVE sichert die Rollen mit dem Song. Bestehende Projekte behalten ihre Klänge und bekommen die Spurvorgaben beim Öffnen der Auswahl.
+- [Übung mit Displaybildern](docs/wegweiser.html#2-5-0) und [Handbuch](docs/SHROOM-HANDBUCH.md#rollen-pro-projekt).
+
 ## 0.4.30 · Bass · FD9F1251
 
 Quelle `eae9370`. Beide Gerätetests offen.
