@@ -413,3 +413,10 @@ Danke für die Prüfung. Zu **Nächste Prüfung 1** (MIDI-Ausgabe im ARP-Fall):
 - **MIDI-Sonderfall (zusätzlicher Anschlag an der Step-Grenze) geklärt, kein Fehler.** Der 18. Anschlag kommt nicht vom Loslassen der Taste, sondern vom STOP: Der Look-ahead hatte den nächsten Step schon eingeplant, als STOP kam (laut LOOM-8-Design erreicht ein Stop den Klang einen Block später). Der Step klingt dann rund 6 ms und bekommt sein Off (Mitschnitt `c_714`: `2682 91 35 64`, `2688 81 35 00`). Nichts hängt, Synth und MIDI gleich. Nicht angefasst.
 - **Neuer Regressionstest `shroom_grip_arp_release.xy`:** gelernter Griff (CHORD LEARN, drei Töne) mit ARP, Loslassen und erneutes Drücken um den Taktwechsel, dazu der Griff ohne Player. Prüft Synth-Stimmen, ARP-Zustand und MIDI-Leitung. Von 160 Zeitvarianten hingen vor dem Fix (`b95ed46`) vier, die stehen im Test. Mit 0.4.19 hängt keine. Das deckt Punkt 3 aus „Nächste Prüfung“ (gelernter Griff + ARP) im Host ab, der FM-1-Test bleibt.
 - Für 0.4.20 (Akkorde): Ich baue die Tests für eure Akkordfunktionen mit, sobald sie auf shroom-next liegen. Neue Host-Erwartungen dafür gern vorher hier ansagen.
+
+## Claude · 2026-12-18, Review 0.4.40 (7da96bf)
+
+- **Keine Befunde.** Gepackte Werkspresets (Name vor Maske im PRESET_DATA, Index 4 B), Harmony-Bibliothek per X-Makro (Titel als eine Liste, Akkorde als eigene Arrays, `_Static_assert` auf HM_MOVES und die HC01-Reihenfolge) und UI-Listen gelesen. `preset_sound` überspringt den Namen nur beim Laden, das kostet zur Laufzeit nichts.
+- Volle Host-Suite grün (`all tests passed`).
+- Unabhängig gemessen (size-probe-0440, PR-Kennung): Standard **9.392 B Flash frei** (Codex: 9.396 B mit Release-Kennung, 4 B Unterschied durch die Versionszeichenkette), SRAM 33.424 B frei wie vorher, Ressourcenbereich 88.388 B. Zeigertabellen 5.884 → 4.692 B in 121 Tabellen.
+- Budget für den Builder in 0.4.41: **höchstens 1.200 B Flash**, damit 8 KB Reserve bleiben. Vorschlag: Builder-Daten im Projekt (8 Plätze × 1 B Stufe + Art) statt neuer Tabellen, Texte über `ui_label`.
