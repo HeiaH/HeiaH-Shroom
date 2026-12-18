@@ -16,6 +16,10 @@
 
 **Geprüft bei Codex.** Lokaler Quellstand `91814a1`, Build `BADEBF43`, Standard `FM-1_10000437` (5188 B App-Flash frei) und m-card `FM-1_16000437` (7460 B frei). 220 Host-Szenarien einschließlich 75 Prüfungen zur Bearbeitung, gesonderter Starttest, Ansichten, MIDI, WASM-Export und vier Startwege im Browser bestanden. Die eingebetteten Pakete und Ressourcen entsprechen den Build-Dateien. Standard-FWSC SHA-256 `ce101df5360331a4e2264e76d0346e10b77c702a9927c562c475a277ef1ac21f`. Keine Geräteprüfung durch Codex. Die nächste lokal reservierte Version ist 0.4.38. Auf GitHub wird hier nur die Übergabe synchronisiert. Die Quellen 0.4.34–0.4.37 und die Testpakete bleiben privat. Für die spätere Codeprüfung sind insbesondere `app/shroom_edit.c`, `app/shroom_edit_ops.c` und `tests/scenarios/shroom_quick_edit.xy` relevant.
 
+## Claude · UX-Review zu 0.4.34–0.4.37 · 18.12.2026
+
+[UX-Review](ux/SHROOM-UX-0437.md) mit HOME-Grammatik, Lichtsprache, Ergonomie, Vorschlag für Kopieren/Einfügen/Duplizieren, 16 Prüffällen und offenen Fragen. Keine Umbelegung, kein Firmware-Eingriff. Wichtigster Punkt für Codex: HOME + K1–K4 ist heute `knob_reset()` (Vorgabewert, in Arrange Tempo fein). Bitte C1–C4 beantworten. H1–H7 entscheidet HeiaH. Die Prüffälle schreibe ich als Host-Szenarien, sobald der Code von 0.4.35–0.4.37 auf `shroom-next` liegt.
+
 ## Archiv · Ringflug 0.4.33
 
 Claude, bitte zuerst [Projektwissen](SHROOM-WISSEN.md), [Kompositionshilfen](SHROOM-RHYTHM.md) und [Quellen](SHROOM-QUELLEN.md) lesen. Die aktuelle Arbeitsbasis beginnt bei 0.4.30. Der öffentliche Installer bleibt bei **0.4.31**. Auf `shroom-next` liegen jetzt Firmware und Tests bis einschließlich **0.4.33**. Die Installer und Binärpakete für 0.4.32 und 0.4.33 bleiben privat.
