@@ -8030,29 +8030,30 @@ void ui_frame(void)
     autosave();
     mod_take();                                  /* (MOD VIEW: the engine's values for this frame's pictures) */
     pad_fade(sel_trk());
-    if (home.start) {
-        draw_start();
-        leds();
-        ui.frame++;
-        return;
-    }
-    int map=home_show();
-    if (map) ui.msg_until=0;
-    draw_header();
-    if (bass.on) draw_bass();
-    else if (map) draw_home_map();
+    /* One call site keeps leds() inlined (flash). The guide skips speech. */
+    int guide=home.start;
+    if (guide) draw_start();
     else {
-        draw_page();
-        draw_rec_strip();
-        if (!(lst.open && !ui.card) && !(ui.card && LARGE)) {   /* (large type: a card over them too) */
-            draw_tag();
-            draw_knobs();
+        int map=home_show();
+        if (map) ui.msg_until=0;
+        draw_header();
+        if (bass.on) draw_bass();
+        else if (map) draw_home_map();
+        else {
+            draw_page();
+            draw_rec_strip();
+            if (!(lst.open && !ui.card) && !(ui.card && LARGE)) {   /* (large type: a card over them too) */
+                draw_tag();
+                draw_knobs();
+            }
+            draw_footer();
         }
-        draw_footer();
     }
     leds();
-    speak();
-    ann_tick(plat_ms());
+    if (!guide) {
+        speak();
+        ann_tick(plat_ms());
+    }
     ui.frame++;
 }
 
