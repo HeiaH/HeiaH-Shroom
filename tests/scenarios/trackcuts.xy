@@ -5,7 +5,9 @@
 wait 300
 samples build/gen/cuts_bank.bin
 projnew
-undosize 2772
+# Arrangement undo now includes 32 independent 8-byte Harmony blocks.
+# The union grows by 16 bytes over the former largest member (2772).
+undosize 2788
 spin ALGO 2
 expect trk 3
 param 3 0 7

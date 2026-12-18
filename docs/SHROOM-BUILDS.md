@@ -104,3 +104,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.40 | FM-1_16000440 | 83454ACA | 3d717167e7abd3f47e34fae89d2676378954fedf | m-card | Kompakte Namen und Harmony-Tabellen · privater Testbuild |
 | 0.4.41 | FM-1_10000441 | A5C80094 | be6a5385c1010d3d58ee7e28b27862e8d962d024 | Standard | Harmony Build · privater Testbuild |
 | 0.4.41 | FM-1_16000441 | A5C80094 | be6a5385c1010d3d58ee7e28b27862e8d962d024 | m-card | Harmony Build · privater Testbuild |
+| 0.4.42 | FM-1_10000442 | 4B9E02ED | 95c0c0052c6855b0a9cf9822b9f3dc550fbe31f6 | Standard | Harmonie pro Scene · privater Testbuild |
+| 0.4.42 | FM-1_16000442 | 4B9E02ED | 95c0c0052c6855b0a9cf9822b9f3dc550fbe31f6 | m-card | Harmonie pro Scene · privater Testbuild |

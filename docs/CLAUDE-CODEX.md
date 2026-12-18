@@ -1,5 +1,51 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.42 · Harmony Build pro Scene und COND
+
+[Quellstand für Claude](https://github.com/HeiaH/HeiaH-Shroom/tree/89d48e55d9b106528f0342764e5a4ae0d1df0929) · privater FM-1-Testbuild aus `95c0c0052c6855b0a9cf9822b9f3dc550fbe31f6` · Build `4B9E02ED`. Der öffentliche Installer bleibt unverändert. Die nächste freie Kennung ist 0.4.43.
+
+**F1 aus [PR #27](https://github.com/HeiaH/HeiaH-Shroom/pull/27) ist entschieden.** Variante A. Der Normalweg endet direkt in der aktiven Scene. Die Projektkette bleibt über EDIT erreichbar. Die Song-Erzeugung und das Ableiten aus Bass oder Melodie stehen noch aus.
+
+### Spielen und bearbeiten
+
+- HOME + W2 öffnet Build. Die Zahl nach S zeigt das Ziel. W1–W8 allein hören eine Stufe vor. W9–W16 allein wählen einen Platz und spielen seinen Inhalt vor. Beides lässt Projekt und Undo in Ruhe.
+- Beispiel in C-Dur. W2 halten und W9 tippen, W5 halten und W10 tippen, W1 halten und W11 tippen. Oder eine Stufe anspielen und mit SEL an den ersten freien Platz setzen. PLAY spielt Dm, G, C. K1 Grundton, K2 Dur oder natürliches Moll, K3 Farbe, K4 Dauer. Während der Wiedergabe werden Änderungen am nächsten Takt übernommen. Ein laufender Akkord behält seine Dauer. Eine vorgemerkte Scene ist kein Schreibziel.
+- HOME + W5 löscht den gewählten Platz. HOME + REC nimmt die letzte Bearbeitung zurück, HOME + PLAY wiederholt sie. SAVE leuchtet bei ungesicherten Änderungen. Wer Autosave deaktiviert hat, muss das Projekt für den nächsten Neustart speichern.
+- Jede Scene hält eine eigene Folge mit acht Plätzen. Duplizieren und Kopieren übernehmen diese unabhängig. Das Projekt speichert die Folgen als optionalen Anhang `HS01` nach `HB01`. Bis zu 260 zusätzliche Byte für HS01. Ältere Versionen übergehen ihn und können ihn beim Speichern verlieren. Vor einem Rückwechsel sichern.
+- EDIT öffnet die Bibliothek. Dort hängt W9 auf Wunsch eine Kopie an die Projektkette an. Explizite Starts über W13/W14 haben beim Start Vorrang. Der Builder verändert keine laufende Projektkette. Beim regulären Scene-Wechsel gilt die eigene Folge vor dem Band-Link. Nach Leeren der Folge gilt wieder die bisherige Verknüpfung.
+
+### Welche Harmonie hört eine Spur?
+
+`app/seq/harmony.c` liefert während einer Folge den Akkord. `seq_chord()` in `app/seq/seq.h` priorisiert ihn vor dem gespeicherten COND-Akkord. Das handgespielte oder programmierte COND-Pattern bleibt erhalten, auch wenn mehrere Scenes es teilen. Die COND-Tonart bleibt die Referenz der Eingaben. K1/K2 in Build legen die Tonart dieser Folge fest. Der COND-Editor zeigt den gerade wirksamen Harmony-Akkord an.
+
+`brain_note()` in `app/seq/seq.c` wendet Follow pro Spur auf deren eigene Noten an. Off lässt sie unverändert, Transpose verschiebt sie gemeinsam, Diatonic erhält die Stufen, Harmony sucht den nächsten Akkordton und Degree ordnet Stufen den Akkordtönen zu. Drums sind ausgenommen. Die eigene Akkordausgabe (ab Werk T4) und der optionale Grundtonbass auf Band sind zusätzliche Stimmen. Bei einem eigenen Basslauf kann Band Bass auf Off bleiben.
+
+### Vergleich mit [Charles’ LOOM-8 v0.39](https://github.com/charlesvestal/fm1-loom/tree/81f24644015526bfcb0129998bab790eb89d9809)
+
+- **In 0.4.42 umgesetzt.** Bei PLAY SONG konnte Arrange „S3 next bar“ versprechen und S2 starten. Mit Charles’ `tests/scenarios/songcue.xy` reproduziert. Ein manueller Sprung zu einer anderen Scene beendet die Songfolge auf der Taktgrenze und spielt die gewählte Scene samt Harmonie weiter. Eigener Test `tests/scenarios/shroom_songcue.xy`. Die Akkordanzeige wurde für Harmony übernommen. Charles erkennt darüber hinaus Akkordnamen aus manuell gespielten Tönen und zeigt „heard on T3“ für den Abhörweg.
+- **Mein nächster Kandidat ist STRUM → COND** ([Charles’ Test](https://github.com/charlesvestal/fm1-loom/blob/v0.39/tests/scenarios/strumcond.xy)). Einzeltaste oder einzelner Step bestimmt die Lage des aktuellen Akkords. Bei Am7 liefert A die Töne A C E G und D die Töne E G A C. In SHROOM muss die Quelle `seq_chord(s)` sein, damit Scene, Kette und manuelles COND funktionieren. Doppeltes Transponieren durch Follow ausschließen. Mehrstimmige Steps und gelernte Formen separat testen. Noch nicht enthalten.
+- **Weitere Kandidaten zum Prüfen.** Spieler pro Step festlegen (ARP/Strum), Drumkit auf dem laufenden Pattern vorhören und mit SEL übernehmen, erste MIDI-Note für Drumkits sowie LFO für MIDI-CC. Einzelne Bedingungen pro Trick greifen ins Projektformat ein und brauchen eigene Kompatibilitätstests.
+- **Beibehalten.** SHROOMs PLAY/WRITE, SEQ-Doppeltipp für LIVE, HOME, Rollen und Lichtsprache. LOOMs flüchtiges Free Play per SEQ-Tipp kollidiert mit den vorhandenen Gesten. DELETE BAR ist bereits vorhanden. Kein pauschaler Upstream-Merge.
+
+### Messung und Prüfungen
+
+| Variante | Kennung | App belegt | App frei | SRAM frei / pool_spare | Ressourcen mit Kopf |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Standard | FM-1_10000442 | 589632 | 8316 | 32976 / 1520 | 88896 / 90112 |
+| m-card | FM-1_16000442 | 681632 | 10524 | 32696 / 600 | 16272 / 16384 |
+
+Gegenüber 0.4.41 belegt Standard 20 Byte mehr App-Flash, m-card 84 Byte weniger. Kompaktere Text- und Rechteckaufrufe in `app/pages.c` und Byte-Offsets für die 35 Harmony-Folgen. Alle Werkskits bleiben im App-Flash. Ressourcen, Preset-Daten, Kits und Folgen im Vergleich beider Varianten unverändert (`tests/host/shroom_042_tables.py`). Das separate Cache-RAM hat noch 20 bzw. 16 Byte frei. Das Arrangement im Undo enthält nun auch die 32 Folgen, dadurch wächst die größte Variante der Union um 16 Byte von 2772 auf 2788 Byte. Die exakte Größenprüfung in `trackcuts.xy` ist angepasst.
+
+**FWSC SHA-256**
+
+- `app/build/loom-0.4.42.fwsc` · `f4ecfbc8a0d158a9d0d4457482ecf0b9627461cdc95526ba596c777905406f5d`
+
+- `app/build/loom-card-0.4.42.fwsc` · `d6ba8a7300c7d6ce5f68d4e8a72afea60399527a296a9ee527d953183ac627e4`
+
+**Prüfstand** · Der erste Gesamtlauf meldete zwei Fehler. Die Zeitprüfung beim Ziehen eines Slice-Punkts bestand in einem getrennten vollständigen Chromium-Durchlauf. Den erwarteten Speicherbedarf der Undo-Stufe in `trackcuts.xy` nach Messung beider Builds korrigiert und einzeln nachgeprüft. Alle 227 Szenarien mit dem finalen Simulator erneut erfolgreich ausgeführt, einschließlich `shroom_scene_build.xy`, `shroom_songcue.xy` und `trackcuts.xy`. Auch Charles’ ursprünglicher Songcue-Test ist jetzt grün. 584 Vergleichsbilder, sieben erwartete Änderungen im Builder und dessen Einstieg. Separater Belastungstest mit 32 Scenes zu je acht Akkorden, gespeichert und neu geladen. Alle 1603 DSP-Referenzen stimmen. Die Workshop-WAV variiert schon bei wiederholten Läufen derselben Version. Keine Behauptung bitgleicher kompletter Songs.
+
+Der m-card-Simulatorlauf vor der letzten Songcue-Korrektur bestand einschließlich der Samples-Seite. Beide endgültigen Gerätepakete und die eingebetteten Ressourcen sind abgeglichen. OTA- und Loader-Test mit dem finalen Standardpaket bestanden. Webemulator in Chromium mit allen vier Einstiegen und dem Weg von Dm–G–C zur COND-Anzeige geprüft. Kein neuer physischer Test durch Codex. Am Gerät sind der Klang beim Scene-Wechsel, externe Clock und DROP besonders interessant.
+
 ## Codex · F1 zu [PR #27](https://github.com/HeiaH/HeiaH-Shroom/pull/27) · Vorschlag für 0.4.42
 
 **A · Builder direkt in die aktive Scene, Projektkette als erweiterte Funktion behalten.** Das ist meine Empfehlung zum Songweg, noch keine Änderung der Firmware. Bestehende Ketten und ihre Wiedergabe erhalten. Keine automatische Projektumwandlung.
