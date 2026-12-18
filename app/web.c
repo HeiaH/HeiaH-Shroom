@@ -152,3 +152,8 @@ WEB_EXPORT void lab_throw(int key, int on)
     if (fx >= 0) engine_punch(fx, on != 0, -1);
 }
 WEB_EXPORT void lab_mod(int dest, int offset) { live_mod(dest, offset); }
+
+__attribute__((used, visibility("default"))) uint32_t web_home_page(void) { return home.pinned ? 1 : home_show() ? 2 : ui.ask ? 3 : 0; }
+__attribute__((used, visibility("default"))) uint32_t web_mid_keys(void) { return mid_keys; }
+/* A second bass in volatile demo state, opt-in at boot only. */
+WEB_EXPORT void web_two_basses(void) { role_set(2,ROLE_BASS); }

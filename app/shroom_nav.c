@@ -265,6 +265,7 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         uint32_t ms=plat_ms()-ui.btn_t[B_HOME];
         if (ms>=HOME_OPEN_MS) ui.btn_used|=HOME_BIT;
         if (ms>=HOME_PIN_MS) {
+            home.choose=0;
             home.pinned=1;
             home.focus=0;
             ui.msg_until=0;
