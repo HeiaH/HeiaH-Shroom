@@ -3,13 +3,24 @@ static void harmony_turn(int k,int d)
 {
     harmony_init();
     hm_block_t *b = &harmony.edit;
-    int group=hm_moves[b->move].group;
-    switch (k) {
-    case 0: b->move=(uint8_t)harmony_first(clampi(group+d,0,HM_GROUPS-1)); break;
-    case 1: b->move=(uint8_t)clampi(b->move+d,harmony_first(group),harmony_first(group+1)-1); break;
-    case 2: b->color=(uint8_t)clampi(b->color+d,0,HM_COLORS-1); break;
-    case 3: b->time=(uint8_t)clampi(b->time+d,0,HM_TIMES-1); break;
-    default: b->root=(uint8_t)((b->root+12+d)%12); break;
+    if (harmony.build && !k) k=4;
+    if (harmony.build && k==1) {
+        b->move=d>0 ? 2 : 0;
+    } else {
+        if (k<2 && b->degrees) {
+            harmony.previous=*b;
+            harmony.undo=1;
+            b->degrees=0;
+            say("DRAFT REPLACED","HOME+REC UNDO");
+        }
+        int group=hm_moves[b->move].group;
+        switch (k) {
+        case 0: b->move=(uint8_t)harmony_first(clampi(group+d,0,HM_GROUPS-1)); break;
+        case 1: b->move=(uint8_t)clampi(b->move+d,harmony_first(group),harmony_first(group+1)-1); break;
+        case 2: b->color=(uint8_t)clampi(b->color+d,0,HM_COLORS-1); break;
+        case 3: b->time=(uint8_t)clampi(b->time+d,0,HM_TIMES-1); break;
+        default: b->root=(uint8_t)((b->root+12+d)%12); break;
+        }
     }
     harmony.audition=harmony.erase=0;
 }
@@ -29,6 +40,78 @@ static void harmony_launch(int chain)
         engine_transport(3);
     }
 }
+/* The preview has its own key ownership. Drop it on key-up, even after
+ * changing page. A different held degree cannot release the newest one. */
+static void build_off(void)
+{
+    for(uint32_t n=harmony.heard;n;n>>=8) seq_preview(&seq,harmony.out,n&255,0);
+    harmony.heard=harmony.key=0;
+}
+static void build_hear(int w,unsigned d)
+{
+    build_off();
+    if (!d) return;
+    harmony.key=w+1;
+    harmony.out=seq.hm.out ? seq.hm.out-1 : 2;
+    hm_block_t b=harmony.edit;
+    b.degrees=d;
+    uint32_t notes=hm_voicing(hm_chord(b,0),0,HV_CLOSE);
+    if (d==8) notes=hm_upper(notes);
+    harmony.heard=notes;
+    for(;notes;notes>>=8) seq_preview(&seq,harmony.out,notes&255,1);
+}
+static void build_patch(void)
+{
+    if (!playing()) return;
+    uint32_t f=plat_lock();
+    hm_state_t *h=&seq.hm;
+    if (h->active!=HM_CHAIN && h->request!=HM_CHAIN) {
+        h->queued.count=1;
+        h->queued.block[0]=harmony.edit;
+        h->request=h->active==HM_MOVE ? HM_PATCH : harmony.edit.degrees ? HM_MOVE : HM_IDLE;
+    }
+    plat_unlock(f);
+}
+static void build_remember(void)
+{
+    harmony.previous=harmony.edit;
+    harmony.undo=1;
+}
+static void build_put(int i,unsigned degree)
+{
+    if (!degree && (i>=8 || !build_at(i))) return;
+    if (i>=8) {say_no("FULL","W9-16"); return;}
+    build_remember();
+    hm_block_t *b=&harmony.edit;
+    harmony.audition=0;
+    b->degrees=(b->degrees & ~(15u<<(4*i))) | degree<<(4*i);
+    harmony.target=i;
+    build_patch();
+}
+static void build_key(int w)
+{
+    int i=w-8;
+    if (w<8) {
+        harmony.degree=w+1;
+        build_hear(w,w+1);
+    } else if (harmony.key && harmony.key<=8 && (ui.keys>>WHITE_K[harmony.key-1]&1u))
+        build_put(i,harmony.key);
+    else {
+        harmony.target=i;
+        build_hear(w,build_at(i));
+    }
+}
+static void harmony_load(int i)
+{
+    hm_block_t b=proj.harmony.block[i];
+    if (harmony.edit.degrees && memcmp(&harmony.edit,&b,sizeof b)) {
+        build_remember();
+        say("DRAFT REPLACED","HOME+REC UNDO");
+    }
+    harmony.selected=i;
+    harmony.audition=0;
+    harmony.edit=b;
+}
 static void harmony_key(int w,int black)
 {
     harmony_init();
@@ -38,6 +121,7 @@ static void harmony_key(int w,int black)
     if (w!=10) harmony.erase=0;
     if (w!=15) harmony.audition=0;
     if (black>=0) {
+        if (harmony.build && black>=NTRK) return;
         if (black<NTRK) {
             if (is_drum(black) || is_midi(black) || proj.trk[black].par[TP_ENGINE]==EG_SLICE) {
                 say_no("OUTPUT","choose synth");return;
@@ -51,16 +135,22 @@ static void harmony_key(int w,int black)
             /* B9/B10/B11 select V, ii V or substitute. Repeat for major/minor. */
             int first=HM_BRIDGE+2*(black-7);
             b->move=(uint8_t)(first+(b->move==first));
-            b->color=0;
+            b->degrees=b->color=0;
         }
         return;
     }
     if (w<0) return;
+    if (harmony.build && ui.page==P_PLAY2) { build_key(w); return; }
     if (w<HM_SLOTS) {
         if (w>=c->count) {say_no("EMPTY","W9 adds a move");return;}
-        harmony.selected=(uint8_t)w;
-        *b=c->block[w];
-        if (playing()) harmony_launch(0);
+        if (playing()) {
+            harmony.cue=w+1;
+            uint32_t f=plat_lock();
+            seq.hm.queued.count=1;
+            seq.hm.queued.block[0]=c->block[w];
+            seq.hm.request=HM_MOVE;
+            plat_unlock(f);
+        } else harmony_load(w);
         return;
     }
     if ((w==9 || w==10) && i>=c->count) {say_no("EMPTY","W9 adds a move");return;}
@@ -98,8 +188,11 @@ static void harmony_key(int w,int black)
     case 15:
         if (playing()) {say_no("HEAR","stop first");return;}
         if (!seq.hm.out && !proj.band.bass) {say_no("OUT OFF","black key: track");return;}
+        if (b->degrees) {
+            while(!build_at(harmony.audition)) harmony.audition=(harmony.audition+1)%8;
+        }
         seq.hm.audition=hm_chord(*b,harmony.audition);
-        harmony.audition=(uint8_t)((harmony.audition+1)%hm_moves[b->move].count);
+        harmony.audition=(uint8_t)((harmony.audition+1)%(b->degrees ? 8 : hm_moves[b->move].count));
         seq.hm.request=HM_PREVIEW;
         break;
     }

@@ -18,7 +18,7 @@ static int overlap(int preview_first_on, int preview_first_off)
     }
     S.hm.out = 4;
     S.hm.queued.count = 1;
-    S.hm.queued.block[0] = (hm_block_t){19, 0, 0, 2};
+    S.hm.queued.block[0] = (hm_block_t){19, 0, 0, 2,0};
     S.hm.request = HM_MOVE;
     start();
     run(L16);

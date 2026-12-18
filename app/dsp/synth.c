@@ -7280,13 +7280,13 @@ const uint16_t PS_X[PS_N - NTP_SOUND] = {TP_O2FINE, TP_O2WAVE, TP_O2SHAPE, TP_KS
                                          TP_ME0 + 9, TP_ME0 + 10, TP_ME0 + 11, TP_ME0 + 12, TP_ME0 + 13};
 const char *factory_name(const preset_t *pr)
 {
-    return (const char *)(PRESET_DATA + pr->at);
+    return (const char *)(PRESET_DATA + (pr->lo | pr->hi<<8));
 }
 void preset_sound(uint8_t *par, const preset_t *pr)
 {
     uint8_t t[PS_N];
     const int eg = pr->engine % NENGINE;
-    const uint8_t *d = PRESET_DATA + pr->at;
+    const uint8_t *d = (const uint8_t *)factory_name(pr);
     while (*d) d++;                             /* skip only this preset's name, at load time */
     d++;
     const uint8_t *v = d + 4;

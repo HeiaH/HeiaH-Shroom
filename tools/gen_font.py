@@ -303,8 +303,18 @@ REGION = "L"                                        # the face whose data the re
 
 
 def in_region():
-    """that face's data (tools/gen_res.py, section LFL1), its other tables in the image"""
-    return bytes(face(*next(e for e in SIZES if e[0] == REGION))[-1])
+    """Keep the original LFL1 bitmap prefix for older firmware.
+    Store text advances, then four bytes per glyph for the box and offset.
+    Without this tail the new firmware still has scaled B in app flash.
+    """
+    adv, boxes, offsets, data = face(*next(e for e in SIZES if e[0] == REGION))[6:]
+    out = bytearray(data) + bytes(adv)
+    for (x, y, w, h), offset in zip(boxes, offsets):
+        if not (0 <= x < 8 and all(0 <= v < 32 for v in (y, w, h)) and 0 <= offset < 16384):
+            raise ValueError(f"Large glyph exceeds resource layout: {x,y,w,h,offset}")
+        word = x | y << 3 | w << 8 | h << 13 | offset << 18
+        out.extend(word.to_bytes(4, "little"))
+    return bytes(out)
 
 
 def main(out):
@@ -316,7 +326,7 @@ def main(out):
         # Use the existing scaled-face path for medium captions. Leave the resource
         # layout alone. Before resources arrive loom_src uses B, afterwards L.
         if name == "M":
-            lines.append(f"static const loom_font_t LFONT_M = {{ {h}, {pad}, {first}, {last}, {size_px}, {base}, 0, 0, 0, 0 }};")
+            lines.append(f"static const loom_font_t LFONT_M = {{ {h}, {pad}, {first}, {last}, {size_px}, {base}, 0, 0 }};")
             continue
         here = name != REGION
         if here:
@@ -326,14 +336,24 @@ def main(out):
             lines.append("};")
         else:
             lines.append(f"#define LFONT_{name}_LEN {len(data)}u      /* (its data: the resource region) */")
-        lines.append(f"static const uint16_t LFONT_{name}_OFF[{len(offs)}] = {{" + ", ".join(map(str, offs)) + "};")
-        lines.append(f"static const uint8_t LFONT_{name}_ADV[{len(adv)}] = {{" + ", ".join(map(str, adv)) + "};")
-        lines.append(f"static const uint8_t LFONT_{name}_BOX[{len(adv)}][4] = {{" +
-                     ", ".join("{%d,%d,%d,%d}" % b for b in boxes) + "};")
+        # Short faces: all original metrics and offset fit in one word.
+        # The large face has its own wider layout in in_region().
+        if here:
+            packed=[]
+            for (x,y,w,hg),a,offset in zip(boxes,adv,offs):
+                values=(x,y,w,hg,a,offset)
+                bits=(3,4,4,5,4,12)
+                if any(v<0 or v >= (1<<n) for v,n in zip(values,bits)):
+                    raise ValueError(f"{name} glyph exceeds layout: {values}")
+                packed.append(sum(v<<sum(bits[:i]) for i,v in enumerate(values)))
+            lines.append(f"static const uint32_t LFONT_{name}_METRICS[{len(adv)}] = {{" + ", ".join(map(str,packed)) + "};")
+            metrics=f"LFONT_{name}_METRICS"
+        else:
+            metrics="0"
         lines.append(f"static const loom_font_t LFONT_{name} = {{ {h}, {pad}, {first}, {last}, {size_px}, {base}, "
-                     f"LFONT_{name}_ADV, LFONT_{name}_BOX, LFONT_{name}_OFF, {f'LFONT_{name}_DATA' if here else '0'} }};")
+                     f"{metrics}, {f'LFONT_{name}_DATA' if here else '0'} }};")
         lines.append("")
-        size = (len(data) if here else 0) + 2 * len(offs) + 5 * len(adv)
+        size = len(data)+4*len(adv) if here else 0
         total += size
         print(f"font {name}: {ttf} {px}px h {h}, digit adv {adv[ord('0') - first]}, {size} B")
     print(f"font set {FONTSET}: {total} B")

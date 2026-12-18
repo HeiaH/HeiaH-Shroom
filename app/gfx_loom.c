@@ -13,9 +13,7 @@ typedef struct {               /* proportional, see tools/gen_font.py */
     uint8_t first, last;
     uint8_t px, base;          /* the letters' size, the baseline's row: a scaled face (no data) is drawn from another
                                 * by their sizes, on its own baseline (loom_src) */
-    const uint8_t *adv;        /* advance per glyph */
-    const uint8_t (*box)[4];   /* ink box per glyph: x (from FONT_PAD left of the pen), y, w, h */
-    const uint16_t *off;       /* byte offset of each glyph's bits */
+    const uint32_t *metrics;   /* x:3 y:4 w:4 h:5 advance:4 offset:12, low bits first */
     const uint8_t *data;       /* three Huffman codes, then the glyphs (loom_alpha); 0: a scaled face, and L, whose data
                                 * is in the resource region */
 } loom_font_t;
@@ -270,7 +268,9 @@ static int32_t loom_track;                           /* letters this much closer
 static int32_t loom_adv(const loom_font_t *f, uint32_t ch)   /* a character's advance, scaled to the face's size */
 {
     const loom_font_t *sf = loom_src(f);
-    return (int32_t)((2u * sf->adv[loom_glyph(sf, ch)] * f->px + sf->px) / (2u * sf->px));
+    unsigned gi = loom_glyph(sf, ch);
+    unsigned advance = sf->data ? (sf->metrics[gi] >> 16) & 15u : loom_l[LFONT_L_LEN + gi];
+    return (int32_t)((2u * advance * f->px + sf->px) / (2u * sf->px));
 }
 
 /* text in colour c, each pixel's coverage blended over what is already on the canvas (an
@@ -293,8 +293,19 @@ static int32_t loom_text(int32_t x, int32_t y, const loom_font_t *f, const char 
     int32_t ix0 = 1 << 20, iy0 = 1 << 20, ix1 = -(1 << 20), iy1 = -(1 << 20), clip = 0, shown = 0;
 #endif
     for (; *s; s++) {
-        uint32_t gi = loom_glyph(sf, (uint8_t)*s), bit = (uint32_t)sf->off[gi] * 8u, a = 0;
-        const uint8_t *bx = sf->box[gi];
+        uint32_t gi = loom_glyph(sf, (uint8_t)*s), bit, a = 0;
+        uint8_t bx[4];
+        if (sf->data) {
+            uint32_t z = sf->metrics[gi];
+            bit = (z >> 20) * 8u;
+            bx[0] = z & 7; bx[1] = z >> 3 & 15; bx[2] = z >> 7 & 15; bx[3] = z >> 11 & 31;
+        } else {
+            /* The resource can be unaligned. Read its four bytes separately. */
+            unsigned count = sf->last - sf->first + 1;
+            uint32_t z = res_rd32(loom_l + LFONT_L_LEN + count + 4*gi);
+            bit = (z >> 18) * 8u;
+            bx[0] = z & 7; bx[1] = z >> 3 & 31; bx[2] = z >> 8 & 31; bx[3] = z >> 13 & 31;
+        }
         /* the ink box's left and top edges in units from the pen and the cell's top (a bias keeps them positive), and
          * the pixel drawn each is in */
         const int32_t ux = (bx[0] - sf->pad) * n + 64 * d, uy = (bx[1] - sf->base) * n + (f->base + 64) * d;
@@ -404,7 +415,7 @@ static void app_sys_text(int32_t x, int32_t y, int face, const char *s, uint16_t
  * shrunk to 18 px for XS's labels and to 20 px for S's and B's, the values as it is (31 px). S and B are then
  * the same face. The hints keep the small face (LFONT_XS): they are hints. loom_type(1) switches
  * every FONT_* below at once */
-static const loom_font_t LFONT_L18 = {19, 2, 32, 126, 18, 15, 0, 0, 0, 0}, LFONT_L20 = {20, 2, 32, 126, 20, 16, 0, 0, 0, 0};
+static const loom_font_t LFONT_L18 = {19, 2, 32, 126, 18, 15, 0, 0}, LFONT_L20 = {20, 2, 32, 126, 20, 16, 0, 0};
 static uint8_t lt_on;
 static const loom_font_t *lt_xs = &LFONT_XS, *lt_s = &LFONT_S, *lt_b = &LFONT_B, *lt_m = &LFONT_M;
 static int loom_type(int large)                      /* -> large type on */

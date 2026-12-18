@@ -5000,8 +5000,8 @@ static void t_harmony_band(void)
     S.hm.band.bass=2;
     S.hm.band.voice=HV_DROP2;
     S.hm.bank.count=2;
-    S.hm.bank.block[0]=(hm_block_t){19,0,0,2};
-    S.hm.bank.block[1]=(hm_block_t){24,9,0,2};
+    S.hm.bank.block[0]=(hm_block_t){19,0,0,2,0};
+    S.hm.bank.block[1]=(hm_block_t){24,9,0,2,0};
     S.hm.band.link[0]=1;
     S.hm.band.link[1]=2;
     S.hm.band.link[2]=HL_STOP;
@@ -5033,7 +5033,7 @@ static void t_harmony_band(void)
     S.hm.band.link[0]=HL_STOP;
     S.hm.band.bass=2;
     S.hm.queued.count=1;
-    S.hm.queued.block[0]=(hm_block_t){0,0,0,0};
+    S.hm.queued.block[0]=(hm_block_t){0,0,0,0,0};
     S.hm.request=HM_MOVE;
     P.scene[0].pat[1]=PAT_NONE;
     start();
@@ -5048,7 +5048,7 @@ static void t_harmony_band(void)
     reset();
     S.hm.band.link[0]=HL_CHAIN;
     S.hm.bank.count=1;
-    S.hm.bank.block[0]=(hm_block_t){0,0,0,2};
+    S.hm.bank.block[0]=(hm_block_t){0,0,0,2,0};
     P.song.len=1;
     P.song.loop=0;
     P.song.slot[0].rep=2;
@@ -5060,8 +5060,8 @@ static void t_harmony_band(void)
     CHECK(!S.hm.active && !S.hm.sounding);
     reset();
     S.hm.bank.count=2;
-    S.hm.bank.block[0]=(hm_block_t){0,0,0,0};
-    S.hm.bank.block[1]=(hm_block_t){24,9,0,0};
+    S.hm.bank.block[0]=(hm_block_t){0,0,0,0,0};
+    S.hm.bank.block[1]=(hm_block_t){24,9,0,0,0};
     S.hm.band.link[0]=1;
     S.hm.band.link[1]=2;
     start();
@@ -5087,7 +5087,7 @@ static void t_harmony_chain(void)
     /* A minor ii half-diminished, E7b9, Am9. Routed C follows the three
      * roots. The original C pattern, its unrouted copy and the kit stay put. */
     S.hm.queued.count = 1;
-    S.hm.queued.block[0] = (hm_block_t){24,9,0,0};
+    S.hm.queued.block[0] = (hm_block_t){24,9,0,0,0};
     S.hm.request = HM_MOVE;
     par[0][TP_BRAIN] = BM_DIATONIC;
     par[2][TP_ENGINE] = EG_DRUMLINE;
@@ -5110,14 +5110,14 @@ static void t_harmony_chain(void)
     reset();
     P.song.meter=MET_34;
     S.hm.queued.count=1;
-    S.hm.queued.block[0]=(hm_block_t){0,0,0,2};
+    S.hm.queued.block[0]=(hm_block_t){0,0,0,2,0};
     S.hm.request=HM_CHAIN;
     start();
     run(11*L16);
     CHECK(S.hm.pos==0 && (S.hm.chord&15)==2);
     run(2*L16);
     CHECK(S.hm.pos==1 && (S.hm.chord&15)==7);
-    S.hm.queued.block[0]=(hm_block_t){26,9,0,2};
+    S.hm.queued.block[0]=(hm_block_t){26,9,0,2,0};
     S.hm.request=HM_MOVE;
     run(10*L16);
     CHECK(S.hm.active==HM_CHAIN && S.hm.request==HM_MOVE);
@@ -5130,13 +5130,28 @@ static void t_harmony_chain(void)
     for (int move=0;move<HM_MOVES;move++)
         for (int root=0;root<12;root++)
             for (int color=0;color<HM_COLORS;color++) {
-                hm_block_t b={(uint8_t)move,(uint8_t)root,(uint8_t)color,0};
+                hm_block_t b={(uint8_t)move,(uint8_t)root,(uint8_t)color,0,0};
                 CHECK(hm_valid(b) && hm_moves[move].count && hm_moves[move].count<=12);
                 for (int i=0;i<hm_moves[move].count;i++) {
                     uint8_t c=hm_chord(b,i);
                     CHECK((c&15)<12 && (c>>4)<13);
                 }
             }
+    /* Manual degrees use the relative major. W8 has W1's pitch class. */
+    static const uint8_t semis[2][8]={{0,2,4,5,7,9,11,0},{0,2,3,5,7,8,10,0}};
+    static const uint8_t triad[2][8]={{0,1,1,0,0,1,13,0},{1,13,0,1,1,0,0,1}};
+    static const uint8_t seventh[2][8]={{2,3,3,2,4,3,5,2},{3,5,2,3,3,2,4,3}};
+    for (unsigned minor=0;minor<2;minor++) for (unsigned key=0;key<12;key++)
+        for (unsigned i=0;i<8;i++) {
+            hm_block_t b={minor*2,key,1,2,(i+1)<<(4*i)};
+            unsigned pitch=(key+semis[minor][i])%12;
+            CHECK(hm_valid(b));
+            CHECK(hm_chord(b,i)==(pitch | (unsigned)triad[minor][i]<<4));
+            b.color=2;
+            CHECK(hm_chord(b,i)==(pitch | (unsigned)seventh[minor][i]<<4));
+            b.degrees=9u<<(4*i);
+            CHECK(!hm_valid(b));
+        }
     puts("ok harmony-chain");
 }
 

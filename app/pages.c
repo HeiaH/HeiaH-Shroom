@@ -3085,7 +3085,7 @@ static void page_tag(char *t)
             break;
         }
         if (ui.page==P_PLAY2 && sel_trk()==AUX_BRAIN) {
-            s_cat(t,LARGE?"9 Add 10 Set 11 Del 12 Key":"B9 V   B10 ii V   B11 sub");
+            s_cat(t,harmony.build ? "HOME+W5 Del   +REC Undo" : "9 Add 10 Set 11 Del 12 Key");
             break;
         }
         track_crumb(t);
@@ -3170,7 +3170,7 @@ static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
 
 static __attribute__((noinline)) void draw_brain_steps_head(const brain_steps_head_t *head, int width)
 {
-    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0, 0};
+    static const loom_font_t detail = {11, 1, 32, 126, 10, 8, 0, 0};
     text_fit(6, -2, &LFONT_XS, head->harmony, width - 6, K_TEXT);
     text_fit(6, 13, &detail, head->routing, width - 6, K_DIM);
 }
@@ -3408,7 +3408,7 @@ static const char *page_footer_str(int trk)
         if (sl_page())
             return "hold a key, OCT+ splits, OCT- merges";
         if (trk==AUX_BRAIN && ui.page==P_OSC2) return "BLACK out|1-8 slot|16 Hear";
-        if (trk==AUX_BRAIN && ui.page==P_PLAY2) return "PRESETS key|BLACK out|1-8 slot";
+        if (trk==AUX_BRAIN && ui.page==P_PLAY2) return harmony.build ? "WHITE hold + place|BLACK out" : "PRESETS key|BLACK out|1-8 slot";
         if (trk == AUX_BRAIN)
             return ui.page == P_PLAY ? "BLACK route track" : ui.page == P_SUB ? "BLACK choose source" : "KEYS chord";
         if (trk == AUX_PUNCH)
@@ -3515,18 +3515,12 @@ static void enc_line(char *t)
 #define BOT_X 6
 #define BOT_W 228
 #define BOT_PARTS 8
-static const char *const CTL_WORD[] = {"SELECT", "ALGO", "PRESET", "SEL", "HOME", "REC", "PLAY", "OCT", "KEYS", "WHITE",
-                                       "BLACK", "SAVE", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP", "GLO", "KNOBS"};
+static const char CTL_WORD[] =
+    "SELECT\0" "ALGO\0" "PRESET\0" "SEL\0" "HOME\0" "REC\0" "PLAY\0" "OCT\0" "KEYS\0" "WHITE\0" "BLACK\0" "SAVE\0" "EDIT\0" "SEQ\0" "ENV\0" "FX\0" "LFO\0" "ARP\0" "GLO\0" "KNOBS\0";
 static int ctl_is(const char *s, uint32_t n)
 {
-    for (uint32_t i = 0; i < sizeof CTL_WORD / sizeof CTL_WORD[0]; i++) {
-        const char *w = CTL_WORD[i];
-        uint32_t j = 0;
-        while (j < n && w[j] && w[j] == s[j])
-            j++;
-        if (j == n && !w[j])
-            return 1;
-    }
+    for (const char *w=CTL_WORD; *w; w+=s_len(w)+1)
+        if (s_len(w)==n && !memcmp(w,s,n)) return 1;
     return 0;
 }
 static uint32_t ctl_len(const char *s)
@@ -5274,7 +5268,7 @@ static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_ba
 /* One bar on-screen; the full pattern determines which sounds have a lane. */
 static void draw_drum_grid(int trk)
 {
-    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0, 0};
+    static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0};
     static const char *const compact_name[NDRUM] = {
         "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
     };

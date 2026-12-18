@@ -549,6 +549,11 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what,"hbtrack")) { *got=seq.hm.band.bass; return 1; }
     if (!strcmp(what,"hvoice")) { *got=seq.hm.band.voice; return 1; }
     if (!strcmp(what,"hlink")) { *got=seq.hm.band.link[harmony.scene]; return 1; }
+    if (!strcmp(what,"hbuild")) { *got=harmony.build; return 1; }
+    if (!strcmp(what,"hheard")) { *got=!!harmony.heard; return 1; }
+    if (!strcmp(what,"hfirst")) { *got=harmony.heard&255; return 1; }
+    if (!strcmp(what,"hdraft")) { *got=(int)harmony.edit.degrees; return 1; }
+    if (!strcmp(what,"hpos")) { *got=seq.hm.pos; return 1; }
     if (!strcmp(what,"hslots")) { *got=proj.harmony.count; return 1; }
     if (!strcmp(what,"hmove")) { *got=harmony.edit.move; return 1; }
     if (!strcmp(what,"hkey")) { *got=harmony.edit.root; return 1; }

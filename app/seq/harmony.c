@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 /* Included by seq.c. One chord per grid event, no allocations or retuning of
  * voices belonging to the sequencer. The conductor underneath keeps running. */
-enum { H_M, H_m, H_M7, H_m7, H_7, H_half, H_flat9, H_M9, H_m9, H_9, H_sus, H_power, H_13 };
-const char *const hm_suffix[] = {"","m","maj7","m7","7","m7b5","7b9","maj9","m9","9","sus4","5","13"};
+enum { H_M, H_m, H_M7, H_m7, H_7, H_half, H_flat9, H_M9, H_m9, H_9, H_sus, H_power, H_13, H_dim };
+const char *const hm_suffix[] = {"","m","maj7","m7","7","m7b5","7b9","maj9","m9","9","sus4","5","13","dim"};
 /* Four conductor voices. Keep 3 and 7 for extended chords, omit the fifth. */
 static const uint8_t hm_shape[][4] = {
     {0,4,7},{0,3,7},{0,4,7,11},{0,3,7,10},{0,4,7,10},{0,3,6,10},
-    {0,4,10,13},{0,4,11,14},{0,3,10,14},{0,4,10,14},{0,5,7},{0,7},{0,4,10,21}
+    {0,4,10,13},{0,4,11,14},{0,3,10,14},{0,4,10,14},{0,5,7},{0,7},{0,4,10,21},{0,3,6}
 };
 #define HC(n,q) ((n) | (H_##q << 4))
 /* Keep HC01 IDs in order. One style per group, one packed list of titles.
@@ -62,8 +62,19 @@ _Static_assert(sizeof hm_moves / sizeof *hm_moves == HM_MOVES, "check harmony li
 uint8_t hm_chord(hm_block_t b, unsigned index)
 {
     const hm_move_t *m = &hm_moves[b.move];
-    int v = m->chord[index % m->count], q = v >> 4;
-    if (b.color && q != H_half && q != H_flat9 && q != H_power) {
+    int v;
+    if (b.degrees) {
+        /* Natural minor shares its diatonic triads with relative major.
+         * I and the upper I have the same pitch class. */
+        unsigned d = ((b.degrees >> (4*(index&7))) & 15u);
+        d = (d + (m->minor ? 4u : 6u)) % 7;
+        unsigned quality = d==6 ? (b.color>=2 ? H_half : H_dim) :
+                           d==4 && b.color>=2 ? H_7 :
+                           (d==1 || d==2 || d==5) ? H_m : H_M;
+        v = (int)(quality<<4) | ((12*d+5)/7 + (m->minor ? 3 : 0))%12;
+    } else v = m->chord[index % m->count];
+    int q = v >> 4;
+    if (b.color && q != H_dim && q != H_half && q != H_flat9 && q != H_power) {
         static const uint8_t colors[][3] = {
             {H_M,H_m,H_M},{H_M7,H_m7,H_7},{H_M9,H_m9,H_9},{H_sus,H_sus,H_sus},{H_M9,H_m9,H_13}
         };
@@ -155,6 +166,11 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     h->chord = chord;
     uint32_t voiced = hm_voicing(chord,h->prior,h->band.voice);
     h->prior = voiced;
+    /* W8 puts the tonic an octave higher without pulling the next
+     * automatic inversion or the separate bass up with it. */
+    if ((h->active==HM_MOVE || h->active==HM_CHAIN) && h->pos<8 &&
+        ((h->run.block[h->slot].degrees >> (4*h->pos))&15u)==8)
+        voiced=hm_upper(voiced);
     uint8_t notes[4] = {0};
     for (int i=0; i<4; i++) {
         int v = hm_shape[chord >> 4][i];
@@ -216,14 +232,29 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
         }
         h->slot=h->pos=0;
     } else {
+        if (!s->in_bar && h->request==HM_PATCH) {
+            h->request=0;
+            if (!h->queued.block[0].degrees) { hm_end(s,o); return; }
+            h->run=h->queued;
+        }
         if (h->active != HM_MOVE && h->active != HM_CHAIN) return;
         if (--h->left) return;
-        if (++h->pos >= hm_moves[h->run.block[h->slot].move].count) {
-            h->pos = 0;
-            h->slot = (uint8_t)((h->slot+1) % h->run.count);
-        }
+        ++h->pos;
     }
     hm_block_t b = h->run.block[h->slot];
+    /* Each stored move has at least one chord. Gaps are keyboard positions,
+     * not extra bars. A live edit never rewinds the sequence clock. */
+    for (;;) {
+        if (!b.degrees) {
+            if (h->pos < hm_moves[b.move].count) break;
+        } else {
+            while (h->pos<8 && !(b.degrees >> (4*h->pos) & 15u)) h->pos++;
+            if (h->pos<8) break;
+        }
+        h->pos=0;
+        h->slot=(uint8_t)((h->slot+1)%h->run.count);
+        b=h->run.block[h->slot];
+    }
     h->left = (uint8_t)(b.time < 2 ? 4u << b.time : bar_now(s) << (b.time-2));
     unsigned x=scene?0:h->tension;
     uint8_t chord=hm_chord(b,h->pos);

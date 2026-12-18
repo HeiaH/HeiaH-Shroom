@@ -5,16 +5,28 @@ static struct {
     hm_block_t edit;
     uint8_t ready, selected, audition, erase, scene;
     uint32_t erase_at;
+    uint8_t build, degree, target, key, out, cue, undo;
+    uint32_t heard;
+    hm_block_t previous;
 } harmony;
 
 static void harmony_init(void)
 {
     if (harmony.ready) return;
     harmony.ready = 1;
+    harmony.target=8;
     harmony.scene=(uint8_t)cur_scene();
     harmony.selected = harmony.audition = harmony.erase = 0;
     harmony.edit = proj.harmony.count ? proj.harmony.block[0] :
-        (hm_block_t){0, (uint8_t)(seq.brain_key % 12), 0, 1};
+        (hm_block_t){0, (uint8_t)(seq.brain_key % 12), 0, 1, 0};
+}
+static int harmony_page(void)
+{
+    return sel_trk()==AUX_BRAIN && ui.page==P_PLAY2 && !lst.open && !ui.ask;
+}
+static unsigned build_at(int i)
+{
+    return harmony.edit.degrees >> (4*i) & 15u;
 }
 static int harmony_first(int group)
 {
@@ -29,9 +41,14 @@ static void harmony_knobs(knob_t *k)
     harmony_init();
     hm_block_t b = harmony.edit;
     const hm_move_t *m = &hm_moves[b.move];
-    int first = harmony_first(m->group);
-    kv(&k[0],"STYLE",hm_style[m->group],m->group,HM_GROUPS-1);
-    kv(&k[1],"MOVE",ui_label(hm_titles, b.move),b.move-first,harmony_first(m->group+1)-first-1);
+    if (harmony.build) {
+        kv(&k[0],"KEY",NOTE_NAME[b.root],b.root,11);
+        kv(&k[1],"SCALE",m->minor?"Minor":"Major",m->minor,1);
+    } else {
+        int first = harmony_first(m->group);
+        kv(&k[0],"STYLE",hm_style[m->group],m->group,HM_GROUPS-1);
+        kv(&k[1],"MOVE",ui_label(hm_titles, b.move),b.move-first,harmony_first(m->group+1)-first-1);
+    }
     kname(&k[2],"COLOR",color,b.color,HM_COLORS);
     kname(&k[3],"TIME",time,b.time,HM_TIMES);
 }

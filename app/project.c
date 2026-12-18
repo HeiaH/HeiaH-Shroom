@@ -1059,11 +1059,18 @@ static int settings_pack(void)
     int band = proj.band.bass || proj.band.voice;
     for (int j=0;j<NSCENE;j++) band |= proj.band.link[j];
     if (proj.harmony.count || band || proj.hm_out!=4) {
-        uint32_t bytes = proj.harmony.count * 4u;
-        if (proj.harmony.count > HM_SLOTS || end + 6 + bytes > sizeof io_buf) return -1;
-        put32(io_buf + end, 0x31304348);
+        /* Keep HC01 byte-for-byte for library-only projects. HC02 adds
+         * four degree bytes to each block, leaving the following HB01 intact. */
+        if (proj.harmony.count > HM_SLOTS) return -1;
+        unsigned wide=0;
+        for (int j=0;j<proj.harmony.count;j++) wide |= proj.harmony.block[j].degrees;
+        unsigned stride=wide ? 8 : 4;
+        uint32_t bytes = proj.harmony.count * stride;
+        if (end + 6 + bytes > sizeof io_buf) return -1;
+        put32(io_buf + end, wide ? 0x32304348 : 0x31304348);
         io_buf[end+4] = proj.harmony.count;
-        memcpy(io_buf + end + 5, proj.harmony.block, bytes);
+        for(int j=0;j<proj.harmony.count;j++)
+            memcpy(io_buf + end + 5+j*stride, &proj.harmony.block[j],stride);
         io_buf[end+5+bytes] = proj.hm_out;
         end += 6 + bytes;
         if (band) {
@@ -1110,14 +1117,19 @@ static int settings_unpack(int n)
                     r[2] >= -100 && r[2] <= 100 && (unsigned)r[3] <= 24)
                     memcpy(proj.routes[j], r, 4);
             end += 4 + sizeof proj.routes;
-            if (end + 5 <= (uint32_t)n && get32(io_buf + end) == 0x31304348) {
+            if (end + 5 <= (uint32_t)n) {
+                unsigned magic=get32(io_buf+end);
+                unsigned stride=magic==0x31304348 ? 4 : magic==0x32304348 ? 8 : 0;
                 unsigned count = io_buf[end+4];
-                if (count <= HM_SLOTS && end + 5 + count*4u <= (uint32_t)n) {
-                    memcpy(proj.harmony.block, io_buf + end + 5, count*4u);
+                if (stride && count <= HM_SLOTS && end + 5 + count*stride <= (uint32_t)n) {
+                    for(unsigned j=0;j<count;j++) {
+                        proj.harmony.block[j].degrees=0;
+                        memcpy(&proj.harmony.block[j],io_buf+end+5+j*stride,stride);
+                    }
                     unsigned ok = 0;
                     while (ok < count && hm_valid(proj.harmony.block[ok])) ok++;
                     proj.harmony.count = (uint8_t)(ok == count ? count : 0);
-                    unsigned tail = end+5+count*4u;
+                    unsigned tail = end+5+count*stride;
                     if (ok == count && tail < (uint32_t)n && io_buf[tail] <= NTRK) proj.hm_out = io_buf[tail];
                     if (ok==count && tail+5+sizeof proj.band<=(uint32_t)n && get32(io_buf+tail+1)==0x31304248) {
                         memcpy(&proj.band,io_buf+tail+5,sizeof proj.band);

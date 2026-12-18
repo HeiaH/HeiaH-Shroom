@@ -105,6 +105,15 @@ static void home_jump(int b)
         return;
     }
     if (b==HOME_BASS) { bass_open(t); return; }
+    if (b==HOME_HARMONY) {
+        harmony_init();
+        harmony.build=1;
+        if (!harmony.edit.degrees) {
+            harmony.edit.root=seq.brain_key%12;
+            harmony.edit.move=seq.brain_scale==BS_MINOR ? 2 : 0;
+            harmony.edit.time=2;
+        }
+    }
     if (b==B_SAVE) {
         track_select(t);
         latch_end();
@@ -362,6 +371,10 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (!other && fresh) {
+        if (fresh==(1u<<WHITE_K[4]) && harmony_page() && harmony.build) {
+            if (!recording()) build_put(harmony.target,0);
+            return 1;
+        }
         for (int i=0;i<4;i++)
             if (fresh==(1u<<(i==3 ? WHITE_K[4] : BLACK_K[8+i]))) { quick_edit(i); return 1; }
     }

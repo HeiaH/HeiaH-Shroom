@@ -16,10 +16,40 @@ static __attribute__((noinline)) void draw_harmony(void)
     hash = hash_u(hash,mode | request<<4 | chord<<8 | harmony.audition<<16);
     for (int i=0;i<proj.harmony.count;i++)
         hash = hash_u(hash,proj.harmony.block[i].root | proj.harmony.block[i].move<<8);
+    hash=hash_u(hash,b.degrees);
+    hash=hash_u(hash,harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
     if (!begin_main(hash)) return;
     char t[40];
+    if (harmony.build) {
+        char *end=s_cat(t,"BUILD ");
+        end=s_cat(end,NOTE_NAME[b.root]);
+        end=s_cat(end,m->minor ? "m  " : "  ");
+        int d=harmony.key && harmony.key<=8 ? harmony.key :
+            harmony.key ? build_at(harmony.key-9) : harmony.degree;
+        if (d) {
+            hm_block_t temp=b;
+            temp.degrees=d;
+            end=s_cat(end,ui_label(m->minor ? "i\0ii\0III\0iv\0v\0VI\0VII\0i+" :
+                "I\0ii\0iii\0IV\0V\0vi\0vii\0I+",d-1));
+            harmony_name(s_cat(end," "),hm_chord(temp,0));
+        }
+        text_fit(4,0,&FONT_B,t,229,cap_ink[3]);
+        for(int i=0;i<8;i++) {
+            int x=60*(i%4), y=22+(LARGE?20:27)*(i/4);
+            int hot=mode==HM_MOVE && pos==(unsigned)i && h->run.block[0].degrees;
+            cv_round(x+1,y,58,LARGE?19:25,3,hot?cap_ink[2]:K_PANEL);
+            num_s(9+i,s_cat(t,"W"));
+            if (build_at(i)) harmony_name(t,hm_chord(b,i));
+            text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
+            if(i==harmony.target) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[3]);
+        }
+        text_c(120,LARGE?63:80,&FONT_XS,"W1-8 + W9-16   SEL Add",K_TEXT);
+        if (!LARGE) text_c(120,98,&FONT_XS,"W1 = I    EDIT > Chain",K_DIM);
+        main_blit();
+        return;
+    }
     const char *status = request == HM_CHAIN ? "Cue chain" : request == HM_MOVE ? "Cue move" :
-        mode == HM_CHAIN ? "Chain" : mode == HM_MOVE ? "Loop" : mode == HM_PREVIEW ? "Hear" : "Ready";
+        mode == HM_CHAIN ? "Chain" : mode == HM_MOVE ? "Loop" : mode == HM_PREVIEW ? "Hear" : "EDIT";
     char *end=s_cat(s_cat(s_cat(t,NOTE_NAME[b.root]),m->minor?"m  ":"  "),status);
     if (mode==HM_CHAIN && !request) num_s(playing_slot+1,s_cat(end," "));
     if (mode && !request) {
@@ -31,10 +61,11 @@ static __attribute__((noinline)) void draw_harmony(void)
     s_cat(s_cat(t,"Out "),LINK_NAME[voice]);
     text_c(211,1,&FONT_XS,t,cap_ink[0]);
     /* Preview the editable move even while a different one is playing. */
-    int base = 0;
-    if (m->count>4 && mode==HM_MOVE && pos<m->count) base = (int)pos/4*4;
-    int count = m->count > 4 ? 4 : m->count;
+    int count=b.degrees ? 8 : m->count;
+    int base=mode==HM_MOVE && pos<(unsigned)count ? (int)pos/4*4 : 0;
+    if (count>4) count=4;
     for (int i=0;i<count;i++) {
+        if(b.degrees && !build_at(base+i)) continue;
         uint8_t v = hm_chord(b,base+i);
         int x=240*i/count, width=240/count;
         int on = mode && v==chord && (mode!=HM_MOVE || pos==(unsigned)(base+i));

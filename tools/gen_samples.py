@@ -243,11 +243,19 @@ def main():
     lines.append("#endif")
     lines.append("/* name, ADPCM offset, checkpoint index, samples, loop start, loop end (0: none), root, bars (0: "
                  "not a loop of bars), rate */")
-    lines.append("static const struct { const char *name; uint32_t adp, ck, n, ls, le; uint8_t root, bars; "
-                 "uint16_t rate; } SMP_FACT[SMP_NFACT] = {")
+    # Firmware reads ADPCM through the bank. Its built-in index only needs
+    # loop points and labels. Fail during generation before truncating a loop.
     for name, a, c, n, ls, le, root, bars, rate in rows:
-        lines.append(f'    {{"{name}", {a}u, {c}u, {n}u, {ls}u, {le}u, {root}, {bars}, {rate}}},')
-    lines.append("};")
+        if not (0 <= ls <= le <= 65535):
+            raise ValueError(f"{name}: loop exceeds 16-bit factory index")
+    lines += ["#if SMP_FACT_BUILTIN", "#define FACT_PCM(a,c,n) a,c,n,", "#else",
+              "#define FACT_PCM(a,c,n)", "#endif",
+              "static const struct { const char *name;",
+              "#if SMP_FACT_BUILTIN", "    uint32_t adp, ck, n;", "#endif",
+              "    uint16_t ls, le; uint8_t root, bars; uint16_t rate; } SMP_FACT[SMP_NFACT] = {"]
+    for name, a, c, n, ls, le, root, bars, rate in rows:
+        lines.append(f'    {{"{name}", FACT_PCM({a}u, {c}u, {n}u) {ls}u, {le}u, {root}, {bars}, {rate}}},')
+    lines += ["};", "#undef FACT_PCM"]
     # the emulator (PLAT_WEB, no flash to fit) keeps the breaks built in, as if the pack were installed
     wadp, wck, wrows = bytearray(), [], []
     for name, s, root, loop, bars, rate in breaks():

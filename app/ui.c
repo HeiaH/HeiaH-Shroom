@@ -3034,8 +3034,11 @@ static void page_turn(int d)
 }
 static void button_down(int b)
 {
-    if (b == B_PLAY)
-        play_press();
+    if (b == B_PLAY) {
+        if (harmony_page() && harmony.build && harmony.edit.degrees && !playing() && !ui.rec_armed && ui.btn==(1u<<B_PLAY))
+            harmony_launch(0);
+        else play_press();
+    }
 }
 static void switch_grid(void)
 {
@@ -3068,6 +3071,19 @@ static void button_up(int b)
         seq_tap_pending = 1;
     } else if (b != B_SEQ) {
         seq_tap_pending = 0;
+    }
+    if (harmony_page() && !recording()) {
+        if (b==B_EDIT) {
+            build_off();
+            harmony.build^=1;
+            return;
+        }
+        if (harmony.build && b==B_SEL) {
+            int i=0;
+            while(i<8 && build_at(i)) i++;
+            if (harmony.degree) build_put(i,harmony.degree);
+            return;
+        }
     }
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
         ui.ask = 0;
@@ -5913,7 +5929,8 @@ static void after_load(void)
     reset_chord_input(0);
     bass.on=0;
     home.depth=home.pinned=0;
-    harmony.ready=0;
+    build_off();
+    memset(&harmony,0,sizeof harmony);
     seq.hm.request=HM_OFF;
     sound_edits = 0;
     guard_track = -1;
@@ -6479,6 +6496,11 @@ static void input(void)
     int32_t e, ev[NE];
     if (bass.on) { bass_input(btn, keys); return; }
     if (home.start && start_input(btn,keys)) return;
+    if (harmony.key && (!harmony_page() || btn || !(keys>>WHITE_K[harmony.key-1]&1u))) build_off();
+    if (harmony.cue && seq.hm.request!=HM_MOVE) {
+        if (seq.hm.active==HM_MOVE && harmony.cue<=proj.harmony.count) harmony_load(harmony.cue-1);
+        harmony.cue=0;
+    }
     int nav_press=home_input(&btn,&keys);
     if (bass.on) { /* HOME + W4 belongs entirely to the overlay, including the release. */
         for (i=0;i<NE;i++) (void)plat_enc((int)i);
@@ -6526,7 +6548,14 @@ static void input(void)
             }
             if ((i == B_REC || i == B_PLAY) && home_held() && !ui.ask) {
                 home.used = 1;
-                do_undo(i == B_PLAY);
+                if (i==B_REC && harmony_page() && (harmony.build || harmony.undo)) {
+                    if (harmony.undo) {
+                        harmony.edit=harmony.previous;
+                        harmony.undo=0;
+                        build_patch();
+                        say("UNDO",0);
+                    }
+                } else do_undo(i == B_PLAY);
                 ui.btn_used |= m | 1u << B_HOME;
                 continue;
             }
@@ -7081,12 +7110,23 @@ static void leds(void)
     if (proj.lights && trk==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2) && !ui.btn && !ui.ask && !lst.open && !recording()) {
         dim=mid=0;
         k=ui.keys;
-        for (i=0;i<proj.harmony.count;i++) mid |= 1u<<WHITE_K[i];
         if (seq.hm.out && seq.hm.out<=8) k |= 1u<<BLACK_K[seq.hm.out-1];
-        if (seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[seq.hm.slot%8];
-        if (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[11+seq.hm.active];
-        if (ui.page==P_OSC2 && proj.band.bass) mid |= 1u<<BLACK_K[proj.band.bass-1];
-        dim = (ui.page==P_PLAY2 ? 1u<<WHITE_K[8] : 0u) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
+        if (ui.page==P_PLAY2 && harmony.build) {
+            unsigned next=harmony.key && harmony.key<=8 && (plat_ms()&256);
+            for (i=0;i<16;i++) {
+                uint32_t bit=1u<<WHITE_K[i];
+                dim|=bit;
+                if (!i || i==7 || (i>=8 && (build_at(i-8) || next))) mid|=bit;
+            }
+            if (seq.hm.active==HM_MOVE && seq.hm.run.block[0].degrees) k|=1u<<WHITE_K[8+(seq.hm.pos&7)];
+        } else {
+            for (i=0;i<proj.harmony.count;i++) mid |= 1u<<WHITE_K[i];
+            if (seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[seq.hm.slot%8];
+            if (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN) k |= 1u<<WHITE_K[11+seq.hm.active];
+            if (ui.page==P_OSC2 && proj.band.bass) mid |= 1u<<BLACK_K[proj.band.bass-1];
+            dim = (ui.page==P_PLAY2 ? 1u<<WHITE_K[8] : 0u) | (1u<<WHITE_K[12]) | (1u<<WHITE_K[13]) | (1u<<WHITE_K[15]);
+            if (harmony.cue && pulse) k|=1u<<WHITE_K[harmony.cue-1];
+        }
     }
     uint32_t half=level==2 ? 1u<<B_SEQ : 0u;
     uint32_t guides=0;

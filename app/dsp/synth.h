@@ -430,11 +430,10 @@ extern const char *const RL_NAME[NRL];            /* "bass", "lead", ... */
 #define PS_MASK ((PS_N + 7) / 8)
 _Static_assert(PS_MASK >= 3 && PS_MASK <= 11, "the presets' packed mask (synth.c preset_sound): 3 bytes, then a head of 8 bits");
 typedef struct {
-    uint8_t engine;                               /* EG_* */
-    uint8_t role;                                 /* RL_* */
-    uint16_t at;                                  /* name, NUL, then mask and values in PRESET_DATA */
+    uint8_t engine:4, role:4;
+    uint8_t lo, hi;   /* byte offset to name + NUL + diff, never an unaligned halfword */
 } preset_t;
-_Static_assert(sizeof(preset_t) == 4, "factory preset index");
+_Static_assert(NENGINE <= 16 && NRL <= 16 && sizeof(preset_t) == 3, "factory preset index");
 extern const preset_t PRESETS[];
 const char *factory_name(const preset_t *pr);
 typedef struct { const char *name; uint8_t first; } bass_group_t;

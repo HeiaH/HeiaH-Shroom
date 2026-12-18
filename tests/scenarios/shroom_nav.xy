@@ -33,6 +33,10 @@ expect page Harmony
 expect hmove 0
 wait 1300
 shot nav_harmony.png
+expect hbuild 1
+# K2 browses library moves on the classic EDIT side of Harmony.
+tap EDIT
+expect hbuild 0
 turn K2 1
 expect hmove 1
 wait 1300
