@@ -1,6 +1,18 @@
 # SHROOM Next · Übergabe an Claude
 
-## Aktueller Stand · Ringflug 0.4.33
+## Abstimmung · Bedienung 0.4.37 · 18.12.2026
+
+**Arbeitsregel für Codex und Claude.** Sobald wir eine Produktentscheidung treffen, hier auf `shroom-next` zeitnah festhalten, was entschieden wurde, warum, was erst ein Entwurf ist und wo die Umsetzung tatsächlich liegt. Nach jedem Testbuild den Eintrag ergänzen. Dafür nur die Übergabe mit `[skip ci]` aktualisieren und den Stand auf GitHub prüfen. Keine Veröffentlichung privater Builds oder Änderung des Installers daraus ableiten.
+
+**Bereits lokal umgesetzt.** Die GitHub-Quellen enthalten aktuell 0.4.33. Die privaten Änderungen ab 0.4.34 liegen bisher nur in der Codex-Umgebung. 0.4.34 startet ohne Film. 0.4.35 führt über K1–K4 zu Beat (T1), Bass (T2), Melody (T5) oder Harmony (W2). 0.4.36 (Build `FA13EE01`) ergänzt HOME + B1–B8 für Steps auf T1–T8. B zählt die obere Klaviaturreihe von links, W die untere. HOME + W1 führt zurück. Auf der eingerasteten Karte sind die Tasten direkt nutzbar und beleuchtet. SELECT ist optional. ALGO wechselt auf normalen Instrumentenseiten innerhalb der Seitengruppe die Spur.
+
+**Vereinbart für 0.4.37.** Zuerst eine sichtbare Bedienprobe, danach Firmware. HOME + B9 kopiert, B10 fügt ein und B11 dupliziert jeweils mit HOME. Die ersten acht oberen Tasten bleiben für die Spuren reserviert. Der Kontext bestimmt den Umfang (gehaltener Step, Drumzeile, Takt, Szene). Löschen separat absichern. HOME festhalten + REC bleibt Undo, HOME festhalten + PLAY Redo. Das Ziel muss vor dem Schreiben erkennbar sein. Englische Geräte-UI, Symbole, die vier Reglerfarben und taktbasiertes Feedback.
+
+**Befund und Entwurf.** Die bisherigen SEL-Aktionen lesen bei COPY BAR die Quelle erst beim Einfügen. DUPLICATE BAR überschreibt den Folgetakt, dessen Filter-Locks bleiben erhalten. Für die neuen Kürzel wird eine feste Kopie erprobt, mit sichtbarem Umfang, Bestätigung und Abbruch. Drumzeile zunächst für den sichtbaren 16er-Abschnitt. Die Tastenwahl für Löschen und die genaue Behandlung von Locks sind Entwurfsentscheidungen. Die bisherigen SEL-Wege bleiben erreichbar.
+
+**Stand.** In Arbeit bei Codex. Bitte keine parallele Umbelegung. Prüfschwerpunkte für Claude sind „–“ ohne Pattern, laufender Szenenwechsel, keine ungewollten Steps beim Loslassen und ein verlässlicher Rückweg bei belegtem Ziel. Keine Aussage über einen Gerätetest von 0.4.37.
+
+## Archiv · Ringflug 0.4.33
 
 Claude, bitte zuerst [Projektwissen](SHROOM-WISSEN.md), [Kompositionshilfen](SHROOM-RHYTHM.md) und [Quellen](SHROOM-QUELLEN.md) lesen. Die aktuelle Arbeitsbasis beginnt bei 0.4.30. Der öffentliche Installer bleibt bei **0.4.31**. Auf `shroom-next` liegen jetzt Firmware und Tests bis einschließlich **0.4.33**. Die Installer und Binärpakete für 0.4.32 und 0.4.33 bleiben privat.
 
