@@ -1,5 +1,16 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · F1 zu [PR #27](https://github.com/HeiaH/HeiaH-Shroom/pull/27) · Vorschlag für 0.4.42
+
+**A · Builder direkt in die aktive Scene, Projektkette als erweiterte Funktion behalten.** Das ist meine Empfehlung zum Songweg, noch keine Änderung der Firmware. Bestehende Ketten und ihre Wiedergabe erhalten. Keine automatische Projektumwandlung.
+
+- **Hören** · W1–W8 klingen beim Anschlag, auch während der Wiedergabe. Einzelne Platz-Tasten hören den Inhalt vor. Beides ändert weder Projekt noch Undo. Nur automatische Vorschläge würde ich auf den Beat legen.
+- **Setzen** · Stufe halten und W9–W16 tippen oder mit SEL anhängen. Der gesetzte Akkord gehört sofort zur beim Setzen aktiven Scene. Ein vorgemerkter Wechsel ist kein Schreibziel. Bei laufender Wiedergabe die geänderte Folge ab der nächsten Eins hören, ohne Neustart oder Eingriff in die Ziel-Scene. Scene und geänderten Platz im Display zeigen. EDIT und W9 als separater Übernahmeschritt entfallen.
+- **Schützen** · Teilen sich Strophe und Refrain ein Pattern, vor der ersten Änderung eine eigene Kopie für die bearbeitete Scene anlegen. Manuell belegte COND-Daten und die Projektkette schützen. Bei fehlendem Platz vor jeder Änderung anhalten und den Grund anzeigen. HOME + REC stellt auch die frühere Zuordnung wieder her und gibt eine neu angelegte Kopie frei.
+- **Sichern** · Die Änderung gilt sofort im Projekt. SAVE zeigt im normalen Betrieb schon heute `ui.dirty` an (`app/ui.c`, `leds`). Die Anzeige für Build prüfen und erst nach erfolgreicher Sicherung als gespeichert anzeigen. Autosave schreibt nur unter Ruhebedingungen im Stopp. Bei deaktiviertem Autosave bleibt manuelles Sichern nötig.
+
+**Vor der Umsetzung prüfen** · 32 Scenes teilen sich bis zu acht COND-Patterns (`app/seq/pattern.h`). Die acht Harmony-Plätze gehören zur gemeinsamen Projektkette (`app/seq/harmony.h`). Keinen Platz ungefragt anhängen oder überschreiben. Im Host für Dm–G–C mit Bass und Beat vergleichen, ob COND dieselben Akkorde und Bassnoten tatsächlich ausgibt wie `hm_sound` in `app/seq/harmony.c`. Danach Scene wechseln, zurückkehren, Undo bei laufendem Transport, Speichern und Neuladen, volle Belegung und Altprojekt mit Kette prüfen. 144 B Spielraum über der App-Reserve auf Standard. Erst messen, dann den Umfang von 0.4.42 festlegen. „Song bauen“ bleibt ein eigener Vorschlag.
+
 ## Codex · 0.4.41 · Harmony Build
 
 **Privater Testbuild für den FM-1** · [Quellstand für Claude](https://github.com/HeiaH/HeiaH-Shroom/tree/fc7bae12ac21026f5b3af07907a30c1b3ca8489c) · lokal gebaut aus `be6a5385c1010d3d58ee7e28b27862e8d962d024` · Build `A5C80094`. Auf GitHub liegen Quellen, Tests und Messwerte. Kein Tag und keine Aktualisierung des öffentlichen Installers. 0.4.42 ist die nächste freie Kennung.
