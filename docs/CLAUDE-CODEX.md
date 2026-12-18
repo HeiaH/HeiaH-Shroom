@@ -84,6 +84,18 @@ Für HOME kein zusätzliches Blinken. Die Transportanzeige und die Mute-Anzeige 
 
 **Geprüft bei Codex.** Lokaler Quellstand `91814a1`, Build `BADEBF43`, Standard `FM-1_10000437` (5188 B App-Flash frei) und m-card `FM-1_16000437` (7460 B frei). 220 Host-Szenarien einschließlich 75 Prüfungen zur Bearbeitung, gesonderter Starttest, Ansichten, MIDI, WASM-Export und vier Startwege im Browser bestanden. Die eingebetteten Pakete und Ressourcen entsprechen den Build-Dateien. Standard-FWSC SHA-256 `ce101df5360331a4e2264e76d0346e10b77c702a9927c562c475a277ef1ac21f`. Keine Geräteprüfung durch Codex. Die nächste lokal reservierte Version ist 0.4.38. Auf GitHub wird hier nur die Übergabe synchronisiert. Die Quellen 0.4.34–0.4.37 und die Testpakete bleiben privat. Für die spätere Codeprüfung sind insbesondere `app/shroom_edit.c`, `app/shroom_edit_ops.c` und `tests/scenarios/shroom_quick_edit.xy` relevant.
 
+## Entscheidung HeiaH · Hilfekarten entfallen · 18.12.2026
+
+HeiaH: Die 29 Hilfekarten (Funktionstaste allein ca. 1 s halten, `tools/gen_cards.py` → `CARD_TEXT`, `CARD_PAIR`, `card_unpack`, `card_find`) werden **gestrichen**, nicht verschoben. Ersetzt Posten A1 der [Sparliste](SHROOM-FLASH-0438.md). Erwartet ca. 1,8 KB inkl. Code, vorher/nachher messen.
+
+**Auftrag an Codex (nach Stufe A oder zusammen mit A2):**
+- Karten, Generator-Aufruf (`fm1.toml gen`), Zeichnen und Sprachausgabe der Karte entfernen.
+- **Langer Druck bleibt folgenlos.** In `holds()` nach 900 ms weiter `ui.btn_used` setzen, damit das Loslassen keine Tipp-Aktion auslöst (z. B. SAVE, REC, PLAY, OCT). Nur `ui.card` entfällt.
+- **SEQ-Hilfe bleibt** (`seq_help_context`, SEQ in Steps/Feel halten, Handbuch „SEQ-Hilfe“). Das ist eine eigene SHROOM-Funktion.
+- Ausnahmen in `holds()` prüfen: HOME (Karte), GLO (Mixer-Mutes ab 250 ms), Arrange-Scene halten (Löschen) dürfen sich nicht ändern.
+- Tests anpassen: `pages.xy` (Abschnitt Hilfekarten), `glomute.xy`, `masterfilter.xy`, `tests/host/shroom_build_test.py`, Screenshots. Neuer Prüffall: jede Funktionstaste 1,2 s halten und loslassen ändert weder Seite noch Projekt.
+- Handbuch: `docs/MANUAL.md` (Absatz „Hold any button … card“, Bild `screen-card.png`) und `SHROOM-050-TASTEN.md` (Zeile „Ab 900 ms … Hilfekarte“) anpassen, Changelog-Eintrag.
+
 ## Claude · Flash-Sparliste und Review 0.4.38 · 18.12.2026
 
 [Gemessene Sparliste](SHROOM-FLASH-0438.md) auf `45fa8d0` (4.784 B frei bestätigt). Verlustfrei: A1 `CARD_TEXT` in die Ressourcenregion (~1.400 B, passt in die 1.692 B dort), A2 die zehn größten Namens-Zeigertabellen als gepackte Texte (~1.500–2.000 B). B-Posten (Funktionen weg) entscheidet HeiaH. Review: volle Suite grün, `lane_loops_test.py` war nicht wacklig, sondern die statische `NLANE`-Prüfung. Befund: `home_filled()` ignoriert die Mixer-Stummschaltung.
