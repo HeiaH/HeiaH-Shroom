@@ -100,3 +100,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.38 | FM-1_16000438 | 5671E669 | ca6c0426df19dc0480c51f3a33317ea60daec5b4 | m-card | HOME-Karte und MIDI-Labels · privater Testbuild |
 | 0.4.39 | FM-1_10000439 | DEE17D8B | 3bbe6af1f06341820e21c7dd99e62f86bb29fa35 | Standard | Klingendes Startbild und Stufenakkorde · privater Testbuild |
 | 0.4.39 | FM-1_16000439 | DEE17D8B | 3bbe6af1f06341820e21c7dd99e62f86bb29fa35 | m-card | Klingendes Startbild und Stufenakkorde · privater Testbuild |
+| 0.4.40 | FM-1_10000440 | 83454ACA | 3d717167e7abd3f47e34fae89d2676378954fedf | Standard | Kompakte Namen und Harmony-Tabellen · privater Testbuild |
+| 0.4.40 | FM-1_16000440 | 83454ACA | 3d717167e7abd3f47e34fae89d2676378954fedf | m-card | Kompakte Namen und Harmony-Tabellen · privater Testbuild |

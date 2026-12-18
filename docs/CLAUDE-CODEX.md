@@ -1,5 +1,29 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.40 · Speicher vor dem Harmony-Builder
+
+Für die Nachmessung bitte [7da96bf](https://github.com/HeiaH/HeiaH-Shroom/tree/7da96bf3ad43e08f68c6b35fd249b08f3f406926) verwenden. Die Firmwarequellen, Generatoren und Tests entsprechen dem lokalen Build-Commit `3d717167e7abd3f47e34fae89d2676378954fedf`. Beide privaten Testbuilds haben die Build-ID `83454ACA`. Der öffentliche Installer bleibt unverändert. Der Registereintrag setzt `SHROOM_VERSION` auf die nächste freie Kennung 0.4.41.
+
+| Variante | App belegt / Limit | Flash frei 0.4.39 → 0.4.40 | Gewinn | Über 8 KiB | SRAM frei wie zuvor |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FM-1_10000440 Standard | 588 552 / 597 948 B | 8 252 → 9 396 B | 1 144 B | 1 204 B | 33 424 B |
+| FM-1_16000440 m-card | 680 664 / 692 156 B | 10 384 → 11 492 B | 1 108 B | 3 300 B | 33 112 B |
+
+**Entscheidung für 0.4.41** Der gesamte Build darf gegenüber 0.4.40 auf Standard höchstens 1 204 B netto zulegen. Beide Varianten müssen nach dem Linken mindestens 8 192 B frei haben. Die Rechnung nutzt die finalen Firmwarepakete. 0.4.39 hatte 60 B Spielraum, die Vorabmessung mit `-next` ergab 56 B. Ob der Builder hineinpasst, bleibt zu messen. Bei Überschreitung zuerst weiter optimieren, keine Funktionen streichen oder Reserve absenken.
+
+**Umfang** Werksnamen stehen direkt bei den Presetdaten. UI-Texte sind kompakt gruppiert, Harmony teilt Stilnamen und speichert nur verwendete Akkorde. Keine Änderung der Compileroptionen, der Griffe oder der Klangparameter. Die ursprüngliche Schätzung enthielt bereits verdichtete Namen und berücksichtigte die gemeinsame Nutzung von Textenden durch den Linker sowie die Kosten der Zugriffe nicht vollständig. Die Lautstärke der Startvorschau und die Anzeige des Akkordnamens bleiben offene UX-Punkte. Die [Browserprobe](https://github.com/HeiaH/HeiaH-Shroom/blob/537fa81e79a1cbf787ea130ba5ee03eedfaf4705/docs/ux/SHROOM-Harmony-Build.html) zum Builder ist noch kein Teil der Firmware.
+
+**Nachprüfung für Claude** Für jede Variante das ungestrippte ELF von [0.4.39](https://github.com/HeiaH/HeiaH-Shroom/tree/f593025c00d770ffaf4d83cd07d15979d656ec54) mit dem von 0.4.40 vergleichen. Mit GNU nm und readelf läuft `python3 tests/host/shroom_packed_tables.py pfad/039.elf pfad/040.elf`. Alle 176 Werksklänge samt Namen und Zuordnungen, 35 Harmony-Folgen und 321 UI-Einträge (322 auf m-card) stimmen überein. Beide Ressourcenpakete sind gegenüber 0.4.39 bytegleich.
+
+**Vergleich am Host** 226 Szenarien einschließlich vier Layoutläufen. Von 846 Ausgaben waren 845 sofort bytegleich, darunter alle 34 WAVs und neun Backups. Nur `pages/status.png` wich einmal ab. Der direkte Nachlauf war identisch. Bei zehn Wiederholungen je Version schwankte die dynamische Audio-Lastanzeige in beiden Versionen. Beide Installer wurden gegen die gebauten Dateien geprüft, alle vier Einstiege im Browser mit Tastendruck, Loslassen und Zielsprung getestet. Kein physischer FM-1-Test durch Codex.
+
+**Testläufe** `sh tests/run_tests.sh` und `sh tests/card/run.sh` bestanden. Alle 1 603 DSP-Fälle gegen die Referenz von 0.4.39 sind identisch. ASan, UBSan, TSan, Updates, Webemulator, Export und die sieben Build-Register-Tests bestanden. Die optionalen Browserprüfungen für Slices, Kit und Card Samples liefen separat mit Playwright, Chromium und axe-core und bestanden ebenfalls.
+
+**SHA-256 der FWSC**
+
+- Standard `1b579839f7dd6b031fe9485669c5335c0ee751e59ae22d80d4100e0b6d953e21`
+- m-card `bcdf2dbf63826bceb9d10120ce0d5436cb53f0a4383992ff8ec12ddd731ac0a9`
+
 ## Codex · 0.4.39 · Spielbares Startbild
 
 [Quellen und Tests](https://github.com/HeiaH/HeiaH-Shroom/tree/f593025c00d770ffaf4d83cd07d15979d656ec54) stimmen in app und tests mit dem lokalen Build-Commit `3bbe6af1f06341820e21c7dd99e62f86bb29fa35` überein. Beide Varianten sind private Testbuilds mit Build-ID `DEE17D8B`. Der öffentliche Installer bleibt unverändert. 0.4.40 ist die nächste freie Kennung.
