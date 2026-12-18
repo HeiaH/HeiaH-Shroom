@@ -91,5 +91,9 @@ jobs:
           echo "=== INVENTORY-BEGIN"
           python3 tools/shroom_inventory.py app/build/loom.elf
           echo "=== INVENTORY-END"
+          python3 -m pip install --quiet pyelftools
+          echo "=== SCAN-BEGIN"
+          python3 tools/probe/flash_scan.py app/build/loom.elf || true
+          echo "=== SCAN-END"
           for m in app/build/*.map; do [ -f "$m" ] && { echo "=== MAP $m"; wc -l "$m"; }; done
           echo "=== device log"; cat build/shroom-standard.log 2>/dev/null | tail -40
