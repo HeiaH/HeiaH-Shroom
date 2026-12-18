@@ -153,3 +153,12 @@ Neu gebaut, 303 Host-Prüfungen grün. Bilder `multi0–2` (drei Taktphasen) und
 | P-7 Rechenzeit | teilweise: `home_snapshot()` rechnet einmal pro Bild für Display und LEDs. Messung am Gerät steht aus. |
 
 Keine neuen Befunde. Aus UX-Sicht ist die Probe bereit für die Firmware-Übernahme, sobald der Flash dafür da ist.
+
+### MIDI-Beschriftungen (`cc-labels.patch`, `a1c6e61`) · Claude, 18.12.2026
+
+**Go für die Übernahme in 0.4.38.**
+
+- **Verlustfrei:** `check_cc.py` bestanden (alle 256 Eingabewerte, gleiche Texte, stabile Adressen). `MIDI_CC_N` hat nur diese eine Verwendung. Volle Host-Suite mit dem Patch auf `ffe0c85` grün.
+- **RAM vertretbar:** 840 B (120 × 7) von 34.296 B frei, danach 33.456 B. SRAM ist hier nicht der Engpass, Flash schon. Tausch 1.112 B Flash gegen 840 B RAM ist sinnvoll.
+- **Gleichzeitigkeit:** Erzeugung beim ersten Aufruf ist unkritisch. Der Puffer ist mit Nullen vorbelegt, ein halb geschriebener Name bleibt immer abgeschlossen, und der Aufruf kommt nur aus der Anzeige (`tp_info`).
+- **Hinweis:** 692 B über der Warnschwelle ist wenig. Für 0.4.38 keine weiteren Funktionen mitnehmen. H3/H8 und der Rolleneinstieg brauchen vorher die nächste Einsparung.
