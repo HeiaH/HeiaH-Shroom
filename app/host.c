@@ -503,6 +503,14 @@ static int keys_held(void)
 int app_expect(const char *what, int *got)
 {
     sl_t slv;
+    if (!strcmp(what, "holdused")) {               /* Did holds() suppress the pending tap? */
+        *got = (ui.btn & ui.btn_used) != 0;
+        return 1;
+    }
+    if (!strcmp(what, "recarmed")) {
+        *got = ui.rec_armed;
+        return 1;
+    }
     if (!strcmp(what, "keyoct")) {
         *got = ui.oct;
         return 1;
@@ -2134,8 +2142,10 @@ static int song_cmd(const char *cmd)
         fprintf(f, "],\n \"models\": [");
         for (int m = 0; m < NDM; m++) {
             fprintf(f, "%s\n  {\"name\": \"%s\", \"knobs\": [", m ? "," : "", DM_NAME[m]);
-            for (int j = 0; j < 4; j++)
-                fprintf(f, "%s\"%s\"", j ? ", " : "", DM_KNOB[m][j] ? DM_KNOB[m][j] : "");
+            for (int j = 0; j < 4; j++) {
+                const char *name = dm_knob_name(m, j);
+                fprintf(f, "%s\"%s\"", j ? ", " : "", name ? name : "");
+            }
             fprintf(f, "], \"def\": [%d, %d, %d, %d], \"def2\": [%d, %d, %d, %d]}", DM_DEFAULT[m][0], DM_DEFAULT[m][1],
                     DM_DEFAULT[m][2], DM_DEFAULT[m][3], DM_DEFAULT2[m][0], DM_DEFAULT2[m][1], DM_DEFAULT2[m][2],
                     DM_DEFAULT2[m][3]);

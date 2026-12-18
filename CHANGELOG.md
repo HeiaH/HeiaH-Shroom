@@ -9,6 +9,10 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 ## In Entwicklung · Bedienung
 
+**Nach 0.4.38, noch kein Release.** Die 29 allgemeinen Hilfekarten entfallen. Auf Steps weist `HOME map` auf die Übersicht hin. SEQ-Hilfe und Mixer-Griffe bleiben. Eine unbenutzte Funktionstaste löst nach langem Halten beim Loslassen keinen Tipp aus. PLAY startet und stoppt weiter direkt beim Drücken. Unter HOME leuchten im Mixer stummgeschaltete Spuren schwach, auch wenn sie nur Automation enthalten. Die aktive Spur bleibt hell.
+
+Kompakte Bezeichnungen für Drum-Regler und die entfernte Hilfe erhöhen im Standard-Messbuild den freien App-Flash von 4.784 auf 9.136 B. m-card hat 11.316 B frei. [Messung und Prüfungen](docs/CLAUDE-CODEX.md).
+
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
 ## 0.4.33 · Ringflug · Privater Testbuild · 1FFA0986

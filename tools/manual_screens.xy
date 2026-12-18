@@ -283,15 +283,10 @@ spin K4 -21
 turn SELECT 2
 wait 1600
 shot setup.png
-# ---- a help card and a list
+# ---- the Steps list
 turn ALGO -9
 tap SEQ
 wait 1600
-press SEQ
-wait 1100
-shot card.png
-release SEQ
-wait 60
 tap SEL
 wait 1600
 shot list.png

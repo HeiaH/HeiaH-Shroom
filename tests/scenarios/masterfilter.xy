@@ -63,14 +63,15 @@ expect mst.dfilt 127
 expect mst.melf 0
 expect mst.mfilt 0
 expect mst.fres 127
-# the help card: GLO held on the page
+# GLO held alone leaves the master filter in place.
 tap GLO
 turn SELECT 5
 expect page Master_filter
 listen
 press GLO
 wait 1000
-shot master_filter_card.png
+expect page Master_filter
+shot master_filter_held.png
 said Master filter
 release GLO
 expect page Master_filter

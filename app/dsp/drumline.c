@@ -11,7 +11,7 @@
  * high-passes, the clap's four bursts; the shaker, tambourine, string (Karplus-Strong) and fm the same.
  *
  * Each key of the kit is a model instance: par[TP_DRUM(key, DP_MODEL)] picks the model, DP_K1..K4
- * are the model's own four knobs (drumline.h DM_KNOB, read at the hit), DP_RANDOM varies those four
+ * are the model's own four knobs (drumline.h dm_knob_name, read at the hit), DP_RANDOM varies those four
  * a little differently every hit, DP_PAN and DP_VOLUME (-30..+20 dB) place it, DP_MODE says how it
  * plays (one-shot, gated, loop, choke groups). Then the key's own stage, after the model: its filter (a
  * TPT state-variable section, 12 dB: low-pass, high-pass or band-pass; DP_CUT, DP_RES, the envelope's
@@ -53,34 +53,67 @@ const char *const DM_NAME[NDM] = {"kick", "snare", "hat", "clap", "shaker", "tam
                                   "conga", "tom", "fm", "sample", "x kick", "x snare", "x hat", "x clap", "x tom",
                                   "x rim", "x fm", "x noise", "clang", "sophie", "909 kick", "909 snare", "909 tom",
                                   "909 rim", "909 clap", "909 hat", "909 open", "909 ride", "909 crash"};
-const char *const DM_KNOB[NDM][4] = {
-    [DM_KICK] = {"pitch", "length", "punch", "tone"},    [DM_SNARE] = {"pitch", "length", "wires", "punch"},
-    [DM_HIHAT] = {"pitch", "length", "metal", "focus"},  [DM_CLAP] = {"tone", "length", "spread", "tail"},
-    [DM_SHAKER] = {"color", "length", "swell", "return"}, [DM_TAMB] = {"tone", "length", "jingle", "hiss"},
-    [DM_RESO] = {"pitch", "length", "bright", "pluck"},  [DM_CONGA] = {"pitch", "length", "slide", "drive"},
-    [DM_TOM] = {"pitch", "length", "sweep", "rate"},     [DM_FM] = {"pitch", "length", "mod", "feedback"},
-    [DM_SAMPLE] = {"sample", "pitch", "start", "reverse"},
-    [DM_XKICK] = {"pitch", "length", "tone", "sweep"},   [DM_XSNARE] = {"pitch", "length", "tone", "snap"},
-    [DM_XHAT] = {"pitch", "length", "tone", "res"},      [DM_XCLAP] = {"tone", "length", "drive"},
-    [DM_XTOM] = {"pitch", "length", "tone", "sweep"},    [DM_XRIM] = {"pitch", "length", "tone", "sweep"},
-    [DM_XFM] = {"pitch", "length", "ratio", "mod decay"}, [DM_XNOISE] = {"tone", "length", "drive"},
-    [DM_CLANG] = {"pitch", "length", "color", "metal"},   [DM_SOPHIE] = {"pitch", "length", "color", "metal"},
-    /* 9W9's pots (d909.h): the kick's sweep is its Tune (the drop's time), the snare's tone its wires' decay */
-    [DM_909KICK] = {"pitch", "decay", "attack", "sweep"}, [DM_909SNARE] = {"pitch", "decay", "snappy", "tone"},
-    [DM_909TOM] = {"pitch", "decay", "attack", "size"},   [DM_909RIM] = {"pitch", "drive", "shape"},
-    [DM_909CLAP] = {"tone", "tail", "drive", "shape"},
-    [DM_909CH] = {"pitch", "decay", "drive", "shape"},    [DM_909OH] = {"pitch", "decay", "drive", "shape"},
-    [DM_909RIDE] = {"pitch", "decay", "drive", "shape"},  [DM_909CRASH] = {"pitch", "decay", "drive", "shape"},
+/* UI labels only. The same words recur across models and pages.
+ * One byte per slot, with zero for an absent knob. Keep string literals
+ * separate so the linker can share them with the rest of the UI. */
+#define DRUM_WORDS(X) \
+    X(DK_ATTACK, "attack") X(DK_BODY, "body") X(DK_BRIGHT, "bright") X(DK_CLICK, "click") \
+    X(DK_COLOR, "color") X(DK_CRUSH, "crush") X(DK_DECAY, "decay") X(DK_DEPTH, "depth") \
+    X(DK_DRIVE, "drive") X(DK_FEEDBACK, "feedback") X(DK_FM, "fm") X(DK_FOCUS, "focus") \
+    X(DK_FOLD, "fold") X(DK_HARM, "harm") X(DK_HISS, "hiss") X(DK_INDEX, "index") \
+    X(DK_JINGLE, "jingle") X(DK_LENGTH, "length") X(DK_METAL, "metal") X(DK_MOD, "mod") \
+    X(DK_MOD_DECAY, "mod decay") X(DK_MODEL, "model") X(DK_NOISE, "noise") X(DK_PITCH, "pitch") \
+    X(DK_PLUCK, "pluck") X(DK_PUNCH, "punch") X(DK_RATE, "rate") X(DK_RATIO, "ratio") \
+    X(DK_RES, "res") X(DK_RETURN, "return") X(DK_REVERSE, "reverse") X(DK_SAMPLE, "sample") \
+    X(DK_SHAPE, "shape") X(DK_SIZE, "size") X(DK_SLIDE, "slide") X(DK_SNAP, "snap") \
+    X(DK_SNAPPY, "snappy") X(DK_SPREAD, "spread") X(DK_START, "start") X(DK_SWEEP, "sweep") \
+    X(DK_SWELL, "swell") X(DK_TAIL, "tail") X(DK_TONE, "tone") X(DK_WIRE, "wire") \
+    X(DK_WIRES, "wires")
+#define DK_ID(id, name) id,
+enum { DK_NONE, DRUM_WORDS(DK_ID) DK_COUNT };
+#undef DK_ID
+_Static_assert(DK_COUNT <= 256, "drum labels use one byte");
+#define DK_TEXT(id, name) [id] = name,
+static const char *const dk_text[DK_COUNT] = { DRUM_WORDS(DK_TEXT) };
+#undef DK_TEXT
+#undef DRUM_WORDS
+
+static const uint8_t dk_word[NDM][8] = {
+    [DM_KICK] = {DK_PITCH, DK_LENGTH, DK_PUNCH, DK_TONE},
+    [DM_SNARE] = {DK_PITCH, DK_LENGTH, DK_WIRES, DK_PUNCH},
+    [DM_HIHAT] = {DK_PITCH, DK_LENGTH, DK_METAL, DK_FOCUS},
+    [DM_CLAP] = {DK_TONE, DK_LENGTH, DK_SPREAD, DK_TAIL},
+    [DM_SHAKER] = {DK_COLOR, DK_LENGTH, DK_SWELL, DK_RETURN},
+    [DM_TAMB] = {DK_TONE, DK_LENGTH, DK_JINGLE, DK_HISS},
+    [DM_RESO] = {DK_PITCH, DK_LENGTH, DK_BRIGHT, DK_PLUCK},
+    [DM_CONGA] = {DK_PITCH, DK_LENGTH, DK_SLIDE, DK_DRIVE},
+    [DM_TOM] = {DK_PITCH, DK_LENGTH, DK_SWEEP, DK_RATE},
+    [DM_FM] = {DK_PITCH, DK_LENGTH, DK_MOD, DK_FEEDBACK},
+    [DM_SAMPLE] = {DK_SAMPLE, DK_PITCH, DK_START, DK_REVERSE},
+    [DM_XKICK] = {DK_PITCH, DK_LENGTH, DK_TONE, DK_SWEEP, DK_CLICK, DK_HARM, DK_DRIVE},
+    [DM_XSNARE] = {DK_PITCH, DK_LENGTH, DK_TONE, DK_SNAP, DK_WIRE, DK_BODY, DK_DRIVE},
+    [DM_XHAT] = {DK_PITCH, DK_LENGTH, DK_TONE, DK_RES, DK_NOISE, DK_METAL, DK_DRIVE},
+    [DM_XCLAP] = {DK_TONE, DK_LENGTH, DK_DRIVE},
+    [DM_XTOM] = {DK_PITCH, DK_LENGTH, DK_TONE, DK_SWEEP, DK_NOISE, DK_FM, DK_DRIVE},
+    [DM_XRIM] = {DK_PITCH, DK_LENGTH, DK_TONE, DK_SWEEP, DK_NOISE, DK_DRIVE},
+    [DM_XFM] = {DK_PITCH, DK_LENGTH, DK_RATIO, DK_MOD_DECAY, DK_CLICK, DK_INDEX, DK_DRIVE},
+    [DM_XNOISE] = {DK_TONE, DK_LENGTH, DK_DRIVE},
+    [DM_CLANG] = {DK_PITCH, DK_LENGTH, DK_COLOR, DK_METAL, DK_MODEL, DK_SWEEP, DK_FEEDBACK, DK_FOLD},
+    [DM_SOPHIE] = {DK_PITCH, DK_LENGTH, DK_COLOR, DK_METAL, DK_MODEL, DK_FEEDBACK, DK_SWEEP, DK_CRUSH},
+    [DM_909KICK] = {DK_PITCH, DK_DECAY, DK_ATTACK, DK_SWEEP, DK_DEPTH, DK_DRIVE, DK_SHAPE},
+    [DM_909SNARE] = {DK_PITCH, DK_DECAY, DK_SNAPPY, DK_TONE, DK_DRIVE, DK_SHAPE},
+    [DM_909TOM] = {DK_PITCH, DK_DECAY, DK_ATTACK, DK_SIZE, DK_DRIVE, DK_SHAPE},
+    [DM_909RIM] = {DK_PITCH, DK_DRIVE, DK_SHAPE},
+    [DM_909CLAP] = {DK_TONE, DK_TAIL, DK_DRIVE, DK_SHAPE},
+    [DM_909CH] = {DK_PITCH, DK_DECAY, DK_DRIVE, DK_SHAPE},
+    [DM_909OH] = {DK_PITCH, DK_DECAY, DK_DRIVE, DK_SHAPE},
+    [DM_909RIDE] = {DK_PITCH, DK_DECAY, DK_DRIVE, DK_SHAPE},
+    [DM_909CRASH] = {DK_PITCH, DK_DECAY, DK_DRIVE, DK_SHAPE},
 };
-/* knobs 5..8 (a model with more than four) */
-const char *const DM_KNOB2[NDM][4] = {
-    [DM_XKICK] = {"click", "harm", "drive"},   [DM_XSNARE] = {"wire", "body", "drive"},
-    [DM_XHAT] = {"noise", "metal", "drive"},
-    [DM_XTOM] = {"noise", "fm", "drive"},      [DM_XRIM] = {"noise", "drive"},
-    [DM_XFM] = {"click", "index", "drive"},
-    [DM_CLANG] = {"model", "sweep", "feedback", "fold"}, [DM_SOPHIE] = {"model", "feedback", "sweep", "crush"},
-    [DM_909KICK] = {"depth", "drive", "shape"}, [DM_909SNARE] = {"drive", "shape"}, [DM_909TOM] = {"drive", "shape"},
-};
+const char *dm_knob_name(int model, int knob)
+{
+    return dk_text[dk_word[model][knob]];
+}
 const char *const SPH_MODEL_N[7] = {"fuse", "stack", "split", "shard", "pipe", "boom", "kick"};
 const char *const CLANG_MODEL_N[4] = {"fuse", "boom", "pipe", "shard"};
 const char *const DM9_SHAPE_N[7] = {"diode", "clip", "sat", "fuzz", "pdist", "fold", "crush"};   /* (9W9's dists) */

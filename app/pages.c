@@ -4,8 +4,7 @@
  * (the page, the tempo, REC, unsaved; messages and questions in an alert box), the main band (the page's
  * picture), the tag (where you are: track > pattern > scene, the page dots), the four knobs' strip (with
  * the track's ink under the values), the encoders' line and the footer (what the keys do here).
- * Each band is drawn only when what it shows changed (a hash of it). Over the main band: a help card (a
- * button held alone), a list (SEL). The look: below. */
+ * Each band is drawn only when what it shows changed (a hash of it). SEL opens a list over the main band. The look: below. */
 
 /* The look: a theme (THEMES[]), and in every theme each instrument track its own ink, so the steps, the arrange
  * rows and the mix say whose they are at a glance. On a track's pages its ink is K_NOW (solid: sounding now, the
@@ -246,7 +245,6 @@ static struct {
     uint32_t frame;
     uint8_t page;
     uint8_t any_btn;
-    uint8_t card;                                    /* a help card on screen: its button + 1 */
     uint8_t ask;                                     /* a question on screen (SEL yes, HOME no) */
     char ask_q[48];
     void (*ask_yes)(void);
@@ -3291,8 +3289,6 @@ static const char *page_footer_str(int trk)
                          : "KNOBS set up recording|PLAY record";
     if ((ui.btn >> B_REC & 1u) && !home_held())      /* (playing, a sound page: the knobs record) */
         return "KNOBS motion|KEYS notes|PLAY keep";
-    if (ui.card)
-        return "let go to close the help";
 #if LOOM_CARD
     if (cfb.on)                                      /* the card's files: open a folder, take a file */
         return cfb.sel < cfb.n && (cfb.fold[cfb.sel] || (cfb.up && cfb.sel == 0)) ? "SEL open|HOME up"
@@ -3319,7 +3315,7 @@ static const char *page_footer_str(int trk)
     if (ui.undo_tip && (int32_t)(ui.undo_tip - plat_ms()) > 0 && !ui.btn && !ui.held && !lst.open)
         return "HOME+REC undo";
     if (!ui.any_btn && ui.page == P_STEPS && !ui.held && !ui.chordmode && !tonal_grid(sel_trk()))
-        return "WHITE steps|PLAY play|hold a button for help";
+        return "WHITE steps|PLAY play|HOME map";
     if (home_held())
         return ui.page == P_ARRANGE ? "REC undo|PLAY redo|KNOB 1 fine tempo" : "REC undo|PLAY redo|KNOBS reset";
     if ((ui.btn >> B_EDIT & 1u) && PAGE_BTN[page_group(ui.page)].btn == B_EDIT && !is_aux(trk))
@@ -3451,7 +3447,7 @@ static void enc_line(char *t)
     int g = page_group(ui.page), n = group_n(g), p = ui.page, trk = sel_trk();
     char *e = t;
     *t = 0;
-    if (ui.ask || (lst.open && lst.n) || ui.card || ui.trickpg)   /* (a step's tricks: their knobs alone, page_footer) */
+    if (ui.ask || (lst.open && lst.n) || ui.trickpg)   /* (a step's tricks: their knobs alone, page_footer) */
         return;
     if (home_held()) {
         s_cat(t, ui.page == P_ARRANGE ? "SELECT tempo|PRESET scene|KNOB 1 fine tempo" : "SELECT tempo|PRESET scene|KNOBS reset");
@@ -3622,7 +3618,7 @@ static void draw_footer(void)                        /* the hints keep today's f
 static void draw_footer_as(void)
 {
     char t[80], e[64];
-    int list = lst.open && !ui.card, ne = 0, split = -1, k;
+    int list = lst.open, ne = 0, split = -1, k;
     const felucca_font_t *job = &FONT_S;
     bot_t p;
     uint32_t h = hash_tag((uint32_t)list);
@@ -3635,22 +3631,7 @@ static void draw_footer_as(void)
     if (h == ui.sig[4])
         return;
     ui.sig[4] = h;
-    if (ENC_Y == FOOT_Y && !list) {                  /* one row (large type, Steps): the page's own hints, the
-                                                      * encoders' and "hold a button" in the cards */
-        char *c, *o;
-        for (c = o = t; *c; ) {                      /* (the footer's parts without "hold a button for help") */
-            char *e2 = c;
-            while (*e2 && *e2 != '|')
-                e2++;
-            if (!(e2 - c == 22 && c[0] == 'h' && c[5] == 'a' && c[7] == 'b')) {
-                if (o != t)
-                    *o++ = '|';
-                while (c < e2)
-                    *o++ = *c++;
-            }
-            c = *e2 ? e2 + 1 : e2;
-        }
-        *o = 0;
+    if (ENC_Y == FOOT_Y && !list) {                  /* one row for the page's own hints */
         for (int f = 0; f < 2; f++) {
             job = f ? &FONT_XS : &FONT_S;
             memset(&p, 0, sizeof p);
@@ -3659,7 +3640,7 @@ static void draw_footer_as(void)
                 break;
         }
         while (p.cnt > 1 && bot_w(&p, 0, p.cnt) > BOT_W)
-            p.cnt--;                                 /* (the rest: hold a button) */
+            p.cnt--;
         cv_begin(240, BOT_LH, K_BG);
         bot_line(&p, 0, p.cnt, 0, job);
         cv_blit(0, FOOT_Y);
@@ -3705,125 +3686,6 @@ static void draw_footer_as(void)
         bot_line(&p, split, p.cnt, BOT_LH, job);
     }
     cv_blit(0, ENC_Y);
-}
-
-/* the help cards: a button held alone for a second says what it does on this page */
-#define PG(p) (1ull << (p))                          /* (more than 32 pages: 64 bits) */
-#define PG_ANY (~0ull)
-#define PG_SLICES PG(63)                             /* (P_SUB as the Slices page) */
-#define PG_STEPS (PG(P_STEPS) | PG(P_BAR))
-#define PG_SOUND (PG(P_ENGINE) | PG(P_PLAY) | PG(P_PLAY2) | PG(P_SUB) | PG(P_OSC2) | PG(P_KMOD) | PG(P_ENV) | PG(P_ENV2) | PG(P_KITF) | PG(P_FILTER) | \
-                  PG(P_MENV1) | PG(P_MENV2) | PG_SLICES | \
-                  PG(P_CHARACTER) | PG(P_INSERT) | PG(P_LFO) | PG(P_LFO2))
-#include "cards.h"
-#define NCARDS (sizeof CARD / sizeof CARD[0])
-/* Unpack help card i's title, l1, and optional l2 (NULL when empty) into caller-owned buf[CARD_BUF_MAX]. */
-static void card_unpack(int i, char *buf, const char **title, const char **l1, const char **l2)
-{
-    const uint8_t *src = CARD_TEXT + CARD[i].off;
-    uint8_t stk[CARD_STK_MAX];
-    char *p = buf;
-    const char *fld[3] = {buf, buf, buf};
-    for (int f = 0; f < 3; ) {
-        int sp = 0;
-        stk[sp++] = *src++;
-        while (sp) {
-            uint8_t t = stk[--sp];
-            if (t >= 128u) {
-                stk[sp++] = CARD_PAIR[t - 128u][1];
-                stk[sp++] = CARD_PAIR[t - 128u][0];
-            } else {
-                *p++ = (char)t;
-                if (!t) {
-                    f++;
-                    if (f < 3)
-                        fld[f] = p;
-                }
-            }
-        }
-    }
-    *title = fld[0];
-    *l1 = fld[1];
-    *l2 = fld[2][0] ? fld[2] : 0;
-}
-static int card_find(int btn)
-{
-    const int pg = sl_page() ? 63 : ui.page;
-    for (uint32_t i = 0; i < NCARDS; i++)
-        if (CARD[i].btn == btn && (CARD[i].pages >> pg & 1u))
-            return (int)i;
-    return -1;
-}
-/* a card's band: the main band (large type: down to the hints, over the tag and the knobs), its lines' pitch */
-#define CARD_H (LARGE ? ENC_Y - MAIN_Y : MAIN_H)
-#define CARD_LH (LARGE ? FONT_S.h + 1 : 17)
-/* where card i's text ends (the box's top in *top): both lines wrapped at 200 px */
-static int32_t card_end_text(const char *l1, const char *l2, int32_t *top)
-{
-    int32_t n = wrap_do(0, 0, 200, &FONT_S, l1, 0, 0) / CARD_LH +
-                (l2 ? wrap_do(0, 0, 200, &FONT_S, l2, 0, 0) / CARD_LH : 0);
-    int32_t bh = 42 + (n - 1) * CARD_LH + (l2 ? 4 : 0), t = 4 + (CARD_H - 8 - bh) / 2;
-    if (t < 10)
-        t = 10;
-    *top = t;
-    return t + 30 + n * CARD_LH + (l2 ? 4 : 0);
-}
-#if defined(PLAT_HOST) && !defined(PLAT_WEB)
-static void cards_audit(void)                  /* every card on every page it is shown: its text fits the box */
-{
-    char buf[CARD_BUF_MAX];
-    const char *title, *l1, *l2;
-    for (uint32_t i = 0; i < NCARDS; i++) {
-        int32_t top;
-        card_unpack((int)i, buf, &title, &l1, &l2);
-        if (card_end_text(l1, l2, &top) - 1 > CARD_H - 4) {
-            printf("  FAIL card too long: %s (%s)\n", title, l1);
-            msg_too_wide++;
-        }
-    }
-}
-#endif
-static void card_paint(int i);
-static void draw_card(void)
-{
-    int i = card_find(ui.card - 1);
-    uint32_t h = hash_u(hash_tag(0xCAu), ui.card + ((uint32_t)ui.page << 8));
-    if (h == ui.sig[1])
-        return;
-    ui.sig[1] = h;
-    if (LARGE)
-        ui.sig[2] = ui.sig[3] = 0;                   /* (the tag and the knobs under it: drawn again after it) */
-    for (int32_t off = 0; off < CARD_H; off += CV_ROWS) {   /* (taller than the canvas: in strips) */
-        strip_begin(CARD_H, off, K_BG);
-        card_paint(i);
-        cv_blit(0, (uint32_t)(MAIN_Y + off));
-    }
-}
-static void card_paint(int i)
-{
-    int32_t x, y;
-    char buf[CARD_BUF_MAX];
-    const char *title = 0, *l1 = 0, *l2 = 0;
-    int32_t top0;
-    cv_round(8, 4, 224, CARD_H - 8, 8, K_PANEL);
-    {
-        int32_t top = 4 + (CARD_H - 8 - 20) / 2;
-        if (i >= 0) {
-            card_unpack(i, buf, &title, &l1, &l2);
-            card_end_text(l1, l2, &top);
-        } else if (top < 10)
-            top = 10;
-        x = pill_o(18, top, 0, BTN_LABEL[(ui.card - 1) % NB], K_TEXT, K_TEXT);
-        top0 = top;
-        y = top + 30;                            /* (large type's taller pill: 6 px under it, not 10) */
-    }
-    if (i >= 0) {
-        cv_text(x + 10, cap_y(top0, PILL_O_H, &FONT_B), &FONT_B, title, K_TEXT);
-        cv_rect(18, y - 6, 204, 1, K_DIM);
-        y = wrap(20, y, 200, &FONT_S, l1, K_TEXT);
-        if (l2)
-            y = wrap(20, y + 4, 200, &FONT_S, l2, K_DIM);
-    }
 }
 
 /* ------------------------------------------------------------- lists --- */
@@ -8931,7 +8793,7 @@ static void draw_rec_strip(void)
     int trk = sel_trk(), b = ui.cursor / 16;
     const tpat_t *tp;
     uint32_t h;
-    if (!ui.rec_armed || playing() || !is_seqt(trk) || ui.card || lst.open || ui.page < P_ENGINE || ui.page > P_PLAYERS3)
+    if (!ui.rec_armed || playing() || !is_seqt(trk) || lst.open || ui.page < P_ENGINE || ui.page > P_PLAYERS3)
         return;
     tp = tpat(trk);
     h = hash_u(hash_tag(0x55u), (uint32_t)ui.cursor | (uint32_t)trk << 8);
@@ -9295,10 +9157,6 @@ static void draw_seq_help(int trk)
 static void draw_main(int trk);
 static void draw_page(void)
 {
-    if (ui.card) {
-        draw_card();
-        return;
-    }
 #if LOOM_CARD
     if (cfb.on) {
         draw_fb();

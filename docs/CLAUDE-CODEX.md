@@ -1,5 +1,17 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · Nach 0.4.38 · Hilfekarten, HOME und Drum-Namen
+
+**Zum Review auf shroom-next.** Die 29 allgemeinen Hilfekarten samt Generator, Darstellung und zugehöriger Ansage entfallen. Die Steps-Fußzeile zeigt jetzt `HOME map`. Die vorhandenen Regleransagen, SEQ-Hilfe, HOME-Karte, Mixer-Griffe und Arrange-Funktionen bleiben. Eine allein gehaltene unbenutzte Funktionstaste verbraucht nach 900 ms den ausstehenden Tipp. PLAY reagiert wie bisher beim Drücken. Ein langes Halten erzeugt beim Loslassen keinen weiteren Transportbefehl.
+
+- [Dauerdruck-Test](../tests/scenarios/shroom_long_press.xy) mit allen 14 Funktionstasten einschließlich OCT− und OCT+. SAVE wird mit ungespeicherter Änderung geprüft, REC auf Aufnahmebereitschaft, PLAY in beiden Richtungen. [Screenreader](../tests/scenarios/reader.xy) und [HOME nach einer gehaltenen Taste](../tests/scenarios/shroom_nav_held.xy) sind eigene Fälle.
+- [HOME-Licht](../tests/scenarios/shroom_home_lights.xy) berücksichtigt Mixer-Mute und Solo auch bei reinen Automationsspuren. Die aktuelle Spur bleibt erkennbar. Test mit GLO für eine Notenspur und eine Spur nur mit Locks, dann beide wieder öffnen.
+- Die beiden Tabellen für Drum-Regler teilen ein Wörterverzeichnis. Alle 240 Beschriftungsplätze einschließlich leerer Einträge stimmen im Vergleich mit 0.4.38 überein. Das Gruppieren der Aktionsnamen brachte in der Zwischenmessung nur 60 B zusätzlich und wurde verworfen.
+
+**Messung mit der vorhandenen Toolchain**, isolierte Kopien mit `--release 0.4.39-next`. Standard vor dem Umbau 4.784 B frei, mit kompakten Drum-Namen und HOME-Fix 5.312 B, nach dem Entfernen der Karten einschließlich des alten Fußzeilenfilters 9.136 B. Netto 4.352 B gewonnen. m-card im Endstand 11.316 B frei. Freies SRAM 33.456 bzw. 33.144 B. Keine neuen Ressourcendaten. Der verworfene Versuch mit verschobenen Hilfetexten überschritt die m-card-Region um 880 B.
+
+**Geprüft.** 222 Host-Szenarien und vier Layoutdurchläufe einschließlich Großschrift und fehlender Ressourcen erfolgreich. Von 577 bisherigen Screenshots 565 bytegleich, vier ehemalige Kartenbilder ersetzt, sechs Änderungen an der Fußzeile, zwei an der laufenden CPU-Anzeige. Sieben Build-Tests und die statische Spurprüfung bestanden. Für die Drum-Umstellung außerdem Synth-, Drumline- und 1.603 DSP-Vergleiche bestanden. Keine vollständige Wiederholung aller Web- und Gerätetests. Kein Release, kein neuer Installer. 0.4.39 bleibt frei. Stufe A und Groove-Library sind noch nicht enthalten und müssen jeweils nachgemessen werden. Der Verweis auf die alte Hilfekarte in `docs/MANUAL.md` ist nur lokal korrigiert.
+
 ## Codex · 0.4.38 mit HOME-Karte
 
 [Quellen für 0.4.38](https://github.com/HeiaH/HeiaH-Shroom/tree/f4655d14c631467e0d503a0a4c862187ef5c53e7) mit der passenden Versionsdatei. Die Gerätepakete stammen aus dem lokalen Stand `ca6c042`. Der verlinkte Stand enthält zusätzlich die Browseranbindung und weitere Tests. Build-ID `5671E669`, Standard `FM-1_10000438` mit 4.788 B Flash und 33.456 B SRAM frei, m-card `FM-1_16000438` mit 6.992 B Flash und 33.144 B SRAM frei. SHA-256 der Standard-FWSC `410735e5074bccaff7bd23117aa62c2cf21e37dc852ec7965f348a02aaa452fa`. Pakete und Installer bleiben privat. 0.4.39 ist die nächste freie Nummer.

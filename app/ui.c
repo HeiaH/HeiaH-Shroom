@@ -3186,7 +3186,7 @@ static void button_up(int b)
         break;
     }
 }
-#define CARD_MS 900u
+#define BUTTON_LONG_MS 900u
 #define KEY_LONG_MS 900u
 static void holds(void)
 {
@@ -3197,10 +3197,9 @@ static void holds(void)
     }
     for (int b = 0; b < NB; b++)
         if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
-            now - ui.btn_t[b] >= CARD_MS) {
+            now - ui.btn_t[b] >= BUTTON_LONG_MS) {
             if (b == B_SEQ && seq_help_context(sel_trk())) continue;
-            if (b != B_SEQ || !seq_live)
-                ui.card = (uint8_t)(b + 1);
+            /* A long hold must not become a tap when the button comes up. */
             ui.btn_used |= 1u << b;
         }
     if (home_held() && !home.used && now-ui.btn_t[B_HOME]>=HOME_OPEN_MS) {
@@ -6502,7 +6501,6 @@ static void input(void)
             if (i != B_SEQ)
                 seq_tap_pending = 0;
             ui.any_btn = 1;
-            ui.card = 0;
             ui.btn_used |= btn & ~m;
             ui.btn_used &= ~m;
             ui.btn_t[i] = plat_ms();
@@ -6593,8 +6591,6 @@ static void input(void)
             if (!hold)
                 button_down((int)i);
         } else {
-            if (ui.card == i + 1u)
-                ui.card = 0;
             if (i == B_SEQ && (ui.btn_used & m))
                 seq_tap_pending = 0;
             if (i == B_REC && ui.rec_held) {
@@ -6619,7 +6615,6 @@ static void input(void)
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
             if (keys >> i & 1u) {
-                ui.card = 0;
                 ui.btn_used |= btn;
                 seq_tap_pending = 0;
                 key_down((int)i);
@@ -6638,7 +6633,6 @@ static void input(void)
                 switch_grid();
             seq_tap_pending = 0;
             sp_in_t = plat_ms();
-            ui.card = 0;
             ui.btn_used |= btn;
             if (home_held()) home.used = 1;
         }
@@ -6732,7 +6726,7 @@ static void input(void)
     }
     for (i = 0; i < 4; i++)
         if ((e = ev[EN_K1 + i]) != 0) {
-            if (lst.open && !ui.card)
+            if (lst.open)
                 continue;
             if (learn.last == i+1 && (int32_t)(learn.guard-plat_ms()) > 0) continue;
             knob((int)i, e);
@@ -7177,7 +7171,7 @@ static void sp_end(const char *s)
         sp_n--;
     sp_buf[sp_n] = 0;
     if (sp_n && sp_buf[sp_n - 1] != '.' && sp_buf[sp_n - 1] != '?' && sp_buf[sp_n - 1] != ':' && sp_buf[sp_n - 1] != ',')
-        sp_cat(s);   /* (after a comma: a space, no stop: a help card's first line ending mid-sentence) */
+        sp_cat(s);   /* (after a comma: a space, no stop) */
     else if (sp_n)
         sp_cat(" ");
 }
@@ -7467,7 +7461,7 @@ static void sp_main(void)
         sp_int((int)plat_xruns());
     }
 }
-static int sp_list(void) { return lst.open && lst.n && !ui.card; }
+static int sp_list(void) { return lst.open && lst.n; }
 #if LOOM_CARD
 static void sp_fb_row(void)                       /* the card's files: the row, a folder said so, N of M */
 {
@@ -7536,23 +7530,6 @@ static void sp_front(int all)
         sp_text(ui.ask_q);
         sp_end(". ");
         sp_parts("SEL yes|HOME no");
-    } else if (ui.card) {
-        int c = card_find(ui.card - 1);
-        sp_cat(BTN_LABEL[(ui.card - 1) % NB]);
-        sp_cat(" button");
-        if (c >= 0) {
-            char cbuf[CARD_BUF_MAX];
-            const char *ct, *cl1, *cl2;
-            card_unpack(c, cbuf, &ct, &cl1, &cl2);
-            sp_end(". ");
-            sp_cat(ct);
-            sp_end(". ");
-            sp_cat(cl1);
-            if (cl2) {
-                sp_end(". ");
-                sp_cat(cl2);
-            }
-        }
 #if LOOM_CARD
     } else if (cfb.on) {
         sp_cat("Card files, ");
@@ -7591,7 +7568,7 @@ static void sp_controls(void)
     char t[80];
     sp_n = 0;
     sp_buf[0] = 0;
-    if (ui.ask || ui.card)
+    if (ui.ask)
         return;
     page_footer(t);
     sp_parts(t);
@@ -7606,7 +7583,7 @@ static void sp_controls(void)
 static uint32_t sp_page_sig(void)
 {
     uint32_t h = hash_u(2166136261u, ui.page);
-    h = hash_u(h, (uint32_t)sp_list() | (uint32_t)ui.card << 3 | (uint32_t)ui.ask << 8 | (uint32_t)ui.lockpg << 12 |
+    h = hash_u(h, (uint32_t)sp_list() | (uint32_t)ui.ask << 8 | (uint32_t)ui.lockpg << 12 |
 #if LOOM_CARD
                       (uint32_t)cfb.on << 2 |
 #endif
@@ -7712,13 +7689,13 @@ static void speak(void)
         if (pg != sp.page && !ui.ask) {
             sp_front(0);
             ann_later(sp_buf, 0, 200u, now);
-        } else if (pg == sp.page && tr == sp.trk && !ui.ask && !ui.card && !sp_list() && input && sp_knobs_changed(0))
+        } else if (pg == sp.page && tr == sp.trk && !ui.ask && !sp_list() && input && sp_knobs_changed(0))
             ann_later(sp_buf, 0, 120u, now);
         sp_snap();
         return;
     }
     if (pg != sp.page || tr != sp.trk) {
-        int at_once = (ui.ask || ui.card) && pg != sp.page;
+        int at_once = ui.ask && pg != sp.page;
         sp_snap();
         sp_front(0);
         if (at_once)
@@ -7728,7 +7705,7 @@ static void speak(void)
         sp.step = 0;
         return;
     }
-    if (ui.ask || ui.card)
+    if (ui.ask)
         return;
     if (home_held()) {                           /* the tempo, else a knob HOME shifts (Arrange's fine tempo) */
         int tempo = (int)(proj.tempo_x10 / 10u), knobs = sp_knobs_changed(input);
@@ -7816,7 +7793,7 @@ static void speak_dump(void)
     static const char *const ASK[] = {"CLEAR SCENE 3?", "REPLACE USER PRESET 2?", "REPLACE PROJECT 2?", "REPLACE KIT K2?",
                                       "LOSE UNSAVED CHANGES?", "NEW PROJECT?", "CLEAR THE SONG?",
                                       "NEW SOUNDS ON T2 TO T8?", "FORGET Speaker?"};
-    uint8_t keep_page = ui.page, keep_trk = proj.trk_sel, keep_lst = lst.open, keep_card = ui.card;
+    uint8_t keep_page = ui.page, keep_trk = proj.trk_sel, keep_lst = lst.open;
     knob_t k[4];
     char t[64];
     for (int trk = 0; trk < NALLTRK; trk += (trk == 1 ? NTRK - 1 : 1)) {
@@ -7844,13 +7821,6 @@ static void speak_dump(void)
             dump_rows(SM_TOP, 0);
             lst.sub = SM_TOP;
             lst.open = 0;
-            for (int b = 0; b < NB; b++)
-                if (card_find(b) >= 0) {
-                    ui.card = (uint8_t)(b + 1);
-                    sp_front(0);
-                    sp_print("CARD", sp_buf);
-                }
-            ui.card = 0;
         }
     }
     proj.trk_sel = keep_trk;
@@ -7902,7 +7872,6 @@ static void speak_dump(void)
     sp_front(1);
     sp_print("WHERE", sp_buf);
     lst.open = keep_lst;
-    ui.card = keep_card;
     ui.dirty = 0;
 }
 #endif
@@ -7926,9 +7895,6 @@ void ui_init(void)
     bt.midi = (uint8_t)((proj.rsv[2] & BT_MIDI_OFF) == 0);   /* (Bluetooth MIDI as it was: on unless switched off) */
     bt.boot = 1;
     bt.pin = -1;
-#if defined(PLAT_HOST) && !defined(PLAT_WEB)
-    cards_audit();
-#endif
     ui.page = P_STEPS;
     reset_chord_input(1);
     ui.wv_step = 0xFF;
@@ -8072,7 +8038,7 @@ void ui_frame(void)
     else {
         draw_page();
         draw_rec_strip();
-        if (!(lst.open && !ui.card) && !(ui.card && LARGE)) {   /* (large type: a card over them too) */
+        if (!lst.open) {
             draw_tag();
             draw_knobs();
         }

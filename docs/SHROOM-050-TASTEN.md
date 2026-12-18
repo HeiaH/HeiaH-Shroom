@@ -29,7 +29,7 @@ Quelle für die Nummern ist [pages.c](../app/pages.c), `WHITE_K` und `BLACK_K`. 
 | Unter 400 ms | REC-Tipp. Im Lauf bleibt die Aufnahme an, beim längeren Halten endet sie mit Loslassen. Im Stopp schaltet der kurze unbenutzte Tipp Step Record. PLAY misst separat 400 ms für die Übernahme des Song-Zustands beim schnellen Neustart. |
 | Ab 500 ms | SEQ allein wechselt PLAY/WRITE einmal je Halten auf tonalen Steps. Auch beim Loslassen wird die Schwelle geprüft, falls der Haltepfad sie noch nicht verarbeitet hat. |
 | Unter 700 ms | Unbenutzter einzelner Step-Tipp schaltet beim Loslassen. Ab 700 ms nur ansehen. Auf Mix beginnt ab 700 ms das momentane Solo. |
-| Ab 900 ms | Unbenutzte Funktionstaste allein öffnet eine Hilfekarte, mit Sonderregeln für SEQ und HOME. Eine gehaltene weiße Scene-Taste in Arrange löst die Löschlogik aus. |
+| Ab 900 ms | Eine allein gehaltene, unbenutzte Funktionstaste löst beim Loslassen keinen Tipp aus. PLAY schaltet schon beim Drücken. Die HOME-Karte, die SEQ-Hilfe und GLO als Mixer bleiben erhalten. Eine gehaltene weiße Scene-Taste in Arrange löst die Löschlogik aus. |
 
 Die Grenzen gelten für die von der Firmware beobachteten Flanken. In [ui.c](../app/ui.c) verarbeitet `input()` zuerst die Knöpfe, dann `holds()`, dann die Klaviatur und zuletzt Regler. An derselben Zeitgrenze kann die zweite Sektionstaste also vor der Halteprüfung ankommen, die zweite Spieltaste erst danach. Eine bereits ausgeführte Umschaltung wird durch eine spätere Kombination nicht zurückgenommen.
 

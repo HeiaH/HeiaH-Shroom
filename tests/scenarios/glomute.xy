@@ -69,10 +69,11 @@ leds
 tapkey w4
 wait 200
 leds
-# held alone: the help card, gone with a mute
+# GLO still accepts a mute after the long-press threshold.
 press GLO
 wait 1000
-shot glomute_card.png
+expect page Steps
+shot glomute_held.png
 tapkey b2
 wait 100
 expect mix3 0

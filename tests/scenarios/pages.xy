@@ -1,4 +1,4 @@
-# first boot: every page on a drum track (T1) and a synth track (T3), the aux tracks, cards, a list
+# first boot: every page on a drum track (T1) and a synth track (T3), the aux tracks, held controls, a list
 wait 300
 expect page Steps
 shot steps.png
@@ -187,17 +187,20 @@ turn SELECT 1
 expect page Debug
 wait 40
 shot status.png
-# the help cards
+# SEQ has its own help. A long REC hold must not arm recording.
 tap SEQ
 press SEQ
 wait 1000
-shot card_seq.png
+expect seqhelp 1
+shot seq_help.png
 release SEQ
 expect page Steps
 press REC
 wait 1000
-shot card_rec.png
+expect holdused 1
+shot rec_held.png
 release REC
+expect recarmed 0
 expect playing 0
 tap SEL
 wait 40

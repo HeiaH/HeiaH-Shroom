@@ -87,7 +87,9 @@ static unsigned home_filled(unsigned upper)
     unsigned m=0;
     for(int t=0;t<NTRK;t++) {
         unsigned key=1u<<BLACK_K[t];
-        if(!(upper&key) || (seq.mute>>t&1) || pat_none(t)) continue;
+        /* Apply mixer/solo, scene and pattern visibility to notes and locks alike. */
+        if((seq.mute>>t&1) || eng_amix[t]==AMIX_MUTE || pat_none(t)) upper &= ~key;
+        if(!(upper&key)) continue;
         const tpat_t *tp=tpat(t);
         for(int i=0;i<tp_len(tp);) {
             if(!pat_has(tp,i)) { i+=PAGE_STEPS; continue; }
@@ -99,7 +101,7 @@ static unsigned home_filled(unsigned upper)
         const lane_t *l=&pats.lane[i];
         if(!l->used || l->trk>=NTRK) continue;
         int t=l->trk;
-        if(!(seq.mute>>t&1) && !pat_none(t) && l->pat==cur_pat(t)) m|=1u<<BLACK_K[t];
+        if((upper>>BLACK_K[t]&1) && l->pat==cur_pat(t)) m|=1u<<BLACK_K[t];
     }
     return m&upper;
 }

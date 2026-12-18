@@ -206,3 +206,35 @@ expect noteleds 2
 expect midleds 0
 tap HOME
 expect cutlane 3 6
+
+# GLO mutes a note track and a locks-only track, without changing the scene.
+projnew
+track 1
+step 3 1 1 48 88
+lock 6 1 2 cut 40
+press GLO
+wait 300
+tapkey b2
+tapkey b5
+release GLO
+wait 100
+expect amute 36
+expect mute 0
+press HOME
+wait 340
+expect noteleds 2
+expect midleds 0
+release HOME
+wait 500
+press GLO
+wait 300
+tapkey b2
+tapkey b5
+release GLO
+wait 100
+expect amute 0
+press HOME
+wait 340
+expect noteleds 2
+expect midleds 8224
+release HOME

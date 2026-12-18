@@ -6708,7 +6708,7 @@ static const tp_info_t *lparam_of(int e)
 
 static const tp_info_t *dknob_of(int m, int k)   /* model m's knob k (0..7) */
 {
-    const char *nm = k < 4 ? DM_KNOB[m][k] : DM_KNOB2[m][k - 4];
+    const char *nm = dm_knob_name(m, k);
     tp_info_t *i;
     if (k >= dm_knobs(m) || !nm)                 /* (a model of three: no fourth; of seven: no eighth) */
         return &NONE_P;

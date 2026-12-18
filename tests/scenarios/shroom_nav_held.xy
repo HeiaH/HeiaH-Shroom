@@ -106,7 +106,7 @@ expect trk 3
 expect keysmode 1
 expect tkmiss 0
 
-# HOME takes priority over an open help card. The old button's release
+# HOME takes priority over an already consumed long press. The old button's release
 # must not reopen that section over the selected target.
 press ENV
 wait 950

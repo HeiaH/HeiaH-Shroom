@@ -13,6 +13,17 @@ import shroom_budget as budget
 import shroom_version as version
 
 
+class HelpCards(unittest.TestCase):
+    def test_generic_help_removed(self):
+        app = Path(__file__).resolve().parents[2] / "app"
+        self.assertNotIn("gen_cards.py", (app / "fm1.toml").read_text())
+        pages = (app / "pages.c").read_text()
+        self.assertNotIn('include "cards.h"', pages)
+        self.assertNotIn("hold a button for help", pages)
+        self.assertNotIn("card_unpack(", pages)
+        self.assertNotIn("ui.card", (app / "ui.c").read_text())
+
+
 class Checks(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

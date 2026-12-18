@@ -142,7 +142,7 @@ static inline int sl_slices(smp_pts_t pt, int v)   /* how many slices at this ch
 extern const char *const EG_NAME[NENGINE];         /* "knit", "rayon", ... "slice", "kit" */
 extern const char *const EG_KNOB[NENGINE][4];      /* each engine's four knob names */
 
-/* a drumline key: its model (drumline.h DM_*), the model's four knobs (names per model: DM_KNOB), then
+/* a drumline key: its model (drumline.h DM_*), the model's four knobs (names per model: dm_knob_name), then
  * random / pan / volume (-30..+20 dB, 0..127, 76 = 0 dB) and the play mode (drumline.h PM_*); then its own
  * envelope (the kit's Envelope page): attack, hold, decay (127 = off: the model's own length), lag (a delay
  * of 0..60 ms); and its own filter (the Filter page): cutoff (50 Hz .. 20 kHz), resonance, the envelope's
@@ -185,7 +185,7 @@ enum {
                                                      * track's own (T1 on 1 ... T8 on 8): tp_midi_ch */
     TP_DRUM0,                                       /* the drum kit: NDRUM keys * DP_N */
     TP_DRUMX0 = TP_DRUM0 + 11 * DP_N,               /* the keys' second page of model knobs (a model with eight:
-                                                     * drumline.h DM_KNOB2): NDRUM keys * DPX_N; after the
+                                                     * drumline.h dm_knob_name): NDRUM keys * DPX_N; after the
                                                      * keys, so format 14's indices (locks, CCs) stay as they were */
     TP_O2FINE = TP_DRUMX0 + 11 * 4,                 /* knit's osc 2, fine: cents about 64 (14..114 = -50..+50; its Osc 2
                                                      * page). Last, so format 15's indices stay (format 16) */

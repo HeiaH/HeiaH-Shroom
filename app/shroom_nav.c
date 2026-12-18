@@ -32,7 +32,7 @@ static void home_leave(void)
         if (ui.kmode[k]==KM_STEP) ui.kmode[k]=KM_IDLE;
     smv.keys=0;
     smv.on &= smv.rot;
-    ui.held=ui.len_key=ui.trickpg=ui.lockpg=ui.card=0;
+    ui.held=ui.len_key=ui.trickpg=ui.lockpg=0;
     ui.wv_step=0xff;
     ui.sl_keys=0;
     ui.mod_learn=0;
@@ -229,7 +229,7 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
      * changing page. A scene's long-press action is similarly page-local. */
     if (start) {
         harmony.erase=0;
-        int saving=(ui.btn & (1u<<B_SAVE)) && ui.card!=B_SAVE+1;
+        int saving=(ui.btn & (1u<<B_SAVE)) && !(ui.btn_used & (1u<<B_SAVE));
         for (int k=0;k<NKEYS;k++) {
             if (ui.kmode[k]==KM_SAVE) saving=1;
             if (ui.kmode[k]==KM_SAVE || ui.kmode[k]==KM_SCENE) ui.kmode[k]=KM_IDLE;
@@ -244,12 +244,11 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
             if (ui.ask) ask_end(0);
             else say_no("CHORD","K1 set K4 exit");
             home.buttons |= HOME_BIT;
-        } else if (ui.card) {
-            /* The help button already belongs to its card, not the page. */
-            uint32_t card=1u<<(ui.card-1);
-            home.buttons |= card & btn;
-            btn=*buttons &= ~card;
-            ui.card=0;
+        } else if (ui.btn && !(ui.btn & (ui.btn-1u)) && (ui.btn & ui.btn_used) &&
+                   plat_ms()-ui.btn_t[__builtin_ctz(ui.btn)]>=BUTTON_LONG_MS) {
+            /* Ignore a consumed long press when HOME starts. */
+            home.buttons |= ui.btn & btn;
+            btn=*buttons &= ~ui.btn;
         }
     }
     if (home.buttons & HOME_BIT) {
@@ -288,7 +287,6 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
     }
     home.pinned=0;
     home.used=1;
-    ui.card=0;
     seq_tap_pending=0;
     sp_in_t=plat_ms();
     if (pinned && other==(1u<<B_PLAY) && !fresh) return 0; /* transport */

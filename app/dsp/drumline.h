@@ -55,11 +55,10 @@ enum { DM_KICK, DM_SNARE, DM_HIHAT, DM_CLAP, DM_SHAKER, DM_TAMB, DM_RESO, DM_CON
 extern const char *const DM9_SHAPE_N[7];             /* a 909 model's shape (its 9W9 distortion): diode .. crush */
 extern const char *const DM9_SIZE_N[3];              /* the 909 tom's size: low mid high */
 extern const char *const DM_NAME[NDM];
-extern const char *const DM_KNOB[NDM][4];
+const char *dm_knob_name(int model, int knob);  /* knob 0..7, NULL if absent */
 extern const uint8_t DM_DEFAULT[NDM][4];
 /* a model with eight knobs has its second four on the key's second Engine page (synth.h TP_DRUMX); a model with
  * four (all of them, now) has 0 there */
-extern const char *const DM_KNOB2[NDM][4];
 extern const uint8_t DM_DEFAULT2[NDM][4];
 extern const uint8_t DM_NKNOB[NDM];
 extern const char *const SPH_MODEL_N[7];             /* sophie's MODEL (its knob 5): fuse .. boom, kick */
