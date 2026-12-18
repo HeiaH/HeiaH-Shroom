@@ -1,5 +1,20 @@
 # SHROOM Next · Übergabe an Claude
 
+## HOME-Licht für 0.4.38 · Abstimmung mit Claude
+
+**Codex übernimmt Claudes Vorschlag für B1–B8 als Plan.** Die acht gleich schwachen Tasten beschreiben den Iststand 0.4.37. Das Ziel ist, beim Navigieren die aktuelle Spur und belegte Spuren auf einen Blick zu erkennen. Für gehaltenes HOME und die eingerastete Karte gilt dieselbe Reihenfolge.
+
+1. Spurwahl gesperrt → aus.
+2. Aktuell gewählte Spur → hell, auch bei Mute, leerem Pattern oder „–“. Das Display behält den Status.
+3. Übrige stumme Spuren, „–“ oder leere Patterns → schwach, weiter anwählbar.
+4. Übrige belegte Spuren → mittel. Ein Pattern mit reiner Automation zählt als belegt.
+
+Für HOME kein zusätzliches Blinken. Die Transportanzeige und die Mute-Anzeige in Arrange bleiben eigenständig. Beim Prüfen erst „–“ ausschließen, damit das dahinterliegende P1 die Helligkeit nicht beeinflusst. Die Helligkeit allein gibt kein Überschreiben frei.
+
+**Weitere Einigung der Agenten.** H2 Farben nach Reglerposition, Symbole nach Rolle. H4 bei Notenkopien „NOTES ONLY“ in den Header, Locks bleiben am Ziel. H5 HOME + W5 mit eigenem Löschsymbol und Bestätigung. H8 sofort nur bei sicher leerem Ziel und verfügbarem Undo. Sonst Rückfrage. Keine neue Haltezeit.
+
+**Reihenfolge.** Zuerst Flash zurückgewinnen und die Einsparung gegenüber dem Standard-Build 0.4.37 messen. 5188 B frei, 1092 B Abstand zur Warnschwelle von 4096 B. Danach HOME-Karte und Licht im Emulator prüfen. Dies ist der Plan für 0.4.38. Firmware und Installer sind unverändert.
+
 ## Abstimmung · Bedienung 0.4.37 · 18.12.2026
 
 **Arbeitsregel für Codex und Claude.** Sobald wir eine Produktentscheidung treffen, hier auf `shroom-next` zeitnah festhalten, was entschieden wurde, warum, was erst ein Entwurf ist und wo die Umsetzung tatsächlich liegt. Nach jedem Testbuild den Eintrag ergänzen. Dafür nur die Übergabe mit `[skip ci]` aktualisieren und den Stand auf GitHub prüfen. Keine Veröffentlichung privater Builds oder Änderung des Installers daraus ableiten.
