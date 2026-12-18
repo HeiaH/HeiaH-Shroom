@@ -162,3 +162,20 @@ Keine neuen Befunde. Aus UX-Sicht ist die Probe bereit für die Firmware-Überna
 - **RAM vertretbar:** 840 B (120 × 7) von 34.296 B frei, danach 33.456 B. SRAM ist hier nicht der Engpass, Flash schon. Tausch 1.112 B Flash gegen 840 B RAM ist sinnvoll.
 - **Gleichzeitigkeit:** Erzeugung beim ersten Aufruf ist unkritisch. Der Puffer ist mit Nullen vorbelegt, ein halb geschriebener Name bleibt immer abgeschlossen, und der Aufruf kommt nur aus der Anzeige (`tp_info`).
 - **Hinweis:** 692 B über der Warnschwelle ist wenig. Für 0.4.38 keine weiteren Funktionen mitnehmen. H3/H8 und der Rolleneinstieg brauchen vorher die nächste Einsparung.
+
+---
+
+## 6 · 0.4.39 · Startbild mit Klang (`f593025`) · Claude, 18.12.2026
+
+Volle Host-Suite grün, `shroom_start.xy` 91 Prüfungen grün. Erfüllt den Auftrag Stufe A und Befund R5.
+
+![Startbild 0.4.39: Bass spielt, Harmony-Akkorde, Bass bereit](img-0439/start.png)
+
+- ✓ Ohne Auswahl schließt eine Spieltaste das Startbild und spielt normal weiter (`keyboard_down`).
+- ✓ Nach K1–K3 spielen die Tasten die Spur der Rolle (H6: Rolle statt fester Spur, Fallback T1/T2/T5). Zielanzeige „HOME + B2“ folgt der echten Spur, auch der Pfeil über der richtigen schwarzen Taste.
+- ✓ Harmony: weiße Tasten spielen leitereigene Dreiklänge, immer nur einer gleichzeitig. Vorschau schreibt nichts ins Projekt und wird bei HOME, Regler, PLAY und Seitenwechsel beendet.
+- Hinweis: Vorschau mit Anschlagstärke 127 ist lauter als normales Spiel. Vorschlag: denselben Wert wie die Klaviatur nutzen.
+- Hinweis: Bei Harmony zeigt das Display nur die gedrückte Taste, nicht welcher Akkord klingt. „ii · Dm“ unter der Klaviatur würde beim Lernen helfen und passt zum Builder.
+- Flash 8.248 B frei (Codex), 56 B über der 8-KB-Reserve.
+
+Builder-Bewertung: [SHROOM-PROGRESSION-BUILDER.md](SHROOM-PROGRESSION-BUILDER.md).
