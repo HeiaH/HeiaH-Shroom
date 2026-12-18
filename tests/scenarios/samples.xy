@@ -101,12 +101,14 @@ tap SEL
 wait 40
 shot kit_sample_key_list.png
 tap HOME
-# the sample engine on track 3: its presets (PRESETS turns them), notes, the picture
+# the sample engine on track 3: its presets (EDIT + PRESETS turns them), notes, the picture
 spin ALGO 2
 expect trk 3
 tap EDIT
 param 3 0 6
+press EDIT
 turn PRESET 1
+release EDIT
 expect par3.0 6
 wait 60
 shot sample_engine.png
@@ -117,7 +119,9 @@ tapkey w4
 wait 300
 tapkey w7
 wait 600
+press EDIT
 turn PRESET 1
+release EDIT
 wait 60
 shot sample_choir.png
 key w0 down
@@ -128,16 +132,24 @@ key w0 up
 key w2 up
 key w4 up
 wait 800
+press EDIT
 turn PRESET 1
+release EDIT
 wait 60
 shot sample_pingpong.png
 key w4 down
 wait 900
 key w4 up
 wait 400
+press EDIT
 turn PRESET 1
+release EDIT
+press EDIT
 turn PRESET 1
+release EDIT
+press EDIT
 turn PRESET 1
+release EDIT
 wait 60
 shot sample_reverse.png
 tapkey w0

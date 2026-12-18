@@ -21,7 +21,7 @@ expect basspreview 0
 expect basspos 5
 wait 90
 shot original.png
-turn K1 -1
+turn SELECT -1
 expect basspos 0
 expect basspreview 1
 expect bassmatch 0
@@ -51,7 +51,7 @@ expect rec 0
 tap PLAY
 bars 2
 expect playing 1
-turn K1 2
+turn SELECT 2
 expect basspos 12
 wait 90
 shot fm.png
@@ -71,7 +71,7 @@ wait 95
 shot map.png
 tapkey w3
 expect bassopen 1
-turn K1 -1
+turn SELECT -1
 turn K3 2
 tap SEL
 expect bassopen 0
@@ -103,7 +103,7 @@ release HOME
 expect bassopen 1
 turn K2 -5
 expect basspos 0
-turn SELECT -1
+turn K2 -1
 expect basspos 30
 turn K2 1
 expect basspos 0
@@ -117,7 +117,7 @@ expect par2.engine 10
 press HOME
 tapkey w3
 release HOME
-turn K1 1
+turn SELECT 1
 expect basspos 12
 tap SEL
 expect bassopen 1
@@ -127,10 +127,22 @@ expect par2.engine 1
 expect nsteps 2 3
 expect tkmiss 0
 
-# The drum kit is protected.
+# The kit can only browse drum kits, and HOME restores A.
 track 1
 press HOME
 tapkey w3
 release HOME
-expect bassopen 0
+expect bassopen 1
+expect role 7
+expect rolecount 11
+turn K1 1
+expect role 7
+turn K2 1
+expect basspreview 1
+key w0 down
+wait 100
+shot kit.png
+key w0 up
+tap HOME
+expect bassmatch 1
 expect par1.engine 8

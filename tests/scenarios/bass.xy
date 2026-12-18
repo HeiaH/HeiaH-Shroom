@@ -6,7 +6,9 @@ tap EDIT
 expect page Engine
 wait 40
 shot bass_engine.png
+press EDIT
 turn PRESET 1
+release EDIT
 wait 40
 shot bass_preset.png
 tapkey 0

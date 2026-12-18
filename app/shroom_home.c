@@ -8,7 +8,7 @@ static const uint8_t home_order[] = {
 };
 static const char *const home_name[] = {
     "Throws","Pitch","Voice","LFO","Sound","Route","Close","Spore","Chord","Feel","Redo","Undo",
-    "Back","Harmony","Band","Bass"
+    "Back","Harmony","Band","Role"
 };
 static const char *const home_label[] = {
     "FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","W1","W2","W3","W4"
@@ -40,7 +40,7 @@ static int home_show(void)
 static int home_blocked(int i, int t)
 {
     if (i == HOME_BASS)
-        return t>=NTRK || is_midi(t) || is_drum(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE;
+        return t>=NTRK || is_midi(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE;
     if (i == HOME_BACK) return !home.depth;
     if (i == B_ARP) return is_drum(t) || pl_type(t) > PL_STRUM;
     if (i==B_SAVE && (lst.open || ui.keys)) return 1;

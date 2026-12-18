@@ -3393,7 +3393,7 @@ static const char *page_footer_str(int trk)
             return !kit_edit_steps() ? "BLACK choose sound|KEYS play"
                    : ui.held ? "KNOBS set locks|SEL hold and turn to clear" : "BLACK choose sound|WHITE set its steps";
         if (ui.page == P_ENGINE)
-            return "PRESET next sound|SEL engine";
+            return "PRESET role|EDIT+PRESET engine";
         if (ui.page == P_FILTER && !is_acid(trk))
             return "PRESET filter type|KEYS play";
         return "KEYS play|REC hold to record";

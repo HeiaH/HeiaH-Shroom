@@ -12,13 +12,23 @@ usersave 3 3
 preset 3 U1
 tap EDIT
 listen
+press EDIT
 turn PRESET 1
+release EDIT
 said U2
+press EDIT
 turn PRESET 1
+release EDIT
 said U3
+press EDIT
 turn PRESET -1
+release EDIT
 said U2
+press EDIT
 turn PRESET -1
+release EDIT
 said U1
+press EDIT
 turn PRESET -1
+release EDIT
 unsaid U

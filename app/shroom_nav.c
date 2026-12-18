@@ -99,7 +99,7 @@ static void home_jump(int b)
     }
     if (home_blocked(b,t)) {
         if (b==HOME_BACK) say_no("BACK","at start");
-        else if (b==HOME_BASS) say_no("BASS","use tonal track");
+        else if (b==HOME_BASS) say_no("ROLE","no sounds here");
         else if (b==B_ARP) say_no("CHORD","use tonal track");
         else say_no("MIDI","use synth track");
         return;

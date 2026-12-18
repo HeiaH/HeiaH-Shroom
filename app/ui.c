@@ -4588,12 +4588,21 @@ static void knob(int k, int32_t e)               /* a knob turned by hand: what 
     knob_do(k, e);
     cc_hand = was;
 }
+static void role_browse(int t,int d);
 static void presets(int32_t e)
 {
     int trk = sel_trk(), d = e > 0 ? 1 : -1;
     char t[24];
     if (lst.open) {
         list_sel();
+        return;
+    }
+    if (ui.btn==(1u<<B_EDIT) && trk<NTRK && !is_drum(trk) && !ui.held && !ui.lockpg && !recording()) {
+        preset_step(trk,d);
+        return;
+    }
+    if (is_drum(trk) && (ui.btn==(1u<<B_SEQ) || ui.btn==(1u<<B_EDIT)) && !ui.held && steps_page(ui.page)) {
+        role_browse(trk,d);
         return;
     }
     if (sl_page()) {
@@ -4624,7 +4633,7 @@ static void presets(int32_t e)
             ui.dsound = (uint8_t)((ui.dsound + d + DL_NSOUND) % DL_NSOUND);
             say("SOUND", DL_SOUND_NAME[ui.dsound]);
         } else if ((ui.btn >> B_SEQ & 1u) && !is_aux(trk))   /* SEQ held (the keys a keyboard): the track's sound */
-            preset_step(trk, d);
+            role_browse(trk, d);
         else if (is_seqt(trk))
             pattern_pick(trk, cur_pat(trk) + d);
         break;
@@ -4682,7 +4691,7 @@ static void presets(int32_t e)
             ui.dsound = (uint8_t)((ui.dsound + d + DL_NSOUND) % DL_NSOUND);
             say("KEY", DL_SOUND_NAME[ui.dsound]);
         } else if (!is_aux(trk) && ui.page >= P_ENGINE && ui.page <= P_PLAYERS3)
-            preset_step(trk, d);
+            role_browse(trk, d);
         (void)t;
         break;
     }
@@ -5666,10 +5675,8 @@ static void kit_factory(int k, uint8_t *img)
     }
     kit_pack(par, kit_name(k), img);
 }
-static void kit_apply(int trk, const uint8_t *img, int dev)
+static void kit_unpack(uint8_t *par, const uint8_t *img, int dev)
 {
-    uint8_t *par = proj.trk[trk].par;
-    undo_sound(trk);
     memcpy(par, img + NAME_LEN, NTP_SOUND);
     par[TP_ENGINE] = EG_DRUMLINE;
     memcpy(par + TP_DRUM0, img + NAME_LEN + NTP_SOUND, KIT_KEYS);
@@ -5679,6 +5686,11 @@ static void kit_apply(int trk, const uint8_t *img, int dev)
     slot_extras(par, 0);                         /* (not kept: their effects' own) */
     slot_extras(par, 1);
     keys_fix(par, dev);                          /* (dev: a user kit saved by a development build) */
+}
+static void kit_apply(int trk, const uint8_t *img, int dev)
+{
+    undo_sound(trk);
+    kit_unpack(proj.trk[trk].par,img,dev);
     memcpy(proj.trk[trk].name, img, NAME_LEN);
     proj.trk[trk].name[NAME_LEN - 1] = 0;
     engine_set_all(trk);
@@ -6661,6 +6673,7 @@ static void input(void)
             scene_go(scene_next(e > 0 ? 1 : -1), scene_when());
         else
             presets(e);
+        if (bass.on) return;
     }
     for (i = 0; i < 4; i++)
         if ((e = ev[EN_K1 + i]) != 0) {
@@ -7032,7 +7045,7 @@ static void leds(void)
     }
     if (bass.on && proj.lights) {
         level=-1;
-        b=(b & (1u<<B_PLAY)) | HOME_BIT | (bass.preview ? 1u<<B_SEL : 0);
+        b=(b & (1u<<B_PLAY)) | HOME_BIT | (bass_can_set() ? 1u<<B_SEL : 0);
         half=mid=guides=glow=0;
         dim=(1u<<NKEYS)-1u;
         k=bass.keys | keys_note_lights(bass.trk);

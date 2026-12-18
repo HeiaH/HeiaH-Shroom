@@ -1,13 +1,17 @@
-# UX flow D: editing sounds: PRESETS stays in the engine, the LFO type resets, FX opens Insert 1 (PRESETS its
+# UX flow D: editing sounds: EDIT + PRESETS stays in the engine, the LFO type resets, FX opens Insert 1 (PRESETS its
 # effect, each effect's picture), then the sends; a drum key; a kit track's Insert 1
 wait 300
 turn ALGO 1
 tap EDIT
+press EDIT
 turn PRESET 1
+release EDIT
 expect par2.0 0
 wait 60
 shot d02_next_preset.png
+press EDIT
 turn PRESET 10
+release EDIT
 expect par2.0 0
 tap ENV
 turn SELECT 1

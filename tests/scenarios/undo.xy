@@ -17,7 +17,9 @@ release HOME
 expect par2.e1 45
 wait 1200
 param 2 e1 40
+press EDIT
 turn PRESET 1
+release EDIT
 press HOME
 tap REC
 release HOME

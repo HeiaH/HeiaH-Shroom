@@ -2,7 +2,9 @@
 wait 300
 turn ALGO 2
 tap EDIT
+press EDIT
 turn PRESET 3
+release EDIT
 expect par3.0 1
 wait 60
 shot c02_preset.png

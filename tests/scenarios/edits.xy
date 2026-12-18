@@ -321,6 +321,8 @@ tap OCT+
 tapkey w0
 turn PRESET 1
 release SEQ
+expect bassopen 1
+tap SEL
 tapkey w1
 wait 40
 # (SEQ held, OCT+ moves the pattern an octave: step 1 up to 65; the keys still at their own octave, step 2 53)
