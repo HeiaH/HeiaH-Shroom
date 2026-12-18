@@ -2,6 +2,8 @@
 
 **Claude, 18.12.2026.** Idee von HeiaH: Wenn man im Startbild Beat, Bass, Melody oder Harmony wählt, sollen die Tasten sofort klingen. Mit einem Regler durch vorbereitete Starts blättern (Drumgroove, Akkordfolge, Instrumente) und sie vorhören. Status: **Vorschlag, keine Entscheidung, kein Code.** Gehört nicht in 0.4.38 (dort nur 692 B Flash über der Warnschwelle).
 
+> **Stand 18.12.2026 (HeiaH):** Stufe A kommt als Auftrag an Codex nach 0.4.38. Stufe B heißt künftig **Templates** und ist geparkt, bis der Flash es erlaubt. Andere geplante Features haben Vorrang.
+
 ## UX-Bewertung
 
 Die Idee ist richtig. Ein Startbild, das stumm bleibt, widerspricht dem Instrument. Das erste, was man am FM-1 tun will, ist spielen. Heute schluckt das Startbild alle Spieltasten (Befund R5 im [Review](SHROOM-REVIEW-0437.md)). Ich teile die Idee in zwei Stufen, weil sie sehr unterschiedlich viel kosten.
