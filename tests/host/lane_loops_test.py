@@ -11,6 +11,9 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
 REVIEWED = {
+    # Only checks ownership (instrument track and pattern). Never reads val or
+    # indexes by lane.trk. shroom_rhythm.xy keeps a custom slice lane intact.
+    "app/shroom_rhythm.c": {"rh_slot": 1, "rhythm_make": 1},
     "app/cuts.c": {"engine_cuts_room": 1},                       # (a count)
     "app/lcard.c": {"app_card_used": 1},                              # (a track's locks of a sample knob: trk < NTRK and param
                                                                  # < NTP, never cuts (trk past NTRK, param LANE_CUT); lib.xy)

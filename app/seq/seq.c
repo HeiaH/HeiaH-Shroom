@@ -34,6 +34,7 @@
  * chop and ring); the engine gets the union of held and sequenced FX through the sink (and seq_punch_mask per
  * track) and does the rest (wobble, pan). */
 #include "seq.h"
+#include "shroom_rhythm.h"
 #include "../diag.h"
 
 #define NEVER 0xFFFFFFFFu
@@ -3074,6 +3075,15 @@ static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
         pl->arp_to_next = NEVER;
         return;
     }
+    if (!again) {
+        const unsigned cell = pl->arp_cell++ & 15u;
+        if (!(rh_mask(pl->arp_rhythm) >> cell & 1u)) {
+            /* A rest spends a clock, never a pitch, random draw or pan change. */
+            arp_off(s,t,o);
+            pl->arp_to_next = s->playing && !pl->arp_free ? arp_line(s,t,P/2u) : live_less(s,carry+P);
+            return;
+        }
+    }
     range = oct < 1 ? 1 : oct > 4 ? 4 : oct;
     if (pat != 4)                     /* sorted, unless as played */
         for (i = 1; i < n; i++) {
@@ -3269,6 +3279,9 @@ static void step_arp(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint32_
         pl->arp_vel = (uint8_t)vel;
     if (pl->arp_to_next == NEVER) {   /* the arp starts on the step */
         pl->arp_i = 0;
+        /* Short sequenced chords must not keep restarting at a silent cell. */
+        const int rate = arp_speed(s,t);
+        pl->arp_cell = (uint8_t)((s->step_tick ? s->step_tick-1u : 0u) * ARP_DEN[rate] / ARP_NUM[rate]);
         pl->arp_free = 1;
         pl->arp_first = 0;
         pl->arp_to_next = 0;
@@ -3370,6 +3383,7 @@ static void players_follow_par(seq_t *s, const seq_sink_t *o)
         const uint8_t sp = (uint8_t)(arp_speed(s, t) + 1);
         if (sp != pl->arp_sp) {           /* the arp's rate changed (or the transport started): on from the new rate's next
                                            * line. A note due in the next 3 ms plays first, and none follows it sooner */
+            if (!pl->arp_sp) pl->arp_cell = 0;
             pl->arp_sp = sp;
             if (s->playing && pl->arp_to_next != NEVER && pl->arp_to_next > (128u << 8)) {
                 pl->arp_free = 0;
@@ -3692,6 +3706,7 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
             if (pl->arp_to_next == NEVER) {
                 pl->arp_i = 0;
                 pl->arp_free = 0;
+                pl->arp_cell = 0;
                 pl->arp_first = ARP_ARMED;
                 pl->arp_to_next = arp_align(s, t);
             } else

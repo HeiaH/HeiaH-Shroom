@@ -209,6 +209,8 @@ typedef struct {                      /* a player (per track; the arp's clock ru
     uint8_t held[16], nheld;          /* the keys down, in order */
     uint8_t latched;                  /* hold: notes stay */
     uint8_t arp_free, arp_dir;        /* arp_free: 1 a step started it: its notes count from the step, not the beat */
+    volatile uint8_t arp_rhythm;     /* SHROOM rhythm index from the UI, zero passes every clock */
+    uint8_t arp_cell;                /* clock pulses, separate from arp_i (sounding notes) */
     uint32_t arp_i;                   /* the arp's position in its cycle */
     uint8_t arp_note;                 /* sounding arp note, 0 none */
     uint8_t arp_vel;                  /* the last key's velocity: the arp's */

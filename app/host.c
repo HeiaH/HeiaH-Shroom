@@ -518,6 +518,8 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what,"homedepth")) { *got=home.depth; return 1; }
     if (!strcmp(what,"homefocus")) { *got=home.focus; return 1; }
     if (!strcmp(what,"bassopen")) { *got=bass.on; return 1; }
+    if (!strcmp(what,"arprhythm")) { *got=arp_rhythm(sel_trk()); return 1; }
+    if (!strcmp(what,"rhythm")) { *got=ui.pick_rhythm+1; return 1; }
     if (!strcmp(what,"trackrole")) { *got=role_at(sel_trk()); return 1; }
     if (!strcmp(what,"kitpick")) { *got=-1; for (int i=0;i<NFKITS;i++) if (name_is(proj.trk[sel_trk()].name,kit_name(i))) *got=i; return 1; }
     if (!strcmp(what,"role")) { *got=bass.role; return 1; }
