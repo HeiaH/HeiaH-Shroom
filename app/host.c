@@ -2631,7 +2631,7 @@ static int song_cmd(const char *cmd)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     if (!strcmp(cmd, "sprout")) {
-        sprout_frame(clampi(atoi(a), 0, SPROUT_LAST), 1);
+        sprout_frame(clampi(atoi(a), 0, SPROUT_LAST));
         return 1;
     }
     if (song_cmd(cmd))

@@ -61,16 +61,22 @@ assert region("big", (4, 94, 80, 108), "targets") != region("clear", (4, 94, 80,
 assert region("native", (147, 25, 238, 45)) != region("suppressed", (147, 25, 238, 45))
 
 
-# Compare the actual boot output (dirty bands) with the full final redraw.
-garden = [frame("garden", f"f{i:02}") for i in range(19)]
+# Ringflug. Compare the boot output with the independently selected final frame.
+garden = [frame("garden", f"f{i:02}") for i in range(37)]
 assert garden[-1].tobytes() == frame("garden", "boot").tobytes()
 assert len({im.tobytes() for im in garden}) == len(garden)
-assert all(bright(im, 48, 10) for im in garden)
+# The clearing stays open for the wordmark until the camera reaches the ring.
+def letters(im):
+    return sum(bright(im, x, y) for x in range(68, 173) for y in range(108, 129))
+assert letters(garden[28]) < 30 and letters(garden[-1]) > 350
+# All four quadrants contain caps at the end, well outside the wordmark.
+for x, y in [(30, 30), (150, 30), (30, 150), (150, 150)]:
+    assert sum(max(garden[-1].getpixel((i, j))) > 165 for i in range(x, x + 60) for j in range(y, y + 60)) > 500
 def mint(im):
     pixels = im.load()
     return sum(pixels[x, y][1] > 220 and pixels[x, y][0] > 80
                for x in range(63, 177) for y in range(65, 166))
-assert mint(garden[9]) > mint(garden[1]) + 1000
+assert mint(garden[12]) > mint(garden[1]) + 1000
 for box in [(0, 0, 36, 120), (204, 0, 240, 120), (0, 180, 240, 240)]:
     assert garden[-1].crop(box).tobytes() != garden[1].crop(box).tobytes()
 # Physical knob caps. Sample away from text and the rounded corners.
