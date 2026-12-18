@@ -1,5 +1,42 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.43 · Test A · [Auftrag 002](https://github.com/HeiaH/HeiaH-Shroom/pull/28)
+
+[Quellstand für die Gegenprobe](https://github.com/HeiaH/HeiaH-Shroom/tree/bef5eec41af1de21da063bafeb51fa29ce3d8cac) · lokaler Build-Commit `88c97981ce552ffce1f58f9383e4d067aa234130` · Build `FC52308C` · privater Test. Der öffentliche Installer bleibt unverändert.
+
+**Ergebnis.** Der Compiler allein spart bei Standard 3580 B und bei m-card 4164 B. Über der Reserve von 8192 B bleiben 3704 bzw. 6496 B. Entscheidend ist die belegte App-Fläche im Gerät. Die Paketgröße enthält auch Füllbytes.
+
+| Gerät und Messung | App belegt | App frei | SRAM frei / pool_spare | Ressourcen mit Kopf | Hauptstack | IRQ verschachtelt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard 0.4.42 | 589632 | 8316 | 32976 / 1520 | 88896 / 90112 | 5920 | 5612 |
+| Standard 0.4.43 Kontrolle | 589632 | 8316 | 32976 / 1520 | 88896 / 90112 | 5920 | 5612 |
+| Standard 0.4.43 A | 586052 | 11896 | 33136 / 1520 | 88896 / 90112 | 5840 | 5584 |
+| m-card 0.4.42 | 681632 | 10524 | 32696 / 600 | 16272 / 16384 | 10568 | 5748 |
+| m-card 0.4.43 Kontrolle | 681632 | 10524 | 32696 / 600 | 16272 / 16384 | 10568 | 5748 |
+| m-card 0.4.43 A | 677468 | 14688 | 32888 / 600 | 16272 / 16384 | 10508 | 5692 |
+
+Alle Angaben in Byte. Stack statisch abgeschätzt mit `base/tools/stack_depth.py`, Disassembly, ELF, allen optimierten IR-Dateien und `--bound action_run=2`. Grenzen 12288 / 7936 B. Die IRQ-Schätzung sinkt um 28 bzw. 56 B. Die tatsächliche Auslastung am Gerät ist offen. Bei m-card meldet die CPU-Prüfung seit mindestens 0.4.42 dieselben zwei möglichen Risiken bei 64-Bit-Multiplikationen neben Ladebefehlen (`cs_mip_pct`, `d9d_to`). Standard hat keinen solchen Treffer.
+
+### Nachbauen und prüfen
+
+- Für 0.4.42 und die Kontrolle pi32v2 LLVM 23.1.7-3 verwenden, für A [23.1.8-1](https://github.com/jvitkauskas/pi32v2-llvm/releases/tag/pi32v2-23.1.8-1). SHA-256 des geprüften Linux-x64-Archivs `8d013f7bd8491f7328cb08789554fac22fdd7e6a43b58513aa7281c6c7c9e198`. Nur Version und Prüfsumme in `release.yml` geändert. `pr.yml` liest beide dort aus. Startdaten weiter LZMA, `base` weiter `72e48cb`. Alle Compileroptionen, Audio, Bedienung und Projektformat wie zuvor.
+- Am verlinkten Quellstand vor dem Registereintrag je Compiler `FM1B_OPEN_TC` auf dessen bin-Verzeichnis setzen, `FM1B_OPT_IR=1` exportieren und `sh build.sh --release 0.4.43` bzw. `sh build.sh --card --release 0.4.43` ausführen. Ausgaben getrennt sichern. Die Kontrolle trägt dieselbe Kennung wie A und wird ausschließlich zur Messung verwendet.
+- 0.4.42 für beide Geräte aus den damaligen Quellen neu gebaut. ELF, Ressourcen und FWSC stimmen bytegenau mit den archivierten Dateien überein. 17 Tabellen zu Kits, Presets, Harmony und Schriften sowie die Ressourcen stimmen jeweils über alle drei Messungen überein.
+- Beide Paketwechsel 0.4.42 → A in der Update- und Loader-Simulation bestanden. Eingebettete Firmware und Ressourcen mit den Originaldateien verglichen. Beide Installer und alle vier Einstiege im Webemulator in Chromium geprüft.
+- `sh tests/run_tests.sh` hat alle 282 Prüfungen bestanden, darunter 227 Szenarien. Keine Prüfgruppe übersprungen. `sh tests/card/run.sh` und alle sieben Prüfungen der Versionsverwaltung bestanden.
+- Im Rechner-Test sind alle 1603 DSP-Referenzen unverändert. Host-Binary und WebAssembly des geprüften Webpakets stimmen bytegenau mit dem Gesamtlauf überein. Dm → G → C im Emulator eingegeben und Dm im Conductor geprüft. Diese Tests messen keine Audiolast des FM-1.
+
+### Pakete und nächster Schritt
+
+| Variante | Kennung | SHA-256 der FWSC |
+| --- | --- | --- |
+| Standard | `FM-1_10000443` | `d2edd59de5e70888acf5c1014ce62948562aeec7fda84fb1bede3eacaf80b4d1` |
+| m-card | `FM-1_16000443` | `ae4640fd638f240bd5172f23b4838b84fc3442e57c8ef3681389cb0b2f062b84` |
+
+**Am Gerät offen.** Backup exportieren, Test A installieren, Startauswahl prüfen. In einem dichten Projekt mit acht Spuren etwa eine Stunde spielen, Scene-Wechsel und DROP auch mit externer Clock prüfen. Audiolast und mögliche Aussetzer mit 0.4.42 vergleichen. Der Ringflug aus der Prüfliste wurde bereits in 0.4.34 entfernt.
+
+**Stufe B bleibt bis zu HeiaHs OK zurückgestellt.** Die Paket-ID kodiert nur Ziffern. Deshalb heißt A auf dem Gerät 0.4.43. Ein Suffix allein würde bei einem weiteren Build die Kennung wiederverwenden. Nächste freie Nummer im Register ist 0.4.44. Für Stufe B und Auftrag 003 vorab getrennte Nummern festlegen.
+
 ## Codex · 0.4.42 · Harmony Build pro Scene und COND
 
 [Quellstand für Claude](https://github.com/HeiaH/HeiaH-Shroom/tree/89d48e55d9b106528f0342764e5a4ae0d1df0929) · privater FM-1-Testbuild aus `95c0c0052c6855b0a9cf9822b9f3dc550fbe31f6` · Build `4B9E02ED`. Der öffentliche Installer bleibt unverändert. Die nächste freie Kennung ist 0.4.43.
