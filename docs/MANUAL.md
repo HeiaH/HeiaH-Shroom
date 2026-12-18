@@ -228,8 +228,9 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | **PRESETS** | Steps to the next item of whatever the page shows: a preset, a drum key, an effect (it stops at the list's first and last), a pattern, a drum sound, a scene. On the MOD track's Lanes page, it steps the lane to its next shape. |
 | **KNOB 1–4** | Set the four values at the bottom of the screen. Hold **HOME** and turn one to put it back to its default (see below). |
 
-Hold any button except **HOME** for a second to see a card that explains it. The two lines at the bottom of the screen always say
-what each control does on the page you're on.
+The two lines at the bottom of the screen always say what each control does on the page you're on. In SHROOM the
+LOOM-8 help cards are gone (from 0.4.39): holding a button alone for a second does nothing, and letting go does not count as a tap.
+Hold **HOME** for the map of shortcuts, and hold **SEQ** on Steps for its gestures (see the SHROOM handbook).
 
 To put a knob back to its default, hold **HOME** and turn it on a sound, effect or mix page. A master filter goes to off, a pan to the center, an effect's knob to that effect's own starting value, a sound's knob to the engine's, and a master value to a new project's. The screen and the screen reader say the new value ("melodic off"). The knobs on Steps, Bar, Arrange, Song, the MOD pages and the lists don't reset. There, the knob turns as usual, and on Arrange, **KNOB 1** keeps setting the tempo in tenths. With a step held, **HOME** doesn't reset its locks. To clear them, hold **SEL** and turn the knob.
 
@@ -291,8 +292,6 @@ These settings belong to the FM-1, not to the project. Every project you load or
 Short messages cover the header for a moment. An **i** is news, and a **✓** means something is done. An arrow
 means an undo or a redo. A **?** on red is a question, waiting for you to press **SEL** or **HOME**. A **!** means
 LOOM-8 couldn't do something, and the message tells you why.
-
-<img src="img/screen-card.png" width="240" alt="SEQ held alone for a second: a card explaining the Steps page; let go and nothing changes" title="A help card">
 
 ### The tracks
 
