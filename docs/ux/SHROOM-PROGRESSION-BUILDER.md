@@ -51,3 +51,31 @@ Die Klaviatur beginnt bei F3. In PLAY ist W5 das C. Im Builder ist W1 die I, una
 2. **Akkordtypen** im ersten Schritt nur leitereigene Dreiklänge, oder gleich Septakkorde und sus? Empfehlung: Dreiklang und 7 zuerst, Rest später.
 3. **Dauer pro Akkord** fest (ein Takt) oder pro Akkord einstellbar (K4)? Empfehlung: Standard ein Takt, K4 optional.
 4. Soll eine gebaute Folge **direkt laufen** (PLAY auf Build spielt sie im Loop), oder nur über die Kette?
+
+## Abgleich mit Codex-Entwurf 2 (18.12., nach 0.4.39)
+
+HeiaH hat entschieden: **Stufe halten + Platz tippen** statt Bestätigung über SEL. Das passt zur Griffgrammatik (wie „Step halten + Taste“) und spart einen Tastendruck. Freie Plätze pulsieren = „pulsiert = nächster Druck“, gespielter Akkord hell = „hell = hier bist du“. Beides stimmt mit der Lichtsprache überein.
+
+| Punkt | Entwurf 2 | Stand |
+| --- | --- | --- |
+| 1 Begriffe | „Akkorde oder Folgen triggern“ auf W9–W16 | **offen.** Ein Platz enthält genau einen Akkord. Die acht Plätze zusammen sind die Folge. Ganze Folgen (heute „Baustein“) gehören nicht auf dieselben Tasten. |
+| 2 Unterseite | W9–W16 werden Plätze, Add/Set/Del/Key/Move/Chain/Off/Hear wandern in eine „EDIT-Ansicht“ | **teilweise.** Akzeptabel, wenn der Builder die Harmony-Seite *ist* und die EDIT-Ansicht klar benannt ist (EDIT-Taste = Bearbeiten, Kopfzeile zeigt BUILD/EDIT). Dann muss es genau zwei Zustände geben, nicht drei. |
+| 3 Griffe | Halten+Tippen, belegt = „Ersetzen vorbereiten“ | **ändern:** belegten Platz sofort ersetzen, HOME+REC macht rückgängig (H8: Bestätigung nur bei Datenverlust ohne Undo). Ein Vorbereitungszustand wäre ein dritter Modus. Leeren = HOME+W5 wie überall. |
+| 4 Position ≠ Tonhöhe | nicht erwähnt | **offen.** W1 = I (nicht C). Display zeigt Stufe + Name („ii · Dm“), Kopfzeile die Tonart. |
+| PLAY | „PLAY gesamte Progression“, im PLAY-Modus Folgen zum nächsten Takt | **klären:** PLAY bleibt Transport. Läuft der Transport, spielt die Folge in Schleife. Folgen wechseln zum Takt = später (Ketten, B-Liste). |
+| 5 Flash | 8,252 B frei | Browser zuerst ist richtig. Firmware erst nach A2 (Namenslisten) oder anderem Gewinn. |
+
+### Screenshots 0.4.39 (img-0439)
+
+- **harmony-w2.png:** Die gehaltene Taste ist richtig orange (K4-Farbe = Harmony). Aber das Feld „HOME + W2“ liest sich wie ein Griff, der gedrückt werden muss. Im Startbild hält man nur W2. Vorschlag: nur „W2“ bzw. „ii · Dm“ anzeigen.
+- **builder.png:** Kopf, Kappenfarben und Knopfbeschriftungen stimmen. Drei Punkte: (a) Die Plätze heißen 1–8, die Tasten sind W9–W16. Im Builder sollten die Plätze auf der Tastatur rechts liegen und so beschriftet sein (oder eine Mini-Tastatur zeigen). (b) Die Zeile „9 Add … 16 Hear“ belegt genau die Tasten, die Entwurf 2 neu vergibt. Das ist der Konflikt aus Punkt 2. (c) Dm7 G7 Cmaj7 oben ist die gewählte Vorlage, nicht die Folge. Wer sie in Plätze übernehmen will, braucht einen Griff (Vorschlag: SEL = Vorlage in die Plätze kopieren, mit Undo).
+
+### Urteil
+
+**Ja, Codex soll den Browser-Prototyp so bauen**, mit vier Festlegungen vorab:
+1. Platz = ein Akkord, acht Plätze = Folge. Keine ganzen Folgen auf W9–W16.
+2. Zwei Zustände: BUILD (Standard, W1–W8 Stufen, W9–W16 Plätze) und EDIT (bisherige Aktionen), umgeschaltet mit EDIT, in der Kopfzeile sichtbar.
+3. Belegten Platz sofort ersetzen, Undo statt „Ersetzen vorbereiten“.
+4. Display zeigt „ii · Dm“; PLAY = Transport, Folge läuft in Schleife.
+
+Prüffälle für den Prototyp: Stufe ohne Platz = nur hören, nichts schreiben; zwei Plätze tippen während einer Stufe = beide belegt; Stufe loslassen vor Platz = nichts; voller Builder = kein Puls; Undo nach Ersetzen stellt den alten Akkord her.
