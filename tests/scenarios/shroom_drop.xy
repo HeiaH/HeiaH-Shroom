@@ -1,5 +1,4 @@
 wait 300
-splashshot shroom.png
 projnew
 bpm 120
 scenedef 1 1 1 1 1 1 1 1 1

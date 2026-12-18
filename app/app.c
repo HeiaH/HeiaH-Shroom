@@ -75,7 +75,7 @@ void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, i
     plat_lights(buttons, keys, dim, dim_keys & ~keys, glow || dim_keys || dim ? 1 : 0);
 }
 
-/* what the resource region holds (res.c), found again: before the splash, and by app_ui_init (the installer may have
+/* what the resource region holds (res.c), found again: before app_init, and by app_ui_init (the installer may have
  * written the region since: it stops the sound first, and starts the screen again after) */
 static void res_load(void)
 {
@@ -737,11 +737,16 @@ void app_redraw(void) { ui_redraw(); }
 #endif
 int app_sysex(const uint8_t *p, uint32_t n) { return smp_frame(p, n); }
 
-#include "shroom_splash.c"
+/* Keep APP_SPLASH to suppress fm1-base's fallback title. lcd_init already
+ * cleared the screen. Load resources before engine startup without drawing or waiting. */
+void app_splash(void)
+{
+    res_load();
+}
 
 #if LOOM_CARD
 /* (fm1-base clib_scan, as it goes) the card's samples folder being read or its list sorted: the screen says so, five
- * times a second at most, in the splash's colours (at boot the theme is not read yet); the page drawn again after */
+ * times a second at most, in monochrome (at boot the theme is not read yet); the page drawn again after */
 void app_card_scanning(uint32_t files, int sorting)
 {
     static uint32_t last;

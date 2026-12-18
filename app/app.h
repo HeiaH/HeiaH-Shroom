@@ -198,7 +198,7 @@ void app_input_only(void);
 void app_tick(void);
 void app_say(const char *a, const char *b);
 #define APP_BTDEV                       /* Bluetooth MIDI devices (fm1-base lib/btdev.h): GLO's BT DEVICE list (bt.c) */
-#define APP_SPLASH                      /* SHROOM boot animation */
+#define APP_SPLASH                      /* suppress the platform title at startup */
 void app_splash(void);
 #define APP_REDRAW                      /* the screen mirror lost a part (or a viewer came): every band again */
 void app_redraw(void);

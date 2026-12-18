@@ -1,11 +1,10 @@
 # The resource region there, missing and there again (fm1-base device/res.c, app/res.c): the biggest letters (the
-# splash, titles, readouts) and large type, with words on the list for large type while they are missing; jacquard's
+# titles, readouts) and large type, with words on the list for large type while they are missing; jacquard's
 # wavetables, its Engine page saying when they are missing, its note sounding either way
 wait 300
 expect bigface 1
 expect wavetables 1
 expect large 0
-splashshot splash.png
 large 1
 expect large 1
 expect bigface 1
@@ -20,7 +19,6 @@ reboot
 wait 300
 expect bigface 0
 expect large 1
-splashshot splash_missing.png
 tap GLO
 wait 100
 expect rowval LARGE_TYPE on_(reinstall)

@@ -1,5 +1,9 @@
 # Exercise the startup footer past the reported 4.7 s crash and 30 s boot guard.
+# The cold boot hook leaves the cleared display untouched. Resources still load.
+expect splash_lit.0.239 0
 wait 400
+expect bigface 1
+expect wavetables 1
 projnew
 tap SEQ
 expect page Steps
