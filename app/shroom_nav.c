@@ -211,6 +211,18 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
     uint32_t btn=*buttons &= ~home.buttons;
     uint32_t keys=*notes &= ~home.keys;
     uint32_t down=btn & ~ui.btn, fresh=keys & ~ui.keys;
+    /* SEL confirms on release. HOME cancels. Ignore unrelated gestures while
+     * the preview owns the display, especially REC, SAVE and octave turns. */
+    if (ui.ask && ui.ask_yes==quick_apply) {
+        uint32_t allow=HOME_BIT;
+        if (!(btn & HOME_BIT)) allow|=(1u<<B_SEL)|(1u<<B_PLAY);
+        home.buttons|=down & ~allow;
+        home.keys|=fresh;
+        btn=*buttons &= ~home.buttons;
+        keys=*notes &= ~home.keys;
+        down&=btn;
+        fresh=0;
+    }
     int start=(down & HOME_BIT)!=0;
     /* A pending slot key saves on release. HOME cancels this gesture even
      * when SAVE itself was already released. Never re-evaluate a slot after
@@ -294,6 +306,10 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
     if (!other)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
+    if (!other && fresh) {
+        for (int i=0;i<4;i++)
+            if (fresh==(1u<<(i==3 ? WHITE_K[4] : BLACK_K[8+i]))) { quick_edit(i); return 1; }
+    }
     if (!other && fresh)
         for (int t=0;t<NTRK;t++)
             if (fresh==(1u<<BLACK_K[t])) { home_track(t); return 1; }

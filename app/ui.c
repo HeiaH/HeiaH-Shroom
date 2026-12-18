@@ -861,6 +861,18 @@ static void do_undo(int redo)
         return;
     }
     switch (undo.kind) {
+    case U_QUICK_SCENE: {
+        int n=undo.n;
+        if (!undo.u.a.scene[0].used && (n==cur_scene() || seq.cue==n)) {
+            say_no("UNDO","leave scene first");
+            return;
+        }
+        swap_bytes(&pats.scene[n],&undo.u.a.scene[0],sizeof(scene_t));
+        swap_bytes(&pats.scene_mod[n],&undo.rsv,1);
+        if (n==cur_scene()) engine_scene(n,playing()?SCENE_BAR:SCENE_NOW);
+        num_s(n+1,s_cat(t,"scene "));
+        break;
+    }
     case U_RHYTHM: {   /* Keep both patterns, swap only this scene's selection. */
         if (cur_scene()!=undo.n || pat_none(undo.trk)) {
             say_no("RHYTHM","return to scene");
@@ -5913,6 +5925,7 @@ static void after_load(void)
     engine_tempo(proj.tempo_x10);
     engine_groove(proj.groove);
     undo.valid = 0;
+    quick_clip.kind=0;
     smv.on = 0;                                  /* (another project: nothing moved, ROTATE's count 0) */
     rot_c = 0;
     for (int q = 0; q < NQUART; q++)
@@ -6457,6 +6470,7 @@ static void save_key(int k)
     act_save_slot(w);
 }
 #include "shroom_bass.c"
+#include "shroom_edit_ops.c"
 #include "shroom_nav.c"
 
 static void input(void)
@@ -7063,7 +7077,7 @@ static void leds(void)
         glow=half=mid=k=0;
         level=-1;
         b=(b & (1u<<B_PLAY)) | HOME_BIT;
-        dim=home_tracks();
+        dim=home_tracks() | quick_lights();
         for (int j=0; j<4; ++j)
             if (!home_blocked(HOME_BACK+j,home_instrument())) dim |= 1u<<WHITE_K[j];
         for (int j=0; j<=B_SEQ; ++j)
@@ -7097,6 +7111,11 @@ static void leds(void)
         half=mid=guides=glow=0;
         dim=(1u<<NKEYS)-1u;
         k=bass.keys | keys_note_lights(bass.trk);
+    }
+    if (ui.ask && ui.ask_yes==quick_apply && proj.lights) {
+        k=mid=half=dim=guides=glow=0;
+        level=-1;
+        b=(b & (1u<<B_PLAY)) | HOME_BIT | (1u<<B_SEL);
     }
     loom_lights(b,k,glow,(dim|mid)&~k,proj.lights!=0,level,guides);
     plat_lights_mid(half,mid&~k);
@@ -7867,6 +7886,7 @@ static void speak_dump(void)
 void ui_init(void)
 {
     bass.on=0;
+    quick_clip.kind=0;
     memset(&home, 0, sizeof home);
     home.start=start_pending;
     start_pending=0;  /* restoring or reconnecting USB must not relaunch the guide */

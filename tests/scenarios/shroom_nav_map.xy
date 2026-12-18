@@ -177,7 +177,8 @@ wait 750
 release HOME
 wait 100
 expect homepanel 895
-expect dimleds 173439
+# New in 0.4.37: B9 copy, B11 duplicate, W5 clear. Paste stays dark.
+expect dimleds 34776575
 tapkey b4
 expect trk 5
 press HOME

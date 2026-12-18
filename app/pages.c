@@ -475,7 +475,7 @@ static const char *list_title(void);                /* (below: the list's name, 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
-enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM };
+enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE };
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -9343,6 +9343,7 @@ static void draw_main(int trk)
         return;
     }
     if (ui.ask) {
+        if (ui.ask_yes==quick_apply) { quick_draw(); return; }
         if (begin_main(hash_s(hash_tag(0x41534b), ui.ask_q))) {
             text_fit(10, 28, &FONT_B, ui.ask_q, 220, K_TEXT);
             text_c(120, 66, &FONT_B, "SEL yes   HOME no", K_NOW);
