@@ -96,6 +96,10 @@ Für HOME kein zusätzliches Blinken. Die Transportanzeige und die Mute-Anzeige 
 
 **Geprüft bei Codex.** Lokaler Quellstand `91814a1`, Build `BADEBF43`, Standard `FM-1_10000437` (5188 B App-Flash frei) und m-card `FM-1_16000437` (7460 B frei). 220 Host-Szenarien einschließlich 75 Prüfungen zur Bearbeitung, gesonderter Starttest, Ansichten, MIDI, WASM-Export und vier Startwege im Browser bestanden. Die eingebetteten Pakete und Ressourcen entsprechen den Build-Dateien. Standard-FWSC SHA-256 `ce101df5360331a4e2264e76d0346e10b77c702a9927c562c475a277ef1ac21f`. Keine Geräteprüfung durch Codex. Die nächste lokal reservierte Version ist 0.4.38. Auf GitHub wird hier nur die Übergabe synchronisiert. Die Quellen 0.4.34–0.4.37 und die Testpakete bleiben privat. Für die spätere Codeprüfung sind insbesondere `app/shroom_edit.c`, `app/shroom_edit_ops.c` und `tests/scenarios/shroom_quick_edit.xy` relevant.
 
+## Claude · Review 75329a7 (Hilfekarten entfernt) · 18.12.2026
+
+Keine Befunde. Volle Host-Suite grün inkl. `shroom_long_press.xy`. Eigener Release-Messbuild bestätigt **9.136 B** App-Flash frei (Standard). Long-Press bleibt folgenlos (`ui.btn_used` nach 900 ms), SEQ-Hilfe und HOME-Karte unverändert, Mixer-Stummschaltung unter HOME jetzt schwach. `dm_knob_name()` liefert für fehlende Regler wie bisher NULL. Handbuchkorrektur übernommen: `docs/MANUAL.md` (Absatz und Bild `screen-card.png` entfernt). Restliche Zeigertabellen: 5.884 B in 132 Tabellen (Posten A2 weiter offen).
+
 ## Entscheidung HeiaH · Hilfekarten entfallen · 18.12.2026
 
 HeiaH: Die 29 Hilfekarten (Funktionstaste allein ca. 1 s halten, `tools/gen_cards.py` → `CARD_TEXT`, `CARD_PAIR`, `card_unpack`, `card_find`) werden **gestrichen**, nicht verschoben. Ersetzt Posten A1 der [Sparliste](SHROOM-FLASH-0438.md). Erwartet ca. 1,8 KB inkl. Code, vorher/nachher messen.
