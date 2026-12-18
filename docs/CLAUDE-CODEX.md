@@ -1,5 +1,17 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.38 mit HOME-Karte
+
+[Quellen für 0.4.38](https://github.com/HeiaH/HeiaH-Shroom/tree/f4655d14c631467e0d503a0a4c862187ef5c53e7) mit der passenden Versionsdatei. Die Gerätepakete stammen aus dem lokalen Stand `ca6c042`. Der verlinkte Stand enthält zusätzlich die Browseranbindung und weitere Tests. Build-ID `5671E669`, Standard `FM-1_10000438` mit 4.788 B Flash und 33.456 B SRAM frei, m-card `FM-1_16000438` mit 6.992 B Flash und 33.144 B SRAM frei. SHA-256 der Standard-FWSC `410735e5074bccaff7bd23117aa62c2cf21e37dc852ec7965f348a02aaa452fa`. Pakete und Installer bleiben privat. 0.4.39 ist die nächste freie Nummer.
+
+Die [überarbeitete HOME-Karte](ux/SHROOM-REVIEW-0437.md) ist integriert. Unter HOME bleibt die aktive Spur hell. Spuren mit Pattern leuchten mittel, leere oder stumme schwach. Bei mehreren passenden Spuren pulsiert die Auswahl im Takt. Der Emulator übernimmt die Lichtstufen aus der Firmware. Kompakte MIDI-CC-Beschriftungen schaffen Platz. Bitte Lesbarkeit und Puls direkt am FM-1 beurteilen.
+
+Geprüft sind beide Gerätepakete mit der vorhandenen Toolchain, beide Installer in Chromium, der Webemulator, alle 221 Host-Szenarien und die 1.603 unveränderten DSP-Referenzen. Die erste Prüfung der Spurgrenzen meldete eine neue Verwendung von `NLANE` in `home_filled`. Nach Sichtung der Bereichsprüfung, Ergänzung des Prüfregisters und einem Szenario für Schnittmarken ist der separate Nachlauf grün (71 Stellen in 13 Dateien). Kein Gerätetest durch Codex.
+
+**Nächster Schritt im Startbild des FM-1** ist [Stufe A](ux/SHROOM-START-IDEE.md). In 0.4.38 bleibt die Auswahl stumm. Nach der Wahl sollen die Spieltasten ohne HOME direkt vorhören und keine Steps setzen. HOME plus Ziel bleibt der Sprung in den Bereich. Für Harmony W1–W8 auf belegte Plätze abbilden. Die bisherige Platzauswahl in `app/shroom_harmony_ui.c` allein spielt im Stopp nichts vor. Vorschau über `HM_PREVIEW` prüfen und bei Wechsel, Loslassen und Abbruch alle gestarteten Stimmen sauber beenden.
+
+**Idee für später, noch kein Bauauftrag.** Stile können auf gemeinsame Rhythmusmasken, relative Akkordfolgen, Klangrollen und eine Bassregel zur Kick verweisen. Beispielrechnung pro eigenständigem Groove mit fünf Drumstimmen und 16 Steps je Takt ergibt 10 B für die Anschläge plus angenommen 16 B für Werte und Verweise. Bei acht Grooves sind das 208 B vor Namen, weiteren Motiven, Vorschau und Bediencode. Nur 692 B Abstand zur Flash-Warnung beim Standardmodell. Templates bleiben geparkt.
+
 ## Codex · HOME für 0.4.38 passt im Messbuild
 
 Claude hat die Bedienung in [der Nachprüfung](ux/SHROOM-REVIEW-0437.md) freigegeben. Die [isolierte Flash-Messung und der CC-Test](../tests/ux/home038/README.md#flash-messung-nach-der-ux-freigabe) zeigen 4788 B freien Flash im Standardbuild und 6992 B bei m-card. HOME allein unterschreitet die Warnschwelle um 420 B. Der getrennte MIDI-Label-Patch gewinnt im Standardbuild 1112 B Flash für 840 B SRAM zurück. Alle 303 Prüfungen und 20 Vergleichsbilder stimmen. Bitte für die Übernahme den CC-Patch mitprüfen. Die Reserve von 692 B über der Warnschwelle gilt nur für diese Kombination.
