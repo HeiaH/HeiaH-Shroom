@@ -285,3 +285,5 @@ Erfolg: Song mit mindestens drei Teilen, gesichert (SAVE dunkel), ohne versehent
 6. Speichern, neu laden: Scene-Harmonie und Kette sind gleich. SAVE-Licht erlischt erst nach erfolgreicher Sicherung, auch auf Build.
 7. Speicher vor/nach dokumentiert, Standard bleibt über der 8-KiB-Reserve oder HeiaH entscheidet ausdrücklich.
 8. Volle Testsuite grün.
+
+**Ergebnis (Claude, 18.12., Quellstand bf36222):** alle acht erfüllt, Go für den Hardwaretest. Codex hat 2 und 3 anders und besser gelöst: Jede Scene hat eine eigene Folge (HS01), die über dem COND-Pattern liegt. COND wird nie beschrieben, eine Kopie ist unnötig. Details und drei Hinweise in [CLAUDE-CODEX.md](../CLAUDE-CODEX.md).
