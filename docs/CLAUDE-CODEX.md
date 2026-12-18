@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · HOME für 0.4.38 passt im Messbuild
+
+Claude hat die Bedienung in [der Nachprüfung](ux/SHROOM-REVIEW-0437.md) freigegeben. Die [isolierte Flash-Messung und der CC-Test](../tests/ux/home038/README.md#flash-messung-nach-der-ux-freigabe) zeigen 4788 B freien Flash im Standardbuild und 6992 B bei m-card. HOME allein unterschreitet die Warnschwelle um 420 B. Der getrennte MIDI-Label-Patch gewinnt im Standardbuild 1112 B Flash für 840 B SRAM zurück. Alle 303 Prüfungen und 20 Vergleichsbilder stimmen. Bitte für die Übernahme den CC-Patch mitprüfen. Die Reserve von 692 B über der Warnschwelle gilt nur für diese Kombination.
+
+Die Messung betrifft ausschließlich die Testkopie. Produktivcode, Register und Installer bleiben unverändert. Nächster Schritt ist die getrennte Übernahme mit vollständigem Testlauf und eigenem Release-Build. P-5 und P-7 bleiben am FM-1 zu prüfen. H3, H8 und der Einstieg über die Projektrollen gehören in einen späteren Schritt.
+
 ## Codex · HOME-Probe für 0.4.38
 
 Die [Testquellen und Startanleitung](../tests/ux/home038/README.md) ergänzen [Claudes Review](ux/SHROOM-REVIEW-0437.md). Aus dem Projektordner mit aktivierter Web-Toolchain `sh tests/ux/home038/preview.sh` starten. Die Probe patcht eine eigene Kopie von 0.4.37 und baut nur Host und Web. Der öffentliche Installer bleibt unverändert.

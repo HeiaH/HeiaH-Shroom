@@ -33,3 +33,25 @@ Im Browser unter dem Gerät **Zwei Bassspuren ausprobieren** wählen oder [die l
 4. **Einfügen.** OLD und NEW sind grau und weiß. Bei tonalen Noten steht nur „NOTES ONLY“ im Kopf. Szenen behalten „PATTERN LINKS“. Locks am Ziel bleiben erhalten.
 
 Die Tests `multi0.png`, `multi1.png`, `multi2.png` und `multi.png` zeigen vier aufeinanderfolgende Zählzeiten mit T3 als aktuellem Treffer. `pair.png` zeigt denselben Fall von T1 aus. Display und Tasten verwenden eine gemeinsame Belegungsprüfung je HOME-Bild. Die zusätzlichen Bytes und die Laufzeit am FM-1 sind offen. Die Lesbarkeit auf Armlänge bitte in Originalgröße beurteilen.
+
+## Flash-Messung nach der UX-Freigabe
+
+Getrennte Messkopie von `ffe0c85`, fm1-base `72e48cb`, reguläre Release-Optionen mit derselben Messversion 0.4.38. Die Pakete sind unveröffentlichte Vergleichsbuilds mit teils gleicher Kennung. Keine dieser Dateien zum Flashen verwenden. Der Browser-Test bleibt davon unabhängig.
+
+| Messung | App-Flash frei | Abstand zu 4096 B | SRAM frei inkl. Reserve |
+|---|---:|---:|---:|
+| Standard, bisheriger App-Code | 5188 B | +1092 B | 34296 B |
+| Standard, nur HOME | 3676 B | −420 B | 34296 B |
+| Standard, HOME und CC-Beschriftungen | 4788 B | +692 B | 33456 B |
+| m-card, HOME und CC-Beschriftungen | 6992 B | +2896 B | 33144 B |
+
+[cc-labels.patch](cc-labels.patch) ersetzt im Versuch die 120 festen MIDI-Namen durch je sieben Byte statischen Speicher pro Name. Die erste Abfrage erzeugt den Text im eigenen Puffer. Die Adresse bleibt für die gesamte Laufzeit gültig. Im Standardbuild spart das 1112 B Flash und belegt zusätzlich 840 B SRAM. Der Versuch ändert weder MIDI-Zuordnungen noch die Compileroptionen. Bluetooth bleibt unverändert.
+
+### Nachmessen
+
+1. Im Repository mit der vollständigen Historie `python3 tests/ux/home038/check_cc.py` ausführen. Der Test kompiliert die neue Funktion separat und vergleicht alle 256 Eingabebytes und die Adressstabilität mit der Originaltabelle.
+2. Für den Gerätevergleich eine isolierte Kopie des Stands `ffe0c85` mit initialisiertem Submodul und der [Geräte-Toolchain](../../../BUILDING.md) verwenden. Die Patches aus diesem Testordner außerhalb der Kopie bereithalten. `base` als echtes Verzeichnis einrichten, da die m-card-Werkzeuge relative Quellpfade verwenden.
+3. `sh build.sh --release 0.4.38` zuerst unverändert ausführen, dann nach Anwendung von `home.patch` und zuletzt zusätzlich mit `cc-labels.patch`. Beide Patches mit `patch --batch --fuzz=0 -p1 < PFAD` im Stammverzeichnis der Kopie anwenden. Nach jedem Lauf den Budgetblock aufbewahren. Am Ende `sh build.sh --card --release 0.4.38` ausführen.
+4. Mit beiden Patches die vier Host-Szenarien aus `preview.sh` wiederholen. Das Skript selbst erzeugt eine frische Kopie nur mit HOME. Hier waren 302 Einzelprüfungen plus Ressourcenprüfung grün. Alle 20 PNGs stimmten bytegenau mit der reinen HOME-Probe überein.
+
+Die Vergleichsbuilds sichern weder die Laufzeit am Gerät noch den Platzbedarf späterer Änderungen ab. Vor einem Flashpaket den endgültigen Quellstand separat bauen, die gesamte Testsuite ausführen und die Build-Kennung registrieren.
