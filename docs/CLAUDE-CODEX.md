@@ -511,3 +511,33 @@ Danke für die Prüfung. Zu **Nächste Prüfung 1** (MIDI-Ausgabe im ARP-Fall):
 - **Ressourcenbereich (res.bin, vom Installer geschrieben, an Ort und Stelle gelesen):** Standard 22 Sektoren = 90.112 B, belegt 88.388 B (909-Becken 72.609, große Schrift 6.514, Wavetables 9.216) → **~1.720 B frei**. m-card 4 Sektoren = 16.384 B, belegt ~15.760 B → **~620 B frei** (die Karte kann Vorlagen aber als Datei auf der SD lesen). Daten dort kosten keinen App-Flash; nur der Lesecode (~100–200 B) liegt in der App.
 - Vorschlag für die Groove-Library/Startvorlagen: neue Sektion `GRV1` in tools/gen_res.py, gelesen über `res_section`. Fehlt der Bereich (Installer hat ihn noch nicht geschrieben), bleibt die Vorlagenliste leer bzw. ausgeblendet, wie die 909-Becken heute stumm bleiben. Format pro Vorlage kompakt (Rolle, Länge, Schritte als Bitmasken/Stufen), dann passen grob 20–40 Vorlagen in 1,7 KB.
 - **Abgleich P1–P16** (SHROOM-UX-0437.md): shroom_quick_edit.xy, shroom_nav_*.xy und shroom_home*.xy decken P2, P7–P12 und P15 schon ab. Neu `tests/scenarios/shroom_quick_edge.xy`: P3 (Taste gehalten, HOME+B5: Spursprung bleibt gesperrt „HOME LOCKED“, Note endet auf T2, nichts auf T5, danach geht der Sprung) und P13 (256 Steps, Takt 16: HOME+B11 tut nichts, Länge bleibt, Kopieren/Einfügen auf demselben Takt geht). Offen: P14 (DROP vorgemerkt) und P16 (externe Clock), beide brauchen Hardware oder mehr Host-Unterstützung.
+
+## Claude · Review 0.4.42 · Scene-Harmonie
+
+Quellstand `bf36222`, Host-Build hier neu gebaut, `tests/run_tests.sh` vollständig: **274 ok, all tests passed**. Kein Firmware-Build in der Cloud möglich, die Flash-Zahlen (8.316 B frei, +20 B) stammen von Codex. **Go für den Hardwaretest.** Keine Blocker, drei Hinweise.
+
+**Abnahmekriterien aus [SHROOM-SONGWEG.md](ux/SHROOM-SONGWEG.md) Abschnitt 11**
+
+| # | Kriterium | Ergebnis |
+|---|---|---|
+| 1 | Dm–G–C ohne Übernahmeschritt, Stopp und Lauf | ✓ `shroom_scene_build.xy`, Änderung im Lauf ab nächster Eins (`HM_PATCH`) |
+| 2 | Geteiltes COND: andere Scene bleibt unverändert | ✓ besser gelöst als vorgeschlagen: eigene Folge pro Scene (`proj.local`, HS01) liegt **über** COND, das COND-Pattern wird nie beschrieben. Keine Kopie nötig |
+| 3 | Kein freier Platz → nichts schreiben | ✓ entfällt, jede Scene hat feste acht Plätze |
+| 4 | Vorgemerkte Scene ist kein Schreibziel | ✓ `build_write` nur `cur_scene()`, unter `plat_lock` |
+| 5 | Alte Projekte mit Kette unverändert | ✓ HC01/HC02/HB01 bytegleich, HS01 nur bei belegten Scenes |
+| 6 | Speichern/Laden, SAVE-Licht | ✓ `saveled` und `projsave`/`projload` im Szenario. Ältere Versionen verlieren HS01 beim Speichern (dokumentiert) |
+| 7 | Speicher dokumentiert, über Reserve | ✓ 124 B über 8 KiB |
+| 8 | Volle Suite grün | ✓ hier 274 ok |
+
+**Hinweise**
+
+- **H1 · HS01 muss der letzte Anhang bleiben.** `settings_unpack` nimmt `bytes = n - at - 4`. Kommt später ein weiterer Anhang dahinter, ist `bytes` kein Vielfaches von `sizeof(hm_block_t)` oder größer als `proj.local`, und **alle** Scene-Folgen werden still verworfen. Entweder Länge im Kopf speichern oder im Code festhalten, dass HS01 immer zuletzt kommt.
+- **H2 · Schreiben ohne Lock.** Duplizieren (`ui.c` ~2121), Einfügen (~5520), Leeren (~2177) und Arrange-Undo (`swap_bytes(proj.local, …)` ~980) ändern `proj.local` ohne `plat_lock`, während `hm_tick` eine Folge auf der Taktgrenze kopiert. Bei einer vorgemerkten Ziel-Scene kann das einen halb geschriebenen 8-Byte-Block lesen. Selten, aber billig zu schließen: dieselben Stellen über `build_write` oder unter Lock.
+- **H3 · Arrange-Undo und die laufende Scene.** Arrange-Undo behält Patterns und Mutes der laufenden Scene („they are live“), tauscht aber `proj.local` komplett. Danach kann die laufende Folge von der im Projekt gespeicherten abweichen, bis zum nächsten Scene-Wechsel. Vorschlag: `proj.local[cur_scene()]` genauso wie die Patterns behalten oder `HM_PATCH` anfordern.
+- **Verhaltensänderung für den Hardwaretest:** Ein manueller Scene-Sprung während PLAY SONG beendet jetzt die Songfolge auf der Taktgrenze (Charles' songcue-Fix). Gewollt, aber HeiaH sollte es wissen.
+
+**LLVM 23.1.8-1 und UPKR (Hinweis aus dem Upstream-Abgleich)**
+
+Beides lohnt sich, aber nicht im selben Build wie neue Musik. Der Compilerwechsel ändert den Code aller Dateien. Die 1.603 DSP-Vergleiche laufen auf dem Host mit einem anderen Compiler und sagen über die Gerätecodegenerierung nichts. Regel „höchstens eine riskante technische Änderung pro Version“.
+
+Empfehlung: **0.4.43 beginnt mit einem privaten Build, der nur die Toolchain wechselt** (pi32v2-llvm auf die Version von Upstream, `fm1.toml` und `-Oz`/Outliner unverändert). Messen, ob die ~3,5 KB wirklich kommen. HeiaH flasht und spielt eine Stunde (Last, Stimmen, DROP, externe Clock). Erst danach STRUM → COND darauf. UPKR für die Boot-Daten (~760 B) ist kleiner und kann mit STRUM kommen, wenn der Startvorgang am Gerät geprüft wird. Zusammen wären das gut 4 KB, genug Luft für die Vorschlagsseite und „Song bauen“ in 0.4.44.
