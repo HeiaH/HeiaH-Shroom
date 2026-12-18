@@ -5,7 +5,7 @@ static void harmony_turn(int k,int d)
     hm_block_t *b = &harmony.edit;
     int group=hm_moves[b->move].group;
     switch (k) {
-    case 0: b->move=(uint8_t)harmony_first(clampi(group+d,0,9)); break;
+    case 0: b->move=(uint8_t)harmony_first(clampi(group+d,0,HM_GROUPS-1)); break;
     case 1: b->move=(uint8_t)clampi(b->move+d,harmony_first(group),harmony_first(group+1)-1); break;
     case 2: b->color=(uint8_t)clampi(b->color+d,0,HM_COLORS-1); break;
     case 3: b->time=(uint8_t)clampi(b->time+d,0,HM_TIMES-1); break;

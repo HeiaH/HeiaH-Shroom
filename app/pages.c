@@ -304,6 +304,7 @@ static struct {
     uint8_t pick_engine, pick_slot, pick_weave, pick_save;   /* (pick_save: SAVE TO's slot) */
     uint8_t pick_kit, pick_kslot;                    /* a kit track's KIT (0..3 factory, 4.. user) and SAVE KIT */
     uint8_t pick_clear, pick_paste;
+    uint8_t pick_rhythm;
     int8_t pick_shift, pick_rot;                     /* SHIFT NOTES' semitones (-24..24) and ROTATE's steps (-16 left ..
                                                       * 16 right), never 0 (0: the first's, 1) */        /* Steps' CLEAR (notes, locks, both), ROTATE (forward, back),
                                                       * PASTE (the copy, its locks only): kept from list to list */
@@ -356,7 +357,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
-       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW,
+       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM,
 #if FM1B_USB_DRIVE
        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
 #endif
@@ -378,7 +379,7 @@ static const char *const ACTION_NAME[NACTIONS] = {
     "ADD LANE", "LEARN", "SHAPE", "TARGET TRACK", "TARGET PAGE", "TARGET KNOB", "LEARN TARGET", "FX I", "FX II", "OSC 1 LEVEL", "SWEEP TO", "EXTRA 1", "EXTRA 2", "EXTRA 3", "EXTRA 4",
     "TARGET", "RELEASE", "LOOP", "TARGET", "RELEASE", "LOOP", "SPLIT SLICE", "MERGE SLICE", "EVEN SLICES",
     "USE SAMPLE'S SLICES", "MIDI CHANNEL", "LOOP LEAD-IN", "RISER", "RISER TAIL", "DELETE BAR", "CLEAR STEP",
-    "AUDITION", "TIME SIGNATURE", "CLEAR SOUND", "KEY GLOW",
+    "AUDITION", "TIME SIGNATURE", "CLEAR SOUND", "KEY GLOW", "RHYTHM",
 #if FM1B_USB_DRIVE
     "CARD",
 #endif
@@ -474,7 +475,7 @@ static const char *list_title(void);                /* (below: the list's name, 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
-enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS };
+enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM };
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -1011,6 +1012,17 @@ static int group_n(int g)
  * throws only Weave), and a page's place among them (-1: not one of them now) */
 /* a track's weave (its settings' rsv[0..2]): the track woven in + 1 (0: none), its pattern, the rule */
 static int wv_from(int t) { return t < NSEQT && proj.trk[t].rsv[0] <= NSEQT ? proj.trk[t].rsv[0] : 0; }
+#include "seq/shroom_rhythm.h"
+_Static_assert(NPATT==8 && RH_PULL23<=32, "ARP rhythm shares WEAVE pattern byte");
+static const char *const rh_names[RH_COUNT] = {
+    "Off", "Son 23", "Son 32", "Tres", "Bossa", "Stops", "Hook", "Reply",
+    "Skip", "Back", "Offbeat", "Beat", "Run", "Pull 23", "Pull 32", "Kick", "Space", "Answer", "Figure"
+};
+static int arp_rhythm(int t)
+{
+    int r = proj.trk[t].rsv[1] >> 3;
+    return r < RH_PULL23 ? r : 0;
+}
 static int wv_pat(int t) { return proj.trk[t].rsv[1] % NPATT; }
 static int wv_rule(int t) { return proj.trk[t].rsv[2] % NWV; }
 static int wv_cued(int t) { return proj.trk[t].rsv[3] & 1u; }   /* PLAYS: 0 always, 1 only on the WEAVE track */
@@ -2779,6 +2791,8 @@ static void page_knobs(knob_t *k)
             kv(&k[0], "GROUP", trk_drums(trk) ? "drums" : "melodic", trk_drums(trk), 1);
         if (p == P_PLAYERS3 && pl_type(trk) == PL_ARP)   /* KNOB 2: the arp's keys (arp_chords) */
             kv(&k[1], "KEYS", arp_chords(trk) ? "chords" : "notes", arp_chords(trk), 1);
+        if (p == P_PLAYERS3 && pl_type(trk) == PL_ARP)
+            kv(&k[2], "RHYTHM", rh_names[arp_rhythm(trk)], arp_rhythm(trk), RH_PULL23-1);
         break;
     }
     if (seq.mod_own && mod_view())                   /* MOD VIEW: a knob a MOD lane holds shows the value playing */
@@ -4129,6 +4143,8 @@ static void list_steps(int trk)
         list_pick(A_SHIFT, sh_t);
     }
     list_act0(A_DOUBLE);
+    if (trk < NTRK)
+        list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);
     list_act0(A_COPY_BAR);

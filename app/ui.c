@@ -852,6 +852,7 @@ static int sl_reset(int k)                        /* HOME + a knob: 0 (why is sa
     return 1;
 }
 static void weave_apply(int t);
+static void pattern_pick(int trk, int p);
 static void do_undo(int redo)
 {
     char t[24];
@@ -860,6 +861,17 @@ static void do_undo(int redo)
         return;
     }
     switch (undo.kind) {
+    case U_RHYTHM: {   /* Keep both patterns, swap only this scene's selection. */
+        if (cur_scene()!=undo.n || pat_none(undo.trk)) {
+            say_no("RHYTHM","return to scene");
+            return;
+        }
+        uint8_t was=pats.scene[undo.n].pat[undo.trk];
+        pattern_pick(undo.trk,undo.pt);
+        undo.pt=was;
+        s_cat(t,"rhythm");
+        break;
+    }
     case U_PAT: {
         tpat_t *tp = &pats.pat[undo.trk][undo.pt], tmp = *tp;
         int had = pat_has(tp, 0);
@@ -3214,7 +3226,6 @@ static void holds(void)
 
 /* -------------------------------------------------------------- knobs --- */
 static int cued_pat(int trk);
-static void pattern_pick(int trk, int p);
 static void pattern_step(int trk, int d);
 static void arrange_knob(int k, int32_t e)
 {
@@ -4548,6 +4559,16 @@ static void knob_do(int k, int32_t e)
         }
         return;
     }
+    if (ui.page == P_PLAYERS3 && k == 2 && trk<NTRK && !is_drum(trk) && pl_type(trk) == PL_ARP) {
+        int r=clampi(arp_rhythm(trk)+e,0,RH_PULL23-1);
+        if (r!=arp_rhythm(trk)) {
+            undo_sound(trk);
+            proj.trk[trk].rsv[1]=(uint8_t)(wv_pat(trk) | r<<3);
+            mark_dirty();
+            say("RHYTHM",rh_names[r]);
+        }
+        return;
+    }
     if (ui.page == P_PLAYERS3 && k == 1 && pl_type(trk) == PL_ARP) {   /* the arp's KEYS: notes or chords */
         if ((e > 0) != arp_chords(trk)) {
             proj.trk[trk].rsv[3] ^= ARP_CHORDS;
@@ -4888,6 +4909,7 @@ static void list_change_do(int32_t e)
         switch (lst.row[lst.sel].id) {
         case A_ENGINE: ui.pick_engine = (uint8_t)eg_step(ui.pick_engine, d); break;
         case A_CLEAR: ui.pick_clear = (uint8_t)clampi(ui.pick_clear % 3u + d, 0, 2); break;
+        case A_RHYTHM: ui.pick_rhythm = (uint8_t)((ui.pick_rhythm+d+RH_COUNT-1)%(RH_COUNT-1)); break;
         case A_ROTATE: case A_SHIFT: {           /* how far: never 0 (left / down past 1 goes to -1) */
             int8_t *v = lst.row[lst.sel].id == A_ROTATE ? &ui.pick_rot : &ui.pick_shift;
             int m = lst.row[lst.sel].id == A_ROTATE ? 16 : 24, n = pick_amount(*v) + d;
@@ -5301,7 +5323,7 @@ static void weave_set(int t, int from, int pat, int rule)
     if (from >= 0)
         proj.trk[t].rsv[0] = (uint8_t)from;
     if (pat >= 0)
-        proj.trk[t].rsv[1] = (uint8_t)pat;
+        proj.trk[t].rsv[1] = (uint8_t)((proj.trk[t].rsv[1]&0xf8u) | (pat%NPATT));
     if (rule >= 0)
         proj.trk[t].rsv[2] = (uint8_t)rule;
     weave_apply(t);
@@ -6087,6 +6109,7 @@ static void bt_poll(void)
     }
 }
 
+#include "shroom_rhythm.c"
 static void action_run(int a)
 {
     song_t *sg = &pats.song;
@@ -6190,6 +6213,7 @@ static void action_run(int a)
     case A_CLEAR:
         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
         return;
+    case A_RHYTHM: rhythm_make(); break;
     case A_ROTATE: {                             /* (its steps one undo) */
         int r = pick_amount(ui.pick_rot);
         char t[12];
@@ -7041,6 +7065,18 @@ static void leds(void)
             b &= ~(1u<<target);
             if (bright) b |= 1u<<target;
             else if (medium) half |= 1u<<target;
+        }
+    }
+    if (proj.lights && lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK &&
+        lst.row[lst.sel].id==A_RHYTHM && !home_show()) {
+        unsigned m=rh_lights(trk), stops=rh_stops(m);
+        level=-1;
+        dim=k=mid=glow=0;
+        for (int j=0;j<16;j++) {
+            uint32_t key=1u<<WHITE_K[j];
+            if (stops>>j&1u) k |= key;
+            else if (m>>j&1u) mid |= key;
+            else dim |= key;
         }
     }
     if (bass.on && proj.lights) {
@@ -7936,7 +7972,10 @@ void ui_frame(void)
     for (int t = 0; t < NTRK; t++)               /* each synth track's group for the sequencer and the engine */
         seq.t[t].perc = (uint8_t)(proj.trk[t].rsv[3] >> GRP_SHIFT & 3u);
     for (int t = 0; t < NTRK; t++)               /* (and its arp's KEYS) */
+    {
         seq.player[t].arp_chords = (uint8_t)arp_chords(t);
+        seq.player[t].arp_rhythm = (uint8_t)arp_rhythm(t);
+    }
     if (pat_no_room) {                           /* a step written with no page free (pattern.c pat_stw): it went nowhere */
         pat_no_room = 0;
         say_no("NO ROOM", "the patterns are full");

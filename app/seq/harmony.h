@@ -4,7 +4,7 @@
 #include "pattern.h"
 
 /* HC01 stores the count followed by count four-byte records. IDs are append-only. */
-enum { HM_SLOTS = 8, HM_COLORS = 6, HM_TIMES = 4, HM_BRIDGE = 19, HM_MOVES = 27 };
+enum { HM_SLOTS = 8, HM_COLORS = 6, HM_TIMES = 4, HM_BRIDGE = 19, HM_MOVES = 35, HM_GROUPS = 11 };
 typedef struct { uint8_t move, root, color, time; } hm_block_t;
 typedef struct { hm_block_t block[HM_SLOTS]; uint8_t count; } hm_chain_t;
 typedef struct {
