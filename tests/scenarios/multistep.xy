@@ -4,9 +4,8 @@
 wait 300
 turn ALGO 1
 expect trk 2
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 notes 2 1 1 1 100 60
 notes 2 1 5 1 100 62

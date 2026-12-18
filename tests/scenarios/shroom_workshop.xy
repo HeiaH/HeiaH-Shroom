@@ -35,9 +35,8 @@ tapkey w2
 wait 1200
 shot choose.png
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect seqlive 0
 wait 1200
@@ -98,9 +97,8 @@ tapkey w6
 wait 1200
 shot amin.png
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect seqlive 0
 wait 500
@@ -150,9 +148,8 @@ tapkey w6
 wait 1200
 shot latch.png
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect seqlive 0
 wait 500
@@ -192,9 +189,8 @@ tapkey w6
 wait 1200
 shot keys.png
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect seqlive 0
 wait 500

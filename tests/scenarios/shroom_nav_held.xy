@@ -73,9 +73,8 @@ projnew
 track 3
 tap SEQ
 wait 400
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 key w4 down
 press HOME

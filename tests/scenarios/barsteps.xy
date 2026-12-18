@@ -36,9 +36,9 @@ wait 40
 shot bar_kit.png
 spin ALGO 2
 expect trk 3
-tapkey 0
+tapkey w4
 tap SEQ
-turn SELECT 1
+wait 450
 expect page Feel
 tapkey w1
 expect note 3 1 2 60

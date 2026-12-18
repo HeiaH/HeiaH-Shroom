@@ -75,8 +75,7 @@ wait 100
 tap SEQ
 expect keysmode 0
 expect dimleds 95247061
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect keyglow 0

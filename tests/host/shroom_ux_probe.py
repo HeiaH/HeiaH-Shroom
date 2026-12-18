@@ -74,7 +74,7 @@ def probes():
     for name, setup in [
         ("list", "tap SEL\nexpect listopen 1"),
         ("held-note", "key w0 down\nwait 80\nexpect gridplay 1"),
-        ("write-step", "press SEQ\nwait 600\nrelease SEQ\nexpect gridplay 0\nkey w0 down\nwait 80"),
+        ("write-step", "tap SEQ\nwait 450\nexpect gridplay 0\nkey w0 down\nwait 80"),
     ]:
         suffix = "" if name == "list" else "\nkey w0 up\nwait 100"
         yield ("overlay", name, T3 + "\n" + setup,

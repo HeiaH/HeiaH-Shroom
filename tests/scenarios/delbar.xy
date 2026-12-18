@@ -11,10 +11,9 @@ step 2 1 33 64 100
 step 2 1 49 65 100
 step 2 1 65 67 100
 lock 2 1 35 cut 40
+wait 450
 tap SEQ
-press SEQ
 wait 550
-release SEQ
 expect gridplay 0
 wait 50
 expect plen2 80

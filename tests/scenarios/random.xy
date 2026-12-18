@@ -21,9 +21,9 @@ wait 40
 shot random_players3.png
 # the pool picker: hold a step, SEQ; the keys toggle C and E
 tap SEQ
-press SEQ
+wait 450
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 key w0 down
 tap SEQ

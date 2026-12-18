@@ -26,9 +26,8 @@ key 7 up
 wait 100
 expect keysheld 0
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 tapkey w0
 expect nsteps 3 0

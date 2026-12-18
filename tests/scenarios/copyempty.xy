@@ -15,9 +15,9 @@ tapkey w1
 wait 100
 expect scene 2
 tap SEQ
-press SEQ
+wait 450
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect pat2 1
 listen

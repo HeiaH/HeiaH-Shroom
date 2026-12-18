@@ -2233,6 +2233,9 @@ static void solo_end(void)
     ui.solo = 0;
 }
 static uint32_t seq_tap_at;
+/* 1: a tap that may start Live. 2: tap within a tonal grid.
+ * Resolve the latter when its next key arrives or the double tap expires.
+ * A second SEQ tap never puts WRITE between two PLAY gestures. */
 static uint8_t seq_tap_pending;
 #define SOLO_TWICE_MS 350u                       /* Mix: a track's key pressed again this soon after a tap: a double tap */
 /* the keys as a keyboard for the selected track (the play pages; Steps with SEQ held or while recording): they
@@ -2387,7 +2390,7 @@ static void tk_predict(void)
 {
     for (int k = 0; k < NKEYS; k++) {
         int t, n;
-        tk_route[k] = key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
+        tk_route[k] = seq_tap_pending != 2 && key_plays(k, &t, &n) ? TK_PACK(t, n) : 0;
     }
 }
 /* Mix's keys, on Mix or with GLO held: 1 when k is one of them (FX I and II's, and the track picked, on Mix alone) */
@@ -3018,10 +3021,6 @@ static void switch_grid(void)
 
 static void button_up(int b)
 {
-    if (b == B_SEQ && can_switch_grid(sel_trk()) && plat_ms()-ui.btn_t[b] >= SEQ_SWITCH_MS) {
-        switch_grid();
-        return;
-    }
     if (b == B_SEQ && seq_help_context(sel_trk()) && plat_ms() - ui.btn_t[B_SEQ] >= 250u) {
         seq_tap_pending = 0;
         return;
@@ -3036,8 +3035,12 @@ static void button_up(int b)
             say(seq_live ? (is_drum(sel_trk()) ? "LIVE PADS" : "LIVE KEYS") : tonal_grid(sel_trk()) ? (step_write ? "WRITE" : "PLAY") : "STEP KEYS", 0);
             return;
         }
-        seq_tap_pending = 1;
         seq_tap_at = plat_ms();
+        if (can_switch_grid(sel_trk())) {
+            seq_tap_pending = 2;
+            return;
+        }
+        seq_tap_pending = 1;
     } else if (b != B_SEQ) {
         seq_tap_pending = 0;
     }
@@ -3164,12 +3167,9 @@ static void button_up(int b)
 static void holds(void)
 {
     uint32_t now = plat_ms();
-    if (!(ui.btn & (1u << B_SEQ))) seq_switched = 0;
-    if (mode_hold(sel_trk()) && now-ui.btn_t[B_SEQ] >= SEQ_SWITCH_MS) {
-        switch_grid();
-        seq_switched = 1;
-        ui.btn_used |= 1u << B_SEQ;
-
+    if (seq_tap_pending == 2 && !ui.btn && now-seq_tap_at >= SOLO_TWICE_MS) {
+        if (can_switch_grid(sel_trk())) switch_grid();
+        else seq_tap_pending = 0;
     }
     for (int b = 0; b < NB; b++)
         if (ui.btn == 1u << b && !ui.keys && b != B_HOME && !(ui.btn_used >> b & 1u) &&
@@ -6555,6 +6555,8 @@ static void input(void)
     }
     holds();
     ch = keys ^ ui.keys;
+    if (seq_tap_pending == 2 && !btn && (ch & keys) && can_switch_grid(sel_trk()))
+        switch_grid();
     ui.keys = keys;
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
@@ -6574,6 +6576,8 @@ static void input(void)
         }
     for (i = 0; i < NE; i++)
         if ((ev[i] = plat_enc((int)i)) != 0) {
+            if (seq_tap_pending == 2 && i == EN_SELECT && !btn && can_switch_grid(sel_trk()))
+                switch_grid();
             seq_tap_pending = 0;
             sp_in_t = plat_ms();
             ui.card = 0;
@@ -7790,7 +7794,7 @@ void ui_init(void)
     memset(&home, 0, sizeof home);
     memset(&live, 0, sizeof live);
     memset(track_pages, 0, sizeof track_pages);
-    seq_live = step_write = seq_switched = 0;
+    seq_live = step_write = 0;
     seq_tap_pending = 0;
     memset(&ui, 0, sizeof ui);
     ui.bar_cut = 0xFF;

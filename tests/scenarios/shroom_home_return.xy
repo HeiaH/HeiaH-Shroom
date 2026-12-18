@@ -12,7 +12,7 @@ press HOME
 tap SEQ
 release HOME
 expect page Feel
-tap SEQ
+turn SELECT -1
 expect page Steps
 press HOME
 tap SEL

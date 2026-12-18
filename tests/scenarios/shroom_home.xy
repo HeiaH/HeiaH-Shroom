@@ -48,7 +48,7 @@ tap SEL
 release HOME
 expect trk 3
 expect page Feel
-tap SEQ
+turn SELECT -1
 expect page Steps
 press HOME
 tap SAVE

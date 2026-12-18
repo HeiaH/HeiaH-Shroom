@@ -23,10 +23,10 @@ static void kit_icon(int drum, int cx, int cy, int zoom, uint16_t ink)
                 cv_rect(cx+(i-4)*zoom,cy+(j-3)*zoom,zoom,zoom,ink);
 }
 
-static void kit_guide(int sound, int bottom, const uint16_t *masks, int cols)
+static void kit_guide(int sound, int bottom)
 {
     int room = MAIN_H-bottom;
-    int tall = room >= 50, keys = room >= 34;
+    int tall = room >= 50, keys = seq_live && room >= 34;
     int y = bottom + (room - (tall ? 45 : 32))/2;
     for (int i = 0; i < NDRUM; ++i) {
         /* Number of white keys to the left of this black key. */
@@ -47,12 +47,10 @@ static void kit_guide(int sound, int bottom, const uint16_t *masks, int cols)
     y += tall ? 24 : 16;
     for (int i = 0; i < 16; ++i) {
         int cx = 15+14*i, held = (ui.keys >> WHITE_K[i]) & 1u;
-        int on = seq_live ? i%NDRUM == sound : (masks[i] >> sound & 1u);
-        uint16_t bg = held ? K_SEL : on ? K_NOW : !seq_live && i >= cols ? K_LINE : K_TEXT;
+        int on = i%NDRUM == sound;
+        uint16_t bg = held ? K_SEL : on ? K_NOW : K_TEXT;
         int h = tall ? 21 : 15;
         cv_round(cx-6,y,13,h,4,bg);
-        if (seq_live) kit_icon(i%NDRUM,cx,y+h/2,1,K_BG);
-        else if (on) cv_round(cx-3,y+h/2-3,7,7,3,K_BG);
-        else if (i%4 == 0) cv_rect(cx-2,y+3,5,2,K_BG);
+        kit_icon(i%NDRUM,cx,y+h/2,1,K_BG);
     }
 }

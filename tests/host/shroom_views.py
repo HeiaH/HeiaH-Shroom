@@ -101,11 +101,14 @@ for i, pos in enumerate((1,2,3,5,6,8,9,10,12,13,15)):
 assert len(symbols) == 11
 assert region("slot1", (40,24,170,36), "kit") == region("white", (40,24,170,36), "kit")
 assert region("steps", (8,112,231,133), "kit") != region("pads", (8,112,231,133), "kit")
-# Holding SEQ only draws in the gap between the two step rows.
+# Holding SEQ shows shortcuts. Releasing it restores the same two rows in PLAY.
 play, hold, cancel = (frame("gridplay", n) for n in ("play", "hold", "cancel"))
 for box in [(0,46,240,92), (0,96,240,142)]:
-    assert play.crop(box) == hold.crop(box) == cancel.crop(box)
-assert hold.getpixel((120,94)) != play.getpixel((120,94)) == cancel.getpixel((120,94))
+    assert play.crop(box) == cancel.crop(box)
+    assert hold.crop(box) != play.crop(box)
+write = frame("gridplay", "write")
+assert play.getpixel((6,32))[2] > 150 and write.getpixel((6,32))[0] > 200
+assert play.crop((8,28,20,37)) != write.crop((8,28,20,37))
 for name, keys in [("down", {0,4,7}), ("pair", {0,7}), ("up", set())]:
     shot, idle = frame("gridplay", name), frame("gridplay", "idle")
     for key in range(27):

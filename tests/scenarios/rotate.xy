@@ -139,8 +139,11 @@ expect note 2 1 15 62
 projnew
 expect rot 0
 turn ALGO 1
-tap SEQ
+turn SELECT -1
 expect page Steps
+tap SEQ
+wait 440
+expect gridplay 0
 step 2 1 16 60 90
 turn SELECT 1
 spin K3 1

@@ -11,9 +11,9 @@ wait 40
 shot bass_preset.png
 tapkey 0
 tap SEQ
-press SEQ
+wait 450
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 tapkey w0
 tapkey w3

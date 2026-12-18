@@ -50,9 +50,8 @@ key 9 up
 wait 200
 expect keysheld 0
 tap SEQ
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 press SEQ
 tap ARP

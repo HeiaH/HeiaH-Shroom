@@ -2,12 +2,11 @@
 # editor's pages), and SEL runs the row picked. With CLEAR LOCKS picked, the step's note stays.
 wait 300
 turn ALGO 1
-press SEQ
+wait 450
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 expect trk 2
-tap SEQ
 step 2 1 1 60 100
 key w0 down
 wait 60

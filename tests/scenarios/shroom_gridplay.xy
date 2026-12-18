@@ -25,9 +25,11 @@ wait 300
 shot hold.png
 expect gridplay 1
 wait 320
-expect gridplay 0
+expect gridplay 1
 wait 600
 release SEQ
+tap SEQ
+wait 420
 expect gridplay 0
 expect seqlive 0
 wait 1100
@@ -37,9 +39,9 @@ wait 300
 expect seqled 1
 tapkey w0
 expect note 2 1 1 53
-press SEQ
+wait 450
+tap SEQ
 wait 600
-release SEQ
 expect gridplay 1
 tapkey w0
 expect note 2 1 1 53

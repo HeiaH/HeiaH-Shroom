@@ -17,9 +17,8 @@ wait 500
 expect seqled 0
 wait 500
 expect seqled 1
-press SEQ
+tap SEQ
 wait 600
-release SEQ
 expect gridplay 0
 expect seqled 1
 wait 500

@@ -7,9 +7,9 @@ expect par3.0 1
 wait 60
 shot c02_preset.png
 tap SEQ
-press SEQ
+wait 450
+tap SEQ
 wait 550
-release SEQ
 expect gridplay 0
 press SEQ
 key 7 down

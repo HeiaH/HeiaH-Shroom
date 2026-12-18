@@ -3,9 +3,8 @@ projnew
 turn ALGO 2
 preset 3 dusty_pad knit
 knob 3 vmode poly
-press SEQ
+tap SEQ
 wait 550
-release SEQ
 key w0 down
 wait 60
 tap SEQ
