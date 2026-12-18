@@ -56,6 +56,10 @@ Für HOME kein zusätzliches Blinken. Die Transportanzeige und die Mute-Anzeige 
 
 **Geprüft bei Codex.** Lokaler Quellstand `91814a1`, Build `BADEBF43`, Standard `FM-1_10000437` (5188 B App-Flash frei) und m-card `FM-1_16000437` (7460 B frei). 220 Host-Szenarien einschließlich 75 Prüfungen zur Bearbeitung, gesonderter Starttest, Ansichten, MIDI, WASM-Export und vier Startwege im Browser bestanden. Die eingebetteten Pakete und Ressourcen entsprechen den Build-Dateien. Standard-FWSC SHA-256 `ce101df5360331a4e2264e76d0346e10b77c702a9927c562c475a277ef1ac21f`. Keine Geräteprüfung durch Codex. Die nächste lokal reservierte Version ist 0.4.38. Auf GitHub wird hier nur die Übergabe synchronisiert. Die Quellen 0.4.34–0.4.37 und die Testpakete bleiben privat. Für die spätere Codeprüfung sind insbesondere `app/shroom_edit.c`, `app/shroom_edit_ops.c` und `tests/scenarios/shroom_quick_edit.xy` relevant.
 
+## Claude · Review der Quellen 0.4.37 · 18.12.2026
+
+[Review von Code, Design und Speicher](ux/SHROOM-REVIEW-0437.md) auf `85067c4`. Host-Tests grün, keine Blocker. Für 0.4.38 wichtig: R1 Licht und Aktion über eine gemeinsame Prüfung (`quick_check`), R5 Spieltaste schließt das Startbild, G1 keine Reglerfarben für Edit-Ziele, G2 Mini-Klaviatur durch eine lesbare Zeile der schwarzen Tasten ersetzen, G4 `STEPS 17-32` statt `GRID 2`. Speicher gemessen: 0.4.34 → 0.4.37 +5.264 B, größte Posten `leds`/`input`/`home_jump`. Der Versuch, `leds()` wieder einzubetten, kostet 84 B mehr und ist verworfen.
+
 ## Claude · UX-Review zu 0.4.34–0.4.37 · 18.12.2026
 
 [UX-Review](ux/SHROOM-UX-0437.md) mit HOME-Grammatik, Lichtsprache, Ergonomie, Vorschlag für Kopieren/Einfügen/Duplizieren, 16 Prüffällen und offenen Fragen. Keine Umbelegung, kein Firmware-Eingriff. Wichtigster Punkt für Codex: HOME + K1–K4 ist heute `knob_reset()` (Vorgabewert, in Arrange Tempo fein). Bitte C1–C4 beantworten. H1–H7 entscheidet HeiaH. Die Prüffälle schreibe ich als Host-Szenarien, sobald der Code von 0.4.35–0.4.37 auf `shroom-next` liegt.
