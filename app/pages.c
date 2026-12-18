@@ -123,12 +123,23 @@ static uint16_t col_mix(uint16_t a, uint16_t b, uint32_t s)   /* a moved s/16 of
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
        P_VOICES, P_STATUS, P_MOD, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked) */
-static const char *const PAGE_NAME[NPAGES] = {"Arrange", "Song", "Steps", "Feel", "Engine", "Notes", "Output", "Sub", "Osc 2", "Mod",
-                                              "Amp env",
-                                              "Filter", "Filter env", "Kit filter", "Mod env 1", "Mod env 2", "Insert 1", "Insert 2", "Sends", "FX I",
-                                              "FX II", "Throws", "LFO", "LFO 2", "Players", "Players 2", "Hold", "Weave", "Mix",
-                                              "Master EQ", "Master FX", "Master filter", "Master out", "LFO", "Setup",
-                                              "Voices", "Debug", "Lanes"};
+/* Small, immutable label lists. Walk only the selected list, never a global
+ * dictionary. Keep the NULs so callers can retain several names at once. */
+static __attribute__((noinline)) const char *ui_label(const char *s, unsigned index)
+{
+    while (index--) {
+        while (*s) s++;
+        s++;
+    }
+    return s;
+}
+static const char PAGE_NAME[] =
+    "Arrange\0" "Song\0" "Steps\0" "Feel\0" "Engine\0" "Notes\0" "Output\0" "Sub\0"
+    "Osc 2\0" "Mod\0" "Amp env\0" "Filter\0" "Filter env\0" "Kit filter\0" "Mod env 1\0" "Mod env 2\0"
+    "Insert 1\0" "Insert 2\0" "Sends\0" "FX I\0" "FX II\0" "Throws\0" "LFO\0" "LFO 2\0"
+    "Players\0" "Players 2\0" "Hold\0" "Weave\0" "Mix\0" "Master EQ\0" "Master FX\0" "Master filter\0"
+    "Master out\0" "LFO\0" "Setup\0" "Voices\0" "Debug\0" "Lanes";
+_Static_assert(NPAGES == 38, "check PAGE_NAME labels");
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
 static const char *const GLFO_SHAPE[NGS + 1] = {"off", "sine", "triangle", "saw up", "saw down", "square", "random", "pump"};
@@ -193,19 +204,27 @@ static const char *const TRACK_NAME[NALLTRK] = {"T1", "T2", "T3", "T4", "T5", "T
 static const char *const NOTE_NAME[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 /* the step components (SC_*: the OP-XY's 14, on the white keys with HOME and a step held), their letter on
  * the grid and their name */
-static const char *const COMP_NAME[NSC] = {"none", "pulse", "hold", "ratchet", "velocity", "ramp up", "ramp down",
-                                           "random", "glide", "bend", "tonality", "jump", "cycle lock",
-                                           "cycle trick", "cycle step", "flam"};
-static const char *const COMP_GLYPH[NSC] = {"", "P", "H", "M", "V", "^", "v", "?", "~", "B", "T", "J", "L", "C", "S",
+static const char COMP_NAME[] =
+    "none\0" "pulse\0" "hold\0" "ratchet\0" "velocity\0" "ramp up\0" "ramp down\0" "random\0"
+    "glide\0" "bend\0" "tonality\0" "jump\0" "cycle lock\0" "cycle trick\0" "cycle step\0" "flam";
+_Static_assert(NSC == 16, "check COMP_NAME labels");
+static const char COMP_GLYPH[NSC][2] = {"", "P", "H", "M", "V", "^", "v", "?", "~", "B", "T", "J", "L", "C", "S",
                                            "F"};
-static const char *const VEL_VAL[10] = {"4", "8", "16", "32", "64", "100", "112", "127", "0", "random"};
-static const char *const RAMP_VAL[10] = {"2 in 1 oct", "3 in 1 oct", "4 in 1 oct", "5 in 1 oct", "6 in 1 oct", "2 in 3 oct", "3 in 3 oct", "4 in 3 oct",
-                                         "5 in 3 oct", "random"};   /* steps over one / three octaves */
-static const char *const PORTA_VAL[10] = {"10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "off", "random"};
-static const char *const BEND_VAL[10] = {"down-up", "up-down", "bump down", "bump up", "spring out", "spring in",
-                                         "fade down", "fade up", "random 1", "random 2"};
-static const char *const TON_VAL[10] = {"ignore", "transpose", "oct up", "5th up", "3rd up", "semi up", "semi down",
-                                        "snap 33%", "snap 66%", "snap 100%"};
+static const char VEL_VAL[] =
+    "4\0" "8\0" "16\0" "32\0" "64\0" "100\0" "112\0" "127\0"
+    "0\0" "random";
+static const char RAMP_VAL[] =
+    "2 in 1 oct\0" "3 in 1 oct\0" "4 in 1 oct\0" "5 in 1 oct\0" "6 in 1 oct\0" "2 in 3 oct\0" "3 in 3 oct\0" "4 in 3 oct\0"
+    "5 in 3 oct\0" "random";   /* steps over one / three octaves */
+static const char PORTA_VAL[] =
+    "10%\0" "20%\0" "30%\0" "40%\0" "50%\0" "60%\0" "70%\0" "80%\0"
+    "off\0" "random";
+static const char BEND_VAL[] =
+    "down-up\0" "up-down\0" "bump down\0" "bump up\0" "spring out\0" "spring in\0" "fade down\0" "fade up\0"
+    "random 1\0" "random 2";
+static const char TON_VAL[] =
+    "ignore\0" "transpose\0" "oct up\0" "5th up\0" "3rd up\0" "semi up\0" "semi down\0" "snap 33%\0"
+    "snap 66%\0" "snap 100%";
 static const char *const JUMP_MOVE[6] = {"forward", "back", "fwd or back", "stay", "align", "random"};   /* 4..9 */
 static const char *const TS_NAME[NTS] = {"1/2", "1", "2", "3", "4", "5", "6", "8", "16"};
 static const char *const LIGHTS_NAME[3] = {"off", "on", "keys"};
@@ -362,26 +381,35 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        NACTIONS };   /* (A_ME_*: the mod envelopes' rows,
                                                      * set as A_SLOT_X* are) */   /* (A_SLOT_X*: a slot page's
                                                      * extras; A_GO_FX*: Sends' way to GLO's FX I, FX II) */
-static const char *const ACTION_NAME[NACTIONS] = {
-    "CLEAR NOTES", "CLEAR LOCKS", "CLEAR NOTES AND LOCKS", "COPY PATTERN", "PASTE PATTERN",
-    "DUPLICATE BAR", "ENGINE", "PRESET", "RANDOMIZE SOUND", "SAVE AS PRESET", "RESET SOUND", "FOLLOWS CONDUCTOR",
-    "INSERT SLOT", "DELETE SLOT", "CLEAR SONG", "PLAY SONG", "NEW PROJECT", "USB AUDIO", "CLEAR SCENE",
-    "ALL NOTES OFF", "EFFECT", "REMOVE", "COUNT-IN", "PLAY MODE", "FILTER TYPE", "HIGH-PASS", "LOW-PASS",
-    "SEND TO FX II", "KEEP AS PATTERN", "THEME", "PUMP SOURCE", "RELEASE", "ACCENT", "MASTER LEVEL", "SWITCH SCENES AT", "SAVE TO", "AUTOSAVE",
-    "RANDOMIZE T2 TO T8", "MIDI OUT", "LOOP THROWS", "COPY BAR", "COPY STEP", "PASTE BAR", "PASTE STEP",
-    "PASTE LOCKS ONLY", "DOUBLE PATTERN", "CLEAR LOCKS", "CC OUT", "PROGRAM CHANGE OUT", "KIT", "SAVE KIT", "KNOB CC",
-    "USB PORT", "BT MIDI", "MIDI DEVICE", "DEVICE", "DISCONNECT",
-    "CLEAR", "ROTATE", "PASTE", "COPY TO EMPTY", "CLEAR BAR", "COPY SOUND", "PASTE SOUND", "COPY KIT", "PASTE KIT",
-    "COPY SCENE", "PASTE SCENE", "DUPLICATE SLOT", "KIT FILTER", "SHIFT NOTES", "LARGE TYPE", "CC IN", "OTHER CHANNELS",
-    "SHOW MODULATION", "CPU", "PROJ 1", "PROJ 2", "PROJ 3", "LANE", "REMOVE LANE", "CLEAR LANE", "TRACK", "PAGE", "KNOB",
-    "ADD LANE", "LEARN", "SHAPE", "TARGET TRACK", "TARGET PAGE", "TARGET KNOB", "LEARN TARGET", "FX I", "FX II", "OSC 1 LEVEL", "SWEEP TO", "EXTRA 1", "EXTRA 2", "EXTRA 3", "EXTRA 4",
-    "TARGET", "RELEASE", "LOOP", "TARGET", "RELEASE", "LOOP", "SPLIT SLICE", "MERGE SLICE", "EVEN SLICES",
-    "USE SAMPLE'S SLICES", "MIDI CHANNEL", "LOOP LEAD-IN", "RISER", "RISER TAIL", "DELETE BAR", "CLEAR STEP",
-    "AUDITION", "TIME SIGNATURE", "CLEAR SOUND", "KEY GLOW", "RHYTHM",
+/* Eight labels per row. A menu lookup skips at most seven other labels. */
+static const char *const ACTION_ROWS[] = {
+    "CLEAR NOTES\0CLEAR LOCKS\0CLEAR NOTES AND LOCKS\0COPY PATTERN\0PASTE PATTERN\0DUPLICATE BAR\0ENGINE\0PRESET",
+    "RANDOMIZE SOUND\0SAVE AS PRESET\0RESET SOUND\0FOLLOWS CONDUCTOR\0INSERT SLOT\0DELETE SLOT\0CLEAR SONG\0PLAY SONG",
+    "NEW PROJECT\0USB AUDIO\0CLEAR SCENE\0ALL NOTES OFF\0EFFECT\0REMOVE\0COUNT-IN\0PLAY MODE",
+    "FILTER TYPE\0HIGH-PASS\0LOW-PASS\0SEND TO FX II\0KEEP AS PATTERN\0THEME\0PUMP SOURCE\0RELEASE",
+    "ACCENT\0MASTER LEVEL\0SWITCH SCENES AT\0SAVE TO\0AUTOSAVE\0RANDOMIZE T2 TO T8\0MIDI OUT\0LOOP THROWS",
+    "COPY BAR\0COPY STEP\0PASTE BAR\0PASTE STEP\0PASTE LOCKS ONLY\0DOUBLE PATTERN\0CLEAR LOCKS\0CC OUT",
+    "PROGRAM CHANGE OUT\0KIT\0SAVE KIT\0KNOB CC\0USB PORT\0BT MIDI\0MIDI DEVICE\0DEVICE",
+    "DISCONNECT\0CLEAR\0ROTATE\0PASTE\0COPY TO EMPTY\0CLEAR BAR\0COPY SOUND\0PASTE SOUND",
+    "COPY KIT\0PASTE KIT\0COPY SCENE\0PASTE SCENE\0DUPLICATE SLOT\0KIT FILTER\0SHIFT NOTES\0LARGE TYPE",
+    "CC IN\0OTHER CHANNELS\0SHOW MODULATION\0CPU\0PROJ 1\0PROJ 2\0PROJ 3\0LANE",
+    "REMOVE LANE\0CLEAR LANE\0TRACK\0PAGE\0KNOB\0ADD LANE\0LEARN\0SHAPE",
+    "TARGET TRACK\0TARGET PAGE\0TARGET KNOB\0LEARN TARGET\0FX I\0FX II\0OSC 1 LEVEL\0SWEEP TO",
+    "EXTRA 1\0EXTRA 2\0EXTRA 3\0EXTRA 4\0TARGET\0RELEASE\0LOOP\0TARGET",
+    "RELEASE\0LOOP\0SPLIT SLICE\0MERGE SLICE\0EVEN SLICES\0USE SAMPLE'S SLICES\0MIDI CHANNEL\0LOOP LEAD-IN",
+    "RISER\0RISER TAIL\0DELETE BAR\0CLEAR STEP\0AUDITION\0TIME SIGNATURE\0CLEAR SOUND\0KEY GLOW",
 #if FM1B_USB_DRIVE
-    "CARD",
+    "RHYTHM\0CARD"
+#else
+    "RHYTHM"
 #endif
 };
+_Static_assert(A_RHYTHM == 120 && (NACTIONS + 7) / 8 == sizeof ACTION_ROWS / sizeof *ACTION_ROWS,
+               "check action labels including the optional CARD row");
+static __attribute__((noinline)) const char *action_name(unsigned id)
+{
+    return ui_label(ACTION_ROWS[id / 8], id % 8);
+}
 static const char METER_NAME[NMETER][5] = {"4/4", "3/4", "5/4", "6/4", "7/4", "6/8", "7/8", "12/8"};   /* (MET_*) */
 _Static_assert(NPROJ == 3, "GLO's list: an action a slot (A_PROJ1..A_PROJ3)");
 static const char *const CLEAR_WHAT[3] = {"notes", "locks", "notes and locks"};
@@ -854,7 +882,7 @@ static const char *page_name_of(int p, int trk)
         return "Morph";
     if ((is_drum(trk) || is_midi(trk)) && p == P_SUB)
         return "Engine 2";
-    return PAGE_NAME[p % NPAGES];
+    return ui_label(PAGE_NAME, p % NPAGES);
 }
 /* the filter type the Filter pages' PRESET and their list turn: a drum track's key's own (its Envelope and
  * Filter pages), the kit bus's (Kit env, Kit filter), else the voice filter's */
@@ -2011,11 +2039,11 @@ static void cond_text(int c, char *t)
 static const char *comp_val_text(int comp, int v, char *t)
 {
     switch (comp) {
-    case SC_VELOCITY: return VEL_VAL[clampi(v, 0, 9)];
-    case SC_RAMP_UP: case SC_RAMP_DOWN: case SC_RANDOM: return RAMP_VAL[clampi(v, 0, 9)];
-    case SC_PORTAMENTO: return PORTA_VAL[clampi(v, 0, 9)];
-    case SC_BEND: return BEND_VAL[clampi(v, 0, 9)];
-    case SC_TONALITY: return TON_VAL[clampi(v, 0, 9)];
+    case SC_VELOCITY: return ui_label(VEL_VAL, clampi(v, 0, 9));
+    case SC_RAMP_UP: case SC_RAMP_DOWN: case SC_RANDOM: return ui_label(RAMP_VAL, clampi(v, 0, 9));
+    case SC_PORTAMENTO: return ui_label(PORTA_VAL, clampi(v, 0, 9));
+    case SC_BEND: return ui_label(BEND_VAL, clampi(v, 0, 9));
+    case SC_TONALITY: return ui_label(TON_VAL, clampi(v, 0, 9));
     case SC_JUMP:                                    /* "to 13", "to 49": a beat (0..3, then 10..21), or a move */
         if (v >= 4 && v <= 9)
             return JUMP_MOVE[v - 4];
@@ -2241,9 +2269,9 @@ static void comp_knobs(knob_t *k)
     hit_t h, *st = &h;                                /* (a kit: the sound shown's) */
     char t[16];
     hit_view(sel_trk(), step_shown(ui.held_first), &h);
-    kv(&k[0], "TRICK 1", st->comp ? COMP_NAME[st->comp % NSC] : "-", 0, 0);
+    kv(&k[0], "TRICK 1", st->comp ? ui_label(COMP_NAME, st->comp % NSC) : "-", 0, 0);
     kv(&k[1], "VALUE", st->comp ? comp_val_text(st->comp, st->cval, t) : "-", 0, 0);
-    kv(&k[2], "TRICK 2", st->comp2 ? COMP_NAME[st->comp2 % NSC] : "-", 0, 0);
+    kv(&k[2], "TRICK 2", st->comp2 ? ui_label(COMP_NAME, st->comp2 % NSC) : "-", 0, 0);
     kv(&k[3], "VALUE", st->comp2 ? comp_val_text(st->comp2, st->cval2, t) : "-", 0, 0);
 }
 /* the lock editor: a step held + EDIT / ENV / FX / LFO: that page's four, with the lock's value ("-": none) */
@@ -3705,9 +3733,9 @@ static void list_add(const char *name, const char *val, int kind, int id)
 }
 static void list_off(void) { if (lst.n) lst.row[lst.n - 1].off = 1; }   /* the row just added: there, not usable now */
 static void list_menu(const char *name, const char *val, int sm) { list_add(name, val, LK_MENU, sm); }
-static __attribute__((noinline)) void list_act(int id, const char *val) { list_add(ACTION_NAME[id], val, LK_ACTION, id); }
+static __attribute__((noinline)) void list_act(int id, const char *val) { list_add(action_name(id), val, LK_ACTION, id); }
 static __attribute__((noinline)) void list_act0(int id) { list_act(id, 0); }
-static __attribute__((noinline)) void list_pick(int id, const char *val) { list_add(ACTION_NAME[id], val, LK_PICK, id); }
+static __attribute__((noinline)) void list_pick(int id, const char *val) { list_add(action_name(id), val, LK_PICK, id); }
 static const char *list_title(void)               /* the header's name for the list open (and the reader's) */
 {
     if (lst.bt)
@@ -3915,13 +3943,13 @@ static void list_mod_target(int tg, int p, int ida)   /* TRACK, PAGE, KNOB of ta
             if (own && !LARGE)
                 s_cat(s_cat(e, " - "), nm);
         }
-        list_add(ACTION_NAME[ida], tr, LK_PICK, ida);
+        list_add(action_name(ida), tr, LK_PICK, ida);
     }
-    list_add(ACTION_NAME[ida + 1], pg < 0 ? "-" : page_name_of(pg, tg == MODT_MST ? 0 : tg), LK_PICK, ida + 1);
+    list_add(action_name(ida + 1), pg < 0 ? "-" : page_name_of(pg, tg == MODT_MST ? 0 : tg), LK_PICK, ida + 1);
     t[0] = 0;
     if (p >= 0)
         mod_tgt_name(tg, p, t);
-    list_add(ACTION_NAME[ida + 2], p >= 0 ? t + s_len(tg == MODT_MST ? "master " : TRACK_NAME[tg]) + (tg != MODT_MST)
+    list_add(action_name(ida + 2), p >= 0 ? t + s_len(tg == MODT_MST ? "master " : TRACK_NAME[tg]) + (tg != MODT_MST)
                                           : "-", LK_PICK, ida + 2);
 }
 static void list_mod(void)
@@ -3966,7 +3994,7 @@ static void list_mod(void)
 }
 static void list_paste(int ok, const char *what)   /* PASTE: whole or its locks only; nothing of the kind copied: dimmed */
 {
-    list_add(ACTION_NAME[A_PASTE], !ok ? "nothing copied" : ui.pick_paste & 1u ? "locks only" : what,
+    list_add(action_name(A_PASTE), !ok ? "nothing copied" : ui.pick_paste & 1u ? "locks only" : what,
              ok ? LK_PICK : LK_ACTION, A_PASTE);
     if (!ok)
         list_off();
@@ -4088,15 +4116,15 @@ static void list_sound(int trk)
         list_head(DL_SOUND_NAME[k]);
         list_sample_row(trk);                      /* (the drum's sample, on the sample model) */
         list_pick(A_PLAYMODE, PM_NAME[proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM]);
-        list_add(ACTION_NAME[A_COPY_SOUND], 0, LK_ACTION, A_COPY_KEY);
+        list_add(action_name(A_COPY_SOUND), 0, LK_ACTION, A_COPY_KEY);
         if (key_clip && key_clip - 1 < NTRK && is_drum(key_clip - 1) && (key_clip - 1 != trk || key_clip_k != k)) {
             char *e = s_cat(key_t, "from ");
             if (key_clip - 1 != trk)
                 e = s_cat(num_s((uint32_t)key_clip, s_cat(e, "T")), " ");
             s_cat(e, DL_SOUND_NAME[key_clip_k % DL_NSOUND]);
-            list_add(ACTION_NAME[A_PASTE_SOUND], key_t, LK_ACTION, A_PASTE_KEY);
+            list_add(action_name(A_PASTE_SOUND), key_t, LK_ACTION, A_PASTE_KEY);
         } else {
-            list_add(ACTION_NAME[A_PASTE_SOUND], key_clip ? "copied from here" : "nothing copied", LK_ACTION,
+            list_add(action_name(A_PASTE_SOUND), key_clip ? "copied from here" : "nothing copied", LK_ACTION,
                      A_PASTE_KEY);
             list_off();
         }
@@ -4107,15 +4135,15 @@ static void list_sound(int trk)
         kit_label(NFKITS + ui.pick_kslot % NUSER_KITS, slot_t);
         list_pick(A_SAVE_KIT, slot_t);
         list_add("RANDOMIZE KIT", 0, LK_ACTION, A_SCRAMBLE);
-        list_add(ACTION_NAME[A_COPY_KEY], 0, LK_ACTION, A_COPY_SOUND);   /* (A_COPY_KEY's name is COPY KIT: a
+        list_add(action_name(A_COPY_KEY), 0, LK_ACTION, A_COPY_SOUND);   /* (A_COPY_KEY's name is COPY KIT: a
                                                     * kit's COPY SOUND, all eleven; the drum's own is COPY SOUND) */
-        list_paste_sound(paste, sc, from_t, ACTION_NAME[A_PASTE_KEY]);   /* (PASTE KIT) */
+        list_paste_sound(paste, sc, from_t, action_name(A_PASTE_KEY));   /* (PASTE KIT) */
         list_midi_out(trk);
     } else if (!is_aux(trk)) {
         list_head("sound");                          /* (the engine first: it decides the presets, and a sample) */
         list_pick(A_ENGINE, EG_NAME[ui.pick_engine % NENGINE]);
         if (NPRESETS > 0)
-            list_pick(A_PRESET, PRESETS[ui.pick_preset % NPRESETS].name);
+            list_pick(A_PRESET, factory_name(&PRESETS[ui.pick_preset % NPRESETS]));
         list_sample_row(trk);
         if (proj.trk[trk].par[TP_ENGINE] == EG_SLICE)   /* (one-shot or gated: synth.h TP_SLGATED) */
             list_pick(A_PLAYMODE, PM_NAME[proj.trk[trk].par[TP_SLGATED] ? PM_GATED : PM_ONESHOT]);
@@ -4132,7 +4160,7 @@ static void list_sound(int trk)
         list_act0(A_INIT);
         list_act0(A_SCRAMBLE);
         list_act0(A_COPY_SOUND);
-        list_paste_sound(paste, sc, from_t, ACTION_NAME[A_PASTE_SOUND]);
+        list_paste_sound(paste, sc, from_t, action_name(A_PASTE_SOUND));
         s_cat(fol_t, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
         list_pick(A_FOLLOW, fol_t);
         if (is_midi(trk)) {                          /* its knobs' CCs (its notes always go out: no MIDI OUT) */
@@ -6748,16 +6776,18 @@ static void pic_drumline(int32_t x0, int32_t y0, int32_t w, int32_t h, const uin
         uint32_t a = pad_a(k);                       /* the flash fades (a retrigger brightens it: no dark frame
                                                       * between two hits); the text dark on a pad lit past half */
         uint16_t base = k == ui.dsound ? K_PANEL2 : K_PANEL;
-        static const char *const PAD[] = {"kick", "snare", "hat", "clap", "shakr", "tamb", "strng", "cong", "tom", "fm",
-                                             "smpl", "xkick", "xsnr", "xhat", "xclap", "xtom", "xrim", "xfm",
-                                             "xnois", "clang", "sophi", "9kick", "9snr", "9tom", "9rim", "9clap",
-                                             "9hat", "9open", "9ride", "9crsh"};
-        static const char *const PAD4[] = {"kick", "snr", "hat", "clap", "shk", "tmb", "strg", "cga", "tom", "fm",
-                                              "smp", "xkck", "xsnr", "xhat", "xclp", "xtom", "xrim", "xfm",
-                                              "xnoi", "clng", "soph", "9kck", "9snr", "9tom", "9rim", "9clp",
-                                              "9hat", "9opn", "9rid", "9crs"};   /* (large type: four letters at most) */
-        _Static_assert(sizeof PAD / sizeof PAD[0] == NDM && sizeof PAD4 / sizeof PAD4[0] == NDM, "a pad name for each model");
-        const char *nm = (LARGE ? PAD4 : PAD)[p[TP_DRUM(k, DP_MODEL)] % NDM];
+        static const char PAD[] =
+            "kick\0" "snare\0" "hat\0" "clap\0" "shakr\0" "tamb\0" "strng\0" "cong\0"
+            "tom\0" "fm\0" "smpl\0" "xkick\0" "xsnr\0" "xhat\0" "xclap\0" "xtom\0"
+            "xrim\0" "xfm\0" "xnois\0" "clang\0" "sophi\0" "9kick\0" "9snr\0" "9tom\0"
+            "9rim\0" "9clap\0" "9hat\0" "9open\0" "9ride\0" "9crsh";
+        static const char PAD4[] =
+            "kick\0" "snr\0" "hat\0" "clap\0" "shk\0" "tmb\0" "strg\0" "cga\0"
+            "tom\0" "fm\0" "smp\0" "xkck\0" "xsnr\0" "xhat\0" "xclp\0" "xtom\0"
+            "xrim\0" "xfm\0" "xnoi\0" "clng\0" "soph\0" "9kck\0" "9snr\0" "9tom\0"
+            "9rim\0" "9clp\0" "9hat\0" "9opn\0" "9rid\0" "9crs";   /* (large type: four letters at most) */
+        _Static_assert(NDM == 30, "check both pad label lists");
+        const char *nm = ui_label(LARGE ? PAD4 : PAD, p[TP_DRUM(k, DP_MODEL)] % NDM);
         char t[4];
         cv_round(x, y, pw - 4, ph - 4, 4, col_mix(base, K_NOW, a));
         if (k == ui.dsound)
@@ -7884,13 +7914,11 @@ static void slot_memo(char *t, int pg)
 }
 static void draw_slot(int pg)
 {
-    static const char *const ABOUT[NEF] = {"no effect", "a soft saturation", "a distortion pedal",
-                                           "a sine wavefolder", "fewer bits, lower sample rate", "a ring modulator",
-                                           "a tilt EQ", "worn tape's warmth and wow", "an old sampler's grain",
-                                           "a lofi sampler's grit", "the level rising and falling",
-                                           "sweeping notches", "a throbbing vintage phase", "two voices swaying apart",
-                                           "the Juno's chorus", "a filter your playing opens", "echoes in time with the tempo",
-                                           "a low, dark tail that ducks", "", "steps cut out in time"};   /* (the reverb: its type) */
+    static const char ABOUT[] =
+        "no effect\0" "a soft saturation\0" "a distortion pedal\0" "a sine wavefolder\0" "fewer bits, lower sample rate\0" "a ring modulator\0" "a tilt EQ\0" "worn tape's warmth and wow\0"
+        "an old sampler's grain\0" "a lofi sampler's grit\0" "the level rising and falling\0" "sweeping notches\0" "a throbbing vintage phase\0" "two voices swaying apart\0" "the Juno's chorus\0" "a filter your playing opens\0"
+        "echoes in time with the tempo\0" "a low, dark tail that ducks\0" "\0" "steps cut out in time";
+    _Static_assert(NEF == 20, "check ABOUT labels");   /* (the reverb: its type) */
     uint8_t mp[NTP], ms[NTP];
     int trk, q;
     const uint8_t *p = slot_vals(pg, mp, &trk, &q);
@@ -7922,7 +7950,7 @@ static void draw_slot(int pg)
                                                       * does or this note; where it is, small above it) */
         cv_text(12, 62, &FONT_XS, "memory full, so it's silent", K_TEXT);
     else if (ef != EF_REVERB)
-        cv_text(12, LY(40, 62), &FONT_XS, ABOUT[ef], K_DIM);
+        cv_text(12, LY(40, 62), &FONT_XS, ui_label(ABOUT, ef), K_DIM);
     else {                                           /* "Reverb · hall": its type under its name */
         cv_round(12, 36 + FONT_B.h / 2, 4, 4, 2, K_DIM);
         cv_text(20, 36, &FONT_B, RV_NAME[p[TP_SLOT[q][SL_X1]] % NRV], K_TEXT);

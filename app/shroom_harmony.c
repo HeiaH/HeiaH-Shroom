@@ -30,8 +30,8 @@ static void harmony_knobs(knob_t *k)
     hm_block_t b = harmony.edit;
     const hm_move_t *m = &hm_moves[b.move];
     int first = harmony_first(m->group);
-    kv(&k[0],"STYLE",m->style,m->group,HM_GROUPS-1);
-    kv(&k[1],"MOVE",m->name,b.move-first,harmony_first(m->group+1)-first-1);
+    kv(&k[0],"STYLE",hm_style[m->group],m->group,HM_GROUPS-1);
+    kv(&k[1],"MOVE",ui_label(hm_titles, b.move),b.move-first,harmony_first(m->group+1)-first-1);
     kname(&k[2],"COLOR",color,b.color,HM_COLORS);
     kname(&k[3],"TIME",time,b.time,HM_TIMES);
 }

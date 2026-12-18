@@ -8,10 +8,12 @@ enum { HM_SLOTS = 8, HM_COLORS = 6, HM_TIMES = 4, HM_BRIDGE = 19, HM_MOVES = 35,
 typedef struct { uint8_t move, root, color, time; } hm_block_t;
 typedef struct { hm_block_t block[HM_SLOTS]; uint8_t count; } hm_chain_t;
 typedef struct {
-    const char *style, *name;
-    uint8_t group, minor, count, chord[12];
+    uint8_t group, minor, count;
+    const uint8_t *chord;
 } hm_move_t;
-extern const hm_move_t hm_moves[HM_MOVES];
+extern const hm_move_t hm_moves[];
+extern const char hm_titles[];
+extern const char *const hm_style[HM_GROUPS];
 extern const char *const hm_suffix[];
 uint8_t hm_chord(hm_block_t block, unsigned index);
 uint32_t hm_voicing(uint8_t chord, uint32_t prev, int voice);

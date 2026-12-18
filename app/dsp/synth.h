@@ -424,18 +424,19 @@ enum { RL_BASS, RL_LEAD, RL_PAD, RL_KEYS, RL_PLUCK, RL_BELL, RL_STAB, RL_STRINGS
 extern const char *const RL_NAME[NRL];            /* "bass", "lead", ... */
 /* a preset's sound is its fields (PS_N: par[0..NTP_SOUND), then knit's Osc 2 and Mod pages, rayon's Ops page, knit's
  * analog), kept as its engine's template (the value most of the engine's presets have) and its own differences from it
- * (tools/gen_presets.py: 4.5 KB for the 8 KB the whole fields took, 2026-11-23): at its place in the table, a mask of
+ * (tools/gen_presets.py: 4.5 KB for the 8 KB the whole fields took, 2026-11-23): after its NUL-terminated name, a mask of
  * PS_MASK bytes (bit i: field i differs), then the values of the fields that do */
 #define PS_N (NTP_SOUND + 41)
 #define PS_MASK ((PS_N + 7) / 8)
 _Static_assert(PS_MASK >= 3 && PS_MASK <= 11, "the presets' packed mask (synth.c preset_sound): 3 bytes, then a head of 8 bits");
 typedef struct {
-    const char *name;
     uint8_t engine;                               /* EG_* */
     uint8_t role;                                 /* RL_* */
-    uint16_t at;                                  /* its differences' place (synth.c PRESET_DATA) */
+    uint16_t at;                                  /* name, NUL, then mask and values in PRESET_DATA */
 } preset_t;
+_Static_assert(sizeof(preset_t) == 4, "factory preset index");
 extern const preset_t PRESETS[];
+const char *factory_name(const preset_t *pr);
 typedef struct { const char *name; uint8_t first; } bass_group_t;
 enum { BASS_GROUPS = 6 };
 extern const bass_group_t BASS_GROUP[BASS_GROUPS+1];

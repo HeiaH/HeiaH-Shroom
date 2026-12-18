@@ -9,45 +9,54 @@ static const uint8_t hm_shape[][4] = {
     {0,4,10,13},{0,4,11,14},{0,3,10,14},{0,4,10,14},{0,5,7},{0,7},{0,4,10,21}
 };
 #define HC(n,q) ((n) | (H_##q << 4))
-const hm_move_t hm_moves[HM_MOVES] = {
-    {"Jazz","ii V I",0,0,3,{HC(2,m7),HC(7,7),HC(0,M7)}},
-    {"Jazz","Turn",0,0,4,{HC(0,M7),HC(9,7),HC(2,m7),HC(7,7)}},
-    {"Jazz","ii V i",0,1,3,{HC(2,half),HC(7,flat9),HC(0,m9)}},
-    {"Soul","Down",1,0,4,{HC(5,M9),HC(4,m7),HC(2,m9),HC(0,M9)}},
-    {"Soul","Back",1,0,3,{HC(5,m7),HC(10,7),HC(0,M9)}},
-    {"R&B","Slow",2,0,4,{HC(9,m9),HC(5,M7),HC(0,M7),HC(7,7)}},
-    {"R&B","Loop",2,0,4,{HC(2,m9),HC(7,7),HC(4,m7),HC(9,7)}},
-    {"Blues","12",3,0,12,{HC(0,7),HC(0,7),HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(0,7),HC(7,7),HC(5,7),HC(0,7),HC(7,7)}},
-    {"Blues","IV",3,0,4,{HC(0,7),HC(5,7),HC(0,7),HC(0,7)}},
-    {"Rock","Mixo",4,0,3,{HC(0,M),HC(10,M),HC(5,M)}},
-    {"Rock","Power",4,1,4,{HC(0,power),HC(3,power),HC(5,power),HC(10,power)}},
-    {"Pop","Axis",5,0,4,{HC(0,M),HC(7,M),HC(9,m),HC(5,M)}},
-    {"Pop","Four",5,0,4,{HC(9,m),HC(5,M),HC(0,M),HC(7,M)}},
-    {"EDM","Lift",6,1,4,{HC(0,m),HC(5,M),HC(3,M),HC(10,M)}},
-    {"EDM","Fest",6,1,4,{HC(0,m),HC(8,M),HC(3,M),HC(10,M)}},
-    {"Film","Wide",7,1,4,{HC(0,m),HC(8,M),HC(3,M),HC(5,m)}},
-    {"Film","Dark",7,1,4,{HC(0,m),HC(10,M),HC(8,M),HC(7,flat9)}},
-    {"Gospel","Pass",8,0,4,{HC(2,m7),HC(7,7),HC(4,m7),HC(9,7)}},
-    {"Gospel","Amen",8,0,3,{HC(5,M7),HC(5,m7),HC(0,M9)}},
-    /* Bridge: PRESETS gives the destination. No implicit change of project key. */
-    {"Bridge","I",9,0,1,{HC(0,M7)}},
-    {"Bridge","i",9,1,1,{HC(0,m9)}},
-    {"Bridge","V I",9,0,2,{HC(7,7),HC(0,M9)}},
-    {"Bridge","V i",9,1,2,{HC(7,flat9),HC(0,m9)}},
-    {"Bridge","ii V I",9,0,3,{HC(2,m7),HC(7,7),HC(0,M9)}},
-    {"Bridge","ii V i",9,1,3,{HC(2,half),HC(7,flat9),HC(0,m9)}},
-    {"Bridge","sub I",9,0,3,{HC(2,m7),HC(1,7),HC(0,M9)}},
-    {"Bridge","sub i",9,1,3,{HC(2,half),HC(1,7),HC(0,m9)}},
-    /* Forms follow Bridge to preserve every existing HC01 ID. */
-    {"Forms","Vamp",10,0,2,{HC(0,M),HC(9,m)}},
-    {"Forms","Doo Wop",10,0,4,{HC(0,M),HC(9,m),HC(5,M),HC(7,M)}},
-    {"Forms","Standard",10,0,4,{HC(0,M7),HC(9,m7),HC(2,m7),HC(7,7)}},
-    {"Forms","Rag",10,0,4,{HC(0,M),HC(9,7),HC(2,7),HC(7,7)}},
-    {"Forms","Lydian",10,0,4,{HC(0,M),HC(2,M),HC(5,M),HC(0,M)}},
-    {"Forms","Ballad",10,0,4,{HC(0,M),HC(4,m),HC(5,M),HC(7,M)}},
-    {"Forms","Blues 8",10,0,8,{HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(7,7),HC(0,7),HC(7,7)}},
-    {"Forms","Minor 12",10,1,12,{HC(0,m7),HC(0,m7),HC(0,m7),HC(0,m7),HC(5,m7),HC(5,m7),HC(0,m7),HC(0,m7),HC(7,m7),HC(5,m7),HC(0,m7),HC(0,m7)}}
-};
+/* Keep HC01 IDs in order. One style per group, one packed list of titles.
+ * The sequencer still reads chords directly, without scanning UI strings.
+ * Rows are group, minor destination, display title and the actual chords. */
+const char *const hm_style[HM_GROUPS] = {"Jazz", "Soul", "R&B", "Blues", "Rock", "Pop", "EDM", "Film", "Gospel", "Bridge", "Forms"};
+#define HM_LIBRARY(X) \
+    X(0, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M7)) \
+    X(0, 0, "Turn", HC(0,M7),HC(9,7),HC(2,m7),HC(7,7)) \
+    X(0, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
+    X(1, 0, "Down", HC(5,M9),HC(4,m7),HC(2,m9),HC(0,M9)) \
+    X(1, 0, "Back", HC(5,m7),HC(10,7),HC(0,M9)) \
+    X(2, 0, "Slow", HC(9,m9),HC(5,M7),HC(0,M7),HC(7,7)) \
+    X(2, 0, "Loop", HC(2,m9),HC(7,7),HC(4,m7),HC(9,7)) \
+    X(3, 0, "12", HC(0,7),HC(0,7),HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(0,7),HC(7,7),HC(5,7),HC(0,7),HC(7,7)) \
+    X(3, 0, "IV", HC(0,7),HC(5,7),HC(0,7),HC(0,7)) \
+    X(4, 0, "Mixo", HC(0,M),HC(10,M),HC(5,M)) \
+    X(4, 1, "Power", HC(0,power),HC(3,power),HC(5,power),HC(10,power)) \
+    X(5, 0, "Axis", HC(0,M),HC(7,M),HC(9,m),HC(5,M)) \
+    X(5, 0, "Four", HC(9,m),HC(5,M),HC(0,M),HC(7,M)) \
+    X(6, 1, "Lift", HC(0,m),HC(5,M),HC(3,M),HC(10,M)) \
+    X(6, 1, "Fest", HC(0,m),HC(8,M),HC(3,M),HC(10,M)) \
+    X(7, 1, "Wide", HC(0,m),HC(8,M),HC(3,M),HC(5,m)) \
+    X(7, 1, "Dark", HC(0,m),HC(10,M),HC(8,M),HC(7,flat9)) \
+    X(8, 0, "Pass", HC(2,m7),HC(7,7),HC(4,m7),HC(9,7)) \
+    X(8, 0, "Amen", HC(5,M7),HC(5,m7),HC(0,M9)) \
+    X(9, 0, "I", HC(0,M7)) \
+    X(9, 1, "i", HC(0,m9)) \
+    X(9, 0, "V I", HC(7,7),HC(0,M9)) \
+    X(9, 1, "V i", HC(7,flat9),HC(0,m9)) \
+    X(9, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M9)) \
+    X(9, 1, "ii V i", HC(2,half),HC(7,flat9),HC(0,m9)) \
+    X(9, 0, "sub I", HC(2,m7),HC(1,7),HC(0,M9)) \
+    X(9, 1, "sub i", HC(2,half),HC(1,7),HC(0,m9)) \
+    X(10, 0, "Vamp", HC(0,M),HC(9,m)) \
+    X(10, 0, "Doo Wop", HC(0,M),HC(9,m),HC(5,M),HC(7,M)) \
+    X(10, 0, "Standard", HC(0,M7),HC(9,m7),HC(2,m7),HC(7,7)) \
+    X(10, 0, "Rag", HC(0,M),HC(9,7),HC(2,7),HC(7,7)) \
+    X(10, 0, "Lydian", HC(0,M),HC(2,M),HC(5,M),HC(0,M)) \
+    X(10, 0, "Ballad", HC(0,M),HC(4,m),HC(5,M),HC(7,M)) \
+    X(10, 0, "Blues 8", HC(0,7),HC(0,7),HC(5,7),HC(5,7),HC(0,7),HC(7,7),HC(0,7),HC(7,7)) \
+    X(10, 1, "Minor 12", HC(0,m7),HC(0,m7),HC(0,m7),HC(0,m7),HC(5,m7),HC(5,m7),HC(0,m7),HC(0,m7),HC(7,m7),HC(5,m7),HC(0,m7),HC(0,m7))
+#define HM_TITLE(g, minor, name, ...) name "\0"
+const char hm_titles[] = HM_LIBRARY(HM_TITLE);
+#undef HM_TITLE
+#define HM_ROW(g, minor, name, ...) {g, minor, sizeof((const uint8_t[]){__VA_ARGS__}), (const uint8_t[]){__VA_ARGS__}},
+const hm_move_t hm_moves[] = { HM_LIBRARY(HM_ROW) };
+#undef HM_ROW
+#undef HM_LIBRARY
+_Static_assert(sizeof hm_moves / sizeof *hm_moves == HM_MOVES, "check harmony library IDs");
 #undef HC
 
 uint8_t hm_chord(hm_block_t b, unsigned index)

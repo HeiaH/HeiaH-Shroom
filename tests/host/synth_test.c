@@ -2438,10 +2438,14 @@ static void preset_table_tests(void)
         uint8_t p[NTP];
         memset(p, 0xEE, sizeof p);
         preset_sound(p, &PRESETS[k]);
+        if (strcmp(factory_name(&PRESETS[k]), PRESET_NAMES[k])) {
+            printf("    preset %d: name mismatch, expected %s\n", k, PRESET_NAMES[k]);
+            bad++;
+        }
         for (int i = 0; i < PS_N; i++)
             if (p[i < NTP_SOUND ? i : X[i - NTP_SOUND]] != PRESET_FULL[k][i]) {
                 if (bad++ < 4)
-                    printf("    preset %s: field %d is %d, wants %d\n", PRESETS[k].name, i,
+                    printf("    preset %s: field %d is %d, wants %d\n", factory_name(&PRESETS[k]), i,
                            p[i < NTP_SOUND ? i : X[i - NTP_SOUND]], PRESET_FULL[k][i]);
             }
         if (p[TP_ENGINE] != PRESETS[k].engine)
@@ -3417,7 +3421,7 @@ int main(void)
     {   /* names: lower case words, at most 11 characters, each its own; stack's first is a bass */
         int ok = 1, j;
         for (k = 0; k < NPRESETS && ok; k++) {
-            const char *n = PRESETS[k].name;
+            const char *n = factory_name(&PRESETS[k]);
             int len = (int)strlen(n);
             if (len < 1 || len > 11 || n[0] == ' ' || n[len - 1] == ' ')
                 ok = 0;
@@ -3425,7 +3429,7 @@ int main(void)
                 if (!((n[j] >= 'a' && n[j] <= 'z') || n[j] == ' '))
                     ok = 0;
             for (j = 0; j < k; j++)
-                if (!strcmp(PRESETS[j].name, n))
+                if (!strcmp(factory_name(&PRESETS[j]), n))
                     ok = 0;
             if (!ok)
                 printf("    preset %d \"%s\"\n", k, n);
@@ -3434,7 +3438,7 @@ int main(void)
         {
             int sub = 0;                         /* (project.c: a new project's track 2 is knit's sub) */
             for (k = 0; k < NPRESETS; k++)
-                sub |= PRESETS[k].engine == EG_KNIT && strstr(PRESETS[k].name, "sub") != 0;
+                sub |= PRESETS[k].engine == EG_KNIT && strstr(factory_name(&PRESETS[k]), "sub") != 0;
             check("knit has a sub (a new project's track 2)", sub);
         }
     }
@@ -3461,7 +3465,7 @@ int main(void)
         int ok = 1;
         for (k = 0; k < NPRESETS; k++)
             if (PRESETS[k].role >= NRL) {
-                printf("    preset %s: role %d\n", PRESETS[k].name, PRESETS[k].role);
+                printf("    preset %s: role %d\n", factory_name(&PRESETS[k]), PRESETS[k].role);
                 ok = 0;
             }
         check("every preset has a role", ok);
@@ -3479,7 +3483,7 @@ int main(void)
                     continue;                            /* (past par[]: the Osc 2, Mod and Ops pages' only) */
                 i = tp_info_par(q, p);
                 if ((i->hi > i->lo || i->kind == PK_NAMES) && (p[q] < i->lo || p[q] > i->hi)) {
-                    printf("    preset %s: parameter %d = %d outside %d..%d\n", PRESETS[k].name, q, p[q], i->lo, i->hi);
+                    printf("    preset %s: parameter %d = %d outside %d..%d\n", factory_name(&PRESETS[k]), q, p[q], i->lo, i->hi);
                     ok = 0;
                 }
             }
@@ -3578,7 +3582,7 @@ int main(void)
         float lo = 1.0f, hi = 0.0f;
         for (k = 0; k < NPRESETS; k++) {
             load_preset(0, k);
-            if (!note_test(PRESETS[k].name, 0, &pk, 1))
+            if (!note_test(factory_name(&PRESETS[k]), 0, &pk, 1))
                 ok = 0;
             if (pk < lo)
                 lo = pk, klo = k;
@@ -3587,8 +3591,8 @@ int main(void)
         }
         check("every preset renders a 1 s note: finite, -30..0 dBFS, release ends", ok);
         check("the preset peaks sit within 18 dB of each other", db(hi) - db(lo) < 18.0f);
-        printf("    preset peaks %.1f (%s) .. %.1f (%s) dBFS\n", (double)db(lo), PRESETS[klo].name, (double)db(hi),
-               PRESETS[khi].name);
+        printf("    preset peaks %.1f (%s) .. %.1f (%s) dBFS\n", (double)db(lo), factory_name(&PRESETS[klo]), (double)db(hi),
+               factory_name(&PRESETS[khi]));
     }
 
     /* the organ's eight models and the nine tables each sound, and differently */

@@ -313,8 +313,9 @@ static void apply_preset(trk_t *t, int k)
     if (k < 0 || k >= NPRESETS)
         return;
     preset_sound(t->par, &PRESETS[k]);
-    for (i = 0; i < NAME_LEN - 1 && PRESETS[k].name[i]; i++)
-        t->name[i] = PRESETS[k].name[i];
+    const char *name = factory_name(&PRESETS[k]);
+    for (i = 0; i < NAME_LEN - 1 && name[i]; i++)
+        t->name[i] = name[i];
     t->name[i] = 0;
 }
 
@@ -322,7 +323,7 @@ static int preset_named(int engine, const char *word)   /* the engine's first pr
 {
     int k, first = preset_first(engine);
     for (k = 0; k < NPRESETS; k++) {
-        const char *n = PRESETS[k].name, *w;
+        const char *n = factory_name(&PRESETS[k]), *w;
         int j;
         if (PRESETS[k].engine != engine)
             continue;

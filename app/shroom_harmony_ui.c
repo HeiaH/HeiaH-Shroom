@@ -69,9 +69,9 @@ static void harmony_key(int w,int black)
         if (c->count>=HM_SLOTS) {say_no("CHAIN FULL","W10 replaces");return;}
         harmony.selected=c->count;
         c->block[c->count++]=*b;
-        mark_dirty();say("ADDED",hm_moves[b->move].name);break;
+        mark_dirty();say("ADDED",ui_label(hm_titles, b->move));break;
     case 9:
-        c->block[i]=*b;mark_dirty();say("REPLACED",hm_moves[b->move].name);break;
+        c->block[i]=*b;mark_dirty();say("REPLACED",ui_label(hm_titles, b->move));break;
     case 10:
         if (!harmony.erase || plat_ms()-harmony.erase_at>1800) {
             harmony.erase=1;harmony.erase_at=plat_ms();say_no("REMOVE?","tap W11 again");return;

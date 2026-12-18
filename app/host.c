@@ -973,7 +973,7 @@ static void cuts_sweep(void)
             }
             action_run(a);
             run_ms(2);
-            if (!cuts_kept(c, ACTION_NAME[a], a))
+            if (!cuts_kept(c, action_name(a), a))
                 return;
             do_undo(0);
             do_undo(1);
@@ -2208,7 +2208,7 @@ static int song_cmd(const char *cmd)
         if (n < 3 || t < 0 || t >= NTRK)
             host_die("preset T NAME", "");
         for (k = 0; k < NPRESETS && pick < 0; k++)
-            if (ieq(w[2], PRESETS[k].name))
+            if (ieq(w[2], factory_name(&PRESETS[k])))
                 pick = k;
         for (k = 0; k < NPRESETS && pick < 0; k++) {
             char nm[32];
@@ -2216,7 +2216,7 @@ static int song_cmd(const char *cmd)
             for (char *q = nm; *q; q++)
                 if (*q == '_')
                     *q = ' ';
-            if (strstr(PRESETS[k].name, nm))
+            if (strstr(factory_name(&PRESETS[k]), nm))
                 pick = k;
         }
         if (pick < 0 && n > 3) {
@@ -2224,7 +2224,7 @@ static int song_cmd(const char *cmd)
                 if (ieq(w[3], EG_NAME[k]))
                     pick = preset_first(k);
             if (pick >= 0)
-                printf("demo: no preset \"%s\": %s's first, \"%s\"\n", w[2], w[3], PRESETS[pick].name);
+                printf("demo: no preset \"%s\": %s's first, \"%s\"\n", w[2], w[3], factory_name(&PRESETS[pick]));
         }
         if (pick < 0)
             host_die("no preset", w[2]);

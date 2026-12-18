@@ -7278,11 +7278,18 @@ const uint16_t PS_X[PS_N - NTP_SOUND] = {TP_O2FINE, TP_O2WAVE, TP_O2SHAPE, TP_KS
                                          TP_S2X1, TP_S2X2, TP_S2X3, TP_S2X4, TP_ME0, TP_ME0 + 1, TP_ME0 + 2,
                                          TP_ME0 + 3, TP_ME0 + 4, TP_ME0 + 5, TP_ME0 + 6, TP_ME0 + 7, TP_ME0 + 8,
                                          TP_ME0 + 9, TP_ME0 + 10, TP_ME0 + 11, TP_ME0 + 12, TP_ME0 + 13};
+const char *factory_name(const preset_t *pr)
+{
+    return (const char *)(PRESET_DATA + pr->at);
+}
 void preset_sound(uint8_t *par, const preset_t *pr)
 {
     uint8_t t[PS_N];
     const int eg = pr->engine % NENGINE;
-    const uint8_t *d = PRESET_DATA + pr->at, *v = d + 4;
+    const uint8_t *d = PRESET_DATA + pr->at;
+    while (*d) d++;                             /* skip only this preset's name, at load time */
+    d++;
+    const uint8_t *v = d + 4;
     uint8_t m[PS_MASK];                          /* (its mask unpacked: bytes 0..2, then the head's bit j: byte 3 + j
                                                   * follows, else 0; gen_presets.py table) */
     for (int i = 0; i < PS_N; i++)

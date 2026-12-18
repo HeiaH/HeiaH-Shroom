@@ -422,8 +422,9 @@ static void load_preset(int trk, const preset_t *pr)
     preset_sound(par, pr);                       /* (knit's Osc 2 page too) */
     {                                            /* (the name's string ends at its 0: nothing read past it) */
         int i = 0;
-        for (; i < NAME_LEN && pr->name[i]; i++)
-            proj.trk[trk].name[i] = pr->name[i];
+        const char *name = factory_name(pr);
+        for (; i < NAME_LEN && name[i]; i++)
+            proj.trk[trk].name[i] = name[i];
         for (; i < NAME_LEN; i++)
             proj.trk[trk].name[i] = 0;
     }
@@ -435,7 +436,7 @@ static int presets_all(void) { return NPRESETS + NUSER_PRESETS; }
 static const char *preset_name(int i, char *t)
 {
     if (i < NPRESETS)
-        return PRESETS[i].name;
+        return factory_name(&PRESETS[i]);
     {
         int u = i - NPRESETS;
         char *e = num_s((uint32_t)u + 1u, s_cat(t, "U"));
@@ -476,11 +477,11 @@ static void preset_step(int trk, int d)
      * factory sound it came from: by name alone it is that sound, and its neighbours came next), else the first of
      * that name */
     if (last >= presets_all() || preset_engine(last) != eng ||
-        !name_is(last < NPRESETS ? PRESETS[last].name : user_name[last - NPRESETS], proj.trk[trk].name))
+        !name_is(last < NPRESETS ? factory_name(&PRESETS[last]) : user_name[last - NPRESETS], proj.trk[trk].name))
         last = -1;
     for (i = 0; i < presets_all(); i++)
         if (preset_engine(i) == eng) {
-            if (last >= 0 ? i == last : at < 0 && i < NPRESETS && name_is(PRESETS[i].name, proj.trk[trk].name))
+            if (last >= 0 ? i == last : at < 0 && i < NPRESETS && name_is(factory_name(&PRESETS[i]), proj.trk[trk].name))
                 at = n;
             n++;
         }
@@ -6322,7 +6323,7 @@ static void action_run(int a)
         if (NPRESETS) {
             load_preset(sel_trk(), &PRESETS[ui.pick_preset % NPRESETS]);
             ui.preset_i = ui.pick_preset;
-            say("PRESET", PRESETS[ui.pick_preset % NPRESETS].name);
+            say("PRESET", factory_name(&PRESETS[ui.pick_preset % NPRESETS]));
         }
         break;
     case A_SCRAMBLE: act_scramble(); say("SCRAMBLED", 0); break;
@@ -7853,16 +7854,16 @@ static void speak_dump(void)
     }
     for (int c = 1; c < NSC; c++) {                  /* the components and every value */
         sp_n = 0;
-        sp_text(COMP_NAME[c]);
+        sp_text(ui_label(COMP_NAME, c));
         sp_cat(" on the step");
         sp_print("MSG", sp_buf);
         for (int v = 0; v < 10; v++) {
             char vt[16];
             sp_n = 0;
             const char *val = comp_val_text(c, sc_is_skip(c) ? (int)SK_VAL((uint32_t)v, 0) : v, vt);
-            sp_text(COMP_NAME[c]);
+            sp_text(ui_label(COMP_NAME, c));
             sp_cat(" ");
-            sp_text(s_eq(val, COMP_NAME[c]) ? "any" : val);
+            sp_text(s_eq(val, ui_label(COMP_NAME, c)) ? "any" : val);
             sp_print("MSG", sp_buf);
         }
     }
@@ -7870,7 +7871,7 @@ static void speak_dump(void)
         for (int m = 1; m < 3; m++) {
             char vt[16];
             sp_n = 0;
-            sp_text(COMP_NAME[c]);
+            sp_text(ui_label(COMP_NAME, c));
             sp_cat(" ");
             sp_text(comp_val_text(c, (int)SK_VAL(3u, (uint32_t)m), vt));
             sp_print("MSG", sp_buf);

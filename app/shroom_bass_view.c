@@ -25,7 +25,7 @@ static int role_index(int pos)
     return 0;
 }
 static const preset_t *bass_pick(void) { return &PRESETS[role_index(bass.pos)]; }
-static const char *candidate_name(void) { return bass.role==ROLE_KIT ? kit_name(bass.pos) : bass_pick()->name; }
+static const char *candidate_name(void) { return bass.role==ROLE_KIT ? kit_name(bass.pos) : factory_name(bass_pick()); }
 static const uint8_t role_glyph[]={HOME_BASS,B_ARP,B_ENV,B_LFO,B_EDIT,B_SEQ,B_FX,B_GLO};
 static int bass_group(void)
 {
