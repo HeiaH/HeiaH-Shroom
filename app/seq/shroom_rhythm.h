@@ -5,7 +5,8 @@
  * pulses. A stop ends a run of attacks and has no bearing on note-off.
  * See docs/SHROOM-RHYTHM.md for the analysis and the listening examples. */
 enum { RH_OFF, RH_23, RH_32, RH_TRES, RH_BOSSA, RH_STOPS, RH_HOOK, RH_REPLY,
-       RH_SKIP, RH_BACK, RH_OFFBEAT, RH_BEAT, RH_RUN, RH_PULL23, RH_PULL32, RH_COUNT };
+       RH_SKIP, RH_BACK, RH_OFFBEAT, RH_BEAT, RH_RUN, RH_PULL23, RH_PULL32,
+       RH_KICK, RH_SPACE, RH_ANSWER, RH_COUNT };
 static inline unsigned rh_mask(unsigned r)
 {
     static const uint16_t cells[] = {

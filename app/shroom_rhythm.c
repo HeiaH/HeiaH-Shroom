@@ -20,10 +20,33 @@ static int rh_place(const tpat_t *src, int i, unsigned drum, int r)
         if (rh_hit(pat_st(&pats,src,(i+n-k)%n),drum)) return i;
     return i-shift;
 }
+/* T1 kit keys 1 and 2. Work in sixteenths so an off-grid kick stays put.
+ * Keep the bass line's durations and dynamics independent of the kit. */
+static int rh_pair(const tpat_t *kit, int i, int r)
+{
+    int n=tp_len(kit);
+    i%=n;
+    unsigned now=kit_mask(pat_st(&pats,kit,i));
+    if (r==RH_ANSWER) {
+        if (!(i&15) && (now&1)) return 1;
+        return !(now&3) && !(kit_mask(pat_st(&pats,kit,(i+n-1)%n))&3) &&
+               kit_has(pat_st(&pats,kit,(i+n-2)%n),1);
+    }
+    if (!(now&1)) return 0;
+    if (r==RH_SPACE)
+        while (i&7) if (kit_has(pat_st(&pats,kit,--i),1)) return 0;
+    return 1;
+}
 static unsigned rh_lights(int t)
 {
     int r=ui.pick_rhythm+1;
     if (r<RH_PULL23 || t>=NTRK) return rh_mask(r);
+    if (r>=RH_KICK) {
+        if (!t || is_drum(t) || !is_drum(0) || pat_none(0)) return 0;
+        unsigned bits=0;
+        for (int i=0;i<32;i++) if (rh_pair(tpat(0),i,r)) bits|=1u<<(i/2);
+        return bits;
+    }
     const tpat_t *src=tpat(t);
     int n=tp_len(src);
     unsigned drum=is_drum(t) ? 1u<<(ui.dsound%NDRUM) : 0, m=0;
@@ -61,22 +84,44 @@ static void rhythm_make(void)
         return;
     }
     const tpat_t *src=tpat(t);
-    int n=tp_len(src), len=n==16 ? 32 : n, pull=r>=RH_PULL23;
+    int n=tp_len(src), len=n==16 ? 32 : n, pull=r==RH_PULL23 || r==RH_PULL32;
     if (pats.song.meter!=MET_44 || src->scale!=TS_1 || src->lstart || (src->lend && src->lend<n) || len%32) {
         say_no("4/4 x1","1 or even bars");
         return;
+    }
+    const tpat_t *kit=0;
+    if (r>=RH_KICK) {
+        if (!t || is_drum(t) || !is_drum(0) || pat_none(0) || cued_pat(0)!=cur_pat(0)) {
+            say_no("NEED T1 KIT","select bass"); return;
+        }
+        kit=tpat(0);
+        int bars=tp_len(kit);
+        if (kit->scale!=TS_1 || kit->lstart || (kit->lend && kit->lend<bars) ||
+            (bars!=16 && bars%32) || (len%bars && bars%len)) {
+            say_no("T1 LENGTH","check loop"); return;
+        }
+        if (bars>len) len=bars;
     }
     int to=rh_slot(t);
     if (to<0) { say_no("NO FREE PATTERN",0); return; }
     if (pat_pages_free(&pats)<(len+PAGE_STEPS-1)/PAGE_STEPS) { say_no("NO ROOM",0); return; }
     for (int k=0;k<NLANE;k++) {
         const lane_t *l=&pats.lane[k];
-        if (l->used && l->trk==t && l->pat==cur_pat(t)) {
+        if (l->used && ((l->trk==t && l->pat==cur_pat(t)) || (kit && !l->trk && l->pat==cur_pat(0)))) {
             say_no("RHYTHM","use unlocked pattern");
             return;
         }
     }
     const unsigned drum=is_drum(t) ? 1u<<(ui.dsound%NDRUM) : 0;
+    if (kit) {
+        int any=0;
+        for (int i=0;i<tp_len(kit);i++) {
+            const step_t *k=pat_st(&pats,kit,i);
+            if (k->comp || k->comp2 || k->cond) { say_no("T1","use plain steps"); return; }
+            any |= rh_pair(kit,i,r);
+        }
+        if (!any) { say_no("NO MATCH","check kick"); return; }
+    }
     int has=0, next=0, moved=0;
     for (int i=0;i<n;i++) {
         const step_t *s=pat_st(&pats,src,i);
@@ -106,7 +151,9 @@ static void rhythm_make(void)
             pos=(rh_place(src,i,drum,r)+len)%len;
             moved |= pos!=i;
         } else {
-            if ((i&1) || !(rh_mask(r)>>((i/2)&15)&1u)) continue;
+            if (kit) {
+                if (!rh_pair(kit,i,r)) continue;
+            } else if ((i&1) || !(rh_mask(r)>>((i/2)&15)&1u)) continue;
             if (has) {
                 do {
                     s=pat_st(&pats,src,next);

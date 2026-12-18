@@ -47,6 +47,9 @@ row RHYTHM
 turn ALGO -1
 turn ALGO -1
 turn ALGO -1
+turn ALGO -1
+turn ALGO -1
+turn ALGO -1
 expect rhythm 13
 tap SEL
 wait 70

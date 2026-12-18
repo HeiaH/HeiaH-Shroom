@@ -1016,7 +1016,7 @@ static int wv_from(int t) { return t < NSEQT && proj.trk[t].rsv[0] <= NSEQT ? pr
 _Static_assert(NPATT==8 && RH_PULL23<=32, "ARP rhythm shares WEAVE pattern byte");
 static const char *const rh_names[RH_COUNT] = {
     "Off", "Son 23", "Son 32", "Tres", "Bossa", "Stops", "Hook", "Reply",
-    "Skip", "Back", "Offbeat", "Beat", "Run", "Pull 23", "Pull 32"
+    "Skip", "Back", "Offbeat", "Beat", "Run", "Pull 23", "Pull 32", "Kick", "Space", "Answer"
 };
 static int arp_rhythm(int t)
 {
