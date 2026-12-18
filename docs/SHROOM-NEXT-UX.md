@@ -1,5 +1,7 @@
 **Aktuelle Arbeitsbasis ab 0.4.30** · [Hier weitermachen](SHROOM-WISSEN.md) · [Musikalische Ergebnisse des lokalen Versuchs](SHROOM-RHYTHM.md). Öffentlicher Firmwarestand bleibt 0.4.31.
 
+0.4.33 · [Privater Ringflug und nächste Schritte](CLAUDE-CODEX.md) mit 39 Pilzen und 37 Bildern. Bedienung und Musikfunktionen des [lokalen Versuchs 0.4.32](SHROOM-RHYTHM.md) bleiben erhalten.
+
 0.4.31 · [Rollen pro Projekt](SHROOM-HANDBUCH.md#rollen-pro-projekt) auf T1–T8 mit A/B-Vergleich über HOME + W4. [Mitmachen](wegweiser.html#2-5-0) · [Gerätetest offen](hardware-tests/0.4.31-standard.md#rollen-am-fm-1).
 
 0.4.30 · [Bass auf T2](SHROOM-HANDBUCH.md#bass-auf-t2) über HOME + W4. [A/B-Vergleich üben](wegweiser.html#2-4-0) · [Gerätetest offen](hardware-tests/0.4.30-standard.md#bass-am-fm-1).

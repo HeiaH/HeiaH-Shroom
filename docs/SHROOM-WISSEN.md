@@ -15,10 +15,11 @@ HeiaH setzt **0.4.30 als früheste aktuelle Basis**. Für die nächste Sitzung s
 | Stand | Wo nachsehen | Aussage |
 |---|---|---|
 | Öffentliches Instrument 0.4.31 | [Fester Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/wegweiser.html) | Quelle `1bccccf`, Paketstand `75721d3`, Build `E4662F02`. Acht projektbezogene Rollen. |
+| Privater Testbuild 0.4.33 | [Ringflug, Speicher und nächste Schritte](CLAUDE-CODEX.md) | Quelle lokal `08b2dd9`, Build `1FFA0986`. Enthält die Kompositionshilfen aus 0.4.32. |
 | Lokaler Versuch 0.4.32 | [Musikalische Regeln und Prüfbeispiele](SHROOM-RHYTHM.md) · [Seitenprüfung](SHROOM-QUELLEN.md) | Quelle `2f5cf77abe965c4254c66f8bdd79fbe55d261e2d`, Build `F7151942`, Standard `FM-1_10000432`. Nur das Wissen hierzu ist auf GitHub freigegeben. Quellcode und Testpaket sind in der separaten Sicherung. |
 | Klangwahl ab 0.4.30 | [Bass-Vergleich](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/wegweiser.html#2-4-0) | Quelle `eae9370`, Build `FD9F1251`. 31 Bässe mit Klangvergleich als erste Anwendung der Rollenidee. |
 
-**Wichtig für den nächsten Build.** Die öffentliche Versionsdatei kennt den lokalen Versuch noch nicht. 0.4.32 und die Paketkennungen 10000432 und 16000432 sind bereits vergeben. Keine andere Firmware mit diesen Kennungen verteilen. Vor dem nächsten Release die lokale Sicherung und das Register zusammenführen. Ein Push des gesamten lokalen Standes würde die Veröffentlichung anstoßen. Dafür liegt noch keine Freigabe vor.
+**Wichtig für den nächsten Build.** Lokal sind 0.4.32 und 0.4.33 in beiden Varianten vergeben. Die nächste freie Version ist 0.4.34. Den lokalen Quellstand und das Register zusammen behalten. Ein Push des gesamten lokalen Standes würde die Veröffentlichung anstoßen. Dafür liegt noch keine Freigabe vor.
 
 ## Entscheidungen für die Arbeit
 
@@ -48,7 +49,7 @@ Die folgenden Dateien sichern Ergebnisse, keine vollständigen Dialoge oder inte
 
 **Technische Grenze.** Fertige Varianten sind normale Steps. Die laufende ARP-Maske und acht zusätzliche Harmony-IDs sind dagegen Teil der Wiedergabe. Ein bloßes Entfernen ihrer Tabellen kann gespeicherte Musik verändern. Vor einer Trennung alte und neue Projekte in beiden Richtungen laden und abspielen. Entweder die Wiedergabe im Kern behalten oder vor einem Export auf normale Noten abbilden. Nur eine Messung zweier Builds belegt die Einsparung.
 
-**Kritischer Stand.** Auf dem FM-1 ist die Verbindung aus Klangrollen, Begleitung, hörbaren Varianten und Live-Übergängen interessant. Die einzelnen Verfahren sind bekannt. Ein Vergleich mit anderen Instrumenten unter gleichen Bedingungen und ein unbeaufsichtigter Einsteigertest fehlen. Die lokal ergänzte RHYTHM-Liste hat bereits 18 Einträge. Wer einen Basston zur Kick setzen will, muss den Menüort und die Bedeutung von Answer kennen. Derzeit sinkt die freie App-Reserve von 12.588 auf 8.296 Byte. Mehr Auswahl verschärft beide Probleme.
+**Kritischer Stand.** Auf dem FM-1 ist die Verbindung aus Klangrollen, Begleitung, hörbaren Varianten und Live-Übergängen interessant. Die einzelnen Verfahren sind bekannt. Ein Vergleich mit anderen Instrumenten unter gleichen Bedingungen und ein unbeaufsichtigter Einsteigertest fehlen. Die lokal ergänzte RHYTHM-Liste hat bereits 18 Einträge. Wer einen Basston zur Kick setzen will, muss den Menüort und die Bedeutung von Answer kennen. Die freie App-Reserve im Standardbuild sank von 12.588 über 8.296 auf 4.188 Byte. Bei weniger als 4.096 Byte warnt der Build. Vor weiteren Funktionen zuerst Codegröße und tatsächlich genutzte Wege prüfen. Mehr Auswahl verschärft beide Probleme.
 
 ## Nächste Probe vor weiteren Funktionen
 
