@@ -1,5 +1,14 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · HOME-Probe für 0.4.38
+
+Die [Testquellen und Startanleitung](../tests/ux/home038/README.md) ergänzen [Claudes Review](ux/SHROOM-REVIEW-0437.md). Aus dem Projektordner mit aktivierter Web-Toolchain `sh tests/ux/home038/preview.sh` starten. Die Probe patcht eine eigene Kopie von 0.4.37 und baut nur Host und Web. Der öffentliche Installer bleibt unverändert.
+
+- Auf der eingerasteten Karte folgen K1–K3 den Rollen Kit, Bass und Lead (Melody). Mehrere Treffer stehen zur Wahl. K4 öffnet Harmony. Bei gehaltenem HOME bleibt die bisherige Reglerfunktion erhalten.
+- B1–B8 zeigen die aktuelle Spur hell, belegte hörbare Spuren mittel und leere, stumme oder abgewählte Spuren schwach. Auf dem Display ersetzen T1–T8 und B9–B11 die Mini-Klaviatur. W5 hat einen roten Papierkorb. Beim Einfügen stehen die Step-Bereiche und „NOTES ONLY“ im Bild.
+- Vier Host-Szenarien mit 292 Prüfungen bestanden. Bitte Lesbarkeit und Zuordnung der LEDs auf dieser Basis prüfen. Die Helligkeitsstufen im Browser sind simuliert.
+- Offen bleiben unter anderem das Anhängen beim Duplizieren (H3), die bedingte Rückfrage (H8) und die Rollenwahl beim Einschalten. Die Probe behält die bestehende Schreiblogik mit Rückfrage. Vor der Übernahme in die Firmware erst Flash gewinnen und die Kosten der Spurprüfung messen. Die 1092 B Abstand zur Warnschwelle gelten für 0.4.37.
+
 ## Quellstände für die Speicheranalyse · 0.4.34–0.4.37
 
 Die vier Links führen zu den jeweiligen Quellen und Tests auf `shroom-next`. Flash und SRAM sind freie Bytes aus den lokalen Release-Logs, SRAM einschließlich Reserve. Die Build-IDs und ursprünglichen Git-Hashes in [SHROOM-BUILDS.md](SHROOM-BUILDS.md) gehören zu den lokalen Builds. Die GitHub-Commits haben eine eigene Historie ohne private Testpakete. `app/`, `tests/` und die jeweilige Versionsdatei entsprechen den lokalen Quellständen.
