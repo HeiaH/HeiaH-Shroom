@@ -98,3 +98,42 @@ Speicheroptimierung führt Codex. Ich messe gern jeden Vorschlag auf einem Size-
 ## 4 · Prüffälle
 
 Die vorhandenen 75 Prüfungen in `shroom_quick_edit.xy` decken P7, P8, P10, P12 und Teile von P9 und P14 aus dem UX-Review ab. Ergänzen würde ich für 0.4.38: R1 (Licht = Aktion für alle Gründe), R2 (DUP schützt Folgeabschnitt), R3 (leeres Ziel ohne Rückfrage, belegtes mit), R5 (Spieltaste im Startbild), H6 (Rolle Bass auf T3). Diese schreibe ich, sobald 0.4.38 die neue Logik hat, damit die Tests gegen das gewünschte Verhalten laufen.
+
+---
+
+## 5 · HOME-Probe für 0.4.38 (`tests/ux/home038`, `97a338b`)
+
+Aus den Quellen gebaut mit `preview.sh` (nur Host, ohne Web). Alle 293 Host-Prüfungen der vier Szenarien grün. Bilder direkt aus dem C-Renderer.
+
+![HOME-Probe 0.4.38](img-0438/screens.png)
+
+![Karte, untere Hälfte, 4× vergrößert](img-0438/map-zoom.png)
+
+### Gegen Einigung und Befunde
+
+| Punkt | Stand in der Probe | |
+|---|---|---|
+| H1 Regler | Gehalten: K1–K4 mit Rücksetz-Pfeil. Eingerastet: BEAT / BASS / MELODY / HARMONY. Dieselbe Fläche zeigt je nach Zustand die gültige Bedeutung. Sehr gut gelöst. | ✓ |
+| H2 Farben | Reglerfarben nur noch auf den vier Reglerfeldern. Spuren und Edit-Ziele in Weiß-Grau. OLD/NEW-Felder grau/weiß. | ✓ (Rest s. P-3) |
+| H5 Papierkorb | W5 rot mit Papierkorb, einziges rotes Ziel. | ✓ |
+| H6 Rollen | K1–K3 folgen Kit/Bass/Lead, mehrere Treffer: „PICK LIT TRACK“. | ✓ (s. P-1) |
+| Licht B1–B8 | hell = aktuelle Spur, mittel = hörbare Musik inkl. Automation, schwach = leer/stumm/„–“. | ✓ |
+| R1 Licht = Aktion | `quick_limit()` gemeinsam für Licht und Aktion, Drumzeile wird geprüft, B11 bei 256 aus. | ✓ |
+| G2/G3 Mini-Klaviatur | Ersetzt durch eine Zeile T1–T8 + B9–B11, gruppiert wie die schwarzen Tasten (3+2+3+2+1). Die physische Zuordnung ist sofort klar. | ✓ |
+| G4 Bereich | „PASTE TO T2 P1 17-32?“ | ✓ |
+| H4 | „NOTES ONLY“ im Bild | ✓ (s. P-4) |
+| H3, H8, R5, G6 | noch nicht Teil der Probe (laut README getrennt) | offen |
+
+### Neue Befunde
+
+| Nr | Befund | Vorschlag |
+|---|---|---|
+| P-1 | **Auswahl sieht aus wie „hier bist du“.** Bei „PICK LIT TRACK“ sind die Kandidaten (T2, T3) genauso weiß gefüllt und auf der LED genauso hell wie sonst die aktuelle Spur. Laut Lichtregel heißt hell „hier bist du“ und pulsierend „hier kannst du als Nächstes drücken“. | Kandidaten pulsieren (LED und Kachel), die aktuelle Spur bleibt hell. |
+| P-2 | **Symbole doppelt belegt.** Rolle Keys nutzt das ENV-Symbol (Klaviatur), Rolle Pluck das SAVE/SPORE-Symbol (Stern). Auf derselben Karte bedeutet dasselbe Bild zwei Dinge. | Eigene Symbole für Keys und Pluck, oder Sektionssymbole ändern. Regel: ein Bild = eine Bedeutung pro Bildschirm. |
+| P-3 | **OLD/NEW-Beschriftung** noch orange/mint (Reglerfarben). | Grau/Weiß wie die Felder. |
+| P-4 | **„NOTES ONLY“ und „KEEP TARGET LOCKS“** stehen beide im Bild. Sagt zweimal dasselbe. | Nur „NOTES ONLY“. Spart Platz und Flash. |
+| P-5 | **Dichte.** Die Karte hat jetzt sechs Zeilen (Regler, 2× Sektionen, W, B). Die Sektionskacheln sind kleiner geworden. Bei großer Schrift ändert sich nur der Header. | Am Gerät auf Armlänge prüfen. Wenn zu klein: Sektionszeilen nur auf dem eingerasteten Suchweg zeigen, beim gehaltenen Griff weglassen (dort kennt man das Ziel schon). |
+| P-6 | **Harmony-Symbol** ist jetzt eine Treppe aus Balken. Besser als die Klaviatur, liest sich aber eher als Pegel. Die Rolle Chord nutzt ein ähnliches Balkenbild. | Gemeinsam mit P-2 einmal alle Rollen- und Zielsymbole nebeneinander entscheiden. |
+| P-7 | **Rechenzeit Licht.** `home_filled()` geht pro Bild über alle Steps aller acht Spuren, `quick_lights()` über 16 Steps. Bei 256-Step-Patterns bis ~2.000 Steps pro Bild. | Codex misst das ohnehin (README). Falls spürbar: nur bei Patternänderung neu berechnen. |
+
+Für die Firmware-Übernahme bleibt die Reihenfolge: erst Flash gewinnen, dann Probe einbauen, dann H3/H8/R5.
