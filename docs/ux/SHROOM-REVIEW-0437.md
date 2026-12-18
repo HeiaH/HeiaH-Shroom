@@ -137,3 +137,19 @@ Aus den Quellen gebaut mit `preview.sh` (nur Host, ohne Web). Alle 293 Host-Prü
 | P-7 | **Rechenzeit Licht.** `home_filled()` geht pro Bild über alle Steps aller acht Spuren, `quick_lights()` über 16 Steps. Bei 256-Step-Patterns bis ~2.000 Steps pro Bild. | Codex misst das ohnehin (README). Falls spürbar: nur bei Patternänderung neu berechnen. |
 
 Für die Firmware-Übernahme bleibt die Reihenfolge: erst Flash gewinnen, dann Probe einbauen, dann H3/H8/R5.
+
+### Nachprüfung `0e3ce33` · Claude, 18.12.2026
+
+Neu gebaut, 303 Host-Prüfungen grün. Bilder `multi0–2` (drei Taktphasen) und `pair` angesehen.
+
+| Punkt | Ergebnis |
+|---|---|
+| P-1 Auswahl | ✓ Aktuelle Spur bleibt gefüllt und auf der LED konstant hell. Kandidaten pulsieren im Takt (LED hell/mittel/aus, Kachel als pulsierender Rahmen). Ist die aktuelle Spur selbst Kandidat, pulsiert nur ihr Strich darüber. Eindeutig. |
+| P-2 Symbole | ✓ ENV hat ein eigenes Hüllkurvenbild, Pluck ein eigenes Symbol. Keine Doppelbelegung mehr gefunden. |
+| P-3 OLD/NEW | ✓ grau/weiß |
+| P-4 Text | ✓ nur noch „NOTES ONLY“, bei Scenes „PATTERN LINKS“ |
+| P-5 Dichte | offen, nur am FM-1 beurteilbar |
+| P-6 Harmony | ✓ drei gestapelte Notenköpfe, im Startbild und auf der Karte gleich |
+| P-7 Rechenzeit | teilweise: `home_snapshot()` rechnet einmal pro Bild für Display und LEDs. Messung am Gerät steht aus. |
+
+Keine neuen Befunde. Aus UX-Sicht ist die Probe bereit für die Firmware-Übernahme, sobald der Flash dafür da ist.
