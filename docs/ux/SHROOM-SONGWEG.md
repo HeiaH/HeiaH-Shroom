@@ -147,14 +147,16 @@ Dieser Teil ist schon da: Throws, vier Makros, DROP auf der Taktgrenze. Der Song
 
 - Jede Bearbeitung landet direkt in der **aktuellen Scene**. Undo (HOME + REC) nimmt sie zurück.
 - Symbol: Stift. Farbe: Orange (wie WRITE).
-- Folge für den Harmony Builder: Die gebaute Folge **ist** die Harmonie der aktuellen Scene (als COND-Pattern). EDIT, W9 und W10 sind dafür nicht mehr nötig. Die Projektkette bleibt als fortgeschrittener Song-Modus oder entfällt. Das ist die offene Frage F1 aus dem Songbogen und die wichtigste Entscheidung für 0.4.42.
+- Folge für den Harmony Builder: Die gebaute Folge **ist** die Harmonie der aktuellen Scene (als COND-Pattern). EDIT, W9 und W10 sind dafür nicht mehr nötig. **Entschieden (HeiaH, 18.12., F1 = A):** Die Projektkette bleibt als erweiterte Funktion, bestehende Ketten werden nicht umgewandelt. Details in Codex' Vorschlag in [CLAUDE-CODEX.md](../CLAUDE-CODEX.md).
+- **Schutzregel:** 32 Scenes teilen sich bis zu acht COND-Patterns. Ändert man den Refrain, bleibt die Strophe unverändert. Ist das COND-Pattern der aktiven Scene mit einer anderen Scene geteilt, legt die erste Änderung eine eigene Kopie für diese Scene an. Gibt es keinen freien Platz, wird vor der Änderung angehalten und der Grund angezeigt. Undo stellt die frühere Zuordnung wieder her und gibt die Kopie frei. Schreibziel ist immer die beim Setzen aktive Scene, nie eine vorgemerkte.
+- **Übernehmen ist nicht Speichern:** Übernehmen heißt, es gilt sofort im Projekt im Arbeitsspeicher (Undo möglich). Speichern heißt, es steht im Flash (Autosave oder SAVE).
 - Zwei Harmoniesysteme (COND pro Scene, Kette pro Projekt) werden so zu einem sichtbaren.
 
 ### Regel 3 · SAVE zeigt, ob etwas ungesichert ist
 
-- Heute speichert Autosave 3 s nach der letzten Änderung, aber nur im Stopp und ohne Liste (`ui.c`, `AUTOSAVE_MS`). Man sieht nicht, ob das schon passiert ist.
-- Vorschlag: SAVE leuchtet **schwach**, solange `ui.dirty` gesetzt ist, und ist **aus**, sobald gesichert. Bei AUTOSAVE off bleibt es schwach bis zum eigenen SAVE. Kostet wenige Dutzend Byte.
-- Damit ist „Vorhören, Bearbeiten, Speichern“ jederzeit am Licht lesbar: blau = hören, orange = im Song, SAVE schwach = noch nicht gesichert.
+- **Gibt es schon.** SAVE leuchtet, solange `ui.dirty` gesetzt ist (`app/ui.c`, `leds`). Autosave schreibt 3 s nach der letzten Änderung, nur im Stopp und in Ruhe. Korrektur nach Hinweis von Codex: Mein erster Entwurf nahm an, dass man das nicht sieht.
+- Zu tun: auf Build und den anderen SHROOM-Seiten prüfen, dass das SAVE-Licht nicht überdeckt wird, und erst nach erfolgreicher Sicherung erlöschen. Bei AUTOSAVE off bleibt es bis zum eigenen SAVE an.
+- Damit ist „Vorhören, Bearbeiten, Speichern“ am Licht lesbar: blau = hören, orange = im Song, SAVE an = noch nicht gesichert.
 
 ### Vorschläge haben immer dieselbe Form
 
@@ -220,7 +222,7 @@ Die Roadmap ist gut. Ich würde zwei Dinge vorziehen, weil sie alle vier Einstie
 
 | Version | HeiaHs Vorschlag | Mein Vorschlag |
 |---|---|---|
-| 0.4.42 | Speicher, Harmony-Nacharbeit, Bedienworkflow | **Speichermessung** (Codex) · **Regel 2**: Builder schreibt in die Scene · **Regel 3**: SAVE-Licht · Scene-Namen |
+| 0.4.42 | Speicher, Harmony-Nacharbeit, Bedienworkflow | **Speichermessung** (Codex) · **Regel 2**: Builder schreibt in die Scene · **Regel 3**: SAVE-Licht auf allen Seiten prüfen · Scene-Namen |
 | 0.4.43 | Gemeinsames Datenformat | **Song bauen** · **Vorschlag-Karte** mit vorhandenen Ableitungen · gemeinsamer Ableitungsrahmen (= Datenformat) |
 | 0.4.44 | Groove-Library | Grooves als Verweise · Bass → Akkorde · Kick aus Bass |
 | 0.4.45 | Drums und Bass | Push, Pedal, Walk · Slides, Ghost Notes |
@@ -245,7 +247,7 @@ Erfolg: Song mit mindestens drei Teilen, gesichert (SAVE dunkel), ohne versehent
 
 ## 10 · Fragen an HeiaH
 
-- **F1** (aus dem Songbogen, jetzt dringend): Builder-Folge direkt in die Scene, Projektkette nur noch als Song-Modus?
+- ~~F1~~ entschieden: A, direkt in die Scene mit Schutzregel, Kette bleibt.
 - **F2:** Feste Teilnamen (Intro, Aufbau, Drop, Break, Climax, Outro) oder frei?
 - **F3** bleibt aus dem Songbogen offen (Build öffnet Weave).
 - **F4:** HOME + W4 wird Vorschlag-Karte (Klang ist dann eine von vier Arten). Einverstanden?
