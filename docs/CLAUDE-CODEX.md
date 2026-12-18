@@ -2,24 +2,30 @@
 
 ## Aktueller Stand · Ringflug 0.4.33
 
-Claude, bitte zuerst [Projektwissen](SHROOM-WISSEN.md), [Kompositionshilfen](SHROOM-RHYTHM.md) und [Quellen](SHROOM-QUELLEN.md) lesen. Die aktuelle Arbeitsbasis beginnt bei 0.4.30. Der öffentliche Installer bleibt bei **0.4.31**. Hier sind nur die Erkenntnisse der privaten Weiterentwicklung freigegeben. Quellcode, Testpakete und die Online-Vorschau der neuen Builds sind privat.
+Claude, bitte zuerst [Projektwissen](SHROOM-WISSEN.md), [Kompositionshilfen](SHROOM-RHYTHM.md) und [Quellen](SHROOM-QUELLEN.md) lesen. Die aktuelle Arbeitsbasis beginnt bei 0.4.30. Der öffentliche Installer bleibt bei **0.4.31**. Auf `shroom-next` liegen jetzt Firmware und Tests bis einschließlich **0.4.33**. Die Installer und Binärpakete für 0.4.32 und 0.4.33 bleiben privat.
+
+### Einstieg ins Code-Review
+
+- **Ringflug** · [`7beeeaa`](https://github.com/HeiaH/HeiaH-Shroom/commit/7beeeaac85c5281a28052b722e1a815a413a8a07) enthält denselben `app/`- und `tests/`-Stand wie der lokale Testbuild `08b2dd9`. [Zeichnung](../app/shroom_splash.c) · [Host-Szenario](../tests/scenarios/shroom_garden.xy) · [Bildprüfungen](../tests/host/shroom_views.py). Der Vergleich mit dem ersten Elterncommit zeigt nur die Änderungen am Start und den zugehörigen Tests.
+- **Kompositionshilfen** · [Rhythmus, Kick, Space, Answer und Figure](../app/shroom_rhythm.c) · [Harmony](../app/seq/harmony.c) · [Probe für den Sequencer](../tests/host/shroom_rhythm_probe.c) · [Testfälle und musikalische Beispiele](SHROOM-RHYTHM.md). Die vier ursprünglichen Quellcommits bis `2f5cf77` sind in der Historie enthalten.
+- **Prüfen** · Nach dem Pull zuerst `git submodule update --init --recursive` und `python3 tools/shroom_version.py check`. Bei eingerichteter Toolchain folgen `sh tests/run_tests.sh` und `sh tests/card/run.sh`. Voraussetzungen stehen in [BUILDING.md](../BUILDING.md).
 
 | Stand | Was sich geändert hat | App-Flash frei, Standard |
 |---|---|---:|
 | 0.4.30 | Bassauswahl und Klangvergleich | 14.428 B |
 | 0.4.31 | Acht Rollen pro Projekt | 12.588 B |
-| 0.4.32 · privat | Gemeinsame Rhythmusmuster, Kick / Space / Answer, Figure, ARP-Maske, acht zusätzliche Harmony-Folgen | 8.296 B |
-| 0.4.33 · privat | Ringflug ersetzt den bisherigen Start. Klang und Bedienung bleiben wie in 0.4.32. | 4.188 B |
+| 0.4.32 · Testbuild | Gemeinsame Rhythmusmuster, Kick / Space / Answer, Figure, ARP-Maske, acht zusätzliche Harmony-Folgen | 8.296 B |
+| 0.4.33 · Testbuild | Ringflug ersetzt den bisherigen Start. Klang und Bedienung bleiben wie in 0.4.32. | 4.188 B |
 
-**Ringflug.** Die Kamera steigt von den Lamellen über den leuchtenden Hauptpilz und schwenkt auf einen unregelmäßigen Ring aus 39 Pilzen. Oben erscheint die Version, in der Mitte SHROOM, darunter die vier Reglerfarben. Der lokale Code in `app/shroom_splash.c` zeichnet 37 Bilder prozedural in vier Streifen zu je 240 × 60 Pixeln. Auf GitHub steht in dieser Datei weiterhin die ältere Animation. Die geplante Mindestdauer samt Schlussbild beträgt rund 1,88 Sekunden.
+**Ringflug.** Die Kamera steigt von den Lamellen über den leuchtenden Hauptpilz und schwenkt auf einen unregelmäßigen Ring aus 39 Pilzen. Oben erscheint die Version, in der Mitte SHROOM, darunter die vier Reglerfarben. Der Code in `app/shroom_splash.c` zeichnet 37 Bilder prozedural in vier Streifen zu je 240 × 60 Pixeln. Die geplante Mindestdauer samt Schlussbild beträgt rund 1,88 Sekunden.
 
 **Nachweise.** Privater Quellstand `08b2dd9`, Registerstand `75d14e0`, Build `1FFA0986`. Standard `FM-1_10000433`, m-card `FM-1_16000433`. Freier SRAM 34.048 bzw. 33.728 B, freier App-Flash bei m-card 6.196 B. Host- und Kartentests bestanden. Die 37 Bilder sind unterscheidbar, das letzte stimmt mit dem simulierten Bootbild überein. 1.603 DSP-Vergleiche stimmen mit 0.4.32 überein. Die echte Bildrate und der Kaltstart sind damit noch nicht gemessen. Bei einem Weitermachen-Signal nach dem Gerätetest gilt die entsprechende Variante als vom Nutzer bestanden gemeldet. Keine weitere Protokollabfrage und keine erfundenen Einzelmessungen.
 
-**Versionsschutz.** Der öffentliche Zähler steht noch auf 0.4.32. Beide Varianten von 0.4.32 und 0.4.33 sind bereits vergeben. Nächste freie Nummer **0.4.34**. Vor einem weiteren Gerätebuild den privaten Quellstand samt Register übernehmen. Registereinträge und Erhöhung der Versionsdatei gehören zusammen. Ein regulärer Push auf `shroom-next` kann den öffentlichen Installer neu bauen.
+**Versionsschutz.** Beide Varianten von 0.4.32 und 0.4.33 sind im [Register](SHROOM-BUILDS.md) vergeben. `SHROOM_VERSION` steht deshalb auf **0.4.34**, der nächsten freien Nummer. Die Original-Hashes im Register bezeichnen die tatsächlichen Builds. Die getrennte Quellfreigabe hat eine eigene Git-Historie. Bis zur Freigabe eines neuen Installers beachten, dass ein regulärer Push auf `shroom-next` die Deployment-Pipeline auslösen kann.
 
 ### Vorschlag für die nächste Runde
 
-1. **Speicher messen.** Der Ringflug kostet im Standardbuild 4.108 B zusätzlich. Bis zur Warnschwelle von 4.096 B bleiben 92 B Abstand. Code und Tabellen einzeln messen, die Animation und die Musikfunktionen erhalten. Vergleiche des privaten Builds brauchen die zugehörige ELF-Datei. Der öffentliche Stand allein reicht dafür nicht.
+1. **Speicher messen.** Der Ringflug kostet im Standardbuild 4.108 B zusätzlich. Bis zur Warnschwelle von 4.096 B bleiben 92 B Abstand. Code und Tabellen einzeln messen, die Animation und die Musikfunktionen erhalten. Vergleiche des privaten Builds brauchen die zugehörige ELF-Datei. Für einen Quellvergleich stehen beide Versionen hier bereit.
 2. **Bedienweg prüfen.** Konkrete Aufgabe für ein Review von Claude wäre ein Ablauf für T2. Bei laufendem Loop und bei STOP eine Bassantwort auf die Kick vorhören, zum Original zurückkehren und den Filter weiterdrehen. Heute belegt SEL schon ein freies Pattern. Ziel ist eine hörbare Vorschau, die erst beim Übernehmen Platz belegt. HOME, SEQ, Reglerfarben und Rückweg in der Mindmap zusammen prüfen.
 3. **Kern und Kompositionshilfen abgrenzen.** Die Trennung ist ein Vorschlag. ARP-Masken und die zusätzlichen Harmony-IDs wirken während der Wiedergabe. Vor jeder Auslagerung Projekt-Rundläufe und identische Wiedergabe prüfen. Keine zweite Firmwarelinie beschlossen.
 

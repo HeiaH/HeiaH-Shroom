@@ -2,7 +2,7 @@
 
 [Arbeitsstand](SHROOM-WISSEN.md) · [Quellen und Seiten](SHROOM-QUELLEN.md)
 
-**Lokaler FM-1-Versuch 0.4.32.** Die Funktionen dieser Seite sind in der öffentlich verfügbaren 0.4.31 noch nicht enthalten. Auf GitHub liegt auf Wunsch von HeiaH nur das Wissen über den Versuch. Die Bedienung ist ein erster Test.
+**Lokaler FM-1-Versuch 0.4.32.** Die Funktionen dieser Seite sind in der öffentlich verfügbaren 0.4.31 noch nicht enthalten. Firmware und Tests befinden sich auf `shroom-next`. Das Installationspaket bleibt privat. Die Bedienung ist ein erster Test.
 
 ## Der musikalische Zusammenhang
 
@@ -81,7 +81,7 @@ Die bisherigen 27 Harmony-IDs bleiben erhalten. Forms fügt 27–34 in dieser Re
 
 Die Längen 8 und 12 gelten bei K4 Bar. Die Folge Lydian bezeichnet die Farbe der großen II. Der F-Dur-Akkord verlässt reines C-Lydisch. Das Modell kennt weder alle Stilmerkmale noch freie Akkorddauern pro Eintrag. Eine einzelne Zwischendominante ändert nicht automatisch die Projekttonart.
 
-## Technische Wiederaufnahme aus der privaten Sicherung
+## Quellcode und wiederholbare Tests
 
 | Quellcommit | Inhalt | Wiederholbare Probe |
 |---|---|---|
@@ -90,7 +90,7 @@ Die Längen 8 und 12 gelten bei K4 Bar. Die Folge Lydian bezeichnet die Farbe de
 | `d5c127d` | T1-Kit als Quelle für drei Bassvarianten | `shroom_pair.xy`, 6 Takte |
 | `2f5cf77` | Figure mit unveränderten Zielnoten, Tests für Rücksprung und Sperren | `shroom_figure.xy`, 4 Takte |
 
-Die letzten drei Zeilen verwenden ebenfalls `tests/scenarios/`. Die privaten Hörbeispiele stammen vom Host und liegen unter `docs/spielprobe/` als rhythm-0432.mp3, pair-0432.mp3 und figure-0432.mp3. Im privaten Wegweiser führen die Pfade `#2-6-0`, `#2-7-0`, `#2-8-0` und `#3-9-0` zu Band, Kick, Melodie und Forms. Im öffentlichen Wegweiser der 0.4.31 fehlen diese Kapitel.
+Die letzten drei Zeilen verwenden ebenfalls `tests/scenarios/`. Die privaten Hörbeispiele stammen vom Host und liegen in der lokalen Sicherung unter `docs/spielprobe/` als rhythm-0432.mp3, pair-0432.mp3 und figure-0432.mp3. Im privaten Wegweiser führen die Pfade `#2-6-0`, `#2-7-0`, `#2-8-0` und `#3-9-0` zu Band, Kick, Melodie und Forms. Im öffentlichen Wegweiser der 0.4.31 fehlen diese Kapitel.
 
 | Build F7151942 | Freier Flash | Freies SRAM | SHA-256 der FWSC |
 |---|---:|---:|---|

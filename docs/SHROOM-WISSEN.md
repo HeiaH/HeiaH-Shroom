@@ -15,11 +15,11 @@ HeiaH setzt **0.4.30 als früheste aktuelle Basis**. Für die nächste Sitzung s
 | Stand | Wo nachsehen | Aussage |
 |---|---|---|
 | Öffentliches Instrument 0.4.31 | [Fester Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Mindmap](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/wegweiser.html) | Quelle `1bccccf`, Paketstand `75721d3`, Build `E4662F02`. Acht projektbezogene Rollen. |
-| Privater Testbuild 0.4.33 | [Ringflug, Speicher und nächste Schritte](CLAUDE-CODEX.md) | Quelle lokal `08b2dd9`, Build `1FFA0986`. Enthält die Kompositionshilfen aus 0.4.32. |
-| Lokaler Versuch 0.4.32 | [Musikalische Regeln und Prüfbeispiele](SHROOM-RHYTHM.md) · [Seitenprüfung](SHROOM-QUELLEN.md) | Quelle `2f5cf77abe965c4254c66f8bdd79fbe55d261e2d`, Build `F7151942`, Standard `FM-1_10000432`. Nur das Wissen hierzu ist auf GitHub freigegeben. Quellcode und Testpaket sind in der separaten Sicherung. |
+| Testbuild 0.4.33 | [Ringflug, Speicher und nächste Schritte](CLAUDE-CODEX.md) | Quellstand [`7beeeaa`](https://github.com/HeiaH/HeiaH-Shroom/commit/7beeeaac85c5281a28052b722e1a815a413a8a07), lokal gebaut aus `08b2dd9`, Build `1FFA0986`. Enthält die Kompositionshilfen aus 0.4.32. |
+| Testbuild 0.4.32 | [Musikalische Regeln und Prüfbeispiele](SHROOM-RHYTHM.md) · [Seitenprüfung](SHROOM-QUELLEN.md) | Quelle `2f5cf77abe965c4254c66f8bdd79fbe55d261e2d`, Build `F7151942`, Standard `FM-1_10000432`. Firmware und Tests sind auf GitHub. Das Testpaket bleibt privat. |
 | Klangwahl ab 0.4.30 | [Bass-Vergleich](https://heiah.github.io/HeiaH-Shroom/install/0.4.30/wegweiser.html#2-4-0) | Quelle `eae9370`, Build `FD9F1251`. 31 Bässe mit Klangvergleich als erste Anwendung der Rollenidee. |
 
-**Wichtig für den nächsten Build.** Lokal sind 0.4.32 und 0.4.33 in beiden Varianten vergeben. Die nächste freie Version ist 0.4.34. Den lokalen Quellstand und das Register zusammen behalten. Ein Push des gesamten lokalen Standes würde die Veröffentlichung anstoßen. Dafür liegt noch keine Freigabe vor.
+**Wichtig für den nächsten Build.** Firmware und Tests bis 0.4.33 liegen auf `shroom-next`. Die nächste freie Nummer ist 0.4.34. Die neuen Binärpakete sind nicht für den öffentlichen Installer freigegeben. Ein gewöhnlicher Push kann diesen automatisch neu bauen.
 
 ## Entscheidungen für die Arbeit
 
@@ -39,7 +39,7 @@ Die folgenden Dateien sichern Ergebnisse, keine vollständigen Dialoge oder inte
 | Bassumfang und Hörvergleich | [Bassauswahl](../app/shroom_bass.c), [Anzeige](../app/shroom_bass_view.c), [Bassprobe](../tests/scenarios/shroom_bass.xy), [Sechs Klangbeispiele](spielprobe/bass-0430.mp3) | Dieselbe Linie mit identischem Timing und vergleichbarem Pegel hören. Erst danach Klang und Artikulation auswählen. |
 | Acht Rollen | [Zuordnung](../app/shroom_roles.h), [Bedienprobe](../tests/scenarios/shroom_roles.xy), [Speicherprobe](../tests/scenarios/shroom_role_save.xy) | K1 Rolle, K2 Klang, K3 Spielweise, K4 A/B. Bei A übernimmt SEL die Rolle ohne Klangwechsel. SAVE gehört zur Projektgrenze. |
 | Aktuelle Anleitung | [Vorlage](../tools/wegweiser.html), [Erzeugung](../tools/shroom_guide.py), [Browserprüfung](../tests/host/shroom_guide.py) | Bilder aus dem Host übernehmen. Audio, die Rückkehr aus einem Seitenpfad und die vertauschsichere Darstellung der vier linken Regler testen. |
-| Lokaler Versuch | [Regeln, Beispiele und Testnamen](SHROOM-RHYTHM.md) | Die aktuelle Erweiterung hat vier Quellcommits. Nur die Zusammenfassung liegt im öffentlichen Repo. Die private Sicherung wird für die exakte Fortsetzung am Code benötigt. |
+| Lokaler Versuch | [Regeln, Beispiele und Testnamen](SHROOM-RHYTHM.md) | Die aktuelle Erweiterung hat vier Quellcommits. Die vier Commits und Tests sind im Repository verfügbar. Die lokal gebauten Pakete bleiben separat gesichert. |
 
 ## Entscheidungsvorschlag für Kern und Erweiterung
 

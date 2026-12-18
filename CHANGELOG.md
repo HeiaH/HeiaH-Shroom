@@ -11,6 +11,26 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 [Gesamtreview 0.5.0](docs/SHROOM-050-REVIEW.md) mit [Symbolsuche](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden), [20-Takte-Probe](docs/SHROOM-050-SONG.md), Messungen zur Aufnahme über Scene-Grenzen und zum Projektwechsel. [Bedienplan](docs/SHROOM-050-MASTERPLAN.md) mit Tasteninventar, Tonweg, Übergängen und [interaktiver FM-1-Probe](https://heiah.github.io/HeiaH-Shroom/heimweg.html). Neue Host-Diagnosen für Navigation und eine nach STOP erhaltene Scene-Vormerkung. Die ursprüngliche Untersuchung bezieht sich auf 0.4.26.
 
+## 0.4.33 · Ringflug · Privater Testbuild · 1FFA0986
+
+Quellstand [`7beeeaa`](https://github.com/HeiaH/HeiaH-Shroom/commit/7beeeaac85c5281a28052b722e1a815a413a8a07) auf `shroom-next`. Der private Build stammt aus dem lokalen Commit `08b2dd9` mit identischen Firmware- und Testdateien. [Ringflug](app/shroom_splash.c) ersetzt die bisherige Startanimation. Die Kamera steigt unter dem vorderen Hut auf und schwenkt in die Draufsicht. Im Ring stehen 39 Pilze. Die vier Lichtpunkte unter dem Logo entsprechen K1 bis K4. Oben in der Mitte erscheint die Version. [Bedienung und musikalischer Funktionsumfang](docs/SHROOM-RHYTHM.md) bleiben auf dem Stand von 0.4.32. Kein öffentlicher Release.
+
+| Variante | Paket | App-Flash frei in B, 0.4.32 → 0.4.33 | SRAM frei in B |
+|---|---|---|---|
+| Standard | FM-1_10000433 | 8296 → 4188 | 34048 |
+| m-card | FM-1_16000433 | 10304 → 6196 | 33728 |
+
+Die C-Zeichnung rendert 37 Einzelbilder in vier Streifen von 240 × 60 Pixeln. Die erste Projektion jedes Hutpunkts kann für die benachbarten Flächen wiederverwendet werden. Die Mindestdauer beträgt rund 1,88 Sekunden inklusive Schlussbild. [Host-Szenario](tests/scenarios/shroom_garden.xy) und [Bildprüfungen](tests/host/shroom_views.py) vergleichen den letzten Frame mit dem Boot-Ausgang und prüfen Wachstum, Ring und Schriftzug. Die tatsächliche Bildrate, der Kaltstart und die USB-Übertragung sind am Gerät noch unbestätigt.
+
+## 0.4.32 · Lokaler Versuch · F7151942
+
+Quelle `2f5cf77`. [Ergebnisse und Bedienung](docs/SHROOM-RHYTHM.md). Öffentlicher Installer bleibt auf seinem bisherigen Stand. Die Kompositionshilfen sind noch fest in diesem Testbuild enthalten.
+
+| Variante | Paket | Flash frei in B, 0.4.31 → 0.4.32 | SRAM frei in B |
+|---|---|---|---|
+| Standard | FM-1_10000432 | 12588 → 8296 | 34808 → 34776 |
+| m-card | FM-1_16000432 | 14624 → 10304 | 34528 → 34496 |
+
 ## 0.4.31 · Rollen pro Projekt · E4662F02
 
 Quelle `1bccccf`. Beide Gerätetests offen.
