@@ -258,7 +258,8 @@ static void set_tp(int trk, int p, int v)
         const char *was[8];
         player_t *pl=&seq.player[trk];
         if (!pl->grip_n && (!pl->grip_mode || pl->grip_mode==GR_AUTO))
-            pl->grip_mode=(v==PL_STRUM || (v==PL_ARP && arp_chords(trk))) ? GR_AUTO : GR_OFF;
+            /* Slice keys address sample offsets. Changing player must not remap them. */
+            pl->grip_mode=par[TP_ENGINE]!=EG_SLICE && (v==PL_STRUM || (v==PL_ARP && arp_chords(trk))) ? GR_AUTO : GR_OFF;
         proj.grips[trk]=pl->shape;
         for (int i = 0; i < 8; i++)
             was[i] = tp_info_par(TP_P1 + i, par)->name;
@@ -800,10 +801,14 @@ static int sl_edit(int what, int d)
  * key pressed here selects the slice it played, once it has played (engine_key_heard) */
 static int sl_key_slice(int k)                    /* 0: not yet */
 {
-    const int note = engine_key_heard(ui.knote[k]);
+    int note = engine_key_heard(ui.knote[k]);
     sl_t v;
     if (note < 0)
         return 0;
+    /* An explicit chord source (including one retained on a sound change)
+     * may omit the pressed key. Select an actual tone of the voicing. */
+    uint8_t notes[SN*2];
+    if (seq_grip_notes(&seq,sel_trk(),ui.knote[k],1,notes)) note=notes[0];
     sl_select(sl_now(&v) ? (note - (int)v.s->root + 128 * v.n) % v.n : ui.sl_k);   /* (as slc_find) */
     ui.sl_last = (uint8_t)(k + 1);
     return 1;
@@ -4655,7 +4660,7 @@ static void knob_do(int k, int32_t e)
             undo_sound(trk);
             player_t *pl=&seq.player[trk];
             if (e<0 && pl->grip_mode>=GR_AUTO) pl->grip_mode=GR_OFF;
-            if (e>0 && !pl->grip_mode) pl->grip_mode=GR_AUTO;
+            if (e>0 && !pl->grip_mode && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE) pl->grip_mode=GR_AUTO;
             proj.grips[trk]=pl->shape;
             proj.trk[trk].rsv[3] ^= ARP_CHORDS;
             say("KEYS", e > 0 ? "chords" : "notes");
