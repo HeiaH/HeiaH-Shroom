@@ -94,3 +94,79 @@ wait 550
 expect gridplay 0
 tapkey w0
 expect note 3 1 1 60
+
+# T3 plays a D trigger on step 1 and an explicit C major triad on step 9.
+projnew
+wait 380
+turn ALGO 2
+expect trk 3
+preset 3 dusty_pad knit
+knob 3 vmode poly
+bpm 111
+notes 3 1 1 2 110 D4
+notes 3 1 9 2 110 C4 E4 G4
+press SEQ
+tap ARP
+release SEQ
+tapkey 7
+tapkey 11
+tapkey 14
+turn K1 1
+expect grip 1
+projsave 1 Session
+expect grip 1
+expect dirty 0
+press PLAY
+wait 45
+expect held3 3
+release PLAY
+tap PLAY
+wait 400
+expect keysheld 0
+# Reload the very same slot. A trigger loses its grip, an explicit triad stays.
+projload 1
+wait 400
+expect tempo 111
+expect trk 3
+expect grip 0
+expect note 3 1 1 62
+expect noteat 3 1 1 2 0
+expect noteat 3 1 9 1 60
+expect noteat 3 1 9 2 64
+expect noteat 3 1 9 3 67
+press PLAY
+wait 45
+expect held3 1
+release PLAY
+tap PLAY
+wait 450
+press SEQ
+tap ARP
+release SEQ
+tapkey 7
+tapkey 11
+tapkey 14
+turn K2 1
+turn K1 1
+expect grip 2
+projsave 1 Session
+expect grip 2
+wait 450
+# Even a grip active at save time cannot be recalled after a cold start.
+reboot
+wait 550
+expect tempo 111
+expect trk 3
+expect grip 0
+expect note 3 1 1 62
+expect noteat 3 1 1 2 0
+expect noteat 3 1 9 1 60
+expect noteat 3 1 9 2 64
+expect noteat 3 1 9 3 67
+press SEQ
+tap ARP
+release SEQ
+turn K3 1
+expect grip 0
+expect learning 3
+turn K4 1
