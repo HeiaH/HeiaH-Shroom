@@ -7,6 +7,17 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.46 · UPKR · Privater Testbuild · 710548AF
+
+[Quellstand f250462](https://github.com/HeiaH/HeiaH-Shroom/commit/f2504625c83c0101fb0217642404707ced161e7c) · Standard `FM-1_10000446` · m-card `FM-1_16000446`. Der FM-1 entpackt beim Einschalten den RAM-Code und die initialisierten Daten mit UPKR und prüft beide per CRC16. Musikcode, Bedienung, Projektformat, Ressourcen und Compiler bleiben unverändert.
+
+| Frei in Byte | LZMA | UPKR | Gewinn | Über 8.192 B | SRAM frei, beide |
+|---|---:|---:|---:|---:|---:|
+| Standard | 8.272 | 8.980 | **+708** | 788 | 33.040 |
+| m-card | 11.132 | 11.872 | **+740** | 3.680 | 32.792 |
+
+Die Boot- und Pakettests sind bestanden. Die vollständigen Hosttests laufen. Kaltstart und Audiolast auf dem FM-1 bleiben zu prüfen. Details und Reihenfolge stehen in [CLAUDE-CODEX.md](docs/CLAUDE-CODEX.md).
+
 ## 0.4.45 · Live Harmony · Privater Testbuild · 4079E5D8
 
 [Quellstand 3f3ea66](https://github.com/HeiaH/HeiaH-Shroom/commit/3f3ea66ea31c216063844d6684df0d3181deae6a) · Standard `FM-1_10000445` · m-card `FM-1_16000445`. Messung und Simulation, Gerätetest offen.
