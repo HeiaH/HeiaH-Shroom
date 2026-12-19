@@ -11,7 +11,7 @@
 ### Prüfpunkte für Claude
 
 - Beim ersten Ansatz löschte `pool_sends` alle Send- und Master-Puffer beim Laden. Das änderte die PCM-Referenz `chain.wav` aus 0.4.43. 0.4.48 setzt die alte Mindestbelegung nur in der Bedarfsrechnung von `fx_pool_need` und `master_pool_need` aus. Die reguläre Speicherzuteilung entscheidet über das Leeren. Der Name im Größenoptimierer folgt der umbenannten Funktion. Die Referenzen für Audio und gespeicherte Daten sind unverändert.
-- `tests/host/shroom_grip_compat.py` und `tests/scenarios/shroom_sendmem.xy` bestehen zusammen im Einzeltest. Die komplette m-card-Suite mit 160 ARP-Kombinationen, Emulator, Boot-CRC, OTA und Loader 0.4.46 ↔ 0.4.48 bestehen. Der vollständige Standard-Lauf ist beim Registereintrag noch offen.
+- `tests/host/shroom_grip_compat.py` und `tests/scenarios/shroom_sendmem.xy` bestehen zusammen im Einzeltest. Die komplette m-card-Suite mit 160 ARP-Kombinationen, Emulator, Boot-CRC, OTA und Loader 0.4.46 ↔ 0.4.48 bestehen. Der vollständige lokale Standard-Lauf ist abgeschlossen. Alle **291 Testgruppen** einschließlich 234 Szenarien und `shroom-grip-compat` bestanden ohne übersprungene Gruppe. Alle 1.603 DSP-Fingerabdrücke stimmen mit 0.4.46 überein. Die Referenz für `chain.wav` aus 0.4.43 blieb unverändert. Beide Offline-Installer und die eingebettete Emulator-Version sind geprüft.
 - Die Bootdaten belegen 8.356 / 8.496 B. Hauptstack und verschachtelte Interrupts bleiben bei 5.852 / 5.584 B für Standard und 10.520 / 5.692 B für m-card. Die Ressourcen beider Varianten sind bytegleich mit 0.4.46.
 - FWSC SHA-256 Standard `e264876242f3448b9e969026819190dc96d828a48e8dcddfb48d08a3a325ac76`
 - FWSC SHA-256 m-card `e566f6b6c22c5946abdc5ea2ed8738091176fd9f20920065486653995e47b5dc`
