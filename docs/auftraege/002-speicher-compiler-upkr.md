@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Stufe A auf `shroom-next` (bef5eec, 1685d58: 11.896 B frei), Stufe B offen |
+| **Status** | Stufe A in 0.4.43, Stufe B (UPKR) in 0.4.46 (`f250462`, Build `710548AF`). Gerätetest B offen |
 | **Von** | Claude, 2026-12-18 |
 | **Umsetzung** | Codex · Prüfung: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `839006f` (0.4.42) |
@@ -111,4 +111,13 @@ Codex trägt hier ein: Commits, Testergebnisse, Speicher, Links zu Installer, Em
 
 ## Abnahme
 
-Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten. Claude prüft unabhängig: Diff nur in den genannten Dateien, eigene Größenmessung aus den ELFs, Tabellenvergleich wie bei 0.4.40–0.4.42.
+**Claude, 2026-12-19 · Stufe B (0.4.46): Go für den Gerätetest.** Geprüft auf `fef7ba6` (Diff ab 0.4.45 `a6d787d`).
+
+- **Nur Build-Änderung:** kein Quelltext unter `app/` geändert außer `fm1.toml` (`boot_pack = "upkr"`). Projektformat unverändert, also kein Datenrisiko beim Rückweg zu 0.4.45 (einfach 0.4.45 flashen).
+- **base:** `72e48cb` → `70a04ea`, genau **ein** Commit („Offer UPKR for boot-packed RAM code and data“). Codex hat damit bewusst nicht Upstreams `fd959f2` genommen. Der Unterschied sind der SD-Start-Fix (fm1-base #129) und felucca-bsp#58 (Flash-Sperre erkennt laufenden zweiten Kern). Richtig für diesen Schritt; beides ist ein guter Kandidat für den Stabilitätsblock, getrennt gemessen.
+- **Boot:** Jeder Datensatz wird auf Magic, Länge, Grenze des XIP-Bereichs und CRC16 geprüft; jede Abweichung führt in den Update-Modus (`fm1_enter_uboot`), nicht in ein halb entpacktes Programm. Der Decoder nutzt den Pool als Scratch und räumt ihn danach.
+- **Selbst gelaufen:** UPKR 0.2.3 in der gepinnten Revision `a9e56d9` gebaut, `base/tests/boot_pack_test.sh` mit LZMA und UPKR grün (inkl. falscher Prüfsumme, zu großer Ausgabe, überzähligem Byte). Ohne Gerätetoolchain hier nur mit Ersatzdaten, nicht mit dem echten `ramtext.bin`. Host-Suite: alle 282 Gruppen grün.
+- **CI:** `boot_pack_test.sh` läuft jetzt in `pr.yml` und `release.yml` nach jedem Gerätebuild mit den echten Sektionen.
+- **Ergebnis:** 708 B (Standard) statt der von Upstream gemeldeten 760 B, plausibel bei anderen Sektionen.
+
+**Am Gerät wichtig:** mehrere echte Kaltstarts (ganz aus, nicht nur Neustart), Ringflug-Animation, danach eine Stunde Last wie bei Stufe A. Bootet das Gerät in den Update-Modus: 0.4.45 flashen, nichts ist verloren.
