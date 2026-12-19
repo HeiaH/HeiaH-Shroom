@@ -1,8 +1,25 @@
 # SHROOM Next · Übergabe an Claude
 
-## 0.4.47 · Delay und Loop-Throws · Privater Testbuild · ACE0EB26
+## 0.4.48 · Stabilität beim Projektwechsel und beim Live-Spiel · 8A06850F
 
-[Quellstand 15468e6](https://github.com/HeiaH/HeiaH-Shroom/commit/15468e61708334165eca7d305b8d2a966abaac0d) · Standard `FM-1_10000447` · m-card `FM-1_16000447`. 0.4.46 Standard ist von HeiaH freigegeben. 0.4.47 wurde in Software geprüft. Für die neue Version liegt noch kein Gerätetest vor.
+[Quellstand b976d3d](https://github.com/HeiaH/HeiaH-Shroom/commit/b976d3d82c618cb326445d8f1a7011f6845c3643) · Standard `FM-1_10000448` · m-card `FM-1_16000448`. Privater Testbuild. Von 0.4.46 direkt auf 0.4.48 wechseln. **0.4.47 ist zurückgezogen.**
+
+- Die Send- und Master-Delays fordern beim Projektwechsel nur die benötigte Speichermenge an. Bei gleicher Belegung dürfen die Effekte weiter ausklingen. So bekommt auch der m-card-Hall nach einem langen Delay wieder Platz.
+- Enthält die synchrone Rückkehr von Stutter, Repeat und Echo mit externer MIDI-Clock, den korrigierten Delay-Hinweis und die neuen Tests aus 0.4.47. Bedienung, Projektformat und Ressourcen bleiben wie in 0.4.46.
+- App-Flash frei gegenüber 0.4.46 bei Standard 8.980 → 8.900 B und bei m-card 11.872 → 11.788 B. Über der 8-KiB-Reserve bleiben 708 bzw. 3.596 B. SRAM unverändert bei 33.040 bzw. 32.792 B.
+
+### Prüfpunkte für Claude
+
+- Beim ersten Ansatz löschte `pool_sends` alle Send- und Master-Puffer beim Laden. Das änderte die PCM-Referenz `chain.wav` aus 0.4.43. 0.4.48 setzt die alte Mindestbelegung nur in der Bedarfsrechnung von `fx_pool_need` und `master_pool_need` aus. Die reguläre Speicherzuteilung entscheidet über das Leeren. Der Name im Größenoptimierer folgt der umbenannten Funktion. Die Referenzen für Audio und gespeicherte Daten sind unverändert.
+- `tests/host/shroom_grip_compat.py` und `tests/scenarios/shroom_sendmem.xy` bestehen zusammen im Einzeltest. Die komplette m-card-Suite mit 160 ARP-Kombinationen, Emulator, Boot-CRC, OTA und Loader 0.4.46 ↔ 0.4.48 bestehen. Der vollständige Standard-Lauf ist beim Registereintrag noch offen.
+- Die Bootdaten belegen 8.356 / 8.496 B. Hauptstack und verschachtelte Interrupts bleiben bei 5.852 / 5.584 B für Standard und 10.520 / 5.692 B für m-card. Die Ressourcen beider Varianten sind bytegleich mit 0.4.46.
+- FWSC SHA-256 Standard `e264876242f3448b9e969026819190dc96d828a48e8dcddfb48d08a3a325ac76`
+- FWSC SHA-256 m-card `e566f6b6c22c5946abdc5ea2ed8738091176fd9f20920065486653995e47b5dc`
+- Am Gerät stehen die Rückkehr mit externer Clock und die Audiolast beim Projektwechsel aus. Danach gemeinsam genutzte Rhythmusbausteine, dann Groove-Library. Keine Veröffentlichung des privaten Installers.
+
+## 0.4.47 · Zurückgezogen · ACE0EB26
+
+[Quellstand 15468e6](https://github.com/HeiaH/HeiaH-Shroom/commit/15468e61708334165eca7d305b8d2a966abaac0d) · Standard `FM-1_10000447` · m-card `FM-1_16000447`. 0.4.46 Standard ist von HeiaH freigegeben. 0.4.47 verfehlt in einer von 291 Standard-Testgruppen die PCM-Referenz für eine Akkordkette. Der Fehler ist in 0.4.48 korrigiert.
 
 - Beim Projektwechsel geben die beiden Send-Effekte und der Master die alte Delay-Belegung frei. So kann der Hall auf der m-card beim erneuten Laden wieder seinen Speicher bekommen.
 - Wenn ein langsames Tempo die Delay-Zeit begrenzt, empfiehlt das Display jetzt **RAISE TEMPO**. Bei belegtem Effektspeicher erscheint **REMOVE AN FX**.
@@ -22,7 +39,7 @@
 ### Messung und Reihenfolge
 
 - Derselbe Compiler wie 0.4.46, pi32v2 LLVM 23.1.8-1. Statische Haupt-/Interrupt-Stacks unverändert bei 5.852/5.584 B und 10.520/5.692 B. Bootdaten inkl. Header und Padding 8.356 und 8.500 B. Beide Ressourcenpakete sind bytegleich mit 0.4.46. UPKR mit CRC16, OTA und Loader in beiden Richtungen zwischen 0.4.46 und 0.4.47 bestanden im Host-Test.
-- Die m-card-Suite inklusive 160 ARP-Kombinationen, beide Offline-Installer und der eingebettete Emulator sind geprüft. Die vollständige Standard-Suite läuft beim Eintrag ins Register noch.
+- Die m-card-Suite inklusive 160 ARP-Kombinationen, beide Offline-Installer und der eingebettete Emulator sind geprüft. 290 von 291 Standard-Gruppen bestanden. Nur shroom-grip-compat scheiterte.
 - FWSC SHA-256 Standard `e8c07e81e5675b9b3886c1aaf9fcec3c21ab2224ab074f77b3ab4241eb56b399`
 - FWSC SHA-256 m-card `1d4662cab62ec3c6b04fd92c2e9bf2338eb8fe6a70999619a0716b94256821ee`
 - Am Gerät sind vor allem Klang und Last beim Projektwechsel sowie Loop-Rückkehr mit echter externer Clock interessant. Die m-card-Host-Aufnahme bestätigt die Hallfahne der Snare nach A → B → A. Sie liefert keine Messung der Audiolast auf dem FM-1.

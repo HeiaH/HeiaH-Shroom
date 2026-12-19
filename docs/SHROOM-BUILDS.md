@@ -114,5 +114,7 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.45 | FM-1_16000445 | 4079E5D8 | 3f3ea66ea31c216063844d6684df0d3181deae6a | m-card | Live Harmony · ARP + W1–W8 · privat |
 | 0.4.46 | FM-1_10000446 | 710548AF | f2504625c83c0101fb0217642404707ced161e7c | Standard | UPKR · CRC16 · privat · FM-1 von HeiaH per „weiter“ freigegeben |
 | 0.4.46 | FM-1_16000446 | 710548AF | f2504625c83c0101fb0217642404707ced161e7c | m-card | UPKR · CRC16 · privat |
-| 0.4.47 | FM-1_10000447 | ACE0EB26 | 15468e61708334165eca7d305b8d2a966abaac0d | Standard | Delay · Loop-Throws · privat |
-| 0.4.47 | FM-1_16000447 | ACE0EB26 | 15468e61708334165eca7d305b8d2a966abaac0d | m-card | Delay · Loop-Throws · privat |
+| 0.4.47 | FM-1_10000447 | ACE0EB26 | 15468e61708334165eca7d305b8d2a966abaac0d | Standard | zurückgezogen · chain.wav · durch 0.4.48 ersetzt |
+| 0.4.47 | FM-1_16000447 | ACE0EB26 | 15468e61708334165eca7d305b8d2a966abaac0d | m-card | zurückgezogen · chain.wav · durch 0.4.48 ersetzt |
+| 0.4.48 | FM-1_10000448 | 8A06850F | b976d3d82c618cb326445d8f1a7011f6845c3643 | Standard | Delay · Loop-Throws · Altprojekt · privat |
+| 0.4.48 | FM-1_16000448 | 8A06850F | b976d3d82c618cb326445d8f1a7011f6845c3643 | m-card | Delay · Loop-Throws · Altprojekt · privat |
