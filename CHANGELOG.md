@@ -16,7 +16,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 | Standard | 8.272 | 8.980 | **+708** | 788 | 33.040 |
 | m-card | 11.132 | 11.872 | **+740** | 3.680 | 32.792 |
 
-Die Boot- und Pakettests sind bestanden. Die vollständigen Hosttests laufen. Kaltstart und Audiolast auf dem FM-1 bleiben zu prüfen. Details und Reihenfolge stehen in [CLAUDE-CODEX.md](docs/CLAUDE-CODEX.md).
+Boot- und Pakettests, alle 290 Gruppen der Standard-Suite und die m-card-Tests sind bestanden. Kaltstart und Audiolast auf dem FM-1 bleiben zu prüfen. Details und Reihenfolge stehen in [CLAUDE-CODEX.md](docs/CLAUDE-CODEX.md).
 
 ## 0.4.45 · Live Harmony · Privater Testbuild · 4079E5D8
 

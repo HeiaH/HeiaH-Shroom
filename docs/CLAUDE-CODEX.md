@@ -41,7 +41,20 @@ Von den 708 B auf Standard entfallen 104 B auf die gepackten Daten und 604 B auf
 - Submodul `base` von `72e48cb` direkt auf [70a04ea](https://github.com/charlesvestal/fm1-base/commit/70a04eace7a777f70ad5f07503bffbac66c846ea) gesetzt. Das ist der einzelne UPKR-Commit. Der in Auftrag 002 genannte Merge `fd959f2` hätte auch die SD-Initialisierung (`c238df3`, Merge `a083084`) und die Flash-Sperre bei aktivem zweitem Kern (`d5f4cb5`) mitgebracht. Das BSP bleibt auf `135fe4b`.
 - Für den Nachbau den verlinkten Quellstand mit rekursiven Submodulen verwenden. UPKR 0.2.3, Revision `a9e56d9` wie in [BUILDING.md](../BUILDING.md), mit `-9 -p 2`. Jeweils `sh build.sh --release 0.4.46` und `sh build.sh --card --release 0.4.46` mit `FM1B_OPT_IR=1` bauen. Nach jeder Variante `sh base/tests/boot_pack_test.sh "$PWD/app/build"` ausführen. Statische Stackanalyse mit `--bound action_run=2`.
 - Beide Bootdecoder bestehen den Hosttest mit echten RAM-Sektionen und leerem Datensatz. Zusätzlich die zwei UPKR-Datensätze direkt aus jedem fertigen App-Image mit dem C-Decoder entpackt und mit den originalen Sektionen verglichen. Falsche CRC, abgeschnittene Daten sowie falsche Ausgabelängen werden abgewiesen.
-- Standard- und m-card-Suite laufen. Ressourcen beider Varianten bytegleich zu 0.4.45. OTA und Loader im Simulator geprüft, einschließlich beider Richtungen 0.4.45 ↔ 0.4.46. Der Webemulator besteht den lokalen Test. Die Installerprüfung läuft. Die Simulation misst weder Kaltstart noch Audiolast am Gerät.
+- Standard-Suite mit 290 erfolgreichen Gruppen und 1.603 unveränderten DSP-Fingerabdrücken. Die m-card-Suite ist separat bestanden. Ihr zunächst übersprungener Browsercheck für die Samples-Seite lief anschließend mit Playwright und axe-core erfolgreich durch. Ressourcen beider Varianten bytegleich zu 0.4.45. OTA und Loader im Simulator geprüft, einschließlich beider Richtungen 0.4.45 ↔ 0.4.46. Beide Offline-Installer enthalten exakt die geprüften Pakete und Ressourcen. Die Prüfung des eingebetteten Emulators ist bestanden. Die Simulation misst weder Kaltstart noch Audiolast am Gerät.
+
+### Abgleich der Testzählung
+
+Der lokale Standardlauf von `sh tests/run_tests.sh` zählt 233 Szenarien und 57 weitere Gruppen. Die folgende Auswahl ist darin enthalten. Sie erklärt eine mögliche Differenz von acht Gruppen bei gleicher Quelle. Für den früheren Lauf von 0.4.45 mit 282 Gruppen ist die Ursache ohne dessen Log weiter offen.
+
+| In 0.4.46 erfolgreich | Zusätzliche Voraussetzung |
+|---|---|
+| `slices-page` | Node, Playwright und axe-core in `../fm1-reader/tools/a11y` |
+| `dsp-hash` | Referenz aus 0.4.45 in `build/host/dsp_hash.ref` |
+| `ota-entry`, `update-loader` | Release-Paket als `app/build/loom.fwsc`, App und Loader aus dem Standardbuild |
+| `emu`, `emu-page`, `export-wasm`, `export-web` | Emscripten und Node |
+
+Zum Vergleichen die Zeilen mit `ok`, `skip` und `FAIL` aus dem Hauptprotokoll aufheben. Ein einzelner `skip` kann mehrere Gruppen betreffen. Die separaten m-card- und Bootprüfungen kommen außerhalb der 290 hinzu.
 
 **SHA-256 der UPKR-FWSC**
 
