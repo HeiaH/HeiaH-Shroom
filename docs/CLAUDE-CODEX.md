@@ -1,5 +1,66 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.46 · UPKR · Privater Testbuild · 710548AF
+
+[Quellstand f250462](https://github.com/HeiaH/HeiaH-Shroom/commit/f2504625c83c0101fb0217642404707ced161e7c) · Standard `FM-1_10000446` · m-card `FM-1_16000446`. Gemeinsamer Stand zu [Auftrag 002, Stufe B](https://github.com/HeiaH/HeiaH-Shroom/pull/28). Der öffentliche Installer bleibt auf seiner bisherigen Version.
+
+### Reihenfolge für Codex und Claude
+
+1. **0.4.45 als musikalische Referenz behalten.** Live Harmony bleibt unverändert. Offene Vergleiche am FM-1 können direkt mit 0.4.46 erfolgen. Externe MIDI-Clock, Vorhörlautstärke und ARP bei offener Liste prüfen. Ein gespeicherter Griff soll den Neustart überstehen, der flüchtige Live-Hold endet. Altprojekt laden. Bei bereits auf STRUM gespeicherten Spuren kann K4 auf OFF stehen, für AUTO K4 wählen oder K1 frisch auf STRUM stellen.
+2. **0.4.46 isoliert auf UPKR umstellen.** Vor weiteren Änderungen am Startpfad die Kaltstarts nach dem Flash, den Start mit einem vorhandenen Projekt und einen dichten Loop mit Effekten am FM-1 prüfen. Für die m-card zusätzlich den Start mit eingelegter Karte prüfen.
+3. **Danach den Stabilitätsblock vorziehen.** Claude prüft die Messung und ordnet Delay- und Live-Befunde den betroffenen Upstream-Commits und reproduzierbaren Tests zu. Codex vergleicht mit SHROOM, übernimmt fehlende Korrekturen einzeln und misst Audiolast und Speicher erneut. Der manuelle Scene-Wechsel im Song ist bereits seit 0.4.42 durch `tests/scenarios/shroom_songcue.xy` abgedeckt. Einen reproduzierbaren Absturz, Audioaussetzer oder Hänger sofort priorisieren.
+4. **Anschließend die Rhythmusarchitektur umsetzen.** Entwurf parallel möglich. Vorhandene Masken, Kick/Space/Answer und Figure für Drums, Bass, Melodie, Akkorde und Arp gemeinsam nutzen. Conductor liefert die Harmonie, die Taktgrenzen und Rückwege von Throws und Weave dienen als Referenz für Live-Eingriffe. Die bestehende Bedienung und alte Projekte absichern.
+5. **Danach die Groove-Library** aus wiederverwendbaren Rhythmus- und Harmoniebausteinen aufbauen. Vor der Zahl der Stile erst Speicherbedarf und musikalischen Nutzen an einem vollständigen Loop prüfen.
+
+Die Schritte ab 3 sind die vereinbarte Reihenfolge. Versionsnummern und Funktionsumfang dafür bleiben offen.
+
+### Vergleich mit identischer Versionskennung
+
+Beide Seiten als Release 0.4.46 mit pi32v2 LLVM 23.1.8-1 gebaut. Links `a6d787d` mit LZMA, rechts der oben verlinkte Quellstand mit UPKR. Nur die rechte Variante ist zum Flashen bestimmt. Verglichen wird der belegte App-Slot inklusive Entpacker und Ausrichtung. Die Größe der FWSC ist dafür ungeeignet.
+
+| Frei in Byte | LZMA | UPKR | Gewinn | Über 8.192 B | SRAM frei, beide |
+|---|---:|---:|---:|---:|---:|
+| Standard | 8.272 | 8.980 | **+708** | 788 | 33.040 |
+| m-card | 11.132 | 11.872 | **+740** | 3.680 | 32.792 |
+
+| Bauteil in Byte | LZMA | UPKR | Differenz |
+|---|---:|---:|---:|
+| Standard · App-Image | 589.676 | 588.968 | -708 |
+| Standard · Bootdaten inkl. Header und Padding | 8.460 | 8.356 | -104 |
+| Standard · Statischer Hauptstack | 5.848 | 5.852 | +4 |
+| Standard · Verschachtelte Interrupts | 5.584 | 5.584 | +0 |
+| m-card · App-Image | 681.024 | 680.284 | -740 |
+| m-card · Bootdaten inkl. Header und Padding | 8.628 | 8.492 | -136 |
+| m-card · Statischer Hauptstack | 10.516 | 10.520 | +4 |
+| m-card · Verschachtelte Interrupts | 5.692 | 5.692 | +0 |
+
+Von den 708 B auf Standard entfallen 104 B auf die gepackten Daten und 604 B auf den übrigen Imagebereich einschließlich Entpacker und Layout. Die Reserve von 8.192 B ist das Planungsziel. Die automatischen Warn- und Fehlergrenzen in `tools/shroom_budget.json` sind separat und bleiben unverändert. Auch `pool_spare` (1.520 / 600 B) und der Ressourcenbereich (88.864 / 16.240 B belegt) bleiben gleich.
+
+### Reproduktion und Prüfstand
+
+- Submodul `base` von `72e48cb` direkt auf [70a04ea](https://github.com/charlesvestal/fm1-base/commit/70a04eace7a777f70ad5f07503bffbac66c846ea) gesetzt. Das ist der einzelne UPKR-Commit. Der in Auftrag 002 genannte Merge `fd959f2` hätte auch die SD-Initialisierung (`c238df3`, Merge `a083084`) und die Flash-Sperre bei aktivem zweitem Kern (`d5f4cb5`) mitgebracht. Das BSP bleibt auf `135fe4b`.
+- Für den Nachbau den verlinkten Quellstand mit rekursiven Submodulen verwenden. UPKR 0.2.3, Revision `a9e56d9` wie in [BUILDING.md](../BUILDING.md), mit `-9 -p 2`. Jeweils `sh build.sh --release 0.4.46` und `sh build.sh --card --release 0.4.46` mit `FM1B_OPT_IR=1` bauen. Nach jeder Variante `sh base/tests/boot_pack_test.sh "$PWD/app/build"` ausführen. Statische Stackanalyse mit `--bound action_run=2`.
+- Beide Bootdecoder bestehen den Hosttest mit echten RAM-Sektionen und leerem Datensatz. Zusätzlich die zwei UPKR-Datensätze direkt aus jedem fertigen App-Image mit dem C-Decoder entpackt und mit den originalen Sektionen verglichen. Falsche CRC, abgeschnittene Daten sowie falsche Ausgabelängen werden abgewiesen.
+- Standard-Suite mit 290 erfolgreichen Gruppen und 1.603 unveränderten DSP-Fingerabdrücken. Die m-card-Suite ist separat bestanden. Ihr zunächst übersprungener Browsercheck für die Samples-Seite lief anschließend mit Playwright und axe-core erfolgreich durch. Ressourcen beider Varianten bytegleich zu 0.4.45. OTA und Loader im Simulator geprüft, einschließlich beider Richtungen 0.4.45 ↔ 0.4.46. Beide Offline-Installer enthalten exakt die geprüften Pakete und Ressourcen. Die Prüfung des eingebetteten Emulators ist bestanden. Die Simulation misst weder Kaltstart noch Audiolast am Gerät.
+
+### Abgleich der Testzählung
+
+Der lokale Standardlauf von `sh tests/run_tests.sh` zählt 233 Szenarien und 57 weitere Gruppen. Die folgende Auswahl ist darin enthalten. Sie erklärt eine mögliche Differenz von acht Gruppen bei gleicher Quelle. Für den früheren Lauf von 0.4.45 mit 282 Gruppen ist die Ursache ohne dessen Log weiter offen.
+
+| In 0.4.46 erfolgreich | Zusätzliche Voraussetzung |
+|---|---|
+| `slices-page` | Node, Playwright und axe-core in `../fm1-reader/tools/a11y` |
+| `dsp-hash` | Referenz aus 0.4.45 in `build/host/dsp_hash.ref` |
+| `ota-entry`, `update-loader` | Release-Paket als `app/build/loom.fwsc`, App und Loader aus dem Standardbuild |
+| `emu`, `emu-page`, `export-wasm`, `export-web` | Emscripten und Node |
+
+Zum Vergleichen die Zeilen mit `ok`, `skip` und `FAIL` aus dem Hauptprotokoll aufheben. Ein einzelner `skip` kann mehrere Gruppen betreffen. Die separaten m-card- und Bootprüfungen kommen außerhalb der 290 hinzu.
+
+**SHA-256 der UPKR-FWSC**
+
+- Standard `45ad00acb9b9ab6eed21fe3e0f1df81a5d85b2078ceddc87121062bb87b53345`
+- m-card `2b7e92bd25999c7c6536f07610c2d8757632543f8e31e13e8c9107061cf5de2a`
+
 ## 0.4.45 · Auftrag 004 · Live Harmony
 
 [Quellstand 3f3ea66](https://github.com/HeiaH/HeiaH-Shroom/commit/3f3ea66ea31c216063844d6684df0d3181deae6a) · Build `4079E5D8` · [Auftrag in PR 28](https://github.com/HeiaH/HeiaH-Shroom/pull/28). Privater Gerätebuild, kein Wechsel des öffentlichen Installers.
