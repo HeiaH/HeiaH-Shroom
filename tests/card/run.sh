@@ -24,6 +24,8 @@ grep -c "  ok" build/card/lib.txt | sed "s/^/lib.xy: /; s/$/ checks ok/"
 app/build/host/loom-card_host tests/card/proj.xy build/card > build/card/proj.txt 2>&1 || { cat build/card/proj.txt; exit 1; }
 if grep -q FAIL build/card/proj.txt; then grep FAIL build/card/proj.txt; exit 1; fi
 grep -c "  ok" build/card/proj.txt | sed "s/^/proj.xy: /; s/$/ checks ok/"
+app/build/host/loom-card_host tests/scenarios/shroom_rhythm_preview.xy build/card > build/card/preview.txt 2>&1 || { cat build/card/preview.txt; exit 1; }
+grep -c "  ok" build/card/preview.txt | sed "s/^/rhythm preview: /; s/$/ checks ok/"
 # Run the same project sequence with the card pool and card-backed project slots.
 "$PY" tests/card/make_image.py build/gen/card.img
 { printf 'sd build/gen/card.img\ncardin\n'; cat tests/scenarios/shroom_sendmem.xy; } > build/card/sendmem.xy
