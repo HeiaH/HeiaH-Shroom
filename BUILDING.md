@@ -18,6 +18,23 @@ The build (fm1-base's `tools/build.py`, run by `./build.sh`, driven by `app/fm1.
 | `loom.fwsc` | the installable package (app + loader) |
 | `loom-res.bin` | the resource region: the 909 cymbals' samples, jacquard's wavetables and the biggest letters (`tools/gen_res.py`), written after the firmware (fm1-base `device/res.c`). 88,420 of its 90,112 B are used |
 
+## SHROOM device builds on Linux and macOS
+
+Use the SHROOM checkout with its pinned submodules. Run `git submodule update --init --recursive`
+after pulling. The device build needs [UPKR](https://github.com/exoticorn/upkr) 0.2.3,
+built with Cargo (Rust 1.85 or newer) at the revision used by CI:
+
+```sh
+sh tools/install_upkr.sh "$HOME/.local/shroom-upkr"
+export UPKR="$HOME/.local/shroom-upkr/bin/upkr"
+```
+
+Alternatively put that binary on PATH. Host and web builds do not need the packer.
+After each device build run `sh base/tests/boot_pack_test.sh "$PWD/app/build"`
+before building another variant. Check for two passes (LZMA and UPKR) and no skip.
+The test uses the actual RAM code and data, including wrong CRC and length cases.
+It cannot check a physical cold boot.
+
 ## Prerequisites (macOS)
 
 - Python 3 with Pillow built with libraqm (the fonts need it; Homebrew's: `PYTHON=/opt/homebrew/bin/python3.14`)

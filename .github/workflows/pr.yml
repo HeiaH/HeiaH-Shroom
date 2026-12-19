@@ -81,16 +81,23 @@ jobs:
           python3 tools/shroom_version.py check
           python3 tests/host/shroom_build_test.py
 
+      - name: Install pinned UPKR for both device builds
+        run: |
+          sh tools/install_upkr.sh "$RUNNER_TEMP/upkr"
+          echo "UPKR=$RUNNER_TEMP/upkr/bin/upkr" >> "$GITHUB_ENV"
+
       - name: Firmware, m-card, and its memory budget
         run: |
           set -euo pipefail
           mkdir -p build
           ./build.sh --card --release "$PR_VERSION"
+          sh base/tests/boot_pack_test.sh "$PWD/app/build"
 
       - name: Firmware, standard, and its memory budget
         run: |
           set -euo pipefail
           ./build.sh --release "$PR_VERSION"
+          sh base/tests/boot_pack_test.sh "$PWD/app/build"
           cp "app/build/loom-$PR_VERSION.fwsc" app/build/loom.fwsc   # (the update-path test flashes this one)
 
       - name: Host tests
