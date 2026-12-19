@@ -7125,6 +7125,7 @@ static void brain_tones(int32_t xr, int32_t y, uint32_t chord)   /* the active c
 /* A playing Harmony block takes precedence over the stored COND degree. */
 static void brain_label(char *t, int deg)
 {
+    if (seq.hm.live) { harmony_name(s_cat(t,"LIVE "),seq.hm.held_chord); return; }
     uint32_t w=seq_chord(&seq);
     uint8_t notes[SN];
     int n=0;
@@ -7205,6 +7206,7 @@ static void draw_brain(void)
     char t[48], *e;
     for (int i = 0; i < NTRK; i++)
         h = hash_u(h, proj.trk[i].par[TP_BRAIN] | (uint32_t)is_drum(i) << 4);
+    h=hash_u(h,seq.hm.live);
     if (!begin_main(h))
         return;
     if (LARGE) {
@@ -9307,6 +9309,7 @@ static void draw_main(int trk)
         }
         return;
     }
+    if (live_keys()) { draw_live(); return; }
     if (seq_help_visible(trk)) { draw_seq_help(trk); return; }
     switch (ui.page) {
     case P_ARRANGE: draw_arrange(); break;

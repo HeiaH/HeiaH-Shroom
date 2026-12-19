@@ -178,8 +178,8 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     h->prior = voiced;
     /* W8 puts the tonic an octave higher without pulling the next
      * automatic inversion or the separate bass up with it. */
-    if ((h->active==HM_MOVE || h->active==HM_CHAIN) && h->pos<8 &&
-        ((h->run.block[h->slot].degrees >> (4*h->pos))&15u)==8)
+    if (h->live ? h->live==8 : ((h->active==HM_MOVE || h->active==HM_CHAIN) && h->pos<8 &&
+        ((h->run.block[h->slot].degrees >> (4*h->pos))&15u)==8))
         voiced=hm_upper(voiced);
     uint8_t notes[4] = {0};
     for (int i=0; i<4; i++) {
@@ -204,7 +204,8 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
         player_note_on(s,t,n,86,0,TAG_HM | (unsigned)n,o);
     }
 }
-static void hm_tick(seq_t *s, const seq_sink_t *o)
+/* Advance even under a hold. -1 means no new score event (C is zero). */
+static int hm_advance(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
     int scene=h->scene_pending;
@@ -229,8 +230,7 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
         hm_block_t key=h->run.block[h->slot];
         h->resolve=0;
         h->left=(uint8_t)bar_now(s);
-        hm_sound(s,(uint8_t)(key.root | ((hm_moves[key.move].minor?H_m:H_M)<<4)),o);
-        return;
+        return key.root | ((hm_moves[key.move].minor?H_m:H_M)<<4);
     }
     /* Explicit W13/W14 wins on launch. Scene cues can fall inside a bar. */
     if (!s->in_bar && (h->request == HM_MOVE || h->request == HM_CHAIN)) {
@@ -256,13 +256,14 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
             h->run.block[0]=h->bank.block[link-1];
             h->active=HM_MOVE;
         } else {
-            hm_end(s,o);
-            return;
+            if (h->live) h->active=HM_IDLE;
+            else hm_end(s,o);
+            return -1;
         }
         h->slot=h->pos=0;
     } else {
-        if (h->active != HM_MOVE && h->active != HM_CHAIN) return;
-        if (--h->left) return;
+        if (h->active != HM_MOVE && h->active != HM_CHAIN) return -1;
+        if (--h->left) return -1;
         ++h->pos;
     }
     hm_block_t b = h->run.block[h->slot];
@@ -289,7 +290,27 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
         b.color=x>=50?3:2;
         chord=hm_chord(b,h->pos);
     }
-    hm_sound(s,chord,o);
+    return chord;
+}
+static void hm_tick(seq_t *s, const seq_sink_t *o)
+{
+    hm_state_t *h=&s->hm;
+    int event=hm_advance(s,o);
+    if (event>=0) h->score=(uint8_t)event;
+    /* Commit before the other tracks fire. Restore even in the middle
+     * of a two-bar chord. Never retrigger on a hidden score change. */
+    if (!s->in_bar && h->cue) {
+        h->live=h->cue;
+        h->cue=0;
+        if (h->live==9) {
+            h->live=0;
+            if (h->active==HM_IDLE) { hm_end(s,o); return; }
+        } else h->held_chord=h->cue_chord;
+    } else if (h->live ? h->word!=0 : event<0) {
+        /* After STOP the held degree survives but its audio word is empty. */
+        return;
+    }
+    hm_sound(s,h->live ? h->held_chord : h->score,o);
 }
 static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
 {
@@ -297,7 +318,8 @@ static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
     if (h->request == HM_OFF) {
         h->scene_pending=0;
         h->request = 0;
-        hm_end(s,o);
+        if (h->live && s->playing) h->active=HM_IDLE;
+        else hm_end(s,o);
     } else if (h->request == HM_PREVIEW) {
         h->request = 0;
         if (!s->playing) {

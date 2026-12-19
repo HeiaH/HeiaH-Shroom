@@ -2429,7 +2429,7 @@ void app_tick(void)
         if (!(ch & 1u))
             continue;
         if (now >> k & 1u) {                     /* down: its note now, if it plays one */
-            r = (plat_buttons() & HOME_BIT) ? 0 : tk_route[k];
+            r = (plat_buttons() & (HOME_BIT | 1u<<B_ARP)) ? 0 : tk_route[k];
             tk_on[k] = r;
             if (r)
                 engine_key((r - 1u) >> 8, (r - 1u) & 0xFFu, 1, 127);
@@ -2518,6 +2518,11 @@ static void key_down(int k)
     if (ui.btn >> B_GLO & 1u) {                  /* GLO held: Mix's keys from any page, the page and the track kept (#71);
                                                   * the others nothing: no sound, no step */
         mix_key(k, b, w);
+        return;
+    }
+    if (live_keys()) {
+        ui.kmode[k]=KM_IDLE;
+        if ((unsigned)w<8) live_degree(w);
         return;
     }
     if (lst.open) {                              /* (the keys play under a list: a preset auditioned as it is picked) */
@@ -2824,7 +2829,7 @@ static int key_plays(int k, int *tr, int *nt)
     int trk = sel_trk(), w = ordinal(WHITE_K, 16, k), b = ordinal(BLACK_K, 11, k), p = ui.page;
     const int recording = plays_notes(trk);
     if (latch_track || learn.track || home.pinned || home_held()) return 0;
-    if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO)))   /* (GLO held: Mix's mutes, silent) */
+    if (ui.ask || (ui.btn & (1u << B_SAVE | 1u << B_GLO | 1u << B_ARP)))   /* (GLO held: Mix's mutes, silent) */
         return 0;
     if (!lst.open) {
         if (p == P_GLFO && ((w >= 0 && w < NDRUM + 1) || (b >= 0 && b < NTRK)))
@@ -6556,7 +6561,8 @@ static void input(void)
     int32_t e, ev[NE];
     if (bass.on) { bass_input(btn, keys); return; }
     if (home.start && start_input(btn,keys)) return;
-    if (harmony.key && (!harmony_page() || btn || !(keys>>WHITE_K[harmony.key-1]&1u))) build_off();
+    if (harmony.key && (!(keys>>WHITE_K[harmony.key-1]&1u) ||
+        (harmony.live_preview ? playing() : !harmony_page() || btn))) build_off();
     if (harmony.build && harmony.owner!=cur_scene()) {
         build_off();
         build_scene();
@@ -7247,6 +7253,16 @@ static void leds(void)
         k=mid=half=dim=guides=glow=0;
         level=-1;
         b=(b & (1u<<B_PLAY)) | HOME_BIT | (1u<<B_SEL);
+    }
+    if (live_keys() && proj.lights) {
+        unsigned active=seq.hm.live, cue=seq.hm.cue;
+        dim=mid=k=glow=0;
+        for (i=1;i<=8;i++) {
+            uint32_t bit=1u<<WHITE_K[i-1];
+            dim|=bit;
+            if ((cue==9 ? i==active : i==cue) ? pulse : i==active) k|=bit;
+        }
+        b|=1u<<B_ARP;
     }
     loom_lights(b,k,glow,(dim|mid)&~k,proj.lights!=0,level,guides);
     plat_lights_mid(half,mid&~k);
