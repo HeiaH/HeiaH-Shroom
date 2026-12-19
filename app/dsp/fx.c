@@ -134,15 +134,16 @@ static int fx_fading(const fxslot_t *f)
     return f->live && f->type != EF_OFF && (f->type_t != f->type || f->mode_t != f->mode) && !f->fo && !f->clr &&
            fx_has(f, f->type, f->mode);
 }
-/* the blocks a delay asks for: what its time needs at the tempo, never fewer than it holds (efx_delay_blocks) */
-static int fx_delay_ask(const fxslot_t *f)
+/* Keep the delay's current allocation during performance. On project load size it
+ * without the old minimum, preserving tails if the allocation stays the same. */
+static int fx_delay_ask(const fxslot_t *f, int fresh)
 {
-    return efx_delay_blocks(f->knob[0], f->knob[1], f->bpm, f->type == EF_DELAY && f->mem ? f->mnb : 0, 1);
+    return efx_delay_blocks(f->knob[0], f->knob[1], f->bpm, !fresh && f->type == EF_DELAY && f->mem ? f->mnb : 0, 1);
 }
-int fx_need(const fxslot_t *f)
+int fx_pool_need(const fxslot_t *f, int fresh)
 {
     const int ef = fx_fading(f) ? f->type : f->type_t, md = fx_fading(f) ? f->mode : f->mode_t;
-    return ef == EF_DELAY ? fx_delay_ask(f) : efx_need(ef, md, 1);
+    return ef == EF_DELAY ? fx_delay_ask(f, fresh) : efx_need(ef, md, 1);
 }
 int fx_effect(const fxslot_t *f, int *mode)
 {
@@ -536,11 +537,11 @@ int master_regrow(master_t *m)                    /* (EFX_GROW blocks fading out
     m->grow = (uint8_t)(m->grow ? m->grow - 1 : EFX_GROW);
     return 1;
 }
-int master_need(const master_t *m)               /* (a delay: what its time needs, never fewer than it holds) */
+int master_pool_need(const master_t *m, int fresh)
 {
     const efx_slot_t *sl = &m->sl;
     if (sl->ef == EF_DELAY)
-        return efx_delay_blocks((int)sl->k[0], sl->xt[0], m->bpm, m->mem && sl->mef == EF_DELAY ? m->mnb : 0, 2);
+        return efx_delay_blocks((int)sl->k[0], sl->xt[0], m->bpm, !fresh && m->mem && sl->mef == EF_DELAY ? m->mnb : 0, 2);
     return sl->ef != EF_OFF ? efx_need(sl->ef, slot_mode(sl), 2) : 0;
 }
 int master_room(const master_t *m)               /* (a delay plays in any memory: its time halved if it is short) */

@@ -31,7 +31,8 @@ typedef struct fxslot fxslot_t;
 void fx_init(fxslot_t *f);
 void fx_set(fxslot_t *f, int ef, const uint8_t k[3], const uint8_t x[4]);   /* the effect (EF_*), its knobs and extras
                                                                            * (0..127; the reverb's mode its first) */
-int fx_need(const fxslot_t *f);              /* the blocks of the pool its effect (as set) needs */
+int fx_pool_need(const fxslot_t *f, int fresh);  /* fresh: size delays without the old project's minimum */
+static inline int fx_need(const fxslot_t *f) { return fx_pool_need(f, 0); }
 int fx_memory(fxslot_t *f, int16_t *mem, int nb);    /* its memory (0: none), each block: another place is cleared a
                                                      * slice a block (efx.h EFX_CLR), its effect fresh; the blocks
                                                      * still to clear (the send silent till 0) */
@@ -130,7 +131,8 @@ void master_set(master_t *m, int p, int v);                 /* 0..127 (EQ 64 = f
                                                              * 0..NPB-1, accent 0..1; 3 clip 0..127) */
 int master_max(int p);                                      /* a value's top: 127, NEF - 1, NPB - 1 or 1 */
 void master_tempo(master_t *m, float bpm);
-int master_need(const master_t *m);                         /* the blocks of the pool its effect (as set) needs */
+int master_pool_need(const master_t *m, int fresh);  /* fresh: size delays without the old project's minimum */
+static inline int master_need(const master_t *m) { return master_pool_need(m, 0); }
 int master_regrow(master_t *m);                    /* a delay growing: 1 a block fading (memory kept), 0 let go */
 int master_effect(const master_t *m);              /* its slot's effect (EF_*) */
 int master_memory(master_t *m, int16_t *mem, int nb);       /* its memory (0: none), each block: as a send's
