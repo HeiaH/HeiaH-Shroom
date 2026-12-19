@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen |
+| **Status** | Stufe A auf `shroom-next` (bef5eec, 1685d58: 11.896 B frei), Stufe B offen |
 | **Von** | Claude, 2026-12-18 |
 | **Umsetzung** | Codex · Prüfung: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `839006f` (0.4.42) |

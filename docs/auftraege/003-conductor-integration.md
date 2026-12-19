@@ -1,71 +1,110 @@
-# 003 · 0.4.44 Musikalische Integration: Conductor, STRUM → COND, Akkorderkennung
+# 003 · 0.4.44 Einheitliches Harmoniesystem
 
 | | |
 |---|---|
-| **Status** | wartet auf [002](002-speicher-compiler-upkr.md) (0.4.43 am Gerät abgenommen) |
-| **Von** | Claude, 2026-12-18 |
-| **Umsetzung** | Codex · Prüfung: Claude · Gerätetest: HeiaH |
-| **Basis** | `shroom-next` nach 0.4.43 |
+| **Status** | offen (0.4.43 A ist auf `shroom-next`, 11.896 B frei) |
+| **Von** | Claude, 2026-12-18, überarbeitet 2026-12-19 nach HeiaHs Vorgaben |
+| **Umsetzung** | Codex (Implementierung und Speichermessung) · Review: Claude · Gerätetest: HeiaH |
+| **Basis** | `shroom-next` @ `7842dd9` (0.4.43 A) |
 | **Branch** | |
 | **Version** | 0.4.44 |
-| **Priorität** | mittel |
+| **Priorität** | hoch |
 
 ## Ziel
 
-Alles, was Charles am Conductor baut, soll auch mit SHROOMs Harmony-Folgen funktionieren. Dafür gibt es **eine gemeinsame Akkordquelle**, `seq_chord(s)`, und neue Conductor-Funktionen werden ausdrücklich daran angebunden. Erste zwei: STRUM spielt den Conductor-Akkord, und die COND-Seite benennt jeden Akkord, auch manuell gespielte.
+Niemand soll darüber nachdenken müssen, welches Harmoniesystem gerade gilt. Der **Builder** legt fest, welche Akkorde es gibt. Der **Conductor** sagt, welche Harmonie gerade gilt. **CHORD**, **STRUM** und **ARP** spielen sie (gleichzeitig, angeschlagen, nacheinander). **CHORD LEARN** bleibt die Option für eigene Formen.
+
+```text
+            HARMONY BUILDER     Welche Akkorde?
+                   │
+               CONDUCTOR        Welche Harmonie gilt gerade?   = seq_chord()
+                   │
+       ┌───────────┼───────────┐
+     CHORD       STRUM        ARP
+       └───────────┼───────────┘
+              CHORD LEARN       eigene Formen als Option
+```
+
+Langfristiges Ziel (HeiaH): mit einer Hand einen harmonisch zusammenhängenden Song spielen, mit der anderen die Performance gestalten. Die automatische Begleitung aller acht Rollen folgt **nach** 0.4.44.
+
+**Praxisbeispiel (Zielbild, nicht alles in 0.4.44):** Builder Am → F → C → G.
+
+| Spur | Rolle | Gespielt | Erklingt |
+|---|---|---|---|
+| T1 | Beat | Drum-Pattern | unverändert |
+| T2 | Bass | Rhythmus auf einer Taste | passende Grundtöne |
+| T3 | Chords | eine Taste | aktueller Akkord |
+| T4 | Pad | gehaltene Taste | harmonische Fläche |
+| T5 | Melody | einzelne Noten | Skalentöne als Orientierung, chromatisch erlaubt |
+| T6 | Keys | rhythmische Anschläge | Akkorde in verschiedenen Lagen |
+| T7 | Pluck | eine Taste | passendes Arpeggio |
+| T8 | FX | Effekte | unabhängig |
 
 ## Kontext
 
-In 0.4.42 speichert der Builder pro Scene eine eigene Folge (`HS01`), die **über** dem COND-Pattern liegt, kein natives COND-Pattern. Das schützt bestehende COND-Patterns. Wer welchen Akkord hört (siehe `docs/CLAUDE-CODEX.md`, Abschnitt 0.4.42):
+**Heute in SHROOM (0.4.43 A):**
 
-- `seq_chord()` in `app/seq/seq.h`: `hm.word` (Folge oder Kette läuft) vor `brain_chord` (COND, Follow-Quelle, Tasten).
-- `brain_note()` in `app/seq/seq.c`: Follow pro Spur. Schon an `seq_chord` angebunden.
-- Tartan (`app/engine.c:1901`) und die COND-Seite (`app/pages.c`, `draw_brain`) lesen schon `seq_chord`. `brain_chord` wird außerhalb der Setzer nur noch in `seq.c:764` direkt gelesen.
-- Strum und Arp-Chords bauen ihre Akkorde über `chord_at()` (`seq.c:3149`) aus der gelernten Form plus Tonart und Skala des Conductors, **nicht** aus dem aktuellen Akkord. Genau das ändert `cond`.
+- `seq_chord()` in `app/seq/seq.h` ist schon die gemeinsame Quelle: `hm.word` (Builder-Folge pro Scene oder Projektkette läuft) vor `brain_chord` (COND-Pattern, Follow-Quelle, Tasten). Tartan (`app/engine.c`) und die COND-Seite (`draw_brain` in `app/pages.c`) lesen sie bereits.
+- Der Builder speichert pro Scene eine eigene Folge (`HS01`) **über** dem COND, keine nativen COND-Patterns. Das bleibt so.
+- Strum und Arp-Chords bauen Akkorde über `chord_at()` (`app/seq/seq.c`) aus einer Form plus Tonart und Skala des Conductors, **nicht** aus dem aktuellen Akkord. CHORD LEARN setzt dafür `player_t.grip` / `grip_mode` (1 = diatonisch, 2 = chromatisch; `app/shroom_nav.c`, LEARN-Seite in `app/pages.c`). Laut Kommentar in `seq.h` ist `grip` „session only“.
+- **Befund HeiaH:** Die Builder-Vorschau endet beim Loslassen und beim Seitenwechsel (`build_off()` in `app/shroom_harmony_ui.c`; `HM_PREVIEW` in `app/seq/harmony.c` setzt `hm.word` nur für etwa eine Sekunde und löscht ihn in `hm_end`). Für das Vorhören fehlt also ein eigener temporärer Akkordspeicher.
 
-Upstream LOOM-8 seit v0.37 (Stand [81f2464](https://github.com/charlesvestal/fm1-loom/tree/81f24644015526bfcb0129998bab790eb89d9809)):
+**Upstream LOOM-8** (Stand [81f2464](https://github.com/charlesvestal/fm1-loom/tree/81f24644015526bfcb0129998bab790eb89d9809)):
 
-| Upstream | Was | In SHROOM |
+- [571e292](https://github.com/charlesvestal/fm1-loom/commit/571e292b883a28171f91b6d758cbc2b29f30907a) Strum KNOB 4 `cond`: aktueller Conductor-Akkord, jeder Ton an seiner ersten Lage ab der Taste. Ein-Ton-Steps nehmen die gewählte Form. Test `strumcond.xy`. Vorlage für AUTO.
+- [81f2464](https://github.com/charlesvestal/fm1-loom/commit/81f24644015526bfcb0129998bab790eb89d9809) COND-Kopfzeile benennt jeden Akkord über `chord_shape()` („Am7, in C major“). Test `condhead.xy`. Vorlage für die Anzeige.
+- [82d9ada](https://github.com/charlesvestal/fm1-loom/commit/82d9ada) (v0.37) Strum-Formen gehalten / skalenfolgend / fest. In SHROOM 0.4.21 in CHORD LEARN aufgegangen.
+- Bei Charles fehlt das Vorhören bei gestopptem Transport. Das ist SHROOMs Vorteil.
+
+## Die vier Akkordquellen
+
+Ein Wert pro Spur für CHORD, STRUM und ARP mit Chords. Name in der UI: **SOURCE** (Vorschlag, Codex darf kürzer).
+
+| Modus | Verhalten | Heute am nächsten |
 |---|---|---|
-| [571e292](https://github.com/charlesvestal/fm1-loom/commit/571e292b883a28171f91b6d758cbc2b29f30907a) | Strum KNOB 4 = `cond`: der aktuelle Conductor-Akkord, jeder Ton an seiner ersten Lage ab der Taste (Taste wählt die Lage). Ohne Akkord: Dreiklang. Ein-Ton-Steps nehmen die gewählte Form. Test `strumcond.xy`. | offen |
-| [81f2464](https://github.com/charlesvestal/fm1-loom/commit/81f24644015526bfcb0129998bab790eb89d9809) | COND-Kopfzeile benennt **jeden** Akkord über `chord_shape()` („Am7, in C major“), der Dreiklang der Tonart bleibt „C major“. KNOB 3 „keys to“ → „hear“, „heard on T3“. Test `condhead.xy`. | nur für Builder-Akkorde (0.4.42) |
+| **AUTO** | Aktuelle Harmonie aus `seq_chord()`. Die gespielte Taste bestimmt die Lage (wie Upstream `cond`: jeder Akkordton an seiner ersten Lage ab der Taste). Ohne Harmonie: diatonischer Dreiklang auf der Taste. | Upstream `cond`, neu |
+| **SCALE** | Diatonische Akkorde in der gewählten Skala auf der gespielten Taste. | `grip_mode` 1 / Strum-Standard |
+| **FIXED** | Feste Intervalle, parallel verschoben. | `grip_mode` 2 (chromatisch) |
+| **LEARN** | Selbst eingelernte Form aus CHORD LEARN. | CHORD LEARN |
 
-HeiaH-Entscheidung (2026-12-18): 0.4.44 = musikalische Integration. Unsere HOME-Belegung bleibt. Nicht übernehmen: LOOMs Solo auf HOME + schwarze Taste in Mix, Free Play per SEQ-Tipp.
-
-**Dateien**
-
-- `app/seq/seq.h` – `seq_chord()`
-- `app/seq/seq.c` – Strum-Rolle (`sroll`), Arp-Chords, `brain_note`
-- `app/seq/chords.h` – Strum-Formen, `cond` ans Ende (gespeicherte Formen behalten ihre Werte)
-- `app/pages.c` – `draw_brain()`, `brain_tones()`
-- `app/seq/harmony.c` – `hm_sound`, `hm.word`
-- `tests/scenarios/` – `strumcond.xy`, `condhead.xy` von Upstream als Ausgangspunkt
+- **Voreinstellung:** AUTO für neue harmoniebezogene Player. **Bestehende Projekte behalten ihr Verhalten**: Beim Laden wird der Modus aus dem bisherigen Zustand abgeleitet, nie auf AUTO gesetzt.
+- Ob SCALE/FIXED/LEARN eigene Werte werden oder auf vorhandene Felder abgebildet werden, entscheidet Codex nach Speicher. Kein neues Projektformat, wenn ein freies Bit reicht (Upstream nutzt z. B. `rsv`-Bits).
+- **Doppelte Transposition ausschließen:** Eine Spur in AUTO bekommt die Akkordtöne schon aus der Harmonie. `brain_note()` (Follow) darf sie nicht zusätzlich verschieben. Für SCALE/FIXED/LEARN bleibt das heutige Verhalten.
 
 ## Aufgaben
 
-1. **STRUM → COND.** 571e292 übernehmen, Quelle aber `seq_chord(s)`, nicht `s->brain_chord`. Beispiel aus Codex' Analyse: bei Am7 liefert Taste A die Töne A C E G, Taste D E G A C.
-2. Doppeltes Transponieren ausschließen: Eine Strum-Spur auf `cond` mit Follow ≠ off darf ihre Töne nicht zusätzlich durch `brain_note` schieben lassen. Entscheiden und im Ergebnis begründen (Follow ignorieren oder `cond` nur ohne Follow).
-3. **Akkorderkennung.** 81f2464 übernehmen, ebenfalls auf `seq_chord`. Bestehende Builder-Anzeige aus 0.4.42 darin aufgehen lassen, nicht doppelt halten (Flash).
-4. **Anbindungsregel festhalten.** Neue Conductor-Funktionen lesen `seq_chord`, nie `brain_chord` direkt. Den einen Leser in `seq.c:764` prüfen und begründen. Die Regel als Kommentar an `seq_chord()` und als Zeile in `docs/CLAUDE-CODEX.md`.
-5. **Gemeinsam testen**: Builder-Folge pro Scene, manuelles COND-Pattern, Projektkette, Follow-Quelle. Szenario mit Dm–G–C aus dem Builder, dazu eine Strum-Spur auf `cond`, und Tartan auf Conductor-Akkord: beide hören denselben Akkord wie die Kopfzeile.
+Reihenfolge = Priorität. Zuerst ein **Messbuild**, danach jede Erweiterung einzeln bauen und vermessen.
+
+1. **AUTO** für STRUM (571e292 auf `seq_chord()` statt `brain_chord`) mit Einfingerbedienung: eine Taste spielt den aktuellen Akkord. Danach dieselbe Quelle für ARP mit Chords und CHORD.
+2. **Spurübergreifendes Vorhören bei gestopptem Transport.** Neuer temporärer Referenzakkord (z. B. `hm.ref`): Eine im Builder angespielte Stufe setzt ihn. Der Klang verstummt beim Loslassen, die **harmonische Referenz bleibt** über Spur- und Seitenwechsel. `seq_chord()` liefert ihn, solange der Transport steht und keine Folge läuft. Beispiel: Builder Dm antippen, zu T7 wechseln, Taste halten: Arpeggio über Dm. Builder G7 antippen: dieselbe Figur über G7. Keine Aufnahme, keine Patternänderung, kein Undo-Schritt, kein SAVE-Licht. Regeln festlegen und im Ergebnis beschreiben: Was löscht die Referenz (PLAY? Builder verlassen? Projektwechsel)? Was zeigt das Display?
+3. **Akkordname und Tonart im Display** (81f2464, auf `seq_chord()`), auch für die Vorhör-Referenz. Die Builder-Anzeige aus 0.4.42 darin aufgehen lassen, nicht doppelt halten.
+4. **SCALE, FIXED, LEARN** als auswählbare Quellen neben AUTO. CHORD LEARN vollständig erhalten. Prüfen und berichten, ob gelernte Formen mit dem Projekt gespeichert werden (`grip` ist laut Kommentar nur für die Sitzung). Keine Formatänderung ohne Rückfrage.
+5. **Melodiespuren:** Skalenlicht auf den Tasten als Orientierung (vorhandene Lichtsprache: dim/mid/bright). Chromatisches Spielen bleibt möglich, keine Zwangsquantisierung in AUTO.
+6. **Anbindungsregel** als Kommentar an `seq_chord()` und als Zeile in `docs/CLAUDE-CODEX.md`: Neue Conductor-Funktionen lesen `seq_chord()`, nie `brain_chord` direkt.
+7. **Gemeinsamer Test:** Builder-Folge pro Scene, manuelles COND-Pattern, Projektkette, Follow-Quelle, Vorhören. Alle Spieler und die Kopfzeile hören denselben Akkord.
+
+Wenn der Platz knapp wird, gilt: **AUTO, STRUM COND und spurübergreifendes Vorhören zuerst.** Rest in 0.4.45.
 
 ## Nicht Teil des Auftrags
 
-- Builder-Folgen in native COND-Patterns umwandeln (bewusst nicht, schützt bestehende Patterns)
-- „Song bauen“ und Vorschlagsseite (Songweg 0.4.43/0.4.45 neu zu planen)
-- LOOM-Solo, Free Play, Player-Locks, Trick-Chancen (eigene Kandidaten, später)
-- Compiler/UPKR ([002](002-speicher-compiler-upkr.md))
+- Builder-Folgen in native COND-Patterns umwandeln
+- Automatische Begleitung aller acht Rollen (danach)
+- „Song bauen“, Vorschlagsseite
+- UPKR (002 Stufe B), weitere Upstream-Funktionen (Solo, Free Play, Player-Locks, Trick-Chancen)
+- Änderungen an der HOME-Belegung
 
 ## Akzeptanzkriterien
 
+- [ ] Messbuild vor der ersten Erweiterung, danach Flash/RAM je Aufgabe einzeln in der Tabelle
 - [ ] `strumcond.xy` und `condhead.xy` (an SHROOM angepasst) grün
-- [ ] Neues Szenario: Builder-Folge + Strum `cond` + Tartan (Conductor-Akkord) hören denselben Akkord wie die Kopfzeile, auch nach Scene-Wechsel und Undo
-- [ ] Manuelles COND ohne Builder-Folge verhält sich wie Upstream
-- [ ] Altprojekt mit gespeicherter Strum-Form lädt mit unveränderter Form
-- [ ] Anbindungsregel an `seq_chord()` und in CLAUDE-CODEX.md
-- [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`, `sh tests/card/run.sh`)
-- [ ] Flash/RAM vorher und nachher unter **Ergebnis** eingetragen
+- [ ] Neues Szenario Vorhören: Transport gestoppt, Builder Dm, Wechsel auf T7 (ARP mit Chords, AUTO) und auf eine andere Seite, Taste gibt Dm-Töne; Builder G7, gleiche Taste gibt G7-Töne; danach Projekt, Patterns und Undo-Stapel unverändert, SAVE nicht lit
+- [ ] Neues Szenario Gesamtsystem: Builder-Folge + Strum AUTO + Arp AUTO + Tartan hören denselben Akkord wie die Kopfzeile, auch nach Scene-Wechsel und Undo
+- [ ] Keine doppelte Transposition: Spur in AUTO mit Follow ≠ off spielt exakt die Akkordtöne
+- [ ] Altprojekte: gespeicherte Strum-/Arp-Einstellungen laden mit unverändertem Klang (DSP-/WAV-Vergleich der vorhandenen Szenarien)
+- [ ] CHORD LEARN: bestehende LEARN-Tests grün, Verhalten unverändert
+- [ ] Melodiespur: Skalenlicht sichtbar, ein Ton außerhalb der Skala klingt wie gespielt
 - [ ] HOME-Ebene und Lichtsprache unverändert (bestehende HOME-Tests grün)
+- [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`, `sh tests/card/run.sh`)
 
 ## Testschritte
 
@@ -78,21 +117,30 @@ sh tests/run_tests.sh
 
 **Am FM-1 (HeiaH)**
 
-1. HOME + W2, Dm–G–C bauen, PLAY.
-2. Eine Spur auf Strum, KNOB 4 auf `cond`, Taste A und Taste D halten: dieselben Akkorde in anderer Lage.
-3. COND-Seite öffnen: Kopfzeile nennt den Akkord („Dm, in C major“).
-4. Scene duplizieren, zwei Akkorde ändern, zurück: Strum folgt jeweils der Scene.
-5. Builder-Folge leeren, eigenes COND-Pattern spielen: Strum und Kopfzeile folgen dem COND.
+1. Transport gestoppt. HOME + W2, Dm antippen, loslassen: Klang aus, Display zeigt weiter Dm.
+2. Zu T7 (ARP mit Chords, AUTO), Taste halten: Arpeggio über Dm. Zurück in den Builder, G7, wieder T7: dieselbe Figur über G7.
+3. Am → F → C → G bauen, PLAY. T3 Strum AUTO mit einer Taste, Taste A und D vergleichen: gleicher Akkord, andere Lage.
+4. T5 Melodie: Skalenlicht folgt, ein chromatischer Ton klingt wie gespielt.
+5. Altes Projekt mit Strum/Arp und CHORD LEARN laden: klingt wie in 0.4.43.
 
 ## Flash/RAM-Budget
 
-| | Erlaubt | Vorher | Nachher |
-|---|---|---|---|
-| Flash Standard | + 600 B | | |
-| SRAM Standard | + 16 B | | |
-| Flash m-card | + 600 B | | |
+| | Standard | m-card |
+|---|---:|---:|
+| Aktuell frei (0.4.43 A) | 11.896 B | 14.688 B |
+| Geschützte Reserve | 8.192 B | 8.192 B |
+| **Verfügbares Budget** | **3.704 B** | **6.496 B** |
 
-Upstream: 571e292 +107/−12 Zeilen, 81f2464 +59/−11 Zeilen. Mindestens 8 KB Flash Reserve bleiben frei. Bei Überschreitung: Rückfrage statt weiterbauen.
+| Messpunkt | Flash Std | SRAM Std | Flash m-card |
+|---|---|---|---|
+| Messbuild (Basis) | | | |
+| + AUTO / STRUM COND | | | |
+| + Vorhören | | | |
+| + Akkordname | | | |
+| + SCALE/FIXED/LEARN-Auswahl | | | |
+| + Skalenlicht Melodie | | | |
+
+Bei Überschreitung des Budgets: anhalten und Rückfrage, keine Reserve absenken.
 
 ## Rückfragen
 
@@ -101,8 +149,8 @@ _Antwort:_ …
 
 ## Ergebnis
 
-Codex trägt hier ein: Commits, Testergebnisse, Speicher, Links zu Installer, Emulator und Hardwaretest.
+Codex trägt hier ein: Commits, Testergebnisse, Speicher je Messpunkt, Links zu Installer, Emulator und Hardwaretest.
 
 ## Abnahme
 
-Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten.
+Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten. Claude prüft unabhängig: alle Leser von `brain_chord`/`seq_chord`, Altprojekt-Kompatibilität, keine doppelte Transposition, Vorhören ohne Projektänderung, eigene Größenmessung.
