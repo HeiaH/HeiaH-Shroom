@@ -7,6 +7,21 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.44 · Akkordquellen und gespeicherte Griffe · Privater Testbuild · B17E185A
+
+[Quellstand 21d5bbb](https://github.com/HeiaH/HeiaH-Shroom/commit/21d5bbb859532179d2282ac4b9c628aa59d5dbbd) · Standard `FM-1_10000444` · m-card `FM-1_16000444`. Hardwaretest am FM-1 steht aus.
+
+- SAVE behält pro Spur die Quelle und bis zu acht gelernte Töne samt diatonischer oder chromatischer Verschiebung. Auch deaktivierte Griffe lassen sich nach dem Neustart mit K3 zurückholen.
+- K4 SOURCE bietet AUTO, SCALE, FIXED und LEARN. Bei tonalen Spuren mit neu eingeschaltetem STRUM und ARP mit KEYS chords folgt AUTO dem Conductor. Die gespielte Taste bestimmt die Lage. Vorhandene Projekte behalten ihre Einstellung.
+- HOME + W2, Stufe antippen, andere Spur wählen. Im Stand endet der Ton beim Loslassen und die Harmonie bleibt zum Ausprobieren verfügbar. PLAY verwirft diese Referenz. Sie wird nie gespeichert.
+- Ohne neue Daten bleibt das Speicherformat von 0.4.43 erhalten. Mit neuen Daten kommt ein einziger optionaler HG01-Anhang hinzu (96 B).
+- **Vor dem Rückwechsel Backup exportieren.** 0.4.43 entfernt HG01 beim Speichern. Bei Builder-Folgen über Scene 20 kann 0.4.43 mit HG01 alle lokalen Folgen übergehen. Für den Rückweg die Sicherung aus 0.4.43 aufbewahren. Alte, nie gespeicherte Griffe sind nicht wiederherstellbar.
+
+| Frei in Byte | Flash vorher | Flash jetzt | SRAM vorher | SRAM jetzt |
+|---|---:|---:|---:|---:|
+| Standard | 11.896 | 9.852 | 33.136 | 33.072 |
+| m-card | 14.688 | 12.600 | 32.888 | 32.792 |
+
 ## In Entwicklung · Bedienung
 
 **Nach 0.4.38, noch kein Release.** Die 29 allgemeinen Hilfekarten entfallen. Auf Steps weist `HOME map` auf die Übersicht hin. SEQ-Hilfe und Mixer-Griffe bleiben. Eine unbenutzte Funktionstaste löst nach langem Halten beim Loslassen keinen Tipp aus. PLAY startet und stoppt weiter direkt beim Drücken. Unter HOME leuchten im Mixer stummgeschaltete Spuren schwach, auch wenn sie nur Automation enthalten. Die aktive Spur bleibt hell.

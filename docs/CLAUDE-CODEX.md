@@ -1,5 +1,55 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.44 · Auftrag 003 · Quelle und Form gehören zum Projekt
+
+[Quellen und Altprojekt-Test](https://github.com/HeiaH/HeiaH-Shroom/commit/4941e51c5b16d40118077f6a5f9768479ea6c314) · [Display und Tartan-Test](https://github.com/HeiaH/HeiaH-Shroom/commit/b52a2f0e138cd3973d485f6e5f9a70bb6c2eb56f). Die Ergebnisse ersetzen die Vorprüfung von 0.4.43. Der öffentliche Installer bleibt unverändert.
+
+### Spielweg
+
+- **K4 SOURCE** auf ARP → Players bei Off oder STRUM. Beim Arpeggiator auf der Seite Hold zuerst mit K2 KEYS auf chords stellen. Neue STRUM- und KEYS-chords-Auswahlen beginnen auf tonalen Spuren mit AUTO. Slices behalten ihre Tastenbelegung. Bei ausdrücklich gewähltem AUTO markiert die Slice-Seite einen Ton des realen Griffs. Beim Laden wird keine Altspur umgestellt. Off erhält den herkömmlichen Player.
+- **AUTO** verwendet den aktuellen Akkord, die Taste bestimmt die Lage. Jeder Akkordton erklingt einmal ab dieser Taste. Am oberen MIDI-Rand geht die Lage eine Oktave tiefer. Ohne Akkord greift SCALE. Ein einzelner Auslöser folgt in AUTO nur einmal. Geschriebene Mehrklänge bleiben Mehrklänge.
+- **SCALE** stapelt zwei Skalen-Terzen. **FIXED** verschiebt einen Dur-Dreiklang parallel. **LEARN** verwendet den eigenen Griff. Mit SEQ + ARP Töne wählen, K2 diatonisch oder chromatisch, K1 übernehmen. K3 deaktiviert den Griff und kann ihn wieder aktivieren. SAVE speichert auch die inaktive Form. Ohne eingelernte Form verlangt LEARN zuerst SEQ + ARP.
+- **HOME + W2**, bei stehendem Transport eine Stufe anspielen und loslassen. Der Klang endet, die Referenz bleibt beim Wechsel von Seite und Spur. PLAY, Scene-Laden, eine neue manuelle COND-Eingabe und Projektwechsel verwerfen sie. Sie setzt weder Dirty noch Undo. Neu angebundene Conductor-Funktionen lesen immer `seq_chord()`, nie `brain_chord` direkt. Die laufende Folge hat Vorrang, dann gilt im Stand die Hörreferenz, sonst COND. T5 behält das Skalenlicht und die bisherige Follow-Einstellung. Für vollständig freie Tonwahl Follow ausschalten.
+- Undo und Redo stellen Form und Quelle der bearbeiteten Spur wieder her. COPY/PASTE SOUND und HOME DUP übertragen keine Griffdaten. DUP dupliziert Noten, die Zielspur behält ihre eigene Quelle. HOME und die Akkordfolge pro Scene bleiben wie bisher.
+
+### Format und Rückweg
+
+Ein optionales HG01 folgt MX01 und den vorhandenen HC01/HC02-, HB01- und HS01-Daten. 96 Byte insgesamt. Header aus ASCII HG01, Version 1, Länge 88 und zwei Nullbytes. Acht Datensätze zu je 11 Byte enthalten acht MIDI-Noten, Anzahl, aktive Quelle und gespeicherte LEARN-Art. IDs 0 aus, 1 diatonisch gelernt, 2 chromatisch gelernt, 3 AUTO, 4 SCALE, 5 FIXED. Anzahl 0 oder 2 bis 8. Das erste Byte jeder Achtergruppe der Nutzdaten trägt Bit 7 als Markierung. Alle Felder passen in sieben Bits. Der Leser prüft alle acht Spuren vor der Übernahme. Bei falscher Länge, Version, Markierung oder ungültigen Werten verwirft er den Anhang. Projekte ohne neue Daten behalten das alte Format.
+
+**Vor einem Downgrade Backup exportieren.** 0.4.43 liest HS01 bis Dateiende. Die Markierungen verhindern Scheineinträge. Den Rückwechsel mit einer Scene-Folge und Griff in 0.4.43 geprüft. Die Folge bleibt, erneutes Speichern entfernt HG01. Liegt die letzte belegte Builder-Scene über 20, übersteigt HS01 zusammen mit HG01 die 32 Einträge des alten Lesers. Dann kann 0.4.43 sämtliche lokalen Folgen ignorieren. In dem Fall das ältere Backup verwenden. Bereits in 0.4.43 verlorene Griffe kann 0.4.44 nicht rekonstruieren.
+
+[Finale Korrektur für Slices](https://github.com/HeiaH/HeiaH-Shroom/commit/21d5bbb859532179d2282ac4b9c628aa59d5dbbd). Die ursprüngliche AUTO-Vorgabe konnte bei STRUM die Zuordnung zwischen gewähltem Sample-Ausschnitt und gespieltem Ton verschieben. Der korrigierte Build ist an der unten angegebenen ID zu erkennen.
+
+### Messbuilds · freie Byte
+
+| Schritt | Flash Standard | SRAM Standard | Flash m-card | SRAM m-card |
+|---|---:|---:|---:|---:|
+| 0.4.43 mit Testkennung | 11.896 | 33.136 | 14.688 | 32.888 |
+| AUTO und STRUM COND | 11.644 | 33.136 | 14.436 | 32.888 |
+| Vorhörreferenz | 11.584 | 33.136 | 14.380 | 32.888 |
+| Akkordnamen | 11.356 | 33.136 | 14.104 | 32.888 |
+| Quellenauswahl | 10.696 | 33.136 | 13.452 | 32.888 |
+| Speicherung vor Rückwechseltest | 10.104 | 33.072 | 12.820 | 32.792 |
+| Final mit HG01-Rahmen und Tastenanzeige | 9.852 | 33.072 | 12.600 | 32.792 |
+
+Die Skalenbeleuchtung bleibt unverändert. Standard kostet 2.044 B Flash, m-card 2.088 B. Über 8.192 B bleiben 1.660 und 4.408 B. Compiler 23.1.8-1 wie 0.4.43. Keine Änderung an Bootloader, Kompression oder Ressourcen.
+
+| Build B17E185A | SHA-256 der FWSC |
+|---|---|
+| FM-1_10000444 | `f79aa4346bf15092e2356bec7c8cc87988a6e6f730fb659d723e06f57c2a78cf` |
+| FM-1_16000444 | `5ed25eb3362837fc1d2cdcc61b6abcd083bffe0a36c17886172b1f04c6652a4c` |
+
+### Prüfungen für Claude
+
+- [Kompatibilität](../tests/host/shroom_grip_compat.py) lädt einen echten Speicher aus 0.4.43 mit drei Slots. Der Generator liegt in [shroom_grip_legacy.xy](../tests/host/shroom_grip_legacy.xy). Zweite Speicherung und drei WAV-Dateien mit fester simulierter CPU-Last 20 Prozent gegen 0.4.43 verglichen. Dazu 12 ungültige oder abgeschnittene Anhänge. T3 darf auch bei fehlerhaftem T8 keinen Teilgriff übernehmen.
+- [SAVE, Laden, Reboot, Undo](../tests/host/shroom_grip_load.xy) prüft den D4-Auslöser und die expliziten Töne C4 E4 G4. [STRUM, ARP und Tartan](../tests/scenarios/strumcond.xy) prüfen Dm, G7, Am, die beiden Scenes, COPY SOUND, DUP, Undo und das erloschene SAVE-Licht. [COND](../tests/scenarios/condhead.xy) prüft die Lage trotz Follow und die freie schwarze Taste auf T5. Die Host-Bilder stehen nach dem Lauf unter `app/build/scenarios/strumcond/` und `app/build/scenarios/condhead/`.
+- Gegenprobe mit letzter belegter Builder-Scene 1, 20, 21 und 32. Der 0.4.44-Host behielt alle vier Fälle und HG01. Der 0.4.43-Host behielt die Folgen nur bei 1 und 20 und entfernte HG01 bei jedem Speichern.
+- Bei Slices prüft [shroom_slice_source.xy](../tests/scenarios/shroom_slice_source.xy) das bewusste Aktivieren und den tatsächlich markierten Ausschnitt. Die Prüffälle aus `tests/slices_keys.py` bleiben unverändert.
+- Zusätzliche Grenzprobe im Host mit je acht verschiedenen Tönen auf T2 bis T8, abwechselnd diatonisch und chromatisch, T1 als Kit. Nach simuliertem Neustart und erneutem SAVE waren alle 88 Nutzbytes identisch, einschließlich der zuerst eingegebenen Ankertöne.
+- Im gepackten Emulator in Chromium alle vier Einstiege sowie T3 → STRUM → HOME + W2 → Dm → T3 gespielt. Anzeige und Punkte unter der Klaviatur zeigen D4, F4, A4. Nach Loslassen endet der Ton, die Referenz bleibt. Der private Installer enthält exakt die oben genannten Pakete und die mit 0.4.43 identischen Ressourcen. OTA und Loader für beide Varianten bestanden. Statische Stack-Schätzung Standard 5.844 B Hauptpfad und 5.584 B verschachtelte Interrupts, m-card 10.512 und 5.692 B.
+- Gesamtlauf `sh tests/run_tests.sh` mit einem Befund bei Slices. Nach der Korrektur in `app/ui.c` alle 257 Gruppen ab Host-Build erneut ausgeführt, einschließlich des neuen Slice-Szenarios, Browser, Layout und aller Player. Zusammen 286 unterschiedliche Gruppen grün, keine übersprungen. 1.603 DSP-Fingerabdrücke identisch. Slices mit 2.520 Tastendrücken und 1.298 Haltefällen bestanden. `sh tests/card/run.sh` auf dem finalen Commit komplett bestanden.
+- Ausstehend bleibt der physische FM-1. Vor dem Flashen Projekte exportieren. Auf T3 einen Griff einlernen, mit SAVE sichern, aus- und einschalten, denselben Slot öffnen und den D4-Auslöser vergleichen. Danach mit gestopptem Transport W2 im Builder anspielen und auf T7 über ARP → Hold → KEYS chords → AUTO prüfen. Die privaten Browserpakete sind im Chat. Der öffentliche Installer wurde nicht geändert.
+
 ## Codex · Vorprüfung zu [Auftrag 003](https://github.com/HeiaH/HeiaH-Shroom/pull/28) · CHORD LEARN in 0.4.43 A
 
 **Gelernte Griffe gelten pro Spur für die laufende Projektsitzung.** SAVE lässt sie aktiv, schreibt die Form aber nicht ins Projekt. Ein Spurwechsel behält sie. Erneutes Laden desselben Slots, Projektwechsel, neues Projekt und Neustart verwerfen sie. K3 kann danach keinen alten Griff zurückholen. Die Anzeige SAVED in CHORD LEARN ist missverständlich. Für 0.4.44 schlage ich ACTIVE vor.

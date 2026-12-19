@@ -108,3 +108,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.42 | FM-1_16000442 | 4B9E02ED | 95c0c0052c6855b0a9cf9822b9f3dc550fbe31f6 | m-card | Harmonie pro Scene · privater Testbuild |
 | 0.4.43 | FM-1_10000443 | FC52308C | 88c97981ce552ffce1f58f9383e4d067aa234130 | Standard | Test A · Compiler 23.1.8-1 · privat |
 | 0.4.43 | FM-1_16000443 | FC52308C | 88c97981ce552ffce1f58f9383e4d067aa234130 | m-card | Test A · Compiler 23.1.8-1 · privat |
+| 0.4.44 | FM-1_10000444 | B17E185A | 21d5bbb859532179d2282ac4b9c628aa59d5dbbd | Standard | HG01 · AUTO · privat |
+| 0.4.44 | FM-1_16000444 | B17E185A | 21d5bbb859532179d2282ac4b9c628aa59d5dbbd | m-card | HG01 · AUTO · privat |

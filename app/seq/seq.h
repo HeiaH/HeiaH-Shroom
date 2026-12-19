@@ -205,6 +205,8 @@ typedef struct {
     uint32_t age, len, hold;          /* samples into the gap, its length, the part held flat before the ramp */
 } lane_rt_t;
 
+/* HG01 v1. Byte fields only. kind remembers LEARN transposition while bypassed. */
+typedef struct { uint8_t note[SN*2], n, mode, kind; } grip_t;
 typedef struct {                      /* a player (per track; the arp's clock runs here) */
     uint8_t held[16], nheld;          /* the keys down, in order */
     uint8_t latched;                  /* hold: notes stay */
@@ -217,7 +219,10 @@ typedef struct {                      /* a player (per track; the arp's clock ru
     uint8_t arp_side;                 /* stereo: the side of the next note */
     int8_t pan_sent;                  /* the pan last sent through the sink */
     uint32_t arp_to_next, arp_to_off; /* Q8 */
-    uint8_t grip[SN * 2], grip_n, grip_mode; /* session only, first note anchors the shape */
+    union {
+        grip_t shape;
+        struct { uint8_t grip[SN*2], grip_n, grip_mode, grip_kind; };
+    };
     uint8_t chord[SN * 2], nchord;    /* maestro: the recorded chord (up to 8 notes) */
     uint8_t maestro_root;             /* the key playing it, 0 none */
     uint8_t roll_i; uint32_t roll_to_next;
@@ -374,9 +379,13 @@ typedef struct {
     const uint8_t *mst;
     hm_state_t hm;
 } seq_t;
+/* Use this for all chord consumers. brain_chord is COND's own state,
+ * including its invalidation check, never the active Harmony overlay. */
+enum { GR_OFF, GR_DIAT, GR_CHROM, GR_AUTO, GR_SCALE, GR_FIXED };
 static inline uint32_t seq_chord(const seq_t *s)
 {
     uint32_t w = s->hm.word;
+    if (!w && !s->playing) w=s->hm.ref;
     return w ? w : s->brain_chord;
 }
 

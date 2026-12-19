@@ -1175,7 +1175,11 @@ static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int
         uint32_t tag;
         if (!note || skip_has(tr, p, note))
             continue;
-        note = step_note(s, t, note, tv);
+        /* AUTO uses the played key as a register floor. Follow must not move
+         * that floor before expanding a single trigger. Written chords stay literal. */
+        int automatic = t<NTRK && s->player[t].grip_mode == GR_AUTO && !st->note[1] &&
+                        s->par[t][TP_PLAYER] <= PL_STRUM && !is_drum(s,t);
+        note = step_note(s, t, note, automatic ? 0 : tv);
         tag = TAG_STEP | (uint32_t)(p * 16 + i + ratchet * 1024);
         pl = grip_player(s,t);
         if (pl != PL_ARP && pl != PL_STRUM)   /* (the arp and the strum play the step's notes: below) */
@@ -1845,6 +1849,7 @@ static void scene_read(seq_t *s, int k, uint8_t *next, int harmony)
     for (t = 0; t < NKITM; t++)
         s->kmute[t] = sc->kmute[t];
     if (harmony) {
+        s->hm.ref = 0;
         /* Apply only when the scene really changes, never on a song repeat. */
         s->hm.scene_pending = s->playing ? (uint8_t)(k+1) : 0;
         s->brain_key = (uint8_t)(sc->brain_key % 12);
@@ -3067,7 +3072,7 @@ static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
         if ((pl->grip_mode || (pl->arp_chords && pl->nchord)) && (key || pl->nsq == 1))
             m = chord_at(s, pl, own, ch);
         for (k = 0; k < m; k++) {
-            const uint8_t v = key ? (uint8_t)clamp_note(brain_note(s, t, ch[k])) : ch[k];
+            const uint8_t v = key && pl->grip_mode!=GR_AUTO ? (uint8_t)clamp_note(brain_note(s, t, ch[k])) : ch[k];
             for (j = 0; j < n && (list[j] != v || (key && !pl->arp_chords && !pl->grip_mode)); j++)
                 ;                     /* (plain keys: each its own turn, as ever) */
             if (j == n && n < (int)sizeof list)
@@ -3152,6 +3157,27 @@ static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out)
     const uint8_t *ch = mode ? pl->grip : pl->chord;
     int sc = s->brain_scale < NBS ? s->brain_scale : BS_MAJOR, k = s->brain_key % 12, lo = 128, i;
     uint16_t mask = scale_mask(sc);
+    if (mode == GR_AUTO) {
+        uint32_t w = seq_chord(s);
+        if (w) {
+            /* Each distinct pitch class once, in ascending order from the key.
+             * Fold the top register back by an octave instead of clipping to 127. */
+            unsigned pcs=0;
+            for (; w; w>>=8) pcs |= 1u << ((w&255u)%12);
+            n=0;
+            if (key>116) key-=12;
+            for (i=key; i<key+12; ++i)
+                if (pcs >> (i%12) & 1u) out[n++]=(uint8_t)i;
+            return n;
+        }
+    }
+    if (mode>=GR_AUTO) {
+        if (key>115) key-=12;
+        out[0]=(uint8_t)key;
+        out[1]=(uint8_t)clamp_note(mode==GR_FIXED ? key+4 : scale_step(key,k,sc,2));
+        out[2]=(uint8_t)clamp_note(mode==GR_FIXED ? key+7 : scale_step(key,k,sc,4));
+        return 3;
+    }
     for (i = 0; i < n; i++)
         if (ch[i] < lo)
             lo = ch[i];
@@ -3183,6 +3209,7 @@ int seq_grip_notes(const seq_t *s, int t, int key, int live, uint8_t *out)
     if ((unsigned)t >= NTRK || !s->player[t].grip_mode || is_drum(s,t) ||
         s->par[t][TP_PLAYER] > PL_STRUM || key < 1 || key > 127) return 0;
     int arp = s->par[t][TP_PLAYER] == PL_ARP;
+    if (s->player[t].grip_mode==GR_AUTO) live=0;
     if (live && !arp) key = clamp_note(brain_note(s,t,key));
     int n = chord_at(s, &s->player[t], key, out);
     if (live && arp)
@@ -3196,7 +3223,7 @@ static void maestro_play(seq_t *s, int t, int key, int vel, const seq_sink_t *o)
     uint8_t list[SN * 2], at[SN * 2];
     if (s->par[t][TP_PLAYER] == PL_OFF) roll = pat = 0;
     sounding_off(s, t, o);
-    if (!n)
+    if (!n && pl->grip_mode<GR_AUTO)
         return;
     n = chord_at(s, pl, key, at);
     for (i = 0; i < n; i++) {         /* the chord on the key (chord_at), sorted up */
@@ -3729,7 +3756,7 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
         if (on && had_phys && !pl->grip_mode) /* a second key held and more: the keys held are the chord, as they are */
             strum_learn(s, t, raw, vel, o);
         else if (on)
-            maestro_play(s, t, shifted, vel, o);
+            maestro_play(s, t, pl->grip_mode==GR_AUTO ? note : shifted, vel, o);
         else if ((s->par[t][TP_PLAYER] == PL_OFF || !s->par[t][TP_P4]) && !pl->nphys)
             sounding_off(s, t, o);
         break;
@@ -3830,6 +3857,7 @@ static void brain_key_in(seq_t *s, int note, int on, const seq_sink_t *o)
 {
     if (note < 1 || note > 127)
         return;
+    if (on) s->hm.ref=0;
     phys_set(s->brain_phys, 0, note, on);
     if (s->rec && s->playing && !s->count_in && !s->rec_wait) {   /* live record: the chords go on its steps */
         if (on)
@@ -4083,6 +4111,7 @@ static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
     s->ext_six = 5;
     s->bar_fresh = 1;
     s->clk_to_next = 0;
+    s->hm.ref = 0;
     s->playing = 1;
     s->countin_six = 0;
     if (!s->rec) {

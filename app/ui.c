@@ -256,6 +256,11 @@ static void set_tp(int trk, int p, int v)
                                                   * that means the same there keeps its value, another starts from its
                                                   * default (the arp's gate after random's late %, or after none) */
         const char *was[8];
+        player_t *pl=&seq.player[trk];
+        if (!pl->grip_n && (!pl->grip_mode || pl->grip_mode==GR_AUTO))
+            /* Slice keys address sample offsets. Changing player must not remap them. */
+            pl->grip_mode=par[TP_ENGINE]!=EG_SLICE && (v==PL_STRUM || (v==PL_ARP && arp_chords(trk))) ? GR_AUTO : GR_OFF;
+        proj.grips[trk]=pl->shape;
         for (int i = 0; i < 8; i++)
             was[i] = tp_info_par(TP_P1 + i, par)->name;
         par[p] = (uint8_t)v;
@@ -632,6 +637,7 @@ static void undo_sounds(int first, int n)         /* tracks first.. (n of them) 
     if (seq.rec || seq.rec_wait || undo_run(U_SOUND, first, n, 0, UNDO_RUN_MS))
         return;
     undo.nl = 0;
+    if (n==1 && first<NTRK) undo.shape=proj.grips[first];
     for (int i = 0; i < n; i++)
         undo.u.s[i] = proj.trk[first + i];
 }
@@ -795,10 +801,14 @@ static int sl_edit(int what, int d)
  * key pressed here selects the slice it played, once it has played (engine_key_heard) */
 static int sl_key_slice(int k)                    /* 0: not yet */
 {
-    const int note = engine_key_heard(ui.knote[k]);
+    int note = engine_key_heard(ui.knote[k]);
     sl_t v;
     if (note < 0)
         return 0;
+    /* An explicit chord source (including one retained on a sound change)
+     * may omit the pressed key. Select an actual tone of the voicing. */
+    uint8_t notes[SN*2];
+    if (seq_grip_notes(&seq,sel_trk(),ui.knote[k],1,notes)) note=notes[0];
     sl_select(sl_now(&v) ? (note - (int)v.s->root + 128 * v.n) % v.n : ui.sl_k);   /* (as slc_find) */
     ui.sl_last = (uint8_t)(k + 1);
     return 1;
@@ -949,6 +959,12 @@ static void do_undo(int redo)
             return;
         for (int i = 0; i < undo.n; i++) {
             int tr = undo.trk + i;
+            if (undo.n==1 && tr<NTRK) {
+                swap_bytes(&proj.grips[tr],&undo.shape,sizeof undo.shape);
+                uint32_t flags=plat_lock();
+                seq.player[tr].shape=proj.grips[tr];
+                plat_unlock(flags);
+            }
             swap_bytes(&proj.trk[tr], &undo.u.s[i], sizeof proj.trk[0]);
             engine_set_all(tr);
             if (is_aux(tr))
@@ -2017,13 +2033,18 @@ static void learn_knob(int k, int e)
     if (k == 1) { learn.mode = e > 0 ? 2 : 1; return; }
     if (k == 0 && learn.n < 2) { say_no("ADD NOTES", "choose 2 to 8"); return; }
     if (k == 2 && e > 0 && !p->grip_n) { say_no("NO GRIP", "K1 to apply"); return; }
+    undo_sound(learn.track-1);
     uint32_t flags = plat_lock();
     if (k == 0) {
+        memset(p->grip,0,sizeof p->grip);
         p->grip_n = learn.n;
         for (int i=0; i<learn.n; ++i) p->grip[i] = learn.notes[i];
     }
     p->grip_mode = k == 2 && e < 0 ? 0 : learn.mode;
+    if (p->grip_mode) p->grip_kind=p->grip_mode;
+    proj.grips[learn.track-1]=p->shape;
     plat_unlock(flags);
+    mark_dirty();
     if (p->grip_mode) {
         ui.nrem = 1;
         ui.rem[0] = p->grip[0];
@@ -4610,6 +4631,20 @@ static void knob_do(int k, int32_t e)
         }
         return;
     }
+    if (k==3 && source_page(ui.page,trk)) {
+        player_t *pl=&seq.player[trk];
+        /* A key-up must use the same release path as its key-down. */
+        if (pl->nphys) { say_no("RELEASE KEYS",0); return; }
+        int i=clampi(source_index(trk)+e,0,4);
+        if (i==4 && !pl->grip_n) { say_no("NO GRIP","SEQ+ARP"); return; }
+        if (i!=source_index(trk)) {
+            undo_sound(trk);
+            pl->grip_mode=i==4 ? pl->grip_kind : i ? i+2 : GR_OFF;
+            proj.grips[trk]=pl->shape;
+            mark_dirty();
+        }
+        return;
+    }
     if (ui.page == P_PLAYERS3 && k == 2 && trk<NTRK && !is_drum(trk) && pl_type(trk) == PL_ARP) {
         int r=clampi(arp_rhythm(trk)+e,0,RH_PULL23-1);
         if (r!=arp_rhythm(trk)) {
@@ -4622,6 +4657,11 @@ static void knob_do(int k, int32_t e)
     }
     if (ui.page == P_PLAYERS3 && k == 1 && pl_type(trk) == PL_ARP) {   /* the arp's KEYS: notes or chords */
         if ((e > 0) != arp_chords(trk)) {
+            undo_sound(trk);
+            player_t *pl=&seq.player[trk];
+            if (e<0 && pl->grip_mode>=GR_AUTO) pl->grip_mode=GR_OFF;
+            if (e>0 && !pl->grip_mode && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE) pl->grip_mode=GR_AUTO;
+            proj.grips[trk]=pl->shape;
             proj.trk[trk].rsv[3] ^= ARP_CHORDS;
             say("KEYS", e > 0 ? "chords" : "notes");
             mark_dirty();
@@ -5946,11 +5986,6 @@ static void reset_chord_input(int boot)
 }
 static void after_load(void)
 {
-    /* Learned shapes belong to the open project only. K3 can recall even a disabled shape. */
-    uint32_t flags = plat_lock();
-    for (int t = 0; t < NTRK; t++)
-        seq.player[t].grip_mode = seq.player[t].grip_n = 0;
-    plat_unlock(flags);
     reset_chord_input(0);
     bass.on=0;
     home.depth=home.pinned=0;
@@ -6566,7 +6601,7 @@ static void input(void)
                 if (pl_type(t) > PL_STRUM) { say_no("PLAYER", "use off, arp or strum"); continue; }
                 latch_end();
                 learn.track = t+1;
-                learn.mode = seq.player[t].grip_mode == 2 ? 2 : 1;
+                learn.mode = seq.player[t].grip_kind == 2 ? 2 : 1;
                 learn.n = learn.shape = 0;
                 continue;
             }
