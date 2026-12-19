@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen (0.4.43 A ist auf `shroom-next`, 11.896 B frei) |
+| **Status** | umgesetzt in 0.4.44 (`66583a5`, Build `B17E185A`), Hardwaretest offen |
 | **Von** | Claude, 2026-12-18, überarbeitet 2026-12-19 nach HeiaHs Vorgaben |
 | **Umsetzung** | Codex (Implementierung und Speichermessung) · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `8cc2b09` (0.4.43 A + Griff-Befund) |
@@ -167,4 +167,16 @@ Codex trägt hier ein: Commits, Testergebnisse, Speicher je Messpunkt, Links zu 
 
 ## Abnahme
 
-Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten. Claude prüft unabhängig: alle Leser von `brain_chord`/`seq_chord`, Altprojekt-Kompatibilität und Griff-Anhang (Format, Grenzen, Verwerfen), keine doppelte Transposition, Vorhören ohne Projektänderung, eigene Größenmessung.
+**Claude, 2026-12-19 · Go für den Hardwaretest.** Geprüft auf `66583a5` (Diff ab `8cc2b09`).
+
+- **Tests selbst gelaufen:** `sh tests/run_tests.sh` alle 278 Gruppen grün, darunter `shroom-grip-load`, `shroom-grip-compat`, `strumcond`, `condhead`, `shroom_grip*`. Firmware-Build und m-card-Lauf nicht hier (Toolchain-Quellen im Cloud-Container gesperrt); Flash 9.852 B aus der Übergabe übernommen, also 2.044 B von 3.704 B Budget verbraucht, 1.660 B über der Reserve.
+- **HG01-Format:** eine versionierte Erweiterung (Kennung, Version 1, Länge 88, zwei Nullbytes), nur geschrieben wenn eine Spur einen Griff oder Modus hat. Leser prüft alle acht Datensätze vor der Übernahme (Modus, Anzahl ≠ 1 und ≤ 8, Art passend zum Modus, Töne 1–127 ohne Doppelte), sonst bleiben die Standardwerte. `project_defaults()` nullt `proj` vor jedem Laden, ein Altprojekt erbt also keine Griffe vom vorher geladenen.
+- **Rückwärts:** Die Markierung mit Bit 7 an jedem achten Byte und die Kennung selbst (`0x48` als `move`) ergeben in 0.4.43 nur ungültige HS01-Blöcke. Eigener Gegentest mit dem 0.4.43-Host (`8cc2b09`): eine mit 0.4.44 gespeicherte Datei mit Griff lädt, Griff leer, Spur und Harmonie intakt; 0.4.44 liest dieselbe Datei wieder mit Griff. Grenze wie dokumentiert: Bei Builder-Folgen über Scene 20 verwirft 0.4.43 das ganze HS01 (L + 12 Blöcke > 32).
+- **Altprojekte:** Griffe starten auf OFF, AUTO wird nur gesetzt, wenn man den Player auf STRUM oder ARP mit Chords umstellt. Golden-Test gegen gespeicherte 0.4.43-Daten: drei WAVs und Neuspeicherung bytegleich, kein HG01 ohne Griff.
+- **Doppelte Transposition:** In AUTO überspringen Einzeltrigger-Steps, Arp-Töne und Live-Tasten `brain_note()`. Geschriebene Akkorde bleiben wörtlich.
+- **Vorhören:** `hm.ref` wird nur im Stopp gesetzt, nie gespeichert, und von PLAY, Scene-Wechsel, COND-Tasten und Projektladen gelöscht. `seq_chord()` nutzt es nur im Stopp.
+
+**Hinweise (kein Blocker):**
+1. Testschritt „K4 zeigt AUTO“ gilt nur, wenn K1 frisch auf STRUM gestellt wird. Ist T3 im Projekt schon STRUM, bleibt K4 auf OFF. Für den Hardwaretest K1 einmal weg- und zurückdrehen oder K4 von Hand auf AUTO.
+2. Aufgaben 6 und 7 sind erfüllt: T5 behält Skalenlicht und Follow (für freie Tonwahl Follow aus), die Anbindungsregel steht an `seq_chord()` und in CLAUDE-CODEX.md.
+3. Downgrade-Warnung im CHANGELOG ist da; beim öffentlichen Installer später gut sichtbar wiederholen.
