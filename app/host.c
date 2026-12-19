@@ -37,7 +37,8 @@
  *                                pump's duck now, tenths of a dB), modview (MOD VIEW shows), modcut / envdot (the
  *                                Filter curve's cutoff and the Envelope dot as last drawn: x, -1 none), modticks (the
  *                                knobs with MOD VIEW's tick, a bit each), roomT.Q / fxroomK / mstroom (track T's slot Q,
- *                                FX K, Master FX has its memory in the effects' pool); and with more words: step T VALUE, page NAME, comp T S VALUE (prints
+ *                                FX K, Master FX has its memory in the effects' pool), sendnb1 / sendnb2 / masternb
+ *                                (allocated blocks); and with more words: step T VALUE, page NAME, comp T S VALUE (prints
  *                                both components; checks the first), note T PAT S VALUE
  *   cuts T add K, cuts T remove K, cuts T move K D, cuts T even N, cuts T clear   track T's own slice points edited, as
  *                                its page does (ui.c cuts_change): slice K (from 1) split, joined to the one before, its
@@ -503,6 +504,18 @@ static int keys_held(void)
 int app_expect(const char *what, int *got)
 {
     sl_t slv;
+    if (!strcmp(what, "sendnb1") || !strcmp(what, "sendnb2")) {
+        *got = snd_nb[what[6] - '1'];
+        return 1;
+    }
+    if (!strcmp(what, "masternb")) {
+        *got = mpl_nb;
+        return 1;
+    }
+    if (!strcmp(what, "raisehint")) {
+        *got = ui.msg_no && !strcmp(ui.msg[1], "RAISE TEMPO");
+        return 1;
+    }
     if (!strcmp(what, "holdused")) {               /* Did holds() suppress the pending tap? */
         *got = (ui.btn & ui.btn_used) != 0;
         return 1;

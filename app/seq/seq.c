@@ -3955,11 +3955,17 @@ static uint32_t grid_index(const seq_t *s, int t, int next)
 {
     const seq_trk_t *tr = &s->t[t];
     uint32_t d = (uint32_t)ts_halves(tpat(s, t)) << 8, e = now_h8(s) - tr->origin_h8, six = six_q8(s) >> 9;
+    if (s->ext) {
+        /* step_tick counts the next sixteenth. Use the elapsed MIDI ticks within the
+         * current one for both loop entry (pass count) and release (next step). */
+        e = e < 512u ? 0u : e - 512u + (uint32_t)s->ext_six * 512u / 6u;
+        return e / d + (uint32_t)next;
+    }
     if (!next)
         return (e + d / 2u) / d;
-    if (!s->ext && tr->to_next != NEVER && six)      /* (the next step's time, its offset in: the nearest grid step) */
+    if (tr->to_next != NEVER && six)
         return (e + tr->to_next / six + d / 2u) / d;
-    return e / d + 1u;                               /* (an external clock steps on its ticks: the grid's next) */
+    return e / d + 1u;
 }
 /* a punch loop let go: the track goes on at the step it would be at had it never looped (its timer ran on), and
  * its passes count on from the grid's (the loop counted its own) */
@@ -3969,7 +3975,7 @@ static void loop_release(seq_t *s, int t)
         return;
     seq_trk_t *tr = &s->t[t];
     uint32_t len = (uint32_t)loop_len(tpat(s, t)), kn, pass, at;
-    if (!tr->started || tr->to_next == NEVER)
+    if (!tr->started || (!s->ext && tr->to_next == NEVER))   /* external steps wait for ticks, not a timer */
         return;
     kn = grid_index(s, t, 1);
     at = (uint32_t)loop_from(tpat(s, t)) + kn % len;

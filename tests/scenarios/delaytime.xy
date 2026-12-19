@@ -22,3 +22,8 @@ expect epar11.camt 118
 bpm 80
 wait 40
 shot delaytime_80bpm.png
+# The dotted quarter at 80 BPM exceeds the line. A faster tempo shortens it.
+turn K1 1
+wait 50
+expect par11.camt 124
+expect raisehint 1

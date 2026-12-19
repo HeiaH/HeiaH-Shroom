@@ -71,3 +71,27 @@ expect keysheld 0
 projnew
 wait 100
 expect hlive 0
+
+# Under an open SEL list ARP must leave audition available and never latch a degree.
+turn ALGO 2
+expect trk 3
+preset 3 dusty_pad knit
+knob 3 vmode poly
+tap EDIT
+tap SEL
+expect listopen 1
+press ARP
+key w1 down
+wait 150
+expect listopen 1
+expect hheard 0
+expect held3 1
+release ARP
+wait 75
+expect listopen 1
+key w1 up
+wait 800
+expect held3 0
+expect keysheld 0
+expect wireon 0
+expect listopen 1

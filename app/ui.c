@@ -3643,7 +3643,7 @@ static void dl_cap_say(int trk, int q, int time, int fine)
     if (!h)
         return;
     dl_name(s_cat(t, "CAPPED AT "), fx_delay_div(time), h);
-    say_no(t, h > ht ? "REMOVE AN EFFECT" : "LOWER THE TEMPO");
+    say_no(t, h > ht ? "REMOVE AN FX" : "RAISE TEMPO");
 }
 static void slot_turn(int pg, int j, int32_t e)
 {

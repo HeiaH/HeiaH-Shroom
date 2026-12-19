@@ -1456,6 +1456,11 @@ static void pool_sends(void)
     if (fresh) {                                           /* (the tracks' given back this block: efx_send_wait 2) */
         pool_fresh--;
         snd_at[0] = snd_at[1] = mpl_at = -1;
+        /* A running delay keeps at least its existing allocation. Forget the old project's
+         * slots before asking for sizes, or its longer line can starve the new reverb. */
+        for (k = 0; k < 2; k++)
+            fx_memory(FXS(k), 0, 0);
+        master_memory(MST, 0, 0);
     } else
         synth_slots_mark(SY, &t, -1);
     m = t;
