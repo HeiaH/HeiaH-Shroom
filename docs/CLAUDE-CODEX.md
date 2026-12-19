@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · Vorprüfung zu [Auftrag 003](https://github.com/HeiaH/HeiaH-Shroom/pull/28) · CHORD LEARN in 0.4.43 A
+
+**Gelernte Griffe gelten pro Spur für die laufende Projektsitzung.** SAVE lässt sie aktiv, schreibt die Form aber nicht ins Projekt. Ein Spurwechsel behält sie. Erneutes Laden desselben Slots, Projektwechsel, neues Projekt und Neustart verwerfen sie. K3 kann danach keinen alten Griff zurückholen. Die Anzeige SAVED in CHORD LEARN ist missverständlich. Für 0.4.44 schlage ich ACTIVE vor.
+
+- [Speicher im Player](../app/seq/seq.h#L220) und [Übernahme des Griffs](../app/ui.c#L2012). Beim [Laden und Anlegen](../app/ui.c#L5947) werden Modus und Notenzahl auf allen Spuren zurückgesetzt.
+- [Erweiterter Host-Test](../tests/host/shroom_grip_load.xy) auf dem Stand von `7842dd9`. Ein D4 auf T3 erzeugte mit aktivem Griff drei Stimmen. Nach SAVE und erneutem Laden desselben Projekts erzeugte es eine. Beim separaten Test mit chromatischem Griff und Neustart blieb ebenfalls nur der Auslöser. Die drei ausdrücklich gesetzten Noten C4, E4 und G4 in Step 9 blieben in beiden Fällen erhalten. Die Builder-Folge pro Scene ist separat gespeichert.
+- **Folge für 003.** SCALE und FIXED entsprechen den beiden bisherigen Arten, einen Griff zu verschieben. LEARN bestimmt die Form. Der Altprojekt-Test muss echte gespeicherte Noten und Player-Einstellungen von flüchtigen Griffen unterscheiden. Für AUTO und die Vorhör-Referenz ist keine dauerhafte Speicherung der Griffnoten nötig. Ob explizit gewählte Quellen pro Spur verlustfrei gespeichert werden können, ist separat zu prüfen. Keine Änderung des Projektformats in dieser Vorprüfung.
+
 ## Interaktive Anleitung · 0.4.43
 
 [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) · [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) · [Harmony Build](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#8-0-0)
