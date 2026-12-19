@@ -1982,8 +1982,9 @@ void project_apply(void)
 {
     int t, k;
     harmony_publish();
-    seq.hm.ref=0;
     uint32_t flags=plat_lock();
+    seq.hm.ref=0;
+    seq.hm.live=seq.hm.cue=0;
     for (t=0;t<NTRK;t++) seq.player[t].shape=proj.grips[t];
     plat_unlock(flags);
     engine_cuts_refs(1);

@@ -3,6 +3,31 @@ static void harmony_name(char *text, uint8_t v)
 {
     s_cat(s_cat(text,NOTE_NAME[v & 15]),hm_suffix[v >> 4]);
 }
+static void draw_live(void)
+{
+    hm_block_t b=live_key();
+    unsigned active=seq.hm.live, cue=seq.hm.cue, held=seq.hm.held_chord;
+    if (!begin_main(hash_u(hash_tag(0x4c4800u),b.move | b.root<<6 | active<<10 | cue<<14 | held<<18))) return;
+    char t[32];
+    s_cat(s_cat(s_cat(t,"LIVE   "),NOTE_NAME[b.root]),hm_moves[b.move].minor?"m":"");
+    text_fit(4,0,&FONT_B,t,95,cap_ink[0]);
+    if (active) {
+        harmony_name(s_cat(t,"HOLD   "),held);
+        text_r(235,0,&FONT_B,t,cap_ink[2]);
+    }
+    for (unsigned i=1;i<=8;i++) {
+        int x=60*((i-1)%4), y=22+(LARGE?20:27)*((i-1)/4);
+        b.degrees=i;
+        harmony_name(t,i==active ? held : hm_chord(b,0));
+        if (i==8) s_cat(t+s_len(t)," 8va");
+        cv_round(x+1,y,58,LARGE?19:25,3,i==active?cap_ink[2]:K_PANEL);
+        text_c(x+30,y+(LARGE?0:4),&FONT_B,t,i==active?CAP_BLACK:K_TEXT);
+        if (i==cue || (cue==9 && i==active)) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[1]);
+    }
+    text_c(120,LARGE?63:80,&FONT_XS,cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8",K_TEXT);
+    if (!LARGE && active && !cue) text_c(120,98,&FONT_XS,"Tap held key to return",K_DIM);
+    main_blit();
+}
 static __attribute__((noinline)) void draw_harmony(void)
 {
     harmony_init();
@@ -17,7 +42,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     for (int i=0;i<proj.harmony.count;i++)
         hash = hash_u(hash,proj.harmony.block[i].root | proj.harmony.block[i].move<<8);
     hash=hash_u(hash,b.degrees);
-    hash=hash_u(hash,harmony.owner);
+    hash=hash_u(hash,harmony.owner | h->live<<8 | h->held_chord<<12);
     hash=hash_u(hash,harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
     if (!begin_main(hash)) return;
     char t[40];
@@ -28,7 +53,8 @@ static __attribute__((noinline)) void draw_harmony(void)
         end=s_cat(end,m->minor ? "m  " : "  ");
         int d=harmony.key && harmony.key<=8 ? harmony.key :
             harmony.key ? build_at(harmony.key-9) : harmony.degree;
-        if (d) {
+        if (h->live) harmony_name(s_cat(end,"LIVE "),h->held_chord);
+        else if (d) {
             hm_block_t temp=b;
             temp.degrees=d;
             end=s_cat(end,ui_label(m->minor ? "i\0ii\0III\0iv\0v\0VI\0VII\0i+" :

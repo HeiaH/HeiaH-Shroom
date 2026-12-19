@@ -7,6 +7,20 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.45 · Live Harmony · Privater Testbuild · 4079E5D8
+
+[Quellstand 3f3ea66](https://github.com/HeiaH/HeiaH-Shroom/commit/3f3ea66ea31c216063844d6684df0d3181deae6a) · Standard `FM-1_10000445` · m-card `FM-1_16000445`. Messung und Simulation, Gerätetest offen.
+
+- ARP halten und eine der ersten acht weißen Tasten antippen. Im Stand erklingt der Akkord sofort. Während PLAY gewinnt die letzte Wahl vor der nächsten Eins. Der gewählte Dreiklang bleibt auch über STOP, PLAY und Scene-Wechsel erhalten.
+- Zum Lösen ARP halten und die helle Taste erneut antippen. Die Folge läuft im Hintergrund weiter. Der Wiedereinstieg erfolgt an der nächsten Taktgrenze an der aktuellen Songposition.
+- ARP kurz öffnet Players. Step zuerst und dann ARP behält die Step-Tricks. SEQ + ARP öffnet weiterhin CHORD LEARN.
+- LIVE HOLD ist flüchtig. Projektwechsel oder Neustart verwerfen die Auswahl. REC zeichnet diese Wechsel in dieser Version nicht auf. Projektformat und Ressourcen bleiben wie in 0.4.44.
+
+| Frei in Byte | Flash vorher | Flash jetzt | SRAM vorher | SRAM jetzt |
+|---|---:|---:|---:|---:|
+| Standard | 9.852 | 8.272 | 33.072 | 33.040 |
+| m-card | 12.600 | 11.132 | 32.792 | 32.792 |
+
 ## 0.4.44 · Akkordquellen und gespeicherte Griffe · Privater Testbuild · B17E185A
 
 [Quellstand 21d5bbb](https://github.com/HeiaH/HeiaH-Shroom/commit/21d5bbb859532179d2282ac4b9c628aa59d5dbbd) · Standard `FM-1_10000444` · m-card `FM-1_16000444`. Hardwaretest am FM-1 steht aus.

@@ -153,4 +153,5 @@ if command -v node >/dev/null; then
     node tests/host/card_samples_page.mjs app/build/host/loom-card_host "$PY" > build/card/page.txt 2>&1 || { cat build/card/page.txt; exit 1; }
     tail -1 build/card/page.txt
 fi
+"$PY" tests/card/live_keys.py
 echo "card: ok"

@@ -47,7 +47,11 @@ typedef struct {
     volatile uint8_t tension, resolve;
     volatile uint8_t request, active, slot, pos, chord, out, audition;
     volatile uint32_t word;
-    volatile uint32_t ref; /* silent Builder reference, never serialized */
+    volatile uint32_t ref; /* silent Builder / Live reference, never serialized */
     uint32_t sounding, remaining, prior;
     uint8_t track, left;
+    /* Volatile performance layer. Degrees 1..8, cue 9 returns to the score.
+     * Snapshot the actual chord too: a scene can change key during a hold. */
+    volatile uint8_t live, cue, held_chord, cue_chord;
+    uint8_t score;
 } hm_state_t;

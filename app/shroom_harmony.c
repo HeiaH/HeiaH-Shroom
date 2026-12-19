@@ -5,11 +5,29 @@ static struct {
     hm_block_t edit;
     uint8_t ready, selected, audition, erase, scene;
     uint32_t erase_at;
-    uint8_t build, degree, target, key, out, cue, undo, owner;
+    uint8_t build, degree, target, key, out, cue, undo, owner, live_preview;
     uint32_t heard;
     hm_block_t previous;
 } harmony;
 
+/* Step first belongs to Tricks. A fresh key with ARP alone is a degree. */
+static int live_keys(void)
+{
+    return ui.btn==(1u<<B_ARP) && !ui.held && !lst.open && !ui.ask && !learn.track;
+}
+static hm_block_t scene_harmony(int n)
+{
+    if (proj.local[n].degrees) return proj.local[n];
+    return (hm_block_t){seq.brain_scale==BS_MINOR ? 2 : 0,seq.brain_key%12,0,2,0};
+}
+static hm_block_t live_key(void)
+{
+    hm_state_t *h=&seq.hm;
+    unsigned mode=h->active;
+    hm_block_t b=mode==HM_MOVE || mode==HM_CHAIN ? h->run.block[h->slot] : scene_harmony(cur_scene());
+    b.color=0;
+    return b;
+}
 static void harmony_init(void)
 {
     if (harmony.ready) return;
@@ -23,9 +41,7 @@ static void harmony_init(void)
 static void build_scene(void)
 {
     int n=cur_scene();
-    harmony.edit=proj.local[n];
-    if (!harmony.edit.degrees)
-        harmony.edit=(hm_block_t){seq.brain_scale==BS_MINOR ? 2 : 0,seq.brain_key%12,0,2,0};
+    harmony.edit=scene_harmony(n);
     harmony.owner=n;
     harmony.target=8;
     harmony.degree=harmony.undo=harmony.audition=harmony.cue=0;

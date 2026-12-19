@@ -97,6 +97,7 @@ fi
 run host-build sh build.sh --host
 mkdir -p "$OUT/start-guide"
 run shroom-start env SHROOM_START=1 $B/host/loom_host tests/host/shroom_start.xy "$OUT/start-guide"
+run shroom-live-record sh -c "mkdir -p $OUT/live-record && cd $OUT/live-record && ../../host/loom_host ../../../../tests/host/shroom_live_record.xy . && cmp before after"
 run shroom-grip-load sh -c "mkdir -p $OUT/grip-load && $B/host/loom_host tests/host/shroom_grip_load.xy $OUT/grip-load"
 run shroom-grip-compat "$PY" tests/host/shroom_grip_compat.py "$B/host/loom_host"
 run lookahead sh tests/host/lookahead_test.sh    # (needs the simulator just built)

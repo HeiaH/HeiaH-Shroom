@@ -55,21 +55,47 @@ static void harmony_launch(int chain)
 static void build_off(void)
 {
     for(uint32_t n=harmony.heard;n;n>>=8) seq_preview(&seq,harmony.out,n&255,0);
-    harmony.heard=harmony.key=0;
+    harmony.heard=harmony.key=harmony.live_preview=0;
 }
-static void build_hear(int w,unsigned d)
+static void hear_degree(int w,unsigned d,uint8_t chord,int live)
 {
     build_off();
     if (!d) return;
     harmony.key=w+1;
     harmony.out=seq.hm.out ? seq.hm.out-1 : 2;
-    hm_block_t b=harmony.edit;
-    b.degrees=d;
-    uint32_t notes=hm_voicing(hm_chord(b,0),0,HV_CLOSE);
+    harmony.live_preview=live;
+    uint32_t notes=hm_voicing(chord,0,HV_CLOSE);
     if (d==8) notes=hm_upper(notes);
-    if (!playing()) seq.hm.ref=notes;
+    if (!playing() && (live || !seq.hm.live)) seq.hm.ref=notes;
     harmony.heard=notes;
     for(;notes;notes>>=8) seq_preview(&seq,harmony.out,notes&255,1);
+}
+static void build_hear(int w,unsigned d)
+{
+    hm_block_t b=harmony.edit;
+    b.degrees=d;
+    hear_degree(w,d,hm_chord(b,0),0);
+}
+static void live_degree(int w)
+{
+    hm_state_t *h=&seq.hm;
+    hm_block_t b=live_key();
+    b.degrees=w+1;
+    uint8_t chord=hm_chord(b,0);
+    uint32_t flags=plat_lock();
+    int d=h->live==w+1 ? 0 : w+1;
+    int stopped=!seq.playing;
+    if (stopped) {
+        h->cue=0;
+        h->live=d;
+        h->held_chord=chord;
+        h->ref=0;
+    } else {
+        h->cue_chord=chord;
+        h->cue=d ? d : 9;
+    }
+    plat_unlock(flags);
+    if (stopped) hear_degree(w,d,chord,1);
 }
 static void build_remember(void)
 {
@@ -92,7 +118,7 @@ static void build_key(int w)
     if (w<8) {
         harmony.degree=w+1;
         build_hear(w,w+1);
-    } else if (harmony.key && harmony.key<=8 && (ui.keys>>WHITE_K[harmony.key-1]&1u))
+    } else if (!harmony.live_preview && harmony.key && harmony.key<=8 && (ui.keys>>WHITE_K[harmony.key-1]&1u))
         build_put(i,harmony.key);
     else {
         harmony.target=i;

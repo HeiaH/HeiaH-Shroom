@@ -1849,7 +1849,7 @@ static void scene_read(seq_t *s, int k, uint8_t *next, int harmony)
     for (t = 0; t < NKITM; t++)
         s->kmute[t] = sc->kmute[t];
     if (harmony) {
-        s->hm.ref = 0;
+        if (!s->hm.live) s->hm.ref = 0;
         /* Apply only when the scene really changes, never on a song repeat. */
         s->hm.scene_pending = s->playing ? (uint8_t)(k+1) : 0;
         s->brain_key = (uint8_t)(sc->brain_key % 12);
@@ -3857,7 +3857,7 @@ static void brain_key_in(seq_t *s, int note, int on, const seq_sink_t *o)
 {
     if (note < 1 || note > 127)
         return;
-    if (on) s->hm.ref=0;
+    if (on && !s->hm.live) s->hm.ref=0;
     phys_set(s->brain_phys, 0, note, on);
     if (s->rec && s->playing && !s->count_in && !s->rec_wait) {   /* live record: the chords go on its steps */
         if (on)
@@ -4154,6 +4154,7 @@ static void ext_trim(seq_t *s)
 static void do_stop(seq_t *s, const seq_sink_t *o)
 {
     int t;
+    if (s->hm.live) s->hm.ref=s->hm.word;
     hm_end(s,o);
     s->hm.scene_pending = s->hm.request = 0;
     s->playing = 0;
