@@ -110,3 +110,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.43 | FM-1_16000443 | FC52308C | 88c97981ce552ffce1f58f9383e4d067aa234130 | m-card | Test A · Compiler 23.1.8-1 · privat |
 | 0.4.44 | FM-1_10000444 | B17E185A | 21d5bbb859532179d2282ac4b9c628aa59d5dbbd | Standard | HG01 · AUTO · privat |
 | 0.4.44 | FM-1_16000444 | B17E185A | 21d5bbb859532179d2282ac4b9c628aa59d5dbbd | m-card | HG01 · AUTO · privat |
+| 0.4.45 | FM-1_10000445 | 4079E5D8 | 3f3ea66ea31c216063844d6684df0d3181deae6a | Standard | Live Harmony · ARP + W1–W8 · privat |
+| 0.4.45 | FM-1_16000445 | 4079E5D8 | 3f3ea66ea31c216063844d6684df0d3181deae6a | m-card | Live Harmony · ARP + W1–W8 · privat |

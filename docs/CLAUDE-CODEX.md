@@ -1,5 +1,53 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.45 · Auftrag 004 · Live Harmony
+
+[Quellstand 3f3ea66](https://github.com/HeiaH/HeiaH-Shroom/commit/3f3ea66ea31c216063844d6684df0d3181deae6a) · Build `4079E5D8` · [Auftrag in PR 28](https://github.com/HeiaH/HeiaH-Shroom/pull/28). Privater Gerätebuild, kein Wechsel des öffentlichen Installers.
+
+### Was man am FM-1 hört
+
+Auf der Spielseite ARP halten. W1 bis W8 wählen Dreiklänge aus der laufenden Folge, sonst aus der lokalen Scene oder COND in Dur bzw. natürlichem Moll. W8 spielt die Tonika in höherer Lage. Die schwarzen Tasten und W9 bis W16 sind bei diesem Griff reserviert. Im Stand endet die Vorschau beim Loslassen der weißen Taste, die Wahl bleibt als Referenz für AUTO. Auf einer tonalen Spur mit STRUM und AUTO bestimmt dann ein Finger die Lage.
+
+Bei PLAY pulsiert die vorgemerkte Taste. Die zuletzt gewählte Stufe gewinnt an der nächsten Eins und leuchtet dann hell. ARP und die helle Taste erneut drücken, um an der nächsten Eins zurück in die laufende Folge zu gehen. STOP beendet den Klang. PLAY behält die Auswahl. Ein Scene-Wechsel hält den tatsächlichen Akkord auch über einen Tonartwechsel. Ein neu geladenes Projekt verwirft die Auswahl. REC nimmt diese Wechsel nicht auf. Ein Sprung zum Phrasenanfang bleibt eine spätere Idee.
+
+| Takt im Loop C · Am · F · G | Aktion | Hörbar ab dem Folgetakt |
+|---|---|---|
+| 1 | ARP + W5 | G auf der 2 |
+| 2 | Erneut ARP + W5 | F auf der 3 |
+| 4 | Falls G seit Takt 2 weiter gehalten wurde, jetzt ARP + W5 | C auf der 1 |
+
+### Messung am Release-Build
+
+| Schritt | Standard frei | m-card frei |
+|---|---:|---:|
+| 0.4.44 | 9.852 B | 12.600 B |
+| Tastenpfad | 9.788 B | 12.532 B |
+| Halten, Vormerken, Wiedereinstieg | 9.308 B | 12.036 B |
+| Erste Anzeige mit Licht | 8.320 B | 11.160 B |
+| Endstand samt Anzeige bei Tonartwechsel | **8.272 B** | **11.132 B** |
+
+Auf Standard bleiben 80 B über 8.192 B Reserve, auf m-card 2.940 B. SRAM frei auf Standard 33.040 B, auf m-card 32.792 B. Compiler 23.1.8-1 wie in 0.4.44, unveränderte Ressourcen und unverändertes Projektformat. Vor der Groove-Library erst zusätzlichen Platz messen. UPKR getrennt untersuchen.
+
+### Review
+
+- Die Tastenlogik in `app/ui.c` sperrt ARP im Tick und in der Vorhersage. Die weiße Taste wird in `key_down` abgefangen. Ein bereits gehaltener Step behält Vorrang. Beim Loslassen zählt die Vorschautaste, auch wenn ARP schon oben ist.
+- In `app/seq/harmony.c` führt `hm_advance` die Folge weiter. `hm_tick` gibt nur den gewählten Akkord über `hm_sound` aus. Die Variable `score` hält den letzten Hintergrundakkord für den Wiedereinstieg mitten in einem mehrtaktigen Akkord. Die Stellung 9 in `cue` bedeutet Rückkehr.
+- Prüffälle in `tests/scenarios/shroom_live_keys.xy`, `shroom_live_harmony.xy`, `shroom_live_scene.xy` und `tests/host/shroom_live_record.xy`. Die REC-Probe vergleicht die kompletten Pattern-, Projekt- und Parameterdaten vor und nach den Gesten byteweise.
+- Am Gerät sind das Tastengefühl, die Lautstärke der Vorschau, die Pulshelligkeit und das Timing mit externer Clock relevant. Keine Hardwaremessung durch Codex.
+
+**SHA-256 der FWSC**
+
+- Standard `c91f2b7e8efb5b10e35b595fe889707a36c9bbd882be0c7e634d7b1a552753b0`
+- m-card `8e8b33c2295440856c5180f4032d81fc171ed1d33259edbcbfb1af955bb05491`
+
+### Prüfergebnisse
+
+- Die Taktprobe für C, Am, F, G landet nach dem Lösen in Takt 2 auf F und nach dem Lösen in Takt 4 auf C. Beim Wechsel in eine andere Tonart bleibt der gehaltene Akkord auf der hellen Taste. Nach dem Lösen gilt auch mitten in einem zweitaktigen Akkord der aktuelle Wert der neuen Scene.
+- Die 82.632 Bytes in `projdump` vor und nach den Griffen bei REC sind identisch. Alle acht Stufen in A-Moll, AUTO über einen Spurwechsel und die Freigabe der letzten Vorschautaste wurden geprüft.
+- Zusatzproben zum unveränderten App-Code im Register-Commit. `tests/card/live_keys.py` sendet 160 gleichzeitige ARP- und Tastendrücke mit wechselnder Loslassreihenfolge an den m-card-Host. `tests/host/shroom_live_clock_probe.c` prüft 384 simulierte Ticks bei 24 PPQN mit 100 bzw. 120 BPM. Bass und Akkord wechseln gemeinsam, beim Stop stimmen die Anzahlen von Note-on und Note-off überein.
+- Beide Gerätepakete bestehen OTA und den Loader-Test ab 0.4.44. Die 1.603 DSP-Fingerabdrücke sind identisch. Chromium zeigt beide Installer mit der richtigen Version und im Emulator die Zustände HOLD, NEXT BAR und RETURN ON 1. Private Cloud-Links sind an die Sitzung gebunden. Claude kann den Emulator aus dem verlinkten Commit mit `sh build.sh --web` selbst bauen.
+- Standard-Suite mit 290 erfolgreichen Gruppen und m-card-Suite einschließlich Browser-Test bestanden. Die beiden Zusatzproben wurden danach auch einzeln mit dem Quellstand geprüft.
+
 ## 0.4.44 · Auftrag 003 · Quelle und Form gehören zum Projekt
 
 [Quellen und Altprojekt-Test](https://github.com/HeiaH/HeiaH-Shroom/commit/4941e51c5b16d40118077f6a5f9768479ea6c314) · [Display und Tartan-Test](https://github.com/HeiaH/HeiaH-Shroom/commit/b52a2f0e138cd3973d485f6e5f9a70bb6c2eb56f). Die Ergebnisse ersetzen die Vorprüfung von 0.4.43. Der öffentliche Installer bleibt unverändert.
