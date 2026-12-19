@@ -572,7 +572,7 @@ static char *s_cat(char *b, const char *s)
     *b = 0;
     return b;
 }
-static uint32_t hash_u(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
+static __attribute__((noinline)) uint32_t hash_u(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 static __attribute__((noinline)) uint32_t hash_tag(uint32_t tag) { return hash_u(2166136261u, tag); }
 static uint32_t hash_s(uint32_t h, const char *s)
 {
