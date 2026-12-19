@@ -23,6 +23,8 @@ turn K1 1
 wait 200
 expect grip 1
 expect tempo 122
+expect dirty 1
+projsave 2 Other
 expect dirty 0
 # Same handler as choosing a saved slot in GLO. A single key must play one note.
 projpick 1
@@ -123,12 +125,12 @@ release PLAY
 tap PLAY
 wait 400
 expect keysheld 0
-# Reload the very same slot. A trigger loses its grip, an explicit triad stays.
+# Reload the very same slot. A trigger keeps its grip, an explicit triad stays.
 projload 1
 wait 400
 expect tempo 111
 expect trk 3
-expect grip 0
+expect grip 1
 expect note 3 1 1 62
 expect noteat 3 1 1 2 0
 expect noteat 3 1 9 1 60
@@ -136,7 +138,7 @@ expect noteat 3 1 9 2 64
 expect noteat 3 1 9 3 67
 press PLAY
 wait 45
-expect held3 1
+expect held3 3
 release PLAY
 tap PLAY
 wait 450
@@ -152,21 +154,44 @@ expect grip 2
 projsave 1 Session
 expect grip 2
 wait 450
-# Even a grip active at save time cannot be recalled after a cold start.
+# The chromatic version survives a cold start too.
 reboot
 wait 550
 expect tempo 111
 expect trk 3
-expect grip 0
+expect grip 2
 expect note 3 1 1 62
 expect noteat 3 1 1 2 0
 expect noteat 3 1 9 1 60
 expect noteat 3 1 9 2 64
 expect noteat 3 1 9 3 67
+press PLAY
+wait 45
+expect held3 3
+release PLAY
+tap PLAY
+wait 450
+key 9 down
+wait 140
+expect gripkeys 74240
+key 9 up
+wait 400
+expect keysheld 0
+press SEQ
+tap ARP
+release SEQ
+turn K3 -1
+expect grip 0
+projsave 1 Session
+projload 1
+wait 400
+expect grip 0
 press SEQ
 tap ARP
 release SEQ
 turn K3 1
+expect grip 2
+undo
 expect grip 0
-expect learning 3
-turn K4 1
+redo
+expect grip 2

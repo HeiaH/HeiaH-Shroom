@@ -505,6 +505,7 @@ enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
+    grip_t shape; /* only single-track edits can change SOURCE */
     uint32_t t;
     union {
         struct { tpat_t pat; step_t st[PAGE_STEPS]; lane_t lane[UNDO_LANES]; } p;   /* (pat's settings; its steps
@@ -2582,6 +2583,18 @@ static int live_only(int key)
 }
 
 #include "shroom_harmony.c"
+static int source_page(int p, int t)
+{
+    if (t>=NTRK || is_drum(t)) return 0;
+    int pl=pl_type(t);
+    return (p==P_PLAYERS && (pl==PL_STRUM || pl==PL_OFF)) ||
+           (p==P_PLAYERS3 && pl==PL_ARP && arp_chords(t));
+}
+static int source_index(int t)
+{
+    int m=seq.player[t].grip_mode;
+    return m>=GR_AUTO ? m-2 : m ? 4 : 0;
+}
 static void page_knobs(knob_t *k)
 {
     int trk = sel_trk(), p = ui.page;
@@ -2593,7 +2606,8 @@ static void page_knobs(knob_t *k)
     if (learn.track) {
         kv(k, "GRIP", "Apply", 1, 1);
         kv(k+1, "SCALE", learn.mode == 1 ? "Diat" : "Chrom", learn.mode-1, 1);
-        kv(k+2, "SAVED", seq.player[learn.track-1].grip_mode ? "On" : "Off", !!seq.player[learn.track-1].grip_mode, 1);
+        int active=source_index(learn.track-1)==4;
+        kv(k+2, "ACTIVE", active ? "On" : "Off", active, 1);
         kv(k+3, "EXIT", "Cancel", 1, 1);
         return;
     }
@@ -2855,6 +2869,11 @@ static void page_knobs(knob_t *k)
             for (int i = 0; i < 4; i++)
                 ktp(&k[i], trk, tp_page_param(p, i, trk));
         if (p == P_PLAYERS) k[0].name = "Mode";
+        if (source_page(p,trk)) {
+            static const char *const names[]={"Off","AUTO","SCALE","FIXED","LEARN"};
+            int index=source_index(trk);
+            kv(k+3,"SOURCE",names[index],index,4);
+        }
         if (p == P_PLAY2 && grp_knob(trk))           /* KNOB 1: the track's group (trk_drums) */
             kv(&k[0], "GROUP", trk_drums(trk) ? "drums" : "melodic", trk_drums(trk), 1);
         if (p == P_PLAYERS3 && pl_type(trk) == PL_ARP)   /* KNOB 2: the arp's keys (arp_chords) */
@@ -3422,7 +3441,7 @@ static const char *page_footer_str(int trk)
             return "KEYS record|REC stop";
         if (ui.page == P_STEPS && learn.track) return "SELECT shape|K1 apply|K4 exit";
         if (ui.page == P_STEPS && trk < NTRK && !is_drum(trk) && seq.player[trk].grip_mode)
-            return seq.player[trk].grip_mode == 1 ? "CHORD|diatonic|SEQ+ARP" : "CHORD|chromatic|SEQ+ARP";
+            return seq.player[trk].grip_mode>=GR_AUTO ? "CHORD|SOURCE|ARP" : seq.player[trk].grip_mode == 1 ? "CHORD|diatonic|SEQ+ARP" : "CHORD|chromatic|SEQ+ARP";
         if (seq_live)
             return is_drum(trk) ? "LIVE PADS|OCT bars|SEQ steps" : "LIVE KEYS|OCT pitch|SEQ steps";
         if (tonal_grid(trk))
@@ -3465,7 +3484,7 @@ static const char *page_footer_str(int trk)
         if (is_aux(trk))
             return 0;
         if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_STRUM)
-            return "KEY strum the chord|KEYS together set chord";
+            return seq.player[trk].grip_mode ? "KEY play chord|SEQ+ARP learn" : "KEY strum the chord|KEYS together set chord";
         if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_ARP)
             return "KEYS hold notes to arpeggiate";
         if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_RAND)
@@ -5411,6 +5430,7 @@ static uint32_t grip_hash(uint32_t h, int trk)
 {
     if (trk >= NTRK || !seq.player[trk].grip_mode) return h;
     const player_t *p = &seq.player[trk];
+    if (p->grip_mode==GR_AUTO) h=hash_u(h,seq_chord(&seq));
     h = hash_u(h, p->grip_mode | seq.brain_key << 4 | seq.brain_scale << 8 | pl_type(trk) << 16);
     for (int i=0; i<p->grip_n; i++) h = hash_u(h,p->grip[i]);
     return h;
@@ -5452,7 +5472,7 @@ static void draw_piano_roll(int trk)
     uint32_t tones = 0;
     hash = grip_hash(hash_u(hash,none),trk);
     if (seq.player[trk].grip_mode && pl_type(trk)<=PL_STRUM) {
-        int root = ui.nrem ? ui.rem[0] : seq.player[trk].grip[0];
+        int root = ui.nrem ? ui.rem[0] : seq.player[trk].grip_n ? seq.player[trk].grip[0] : 60;
         for (int i=0; i<NKEYS; i++) {
             if (!(ui.keys >> i & 1u)) continue;
             uint8_t notes[SN*2];
@@ -7105,6 +7125,11 @@ static void brain_tones(int32_t xr, int32_t y, uint32_t chord)   /* the active c
 /* A playing Harmony block takes precedence over the stored COND degree. */
 static void brain_label(char *t, int deg)
 {
+    uint32_t w=seq_chord(&seq);
+    uint8_t notes[SN];
+    int n=0;
+    for (; w; w>>=8) notes[n++]=(uint8_t)w;
+    if (n && chord_name(notes,n,t)!=t) return;
     if (seq.hm.word) harmony_name(t,seq.hm.chord);
     else num_i(deg,s_cat(t,deg>0 ? "degree +" : "degree "));
 }
@@ -8288,6 +8313,7 @@ static void draw_players(void)
     for (int i = 0; i < 4; i++)
         h = hash_u(h, pr->phys[i]);
     h = hash_u(h, (uint32_t)ui.oct + 8u);
+    h = grip_hash(h,trk);
     if (!begin_main(h))
         return;
     if (is_drum(trk)) {
@@ -8298,11 +8324,16 @@ static void draw_players(void)
         return;
     }
     int32_t ty = title_sub(tp_info_par(TP_PLAYER, proj.trk[trk].par)->names[pl],
-                           pl == PL_OFF ? "keys play normally" : pl == PL_ARP ? arp_chords(trk) ? "each key adds its chord's notes" : "held notes play one after another"
+                           pr->grip_mode && pl<=PL_STRUM ? "one key plays a chord" : pl == PL_OFF ? "keys play normally" : pl == PL_ARP ? arp_chords(trk) ? "each key adds its chord's notes" : "held notes play one after another"
                            : pl == PL_STRUM ? "one key plays, more set chord"
                            : pl == PL_RAND ? "plays notes from the pool at random" : "each note holds until the next", K_DIM);
     e = s_cat(t, pl == PL_STRUM ? "chord: " : "held: ");
-    if (pl == PL_STRUM) {
+    if (pr->grip_mode && pl<=PL_STRUM) {
+        uint8_t notes[SN*2];
+        int n=seq_grip_notes(&seq,trk,pr->nheld ? pr->held[0] : pr->nphys && pr->maestro_root ? pr->maestro_root : 60,1,notes);
+        e=chord_name(notes,n,s_cat(t,"chord: "));
+        for (int i=0;i<n;i++) e=note_name(notes[i],i ? s_cat(e," ") : e);
+    } else if (pl == PL_STRUM) {
         e = chord_name(pr->chord, pr->nchord < SN * 2 ? pr->nchord : SN * 2, e);
         for (int i = 0; i < pr->nchord && i < SN * 2; i++) {
             if (i)

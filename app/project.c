@@ -1043,6 +1043,32 @@ static int set_put(void *ctx, const uint8_t *p, uint32_t n)
 }
 /* proj into io_buf as the settings object: its size, or -1 (the tracks do not pack into one object: never seen;
  * a project of eight kits with every knob of every key random packs into about two thirds of it) */
+#define HG01 0x31304748u
+_Static_assert(sizeof(grip_t)==11 && sizeof proj.grips==88, "HG01 v1 layout");
+/* Validate every record before publishing any. Future versions, torn writes
+ * and invalid shapes leave the project's defaults intact. */
+static void read_grips(unsigned at, unsigned n)
+{
+    if (at+8+sizeof proj.grips!=n || get32(io_buf+at)!=HG01 ||
+        io_buf[at+4]!=1 || io_buf[at+5]!=sizeof proj.grips || io_buf[at+6] || io_buf[at+7]) return;
+    /* The final settings input buffer is scratch. Undo the framing before validation. */
+    for (unsigned i=0;i<sizeof proj.grips;i+=8) {
+        if (!(io_buf[at+8+i]&128)) return;
+        io_buf[at+8+i]&=127;
+    }
+    for (unsigned t=0;t<NTRK;t++) {
+        grip_t g;
+        memcpy(&g,io_buf+at+8+t*sizeof g,sizeof g);
+        if (g.mode>GR_FIXED || g.n>sizeof g.note || g.n==1 ||
+            (g.n ? g.kind!=GR_DIAT && g.kind!=GR_CHROM : g.kind!=0) ||
+            ((g.mode==GR_DIAT || g.mode==GR_CHROM) && g.mode!=g.kind)) return;
+        for (unsigned i=0;i<g.n;i++) {
+            if (!g.note[i] || g.note[i]>127) return;
+            for (unsigned j=0;j<i;j++) if (g.note[i]==g.note[j]) return;
+        }
+    }
+    memcpy(proj.grips,io_buf+at+8,sizeof proj.grips);
+}
 static int settings_pack(void)
 {
     set_out_t o = {SET_HDR + 4u};
@@ -1094,6 +1120,20 @@ static int settings_pack(void)
             }
         }
     }
+    for (int t=0;t<NTRK;t++) if (proj.grips[t].n || proj.grips[t].mode) {
+        if (end+8+sizeof proj.grips>sizeof io_buf) return -1;
+        put32(io_buf+end,HG01);
+        io_buf[end+4]=1;
+        io_buf[end+5]=sizeof proj.grips;
+        io_buf[end+6]=io_buf[end+7]=0;
+        memcpy(io_buf+end+8,proj.grips,sizeof proj.grips);
+        /* 0.4.43 infers HS01 length from EOF. Frame HG01 as whole, invalid
+         * scene blocks so it cannot invent phrases or hide HS01 (up to 20 scenes).
+         * All v1 fields, including MIDI notes, fit seven bits. */
+        for (unsigned i=0;i<sizeof proj.grips;i+=8) io_buf[end+8+i]|=128;
+        end+=8+sizeof proj.grips;
+        break;
+    }
     return (int)end;
 }
 typedef struct { const uint8_t *p; uint32_t left; } set_in_t;
@@ -1144,16 +1184,19 @@ static int settings_unpack(int n)
                     while (ok < count && hm_valid(proj.harmony.block[ok])) ok++;
                     proj.harmony.count = (uint8_t)(ok == count ? count : 0);
                     unsigned tail = end+5+count*stride;
+                    end=tail+1;
                     if (ok == count && tail < (uint32_t)n && io_buf[tail] <= NTRK) proj.hm_out = io_buf[tail];
                     if (ok==count && tail+5+sizeof proj.band<=(uint32_t)n && get32(io_buf+tail+1)==0x31304248) {
                         memcpy(&proj.band,io_buf+tail+5,sizeof proj.band);
-                        unsigned at=tail+5+sizeof proj.band;
-                        if (at+4<=(unsigned)n && get32(io_buf+at)==0x31305348) {
-                            unsigned bytes=n-at-4;
-                            if (bytes<=sizeof proj.local && bytes%sizeof(hm_block_t)==0) {
-                                memcpy(proj.local,io_buf+at+4,bytes);
-                                for (unsigned j=0;j<NSCENE;j++)
-                                    if (!hm_valid(proj.local[j])) proj.local[j]=(hm_block_t){0};
+                        end=tail+5+sizeof proj.band;
+                        if (end+4<=(unsigned)n && get32(io_buf+end)==0x31305348) {
+                            /* HS01 has no length. HG01 cannot start a valid scene. */
+                            end+=4;
+                            for (unsigned j=0;j<NSCENE && end+sizeof(hm_block_t)<=(unsigned)n;j++) {
+                                if (get32(io_buf+end)==HG01) break;
+                                memcpy(&proj.local[j],io_buf+end,sizeof(hm_block_t));
+                                if (!hm_valid(proj.local[j])) proj.local[j]=(hm_block_t){0};
+                                end+=sizeof(hm_block_t);
                             }
                         }
                         if (proj.band.voice>=HV_COUNT) proj.band.voice=HV_AUTO;
@@ -1165,6 +1208,7 @@ static int settings_unpack(int n)
                     }
                 }
             }
+            read_grips(end,(unsigned)n);
         }
         uint32_t ntp = fmt >= 39u ? (uint32_t)NTP : fmt >= 36u ? NTP38 : fmt >= 28u ? NTP35 : fmt >= 26u ? NTP27 : fmt >= 25u ? NTP25
                      : fmt >= 24u ? NTP24 : fmt >= 23u ? NTP23 : fmt >= 22u ? NTP22 : fmt >= 19u ? NTP21
@@ -1938,6 +1982,10 @@ void project_apply(void)
 {
     int t, k;
     harmony_publish();
+    seq.hm.ref=0;
+    uint32_t flags=plat_lock();
+    for (t=0;t<NTRK;t++) seq.player[t].shape=proj.grips[t];
+    plat_unlock(flags);
     engine_cuts_refs(1);
     for (t = 0; t < NALLTRK; t++)
         engine_set_all(t);

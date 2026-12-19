@@ -98,6 +98,7 @@ run host-build sh build.sh --host
 mkdir -p "$OUT/start-guide"
 run shroom-start env SHROOM_START=1 $B/host/loom_host tests/host/shroom_start.xy "$OUT/start-guide"
 run shroom-grip-load sh -c "mkdir -p $OUT/grip-load && $B/host/loom_host tests/host/shroom_grip_load.xy $OUT/grip-load"
+run shroom-grip-compat "$PY" tests/host/shroom_grip_compat.py "$B/host/loom_host"
 run lookahead sh tests/host/lookahead_test.sh    # (needs the simulator just built)
 
 # a bank image larger than the bank's windows is refused by the simulator's loader (as the tool and the FM-1 refuse it)

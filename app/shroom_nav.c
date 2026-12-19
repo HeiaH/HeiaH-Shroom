@@ -136,7 +136,7 @@ static void home_jump(int b)
     else if (b==B_ARP) {
         page_button(B_SEQ);
         learn.track=t+1;
-        learn.mode=seq.player[t].grip_mode==2 ? 2 : 1;
+        learn.mode=seq.player[t].grip_kind==2 ? 2 : 1;
         learn.n=learn.shape=0;
     }
     say(home_name[b], "HOME + W1  BACK");

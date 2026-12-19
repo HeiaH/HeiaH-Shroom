@@ -634,6 +634,16 @@ int app_expect(const char *what, int *got)
         *got = learn.track;
     else if (!strcmp(what, "grip"))
         *got = sel_trk() < NTRK ? seq.player[sel_trk()].grip_mode : 0;
+    else if (!strcmp(what, "gripref"))
+        *got = !!seq.hm.ref;
+    else if (!strcmp(what, "gripundo"))
+        *got = undo.valid;
+    else if (!strcmp(what, "grippcs")) {
+        *got=0;
+        for (uint32_t w=seq_chord(&seq);w;w>>=8) *got|=1<<((w&255)%12);
+    }
+    else if (!strcmp(what, "griparp"))
+        *got = sel_trk()<NTRK ? seq.player[sel_trk()].arp_note : 0;
     else if (!strcmp(what, "gripkeys")) {
         *got = 0;
         if (sel_trk() < NTRK) {

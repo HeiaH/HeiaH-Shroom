@@ -47,6 +47,7 @@ typedef struct {
     volatile uint8_t tension, resolve;
     volatile uint8_t request, active, slot, pos, chord, out, audition;
     volatile uint32_t word;
+    volatile uint32_t ref; /* silent Builder reference, never serialized */
     uint32_t sounding, remaining, prior;
     uint8_t track, left;
 } hm_state_t;

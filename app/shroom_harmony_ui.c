@@ -67,6 +67,7 @@ static void build_hear(int w,unsigned d)
     b.degrees=d;
     uint32_t notes=hm_voicing(hm_chord(b,0),0,HV_CLOSE);
     if (d==8) notes=hm_upper(notes);
+    if (!playing()) seq.hm.ref=notes;
     harmony.heard=notes;
     for(;notes;notes>>=8) seq_preview(&seq,harmony.out,notes&255,1);
 }
