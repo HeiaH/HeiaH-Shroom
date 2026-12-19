@@ -93,7 +93,7 @@ static unsigned home_filled(unsigned upper)
         const tpat_t *tp=tpat(t);
         for(int i=0;i<tp_len(tp);) {
             if(!pat_has(tp,i)) { i+=PAGE_STEPS; continue; }
-            if(!step_empty(pat_st(&pats,tp,i))) {m|=key;break;}
+            if(!step_empty(ui_step(tp,i))) {m|=key;break;}
             ++i;
         }
     }

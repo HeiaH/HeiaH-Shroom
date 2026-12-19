@@ -275,21 +275,29 @@ static int loop_from(const tpat_t *p)
     return f;
 }
 static int step_kind(const seq_t *s, int t) { return t == AUX_PUNCH ? WK_FX : t < NTRK && s->par[t][TP_ENGINE] == EG_DRUMLINE ? WK_KIT : WK_MEL; }
+/* Source and kit must still belong to this scene. Look ahead for nudge
+ * without committing a bar change before its first actual step. */
+static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
+{
+    const rh_plan_t *r = s->rh_next;
+    if (!r || r->track != t || s->rec || r->scene != s->scene ||
+        r->pat != s->ppat[t] || r->kit != s->ppat[0])
+        return 0;
+    if (s->rh_play && (p & 15))
+        r = s->rh_play;
+    else if (!ahead)
+        s->rh_play = r;
+    return r->at[(s->t[t].nstep + ahead) % r->len];
+}
 /* the step the track plays at p: its own, or (weaving) its pattern crossed with the one it weaves with */
 static const step_t *weave_at(seq_t *s, int t, const tpat_t *tp, int p)
 {
     seq_trk_t *tr = &s->t[t];
     int f = s->wv_from[t] - 1, wp = s->wv_pat[t] % NPATT;
     tr->wv_on = 0;
-    const rh_plan_t *r = s->rh_next;
-    if (r && r->track == t && !s->rec && r->scene == s->scene &&
-        r->pat == s->ppat[t] && r->kit == s->ppat[0]) {
-        /* Enter immediately. Switch flavours at the next downbeat. */
-        if (!s->rh_play || !(p & 15))
-            s->rh_play = r;
-        r = s->rh_play;
-        return r->at[tr->nstep % r->len];
-    }
+    const step_t *preview = rh_at(s, t, p, 0);
+    if (preview)
+        return preview;
     if (!((s->wv_macro | s->wv_live | s->wv_rec | s->wv_always) >> t & 1u) || f < 0 || f >= NSEQT || (f == t && wp == s->ppat[t]))
         return pat_st(s->P, tp, p);
     tr->wv_on = 1;
@@ -415,7 +423,9 @@ static int groove_roll(seq_t *s, int t, int range)   /* -range .. range */
 static int32_t step_off(seq_t *s, int t, int p, uint32_t L)
 {
     const tpat_t *tp = tpat(s, t);
-    const step_t *st = pat_st(s->P, tp, p);
+    const step_t *st = rh_at(s, t, p, 1);
+    if (!st)
+        st = pat_st(s->P, tp, p);
     int32_t off = (int32_t)(L / PPS) * st->nudge;
     int six, amt, g = s->groove_type < NGROOVE ? s->groove_type : 0, tk;
     if (ts_halves(tp) == 1)

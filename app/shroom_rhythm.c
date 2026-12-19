@@ -14,10 +14,10 @@ static int rh_place(const tpat_t *src, int i, unsigned drum, int r)
     if (j==0) shift=4;                         /* first beat on the two side */
     else if (j==8 || j==12) shift=2;           /* one or three on the three side */
     else if ((j==3 || j==10) &&
-             !rh_hit(pat_st(&pats,src,(i+1)%n),drum) &&
-             !rh_hit(pat_st(&pats,src,(i+2)%n),drum)) shift=2;
+             !rh_hit(ui_step(src,(i+1)%n),drum) &&
+             !rh_hit(ui_step(src,(i+2)%n),drum)) shift=2;
     for (int k=1;k<=shift;k++)
-        if (rh_hit(pat_st(&pats,src,(i+n-k)%n),drum)) return i;
+        if (rh_hit(ui_step(src,(i+n-k)%n),drum)) return i;
     return i-shift;
 }
 /* T1 kit keys 1 and 2. Work in sixteenths so an off-grid kick stays put.
@@ -26,15 +26,15 @@ static int rh_pair(const tpat_t *kit, int i, int r)
 {
     int n=tp_len(kit);
     i%=n;
-    unsigned now=kit_mask(pat_st(&pats,kit,i));
+    unsigned now=kit_mask(ui_step(kit,i));
     if (r==RH_ANSWER) {
         if (!(i&15) && (now&1)) return 1;
-        return !(now&3) && !(kit_mask(pat_st(&pats,kit,(i+n-1)%n))&3) &&
-               kit_has(pat_st(&pats,kit,(i+n-2)%n),1);
+        return !(now&3) && !(kit_mask(ui_step(kit,(i+n-1)%n))&3) &&
+               kit_has(ui_step(kit,(i+n-2)%n),1);
     }
     if (!(now&1)) return 0;
     if (r==RH_SPACE)
-        while (i&7) if (kit_has(pat_st(&pats,kit,--i),1)) return 0;
+        while (i&7) if (kit_has(ui_step(kit,--i),1)) return 0;
     return 1;
 }
 /* Two on-beat anchors, one optional upbeat. Never replace a note or
@@ -42,11 +42,11 @@ static int rh_pair(const tpat_t *kit, int i, int r)
 static int rh_figure(const tpat_t *src, int i, int key, int scale)
 {
     int n=tp_len(src);
-    const step_t *a=pat_st(&pats,src,(i+n-2)%n), *b=pat_st(&pats,src,(i+2)%n);
+    const step_t *a=ui_step(src,(i+n-2)%n), *b=ui_step(src,(i+2)%n);
     int x=a->note[0], y=b->note[0];
     if (!x || !y || a->nudge || b->nudge || a->len>8) return 0;
     for (int k=1;k<SN;k++) if (a->note[k] || b->note[k]) return 0;
-    for (int j=i-1;j<=i+1;j++) if (!step_empty(pat_st(&pats,src,j%n))) return 0;
+    for (int j=i-1;j<=i+1;j++) if (!step_empty(ui_step(src,j%n))) return 0;
     if (scale_snap(x,key,scale)!=x || scale_snap(y,key,scale)!=y) return 0;
     int dir=y<x ? -1 : 1;
     int mid=scale_step(x,key,scale,dir);
@@ -62,7 +62,7 @@ static unsigned rh_lights(int t)
         unsigned bits=0;
         const tpat_t *pat=tpat(t);
         for (int i=0;i<32;i+=2)
-            if (!step_empty(pat_st(&pats,pat,i%tp_len(pat))) ||
+            if (!step_empty(ui_step(pat,i%tp_len(pat))) ||
                 ((i&2) && rh_figure(pat,i,seq.brain_key,seq.brain_scale))) bits|=1u<<(i/2);
         return bits;
     }
@@ -76,7 +76,7 @@ static unsigned rh_lights(int t)
     int n=tp_len(src);
     unsigned drum=is_drum(t) ? 1u<<(ui.dsound%NDRUM) : 0, m=0;
     for (int i=0;i<32;i+=2)
-        if (rh_hit(pat_st(&pats,src,i%n),drum))
+        if (rh_hit(ui_step(src,i%n),drum))
             m |= 1u<<(((rh_place(src,i,drum,r)+32)/2)&15);
     return m;
 }
@@ -140,7 +140,7 @@ static void rhythm_make(rh_plan_t *hear)
     if (kit) {
         int any=0;
         for (int i=0;i<tp_len(kit);i++) {
-            const step_t *k=pat_st(&pats,kit,i);
+            const step_t *k=ui_step(kit,i);
             if (k->comp || k->comp2 || k->cond) { say_no("T1","use plain steps"); return; }
             any |= rh_pair(kit,i,r);
         }
@@ -148,7 +148,7 @@ static void rhythm_make(rh_plan_t *hear)
     }
     int has=0, next=0, moved=0;
     for (int i=0;i<n;i++) {
-        const step_t *s=pat_st(&pats,src,i);
+        const step_t *s=ui_step(src,i);
         if (s->comp || s->comp2 || s->cond) { say_no("RHYTHM","use plain steps"); return; }
         has |= rh_hit(s,drum);
     }
@@ -178,7 +178,7 @@ static void rhythm_make(rh_plan_t *hear)
         }
         if (drum) for (int i=0;i<len;i++) {
             step_t *d=pat_stw(&pats,dst,i);
-            *d=*pat_st(&pats,src,i%n);
+            *d=*ui_step(src,i%n);
             kit_set(d,kit_mask(d)&~drum);
         }
     }
@@ -186,11 +186,11 @@ static void rhythm_make(rh_plan_t *hear)
     for (int i=0;i<len;i++) {
         if (r==RH_FIGURE) {
             step_t *d=pat_stw(&pats,dst,i);
-            *d=*pat_st(&pats,src,i%n);
+            *d=*ui_step(src,i%n);
             if ((i&3)==2) {
                 int pitch=rh_figure(src,i,key,scale);
                 if (pitch) {
-                    int vel=pat_st(&pats,src,(i-2)%n)->vel;
+                    int vel=ui_step(src,(i-2)%n)->vel;
                     *d=(step_t){.note={(uint8_t)pitch},.len=6,.vel=(uint8_t)(vel*3/4+1)};
                     moved=1;
                 }
@@ -200,7 +200,7 @@ static void rhythm_make(rh_plan_t *hear)
         int pos=i;
         const step_t *s=0;
         if (pull) {
-            s=pat_st(&pats,src,i%n);
+            s=ui_step(src,i%n);
             if (!rh_hit(s,drum)) continue;
             pos=(rh_place(src,i,drum,r)+len)%len;
             moved |= pos!=i;
@@ -210,7 +210,7 @@ static void rhythm_make(rh_plan_t *hear)
             } else if ((i&1) || !(rh_mask(r)>>((i/2)&15)&1u)) continue;
             if (has) {
                 do {
-                    s=pat_st(&pats,src,next);
+                    s=ui_step(src,next);
                     next=(next+1)%n;
                 } while (!rh_hit(s,drum));
             }
@@ -229,6 +229,7 @@ static void rhythm_make(rh_plan_t *hear)
         }
     }
     if (hear) {
+        __asm__ volatile ("" ::: "memory");  /* publish only after the last entry */
         seq.rh_next=hear;
         return;
     }
@@ -257,7 +258,7 @@ static void rh_listen(void)
         last=0;
         return;
     }
-    int id=r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<19;
+    int id=r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
     if (id!=last) {
         last=id;
         seq.rh_next=0;

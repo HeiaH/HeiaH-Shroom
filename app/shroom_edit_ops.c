@@ -100,7 +100,7 @@ static void quick_edit(int op)
             c->kit=!!is_drum(t);
             if (op!=QE_CLEAR)
                 for (int i=0;i<n && at+i<tp_len(tpat(t));i++)
-                    c->data.step[i]=*pat_st(&pats,tpat(t),at+i);
+                    c->data.step[i]=*ui_step(tpat(t),at+i);
         }
     }
     char *end=quick.target;
@@ -114,7 +114,7 @@ static void quick_edit(int op)
         quick_range(end,dest,scope==QE_STEP);
         for (int i=0;i<n;i++) {
             unsigned bit=1u<<(scope==QE_STEP ? dest%16 : i);
-            const step_t *a=pat_st(&pats,tpat(t),dest+i), *b=&c->data.step[i];
+            const step_t *a=ui_step(tpat(t),dest+i), *b=&c->data.step[i];
             if (scope==QE_ROW ? kit_has(a,quick.snd+1) : !step_empty(a)) quick.before|=bit;
             if (scope==QE_ROW ? kit_has(b,c->snd+1) : !step_empty(b)) quick.after|=bit;
         }

@@ -937,6 +937,12 @@ static int ftype_param(int trk, int page)
 }
 static int is_fx(int t) { return t == AUX_FX1 || t == AUX_FX2; }
 static int cur_scene(void) { return seq.scene < NSCENE ? seq.scene : 0; }
+/* The UI always reads the same store. Keep one page lookup for its many
+ * callers. The render interrupt continues to use inline pat_st. */
+static __attribute__((noinline)) const step_t *ui_step(const tpat_t *pat, int i)
+{
+    return pat_st(&pats,pat,i);
+}
 static int cur_pat(int t) { return is_seqt(t) ? seq.ppat[t] % NPATT : 0; }
 static int pat_none(int t) { return t >= 0 && t < NTRK && pats.scene[cur_scene()].pat[t] == PAT_NONE; }   /* ("-": no pattern) */
 static tpat_t *tpat(int t) { return &pats.pat[is_seqt(t) ? t : 0][cur_pat(t)]; }
@@ -1386,7 +1392,7 @@ static int hdr_meter(int trk)
             return (seq.wv_live | (playing() ? seq.wv_rec : 0)) ? HM_H : 0;
         if (!playing() || trk >= NSEQT)
             return 0;
-        st = pat_st(&pats, tpat(trk), eng_step[trk] % NSTEP);
+        st = ui_step(tpat(trk), eng_step[trk] % NSTEP);
         return step_empty(st) ? 0 : HM_H;
     }
     v = lin_db((float)ui_peak[trk] * (1.0f / 16383.5f));
@@ -2124,17 +2130,17 @@ static void hit_get(int trk, int pt, int s, int snd, hit_t *h)
     if (o)
         *h = *o;
     else
-        hit_of_step(pat_st(&pats, &pats.pat[trk][pt], s), h);
+        hit_of_step(ui_step(&pats.pat[trk][pt], s), h);
 }
 /* a held step's chance and tricks are the sound shown's, on a kit step it is on; else the step's own (a synth's, an
  * empty kit step's: its jump) */
-static int hit_edits(int trk, int s) { return is_drum(trk) && kit_has(pat_st(&pats, tpat(trk), s), ui.dsound % NDRUM + 1); }
+static int hit_edits(int trk, int s) { return is_drum(trk) && kit_has(ui_step(tpat(trk), s), ui.dsound % NDRUM + 1); }
 static void hit_view(int trk, int s, hit_t *h)   /* what the knobs show for step s */
 {
     if (hit_edits(trk, s))
         hit_get(trk, cur_pat(trk), s, ui.dsound % NDRUM, h);
     else
-        hit_of_step(pat_st(&pats, tpat(trk), s), h);
+        hit_of_step(ui_step(tpat(trk), s), h);
 }
 /* what step s's cell marks: a chance on any of its sounds; the tricks of the sound shown, or of the first with any */
 static void hit_marks(int trk, int pt, int s, const step_t *st, hit_t *h)
@@ -2261,7 +2267,7 @@ static void hit_sound_off(int trk, int pt, int s, int snd)   /* a sound taken of
 static void step_knobs(knob_t *k)
 {
     const tpat_t *tp = tpat(sel_trk());
-    const step_t *st = pat_st(&pats, tp, step_shown(ui.held_first));
+    const step_t *st = ui_step(tp, step_shown(ui.held_first));
     char t[16];
     if (is_drum(sel_trk())) {                         /* a kit: the velocity of the sound shown (its own, or the step's) */
         int own = kit_has(st, ui.dsound % NDRUM + 1) ? step_vel(pats.lane, sel_trk(), cur_pat(sel_trk()),
@@ -3399,7 +3405,8 @@ static const char *page_footer_str(int trk)
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
         if (seq.rh_next)
-            return "PLAY hear|SEL copy|HOME back";
+            return playing() && seq.rh_play!=seq.rh_next ? "NEXT BAR|SEL copy|HOME back"
+                : "PLAY hear|SEL copy|HOME back";
         if (k == LK_MENU)
             return "SEL open|HOME back";
         if (lst.row[lst.sel].id == A_MOD_LANE)       /* (a MOD lane's row: SEL picks it) */
@@ -3894,7 +3901,7 @@ static int pat_first_empty(int trk)
     for (int p = 0; p < NPATT; p++) {
         int empty = p != cur_pat(trk);
         for (int i = 0; i < NSTEP && empty; i++)
-            empty = step_empty(pat_st(&pats, &pats.pat[trk][p], i));
+            empty = step_empty(ui_step(&pats.pat[trk][p], i));
         if (empty)
             return p;
     }
@@ -4434,7 +4441,7 @@ static void list_build(void)
         return;
     }
     if (steps_page(keep) && ui.held && is_seqt(trk)) {   /* a step held + SEL: its notes, to remove */
-        const step_t *st = pat_st(&pats, tpat(trk), step_shown(ui.held_first));
+        const step_t *st = ui_step(tpat(trk), step_shown(ui.held_first));
         if (is_drum(trk)) {                           /* each sound on the step, by key */
             for (int i = 1, r = 0; i <= NDRUM; i++)
                 if (kit_has(st, i)) {
@@ -4975,7 +4982,7 @@ static void draw_arrange(void)
     int amh[2];                                   /* COND and THROW make no sound: a step of theirs playing lights it */
     for (int a = 0; a < 2; a++) {
         const tpat_t *tp = tpat(NTRK + a);
-        amh[a] = playing() && !step_empty(pat_st(&pats, tp, eng_step[NTRK + a] % NSTEP)) ? AR_MH : 0;
+        amh[a] = playing() && !step_empty(ui_step(tp, eng_step[NTRK + a] % NSTEP)) ? AR_MH : 0;
         h = hash_u(h, (uint32_t)amh[a] << 4 | (uint32_t)a);
     }
     char t[16];
@@ -5359,7 +5366,7 @@ static void draw_drum_grid(int trk)
         for (int page = 0; page < len && sounds != KIT_ALL; page += PAGE_STEPS)
             if (pat_has(tp, page))
                 for (int step = page; step < len && step < page + PAGE_STEPS; step++)
-                    sounds |= kit_mask(pat_st(&pats, tp, step));
+                    sounds |= kit_mask(ui_step(tp, step));
     }
     const int rows = __builtin_popcount(sounds);
     const int show_ticks = MAIN_H - 25 - 2 >= rows * 8;
@@ -5373,7 +5380,7 @@ static void draw_drum_grid(int trk)
     h = hash_u(hash_u(h, (uint32_t)len), sounds);
     h = hash_u(hash_u(h, (uint32_t)pos), (uint32_t)cursor);
     for (int col = 0; col < 16; col++) {
-        masks[col] = first + col < len ? kit_mask(pat_st(&pats, tp, first + col)) : 0;
+        masks[col] = first + col < len ? kit_mask(ui_step(tp, first + col)) : 0;
         h = hash_u(h, masks[col]);
     }
     for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
@@ -5495,7 +5502,7 @@ static void draw_piano_roll(int trk)
         hash = hash_u(hash_u(hash_u(hash, (uint32_t)play), (uint32_t)cursor), (uint32_t)gate);
         hash = hash_u(hash, (uint32_t)tp_len(tp));
         for (int step = 0; step < first + end; step++) {
-            const step_t *st = pat_st(&pats, tp, step);
+            const step_t *st = ui_step(tp, step);
             uint32_t notes = 0;
             for (int j = 0; j < SN; j++)
                 notes |= (uint32_t)st->note[j] << (8 * j);
@@ -5546,7 +5553,7 @@ static void draw_piano_roll(int trk)
         cv_rect(x0 + cursor * cw, top, 1, NKEYS * rh, K_REC);
 
     for (int step = 0; step < first + end; step++) {
-        const step_t *st = pat_st(&pats, tp, step);
+        const step_t *st = ui_step(tp, step);
         const int x = (step - first) * cw;
         const int width = st->len ? step_len_q(st->len) * (cw / 4) : gate;
         const int from = x < 0 ? 0 : x;
@@ -5665,7 +5672,7 @@ static void draw_steps_as(void)
         draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
     for (int i = 0; i < 16; i++) {
         int s = ui.bar * 16 + i, in = s < slen, held = ui.held >> i & 1u, on, implicit;
-        const step_t *st = pat_st(&pats, tp, s);
+        const step_t *st = ui_step(tp, s);
         int32_t x = ST_X + (i % 8) * ST_CW, y = ST_Y + (i / 8) * (ST_CH + 4) + (!LARGE && trk == AUX_BRAIN ? 2 : 0);
         uint16_t bg, fg;
         hit_t hm;
@@ -5798,7 +5805,7 @@ static void draw_steps_as(void)
          * to its start; an arrow where it goes on onto another bar (or round), one in where it came from one */
         int plen = tp_len(tp) < 1 ? 1 : tp_len(tp) > NSTEP ? NSTEP : tp_len(tp), b0 = ui.bar * 16;
         for (int s0 = 0; s0 < plen; s0++) {
-            const step_t *st = pat_st(&pats, tp, s0);
+            const step_t *st = ui_step(tp, s0);
             int c = step_cover(st);
             if (step_empty(st) || c < 2)
                 continue;
@@ -8900,7 +8907,7 @@ static void draw_rec_strip(void)
     tp = tpat(trk);
     h = hash_u(hash_tag(0x55u), (uint32_t)ui.cursor | (uint32_t)trk << 8);
     for (int i = 0; i < 16; i++)
-        h = hash_u(h, !step_empty(pat_st(&pats, tp, b * 16 + i)));
+        h = hash_u(h, !step_empty(ui_step(tp, b * 16 + i)));
     if (h == ui.sig[5])
         return;
     ui.sig[5] = h;
@@ -8908,7 +8915,7 @@ static void draw_rec_strip(void)
     for (int i = 0; i < 16; i++) {
         int st = b * 16 + i;
         int32_t x = 8 + i * 14;
-        uint16_t c = st >= tp_len(tp) ? K_BG : !step_empty(pat_st(&pats, tp, st)) ? K_TINT : K_PANEL;   /* (as Steps draws them) */
+        uint16_t c = st >= tp_len(tp) ? K_BG : !step_empty(ui_step(tp, st)) ? K_TINT : K_PANEL;   /* (as Steps draws them) */
         cv_round(x, 3, 12, 11, 2, c);
         if (st == ui.cursor)
             cv_frame(x - 1, 2, 14, 13, 3, K_REC, c);
@@ -8945,10 +8952,10 @@ static void weave_row(int32_t y, const char *label, uint16_t lc, const tpat_t *p
         int32_t x = 54 + j * 11;
         int i = bar * 16 + j;
         step_t w;
-        const step_t *st = &w, *own = pat_st(&pats, a, i % (tp_len(a) ? tp_len(a) : 1));
+        const step_t *st = &w, *own = ui_step(a, i % (tp_len(a) ? tp_len(a) : 1));
         uint16_t c;
         if (p)
-            st = pat_st(&pats, p, i % (tp_len(p) ? tp_len(p) : 1));
+            st = ui_step(p, i % (tp_len(p) ? tp_len(p) : 1));
         else
             weave_step(&pats, a, ka, b, kb, rule, (uint32_t)i, &w);
         c = step_empty(st) ? K_PANEL : p ? (p == a ? ca : cb) : memcmp(&w, own, sizeof w) ? cb : ca;

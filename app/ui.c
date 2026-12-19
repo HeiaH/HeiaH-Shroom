@@ -614,7 +614,7 @@ static void undo_pat(int trk, int pt, uint32_t ms)
     undo.u.p.pat = *tp;
     undo.u.p.pat.pg[0] = (uint8_t)pat_has(tp, 0);
     for (int i = 0; i < PAGE_STEPS; i++)
-        undo.u.p.st[i] = *pat_st(&pats, tp, i);
+        undo.u.p.st[i] = *ui_step(tp, i);
     for (int q = 1; q < NQUART; q++)              /* steps 64..255: a copy of each page in a page of the pool */
         if (tp->pg[q]) {
             int g = pat_hold(&pats, q);
@@ -923,7 +923,7 @@ static void do_undo(int redo)
         for (unsigned k = 0; k < TPAT_SET; k++)    /* (the settings, the pattern keeping its pages) */
             ((uint8_t *)tp)[k] = ((const uint8_t *)&undo.u.p.pat)[k];
         for (int i = 0; i < PAGE_STEPS; i++) {     /* the steps swapped */
-            step_t st = *pat_st(&pats, tp, i);
+            step_t st = *ui_step(tp, i);
             if (undo.u.p.pat.pg[0])
                 *pat_stw(&pats, tp, i) = undo.u.p.st[i];
             undo.u.p.st[i] = st;
@@ -1626,7 +1626,7 @@ static int mv_put(int d)
         for (int i = 0; i < mv_n(); i++)
             if (mv_is(i)) {
                 const int from = smv.copy ? smv.src : mv_at(i, 0);
-                const step_t a = same ? snap_step(from) : *pat_st(&pats, &pats.pat[smv.strk][smv.spt], from);
+                const step_t a = same ? snap_step(from) : *ui_step(&pats.pat[smv.strk][smv.spt], from);
                 const int q = step_add(trk, pt, mv_at(i, d), &a, same ? undo.u.p.lane : pats.lane, same ? undo.nl : NLANE,
                                        same ? trk : smv.strk, same ? pt : smv.spt, from, smv.snd);
                 r = q > r ? q : r;
@@ -1667,11 +1667,11 @@ static void step_move(int d)                         /* a step held + OCT-/OCT+:
     int r, s;
     ui.held_used = 1;
     if (!smv.on || smv.rot) {
-        const int snd = is_drum(trk) && !step_empty(pat_st(&pats, tpat(trk), step_shown(ui.held_first))) ? ui.dsound % NDRUM : 0xFF;
+        const int snd = is_drum(trk) && !step_empty(ui_step(tpat(trk), step_shown(ui.held_first))) ? ui.dsound % NDRUM : 0xFF;
         int any = 0;
         for (int i = 0; i < 16; i++)
             if (ui.held >> i & 1u) {
-                const step_t *st = pat_st(&pats, tpat(trk), step_shown(i));
+                const step_t *st = ui_step(tpat(trk), step_shown(i));
                 any |= snd != 0xFF ? kit_has(st, snd + 1) : !step_empty(st) || st->comp || st->comp2 ||
                                                              step_has_lock(pats.lane, trk, cur_pat(trk), step_shown(i));
             }
@@ -1788,7 +1788,7 @@ static void step_rec_start(void)
         return;
     tp = tpat(trk);
     for (int i = 0; i < tp_len(tp); i++)
-        if (!step_empty(pat_st(&pats, tp, i)))
+        if (!step_empty(ui_step(tp, i)))
             last = i;
     if (last >= 0 && last < tp_len(tp) - 1)
         ui.cursor = (uint8_t)(last + 1);
@@ -2708,7 +2708,7 @@ static void key_down(int k)
             return;
         }
         if (b >= 0 && ui.held && is_drum(trk)) {   /* the sound on the held steps, or off them (as on the first) */
-            int on = !kit_has(pat_st(&pats, tpat(trk), step_shown(ui.held_first)), b + 1);
+            int on = !kit_has(ui_step(tpat(trk), step_shown(ui.held_first)), b + 1);
             undo_keep();
             for (int i = 0; i < 16; i++)
                 if (ui.held >> i & 1u) {
@@ -3407,15 +3407,15 @@ static int pattern_shift(int t, int n, uint32_t ms)
     tp = &pats.pat[t][pt];
     for (int s = 0; s < NSTEP; s++)
         for (int k = 0; k < SN; k++)
-            if (pat_st(&pats, tp, s)->note[k] && (pat_st(&pats, tp, s)->note[k] + n < 1 || pat_st(&pats, tp, s)->note[k] + n > 127)) {
+            if (ui_step(tp, s)->note[k] && (ui_step(tp, s)->note[k] + n < 1 || ui_step(tp, s)->note[k] + n > 127)) {
                 say_no("OUT OF RANGE", n > 0 ? "a note is too high" : "a note is too low");
                 return 0;
             }
     undo_pat(t, pt, ms);
     for (int s = 0; s < NSTEP; s++)
         for (int k = 0; k < SN; k++)
-            if (pat_st(&pats, tp, s)->note[k])
-                pat_stw(&pats, tp, s)->note[k] = (uint8_t)(pat_st(&pats, tp, s)->note[k] + n);
+            if (ui_step(tp, s)->note[k])
+                pat_stw(&pats, tp, s)->note[k] = (uint8_t)(ui_step(tp, s)->note[k] + n);
     mark_dirty();
     return 1;
 }
@@ -4736,8 +4736,8 @@ static void presets(int32_t e)
         song_knob(0, d);
         break;
     case P_STEPS: case P_BAR:
-        if (is_drum(trk) && ui.held && kit_mask(pat_st(&pats, tpat(trk), step_shown(ui.held_first)))) {
-            uint32_t m = kit_mask(pat_st(&pats, tpat(trk), step_shown(ui.held_first)));   /* a step held: its sounds in turn
+        if (is_drum(trk) && ui.held && kit_mask(ui_step(tpat(trk), step_shown(ui.held_first)))) {
+            uint32_t m = kit_mask(ui_step(tpat(trk), step_shown(ui.held_first)));   /* a step held: its sounds in turn
                                                                                   * (the knobs reach the one shown) */
             int n = ui.dsound % NDRUM;
             do
@@ -5337,7 +5337,7 @@ static int paste_steps(int trk, int pt, int at, int from, int n, int locks_only)
             step_clear_locks(pats.lane, trk, pt, at + i);
             ok &= step_locks_add(trk, pt, at + i, pats.lane, NLANE, clip_trk, clip_pat, from + i, 0xFF);
         } else {
-            const step_t a = *pat_st(&pats, &pats.pat[clip_trk][clip_pat], from + i);
+            const step_t a = *ui_step(&pats.pat[clip_trk][clip_pat], from + i);
             step_wipe(trk, pt, at + i);
             ok &= step_add(trk, pt, at + i, &a, pats.lane, NLANE, clip_trk, clip_pat, from + i, 0xFF) != ADD_LANES;
         }
@@ -5580,7 +5580,7 @@ static void act_dup_bar(void)
     }
     undo_keep();
     for (int i = 0; i < 16; i++)
-        *pat_stw(&pats, tp, (b + 1) * 16 + i) = *pat_st(&pats, tp, b * 16 + i);
+        *pat_stw(&pats, tp, (b + 1) * 16 + i) = *ui_step(tp, b * 16 + i);
     if (tp_len(tp) < (b + 2) * 16)
         tp_len_set(tp, ((b + 2) * 16));
     ui.bar = (uint8_t)(b + 1);
@@ -5612,7 +5612,7 @@ static void act_del_bar(void)
     undo_keep();
     for (int i = from; i < len; i++)
         if (i + n < len)
-            *pat_stw(&pats, tp, i) = *pat_st(&pats, tp, i + n);
+            *pat_stw(&pats, tp, i) = *ui_step(tp, i + n);
         else if (pat_has(tp, i))
             memset(pat_stw(&pats, tp, i), 0, sizeof(step_t));
     for (int k = 0; k < NLANE; k++) {
@@ -5651,7 +5651,7 @@ static void act_double(void)                     /* the pattern twice as long, p
     }
     undo_keep();
     for (int i = 0; i < n; i++)
-        *pat_stw(&pats, tp, n + i) = *pat_st(&pats, tp, i);
+        *pat_stw(&pats, tp, n + i) = *ui_step(tp, i);
     for (int k = 0; k < NLANE; k++)
         if (pats.lane[k].used && pats.lane[k].trk == trk && pats.lane[k].pat == pt && !lane_is_pool(pats.lane[k].param))
             for (int i = 0; i < n; i++) {
@@ -6275,7 +6275,7 @@ static void action_run(int a)
             break;
         undo_keep();
         for (int s = 0; s < tp_len(tp); s++) {
-            if (!kit_has(pat_st(&pats, tp, s), snd + 1))
+            if (!kit_has(ui_step(tp, s), snd + 1))
                 continue;
             step_t *st = pat_stw(&pats, tp, s);
             kit_toggle(st, snd + 1);
@@ -6649,7 +6649,7 @@ static void input(void)
                                            : i == B_FX ? (is_drum(sel_trk()) ? P_SENDS : P_CHARACTER) : P_LFO));
                 if (is_drum(sel_trk())) {           /* a kit's locks reach the key the step plays: the one shown
                                                      * if the step has it, else the step's first */
-                    const step_t *st = pat_st(&pats, tpat(sel_trk()), step_shown(ui.held_first));
+                    const step_t *st = ui_step(tpat(sel_trk()), step_shown(ui.held_first));
                     if (!kit_has(st, ui.dsound + 1) && kit_first(st))
                         ui.dsound = (uint8_t)(kit_first(st) - 1);
                 }
@@ -6980,7 +6980,7 @@ static void leds(void)
             int ph = shown_pos(trk), slen = shown_len(trk);
             for (i = 0; i < 16; i++) {
                 int s = ui.bar * 16 + (int)i;
-                if ((steps_page(ui.page) ? step_on(pat_st(&pats, tp, s), trk) : kit_has(pat_st(&pats, tp, s), ui.dsound + 1)) && s < slen)
+                if ((steps_page(ui.page) ? step_on(ui_step(tp, s), trk) : kit_has(ui_step(tp, s), ui.dsound + 1)) && s < slen)
                     mid |= 1u << WHITE_K[i];         /* (the steps with notes: the mid level, brighter than the glow; a
                                                       * kit's EDIT pages: the steps of the key shown) */
                 if (playing() && s == ph)
@@ -7473,7 +7473,7 @@ static void sp_main(void)
         int n = 0;
         sp_cat("steps on: ");
         for (int s = 0; s < tp_len(tp); s++)
-            if (step_on(pat_st(&pats, tp, s), trk) && n < 16) {
+            if (step_on(ui_step(tp, s), trk) && n < 16) {
                 if (n++)
                     sp_cat(", ");
                 sp_int(s + 1);

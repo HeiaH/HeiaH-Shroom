@@ -63,7 +63,7 @@ static unsigned quick_lights(void)
             if(quick_limit(scope,action,at,tp_len(tp))) continue;
             if(scope==QE_ROW && action!=QE_PASTE) {
                 int i=0;
-                while(i<16 && !kit_has(pat_st(&pats,tp,at+i),ui.dsound%NDRUM+1)) ++i;
+                while(i<16 && !kit_has(ui_step(tp,at+i),ui.dsound%NDRUM+1)) ++i;
                 if(i==16) continue;
             }
         }
