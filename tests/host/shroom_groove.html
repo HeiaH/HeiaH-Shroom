@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>SHROOM • Groove 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#152e31,transparent 60%),#0b1016;color:#f4f4e8;font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:1024px;margin:auto;padding:32px 24px}header,.transport,.line,.buttons,footer,.row{display:flex;align-items:center;gap:10px}
+header,footer,.line{justify-content:space-between}header,small,.label,footer,.clock{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;color:#aabcc3}
+header strong{display:flex;align-items:center;gap:11px;color:white;font:bold 18px system-ui;letter-spacing:.12em}header span{color:#93f2c3}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.055em;line-height:1.05;margin:0 0 10px}p{margin:0;color:#b6c8d1;line-height:1.48}
+button{cursor:pointer;font:inherit;font-weight:700;color:#c8d3de;background:#1e2934;border:1px solid #344150;min-height:45px;border-radius:12px;padding:10px 14px;transition:background .16s,color .16s}
+button:hover{border-color:#c8dbe4}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button[aria-pressed=true]{background:var(--c);color:#0b191f;border-color:transparent}button.queued{outline:2px dashed var(--c);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:40px 0 30px}.transport{gap:14px}
+#play{background:#92f4bc;color:#071611;border:0;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 36px #69ffc91c}
+#play svg{width:38px;height:38px}#clock{font-size:32px;color:white;letter-spacing:-.03em}
+.select{display:grid;grid-template-columns:2fr 3fr;gap:28px}.label{color:var(--c);display:block;margin-bottom:9px}
+.buttons button{flex:1;white-space:nowrap}.mini{display:flex;gap:2px;align-items:end;height:17px;margin:0 auto 7px;max-width:128px}.mini i{flex:1;background:currentColor;height:4px;opacity:.3;border-radius:2px}.mini .hit{height:15px;opacity:1}
+#note{font-size:15px;min-height:55px;margin:15px 0 5px;color:#e1e8ee}#note b{color:#96f2c4}
+.board{border:1px solid #2b3943;background:#101821;padding:20px;border-radius:20px}.line{margin-bottom:12px}.line button{font-size:13px;min-height:39px;padding:7px 13px}
+.row{margin-top:7px;gap:10px}.row button,.row .name{width:132px;flex-shrink:0;font-size:14px;text-align:left;padding:9px}
+.row button span{font:600 12px monospace;opacity:.73;margin-right:10px}.row button[aria-pressed=false]{color:#9aa9b4;background:#141c24;text-decoration:line-through}
+.grid{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;flex:1}
+.grid i{height:34px;background:#25313c;border-radius:4px;position:relative}.grid i:nth-child(4n+1){background:#344454}
+.grid i:nth-child(17){box-shadow:-3px 0 #f7faf855}.grid i.hit{background:var(--c)}.grid i.soft{background:color-mix(in srgb,var(--c) 48%,#17202a)}
+.grid i.on:after{content:"";position:absolute;inset:-3px 0;box-shadow:0 0 12px #ffffff45;background:#ffffff44;border:1px solid white;border-radius:4px}
+.muted .grid{opacity:.23}.grid b{grid-column:span 4;color:#9eafb6;font:600 12px monospace}.grid b:nth-child(5){color:#fff}
+.legend{font-size:13px;margin:14px 0 0}.mobile{display:none}
+footer{margin:20px 0 0;font-weight:400;letter-spacing:.015em;gap:20px}a{color:#a7f2ce}
+@media(max-width:690px){main{padding:17px 13px}.select{grid-template-columns:1fr;gap:16px}.top{margin:24px 0 20px}.top p{font-size:14px}.buttons{gap:7px}.buttons button{font-size:14px;padding:8px 7px}.board{padding:13px 10px}.row button,.row .name{font-size:12px;width:91px;padding:6px}.row button span{margin-right:5px;font-size:10px}.row{gap:6px}.grid{gap:2px;grid-template-columns:repeat(16,minmax(0,1fr))}.grid i{height:30px}.board:not(.second) i:nth-child(n+17),.second i:nth-child(-n+16),.board:not(.second) b:nth-child(n+5),.second b:nth-child(-n+4){display:none}.desktop{display:none}.mobile{display:inline}.line .buttons{gap:5px}.line button{padding:6px 8px;font-size:12px}#play{width:55px;height:55px}#play svg{width:28px}.transport{flex-direction:column;gap:0}#clock{font-size:20px}#note{font-size:14px}.label,header,small{font-size:11px}footer{display:block}footer a{display:inline-block;margin-top:12px}}
+</style>
+<main>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17C3 8 10 4 16 4c7 0 13 5 14 13Q16 22 2 17M13 21h6l3 7H10Z" fill="#95f6c7"/><circle cx="11" cy="12" r="3" fill="#13272d"/><circle cx="21" cy="10" r="2" fill="#13272d"/></svg>SHROOM</strong><span>GROOVE 01 · 100 BPM</span></header>
+<div class="top"><div><h1>Ein Beat, drei Basslinien</h1><p>Starte den Loop und wechsle von Kick zu Answer.<br class="desktop"> Hör hin, wo sich Schlagzeug und Bass Platz lassen.</p></div>
+<div class="transport"><button id="play" aria-label="Abspielen"></button><div class="clock"><div id="clock">1.1</div><small class="desktop">TAKT · BEAT</small></div></div></div>
+<div class="select">
+<div style="--c:#96d4ff"><span class="label">01 · KICK SETZEN</span><div class="buttons" id="beat"></div></div>
+<div style="--c:#96f2c4"><span class="label">02 · BASS ZUR KICK</span><div class="buttons" id="mode"></div></div>
+</div>
+<p id="note" role="status"></p>
+<div class="board">
+<div class="line"><small id="status">2 TAKTE · 4/4</small><div class="buttons" style="--c:#f0f2de"><button id="pair">Beat + Bass</button><button id="all">Alle Spuren</button></div></div>
+<div class="row"><span class="name"><small>SPUREN</small></span><div class="grid" id="beats"></div></div>
+<div id="tracks"></div>
+<p class="legend">Tippe links auf eine Spur, um sie stumm oder wieder laut zu schalten. Hellblau zeigt die Kick, gedämpftes Blau die übrigen Schläge. Ein Feld ist ein Sechzehntel. <span class="mobile">Die Anzeige folgt dem Takt.</span></p>
+</div>
+<footer><div>Hörprobe aus SHROOM NEXT 0.4.48 · Fünf gerenderte Einzelspuren<br>Die Auswahl gilt nur im Browser. Auf dem FM-1 bleibt dein Projekt unverändert.</div>
+<a download="SHROOM-Groove-01.html" href="./SHROOM-Groove-01.html">Offline speichern ↓</a></footer>
+</main>
+<script>
+const data=/*DATA*/null;
+if(!data){document.querySelector("main").textContent="Vorlage für den SHROOM-Host. Mit shroom_groove.py --html erzeugen.";throw Error("Missing host audio")}
+const $=s=>document.querySelector(s), C=['#96d4ff','#96f2c4','#f6cc57','#ff9357','#c3adff'];
+let current=[0,0], chosen=[0,0], muted=[false,false,false,false,false], ac, origin, queue=0, buffers={}, nodes={}, running=false, last=-2, timer;
+const bar=240/data.bpm, play=$('#play'), rows=[], choices=[];
+const labels=['Drums','Bass','Akkorde','Melodie','Arp'];
+const keyFor=([b,m])=>['d'+b,'b'+b+m,'t3','t5','t6'];
+const press=(b,yes)=>b.setAttribute('aria-pressed',yes);
+function icon(){
+ play.innerHTML='<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">'+(running?'<rect x="6" y="6" width="20" height="20" rx="3"/>':'<path d="M8 4L29 16L8 28Z"/>')+'</svg>';
+ play.setAttribute('aria-label',running?'Anhalten':'Abspielen');
+}
+function mutedUI(){
+ rows.forEach((el,i)=>{el.classList.toggle('muted',muted[i]);press(el.querySelector('button'),!muted[i])});
+ press($('#pair'),muted.join()==='false,false,true,true,true');press($('#all'),!muted.some(Boolean));
+}
+function mix(){
+ mutedUI();
+ if (!running) return;
+ const now=ac.currentTime, active=keyFor(current), next=keyFor(chosen);
+ for(const [key,{fader,vol}] of Object.entries(nodes)){
+   const idx=key[0]==='d'?0:key[0]==='b'?1:({'t3':2,'t5':3,'t6':4})[key];
+   const gain=muted[idx]?0:vol;
+   fader.cancelScheduledValues(now);
+   fader.setTargetAtTime(active.includes(key)?gain:0,now,.004);
+   if(queue) fader.setTargetAtTime(next.includes(key)?gain:0,Math.max(now,queue),.003);
+ }
+}
+function show(){
+ const [b,m]=current, [nb,nm]=chosen;
+ const bass=data.bass[b][m], kick=data.kicks[b];
+ const steps=[kick,bass,[5,9,15,23,29],[1,3,5,7,9,11,13,25],[9,11,19,29]];
+ choices.forEach((list,j)=>list.forEach((btn,i)=>{
+   press(btn,i===current[j]);btn.classList.toggle('queued',i===chosen[j] && i!==current[j]);
+   const hits=j?data.bass[nb][i]:data.kicks[i];
+   btn.querySelectorAll('i').forEach((v,k)=>v.className=hits.includes(k+1)?'hit':'');
+ }));
+ rows.forEach((el,i)=>el.querySelectorAll('i').forEach((slot,k)=>{
+   const n=i<2?k%16+1:k+1;
+   slot.className=steps[i].includes(n)?'hit':!i&&[3,5,7,11,13,15].includes(n)?'soft':'';
+ }));
+ const tips=['Der Bass trifft jede Kick.','Die erste Kick jeder Takthälfte bekommt einen Basston.','Auf der Eins zusammen. Danach antwortet der Bass zwei Steps später, wenn Kick und Snare Platz lassen.'];
+ $('#note').innerHTML='<b>'+data.modes[m]+' · '+bass.length+' Töne pro Takt.</b> '+tips[m];
+ $('#status').textContent=queue?'NÄCHSTE EINS':'2 TAKTE · 4/4';
+ last=-2; mutedUI();
+}
+function advance(){
+ if(queue && ac.currentTime>=queue){current=chosen.slice(); queue=0; show()}
+}
+function choose(j,i){
+ advance(); chosen[j]=i;
+ if(!running)current=chosen.slice();
+ else if(current.join()===chosen.join())queue=0;
+ else if(!queue)queue=origin+bar*(Math.floor(Math.max(0,ac.currentTime-origin+.025)/bar)+1);
+ show();mix();
+}
+function draw(){
+ advance();
+ const step=running?Math.floor(Math.max(0,ac.currentTime-origin)/bar*16)%32:-1;
+ if(last!==step){
+  last=step;
+  $('.board').classList.toggle('second',step>=16);
+  $('#clock').textContent=(step>=16?2:1)+'.'+(1+Math.floor(Math.max(0,step)%16/4));
+  rows.forEach(row=>row.querySelectorAll('i').forEach((v,k)=>v.classList.toggle('on',step===k)));
+ }
+ if(running)timer=requestAnimationFrame(draw);
+}
+async function toggle(){
+ if(play.disabled)return;
+ if(running){
+   running=false;cancelAnimationFrame(timer);
+   for(const {source,fader} of Object.values(nodes)){
+     fader.cancelScheduledValues(ac.currentTime);fader.setTargetAtTime(0,ac.currentTime,.003);source.stop(ac.currentTime+.03);
+   }
+   nodes={};queue=0;current=chosen.slice();icon();show();draw();return;
+ }
+ play.disabled=true;
+ try{
+   ac ||= new AudioContext({sampleRate:44100});
+   await ac.resume();
+   await Promise.all(Object.entries(data.audio).map(async ([k,s])=>{
+     if(!buffers[k])buffers[k]=await ac.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+     if(Math.abs(buffers[k].duration-2*bar)>.0001)throw Error('length');
+   }));
+   origin=ac.currentTime+.05;
+   for(const [k,v] of Object.entries(buffers)){
+     const source=ac.createBufferSource(), gain=ac.createGain();
+     source.buffer=v;source.loop=true;gain.gain.value=0;source.connect(gain).connect(ac.destination);
+     nodes[k]={source,fader:gain.gain,vol:k[0]==='d'?.83:k[0]==='b'?.49:({t3:1.25,t5:2.3,t6:1.38})[k]};
+     source.start(origin);
+   }
+   running=true;icon();mix();draw();
+ }catch(e){$('#note').textContent='Audio konnte nicht geladen werden. Bitte in Chrome öffnen.';console.error(e)}
+ finally{play.disabled=false}
+}
+for(const [j,names] of [['Synkope','Gerade'],data.modes].entries()){
+ const list=names.map((name,i)=>{
+  const btn=document.createElement('button');btn.innerHTML='<span aria-hidden="true" class="mini">'+'<i></i>'.repeat(16)+'</span>'+name;
+  btn.onclick=()=>choose(j,i);$(j?'#mode':'#beat').append(btn);return btn;
+ });choices.push(list);
+}
+$('#beats').innerHTML=Array.from({length:8},(_,i)=>'<b>'+(i%4+1)+'</b>').join('');
+labels.forEach((label,i)=>{
+ const el=document.createElement('div');el.className='row';el.style.setProperty('--c',C[i]);
+ el.innerHTML='<button><span>T'+[1,2,3,5,6][i]+'</span>'+label+'</button><div class="grid" aria-hidden="true">'+'<i></i>'.repeat(32)+'</div>';
+ el.querySelector('button').onclick=()=>{muted[i]=!muted[i];mix()};$('#tracks').append(el);rows.push(el);
+});
+$('#pair').onclick=()=>{muted=[false,false,true,true,true];mix()};
+$('#all').onclick=()=>{muted.fill(false);mix()};
+play.onclick=toggle;
+document.onkeydown=e=>{if(e.code==='Space' && !e.repeat && e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}};
+if(location.protocol==='file:')$('footer a').remove();
+icon();show();draw();
+</script></html>

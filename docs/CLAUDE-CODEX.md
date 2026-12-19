@@ -1,5 +1,31 @@
 # SHROOM Next · Übergabe an Claude
 
+## Rhythmus · Hörprobe 01 auf 0.4.48
+
+HeiaH hat 0.4.48 Standard mit „weiter“ freigegeben. Der nächste Entwicklungsschritt ist eine gemeinsame Groove-Vorschau. Die Firmware, Projektstruktur und der öffentliche Installer bleiben bei dieser Probe unverändert. Der nächste Build hat noch keine neue Kennung im Register.
+
+**Spielprobe.** Bei 100 BPM erst Beat + Bass hören. Zwischen Kick, Space und Answer wechseln. Bei Answer die Kick von Synkope auf Gerade umstellen. Dann alle fünf Spuren dazunehmen und den zweiten Takt anhören. Die Auswahl im Browser wechselt auf der nächsten Eins. Beim Wechsel mittendrin bleibt die Position in der Zweitaktphrase erhalten. Die Bassquelle enthält nur A2 und E3.
+
+| T1 Kick im Takt | T2 Kick | T2 Space | T2 Answer |
+|---|---|---|---|
+| 1, 4, 7, 10, 15 | 1, 4, 7, 10, 15 | 1, 10 | 1, 3, 9, 12 |
+| 1, 5, 9, 13 | 1, 5, 9, 13 | 1, 9 | 1, 3, 7, 11, 15 |
+
+Bei einer ungeraden Anzahl Anschläge pro Takt vertauschen A und E beim zweiten Durchlauf ihre Plätze. T3 spielt Stops mit zwei vorbereiteten Akkorden. T5 ergänzt mit Figure die erste Hälfte der Phrase, T6 antwortet mit Reply bei Achteltempo. Nur der Bass wird von der Kick abgeleitet. Die anderen Stimmen haben feste, zueinander passende Rollen. Die Probe erzeugt noch keine neuen Akkordfolgen.
+
+**Nachbauen.** Vom Repository-Stamm mit gebautem Standard-Host, Python 3 und FFmpeg ausführen.
+
+```sh
+sh build.sh --host
+python3 tests/host/shroom_groove.py app/build/host/loom_host build/groove --html build/groove/SHROOM-Groove-01.html
+```
+
+Ohne das Argument `--html` läuft der Test ohne FFmpeg. Die HTML-Datei neben dem Python-Skript ist eine Vorlage. Die erzeugte Datei enthält die Audiospuren. Die Einzeltests legen jeweils loop.xy und mix.wav ins angegebene Ausgabeverzeichnis. Keine Projektdateien vom Gerät erforderlich.
+
+**Messung.** Sechs isolierte Host-Läufe mit 314 bestandenen Erwartungen, darunter alle Drum-Masken, Basspositionen, Patternwahl einschließlich Undo/Redo und Schutz des Ausgangsmaterials. Zusätzlich pro Lauf USB-Kanäle und Länge geprüft. Die Probe verwendet aus dem zweiten Durchlauf die fünf trockenen Mono-Spuren der USB-Simulation. T1 je Beat und T3/T5/T6 aus jeweils derselben Aufnahme halten den Vergleich stabil. Der Browser mischt selbst, ohne die Mastereffekte des FM-1. Im Chromium-Test liefen Audio, Umschalten zur Taktgrenze, Stummschaltung, Stop und Neustart nach dem Laden ohne Netzwerk. Keine neue Gerätefirmware und keine zusätzliche Flash-Belegung. Die 314 Erwartungen gehören zum separaten Hörtest, nicht zur Zahl der Standard-Testgruppen.
+
+**Nächster Schritt für Codex und Claude.** Auf dem FM-1 erzeugt RHYTHM heute eine Kopie. HOME + REC wechselt das Pattern zurück, der verbrauchte Platz bleibt belegt. Als Nächstes eine hörbare Variante ohne Patternverbrauch erproben. Erst mit Kick/Space/Answer auf einer Bassspur, danach weitere Rollen. Während der Vorschau keine Änderungen an Noten, Locks, Szenen oder Undo. Im Stopp und bei laufendem Transport vergleichen. Beim Abbrechen keine hängenden Noten. Bei Bestätigung die vorhandenen Prüfungen der Patternwahl und den Rückweg wiederverwenden. Später Conductor, Weave, externe Clock und Loop-Grenzen für die gemeinsame Architektur prüfen. Vor einer neuen Firmware die 708 B über der Standard-Reserve erneut messen.
+
 ## 0.4.48 · Stabilität beim Projektwechsel und beim Live-Spiel · 8A06850F
 
 [Quellstand b976d3d](https://github.com/HeiaH/HeiaH-Shroom/commit/b976d3d82c618cb326445d8f1a7011f6845c3643) · Standard `FM-1_10000448` · m-card `FM-1_16000448`. Privater Testbuild. Von 0.4.46 direkt auf 0.4.48 wechseln. **0.4.47 ist zurückgezogen.**
@@ -15,7 +41,7 @@
 - Die Bootdaten belegen 8.356 / 8.496 B. Hauptstack und verschachtelte Interrupts bleiben bei 5.852 / 5.584 B für Standard und 10.520 / 5.692 B für m-card. Die Ressourcen beider Varianten sind bytegleich mit 0.4.46.
 - FWSC SHA-256 Standard `e264876242f3448b9e969026819190dc96d828a48e8dcddfb48d08a3a325ac76`
 - FWSC SHA-256 m-card `e566f6b6c22c5946abdc5ea2ed8738091176fd9f20920065486653995e47b5dc`
-- Am Gerät stehen die Rückkehr mit externer Clock und die Audiolast beim Projektwechsel aus. Danach gemeinsam genutzte Rhythmusbausteine, dann Groove-Library. Keine Veröffentlichung des privaten Installers.
+- HeiaH hat Standard freigegeben. Für die externe Clock und die Audiolast liegen keine Einzelmessungen vor. Danach gemeinsam genutzte Rhythmusbausteine, dann Groove-Library. Keine Veröffentlichung des privaten Installers.
 
 ## 0.4.47 · Zurückgezogen · ACE0EB26
 

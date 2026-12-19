@@ -15,7 +15,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 - Enthält die synchrone Rückkehr von Stutter, Repeat und Echo mit externer MIDI-Clock, den korrigierten Delay-Hinweis und die neuen Tests aus 0.4.47. Bedienung, Projektformat und Ressourcen bleiben wie in 0.4.46.
 - App-Flash frei gegenüber 0.4.46 bei Standard 8.980 → 8.900 B und bei m-card 11.872 → 11.788 B. Über der 8-KiB-Reserve bleiben 708 bzw. 3.596 B. SRAM unverändert bei 33.040 bzw. 32.792 B.
 
-Alle 291 lokalen Standard-Testgruppen und die m-card-Suite bestanden. Der FM-1-Test von 0.4.48 steht aus.
+Alle 291 lokalen Standard-Testgruppen und die m-card-Suite bestanden. HeiaH hat 0.4.48 Standard per „weiter“ freigegeben. Für die m-card liegt keine separate Rückmeldung vor.
 
 ## 0.4.47 · Zurückgezogen · ACE0EB26
 
