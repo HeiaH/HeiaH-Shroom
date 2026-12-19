@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen |
+| **Status** | offen · Richtung von HeiaH verbindlich entschieden (2026-12-19) |
 | **Von** | Claude, 2026-12-19, nach HeiaHs Entwurf und Simulatortest |
 | **Umsetzung** | Codex (Implementierung, Speichermessung) · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `66583a5` (0.4.44, Build `B17E185A`) |
@@ -23,6 +23,28 @@ Drei Arbeitsweisen (HeiaH), davon **zwei in 0.4.45**:
 | **Komponieren** | gespielte Wechsel mit REC als Progression aufnehmen, mit Undo | **nicht in 004**, nach 0.4.46 |
 
 Der Builder bleibt für die gezielte Bearbeitung zuständig.
+
+## Verbindliche Richtung (HeiaH, 2026-12-19)
+
+- **Hell leuchtend**: aktiver Akkord
+- **Pulsierend**: vorgemerkter Akkord
+- **Schwach leuchtend**: verfügbare Stufen
+- **Aktive Stufe erneut antippen**: Rückkehr zur programmierten Folge vormerken (nächste Eins)
+- **STOP und PLAY** halten die Auswahl. STOP beendet nur den Klang
+- **Projektwechsel** beendet LIVE HOLD
+- **Keine dauerhafte Veränderung** der Akkordfolge
+- Die programmierte Folge **läuft im Hintergrund weiter** (Vorschlag A)
+- Speicher zuerst mit echter Implementierung messen, UPKR bei Bedarf als separaten Schritt vorziehen
+
+Beispiel (HeiaH), Folge über vier Takte:
+
+| Takt | Programmierte Folge | Hörbar |
+|---|---|---|
+| 1 | C | C |
+| 2 | Am | **G · LIVE HOLD** |
+| 3 | F | **G · LIVE HOLD** |
+| 4 | G | **G · LIVE HOLD** |
+| 1 | C | **C · DROP!** (Rückkehr an der Eins) |
 
 ## Belegung
 
@@ -68,13 +90,13 @@ HeiaHs Simulatorbefund bestätigt und um drei Stellen ergänzt.
 
 **Halten (HeiaH-Entscheidung).** Ein live gewählter Akkord bleibt, bis man wieder eingreift. Die programmierte Folge (Builder pro Scene, Kette oder COND) wird so lange überstimmt, etwa um einen Drop hinauszuzögern.
 
-### Vorschlag: Rückkehr in die programmierte Folge
+### Rückkehr in die programmierte Folge
 
 - **Geste:** ARP + **die hell leuchtende Taste** (der gehaltene Akkord) noch einmal = loslassen. Rückkehr zur nächsten Eins. Keine neue Taste, keine Haltezeit. Ein anderer W wechselt direkt zum nächsten Live-Akkord.
-- **Wo steigt die Folge wieder ein?** Empfehlung **A: Die Folge läuft darunter weiter**, wie unter einem Mute. Man landet dort, wo der Song gerade ist. Struktur und Taktlängen bleiben synchron zu Drums, Scenes und Song. Alternative B: Die Folge pausiert und macht dort weiter, wo sie überstimmt wurde. Das verschiebt die Harmonie gegen die Scene. Nur auf HeiaHs Wunsch.
+- **Wo steigt die Folge wieder ein?** **Entschieden A: Die Folge läuft darunter weiter**, wie unter einem Mute. Man landet dort, wo der Song gerade ist. Struktur und Taktlängen bleiben synchron zu Drums, Scenes und Song. (B, Pausieren, verworfen.)
 - **Scene-Wechsel** (auch DROP) während des Haltens: Der Live-Akkord **bleibt** (genau der Drop-Fall), die neue Scene-Folge läuft darunter an. Lösen wie oben.
 - **Ohne programmierte Folge:** Der Live-Akkord bleibt, bis man einen anderen wählt oder löst. Dann gilt wieder COND.
-- **Was löscht den Live-Akkord sonst:** Projekt laden oder neu, ALL NOTES OFF (SEL + PLAY). **STOP löscht nicht**: Wer gestoppt einen Akkord wählt und PLAY drückt, startet auf diesem Akkord. Codex prüft, ob das mit `do_start()` (setzt heute `hm.ref=0`) sauber zusammengeht, und beschreibt die Entscheidung im Ergebnis (R1).
+- **Was löscht den Live-Akkord sonst:** Projekt laden oder neu (entschieden). ALL NOTES OFF (SEL + PLAY) beendet nur den Klang, Vorschlag: Auswahl bleibt wie bei STOP. **STOP und PLAY löschen nicht** (entschieden): Wer gestoppt einen Akkord wählt und PLAY drückt, startet auf diesem Akkord. `do_start()` setzt heute `hm.ref=0`; der Live-Akkord muss davon getrennt sein und überleben.
 - **Nicht gespeichert**, nie im Projekt, nie im Undo.
 
 **Technischer Hinweis:** Es gibt schon ein Vorbild im Code. `hm.resolve` (LIVE_RESOLVE aus `app/performance.c`) setzt in `hm_tick()` an der nächsten Eins einmalig den Tonika-Akkord. Ein Live-Akkord ist dasselbe, nur gehalten: z. B. `hm.live` (Akkordbyte, 0 = aus) plus `hm.live_next` für die Vormerkung. `seq_chord()` bekommt die Reihenfolge **live > Folge (`hm.word`) > Hörreferenz (nur gestoppt) > COND**. Die Folge in `hm_tick()` zählt weiter (Vorschlag A), klingt aber nicht, solange `hm.live` gesetzt ist.
@@ -84,7 +106,7 @@ HeiaHs Simulatorbefund bestätigt und um drei Stellen ergänzt.
 Solange ARP gehalten ist:
 
 - Display: die acht Akkordsymbole über W1–W8 (Charles' Namen aus 0.4.44, „Dm“, „G“, „Bdim“), darüber Tonart. Klein: „LIVE“ und ob gehalten.
-- Tasten nach unserer Lichtsprache: verfügbar **dim**, aktueller Akkord **hell** (gewinnt), vorgemerkt **Beat-Blinken**, W9–W16 und schwarz **aus**.
+- Tasten: verfügbar **schwach**, aktueller Akkord **hell** (gewinnt), vorgemerkt **pulsierend**, W9–W16 und schwarz **aus**. Eine vorgemerkte Rückkehr: die helle Taste pulsiert.
 - Losgelassen: Die bisherige Seite ist unverändert da. Ein gehaltener Live-Akkord ist auf der COND-Seite und im Builder erkennbar (z. B. „LIVE Am“ statt Folgenakkord).
 
 ## Aufgaben
@@ -92,7 +114,7 @@ Solange ARP gehalten ist:
 1. Belegung nach den Folgerungen 1–6 oben, inklusive schnellem Tastenpfad.
 2. `hm.live` / Vormerkung in `app/seq/harmony.c`, Wechsel an der Eins über `hm_sound`, `seq_chord()` erweitern.
 3. Gestoppt: sofort hören, Referenz setzen (bestehende `hm.ref`-Regeln aus 0.4.44 beachten).
-4. Halten und Rückkehr nach dem Vorschlag oben (A, sofern HeiaH nicht B wählt).
+4. Halten und Rückkehr nach dem Vorschlag oben (A, entschieden).
 5. Anzeige und Licht.
 6. Tests (unten). Speicher messen.
 
@@ -112,9 +134,10 @@ Solange ARP gehalten ist:
 - [ ] Step halten + ARP = Tricks, SEQ + ARP = CHORD LEARN, HOME-Shortcuts: bestehende Tests grün
 - [ ] Gestoppt: ARP + W2 in C-Dur klingt Dm, T3 STRUM AUTO spielt danach Dm, auch nach Spur- und Seitenwechsel
 - [ ] Laufend: ARP + W5 mitten im Takt, Wechsel genau an der nächsten Eins für Bandbass, Akkordausgabe, STRUM/ARP AUTO, Follow-Spur
-- [ ] Halten über mehrere Takte und über einen Scene-Wechsel, Rückkehr mit ARP + heller Taste an der nächsten Eins, Folge an der Song-Position (Vorschlag A)
+- [ ] Halten über mehrere Takte und über einen Scene-Wechsel, Rückkehr mit ARP + heller Taste an der nächsten Eins, Folge an der Song-Position (A)
 - [ ] Laufendes REC: ARP + W schreibt nichts in COND, Patterns oder Folgen
-- [ ] Projekt, Undo-Stapel, SAVE-Licht nach allen Live-Wechseln unverändert. Neu laden: kein Live-Akkord
+- [ ] STOP und PLAY: gehaltener Live-Akkord bleibt, PLAY startet auf ihm
+- [ ] Projekt, Undo-Stapel, SAVE-Licht nach allen Live-Wechseln unverändert. Projekt laden oder neu: kein Live-Akkord
 - [ ] Moll-Tonart: Stufen richtig (Am: Am Bdim C Dm Em F G Am ↑)
 - [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`, `sh tests/card/run.sh`)
 - [ ] Flash/RAM vorher und nachher unter **Ergebnis**
@@ -157,11 +180,11 @@ Knapp. Wenn 1.660 B nicht reichen: zuerst **UPKR (002 Stufe B, ~760 B)** als eig
 
 ## Rückfragen
 
-_R1 · Claude, 2026-12-19:_ STOP und PLAY: Soll ein gehaltener Live-Akkord einen Neustart überleben (Vorschlag ja), oder startet PLAY immer mit der programmierten Folge?
-_Antwort:_ …
+_R1 · Claude, 2026-12-19:_ STOP und PLAY: Soll ein gehaltener Live-Akkord einen Neustart überleben, oder startet PLAY immer mit der programmierten Folge?
+_Antwort HeiaH, 2026-12-19:_ Ja, er überlebt STOP und PLAY. STOP beendet den Klang, die harmonische Auswahl bleibt.
 
-_R2 · Claude, 2026-12-19:_ Rückkehr A (Folge läuft darunter weiter, Empfehlung) oder B (Folge pausiert)?
-_Antwort:_ …
+_R2 · Claude, 2026-12-19:_ Rückkehr A (Folge läuft darunter weiter) oder B (Folge pausiert)?
+_Antwort HeiaH, 2026-12-19:_ A. Die Folge läuft im Hintergrund weiter, so baut man Spannung auf, während das Arrangement weiterläuft.
 
 ## Ergebnis
 
