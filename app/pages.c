@@ -8327,20 +8327,20 @@ static void draw_players(void)
                            pr->grip_mode && pl<=PL_STRUM ? "one key plays a chord" : pl == PL_OFF ? "keys play normally" : pl == PL_ARP ? arp_chords(trk) ? "each key adds its chord's notes" : "held notes play one after another"
                            : pl == PL_STRUM ? "one key plays, more set chord"
                            : pl == PL_RAND ? "plays notes from the pool at random" : "each note holds until the next", K_DIM);
-    e = s_cat(t, pl == PL_STRUM ? "chord: " : "held: ");
+    /* The chord text and key markers must describe the same voicing. */
+    uint8_t notes[SN*2];
+    const uint8_t *shown=pr->chord;
+    int count=pr->nchord < SN*2 ? pr->nchord : SN*2;
     if (pr->grip_mode && pl<=PL_STRUM) {
-        uint8_t notes[SN*2];
-        int n=seq_grip_notes(&seq,trk,pr->nheld ? pr->held[0] : pr->nphys && pr->maestro_root ? pr->maestro_root : 60,1,notes);
-        e=chord_name(notes,n,s_cat(t,"chord: "));
-        for (int i=0;i<n;i++) e=note_name(notes[i],i ? s_cat(e," ") : e);
-    } else if (pl == PL_STRUM) {
-        e = chord_name(pr->chord, pr->nchord < SN * 2 ? pr->nchord : SN * 2, e);
-        for (int i = 0; i < pr->nchord && i < SN * 2; i++) {
-            if (i)
-                e = s_cat(e, " ");
-            e = note_name(pr->chord[i], e);
-        }
+        int key=pr->nheld ? pr->held[0] : pr->nphys && pr->maestro_root ? pr->maestro_root : 60;
+        count=seq_grip_notes(&seq,trk,key,1,notes);
+        shown=notes;
+    }
+    if (shown==notes || pl==PL_STRUM) {
+        e=chord_name(shown,count,s_cat(t,"chord: "));
+        for (int i=0;i<count;i++) e=note_name(shown[i],i ? s_cat(e," ") : e);
     } else {
+        e=s_cat(t,"held: ");
         for (int i = 0; i < pr->nheld && i < 8; i++) {
             if (i)
                 e = s_cat(e, " ");
@@ -8368,8 +8368,7 @@ static void draw_players(void)
                 for (int i = 0; i < pr->nsounding && i < 16; i++)
                     snd |= pr->sounding[i] == n;
                 snd |= pr->arp_note == n;
-                for (int i = 0; i < pr->nchord && i < SN * 2; i++)
-                    ch |= pr->chord[i] == n;
+                for (int i=0;i<count;i++) ch |= shown[i]==n;
                 uint16_t c = snd ? K_TEXT : down ? ink : blk ? K_BG : K_PANEL2;
                 if (blk) {
                     cv_round(wx[k], y0, 9, bh, 2, c);

@@ -16,6 +16,7 @@ wait 400
 tap PLAY
 wait 250
 expect grippcs 529
+expect tartanpcs 529
 expect held3 3
 expect sounding 60
 track 9

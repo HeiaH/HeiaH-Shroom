@@ -642,6 +642,16 @@ int app_expect(const char *what, int *got)
         *got=0;
         for (uint32_t w=seq_chord(&seq);w;w>>=8) *got|=1<<((w&255)%12);
     }
+    else if (!strcmp(what, "tartanpcs")) {
+        /* Use Tartan's public voice calculation with COND and neutral width. */
+        uint8_t par[NTP_ALL]={0};
+        float semis[4], level[4], pan[4];
+        par[TP_E1]=TT_COND;
+        par[TP_E2]=64;
+        tartan_voices(par,semis,level,pan);
+        *got=0;
+        for (int j=0;j<4;j++) *got|=1<<(((int)semis[j]+seq.brain_key)%12);
+    }
     else if (!strcmp(what, "griparp"))
         *got = sel_trk()<NTRK ? seq.player[sel_trk()].arp_note : 0;
     else if (!strcmp(what, "gripkeys")) {
