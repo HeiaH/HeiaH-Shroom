@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   prepare:
+    # A guide-only push reuses the public site. Tags and dispatches always build.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/shroom-next' || !startsWith(github.event.head_commit.message, '[guide only]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -66,11 +68,11 @@ jobs:
         test "$(git -C "$AC79_SDK" rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
         # the open pi32v2 LLVM (app/fm1.toml toolchain = "open": the builder brings JieLi's only), a fixed release,
         # its archive checked against the sum its release publishes
-        TC_VER=23.1.7-3
+        TC_VER=23.1.8-1
         TC_TAR=pi32v2-llvm-$TC_VER-linux-x64.tar.xz
         curl -fsSL --retry 3 -o "$RUNNER_TEMP/$TC_TAR" \
           "https://github.com/jvitkauskas/pi32v2-llvm/releases/download/pi32v2-$TC_VER/$TC_TAR"
-        echo "5776ba1842f72c91a1a4eb31535cd4c268f76a6835e34727dce36f2c616cd729  $RUNNER_TEMP/$TC_TAR" | sha256sum -c -
+        echo "8d013f7bd8491f7328cb08789554fac22fdd7e6a43b58513aa7281c6c7c9e198  $RUNNER_TEMP/$TC_TAR" | sha256sum -c -
         mkdir -p "$HOME/.pi32v2-llvm"
         tar -xJf "$RUNNER_TEMP/$TC_TAR" -C "$HOME/.pi32v2-llvm"
         ln -sfn "pi32v2-llvm-$TC_VER-linux-x64" "$HOME/.pi32v2-llvm/current"
@@ -183,8 +185,12 @@ jobs:
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
 
   publish-preview:
-    if: github.ref == 'refs/heads/shroom-next' && vars.SHROOM_PAGES == 'true'
-    needs: verify
+    needs: [prepare, verify]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/shroom-next' && vars.SHROOM_PAGES == 'true' &&
+      (needs.verify.result == 'success' ||
+       (needs.prepare.result == 'skipped' && github.event_name == 'push' &&
+        startsWith(github.event.head_commit.message, '[guide only]')))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -196,14 +202,43 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
+        if: needs.verify.result == 'success'
         with:
           name: packages
           path: build/attested
+      - name: Read the self-contained guide from the pushed commit
+        if: needs.prepare.result == 'skipped'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/wegweiser.html
+          sparse-checkout-cone-mode: false
+      - name: Reuse the last successful firmware site's packages
+        if: needs.prepare.result == 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          previous=$(gh api "repos/$GH_REPO/actions/workflows/release.yml/runs?branch=shroom-next&event=push&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.display_title | startswith("[guide only]") | not)][0].id')
+          [[ "$previous" =~ ^[0-9]+$ ]]
+          gh run download "$previous" --name packages --dir build/attested
       - run: |
           mkdir -p build/site
           tar -xzf build/attested/build/release-assets/shroom-next-site.tar.gz -C build/site
           test -f build/site/install/index.html
           test -s build/site/wegweiser.html
+      - name: Check the live installers before replacing only the guide
+        if: needs.prepare.result == 'skipped'
+        run: |
+          set -euo pipefail
+          for path in install install/card; do
+            curl -fsSL --retry 3 "https://heiah.github.io/HeiaH-Shroom/$path/" | cmp - "build/site/$path/index.html"
+          done
+          test -s docs/wegweiser.html
+          grep -q 'id="journey"' docs/wegweiser.html
+          cp docs/wegweiser.html build/site/wegweiser.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         id: site
