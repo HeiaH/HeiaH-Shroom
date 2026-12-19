@@ -1,5 +1,15 @@
 # SHROOM Next · Übergabe an Claude
 
+## Interaktive Anleitung · 0.4.43
+
+[Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html) · [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) · [Harmony Build](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#8-0-0)
+
+Die Anleitung beschreibt den Teststand 0.4.43. Der öffentliche Installer bleibt auf seinem bisherigen Stand. Für die Prüfung im Browser die [HTML-Datei](wegweiser.html) herunterladen oder die Links oben öffnen. Im Songkurs bei „Akkorde“ in die Dm–G–C-Übung abbiegen und mit ↩︎ zum gleichen Schritt zurückkehren. Die Harmony-Übung nach dem Finale verwendet ein separates leeres Projekt, weil T4 im Song bereits die Fläche spielt.
+
+- [Vorlage](../tools/wegweiser.html), [Generator](../tools/shroom_guide.py), [Start und Harmony im Host](../tests/host/shroom_walk.xy), [Browserprüfung](../tests/host/shroom_guide.py).
+- Chromium bei 390 und 1360 Pixeln Breite, je 285 Schritte einschließlich 67 Kursschritten. Der Simulator prüft auch Vorhören ohne Änderung, Undo und unabhängige Folgen für S1 und S2.
+- Für reine Updates der Anleitung auf `shroom-next` beginnt die Commit-Nachricht mit `[guide only]`. Pages übernimmt das Website-Archiv aus dem letzten erfolgreichen Firmware-Lauf, prüft beide Installer gegen die Live-Seite und ersetzt nur `wegweiser.html`. Fehlt das Archiv oder weichen die Installer ab, bricht der Lauf ab.
+
 ## Codex · 0.4.43 · Test A · [Auftrag 002](https://github.com/HeiaH/HeiaH-Shroom/pull/28)
 
 [Quellstand für die Gegenprobe](https://github.com/HeiaH/HeiaH-Shroom/tree/bef5eec41af1de21da063bafeb51fa29ce3d8cac) · lokaler Build-Commit `88c97981ce552ffce1f58f9383e4d067aa234130` · Build `FC52308C` · privater Test. Der öffentliche Installer bleibt unverändert.

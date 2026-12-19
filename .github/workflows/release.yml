@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   prepare:
+    # A guide-only push reuses the public site. Tags and dispatches always build.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/shroom-next' || !startsWith(github.event.head_commit.message, '[guide only]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -183,8 +185,12 @@ jobs:
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
 
   publish-preview:
-    if: github.ref == 'refs/heads/shroom-next' && vars.SHROOM_PAGES == 'true'
-    needs: verify
+    needs: [prepare, verify]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/shroom-next' && vars.SHROOM_PAGES == 'true' &&
+      (needs.verify.result == 'success' ||
+       (needs.prepare.result == 'skipped' && github.event_name == 'push' &&
+        startsWith(github.event.head_commit.message, '[guide only]')))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -196,14 +202,43 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
+        if: needs.verify.result == 'success'
         with:
           name: packages
           path: build/attested
+      - name: Read the self-contained guide from the pushed commit
+        if: needs.prepare.result == 'skipped'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/wegweiser.html
+          sparse-checkout-cone-mode: false
+      - name: Reuse the last successful firmware site's packages
+        if: needs.prepare.result == 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          previous=$(gh api "repos/$GH_REPO/actions/workflows/release.yml/runs?branch=shroom-next&event=push&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.display_title | startswith("[guide only]") | not)][0].id')
+          [[ "$previous" =~ ^[0-9]+$ ]]
+          gh run download "$previous" --name packages --dir build/attested
       - run: |
           mkdir -p build/site
           tar -xzf build/attested/build/release-assets/shroom-next-site.tar.gz -C build/site
           test -f build/site/install/index.html
           test -s build/site/wegweiser.html
+      - name: Check the live installers before replacing only the guide
+        if: needs.prepare.result == 'skipped'
+        run: |
+          set -euo pipefail
+          for path in install install/card; do
+            curl -fsSL --retry 3 "https://heiah.github.io/HeiaH-Shroom/$path/" | cmp - "build/site/$path/index.html"
+          done
+          test -s docs/wegweiser.html
+          grep -q 'id="journey"' docs/wegweiser.html
+          cp docs/wegweiser.html build/site/wegweiser.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         id: site

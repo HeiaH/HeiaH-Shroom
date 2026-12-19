@@ -13,7 +13,7 @@
 #legend .row,#listen{gap:6px}#legend button,#listen button{padding:7px 10px}
 #journey{margin-top:12px}#count{font:12px monospace}progress{accent-color:var(--mint);flex:1;min-width:40px;width:80px}
 .complete:after{content:' ✓'}#legend .complete,#listen .on{color:#acffcf;border-color:#76cc97}
-#reset{background:none;border:0;color:#abc7be}#song,#changes,#bandSound,#bassSound{display:block;width:100%;height:38px;margin:12px 0 6px}
+#reset{background:none;border:0;color:#abc7be}#song,#changes,#bandSound,#bassSound,#rhythmSound,#pairSound,#figureSound{display:block;width:100%;height:38px;margin:12px 0 6px}
 #listen button{font-size:12px}#audiohint{font-size:13px;color:#bdd2ca}
 #guide{align-self:start}#steps button.now{border-left:4px solid var(--a)}
 #steps button{min-height:42px}
@@ -82,10 +82,36 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 #caption{gap:8px;font-size:12px}
 #how{line-height:1.75}
 @media(max-width:600px){#tree button{gap:4px;padding:10px 5px;font-size:12px}#tree .sig{font-size:14px}#journey button{flex:1 0 42%;justify-content:flex-start}.twigs button{font-size:12px;padding:8px 4px;gap:4px}#guide{min-width:0}}
+#starts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#starts button{display:grid;place-items:center;background:color-mix(in srgb,var(--role) 10%,#071515);border:1px solid transparent;box-shadow:inset 0 3px var(--role);padding:14px 2px 10px;gap:6px;font:700 clamp(11px,1.1vw,15px) monospace;color:var(--role)}
+#starts button:hover,#starts button:focus-visible,#starts button.chosen{border-color:var(--role);background:color-mix(in srgb,var(--role) 20%,#071515)}
+#starts .glyph{height:30px;width:30px;shape-rendering:crispEdges}
+#starts .dots{grid-auto-flow:column;gap:4px}
+#starts .dots em{width:4px;height:4px;border-radius:0}
+#device #board i:not(.bl).hit{background:#ffe399}
+#device #board i:not(.bl).hold{background:#91defb}
+#device #board i:not(.bl).invite{box-shadow:inset 0 0 1.5cqw #ff8a39}
+#device #knobs i.hit{background:var(--col);outline:.45cqw solid white;box-shadow:0 0 1.8cqw var(--col),inset -.6cqw -.9cqw .8cqw #0004}
+#board .bl.litDim{color:#97a5ac}
+#board .bl.litMid{background:#506365;color:white}
+#board .bl.litCurrent,#board .bl.invite{background:#d4fff6;color:#142129;box-shadow:0 0 1.6cqw #afffdf}
+#controls .pending:not(.hit){color:white;box-shadow:inset 0 0 1.3cqw #ffffff99}
+@media(prefers-reduced-motion:no-preference){
+ #board i.invite{animation:choice 2s linear infinite}
+ @keyframes choice{0%,100%{filter:brightness(1)}75%{filter:brightness(.46)}}
+}
+#builderDemo,#tryNote{margin-top:12px;padding:10px;border-radius:10px;background:#101e20}
+#builderDemo audio{width:100%;height:34px;margin:6px 0}
+#builderChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#builderChoices button{text-align:center;padding:6px 0;font-size:13px}
+#builderChoices button.on{color:#142129;background:#ffda64}
+#tryNote{width:100%;font-size:14px;text-align:center;color:var(--mint)}
+@media(max-width:480px){#starts{gap:5px}#starts button{font-size:10px}#tree{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
 </style>
-<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.31</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
+<main><header><svg width="32" height="32" viewBox="0 0 40 40"><path fill="#adf2c4" d="M2 23C2 1 36-8 39 22Q36 27 25 25L29 37Q21 40 11 37L15 25Q4 27 2 23"/><g fill="#102622"><circle cx="13" cy="16" r="4"/><circle cx="26" cy="12" r="3"/><circle cx="30" cy="20" r="2"/></g></svg><b>SHROOM</b><small>FM-1 / 0.4.43</small><a id="download" href="wegweiser.html" download>Offline ↓</a></header>
 <div id="layout"><section id="map"><small>01　/　WÄHLE EINEN WEG</small><h1>Was möchtest du machen?</h1>
-<div id="legend"><b>Mein erster Song</b><p>Baue auf deinem FM-1 einen Song vom ersten Kick bis zum Live-Drop. Bestätige die Schritte selbst. Öffne zwischendurch ein Thema im Baum und kehre mit ↩︎ zurück. Dein Fortschritt bleibt in diesem Browser.</p>
+<div id="starts" aria-label="Die vier Einstiege am FM-1"></div>
+<div id="legend"><b>Mein erster Song</b><p>Vom ersten Kick bis zum Live-Drop, danach eine eigene Akkordfolge. Du kannst jederzeit im Baum abbiegen und mit ↩︎ zum selben Schritt zurückkehren. Dein Fortschritt bleibt in diesem Browser.</p>
 <div class="row"><button id="resume"></button><progress id="meter" aria-label="Kursfortschritt"></progress><span id="count"></span><button id="reset" aria-label="Fortschritt zurücksetzen">↺</button></div><span id="savehint"></span><div class="row" id="journey"></div>
 <audio id="song" controls preload="metadata" src="AUDIO"></audio><div id="listen" class="row"></div><span id="audiohint">Hörbeispiel aus dem FM-1-Simulator · Abschnitt antippen</span></div>
 <small>DIREKT ZUM THEMA</small><div id="tree"><svg id="lines"></svg><div id="groups"></div><div id="goals"></div></div>
@@ -93,10 +119,26 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 <section id="guide"><div id="topline"><small id="label"></small><button id="back">↑ Weg wechseln</button></div><h2 id="heading"></h2><div id="note"></div>
 <div id="socket"><div id="device"><div id="panel"><div id="side"></div><button id="screen" aria-label="Display vergrößern"><img id="shot" alt="FM-1 Display"></button><div><div id="knobs"></div><div id="controls"></div></div></div><div id="board"></div></div>
 </div><div id="caption"><span style="color:#91defb">▢ Halten</span><span style="color:#ffe59d">▢ Tippen</span><span>↻ Regler drehen</span></div>
+<button id="tryNote" hidden></button>
+<audio id="sound-beat" preload="metadata" src="WALK_BEAT"></audio>
+<audio id="sound-bass" preload="metadata" src="WALK_BASS"></audio>
+<audio id="sound-melody" preload="metadata" src="WALK_MELODY"></audio>
+<audio id="sound-harmony" preload="metadata" src="WALK_HARMONY"></audio>
+<div id="builderDemo" hidden><small>SIMULATOR · 3 TAKTE · 120 BPM</small>
+<audio id="builderSound" controls preload="metadata" aria-label="Drei Takte mit Dm, G und C" src="WALK_CADENCE"></audio><div id="builderChoices"></div></div>
 <div id="cadence" hidden><small>SIMULATOR · C-DUR → A-MOLL · 120 BPM</small>
 <audio id="changes" controls preload="metadata" aria-label="Kette von C-Dur nach A-Moll" src="CADENCE"></audio></div>
 <div id="bandDemo" hidden><small>SIMULATOR · SMART BASS + DROP2 · S1 → S2</small>
 <audio id="bandSound" controls preload="metadata" aria-label="Bass und Akkorde beim Scene-Wechsel" src="BAND_DEMO"></audio></div>
+<div id="rhythmDemo" hidden><small>SIMULATOR · 10 TAKTE · 120 BPM · JE 2 TAKTE</small>
+<audio id="rhythmSound" controls preload="metadata" aria-label="Vom Bass zum Arpeggio in zehn Takten" src="RHYTHM_DEMO"></audio>
+<div id="rhythmChoices" class="row"></div></div>
+<div id="pairDemo" hidden><small>SIMULATOR · 120 BPM · JE 2 TAKTE</small>
+<audio id="pairSound" controls preload="metadata" aria-label="Drei Basslinien zu derselben Kick" src="PAIR_DEMO"></audio>
+<div id="pairChoices" class="row"></div></div>
+<div id="figureDemo" hidden><small>SIMULATOR · 120 BPM · JE 2 TAKTE</small>
+<audio id="figureSound" controls preload="metadata" aria-label="Aus Zieltönen wird eine Melodie" src="FIGURE_DEMO"></audio>
+<div id="figureChoices" class="row"></div></div>
 <div id="bassDemo" hidden><small>SIMULATOR · 2 TAKTE JE KLANG · PEGEL ANGEGLICHEN</small>
 <audio id="bassSound" controls preload="metadata" aria-label="Sechs Bassklänge auf derselben Linie" src="BASS_DEMO"></audio>
 <div id="bassChoices" class="row"></div></div>
@@ -111,11 +153,11 @@ select{width:100%;background:#102121;color:#d4ede6;border:1px solid #34554c;bord
 <script>
 const data=[
 ['Orientierung','#aaf1c6',[
-['Die HOME-Karte finden','Ab 0.4.28. Starte auf einer Instrumentenseite. Die Bilder zeigen den Filter von T3. Lass die Klaviatur los und beende die Aufnahme.',
+['Die HOME-Karte finden','Starte auf einer Instrumentenseite. Die Bilder zeigen den Filter von T3. Lass die Klaviatur los und beende die Aufnahme.',
 ['nav/nav_hold','!HOME','Halte HOME allein. Die Bilder auf der Karte sitzen an denselben Stellen wie die Tasten am Gerät. Sobald der Balken voll ist und „Release HOME“ erscheint, lass los.'],
 ['nav/nav_map','SELECT','Drehe erst jetzt SELECT durch die Bilder, bis Harmony markiert ist. Die zweite weiße Taste W2 pulsiert bei eingeschaltetem Licht. Solange du HOME noch hältst, verändert SELECT das Tempo.','W2'],
 ['nav/nav_filter','HOME','Tippe HOME einmal, um die Karte zu schließen. Du bist wieder auf deiner Ausgangsseite.'],
-['nav/nav_harmony','!HOME W2','Jetzt kennst du den Weg. Halte HOME und tippe sofort W2. Lass beide los. Du bist direkt in Harmony.'],
+['nav/nav_harmony','!HOME W2','Jetzt kennst du den Weg. Halte HOME und tippe sofort W2. Lass beide los. Du bist direkt in Harmony auf der Seite BUILD der aktiven Scene.'],
 ['nav/nav_back','!HOME W1','Halte HOME und tippe die erste weiße Taste W1. Lass beide los. Der gebogene Pfeil führt wieder zur Ausgangsseite.']],
 ['Eine Spur wählen','Starte in Steps. Die Beispiele verwenden die Standardbelegung eines neuen Projekts.',
 ['start','SEQ','Tippe SEQ einmal. Prüfe die Spurnummer oben links.'],
@@ -218,12 +260,12 @@ data[0][2].push(['Tastenlicht einstellen','LIGHTS muss eingeschaltet sein.',
 ['guide/glow','GLO SEL','Tippe GLO und dann SEL.'],
 ['guide/glow','SELECT SEL','Drehe SELECT auf Settings, tippe SEL. Wiederhole das für Screen.'],
 ['guide/glow','SELECT ALGO','Wähle KEY GLOW mit SELECT. ALGO wählt normal, bright oder off. Bright hebt auch die schwachen Tasten auf die mittlere Stufe.']])
-data[0][2].push(['Vom Filter zur Band und zurück','Ab 0.4.28. Nimm ein leeres Übungsprojekt. REC aus, Wiedergabe gestoppt. W1 bis W3 sind die ersten drei weißen Tasten von links.',
+data[0][2].push(['Vom Filter zur Band und zurück','Nimm ein leeres Übungsprojekt. REC aus, Wiedergabe gestoppt. W1 bis W3 sind die ersten drei weißen Tasten von links.',
 ['nav/nav_filter','ALGO ENV SELECT K1','Wähle in Steps mit ALGO die Spur T3. Tippe ENV, drehe SELECT bis Filter. Drehe K1 ein Stück und merke dir den Wert.'],
 ['nav/nav_hold','!HOME','Halte HOME allein, bis „Release HOME“ erscheint. Lass los. Die Karte bleibt offen.'],
 ['nav/nav_map','SELECT','Drehe SELECT, bis Harmony markiert ist. Schau auf die zweite weiße Taste W2. Ihr Licht wird im Lauf eines Takts dunkler und wieder heller.','W2'],
-['nav/nav_harmony','W2','Tippe W2 allein. Du siehst die Akkordfolge. Beim nächsten Mal reicht der direkte Griff mit HOME und W2.','W2'],
-['nav/nav_move','K2','Drehe K2 von ii V I einen Klick nach rechts auf Turn. Merke dir den ersten Akkord Cmaj7.'],
+['nav/nav_harmony','W2','Tippe W2 allein. Oben steht S1 BUILD. Die acht Plätze sind anfangs leer. Beim nächsten Mal reicht der direkte Griff mit HOME und W2.','W2'],
+['nav/nav_move','EDIT K2','Tippe EDIT für die Bibliothek. Drehe K2 von ii V I einen Klick nach rechts auf Turn. Merke dir den ersten Akkord Cmaj7.'],
 ['nav/nav_band','!HOME W3','Halte HOME, tippe W3 und lass beide los. Auf Band siehst du die Lage der Akkordtöne.'],
 ['nav/nav_bass','K1','Stelle den Bass mit K1 auf T2. Das ist die Spur für den Bass. Du kommst gleich zum Filter auf T3 zurück.'],
 ['nav/nav_move','!HOME W1','Halte HOME, tippe W1 und lass beide los. Du bist wieder in Harmony. Erkennst du deine Folge?'],
@@ -247,16 +289,16 @@ data[5][2].push(['Eine Spur stummschalten','In Arrange gilt Mute pro Scene. Mit 
 ['mixpad','!GLO B2','Für alle Scenes halte GLO, bis die Mixer-Mutes erscheinen. Tippe B2 einmal. Lass GLO los. Zum Zurücksetzen wiederholen.']])
 data[3][2].push(
 ['Kadenzen spielen','Für das Hörbeispiel nimm ein leeres Projekt in C, 120 BPM und REC aus. T4 liefert den Klang.',
-['harmony/harmony','!HOME W2','Halte HOME und tippe die zweite weiße Taste W2. Lass beide los. Du siehst Harmony mit Out T4.'],
+['harmony/harmony','!HOME W2 EDIT','Halte HOME und tippe W2. Lass beide los. In BUILD tippe EDIT für die Bibliothek. Dort siehst du STYLE, MOVE und Out T4.'],
 ['harmony/harmony','K1 K2 PRESETS','Wähle mit K1 Jazz und mit K2 ii V I. PRESETS stellt den Grundton C ein. Du siehst Dm7, G7 und Cmaj7.'],
 ['harmony/hear','W16','Tippe bei gestopptem Transport dreimal langsam W16. Jeder Tipp spielt den nächsten Akkord. Hör, wie sich die Spannung von G7 in Cmaj7 auflöst.'],
 ['harmony/harmony','K3 K4 W13 W15','K3 färbt die Akkorde, K4 bestimmt die Dauer pro Akkord. W13 startet die Schleife. W15 beendet nur die Harmonie. PLAY stoppt alles.']],
-['Von C nach A-Moll','Starte in Harmony mit Jazz, ii V I in C. Der Transport steht. W9 hängt die aktuelle Folge an die Kette an.',
+['Von C nach A-Moll','Öffne mit HOME und W2 Build, dann mit EDIT die Bibliothek. Starte mit Jazz, ii V I in C. Der Transport steht. W9 hängt die aktuelle Folge an die Kette an.',
 ['harmony/harmony','K3 K4 W9','Stelle K3 auf Orig und K4 auf 1/4. Tippe W9 einmal. Im ersten Feld steht C.'],
 ['harmony/bridge','B10 PRESETS','Tippe B10 zweimal für Bridge und ii V i. Drehe PRESETS von C drei Klicks nach links bis Am.'],
 ['harmony/bridge','W16','Tippe W16 dreimal mit etwas Abstand. Bm7b5 bereitet E7b9 vor. Das G♯ in E7b9 zieht nach A im letzten Akkord Am9.'],
 ['harmony/bridge','W9 W14','Tippe W9 und dann W14. Beide Folgen laufen im Kreis. Ohne W12 bleibt die Tonart des Projekts unverändert.']],
-['Kette live wechseln','Du hast mindestens zwei Folgen mit W9 angehängt. Die Kette speichert bis zu acht Folgen. W1 bis W8 wählen belegte Plätze.',
+['Kette live wechseln','In der Bibliothek nach EDIT hast du mindestens zwei Folgen mit W9 angehängt. Die Kette speichert bis zu acht Folgen. W1 bis W8 wählen belegte Plätze.',
 ['harmony/chain','W14 W1 W2','W14 startet die ganze Kette. Tippe im Lauf W2. Auf der nächsten Eins wiederholt sich nur Folge 2. W14 holt wieder die ganze Kette.'],
 ['harmony/bridge','W15 PLAY W2 K3 W10','W15 beendet die Harmonie. Stoppe den laufenden Transport mit PLAY. Wähle W2, ändere die Farbe mit K3 und ersetze die Folge mit W10. Speichere das Projekt.'],
 ['harmony/chain','B4 W14','W14 startet die geänderte Kette. Tippe bei Out T4 auf B4, um den direkten Akkordklang abzuschalten. Jetzt hörst du nur, wie deine Patterns mit Follow reagieren. B4 holt T4 beim nächsten Akkord zurück.']])
@@ -268,10 +310,10 @@ data[3][2].push(
 ['band/hear','W13 K2 W15','Starte mit W13, drehe K2 zwischen Close, Open, Drop2 und den Umkehrungen. Der nächste Akkord ändert seine Lage, der Bass bleibt auf dem Grundton. W15 beendet beides.']],
 ['Scenes mit Akkorden verbinden','Baue zuerst über „Von C nach A-Moll“ die Plätze 1 und 2. Stoppe den Transport. K1 auf T2 und K2 auf Drop2 ergeben das Hörbeispiel.',
 ['band/band','SELECT K3 K4','Drehe SELECT von Harmony einen Klick nach links auf Band. Wähle mit K3 die Scene 1 und mit K4 Slot1. Ein Stern zeigt die aktive Scene.'],
-['band/link','K3 K4','Wähle mit K3 die Scene 2 und mit K4 Slot2. Die Zuordnung gilt sofort beim nächsten Start dieser Scene. Der Zusatz new zeigt eine noch leere Scene.'],
+['band/link','K3 K4','Wähle mit K3 die Scene 2 und mit K4 Slot2. Beim nächsten Scene-Start greift der Link, falls die Scene keine eigene Build-Folge hat. Der Zusatz new zeigt eine noch leere Scene.'],
 ['band/link','SELECT HOME W1 PLAY W2','Drehe SELECT nach rechts zurück zu Harmony oder tippe direkt HOME bis Arrange erscheint. Wähle W1, starte mit PLAY und tippe noch im ersten Takt W2. Bei next bar wechseln Bass und Akkorde auf der Eins nach A-Moll.'],
 ['band/link','K3 K4','Zurück auf Band kannst du über K4 auch Keep für eine durchlaufende Harmonie, Chain für die ganze Kette oder Stop für eine Pause wählen. Speichere das Projekt.']])
-data[5][2].push(['Spannung auflösen','Starte in Harmony Jazz ii V I in C mit W13. Öffne über FX und SELECT die Seite Throws. Benutze zwei freie Matrixzeilen.',
+data[5][2].push(['Spannung auflösen','Starte in der Harmony-Bibliothek nach EDIT die Folge Jazz ii V I in C mit W13. Öffne über FX und SELECT die Seite Throws. Benutze zwei freie Matrixzeilen.',
 ['tension/tension','!B11 PRESETS K1 K2 K3','Halte B11, wähle mit PRESETS eine freie Zeile und mit K1 Build. Drehe K2 von DrFilt zweimal nach links zu Tension und K3 auf +100.'],
 ['tension/resolve','!B11 PRESETS W1 K2 K3','Halte B11 weiter. Wähle eine weitere freie Zeile. Tippe W1 zweimal für Only1. K2 einen Klick links von DrFilt auf Resolve, K3 auf +100. Lass B11 los.'],
 ['tension/tension','K1','Drehe Build bis 100. Beim nächsten Akkord hörst du G7b9.'],
@@ -284,8 +326,11 @@ function chords(im){return [['W3 W5 W7','A-Moll','W1','W8'],['W2 W4 W6','G-Dur',
 [im,'!'+start+' '+end,'Halte jetzt '+start+', tippe '+end+' an und lass los. Die Linie muss acht Steps lang sein.']])}
 const course=[
 ['Beat','Beginne mit einem leeren Übungsprojekt in der Standardbelegung. REC aus, Transport gestoppt. Sichere vorhandene Projekte vorher.',
-['start','SEQ ALGO','Tippe SEQ für Steps. Drehe ALGO auf T1. Die weißen Tasten W1–W16 sind die Steps. B1–B11 zählen die schwarzen von links.'],
-...data[1][2][1].slice(2),['beat','PLAY','Hörst du vier gleichmäßige Kicks? Stoppe mit PLAY. Bleibe in Steps.']],
+['walk/menu','K1','Am Startbild drehe den blauen K1 für Beat. Schon im Projekt? Springe mit „Alle Schritte anzeigen“ direkt zu Schritt 4.'],
+['walk/beat_key','B1','Tippe B1, die erste schwarze Taste von links. Du hörst die Kick. Das Raster bleibt noch leer.'],
+['walk/beat_go','HOME B1','Lass B1 los. Tippe HOME und danach noch einmal die leuchtende B1.'],
+['walk/beat_in','!HOME B1','Prüfe oben T1 und Steps. Schon im Projekt? Halte HOME und tippe B1, um direkt hierher zu springen. Weiß setzt Steps, Schwarz wählt den Klang.'],
+...data[1][2][1].slice(2,-1),['beat','PLAY','Starte mit PLAY. Hörst du vier gleichmäßige Kicks? Stoppe mit PLAY. Bleibe in Steps.']],
 ['Bass','Jeder Ton wird erst ausgewählt und anschließend platziert. Latch und REC bleiben aus.',
 ['t2','ALGO','Drehe ALGO auf T2. Du siehst weiter das Raster.'],
 ...notes('bass',[['W3','A','W3','W7'],['W7','E','W6'],['W2','G','W11','W15'],['W6','D','W14']]),
@@ -303,7 +348,7 @@ const course=[
 ['scene3','W3','Vier Takte später W3 vor der Eins antippen. Warte, bis die 3 groß erscheint.'],
 ...data[5][2][1].slice(3),
 ['scene5','W5','Lass den Drop acht Takte laufen. Wähle kurz vor der nächsten Eins W5 für das Interlude.'],
-['scene6','W6 PLAY','Nach vier Takten mit W6 ins Finale. Hör alle fünf Spuren zusammen und stoppe mit PLAY.']]]
+['scene6','W6 PLAY','Nach vier Takten mit W6 ins Finale. Hör alle fünf Spuren zusammen und stoppe mit PLAY. Sichere den Song über SAVE.']]]
 data.push(['Mein erster Song','#adf2c4',course])
 
 data[2][2].push(['Bässe vergleichen','Wähle T2. In dieser Übung ist acid line der Ausgangsklang. REC und Latch bleiben aus. Stell den Master leise ein.',
@@ -328,6 +373,109 @@ data[2][2].push(['Rollen und Klänge','Nimm ein Testprojekt. Stelle MASTER leise
 ['bass/kit','ALGO !HOME W4 K2','Schließe die Auswahl mit HOME. Wähle T1 und öffne HOME + W4. K2 wechselt die Kits. Spiele die Drums. K1 und K3 bleiben gesperrt. SEL übernimmt, HOME bricht ab.'],
 ['roles/role_chords','SEL SAVE','Zum Merken wähle auf einer Synth-Spur eine Rolle und bestätige in der Vorschau mit SEL. Lass HOME los. Speichere mit SAVE in deinem Testprojekt. Prüfe die Rolle nach dem erneuten Laden mit HOME + W4.']])
 
+data[2][2].push(['Ein Groove für die Band','Höre zuerst die fünf Ausschnitte. Übe dann in einem Testprojekt mit REC aus, 4/4 und Tempo ×1. Pro Variante brauchst du ein freies Pattern auf der Spur.',
+['rhythm/choose','SEQ SEL SELECT ALGO','Gehe zu Steps. Lass die Spieltasten los. Tippe SEL und drehe SELECT bis RHYTHM unter DOUBLE PATTERN erscheint. ALGO wählt die Figur. W1 bis W8 zeigen die Achtel von Takt 1, W9 bis W16 Takt 2. Helle Tasten beenden eine Gruppe. HOME bricht ab.'],
+['rhythm_song/pulled','ALGO SEL PLAY','T2 mit einer einfachen Basslinie. Öffne RHYTHM, wähle Pull 23 mit ALGO und tippe SEL. Höre über die Taktgrenze. Die Eins kann schon am Ende des vorigen Taktes liegen. NO SPACE bedeutet, dass sich kein Anschlag verschieben ließ.'],
+['rhythm_song/pulled','!HOME REC PLAY','Bleib in der Szene. Zum Vergleichen halte HOME und tippe REC für das Original. Halte HOME und tippe PLAY für die neue Variante. Beide Patterns bleiben erhalten.'],
+['rhythm_song/drum','ALGO SEL SELECT','Wähle auf T1 zuerst die Kick. Wähle unter RHYTHM mit ALGO Son 32 und bestätige mit SEL. Snare und Hi-Hat bleiben auf ihren Plätzen. Im dritten Hörbeispiel spielen auch die Akkorde mit.'],
+['rhythm/chords','ALGO SEL SELECT','Nimm auf T3 zwei Akkord-Steps, etwa C E G und D F A. Probiere Son 23 wie im Bild. Für die Hörprobe verwende Am und C mit Stops. Jeder Akkord zählt als ein Anschlag.'],
+['rhythm_song/hook','ALGO SEL SELECT','Schreibe auf T5 nacheinander C5, A4, E5 und G4. Verwende RHYTHM und wähle Hook. Sind mehr Anschläge als Töne da, beginnt die Folge von vorn.'],
+['rhythm_song/rate','ALGO ARP K1 K2','Wähle eine freie Synth-Spur, zum Beispiel T6. Tippe ARP. Stelle K1 auf arp und K2 auf 1/8. So dauert die Figur zwei Takte.'],
+['rhythm_song/reply','SELECT K3 SAVE','Blättere mit SELECT zu Hold. Drehe K3 auf Reply. Halte A4, C5, E5 und G5. In den Pausen wartet der nächste Ton. Vergleiche mit Off und speichere mit SAVE im Testprojekt.']])
+data[3][2].push(['Akkordfolgen vergleichen','In einem leeren Testprojekt bei STOP. Alle Beispiele starten in C. Stelle MASTER zuerst leise.',
+['forms/standard','!HOME W2 EDIT K1 K2','Öffne mit HOME und W2 Harmony, dann mit EDIT die Bibliothek. Drehe K1 ganz nach rechts zu Forms. Wähle mit K2 Standard. K3 bleibt auf Orig. PRESETS wählt die Tonart.'],
+['forms/standard','W16 W9','Tippe W16 viermal mit Abstand. Höre Cmaj7, Am7, Dm7 und G7. Mit W9 füge die Folge der Kette hinzu.'],
+['forms/rag','K2 W16 W9','Drehe K2 einen Schritt auf Rag. Vergleiche wieder mit W16. Der Bass bleibt bei C, A, D, G. Höre, wie A7 und D7 weiterdrängen. Tippe W9 zum Anhängen.'],
+['forms/rag','W14 W15 PLAY','Mit W14 hörst du beide Folgen. W15 beendet die Harmonie. PLAY stoppt den Transport.'],
+['forms/minor','K2 K4 W13 SAVE','Wähle Minor 12. Stelle K4 auf Bar und starte mit W13. Zähle drei Gruppen zu je vier Takten. Zum Behalten tippe W9 und speichere mit SAVE.']])
+data[2][2].push(['Bass zur Kick','Drei Varianten mit demselben Beat. Nimm ein frisches Projekt mit 4/4 und REC aus. W1 ist die weiße Taste ganz links.',
+['pair/kick','ALGO SEQ B1 W1 W4 W7 W10 W15','Bereite T1 in Steps vor. Wähle die Kick mit B1 und setze Steps 1, 4, 7, 10 und 15. Snare mit B2 auf 5 und 13, Hi-Hat mit B3 auf 3 und 11. Das Bild zeigt das Ziel auf T2.'],
+['pair/kick','ALGO SEQ SEL SELECT','Wähle T2. Setze in WRITE zwei kurze Töne, A2 auf 1 und E3 auf 9. Lass alle Tasten los. Tippe SEL und drehe SELECT zu RHYTHM.'],
+['pair/kick','ALGO SEL PLAY','Wähle Kick mit ALGO und bestätige mit SEL. Drücke PLAY. Der Bass setzt auf jeder Kick ein, auch zwischen zwei Achteln. Höre zwei Takte.'],
+['pair/space','!HOME REC SEL SELECT ALGO','Mit HOME + REC zum Original. Warte beim Spielen auf den Wechsel. Öffne RHYTHM erneut, wähle Space und bestätige mit SEL. Nur die erste Kick pro halbem Takt bleibt als Bassanschlag.'],
+['pair/answer','!HOME REC SEL SELECT ALGO SAVE','Zurück mit HOME + REC. Wähle Answer und bestätige mit SEL. Der Bass antwortet eine Achtel später, wenn Kick und Snare Platz lassen. Eine Kick auf der Eins spielt er mit. SAVE behält die Varianten. Änderungen am Beat erfordern eine neue Variante.']],
+['Eine Melodie verzieren','Teste Figure mit kurzen Einzeltönen in C-Dur. Die Hörprobe spielt die Vorlage zwei Takte und danach die Variante zwei Takte.',
+['figure/line','ALGO SEQ W1 W5 W9 W13','Wähle T5. Setze in WRITE auf die Viertel 1, 5, 9 und 13 die Töne C5, E5, E5 und G5. Lass die Töne höchstens ein Achtel klingen.'],
+['figure/figure','SEL SELECT ALGO','Tippe SEL ohne gehaltene Taste und drehe SELECT zu RHYTHM. Wähle Figure mit ALGO. Zwischen zwei Zieltönen bleibt jeweils Platz für eine leichtere Note.'],
+['figure/result','SEL PLAY','Tippe SEL, dann PLAY. Höre C D E, dann E F E und schließlich E F G. Das F zwischen den beiden E kehrt zum Ausgangston zurück. Bei G bleibt Luft.'],
+['figure/result','!HOME REC PLAY SAVE','HOME + REC holt das Original, HOME + PLAY die Variante. Vergleiche. SAVE speichert. Bei NO FIGURE prüfe Skala, Notenlängen und freie Zwischenschritte.']])
+// Keep existing topic addresses. The course and the map share these exercises.
+const starts=[
+ ['beat','Beat','B1','B1','Teste die Kick auf B1. Probiere danach die Snare auf B2 und die Hi-Hat auf B3.','Auf T1 bist du im Drum-Raster. B1 wählt die Kick. W1 setzt den ersten Schlag.'],
+ ['bass','Bass','W3','B2','Spiele W3, dann W7. Probiere auch eine schwarze Taste. Die Skala kann zwei Tasten auf denselben Ton legen.','Auf T2 in PLAY hörst du beide Hände direkt. Einmal SEQ schaltet auf WRITE. Erst jetzt setzt W1 einen Step.'],
+ ['melody','Melody','W7','B5','Spiele W7, dann W9 und W10. Lass zwischen zwei Tönen eine Lücke. Die schwarzen Tasten spielen ebenfalls mit.','Auf T5 in PLAY kannst du improvisieren. Tippe SEQ zweimal für die Piano Roll und einmal für die Rückkehr.'],
+ ['harmony','Harmony','W2','W2','Tippe in C-Dur nacheinander W2, W5 und W1. Du hörst Dm, G und C. Hier spielen nur weiße Tasten, immer ein Akkord zugleich.','Oben steht S1 BUILD. Tippe W2 zum Vorhören. Halte W2 und tippe W9, wenn du Dm wirklich auf Platz 1 setzen möchtest.']
+]
+const entries=starts.map(([id,title,key,target,hear,land],i)=>[
+ title+' starten','Am Startbild. Erst die Farbe wählen, dann spielen. REC bleibt aus. Das Vorhören verändert dein Projekt nicht.',
+ ['walk/'+id,'K'+(i+1),'Drehe K'+(i+1)+' ein Stück. Unter dem Symbol für '+title+' siehst du jetzt den Weg ins Projekt. Warte noch mit HOME.'],
+ ['walk/'+id+'_key',key,hear+' Mit SEQ kommst du zurück zur Auswahl.'],
+ ['walk/'+id+'_go','HOME '+target,'Lass die Tasten los. Tippe HOME, danach die leuchtende Taste '+target+'. Du kannst HOME auch bis zum zweiten Tastendruck halten.'],
+ ['walk/'+id+'_in',['B1 W1','SEQ W1','SEQ','W2'][i],land]
+])
+data.push(['Start & HOME','#96ddff',[
+ ['Vier Einstiege','Wähle eine der vier Farben oder starte den Songkurs. Auf dem FM-1 drehst du den passenden Regler. Die Hörproben stammen aus dem Simulator.',
+ ['walk/menu','K1 K2 K3 K4','K1 für Drums, K2 für Bass, K3 für Melodie und K4 für Akkorde. Drehe zuerst einen Regler. Eine Spieltaste direkt in der Übersicht verlässt die Auswahl.'],
+ ['walk/beat_key','K1 B1','Probiere K1 und dann B1. Die Kick erklingt. Wechsle mit K2, K3 oder K4 den Klang, solange du noch am Start bist.'],
+ ['walk/menu','SEQ','Mit SEQ zurück zu den vier Symbolen. Noch einmal SEQ überspringt den Start. Im Projekt erreichst du die vier Wege über die HOME-Karte.']],
+ ...entries,
+ ['Welche Spur leuchtet?','Im Projekt. Zum Öffnen beide Hände von der Klaviatur nehmen. Die Helligkeit der schwarzen Tasten hilft dir bei der Spurwahl.',
+ ['home_lights/held','!HOME','Halte HOME allein, bis der Balken voll ist. Lass HOME los. Die Karte bleibt offen.'],
+ ['home_lights/demo','SELECT','B1 ist hell für die aktuelle Spur. B2, B5 und B6 leuchten hier mittel für Noten oder Automation. Leere oder stumme Spuren leuchten schwach. SELECT sucht Seiten.'],
+ ['home_lights/pair','K2','Drehe K2 erst nach dem Loslassen von HOME. Gibt es zwei Bassspuren, pulsieren ihre Tasten. T1 bleibt hier hell. Bei nur einem Treffer springst du direkt dorthin.'],
+ ['walk/bass_in','B2','Tippe B2 für T2. Ohne offene Karte geht auch HOME halten und B2 tippen. B1 bis B8 wählen feste Spuren, unabhängig von der Rolle. HOME mit W1 führt zurück.']],
+ ['Rolle und Klang','Eine Rolle grenzt die Klangsuche der Spur im Projekt ein. Ein Wechsel des Presets kann auch die Engine wechseln.',
+ ['roles/role_bass','!HOME W4','Gehe auf T2. Halte HOME und tippe W4 für die Klangsuche. PRESETS blättert durch die Rolle Bass.'],
+ ['roles/role_inside','!EDIT PRESETS','Halte EDIT und drehe PRESETS, um nur Klänge der aktuellen Engine zu vergleichen.'],
+ ['roles/role_chords','K1 PRESETS','Mit K1 wechselst du etwa zu Chords. Spiele einen Ton und drehe PRESETS zum Vergleichen. HOME bricht ab, SEL übernimmt die Wahl. Speichere das Projekt für den nächsten Start.']]
+]])
+const build=[
+ ['walk/harmony_in','!HOME W2','Falls BUILD schon offen ist, bleib hier. Sonst halte HOME und tippe W2. Lass beide los. Prüfe oben S1 BUILD und unten C, Major, Orig und Bar. Bei Bedarf mit K1 bis K4 einstellen.'],
+ ['walk/hear','W2','Tippe W2 ohne HOME. Du hörst die zweite Stufe Dm. Lass los. Die acht Plätze rechts auf der Klaviatur sind noch leer.'],
+ ['walk/dm','!W2 W9','Halte W2, tippe W9 und lass los. Dm steht auf Platz 1. SAVE leuchtet für die Änderung. Die Folge gehört bereits zur aktiven Scene.'],
+ ['walk/g','!W5 W10','Halte W5 und tippe W10. Hörst du, wie G nach einer Auflösung verlangt?'],
+ ['walk/c','!W1 W11','Halte W1 und tippe W11. Jetzt steht C auf Platz 3. Du hast die Stufen ii – V – I gebaut.'],
+ ['walk/run','PLAY','Tippe PLAY. Auf der ersten Eins siehst du Dm gelb. Zähle vier Schläge. Im Hörbeispiel kannst du jeden Takt einzeln anspringen.'],
+ ['walk/second','','Auf der nächsten Eins leuchtet G am zweiten Platz. Lass die Folge laufen.'],
+ ['walk/third','PLAY','Im dritten Takt löst sich G nach C auf. Stoppe danach mit PLAY. Speichere dein Übungsprojekt über SAVE, wenn du die Folge behalten möchtest.']
+]
+data.push(['Harmony Build','#ff945a',[
+ ['Dm → G → C','Nimm ein leeres Übungsprojekt in C-Dur mit hörbarer T4. REC aus. Jede Stufe dauert einen Takt. Die obere Zeile zeigt immer das Schreibziel.',...build],
+ ['Ändern und Undo','Beginne mit Dm, G und C in S1. Beim Vorhören wählst du nur einen Platz. Eine leere Stelle lässt die übrigen Akkorde an ihrem Platz.',
+ ['walk/slot','W10','Tippe W10 allein. G erklingt und sein Platz wird unterstrichen. Um direkt zu ersetzen, halte die neue Stufe und tippe den Platz.'],
+ ['walk/hole','!HOME W5','Halte HOME und tippe W5. Der ausgewählte Platz ist jetzt leer. C steht weiterhin auf Platz 3.'],
+ ['walk/undo','!HOME REC','Halte HOME und tippe REC. G ist zurück. HOME mit PLAY wiederholt die Löschung. Während der Wiedergabe greifen Änderungen am Taktwechsel.'],
+ ['walk/add','W5 SEL','Lösche Platz 2 wie eben noch einmal. Tippe W5 für G, lass los und tippe SEL. So füllst du den ersten freien Platz.']],
+ ['Eigene Folge in S2','S1 enthält Dm, G und C. S2 muss für dieses Beispiel frei sein. Stoppe die Wiedergabe. Bei laufendem Song gilt immer die aktive Scene, auch wenn die nächste schon vorgemerkt ist.',
+ ['walk/s2','HOME W2','Tippe HOME kurz für Arrange. Tippe W2 allein für S2. Sobald S2 aktiv ist, öffne mit HOME und W2 wieder Build. Die neue Scene hat die Folge übernommen.'],
+ ['walk/am','!W6 W9','Halte W6 und tippe W9. Aus Dm wird Am. Starte mit PLAY und höre Am, G, C. Stoppe wieder.'],
+ ['walk/s1','HOME W1','Tippe HOME für Arrange und danach W1 allein für S1. Öffne mit HOME und W2 Build. In S1 steht immer noch Dm, G, C.']],
+ ['Wer folgt dem Akkord?','Die Scene gibt den Akkord vor. Der Conductor verwendet ihn, solange die Folge läuft. Das vorhandene COND-Pattern bleibt erhalten.',
+ ['walk/run','PLAY','Starte deine Folge in Build. T4 spielt ab Werk die Akkorde. Das ist eine eigene Stimme. Auch ohne Noten im Pattern kannst du sie hören.'],
+ ['walk/cond','SELECT','Drehe SELECT von Harmony vier Schritte nach links zum Conductor. Du siehst beim ersten Akkord Dm mit D, F und A. Die Zahlen darunter zeigen, welche Spuren folgen.'],
+ ['home/route','!HOME GLO','Öffne das Routing mit HOME und GLO. Stelle Follow für die gewünschten Spuren ein. Off lässt Noten stehen, Transpose verschiebt sie zusammen, Diatonic erhält die Stufen. Harmony sucht Akkordtöne, Degree verteilt Stufen auf Akkordtöne. Drums bleiben unabhängig.'],
+ ['band/band','!HOME W3','HOME mit W3 öffnet Band. K1 auf T2 ergänzt einen Grundtonbass. Hast du bereits eine Basslinie, lass K1 auf off.']],
+ ['Build oder Kette?','Für eine einzelne Scene reicht Build. Die Bibliothek und die Projektkette erreichst du mit EDIT. Dieselben weißen Tasten haben dort andere Aufgaben.',
+ ['walk/c','!HOME W2','In BUILD gehört W9 zum ersten Platz. Eine eigene Scene-Folge hat Vorrang vor dem Band-Link. Ist die Folge leer, kann der Link wieder greifen.'],
+ ['walk/library','EDIT','Tippe EDIT. Unten stehen jetzt STYLE und MOVE. Erst hier hängt W9 eine Kopie an die Projektkette an. Du kannst bis zu acht Folgen verketten.'],
+ ['harmony/chain','W13 W14 W15','W13 startet die gewählte Folge, W14 die ganze Kette. Diese Starts haben Vorrang. W15 beendet die Harmonie. Zum Üben der Bibliothek öffne „Kadenzen spielen“.']]
+]])
+data.push(['Kopieren & Co.','#e6d1ff',[
+ ['Raster kopieren','Im Beispiel ist T2 auf 32 Steps eingestellt. Die ersten 16 enthalten eine Note. Die Locks am Ziel bleiben erhalten.',
+ ['quick_edit/copy','!HOME B9','Halte HOME und tippe B9. COPIED nennt die Spur und den Bereich. Die Zwischenablage merkt sich die Noten zum Zeitpunkt des Kopierens.'],
+ ['quick_edit/paste','!HOME B10','Gehe in WRITE mit OCT+ zum zweiten Raster. Halte HOME und tippe B10. Lies oben das Ziel 17–32. Vergleiche OLD und NEW.'],
+ ['quick_edit/paste','SEL HOME','SEL übernimmt die Noten, HOME bricht ab. Mit HOME und REC kannst du die bestätigte Änderung zurücknehmen.']],
+ ['Duplizieren','Prüfe vor dem Bestätigen immer das Ziel. Ein vorhandener Abschnitt kann überschrieben werden.',
+ ['quick_edit/dup','!HOME B11','Halte HOME und tippe B11. DUP zeigt das nächste Raster als Ziel. Am Ende eines vollen Patterns mit 256 Steps ist dafür kein Platz.'],
+ ['quick_edit/dup','SEL','Bestätige mit SEL. Für nur einen Step in WRITE halte zuerst den Step, dann HOME und tippe B11. Der nächste Step ist das Ziel.']],
+ ['Nur die Hi-Hat löschen','Auf T1 betrifft die Änderung die ausgewählte Drum-Zeile im sichtbaren Raster. Die Kick bleibt erhalten.',
+ ['quick_edit/hats','B3 !HOME B11','Wähle B3 für Hat. HOME mit B11 zeigt die Kopie der Hat im nächsten Raster. Prüfe das Ziel und bestätige mit SEL.'],
+ ['quick_edit/clear','!HOME W5','Im Zielraster mit ausgewählter Hat halte HOME und tippe W5. CLEAR zeigt die betroffene Zeile. SEL löscht, HOME bricht ab. HOME mit REC holt sie zurück.']],
+ ['Scene kopieren','Auf Arrange kopierst du Einstellungen und Pattern-Verweise. Änderungen an gemeinsam benutzten Patterns hörst du in beiden Scenes. Die Build-Folgen kannst du getrennt ändern.',
+ ['quick_edit/scene','!HOME B9','Wähle S1 auf Arrange und kopiere sie mit HOME und B9. Tippe W2 allein für die Ziel-Scene.'],
+ ['quick_edit/scene','!HOME B10','Halte HOME und tippe B10. Prüfe FROM S1 und das Ziel S2. SEL bestätigt. HOME mit REC nimmt die Änderung zurück.']]
+]])
+course.push(['Harmony','Bonus nach dem Finale. Sichere zuerst deinen Song über SAVE. Beginne für diese Übung in einem separaten leeren Projekt in C-Dur. T4 spielt die Akkorde. REC bleibt aus.',...build])
 const shots=IMAGES
 const $=id=>document.getElementById(id),el=(p,t,f)=>{let b=document.createElement('button');b.innerHTML=t;b.onclick=f;$(p).append(b);return b}
 let [g,j,m]=[0,0,0],controls={}
@@ -335,19 +483,26 @@ const caps=CAP_COLORS, homePixels=HOME_PIXELS.concat(LOCK_PIXELS), drumPixels=DR
 const sections='FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC'.split(' ')
 const homeKeys=['W1','W2','W3','W4'], homePanel=sections.concat(homeKeys,'lock')
 const groupIcon=['HOME','D1','SEQ','ARP','EDIT','FX','GLO']
-const goalIcon=[['HOME','SEQ','REC','GLO','W1'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ','W4','K1'],['ARP','K4','ARP','ARP','W2','W2','W2','W3','W3'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO','FX'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
+const goalIcon=[['HOME','SEQ','REC','GLO','W1'],['D3','D2','K1'],['SEQ','SEQ','ARP','SEQ','W4','K1','SEQ','D1','SEQ'],['ARP','K4','ARP','ARP','W2','W2','W2','W3','W3','W2'],['EDIT','SEL','LFO','EDIT'],['HOME','FX','GLO','SEQ','GLO','FX'],['D1','SEQ','ARP','ARP','ENV','SEL','HOME','FX']]
+groupIcon.push('R1','R4','W1')
+goalIcon[6].push('R4')
+goalIcon.push(['HOME','R1','R2','R3','R4','HOME','W4'],['R4','REC','HOME','SEL','EDIT'],['M9','M11','bin','HOME'])
 function ink(k){
+ if(k.startsWith('R')&&k.length===2)return caps[k[1]-1]
  const n=sections.indexOf(k)
  if(/^K[1-4]$/.test(k))return caps[k[1]-1]
  if(homeKeys.includes(k))return caps[2]
  return n<0?'#edf3ee':caps[0]
 }
 function pic(k){
- let rows=k.startsWith('D')?drumPixels[Number(k.slice(1))-1]:homePixels[homePanel.indexOf(k)],w=k.startsWith('D')?9:7
+ // Same rectangles as bin_icon in app/shroom_home.c.
+ if(k==='bin')return '<svg class="glyph" aria-hidden="true" viewBox="0 0 13 14" fill="currentColor"><path fill-rule="evenodd" d="M4 0h5v2H4z M0 2h13v2H0z M1 5h11v9H1z M3 6h1v6H3z M6 6h1v6H6z M9 6h1v6H9z"/></svg>'
+ const role=/^R[1-4]$/.test(k)
+ let rows=k.startsWith('M')?upperMarks[Number(k.slice(1))-1]:role?startPixels[k[1]-1]:k.startsWith('D')?drumPixels[Number(k.slice(1))-1]:homePixels[homePanel.indexOf(k)],w=role?13:k.startsWith('D')?9:7
  if(!rows)return ''
  let path=''
- rows.forEach((v,y)=>{for(let x=0;x<w;x++)if(v&(1<<(w-x-1)))path+='M'+(x+(9-w)/2)+' '+y+'h1v1h-1Z'})
- return '<svg class="glyph" aria-hidden="true" viewBox="0 0 9 7" fill="currentColor"><path d="'+path+'"/></svg>'
+ rows.forEach((v,y)=>{for(let x=0;x<w;x++)if(v&(1<<(w-x-1)))path+='M'+(x+((role?13:9)-w)/2)+' '+y+'h1v1h-1Z'})
+ return '<svg class="glyph" aria-hidden="true" viewBox="0 0 '+(role?'13 13':'9 7')+'"  fill="currentColor"><path d="'+path+'"/></svg>'
 }
 function symbol(k){
  const body=k.startsWith('K')?'<span class="dial">'+k+'</span>':pic(k)
@@ -357,12 +512,12 @@ function marks(k){return '<span class="dots" aria-hidden="true">'+'<em></em>'.re
 function tags(text,ks='',focus){
  const keys=ks.split(' ')
  return text.replace(/\b(HOME|W\d+|B\d+|K[1-4]|ALGO|SELECT|PRESETS|SEQ|ARP|GLO|PLAY|WRITE|FX|EDIT|REC|SAVE|SEL|ENV|LFO|Kick|Snare|Hat|T[1-8])\b/g,k=>{
-  if(k==='B4')return '<span class="pitch">B4</span>'
+  if(k==='B4'&&!keys.includes('B4'))return '<span class="pitch">B4</span>'
   if(['Kick','Snare','Hat'].includes(k))return pic('D'+({Kick:1,Snare:2,Hat:3}[k]))+' '+k
   if(k==='WRITE'||(k==='PLAY'&&!keys.includes('PLAY')))return '<span class="mode" style="background:'+caps[k==='PLAY'?0:3]+'">'+k+'</span>'
   const dial=/^K\d/.test(k),white=/^W\d/.test(k),black=/^B\d/.test(k),track=/^T\d/.test(k)
   const cls=dial?'kn':white?'ivory':black?'ebony':track?'track':sections.includes(k)?'section':'encoder'
-  let body=dial?marks(k):k==='PLAY'?'▶ ':k==='REC'?'● ':white&&!focus&&!keys.includes('!HOME')?'':pic(k)
+  let body=keys.includes('!HOME')&&k==='W5'?pic('bin'):keys.includes('!HOME')&&black?pic('M'+k.slice(1)):dial?marks(k):k==='PLAY'?'▶ ':k==='REC'?'● ':white&&!focus&&!keys.includes('!HOME')?'':pic(k)
   const tone=k==='PLAY'?'#78f6b8':k==='REC'?'#ff8b89':ink(k)
   return '<span class="key '+cls+(keys.includes('!'+k)?' pressed':'')+'" style="--ink:'+tone+'">'+body+k+'</span>'
  })
@@ -387,6 +542,49 @@ sections.forEach(t=>{
 })
 for(let n=1;n<=16;n++)cap('board','W'+n)
 ;[1,2,3,5,6,8,9,10,12,13,15].forEach((n,i)=>cap('board','B'+(i+1),'bl').style.left=(n*6.25-2.35)+'%')
+const startPixels=START_PIXELS, upperMarks=MARK_PIXELS
+const previews=starts.map(([id])=>$('sound-'+id))
+starts.forEach(([,title],i)=>{
+ const k='K'+(i+1)
+ const b=el('starts',pic('R'+(i+1))+'<span>'+k+' '+title.toUpperCase()+'</span>'+marks(k),()=>g===6?explore(7,i+1):jump(7,i+1,0,true))
+ b.style.setProperty('--role',caps[i])
+})
+const demo=$('builderSound')
+;['ii · Dm','V · G','I · C'].forEach((t,i)=>el('builderChoices',t,()=>{
+ demo.currentTime=2*i
+ demo.play().catch(()=>{})
+}))
+function followDemo(){
+ const pos=Math.min(2,Math.floor(demo.currentTime/2))
+ Array.from($('builderChoices').children).forEach((b,i)=>b.classList.toggle('on',i===pos&&!demo.paused))
+}
+demo.ontimeupdate=demo.onpause=demo.onplay=followDemo
+function illustrate(step){
+ const im=step[0]
+ const preview=starts.findIndex(([id])=>im==='walk/'+id||im==='walk/'+id+'_key')
+ const button=$('tryNote')
+ button.hidden=preview<0
+ previews.forEach(a=>a.pause())
+ if(preview>=0){
+  const [,title,key]=starts[preview],clip=previews[preview]
+  $('device').append(button)
+  button.textContent='▶  '+title+' · '+key+' anhören'
+  button.onclick=()=>{clip.currentTime=0;clip.play().catch(()=>{})}
+ }
+ const builder=im==='walk/harmony_in'||(im.startsWith('walk/')&&!starts.some(([id])=>im.startsWith('walk/'+id))&&!['walk/menu','walk/library'].includes(im))
+ $('builderDemo').hidden=!builder
+ if(builder)$('device').append($('builderDemo'))
+ else demo.pause()
+ controls.SAVE.classList.toggle('pending',builder&&!['walk/hear','walk/harmony_in'].includes(im))
+ const card=im.startsWith('home_lights/'),pair=im==='home_lights/pair'
+ for(let n=1;n<=8;n++){
+  const b=controls['B'+n]
+  b.classList.remove('litCurrent','litDim','litMid','invite')
+  if(card)b.classList.add(n===1?'litCurrent':pair?([2,3].includes(n)?'invite':'litDim'):[2,5,6].includes(n)?'litMid':'litDim')
+ }
+ controls.W2.classList.remove('invite')
+ if(im.endsWith('_go'))controls[step[1].split(' ')[1]].classList.add('invite')
+}
 let mapGroup=0, trail=[]
 function drawMap(a){
  mapGroup=a
@@ -409,22 +607,30 @@ function drawMap(a){
 }
 const topics=[[1,10,3],[10,12,2],[20,22,40],[30,31,32],[43,41,42],[53,51,52]]
 const stations=[[10,12,2],[22,20,3],[30,31,32],[33,31,40],[40,31,42],[22,41,43],[50,53,2],[51,52,53]]
+topics.push([], [71,72,73,74], [80,81,82,83], [90,91,92,93])
+stations.push([81,82,83,84])
 function paths(id,a,b,d){
  let [im,buttons]=data[a][2][b][d+2],list=a===6?stations[b]:topics[a]
  const neighbors={
-  0:[4,1,3,40],1:[23,10,22,4],2:[0,1,11],3:[20,22,10],4:[40,34,37,0],
-  10:[11,3,12],11:[10,12,2,54],12:[53,50,11],
-  20:[24,23,22,3],21:[24,23,22,20],24:[25,21,37,43],25:[24,43,37,40],22:[23,31,20],23:[22,21,30],
-  30:[31,32,33,34],31:[30,32,33],32:[41,31,30],33:[34,31,30,40],34:[35,37,36,4],35:[36,38,34],36:[38,37,34,35],37:[38,34,35,4],38:[35,37,53],
+  70:[71,72,73,74],71:[11,10,92,75],72:[20,21,25,76],73:[28,26,22,76],74:[80,81,83,84],75:[76,0,90,80],76:[25,72,73,75],
+  80:[81,82,83,84],81:[80,82,2,84],82:[93,83,84,38],83:[37,3,80,84],84:[34,35,36,38],
+  90:[91,92,93,2],91:[90,92,93,2],92:[11,90,91,2],93:[82,50,90,2],
+  0:[75,4,1,80],1:[23,10,22,4],2:[0,1,11],3:[20,22,10],4:[40,34,37,0],
+  10:[11,27,3,12],11:[10,12,2,54],12:[53,50,11],
+  20:[24,23,22,3],21:[24,23,22,20],24:[27,26,25,21],26:[27,28,39,22],27:[26,24,10,39],28:[26,39,30,22],25:[24,43,37,40],22:[26,23,31,20],23:[22,21,30],
+  30:[31,32,33,34],31:[30,32,33],32:[41,31,30],33:[34,31,30,40],34:[35,39,37,36],39:[34,26,37,35],35:[36,38,34],36:[38,37,34,35],37:[38,34,35,4],38:[35,37,53],
   40:[25,43,4,42,33],41:[32,3,20],42:[40,54,11],43:[40,2,1],
   50:[53,54,51],51:[55,52,53,54],52:[51,50,53],53:[38,50,51,54],54:[50,51,42],55:[34,38,51]
  }
  let related=a===6?[]:[...neighbors[a*10+b]]
  if(im==='nav/nav_map'||im==='nav/nav_hold')related=[0,4,34,37,3]
- if(im==='nav/nav_move'||im==='nav/nav_harmony')related=[34,35,37,36]
+ if(im==='nav/nav_move'||im==='nav/nav_harmony')related=[80,84,34,37]
  if(im==='nav/nav_band'||im==='nav/nav_bass')related=[37,38,53,34]
  if(a===6&&[2,4].includes(b))related.push(...(buttons.includes('K4')?[31,33]:[30,32]))
- if(a===6&&b===2)related.push(34)
+ if(a===6&&[2,4].includes(b))related.unshift(80,83)
+ if(a===6&&b===0)related.unshift(...(d<4?[71,75]:[92,90]))
+ if(a===6&&b===6)related.unshift(82,93)
+ if(a===6&&b===8)related.push(...stations[8])
  if(a===6&&b===1)related.unshift(24,25)
  if(a===6&&[1,5].includes(b))related.push(23,22)
  if(a===6&&b===6)related.push(54,50)
@@ -446,6 +652,19 @@ function paths(id,a,b,d){
  }
 }
 function light(step){
+ illustrate(step)
+ const rhythm=step[0].startsWith('rhythm')
+ $('rhythmDemo').hidden=!rhythm
+ if(rhythm)$('device').append($('rhythmDemo'))
+ else $('rhythmSound').pause()
+ const pair=step[0].startsWith('pair/')
+ $('pairDemo').hidden=!pair
+ if(pair)$('device').append($('pairDemo'))
+ else $('pairSound').pause()
+ const figure=step[0].startsWith('figure/')
+ $('figureDemo').hidden=!figure
+ if(figure)$('device').append($('figureDemo'))
+ else $('figureSound').pause()
  const bass=step[0].startsWith('bass/')
  $('bassDemo').hidden=!bass
  if(bass)$('device').append($('bassDemo'))
@@ -458,11 +677,14 @@ function light(step){
  $('cadence').hidden=!harmony
  if(harmony)$('device').append($('cadence'))
  else $('changes').pause()
- const kit=['pads','start','beat'].includes(step[0])
- for(let i=1;i<=11;i++)controls['B'+i].innerHTML=(kit?pic('D'+i):'')+'<span>B'+i+'</span>'
+ const card=step[0].startsWith('home_lights/')
+ const editGrip=step[1].includes('!HOME')&&step[0].startsWith('quick_edit/')
+ const kit=['walk/beat','walk/beat_key','walk/beat_in','quick_edit/hats','quick_edit/clear','pads','start','beat'].includes(step[0])
+ for(let i=1;i<=11;i++)controls['B'+i].innerHTML=(card||editGrip&&i>8?pic('M'+i):kit?pic('D'+i):'')+'<span>B'+i+'</span>'
  // The four navigation symbols belong to HOME, never to plain notes or steps.
  const focus=step[3],keys=step[1].split(' ')
- const firstMap=['home/home','nav/nav_hold','nav/nav_map','bass/map'].includes(step[0])
+ controls.W5.innerHTML=(card||keys.includes('!HOME')&&keys.includes('W5')?pic('bin'):'')+'<span>W5</span>'
+ const firstMap=card||['home/home','nav/nav_hold','nav/nav_map','bass/map'].includes(step[0])
  for(const k of homeKeys){
   const mapped=firstMap||k===focus||(keys.includes('!HOME')&&keys.includes(k))
   const glyph=firstMap&&k==='W1'?'lock':k
@@ -472,7 +694,7 @@ function light(step){
 
  $('shot').src=$('big').src=shots[step[0]]
  Object.values(controls).forEach(i=>i.classList.remove('hit','hold'))
- for(let k of step[1].split(' ')){
+ for(let k of keys.filter(Boolean)){
   let i=controls[k.replace('!','')]
   i.classList.add('hit')
   if(k.startsWith('!'))i.classList.add('hold')
@@ -516,7 +738,8 @@ $('fork').onclose=()=>{
 function selector(id,fn){
  let box=$(id)
  box.add(new Option('Anderes Thema wählen …',''))
- data.slice(0,6).forEach(([name,c,items],a)=>{
+ data.forEach(([name,c,items],a)=>{
+ if(a===6)return
  let group=document.createElement('optgroup');group.label=name
  items.forEach(([title],b)=>group.append(new Option(title,a*10+b)))
  box.append(group)
@@ -535,18 +758,19 @@ function render(){
 let [group,col,items]=data[g],[title,note,...steps]=items[j],step=steps[m]
 document.body.style.setProperty('--a',col)
 $('groups').innerHTML=$('goals').innerHTML=$('steps').innerHTML=''
+Array.from($('starts').children).forEach((b,i)=>b.classList.toggle('chosen',g===7&&j===i+1))
 drawMap(g);paths('related',g,j,m)
 $('heading').textContent=title;$('label').textContent='02　/　'+group.toUpperCase();$('note').innerHTML=tags(note)
 $('shot').src=$('big').src=shots[step[0]];$('shot').alt='FM-1 · '+title+' · Beispiel '+(m+1)
 light(step)
-steps.forEach(([im,ks,t,focus],i)=>{let b=el('steps','<b>0'+(i+1)+'</b><span>'+tags(t,ks,focus)+'</span>',()=>jump(g,j,i));if(i==m)b.className='now'})
+steps.forEach(([im,ks,t,focus],i)=>{let b=el('steps','<b>'+String(i+1).padStart(2,'0')+'</b><span>'+tags(t,ks,focus)+'</span>',()=>jump(g,j,i));if(i==m)b.className='now'})
 footer(steps);connect()}
 $('back').onclick=()=>$('map').scrollIntoView()
 $('screen').onclick=()=>$('zoom').showModal();$('close').onclick=()=>$('zoom').close()
 window.onresize=connect;window.onkeydown=e=>{if(e.target.matches('select,audio')||$('zoom').open)return
 if($('fork').open){if(e.key=='ArrowRight')$('forward').click();if(e.key=='ArrowLeft')$('earlier').click();return}
 {if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('prev').click()}}
-const key='shroom-course-423',total=course.reduce((n,w)=>n+w.length-2,0)
+const key='shroom-course-443',total=course.reduce((n,w)=>n+w.length-2,0)
 let done=new Set()
 try{done=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 const sid=(a,b)=>a+'-'+b
@@ -567,8 +791,20 @@ $('song').ontimeupdate=()=>Array.from($('listen').children).forEach((b,i)=>b.cla
  const a=$('bassSound');a.currentTime=i*4;a.play().catch(()=>{})
 }))
 $('bassSound').ontimeupdate=()=>Array.from($('bassChoices').children).forEach((b,i)=>b.classList.toggle('on',Math.floor($('bassSound').currentTime/4)===i))
-const players=['song','changes','bandSound','bassSound'].map($)
-players.forEach(a=>a.onplay=()=>players.forEach(b=>{if(a!==b)b.pause()}))
+;['1 · Gerade','3 · Pull','5 · Kick + Akkorde','7 · Hook','9 · Reply'].forEach((name,i)=>el('rhythmChoices',name,()=>{
+ const a=$('rhythmSound');a.currentTime=i*4;a.play().catch(()=>{})
+}))
+$('rhythmSound').ontimeupdate=()=>Array.from($('rhythmChoices').children).forEach((b,i)=>b.classList.toggle('on',Math.floor($('rhythmSound').currentTime/4)===i))
+;['1 · Kick','3 · Space','5 · Answer'].forEach((name,i)=>el('pairChoices',name,()=>{
+ const a=$('pairSound');a.currentTime=i*4;a.play().catch(()=>{})
+}))
+$('pairSound').ontimeupdate=()=>Array.from($('pairChoices').children).forEach((b,i)=>b.classList.toggle('on',Math.floor($('pairSound').currentTime/4)===i))
+;['1 · Zieltöne','3 · Figure'].forEach((name,i)=>el('figureChoices',name,()=>{
+ const a=$('figureSound');a.currentTime=i*4;a.play().catch(()=>{})
+}))
+$('figureSound').ontimeupdate=()=>Array.from($('figureChoices').children).forEach((b,i)=>b.classList.toggle('on',Math.floor($('figureSound').currentTime/4)===i))
+const players=['figureSound','pairSound','song','changes','bandSound','bassSound','rhythmSound','builderSound'].map($).concat(previews)
+players.forEach(a=>a.addEventListener('play',()=>players.forEach(b=>{if(a!==b)b.pause()})))
 function progress(){
  $('meter').max=total;$('meter').value=done.size
  $('count').textContent=done.size+' / '+total
@@ -599,6 +835,6 @@ function footer(steps){
 }
 if(location.protocol==='file:')$('download').hidden=true
 $('showall').onclick=()=>{let open=$('steps').classList.toggle('open');$('showall').textContent=open?'Nur aktuellen Schritt anzeigen':'Alle Schritte anzeigen'}
-function load(){if($('fork').open)$('fork').close();let [a,b,d]=location.hash.slice(1).split('-').map(Number);if([a,b,d].every(Number.isInteger)&&data[a]?.[2]?.[b]?.[d+2]&&d>=0){[g,j,m]=[a,b,d];if(innerWidth<=980)requestAnimationFrame(()=>$('guide').scrollIntoView())}else [g,j,m]=[0,0,0];render()}
+function load(){if($('fork').open)$('fork').close();let [a,b,d]=location.hash.slice(1).split('-').map(Number);if([a,b,d].every(Number.isInteger)&&data[a]?.[2]?.[b]?.[d+2]&&d>=0){[g,j,m]=[a,b,d];if(innerWidth<=980)requestAnimationFrame(()=>$('guide').scrollIntoView())}else [g,j,m]=[7,0,0];render()}
 window.onhashchange=()=>{if(location.hash!='#'+[g,j,m].join('-'))load()};load()
 </script></html>
