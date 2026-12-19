@@ -5,7 +5,7 @@
 | **Status** | offen (0.4.43 A ist auf `shroom-next`, 11.896 B frei) |
 | **Von** | Claude, 2026-12-18, überarbeitet 2026-12-19 nach HeiaHs Vorgaben |
 | **Umsetzung** | Codex (Implementierung und Speichermessung) · Review: Claude · Gerätetest: HeiaH |
-| **Basis** | `shroom-next` @ `7842dd9` (0.4.43 A) |
+| **Basis** | `shroom-next` @ `8cc2b09` (0.4.43 A + Griff-Befund) |
 | **Branch** | |
 | **Version** | 0.4.44 |
 | **Priorität** | hoch |
@@ -46,7 +46,8 @@ Langfristiges Ziel (HeiaH): mit einer Hand einen harmonisch zusammenhängenden S
 
 - `seq_chord()` in `app/seq/seq.h` ist schon die gemeinsame Quelle: `hm.word` (Builder-Folge pro Scene oder Projektkette läuft) vor `brain_chord` (COND-Pattern, Follow-Quelle, Tasten). Tartan (`app/engine.c`) und die COND-Seite (`draw_brain` in `app/pages.c`) lesen sie bereits.
 - Der Builder speichert pro Scene eine eigene Folge (`HS01`) **über** dem COND, keine nativen COND-Patterns. Das bleibt so.
-- Strum und Arp-Chords bauen Akkorde über `chord_at()` (`app/seq/seq.c`) aus einer Form plus Tonart und Skala des Conductors, **nicht** aus dem aktuellen Akkord. CHORD LEARN setzt dafür `player_t.grip` / `grip_mode` (1 = diatonisch, 2 = chromatisch; `app/shroom_nav.c`, LEARN-Seite in `app/pages.c`). Laut Kommentar in `seq.h` ist `grip` „session only“.
+- Strum und Arp-Chords bauen Akkorde über `chord_at()` (`app/seq/seq.c`) aus einer Form plus Tonart und Skala des Conductors, **nicht** aus dem aktuellen Akkord. CHORD LEARN setzt dafür `player_t.grip` / `grip_mode` (1 = diatonisch, 2 = chromatisch; `app/shroom_nav.c`, LEARN-Seite in `app/pages.c`).
+- **Befund (Codex/HeiaH, [8cc2b09](https://github.com/HeiaH/HeiaH-Shroom/commit/8cc2b09b4eb5f01be3b79c9e595ee61942cd2dba), von Claude nachgeprüft):** Gelernte Griffe werden **nicht gespeichert**. `app/ui.c:5952` setzt beim Laden und Anlegen `grip_mode` und `grip_n` auf allen Spuren auf 0. SAVE lässt den Griff aktiv, schreibt ihn aber nicht. Nach erneutem Laden, Projektwechsel oder Neustart bleibt nur der Grundton. Ausdrücklich gesetzte mehrstimmige Steps bleiben. `tests/host/shroom_grip_load.xy` belegt das und ist in `tests/run_tests.sh` (Claude: lokal grün auf 7842dd9 + 8cc2b09). Die Anzeige SAVED in CHORD LEARN ist irreführend.
 - **Befund HeiaH:** Die Builder-Vorschau endet beim Loslassen und beim Seitenwechsel (`build_off()` in `app/shroom_harmony_ui.c`; `HM_PREVIEW` in `app/seq/harmony.c` setzt `hm.word` nur für etwa eine Sekunde und löscht ihn in `hm_end`). Für das Vorhören fehlt also ein eigener temporärer Akkordspeicher.
 
 **Upstream LOOM-8** (Stand [81f2464](https://github.com/charlesvestal/fm1-loom/tree/81f24644015526bfcb0129998bab790eb89d9809)):
@@ -78,18 +79,25 @@ Reihenfolge = Priorität. Zuerst ein **Messbuild**, danach jede Erweiterung einz
 1. **AUTO** für STRUM (571e292 auf `seq_chord()` statt `brain_chord`) mit Einfingerbedienung: eine Taste spielt den aktuellen Akkord. Danach dieselbe Quelle für ARP mit Chords und CHORD.
 2. **Spurübergreifendes Vorhören bei gestopptem Transport.** Neuer temporärer Referenzakkord (z. B. `hm.ref`): Eine im Builder angespielte Stufe setzt ihn. Der Klang verstummt beim Loslassen, die **harmonische Referenz bleibt** über Spur- und Seitenwechsel. `seq_chord()` liefert ihn, solange der Transport steht und keine Folge läuft. Beispiel: Builder Dm antippen, zu T7 wechseln, Taste halten: Arpeggio über Dm. Builder G7 antippen: dieselbe Figur über G7. Keine Aufnahme, keine Patternänderung, kein Undo-Schritt, kein SAVE-Licht. Regeln festlegen und im Ergebnis beschreiben: Was löscht die Referenz (PLAY? Builder verlassen? Projektwechsel)? Was zeigt das Display?
 3. **Akkordname und Tonart im Display** (81f2464, auf `seq_chord()`), auch für die Vorhör-Referenz. Die Builder-Anzeige aus 0.4.42 darin aufgehen lassen, nicht doppelt halten.
-4. **SCALE, FIXED, LEARN** als auswählbare Quellen neben AUTO. CHORD LEARN vollständig erhalten. Prüfen und berichten, ob gelernte Formen mit dem Projekt gespeichert werden (`grip` ist laut Kommentar nur für die Sitzung). Keine Formatänderung ohne Rückfrage.
-5. **Melodiespuren:** Skalenlicht auf den Tasten als Orientierung (vorhandene Lichtsprache: dim/mid/bright). Chromatisches Spielen bleibt möglich, keine Zwangsquantisierung in AUTO.
-6. **Anbindungsregel** als Kommentar an `seq_chord()` und als Zeile in `docs/CLAUDE-CODEX.md`: Neue Conductor-Funktionen lesen `seq_chord()`, nie `brain_chord` direkt.
-7. **Gemeinsamer Test:** Builder-Folge pro Scene, manuelles COND-Pattern, Projektkette, Follow-Quelle, Vorhören. Alle Spieler und die Kopfzeile hören denselben Akkord.
+4. **SCALE, FIXED, LEARN** als auswählbare Quellen neben AUTO. CHORD LEARN vollständig erhalten. Anzeige SAVED → ACTIVE (Codex' Vorschlag), solange sie nur den Sitzungszustand meint.
+5. **Dauerhafte Speicherung (HeiaH, 19.12.).** Quelle (AUTO/SCALE/FIXED/LEARN) und gelernte Form pro Spur im Projekt speichern. Die Vorhör-Referenz bleibt temporär und wird nie gespeichert.
+   - **Eine einzige versionierte Formaterweiterung**, als optionaler Anhang hinter den vorhandenen (`HC01/HC02`, `HB01`, `HS01`), eigene Kennung (Vorschlag `HG01`) mit Versionsbyte und Länge. Rohdaten etwa 8 Spuren × (Modus + Anzahl + bis zu 8 Töne) ≈ 80 B. Nur schreiben, wenn mindestens eine Spur vom Standard abweicht.
+   - Altes Projekt ohne Anhang: Laden wie heute (Modus aus dem bisherigen Zustand, kein Griff), nie AUTO erzwingen.
+   - Unbekannte Version oder ungültige Werte (Anzahl > 8, Modus außerhalb): ganzer Anhang verworfen, Projekt lädt trotzdem.
+   - Ältere Firmware übergeht den Anhang. Im Ergebnis dokumentieren, ob sie ihn beim Speichern verliert (wie bei HS01), und im CHANGELOG warnen.
+   - Undo/Redo, COPY/PASTE SOUND und Spur-Duplikat: festlegen und testen, ob der Griff mitgeht.
+6. **Melodiespuren:** Skalenlicht auf den Tasten als Orientierung (vorhandene Lichtsprache: dim/mid/bright). Chromatisches Spielen bleibt möglich, keine Zwangsquantisierung in AUTO.
+7. **Anbindungsregel** als Kommentar an `seq_chord()` und als Zeile in `docs/CLAUDE-CODEX.md`: Neue Conductor-Funktionen lesen `seq_chord()`, nie `brain_chord` direkt.
+8. **Gemeinsamer Test:** Builder-Folge pro Scene, manuelles COND-Pattern, Projektkette, Follow-Quelle, Vorhören. Alle Spieler und die Kopfzeile hören denselben Akkord.
 
-Wenn der Platz knapp wird, gilt: **AUTO, STRUM COND und spurübergreifendes Vorhören zuerst.** Rest in 0.4.45.
+Wenn der Platz knapp wird, gilt: **AUTO, STRUM COND, spurübergreifendes Vorhören und die Speicherung (5) zuerst.** Die Speicherung behebt einen Datenverlust und wird nicht verschoben. Rest in 0.4.45.
 
 ## Nicht Teil des Auftrags
 
 - Builder-Folgen in native COND-Patterns umwandeln
 - Automatische Begleitung aller acht Rollen (danach)
 - „Song bauen“, Vorschlagsseite
+- Weitere Formatänderungen außer dem einen Griff-Anhang
 - UPKR (002 Stufe B), weitere Upstream-Funktionen (Solo, Free Play, Player-Locks, Trick-Chancen)
 - Änderungen an der HOME-Belegung
 
@@ -101,7 +109,11 @@ Wenn der Platz knapp wird, gilt: **AUTO, STRUM COND und spurübergreifendes Vorh
 - [ ] Neues Szenario Gesamtsystem: Builder-Folge + Strum AUTO + Arp AUTO + Tartan hören denselben Akkord wie die Kopfzeile, auch nach Scene-Wechsel und Undo
 - [ ] Keine doppelte Transposition: Spur in AUTO mit Follow ≠ off spielt exakt die Akkordtöne
 - [ ] Altprojekte: gespeicherte Strum-/Arp-Einstellungen laden mit unverändertem Klang (DSP-/WAV-Vergleich der vorhandenen Szenarien)
-- [ ] CHORD LEARN: bestehende LEARN-Tests grün, Verhalten unverändert
+- [ ] CHORD LEARN: bestehende LEARN-Tests grün, Verhalten in der Sitzung unverändert
+- [ ] `shroom_grip_load.xy` umgekehrt: nach SAVE, erneutem Laden und `reboot` hat T3 seinen Griff (Modus und Töne), D4 auf Step 1 gibt wieder drei Stimmen, Step 9 bleibt C4 E4 G4
+- [ ] **Pflichttest Altprojekte:** mit 0.4.43 gespeicherte Projekte (mindestens eins mit Builder-Folge HS01, eins mit Projektkette, eins mit Strum/Arp) laden unverändert: gleiche Noten, gleiche Player-Einstellungen, kein Griff, Modus wie vorher, und bytegleiche WAV-Ausgabe der vorhandenen Szenarien
+- [ ] Laden, Speichern, Laden: Projektdatei ohne gelernte Griffe ist bytegleich zu 0.4.43 (kein leerer Anhang)
+- [ ] Beschädigter oder unbekannter Anhang: Projekt lädt, Griffe leer, kein Absturz
 - [ ] Melodiespur: Skalenlicht sichtbar, ein Ton außerhalb der Skala klingt wie gespielt
 - [ ] HOME-Ebene und Lichtsprache unverändert (bestehende HOME-Tests grün)
 - [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`, `sh tests/card/run.sh`)
@@ -121,7 +133,8 @@ sh tests/run_tests.sh
 2. Zu T7 (ARP mit Chords, AUTO), Taste halten: Arpeggio über Dm. Zurück in den Builder, G7, wieder T7: dieselbe Figur über G7.
 3. Am → F → C → G bauen, PLAY. T3 Strum AUTO mit einer Taste, Taste A und D vergleichen: gleicher Akkord, andere Lage.
 4. T5 Melodie: Skalenlicht folgt, ein chromatischer Ton klingt wie gespielt.
-5. Altes Projekt mit Strum/Arp und CHORD LEARN laden: klingt wie in 0.4.43.
+5. Altes Projekt mit Strum/Arp laden: klingt wie in 0.4.43.
+6. Akkord auf T3 einlernen, SAVE, Gerät aus und an, Projekt laden: Griff ist noch da.
 
 ## Flash/RAM-Budget
 
@@ -138,6 +151,7 @@ sh tests/run_tests.sh
 | + Vorhören | | | |
 | + Akkordname | | | |
 | + SCALE/FIXED/LEARN-Auswahl | | | |
+| + Speicherung Quelle und Griff (Anhang) | | | |
 | + Skalenlicht Melodie | | | |
 
 Bei Überschreitung des Budgets: anhalten und Rückfrage, keine Reserve absenken.
@@ -153,4 +167,4 @@ Codex trägt hier ein: Commits, Testergebnisse, Speicher je Messpunkt, Links zu 
 
 ## Abnahme
 
-Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten. Claude prüft unabhängig: alle Leser von `brain_chord`/`seq_chord`, Altprojekt-Kompatibilität, keine doppelte Transposition, Vorhören ohne Projektänderung, eigene Größenmessung.
+Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten. Claude prüft unabhängig: alle Leser von `brain_chord`/`seq_chord`, Altprojekt-Kompatibilität und Griff-Anhang (Format, Grenzen, Verwerfen), keine doppelte Transposition, Vorhören ohne Projektänderung, eigene Größenmessung.
