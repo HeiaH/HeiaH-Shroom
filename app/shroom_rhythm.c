@@ -101,7 +101,7 @@ static int rh_slot(int t)
         if (!(taken>>p&1u) && !memcmp(&blank,&pats.pat[t][p],sizeof blank)) return p;
     return -1;
 }
-static void rhythm_make(void)
+static void rhythm_make(rh_plan_t *hear)
 {
     int t=sel_trk(), r=ui.pick_rhythm+1;
     if (t<0 || t>=NTRK || recording() || pat_none(t) || cued_pat(t)!=cur_pat(t) || ui.held) {
@@ -129,9 +129,6 @@ static void rhythm_make(void)
         }
         if (kit_len>len) len=kit_len;
     }
-    int to=rh_slot(t);
-    if (to<0) { say_no("NO FREE PATTERN",0); return; }
-    if (pat_pages_free(&pats)<(len+PAGE_STEPS-1)/PAGE_STEPS) { say_no("NO ROOM",0); return; }
     for (int k=0;k<NLANE;k++) {
         const lane_t *l=&pats.lane[k];
         if (l->used && ((l->trk==t && l->pat==cur_pat(t)) || (kit && !l->trk && l->pat==cur_pat(0)))) {
@@ -155,19 +152,35 @@ static void rhythm_make(void)
         if (s->comp || s->comp2 || s->cond) { say_no("RHYTHM","use plain steps"); return; }
         has |= rh_hit(s,drum);
     }
-    tpat_t *dst=&pats.pat[t][to];
-    *dst=*src;
-    memset(dst->pg,0,sizeof dst->pg);
-    dst->lend=0;
-    tp_len_set(dst,len);
-    for (int i=0;i<len;i+=PAGE_STEPS) {
-        pat_stw(&pats,dst,i);
-        if (!pat_has(dst,i)) { pattern_init(dst); say_no("NO ROOM",0); return; }
-    }
-    if (drum) for (int i=0;i<len;i++) {
-        step_t *d=pat_stw(&pats,dst,i);
-        *d=*pat_st(&pats,src,i%n);
-        kit_set(d,kit_mask(d)&~drum);
+    tpat_t *dst=0;
+    int to=0;
+    if (hear) {
+        hear->track=(uint8_t)t;
+        hear->scene=seq.scene;
+        hear->pat=seq.ppat[t];
+        hear->kit=seq.ppat[0];
+        hear->mode=(uint8_t)r;
+        hear->len=(uint16_t)len;
+        hear->base=(step_t){.vel=100, .note={(uint8_t)clampi(key_note(WHITE_K[4]),1,127)}};
+        for (int i=0;i<len;i++) hear->at[i]=&STEP_NONE;
+    } else {
+        to=rh_slot(t);
+        if (to<0) { say_no("NO FREE PATTERN",0); return; }
+        if (pat_pages_free(&pats)<(len+PAGE_STEPS-1)/PAGE_STEPS) { say_no("NO ROOM",0); return; }
+        dst=&pats.pat[t][to];
+        *dst=*src;
+        memset(dst->pg,0,sizeof dst->pg);
+        dst->lend=0;
+        tp_len_set(dst,len);
+        for (int i=0;i<len;i+=PAGE_STEPS) {
+            pat_stw(&pats,dst,i);
+            if (!pat_has(dst,i)) { pattern_init(dst); say_no("NO ROOM",0); return; }
+        }
+        if (drum) for (int i=0;i<len;i++) {
+            step_t *d=pat_stw(&pats,dst,i);
+            *d=*pat_st(&pats,src,i%n);
+            kit_set(d,kit_mask(d)&~drum);
+        }
     }
     int key=seq.brain_key, scale=seq.brain_scale;
     for (int i=0;i<len;i++) {
@@ -202,6 +215,10 @@ static void rhythm_make(void)
                 } while (!rh_hit(s,drum));
             }
         }
+        if (hear) {
+            hear->at[pos]=s ? s : &hear->base;
+            continue;
+        }
         step_t *d=pat_stw(&pats,dst,pos);
         if (drum && kit_mask(d)) kit_set(d,kit_mask(d)|drum); /* shared velocity stays */
         else {
@@ -211,6 +228,10 @@ static void rhythm_make(void)
             else if (!s) d->note[0]=(uint8_t)clampi(key_note(WHITE_K[4]),1,127);
         }
     }
+    if (hear) {
+        seq.rh_next=hear;
+        return;
+    }
     if (r==RH_FIGURE && !moved) { pattern_init(dst); say_no("NO FIGURE","try C E E G"); return; }
     if (pull && !moved) { pattern_init(dst); say_no("NO SPACE","no notes moved"); return; }
     undo_run(U_RHYTHM,t,cur_scene(),cur_pat(t),0);
@@ -218,4 +239,33 @@ static void rhythm_make(void)
     char name[8];
     num_s((uint32_t)to+1,s_cat(name,"P"));
     say(rh_names[r],name);
+}
+
+/* Publish a complete preview only. The sequencer runs in the audio interrupt.
+ * Withdraw the request before reusing the bank it hasn't picked up yet. */
+static void rh_listen(void)
+{
+    static rh_plan_t bank[2];
+    static int last;
+    int t=sel_trk(), r=ui.pick_rhythm+1;
+    if (!lst.open || lst.sel>=lst.n || lst.row[lst.sel].kind!=LK_PICK ||
+        lst.row[lst.sel].id!=A_RHYTHM || r<RH_KICK || r>RH_ANSWER ||
+        t<=0 || t>=NTRK || is_drum(t) || recording() || pl_type(t)==PL_RAND ||
+        ui.ask || ui.held || home_show()) {
+        seq.rh_next=0;
+        seq.rh_play=0;
+        last=0;
+        return;
+    }
+    int id=r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<19;
+    if (id!=last) {
+        last=id;
+        seq.rh_next=0;
+        const rh_plan_t *old=seq.rh_play;
+        if (old && (old->track!=t || old->scene!=seq.scene ||
+                    old->pat!=seq.ppat[t] || old->kit!=seq.ppat[0]))
+            seq.rh_play=0;
+        rhythm_make(&bank[seq.rh_play==bank]);
+        if (!seq.rh_next) seq.rh_play=0;
+    }
 }

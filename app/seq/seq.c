@@ -281,6 +281,15 @@ static const step_t *weave_at(seq_t *s, int t, const tpat_t *tp, int p)
     seq_trk_t *tr = &s->t[t];
     int f = s->wv_from[t] - 1, wp = s->wv_pat[t] % NPATT;
     tr->wv_on = 0;
+    const rh_plan_t *r = s->rh_next;
+    if (r && r->track == t && !s->rec && r->scene == s->scene &&
+        r->pat == s->ppat[t] && r->kit == s->ppat[0]) {
+        /* Enter immediately. Switch flavours at the next downbeat. */
+        if (!s->rh_play || !(p & 15))
+            s->rh_play = r;
+        r = s->rh_play;
+        return r->at[tr->nstep % r->len];
+    }
     if (!((s->wv_macro | s->wv_live | s->wv_rec | s->wv_always) >> t & 1u) || f < 0 || f >= NSEQT || (f == t && wp == s->ppat[t]))
         return pat_st(s->P, tp, p);
     tr->wv_on = 1;

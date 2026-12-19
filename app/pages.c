@@ -3398,6 +3398,8 @@ static const char *page_footer_str(int trk)
             return "SEL connect|HOME back";
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
+        if (seq.rh_next)
+            return "PLAY hear|SEL copy|HOME back";
         if (k == LK_MENU)
             return "SEL open|HOME back";
         if (lst.row[lst.sel].id == A_MOD_LANE)       /* (a MOD lane's row: SEL picks it) */

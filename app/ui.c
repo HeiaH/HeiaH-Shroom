@@ -6308,7 +6308,7 @@ static void action_run(int a)
     case A_CLEAR:
         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
         return;
-    case A_RHYTHM: rhythm_make(); break;
+    case A_RHYTHM: rhythm_make(0); break;
     case A_ROTATE: {                             /* (its steps one undo) */
         int r = pick_amount(ui.pick_rot);
         char t[12];
@@ -8084,6 +8084,7 @@ void ui_frame(void)
 #endif
 #endif
     input_modes();
+    rh_listen();
     hear_tick();
     sl_tick();
     tk_predict();

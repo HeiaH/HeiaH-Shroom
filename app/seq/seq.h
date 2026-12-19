@@ -252,7 +252,16 @@ typedef struct {                      /* a player (per track; the arp's clock ru
     uint8_t sent_ch;                  /* the channel they went out on (a channel changed: they end there first) */
 } player_t;
 
+/* Built by the UI. Points to existing steps, never into a spare pattern. */
 typedef struct {
+    const step_t *at[PAT_STEPS];
+    step_t base;
+    uint16_t len;
+    uint8_t track, scene, kit, pat, mode;
+} rh_plan_t;
+
+typedef struct {
+    const rh_plan_t *volatile rh_next, *volatile rh_play;
     patterns_t *P;                    /* the project's patterns, lanes, scenes, song */
     uint8_t (*par)[NTP_ALL];          /* each track's parameters (NALLTRK of them): TP_PLAYER.., TP_BRAIN, mutes */
     volatile uint8_t playing;
