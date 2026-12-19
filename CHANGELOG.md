@@ -7,6 +7,16 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.49 · Bass zu T1 vorhören · 56B10514
+
+[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Hardware noch unbestätigt.
+
+- T1 mit Kick und Snare, T2 mit den gewünschten Bassnoten. Auf der Steps-Seite von T2 **SEL** drücken, mit **SELECT** zu **RHYTHM** gehen, mit **ALGO** wählen. Von Son 23 vier Rastungen nach links zu Kick, je eine nach rechts zu Space und Answer.
+- **Kick** folgt der Bassdrum. **Space** nimmt nur die erste Kick je halbem Takt. **Answer** übernimmt eine Kick auf der Eins und antwortet eine Achtel nach einer Kick, wenn beide folgenden Steps frei von Kick und Snare sind. Die eigenen Töne laufen zyklisch weiter.
+- **PLAY** startet und stoppt den normalen Transport. Zwischen diesen drei Varianten gilt beim Wechsel die nächste Eins der Spur (**NEXT BAR**). **HOME** beendet die Vorschau. Die Bank und Undo bleiben erhalten, auch bei acht belegten Plätzen. Erst **SEL** erzeugt eine Kopie in einem freien Slot. **HOME + REC** nimmt die Kopie zurück.
+- Bestehende RHYTHM-Grenzen beachten. 4/4 ×1, ein oder eine gerade Zahl Takte, passende Längen, einfache Steps ohne Bedingungen, Comps oder Locks, keine Aufnahme. Die Vorschau nutzt auf der Zielspur vorübergehend die erzeugten Steps vor Weave. Sie ersetzt keine Kit-Spur. Projektformat und Ressourcen bleiben gleich.
+- Freier Flash Standard 8.900 → 8.268 B, m-card 11.788 → 11.208 B. Freies SRAM Standard 33.040 → 30.960 B, m-card 32.792 → 30.680 B. Die Schrittzeiger liegen in zwei RAM-Puffern. UI und Audiopfad teilen sich keine schreibbaren Patternkopien.
+
 ## 0.4.48 · Stabilität beim Projektwechsel und beim Live-Spiel · 8A06850F
 
 [Quellstand b976d3d](https://github.com/HeiaH/HeiaH-Shroom/commit/b976d3d82c618cb326445d8f1a7011f6845c3643) · Standard `FM-1_10000448` · m-card `FM-1_16000448`. Privater Testbuild. Von 0.4.46 direkt auf 0.4.48 wechseln. **0.4.47 ist zurückgezogen.**

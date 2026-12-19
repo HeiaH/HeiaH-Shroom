@@ -1,5 +1,27 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.49 · Bass zu T1 vorhören · 56B10514
+
+[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Hardware noch unbestätigt.
+
+- T1 mit Kick und Snare, T2 mit den gewünschten Bassnoten. Auf der Steps-Seite von T2 **SEL** drücken, mit **SELECT** zu **RHYTHM** gehen, mit **ALGO** wählen. Von Son 23 vier Rastungen nach links zu Kick, je eine nach rechts zu Space und Answer.
+- **Kick** folgt der Bassdrum. **Space** nimmt nur die erste Kick je halbem Takt. **Answer** übernimmt eine Kick auf der Eins und antwortet eine Achtel nach einer Kick, wenn beide folgenden Steps frei von Kick und Snare sind. Die eigenen Töne laufen zyklisch weiter.
+- **PLAY** startet und stoppt den normalen Transport. Zwischen diesen drei Varianten gilt beim Wechsel die nächste Eins der Spur (**NEXT BAR**). **HOME** beendet die Vorschau. Die Bank und Undo bleiben erhalten, auch bei acht belegten Plätzen. Erst **SEL** erzeugt eine Kopie in einem freien Slot. **HOME + REC** nimmt die Kopie zurück.
+- Bestehende RHYTHM-Grenzen beachten. 4/4 ×1, ein oder eine gerade Zahl Takte, passende Längen, einfache Steps ohne Bedingungen, Comps oder Locks, keine Aufnahme. Die Vorschau nutzt auf der Zielspur vorübergehend die erzeugten Steps vor Weave. Sie ersetzt keine Kit-Spur. Projektformat und Ressourcen bleiben gleich.
+- Freier Flash Standard 8.900 → 8.268 B, m-card 11.788 → 11.208 B. Freies SRAM Standard 33.040 → 30.960 B, m-card 32.792 → 30.680 B. Die Schrittzeiger liegen in zwei RAM-Puffern. UI und Audiopfad teilen sich keine schreibbaren Patternkopien.
+
+**Prüfung und Übergabe**
+
+Mit `python3 tests/host/shroom_preview_test.py app/build/host/loom_host` lässt sich die Hörprobe wiederholen. Für m-card den entsprechenden Host angeben. Der Test prüft die Bassnoten relativ zur ersten Kick und vergleicht Pattern, Projekt und Parameter vor und nach HOME byteweise. Alle sechs Fälle bestanden auf beiden Hosts. Bei einem zusätzlichen Wechsel Kick → Space → Answer → HOME waren alle 82.632 Bytes im Standard-Projektdump identisch.
+
+- Für die zwei T1-Beats aus der Hörprobe unten jeweils Kick, Space und Answer vorgehört und separat mit SEL kopiert. Die T2-MIDI-Ausgaben über zwei Takte stimmen im Standard- und m-card-Host in Tonhöhe, Velocity und Reihenfolge überein. Relative Zeitstempel weichen maximal 1 ms ab. Kein Rückschluss auf die Latenz echter Hardware.
+- Standard vollständig grün, 292 Testgruppen mit 235 Szenarien, keine übersprungen. 1.603 DSP-Fingerabdrücke stimmen mit 0.4.48 überein. Auch nach 34 schnellen Wechseln mit ALGO blieben im Host der Projektdump identisch und nach Stop keine MIDI-Noten aktiv.
+- Die fünf Rhythmusszenarien bestehen auf Standard mit 154 Prüfungen. Davon entfallen 36 auf `tests/scenarios/shroom_rhythm_preview.xy`, auch in `tests/card/run.sh`. Die reguläre m-card-Suite einschließlich 160 ARP-Kombinationen besteht. Zusätzlich auf m-card ausgeführtes Standard-Szenario `shroom_rhythm.xy` meldet beim Laden von `cuts_bank.bin` null User-Samples und drei abweichende Slice-Werte (zweimal cutlane, einmal cut). Identisch mit dem m-card-Host 0.4.48 reproduziert.
+- Bootdaten 8.356 / 8.496 B. Hauptstack / verschachtelte Interrupts Standard 5.844 / 5.584 B und m-card 10.496 / 5.692 B. Boot-CRC, OTA, Loader in beide Richtungen zwischen 0.4.48 und 0.4.49, Emulator und Versionsprüfungen bestanden.
+- FWSC SHA-256 Standard `192c4e6bdaa4856a4be2855809772ebd9229daae90a7285c921cbb3e1a3c1849`
+- FWSC SHA-256 m-card `cf2cb20b2ca69493a2f7eb65a3cbd54d27561e2a646c8167a57c89feb4b3c787`
+- Am FM-1 auf den Übergang zur nächsten Eins und die Rückkehr zum Original achten. Bis zur 8-KiB-Reserve bleiben 76 B auf Standard. Vor weiteren Funktionen wieder messen. 0.4.50 ist nur die nächste freie Kennung. Der öffentliche Installer bleibt unverändert.
+
 ## Rhythmus · Hörprobe 01 auf 0.4.48
 
 HeiaH hat 0.4.48 Standard mit „weiter“ freigegeben. Der nächste Entwicklungsschritt ist eine gemeinsame Groove-Vorschau. Die Firmware, Projektstruktur und der öffentliche Installer bleiben bei dieser Probe unverändert. Der nächste Build hat noch keine neue Kennung im Register.
