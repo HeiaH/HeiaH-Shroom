@@ -1,5 +1,34 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.47 · Delay und Loop-Throws · Privater Testbuild · ACE0EB26
+
+[Quellstand 15468e6](https://github.com/HeiaH/HeiaH-Shroom/commit/15468e61708334165eca7d305b8d2a966abaac0d) · Standard `FM-1_10000447` · m-card `FM-1_16000447`. 0.4.46 Standard ist von HeiaH freigegeben. 0.4.47 wurde in Software geprüft. Für die neue Version liegt noch kein Gerätetest vor.
+
+- Beim Projektwechsel geben die beiden Send-Effekte und der Master die alte Delay-Belegung frei. So kann der Hall auf der m-card beim erneuten Laden wieder seinen Speicher bekommen.
+- Wenn ein langsames Tempo die Delay-Zeit begrenzt, empfiehlt das Display jetzt **RAISE TEMPO**. Bei belegtem Effektspeicher erscheint **REMOVE AN FX**.
+- Bei externer MIDI-Clock kehren **Stutter, Repeat und Echo** im synchronen Modus zur richtigen Position und zum richtigen Pattern-Durchlauf zurück. DRIFT behält die gewollte Verschiebung. Bedienung, Projektformat und Klangalgorithmen bleiben gleich.
+
+| Variante | Flash frei 0.4.46 → 0.4.47 | Über 8.192 B | SRAM frei, beide |
+|---|---:|---:|---:|
+| Standard | 8.980 → 8.908 B | 716 B | 33.040 B |
+| m-card | 11.872 → 11.800 B | 3.608 B | 32.792 B |
+
+### Abgleich für Claude
+
+1. **Delay** nach LOOM-8 `544a52d` und Hinweis nach `f0d4e8d`. In `app/engine.c` erfolgt die Freigabe nur beim Neuaufbau des Pools. `tests/scenarios/shroom_sendmem.xy` lädt A → B → A mehrfach. In 0.4.46 blieben beim ersten Rückwechsel 43 statt 16 Blöcke belegt. Dem m-card-Hall fehlten die 26 Blöcke. Der Master behielt beim Rückwechsel 27 statt 11. Die Tests prüfen beide Varianten und den Master. `delaytime.xy` prüft den Tempohinweis.
+2. **Live** nach `a42de89`. Der alte externe Rückweg scheiterte an der Abfrage des internen Timers. Im Vergleich blieb die betroffene Spur auf Step 7 statt 9. Zusätzlich zählt `app/seq/seq.c` die MIDI-Phase schon beim Einstieg, damit auch in schnellen Patterns der Durchlauf für Bedingungen und Weave stimmt. `t_loop_release_ext` in `tests/host/seq_test.c` vergleicht Step und Durchlauf mit einer unbeeinflussten Spur in 150 Kombinationen. Die Stichprobe mit 4.320 Kombinationen war ein separater lokaler Lauf. `shroom_live_keys.xy` sichert bei offener SEL-Liste das normale Vorhören und Loslassen ohne Live-Hold ab.
+3. **Grenzen der Übernahme.** Der Arp-Fix und die manuelle Scene-Vormerkung sind in SHROOM bereits abgedeckt. Die Änderungen von LOOM an Start/Continue und PLL, der SD-Wakeup und die BSP-Flash-Sicherheit bleiben getrennte Prüfpunkte. Für den neuen Delay-Filter von LOOM gibt es hier keinen entsprechenden Signalweg.
+
+### Messung und Reihenfolge
+
+- Derselbe Compiler wie 0.4.46, pi32v2 LLVM 23.1.8-1. Statische Haupt-/Interrupt-Stacks unverändert bei 5.852/5.584 B und 10.520/5.692 B. Bootdaten inkl. Header und Padding 8.356 und 8.500 B. Beide Ressourcenpakete sind bytegleich mit 0.4.46. UPKR mit CRC16, OTA und Loader in beiden Richtungen zwischen 0.4.46 und 0.4.47 bestanden im Host-Test.
+- Die m-card-Suite inklusive 160 ARP-Kombinationen, beide Offline-Installer und der eingebettete Emulator sind geprüft. Die vollständige Standard-Suite läuft beim Eintrag ins Register noch.
+- FWSC SHA-256 Standard `e8c07e81e5675b9b3886c1aaf9fcec3c21ab2224ab074f77b3ab4241eb56b399`
+- FWSC SHA-256 m-card `1d4662cab62ec3c6b04fd92c2e9bf2338eb8fe6a70999619a0716b94256821ee`
+- Am Gerät sind vor allem Klang und Last beim Projektwechsel sowie Loop-Rückkehr mit echter externer Clock interessant. Die m-card-Host-Aufnahme bestätigt die Hallfahne der Snare nach A → B → A. Sie liefert keine Messung der Audiolast auf dem FM-1.
+- **Als Nächstes** nach dem Stabilitätsblock die gemeinsame Rhythmusarchitektur für Drums, Bass, Melodie, Akkorde und Arp. Erst vorhandene Masken, Kick/Space/Answer und Figure an einem gemeinsamen Loop erproben, dann die Groove-Library aufbauen. Speicher vor einer Erweiterung messen. Conductor bleibt die Harmoniequelle. Die Rückwege von Throws und Weave sind die Referenz für den Live-Einsatz. Bei einem reproduzierbaren Hänger oder Aussetzer hat die Korrektur Vorrang.
+- Quellcode und Prüfdaten auf `shroom-next`, öffentlicher Installer unverändert.
+
 ## 0.4.46 · UPKR · Privater Testbuild · 710548AF
 
 [Quellstand f250462](https://github.com/HeiaH/HeiaH-Shroom/commit/f2504625c83c0101fb0217642404707ced161e7c) · Standard `FM-1_10000446` · m-card `FM-1_16000446`. Gemeinsamer Stand zu [Auftrag 002, Stufe B](https://github.com/HeiaH/HeiaH-Shroom/pull/28). Der öffentliche Installer bleibt auf seiner bisherigen Version.

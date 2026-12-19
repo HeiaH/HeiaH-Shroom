@@ -7,6 +7,19 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.47 · Delay und Loop-Throws · Privater Testbuild · ACE0EB26
+
+[Quellstand 15468e6](https://github.com/HeiaH/HeiaH-Shroom/commit/15468e61708334165eca7d305b8d2a966abaac0d) · Standard `FM-1_10000447` · m-card `FM-1_16000447`. 0.4.46 Standard ist von HeiaH freigegeben. 0.4.47 wurde in Software geprüft. Für die neue Version liegt noch kein Gerätetest vor.
+
+- Beim Projektwechsel geben die beiden Send-Effekte und der Master die alte Delay-Belegung frei. So kann der Hall auf der m-card beim erneuten Laden wieder seinen Speicher bekommen.
+- Wenn ein langsames Tempo die Delay-Zeit begrenzt, empfiehlt das Display jetzt **RAISE TEMPO**. Bei belegtem Effektspeicher erscheint **REMOVE AN FX**.
+- Bei externer MIDI-Clock kehren **Stutter, Repeat und Echo** im synchronen Modus zur richtigen Position und zum richtigen Pattern-Durchlauf zurück. DRIFT behält die gewollte Verschiebung. Bedienung, Projektformat und Klangalgorithmen bleiben gleich.
+
+| Variante | Flash frei 0.4.46 → 0.4.47 | Über 8.192 B | SRAM frei, beide |
+|---|---:|---:|---:|
+| Standard | 8.980 → 8.908 B | 716 B | 33.040 B |
+| m-card | 11.872 → 11.800 B | 3.608 B | 32.792 B |
+
 ## 0.4.46 · UPKR · Privater Testbuild · 710548AF
 
 [Quellstand f250462](https://github.com/HeiaH/HeiaH-Shroom/commit/f2504625c83c0101fb0217642404707ced161e7c) · Standard `FM-1_10000446` · m-card `FM-1_16000446`. Der FM-1 entpackt beim Einschalten den RAM-Code und die initialisierten Daten mit UPKR und prüft beide per CRC16. Musikcode, Bedienung, Projektformat, Ressourcen und Compiler bleiben unverändert.
@@ -16,7 +29,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 | Standard | 8.272 | 8.980 | **+708** | 788 | 33.040 |
 | m-card | 11.132 | 11.872 | **+740** | 3.680 | 32.792 |
 
-Boot- und Pakettests, alle 290 Gruppen der Standard-Suite und die m-card-Tests sind bestanden. Kaltstart und Audiolast auf dem FM-1 bleiben zu prüfen. Details und Reihenfolge stehen in [CLAUDE-CODEX.md](docs/CLAUDE-CODEX.md).
+Boot- und Pakettests, alle 290 Gruppen der Standard-Suite und die m-card-Tests sind bestanden. HeiaH hat Standard per „weiter“ freigegeben. Für die m-card liegt keine separate Rückmeldung vor. Details und Reihenfolge stehen in [CLAUDE-CODEX.md](docs/CLAUDE-CODEX.md).
 
 ## 0.4.45 · Live Harmony · Privater Testbuild · 4079E5D8
 
