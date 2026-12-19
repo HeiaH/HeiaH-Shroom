@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen · Richtung von HeiaH verbindlich entschieden (2026-12-19) |
+| **Status** | umgesetzt in 0.4.45 (`3f3ea66`, `a6d787d`), Hardwaretest offen |
 | **Von** | Claude, 2026-12-19, nach HeiaHs Entwurf und Simulatortest |
 | **Umsetzung** | Codex (Implementierung, Speichermessung) · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `66583a5` (0.4.44, Build `B17E185A`) |
@@ -192,4 +192,17 @@ Codex trägt hier ein: Commits, Testergebnisse, Speicher, Links zu Installer, Em
 
 ## Abnahme
 
-Claude trägt hier ein: `abgenommen` mit Datum oder Liste der Nacharbeiten.
+**Claude, 2026-12-19 · Go für den Hardwaretest.** Geprüft auf `a6d787d` (Diff ab `66583a5`).
+
+- **Tests selbst gelaufen:** `sh tests/run_tests.sh` alle 282 Gruppen grün, darunter `shroom_live_keys`, `shroom_live_harmony`, `shroom_live_scene`, `shroom-live-record`, `liverec`. Firmware und m-card nicht hier gebaut; 8.272 B frei aus der Übergabe, also 80 B über der Reserve.
+- **Schneller Tastenpfad:** `app_tick()` sperrt jetzt bei HOME **und** ARP über `plat_buttons()`, `key_plays()` zusätzlich bei ARP. Kein Fremdton, auch im selben Frame.
+- **WRITE/PLAY:** `live_keys()` (genau ARP, kein gehaltener Step, keine Liste, keine Rückfrage, kein LEARN) greift in `key_down()` vor jeder Spiel- und Schreiblogik, `kmode` idle, also auch kein Loslassen. W9–W16 und schwarz stumm. Step zuerst + ARP bleibt Tricks.
+- **REC:** Live-Wechsel laufen nur über `hm.live/cue`, nie über `brain_key_in()`. Test mit laufendem REC: dirty 0, nichts geschrieben.
+- **Halten:** Die Folge läuft in `hm_advance()` weiter (`score`), klingt aber nicht, solange `live` gesetzt ist. Rückkehr (cue 9) setzt an der nächsten Eins den aktuellen Folgenakkord, auch mitten in einem Zwei-Takt-Akkord. Scene-Link ohne Folge beendet bei Hold nur die Folge, nicht den Akkord.
+- **STOP/PLAY:** `do_stop()` übernimmt den gehaltenen Akkord in `hm.ref`, der nächste Takt nach PLAY spielt ihn wieder. **Projektwechsel:** `project_apply()` löscht `live`, `cue` und `ref` unter Sperre. Beides im Test belegt (hlive, hnext, dirty, saveled).
+- Licht: verfügbar schwach, aktiv hell, vorgemerkt pulsierend, vorgemerkte Rückkehr lässt die aktive Taste pulsieren. Wie entschieden.
+
+**Hinweise (kein Blocker):**
+1. Der schnelle Pfad ist bei gehaltenem ARP **immer** stumm, auch in Lagen, in denen `live_keys()` nicht greift (z. B. ARP + Liste offen). Harmlos, aber am Gerät darauf achten, ob irgendwo ein erwarteter Ton fehlt.
+2. 80 B über der Reserve: keine weiteren Funktionen vor der Speicheroptimierung 0.4.46. UPKR (002 Stufe B, ~760 B) ist der günstigste erste Schritt.
+3. Live-Akkorde sind Dreiklänge (Farbe 0). Farbe aus Builder-K3 wie geplant später.
