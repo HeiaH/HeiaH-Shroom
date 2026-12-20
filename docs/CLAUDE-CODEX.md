@@ -2,7 +2,11 @@
 
 ## Arbeitsreihenfolge ab 0.4.55
 
-Als Erstes das Vormerken bis zur nächsten Eins bei frühem SEL absichern. Danach sieht die [Roadmap](SHROOM-050-MASTERPLAN.md) musikalische Vorschläge aus vorhandenem Bass oder Melodie vor.
+**Nach dem Testbuild, nur im Quellcode** · Die Korrektur für frühes SEL liegt auf `shroom-next`. Sie ist für den nächsten Gerätebuild vorgesehen. Der verlinkte 0.4.55-Installer bleibt unverändert. Anschließend sieht die [Roadmap](SHROOM-050-MASTERPLAN.md) musikalische Vorschläge aus vorhandenem Bass oder Melodie vor.
+
+- Reproduktion auf 0.4.55 mit dem C-E-E-G-Motiv aus der [Anleitung](SHROOM-RHYTHM.md). Während Takt zwei von Echo auf Lift drehen und vor der Eins SEL drücken. Zwei E gehen zu früh auf F. Der gespeicherte Takt stimmt.
+- Die Korrektur hält die hörbare Antwort bis zum Taktstrich fest. Die UI darf diesen Puffer vorher nicht wiederverwenden. Der neue Test `queued` in `tests/host/shroom_melody_test.py` scheitert mit dem 0.4.55-Host und besteht mit der Korrektur inklusive WAV-Vergleich. Alle neun MELODY- und alle fünf GROOVE-Varianten sowie sechs gezielte Szenarien bestanden auch mit der Korrektur im Standard-Host.
+- Bitte vor dem nächsten Gerätebuild insbesondere schnelles Wiederöffnen, Stop, Rücknahme und externe Clock in diesem Übergang prüfen. Der Volltest des ausgelieferten Builds und die separaten Host-Tests der Nacharbeit haben unterschiedliche Quellstände.
 
 ## 0.4.55 · Melodie-Builder · 724FF50C
 

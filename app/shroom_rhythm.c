@@ -503,6 +503,7 @@ static void groove_copy(int melody)
         seq.rh_offset[t]=g->phase[t];
     }
     if (playing()) {
+        seq.rh_wait=melody && seq.rh_play!=g;
         seq.rh_lead=melody ? g->track : 0;
         seq.rh_mask=(uint8_t)(g->len-1);
         seq.rh_copy=g->group;
@@ -522,6 +523,13 @@ static void rh_listen(void)
 {
     static rh_plan_t bank[2];
     static int last;
+    /* The audio thread may read the previous bank until the downbeat.
+     * Do not release or repurpose that bank if SEL is reopened early. */
+    if (seq.rh_copy && seq.rh_wait) {
+        seq.rh_next=0;
+        last=0;
+        return;
+    }
     int t=sel_trk(), r=ui.pick_rhythm+1;
     int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
     int melody=a==A_MELODY, group=a==A_GROOVE || melody;

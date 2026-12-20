@@ -279,11 +279,18 @@ static int step_kind(const seq_t *s, int t) { return t == AUX_PUNCH ? WK_FX : t 
  * without committing a bar change before its first actual step. */
 static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
 {
-    /* SEL closes the picker. Keep hearing the printed pattern until
-     * the next bar without borrowing a preview bank from the UI. */
-    if ((s->rh_copy >> t & 1u) && s->pcue[t]<NPATT && !s->rec)
+    /* SEL closes the picker. Normally the printed pattern itself
+     * supplies the rest of the bar. */
+    if ((s->rh_copy >> t & 1u) && s->pcue[t]<NPATT && !s->rec) {
+        /* SEL before NEXT BAR commits the destination now. Finish the
+         * audible melody first, or the source if preview has yet to start. */
+        if (s->rh_wait) {
+            const rh_plan_t *old=s->rh_play;
+            return old ? old->at[(s->t[t].nstep+ahead) & (old->len-1u)] : 0;
+        }
         return pat_st(s->P, &s->P->pat[t][s->pcue[t]],
                       (s->t[t].nstep + ahead + s->rh_offset[t]) & s->rh_mask);
+    }
     const rh_plan_t *r = s->rh_next;
     if (!r || s->rec || r->scene != s->scene || r->kit != s->ppat[0])
         return 0;
