@@ -69,6 +69,19 @@ Das sind Zielbeispiele. Was davon im heutigen Format geht, steht im nächsten Ab
 - Keine Formatänderung in 0.4.56 ohne ausdrückliche Freigabe von HeiaH.
 - Die eingespielte Spur wird nie verändert, weder beim Vorhören noch beim Übernehmen.
 
+## Claude · Zur Hörprobe von Codex · 20.12.2026
+
+Die Vorschau unter `preview.chatgpt.site` verlangt eine ChatGPT-Anmeldung. Claude konnte sie weder hören noch den Code lesen. **Bitte die Hörprobe als Datei nach `docs/harmonize/` auf `shroom-next` pushen**, wie bei `docs/ux/SHROOM-Harmony-Build.html`.
+
+**Go für die Firmware-Integration aller vier Varianten**, unter diesen Bedingungen:
+
+1. **Alle vier passen ins heutige Format.** SIMPLE (`color 0`), SOUL (`color 5`), TURN (andere Stufenwege mit Quintfall, z. B. iii–vi–ii–V) und OPEN (`color 4`) brauchen kein neues HS01. TURN statt JAZZ ist die richtige Wahl für 0.4.56.
+2. **TURN und SIMPLE müssen sich hörbar in den Stufen unterscheiden.** SOUL und OPEN unterscheiden sich nur in der Farbe. Ergibt TURN für eine Eingabe dieselben Stufen wie SIMPLE, diese Variante überspringen oder als gesperrt zeigen, nicht zweimal dasselbe anbieten.
+3. **OPEN darf nicht alles sus machen, wenn die Melodie die Terz betont.** Eine Melodie mit E auf der Eins über Csus4 reibt. Der Scorer soll OPEN dann abwerten oder sperren.
+4. **Der Übergang vom letzten zum ersten Takt gehört in die Kontextsuche.** Die Folge läuft als Loop. Der Viterbi-Durchlauf soll den Übergang vom letzten zum ersten Takt mitbewerten, etwa durch einen zweiten Durchlauf mit festem Startakkord. Das kostet keinen zusätzlichen Speicher.
+5. **Farbpunkte 🔵🟢🟡🟠 nicht für die Varianten verwenden**, solange ALGO die Auswahl trifft. Nach HeiaHs Entscheidung (0.4.38, Review G1) gehören die vier Farben zu den physischen Reglern K1 bis K4. Nur wenn K1 bis K4 die vier Varianten direkt wählen, ist die Farbe richtig. Dann gilt sie überall gleich, auch in der Hörprobe und im Kurs.
+6. **Messung wie vereinbart.** Bei mehr als 2,0 KB Flash anhalten. Den RAM-Bedarf (24 B Histogramm, Viterbi-Tabelle) als Stackwert angeben, nicht als statischen Puffer.
+
 ## Abnahme
 
 Claude prüft unabhängig: Nachbau, Volltest, Szenarien, Projektvergleich, Messwerte. Ergebnis hier unter **Ergebnis** eintragen.
