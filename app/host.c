@@ -389,6 +389,9 @@ int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max)
 }
 
 /* the second core, simulated: a job runs at once, in order (the split path, the same sums) */
+#ifndef PLAT_WEB
+#include "../tests/host/shroom_c2.h"
+#endif
 static int cpu2_on = 1;
 int plat_cpu2_set(int on) { cpu2_on = on; return 0; }
 int plat_cpu2_on(void) { return cpu2_on; }
@@ -397,15 +400,29 @@ int plat_cpu2_run(void (*fn)(uint32_t), uint32_t arg)
     uint64_t a;
     if (!cpu2_on)
         return 0;
+#ifndef PLAT_WEB
+    if (hc_mode && hc_run(fn))
+        return 1;
+#endif
     a = work_enabled() ? host_instr() : 0;
     fn(arg);
     if (work_on > 0)
         work_c2 += host_instr() - a;
     return 1;
 }
+#ifndef PLAT_WEB
+int plat_cpu2_wait(void) { return hc_mode ? hc_wait() : 0; }
+void plat_cpu2_sync(void)
+{
+    if (hc_mode == HC_EARLY && hc_pending && c2_chain)
+        hc_pickup();
+}
+int plat_cpu2_busy(void) { return hc_mode ? hc_busy() : 0; }
+#else
 int plat_cpu2_wait(void) { return 0; }
 void plat_cpu2_sync(void) {}
 int plat_cpu2_busy(void) { return 0; }   /* (a job ran at once) */
+#endif
 int plat_cpu2_gave_up(void) { return 0; }
 uint32_t plat_cpu2_bad(void) { return 0; }
 int plat_cpu2_barred(void) { return 0; }
@@ -3189,6 +3206,10 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         printf("projsave: slot %d \"%.*s\", %d %% of the slot\n", slot + 1, NAME_LEN, proj.name, project_mem_pct());
     }
+#ifndef PLAT_WEB
+    else if (!strcmp(cmd, "c2probe"))
+        hc_set(atoi(a));
+#endif
     else if (!strcmp(cmd, "cores"))
         plat_cpu2_set(atoi(a));
     else

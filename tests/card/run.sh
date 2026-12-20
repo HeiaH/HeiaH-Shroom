@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../.."
 PY="${PYTHON:-python3}"
 ./build.sh --card --host >/dev/null
 mkdir -p build/gen build/card
+"$PY" tests/host/shroom_c2_test.py app/build/host/loom-card_host
 "$PY" tests/card/make_image.py build/gen/card.img
 app/build/host/loom-card_host tests/card/card.xy build/card > build/card/log.txt 2>&1 || { cat build/card/log.txt; exit 1; }
 if grep -q FAIL build/card/log.txt; then grep FAIL build/card/log.txt; exit 1; fi
