@@ -1,0 +1,921 @@
+==== base ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5901:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5901:58: note: use array indexing to silence this warning
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:6288:23: warning: unused variable 'i1w' [-Wunused-variable]
+ 6288 |         const int32_t i1w = i1;                  /* (the column's end before the start in flash clamps it) */
+      |                       ^~~
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+4 warnings generated.
+Compressed 15628 bytes to 8216 bytes (52.572308%)
+Compressed 14268 bytes to 5993 bytes (42.003082%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e14
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 88864 B (the 909 cymbals, the biggest letters, jacquard's wavetables)
+size: 1073 main-loop functions built for size; 114 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 112 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 27 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 45 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4288 B, 20 functions, 20 with the RAM code they call (.ram_text 15628 B in all)
+  ok    no 64-bit multiply inlined beside a load
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8184 B of objects in .cache_ram, 8 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 29896 B stored as 14244 B (UPKR, unpacked at boot)
+  ok    image 586728 B; SRAM 471824 B of 487168: RAM code 15628 B, .data+.bss 95968 B, pool 360224 B; free 15344 B (1520 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, the SD card, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom.bin  586728 B
+res      <export>/app/build/loom-0.4.56-res.bin  88896 B at 0xab000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-0.4.56.fwsc  723220 B, identity FM-1_10000456
+build    A787FAF2  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget standard
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 11220 | 8192 | 1024 | ok |
+| SRAM über Reserve | 13824 | 6672 | 512 | ok |
+
+App 586728 B von 597948 B. SRAM frei 15344 B, davon 1520 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xb7c18:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 08bc44 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 08d000 003d0c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d0c 090d0c 0037bc 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c074e0 0944e0 013f0c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1b3f0 0944e0 057f20 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 095000 000750 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c750 095000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 095000 001ff8 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 095000 012b50 10     11 4219  4
+  [10] .shstrtab         STRTAB          00000000 0a7b50 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0a7ba6 010070 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+92f6cc880e603bf15ca90cb5fdd0bbbd2fd1b6678c53db517eb084f9c6e5e9f5  app/build/loom.elf
+c1079ad033b267edd1fd1cf3e69647c92cf500a7f37808b024a289a2fb22b2ed  app/build/loom.bin
+9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908  app/build/loom-0.4.56-res.bin
+
+
+ 2000120  2000120    8bc44     4 .text
+ 207f0f4  207f0f4       a0     4         <internal>:(.rodata.cst32)
+ 207f194  207f194     211f     1         <internal>:(.rodata.str1.1)
+ 20812b4  20812b4     5a04     4         unity.o:(.rodata)
+ 2086cb8  2086cb8       b0     4         <internal>:(.rodata.cst8)
+ 2086d68  2086d68       b0     4         <internal>:(.rodata.cst16)
+ 2086e18  2086e18       60     4         <internal>:(.rodata.cst4)
+ 2086e78  2086e78     30c4     4         o2/dsp_synth.o:(.rodata)
+ 2089f3c  2089f3c      6bc     4         o2/dsp_drumline.o:(.rodata)
+ 208a5f8  208a5f8      328     2         o2/dsp_digisophie.o:(.rodata)
+ 208a920  208a920      1c2     4         o2/dsp_sample.o:(.rodata)
+ 208aae4  208aae4       af     4         o2/dsp_fx.o:(.rodata)
+ 208ab94  208ab94      85c     4         o2/dsp_efx.o:(.rodata)
+ 208b3f0  208b3f0       94     4         o2/dsp_bass303.o:(.rodata)
+ 208b484  208b484      3e0     4         o2/dsp_d909.o:(.rodata)
+ 208b864  208b864       5c     4         o2/seq_pattern.o:(.rodata)
+ 208b8c0  208b8c0      4a2     4         o2/seq_seq.o:(.rodata)
+ 208bd64  208bd64        0     1         _etext = .
+ 1c03d0c  208fa70        0     1 _rt_load = LOADADDR(.ram_text)
+
+
+==== first ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5901:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5901:58: note: use array indexing to silence this warning
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:6288:23: warning: unused variable 'i1w' [-Wunused-variable]
+ 6288 |         const int32_t i1w = i1;                  /* (the column's end before the start in flash clamps it) */
+      |                       ^~~
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+4 warnings generated.
+Compressed 15628 bytes to 8216 bytes (52.572308%)
+Compressed 14268 bytes to 5983 bytes (41.933%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e14
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 88864 B (the 909 cymbals, the biggest letters, jacquard's wavetables)
+size: 1073 main-loop functions built for size; 114 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 112 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 27 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 46 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4288 B, 20 functions, 20 with the RAM code they call (.ram_text 15628 B in all)
+  ok    no 64-bit multiply inlined beside a load
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8184 B of objects in .cache_ram, 8 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 29896 B stored as 14232 B (UPKR, unpacked at boot)
+  ok    image 586304 B; SRAM 471824 B of 487168: RAM code 15628 B, .data+.bss 95968 B, pool 360224 B; free 15344 B (1520 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, the SD card, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom.bin  586304 B
+res      <export>/app/build/loom-0.4.56-res.bin  88896 B at 0xab000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-0.4.56.fwsc  723220 B, identity FM-1_10000456
+build    2FF6D931  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget standard
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 11644 | 8192 | 1024 | ok |
+| SRAM über Reserve | 13824 | 6672 | 512 | ok |
+
+App 586304 B von 597948 B. SRAM frei 15344 B, davon 1520 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xb7bec:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 08baa8 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 08d000 003d0c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d0c 090d0c 0037bc 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c074e0 0944e0 013f0c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1b3f0 0944e0 057f20 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 095000 000750 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c750 095000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 095000 001ff8 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 095000 012b60 10     11 4219  4
+  [10] .shstrtab         STRTAB          00000000 0a7b60 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0a7bb6 010034 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+e8d2afa5816a9a02c4cdd673300656f7674625575d7318926021039b637dd050  app/build/loom.elf
+cd21166196cd37727a1d17214b1f31815e22dc16a48bd9a91000973c7a3d2a25  app/build/loom.bin
+9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908  app/build/loom-0.4.56-res.bin
+
+
+ 2000120  2000120    8baa8     4 .text
+ 207f110  207f110       a0     4         <internal>:(.rodata.cst32)
+ 207f1b0  207f1b0     1b54     1         <internal>:(.rodata.str1.1)
+ 2080d04  2080d04     5a04     4         unity.o:(.rodata)
+ 2086708  2086708       b0     4         <internal>:(.rodata.cst8)
+ 20867b8  20867b8       b0     4         <internal>:(.rodata.cst16)
+ 2086868  2086868       60     4         <internal>:(.rodata.cst4)
+ 20868c8  20868c8     32e0     4         o2/dsp_synth.o:(.rodata)
+ 2089ba8  2089ba8      79c     4         o2/dsp_drumline.o:(.rodata)
+ 208a344  208a344      328     2         o2/dsp_digisophie.o:(.rodata)
+ 208a66c  208a66c      1c2     4         o2/dsp_sample.o:(.rodata)
+ 208a830  208a830       eb     4         o2/dsp_fx.o:(.rodata)
+ 208a91c  208a91c      938     4         o2/dsp_efx.o:(.rodata)
+ 208b254  208b254       94     4         o2/dsp_bass303.o:(.rodata)
+ 208b2e8  208b2e8      3e0     4         o2/dsp_d909.o:(.rodata)
+ 208b6c8  208b6c8       5c     4         o2/seq_pattern.o:(.rodata)
+ 208b724  208b724      4a2     4         o2/seq_seq.o:(.rodata)
+ 208bbc8  208bbc8        0     1         _etext = .
+ 1c03d0c  208f8d4        0     1 _rt_load = LOADADDR(.ram_text)
+
+
+==== broad ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5913:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5913 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5913:58: note: use array indexing to silence this warning
+ 5913 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:6300:23: warning: unused variable 'i1w' [-Wunused-variable]
+ 6300 |         const int32_t i1w = i1;                  /* (the column's end before the start in flash clamps it) */
+      |                       ^~~
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+4 warnings generated.
+Compressed 15628 bytes to 8215 bytes (52.565907%)
+Compressed 14264 bytes to 5979 bytes (41.916714%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e14
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 88864 B (the 909 cymbals, the biggest letters, jacquard's wavetables)
+size: 1072 main-loop functions built for size; 114 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 112 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 27 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 46 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4288 B, 20 functions, 20 with the RAM code they call (.ram_text 15628 B in all)
+  ok    no 64-bit multiply inlined beside a load
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8184 B of objects in .cache_ram, 8 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 29892 B stored as 14228 B (UPKR, unpacked at boot)
+  ok    image 585820 B; SRAM 471824 B of 487168: RAM code 15628 B, .data+.bss 95968 B, pool 360224 B; free 15344 B (1520 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, the SD card, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom.bin  585820 B
+res      <export>/app/build/loom-0.4.56-res.bin  88896 B at 0xab000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-0.4.56.fwsc  723220 B, identity FM-1_10000456
+build    53A097A4  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget standard
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 12128 | 8192 | 1024 | ok |
+| SRAM über Reserve | 13824 | 6672 | 512 | ok |
+
+App 585820 B von 597948 B. SRAM frei 15344 B, davon 1520 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xb7da4:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 08b8c8 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 08d000 003d0c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d0c 090d0c 0037b8 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c074e0 0944e0 013f0c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1b3f0 0944e0 057f20 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 095000 000750 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c750 095000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 095000 001ff8 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 095000 012c10 10     11 4230  4
+  [10] .shstrtab         STRTAB          00000000 0a7c10 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0a7c66 01013d 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+dd87bed0d11fb3cacc5f1564f18056546803222c44d0e29de1c696f1d263707d  app/build/loom.elf
+7e0e0d542d0dffdaf04473858cadfcd25f5cd2de7ee4516248f80c101a09a268  app/build/loom.bin
+9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908  app/build/loom-0.4.56-res.bin
+
+
+ 2000120  2000120    8b8c8     4 .text
+ 207f1c4  207f1c4       a0     4         <internal>:(.rodata.cst32)
+ 207f264  207f264     16e5     1         <internal>:(.rodata.str1.1)
+ 208094c  208094c     5b84     4         unity.o:(.rodata)
+ 20864d0  20864d0       b0     4         <internal>:(.rodata.cst8)
+ 2086580  2086580       b0     4         <internal>:(.rodata.cst16)
+ 2086630  2086630       60     4         <internal>:(.rodata.cst4)
+ 2086690  2086690     32e0     4         o2/dsp_synth.o:(.rodata)
+ 2089970  2089970      79c     4         o2/dsp_drumline.o:(.rodata)
+ 208a10c  208a10c      328     2         o2/dsp_digisophie.o:(.rodata)
+ 208a434  208a434      1c2     4         o2/dsp_sample.o:(.rodata)
+ 208a5f8  208a5f8       eb     4         o2/dsp_fx.o:(.rodata)
+ 208a6e4  208a6e4      938     4         o2/dsp_efx.o:(.rodata)
+ 208b01c  208b01c       94     4         o2/dsp_bass303.o:(.rodata)
+ 208b0b0  208b0b0      3e0     4         o2/dsp_d909.o:(.rodata)
+ 208b490  208b490       77     1         o2/seq_pattern.o:(.rodata)
+ 208b508  208b508      4de     2         o2/seq_seq.o:(.rodata)
+ 208b9e8  208b9e8        0     1         _etext = .
+ 1c03d0c  208f6f4        0     1 _rt_load = LOADADDR(.ram_text)
+
+
+==== pick ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5902:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5902 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5902:58: note: use array indexing to silence this warning
+ 5902 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:6289:23: warning: unused variable 'i1w' [-Wunused-variable]
+ 6289 |         const int32_t i1w = i1;                  /* (the column's end before the start in flash clamps it) */
+      |                       ^~~
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+4 warnings generated.
+Compressed 15628 bytes to 8214 bytes (52.55951%)
+Compressed 14264 bytes to 5985 bytes (41.95878%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e14
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 88864 B (the 909 cymbals, the biggest letters, jacquard's wavetables)
+size: 1072 main-loop functions built for size; 114 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 112 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 27 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 46 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4288 B, 20 functions, 20 with the RAM code they call (.ram_text 15628 B in all)
+  ok    no 64-bit multiply inlined beside a load
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8184 B of objects in .cache_ram, 8 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 29892 B stored as 14236 B (UPKR, unpacked at boot)
+  ok    image 585644 B; SRAM 471824 B of 487168: RAM code 15628 B, .data+.bss 95968 B, pool 360224 B; free 15344 B (1520 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, the SD card, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom.bin  585644 B
+res      <export>/app/build/loom-0.4.56-res.bin  88896 B at 0xab000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-0.4.56.fwsc  723220 B, identity FM-1_10000456
+build    6289B9C8  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget standard
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 12304 | 8192 | 1024 | ok |
+| SRAM über Reserve | 13824 | 6672 | 512 | ok |
+
+App 585644 B von 597948 B. SRAM frei 15344 B, davon 1520 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xb7cac:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 08b810 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 08d000 003d0c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d0c 090d0c 0037b8 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c074e0 0944e0 013f0c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1b3f0 0944e0 057f20 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 095000 000750 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c750 095000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 095000 001ff8 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 095000 012ba0 10     11 4223  4
+  [10] .shstrtab         STRTAB          00000000 0a7ba0 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0a7bf6 0100b5 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+861df83c716b19cd3712c20c25003c2f13a937f74198e2853241be1631cd527f  app/build/loom.elf
+ebbc4f7168b8e9260a349ee565910ba6bb3fb6ee4e9a32edd08a82106adf9e80  app/build/loom.bin
+9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908  app/build/loom-0.4.56-res.bin
+
+
+ 2000120  2000120    8b810     4 .text
+ 207f180  207f180       a0     4         <internal>:(.rodata.cst32)
+ 207f220  207f220     17e8     1         <internal>:(.rodata.str1.1)
+ 2080a08  2080a08     5b90     4         unity.o:(.rodata)
+ 2086598  2086598       b0     4         <internal>:(.rodata.cst8)
+ 2086648  2086648       b0     4         <internal>:(.rodata.cst16)
+ 20866f8  20866f8       60     4         <internal>:(.rodata.cst4)
+ 2086758  2086758     325c     4         o2/dsp_synth.o:(.rodata)
+ 20899b4  20899b4      744     4         o2/dsp_drumline.o:(.rodata)
+ 208a0f8  208a0f8      328     2         o2/dsp_digisophie.o:(.rodata)
+ 208a420  208a420      1c2     4         o2/dsp_sample.o:(.rodata)
+ 208a5e4  208a5e4       af     4         o2/dsp_fx.o:(.rodata)
+ 208a694  208a694      8ec     4         o2/dsp_efx.o:(.rodata)
+ 208af80  208af80       94     4         o2/dsp_bass303.o:(.rodata)
+ 208b014  208b014      3e0     4         o2/dsp_d909.o:(.rodata)
+ 208b3f4  208b3f4       77     1         o2/seq_pattern.o:(.rodata)
+ 208b46c  208b46c      4c4     4         o2/seq_seq.o:(.rodata)
+ 208b930  208b930        0     1         _etext = .
+ 1c03d0c  208f63c        0     1 _rt_load = LOADADDR(.ram_text)
+
+
+==== ptr ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5901:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5901:58: note: use array indexing to silence this warning
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:6288:23: warning: unused variable 'i1w' [-Wunused-variable]
+ 6288 |         const int32_t i1w = i1;                  /* (the column's end before the start in flash clamps it) */
+      |                       ^~~
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+4 warnings generated.
+Compressed 15628 bytes to 8215 bytes (52.565907%)
+Compressed 18836 bytes to 8011 bytes (42.530262%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e14
+loader: ota.bin 13518 B
+samples: 17, 111874 B
+  ok    the resource region: 88864 B (the 909 cymbals, the biggest letters, jacquard's wavetables)
+size: 1073 main-loop functions built for size; 114 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 112 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 27 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 45 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4288 B, 20 functions, 20 with the RAM code they call (.ram_text 15628 B in all)
+  ok    no 64-bit multiply inlined beside a load
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8184 B of objects in .cache_ram, 8 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 34464 B stored as 16260 B (UPKR, unpacked at boot)
+  ok    image 584240 B; SRAM 476368 B of 487168: RAM code 15628 B, .data+.bss 100512 B, pool 360224 B; free 10800 B (1520 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, the SD card, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom.bin  584240 B
+res      <export>/app/build/loom-0.4.56-res.bin  88896 B at 0xab000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-0.4.56.fwsc  723220 B, identity FM-1_10000456
+build    A787FAF2  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget standard
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 13708 | 8192 | 1024 | ok |
+| SRAM über Reserve | 9280 | 6672 | 512 | ok |
+
+App 584240 B von 597948 B. SRAM frei 10800 B, davon 1520 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xb7bb0:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 08aaac 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 08c000 003d0c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d0c 08fd0c 004994 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c086a0 0946a0 013f0c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1c5b0 0946a0 057f20 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 095000 000750 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c750 095000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 095000 001ff8 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 095000 012b30 10     11 4217  4
+  [10] .shstrtab         STRTAB          00000000 0a7b30 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0a7b86 010029 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+810f5840aac8dd48ff8d8f147f7c5cf3fa528e737f7754f367929542cb0857ed  app/build/loom.elf
+b9dff29947d8e3df32ebcf22a706a13b4daef543989bd52245626b473293874e  app/build/loom.bin
+9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908  app/build/loom-0.4.56-res.bin
+
+
+ 2000120  2000120    8aaac     4 .text
+ 207f0f0  207f0f0       a0     4         <internal>:(.rodata.cst32)
+ 207f190  207f190     211f     1         <internal>:(.rodata.str1.1)
+ 20812b0  20812b0     5208     4         unity.o:(.rodata)
+ 20864b8  20864b8       b0     4         <internal>:(.rodata.cst8)
+ 2086568  2086568       b0     4         <internal>:(.rodata.cst16)
+ 2086618  2086618       60     4         <internal>:(.rodata.cst4)
+ 2086678  2086678     2b28     4         o2/dsp_synth.o:(.rodata)
+ 20891a0  20891a0      500     4         o2/dsp_drumline.o:(.rodata)
+ 20896a0  20896a0      328     2         o2/dsp_digisophie.o:(.rodata)
+ 20899c8  20899c8      1c2     4         o2/dsp_sample.o:(.rodata)
+ 2089b8c  2089b8c       4b     4         o2/dsp_fx.o:(.rodata)
+ 2089bd8  2089bd8      730     4         o2/dsp_efx.o:(.rodata)
+ 208a308  208a308       94     4         o2/dsp_bass303.o:(.rodata)
+ 208a39c  208a39c      3e0     4         o2/dsp_d909.o:(.rodata)
+ 208a77c  208a77c       30     1         o2/seq_pattern.o:(.rodata)
+ 208a7ac  208a7ac      41e     4         o2/seq_seq.o:(.rodata)
+ 208abcc  208abcc        0     1         _etext = .
+ 1c03d0c  208e8d8        0     1 _rt_load = LOADADDR(.ram_text)
+
+
+==== base-card ====
+
+fatal: not a git repository (or any parent up to mount point /dev)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5901:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5901:58: note: use array indexing to silence this warning
+ 5901 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:8855:92: warning: '^' within '|' [-Wbitwise-op-parentheses]
+ 8855 |                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
+      |                                                                                 ~ ~~~~~~~~~^~~~~~~~~
+app/pages.c:8855:92: note: place parentheses around the '^' expression to silence this warning
+ 8855 |                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
+      |                                                                                            ^
+      |                                                                                   (                 )
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:747:
+app/app.c:676:36: warning: variable 'drawn' set but not used [-Wunused-but-set-variable]
+  676 |         static uint32_t off_since, drawn;
+      |                                    ^
+app/app.c:678:18: warning: unused variable 'every' [-Wunused-variable]
+  678 |         uint32_t every = CS_SCREEN_EVERY_MS;
+      |                  ^~~~~
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+6 warnings generated.
+Compressed 15772 bytes to 8290 bytes (52.5615%)
+Compressed 15928 bytes to 6128 bytes (38.47313%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e44
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 16240 B (the biggest letters, jacquard's wavetables)
+size: 1282 main-loop functions built for size; 131 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 121 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 28 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 45 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+size: ../base/lib/cards/cstream.c: 9 functions built for size
+size: ../base/lib/cards/dd4enc.c: 7 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4432 B, 20 functions, 20 with the RAM code they call (.ram_text 15772 B in all)
+  ok    64-bit multiplies inlined beside loads (felucca-bsp docs/CPU.md: may corrupt a register; move them out of line): cs_mip_pct, d9d_to
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8188 B of objects in .cache_ram, 4 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 31700 B stored as 14452 B (UPKR, unpacked at boot)
+  ok    image 677672 B; SRAM 472328 B of 487168: RAM code 15772 B, .data+.bss 113520 B, pool 343032 B; free 14840 B (600 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the SD card, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom-card.bin  677672 B
+res      <export>/app/build/loom-card-0.4.56-res.bin  16272 B at 0xb3000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-card-0.4.56.fwsc  743700 B, identity FM-1_16000456
+build    A787FAF2  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any parent up to mount point /dev)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+### Speicherbudget card
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 14484 | 8192 | 1024 | ok |
+| SRAM über Reserve | 14240 | 7592 | 512 | ok |
+
+App 677672 B von 692156 B. SRAM frei 14840 B, davon 600 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xd3244:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 0a1eb4 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 0a3000 003d9c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d9c 0a6d9c 003e38 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c07be0 0aabe0 017d2c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1f910 0aabe0 053bf8 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 0ab000 000738 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c738 0ab000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 0ab000 001ffc 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 0ab000 015ae0 10     11 4868  4
+  [10] .shstrtab         STRTAB          00000000 0c0ae0 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0c0b36 01270e 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+2fd400cffc31c6dd59951aa4607095b99fb1849d523f96c05bb4fa38ca1ac208  base-card.elf
+
+
+==== pick-card ====
+
+fatal: not a git repository (or any of the parent directories): .git
+SHROOM_VERSION 0.4.56: identity FM-1_10000456, not used yet
+SHROOM source unverified
+In file included from base/device/unity.c:747:
+In file included from app/app.c:12:
+app/pages.c:5902:58: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]
+ 5902 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                               ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+app/pages.c:5902:58: note: use array indexing to silence this warning
+ 5902 |         page_text(x0 + w / 2, y0 + h / 2 - 8, GET_SOUNDS + (LARGE ? 8 : 0), TX_XS | INK_DIM | TX_CENTER);
+      |                                                          ^
+      |                                               &          [                ]
+app/pages.c:8863:92: warning: '^' within '|' [-Wbitwise-op-parentheses]
+ 8863 |                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
+      |                                                                                 ~ ~~~~~~~~~^~~~~~~~~
+app/pages.c:8863:92: note: place parentheses around the '^' expression to silence this warning
+ 8863 |                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
+      |                                                                                            ^
+      |                                                                                   (                 )
+In file included from base/device/unity.c:747:
+In file included from app/app.c:13:
+app/ui.c:7106:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 7106 |                 else
+      |                 ^
+In file included from base/device/unity.c:747:
+app/app.c:676:36: warning: variable 'drawn' set but not used [-Wunused-but-set-variable]
+  676 |         static uint32_t off_since, drawn;
+      |                                    ^
+app/app.c:678:18: warning: unused variable 'every' [-Wunused-variable]
+  678 |         uint32_t every = CS_SCREEN_EVERY_MS;
+      |                  ^~~~~
+In file included from base/device/unity.c:748:
+base/device/main_fm1.c:1496:14: warning: unused variable 'supply_t' [-Wunused-variable]
+ 1496 |     uint32_t supply_t = 0;                          /* (the supply's: plat_battery_charging) */
+      |              ^~~~~~~~
+6 warnings generated.
+Compressed 15772 bytes to 8290 bytes (52.5615%)
+Compressed 15924 bytes to 6130 bytes (38.495354%)
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 3600 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 7005 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 8576 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 8752 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 11832 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 19776 B
+font set barlow: 60782 B (approx)
+words: 213 own + 51 common -> <export>/app/web/words/a4a59fbf6a.json (5782 B)
+loader: image 15624 B at 0x1c0a800, bss end 0x1c15e44
+loader: ota.bin 13518 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+samples: 17, 111874 B
+  ok    the resource region: 16240 B (the biggest letters, jacquard's wavetables)
+size: 1281 main-loop functions built for size; 131 in those files reachable from an interrupt keep -Os
+size: dsp/synth.c: 121 functions built for size
+size: dsp/drumline.c: 28 functions built for size
+size: dsp/digisophie.c: 1 functions built for size
+size: dsp/sample.c: 28 functions built for size
+size: dsp/fx.c: 43 functions built for size
+size: dsp/efx.c: 46 functions built for size
+size: dsp/bass303.c: 34 functions built for size
+size: dsp/d909.c: 22 functions built for size
+size: dsp/bench.c: 0 functions built for size
+size: seq/pattern.c: 53 functions built for size
+size: seq/seq.c: 265 functions built for size
+size: ../base/lib/cards/cstream.c: 9 functions built for size
+size: ../base/lib/cards/dd4enc.c: 7 functions built for size
+  ok    .ram_text: 3314 insns, no calls
+  ok    app RAM code (.app_ram): 4432 B, 20 functions, 20 with the RAM code they call (.ram_text 15772 B in all)
+  ok    64-bit multiplies inlined beside loads (felucca-bsp docs/CPU.md: may corrupt a register; move them out of line): cs_mip_pct, d9d_to
+  ok    own Bluetooth stack: nothing of JieLi's linked, the radio's ramp in RAM
+  ok    no soft-double routines (single-precision FPU only)
+  ok    cache RAM: 2 data-cache ways (8192 B), 8188 B of objects in .cache_ram, 4 B for the app (plat_cache_ram, after its test at the start)
+  ok    boot_pack: .ram_text + .data 31696 B stored as 14456 B (UPKR, unpacked at boot)
+  ok    image 676588 B; SRAM 472328 B of 487168: RAM code 15772 B, .data+.bss 113520 B, pool 343032 B; free 14840 B (600 kept spare)
+  ok    register access: felucca-bsp only (device/, include/ and the app clean)
+parts    Bluetooth MIDI, Bluetooth MIDI devices, USB audio in, the SD card, the second core, the screen reader, backup and restore, a resource region  (not built in: Bluetooth audio, USB audio out, USB MIDI host, USB disk mode, WiFi, velocity, pressure, screen mirroring, companion services, WiFi (own stack), Ableton Link (GPL-3.0-only), WiFi access point (MODE AP), WiFi MODE JANK (open, no keys))
+app      <export>/app/build/loom-card.bin  676588 B
+res      <export>/app/build/loom-card-0.4.56-res.bin  16272 B at 0xb3000 (in the package: the loader writes it after the app)
+loader   <export>/app/build/loader/ota.bin  13518 B
+package  <export>/app/build/loom-card-0.4.56.fwsc  743700 B, identity FM-1_16000456
+build    6289B9C8  (FM1B_BUILD: the build a crash record names, fm1_remote.py crashes)
+about    <export>/app/build/firmware.json  (for firmware hubs)
+fatal: not a git repository (or any of the parent directories): .git
+### Speicherbudget card
+
+| | Byte | Warnung unter | Fehler unter | Status |
+|---|---:|---:|---:|---|
+| App-Flash frei | 15568 | 8192 | 1024 | ok |
+| SRAM über Reserve | 14240 | 7592 | 512 | ok |
+
+App 676588 B von 692156 B. SRAM frei 14840 B, davon 600 B Reserve (pool_spare).
+SHROOM budget passed
+
+
+There are 12 section headers, starting at offset 0xd33ec:
+
+Section Headers:
+  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        02000120 001120 0a1a74 00 AXMS  0   0  4
+  [ 2] .ram_text         PROGBITS        01c00000 0a3000 003d9c 00  AX  0   0  2
+  [ 3] .data             PROGBITS        01c03d9c 0a6d9c 003e34 00 WAMS  0   0  4
+  [ 4] .bss              NOBITS          01c07be0 0aabe0 017d2c 00  WA  0   0 32
+  [ 5] .pool             NOBITS          01c1f910 0aabe0 053bf8 00  WA  0   0  8
+  [ 6] .noinit           NOBITS          01c7c000 0ab000 000738 00  WA  0   0  4
+  [ 7] .spare            NOBITS          01c7c738 0ab000 0035e0 00  WA  0   0  8
+  [ 8] .cache_ram        NOBITS          01f28000 0ab000 001ffc 00  WA  0   0  4
+  [ 9] .symtab           SYMTAB          00000000 0ab000 015ba0 10     11 4879  4
+  [10] .shstrtab         STRTAB          00000000 0c0ba0 000056 00      0   0  1
+  [11] .strtab           STRTAB          00000000 0c0bf6 0127f5 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  R (retain), p (processor specific)
+
+73c1cbf73f0ffc373d90b4280f4fc5d45b17a077d830c96b76ed707039861792  app/build/loom-card.elf
+6defd19d36ca9e605fe31380e7b0db54452ae70186b3e15cf064f3f5dbab8791  app/build/loom-card.bin
+40a08d684fc2bb8b642dca45079f6fb025c9f2e5242f8364b4c47dca04b7e0ed  app/build/loom-card-0.4.56-res.bin
+

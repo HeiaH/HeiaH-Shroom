@@ -1,0 +1,42 @@
+diff --git a/tools/size_fns.py b/tools/size_fns.py
+--- a/tools/size_fns.py
++++ b/tools/size_fns.py
+@@ -449,6 +449,29 @@
+     return labels.sub(place, ir) if remaining >= 8 else ir
+ 
+ 
++
++def pack_label_pointers(ir):
++    """Store only read-only string pointer arrays in the existing UPKR data stream.
++    No rewrite of references or change to the string data. Keep jump tables,
++    other pointers and explicit sections in their original locations.
++    """
++    literals = set(re.findall(
++        r'^@([.\w]+) = (?:private unnamed_addr|internal) constant \[\d+ x i8\] c".*\\00", (?:section "[^"]+", )?align 1$',
++        ir, re.M))
++    tables = re.compile(
++        r'^@([.\w]+) = (?:internal|dso_local) constant (\[\d+ x (?:\[\d+ x ptr\]|ptr)\]) (\[.*\])(?=, align 4$)', re.M)
++
++    def place(m):
++        labels = re.findall(r'ptr @([.\w]+)', m[3])
++        count = m[3].count("ptr ")  # ptr] in the inner type is not an entry
++        if count < 4 or len(labels) + m[3].count('ptr null') != count:
++            return m[0]
++        if not labels or not literals.issuperset(labels):
++            return m[0]
++        return m[0] + ', section ".data.shroom_nameptr"'
++    return tables.sub(place, ir)
++
++
+ def main(src, dst, unit=None):
+     ir = Path(src).read_text()
+     if os.environ.get("XY_SIZE") == "0":
+@@ -470,6 +493,8 @@
+ 
+     if not unit:
+         ir = pack_ui_text(ir, funcs, glob, pick & ui)
++
++    ir = pack_label_pointers(ir)
+ 
+     # each picked definition gets its own attribute group: the old one plus minsize
+     groups = dict(re.findall(r"^attributes #(\d+) = \{ (.*) \}$", ir, re.M))

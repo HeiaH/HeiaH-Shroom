@@ -1,0 +1,378 @@
+L1 · 300 reguläre Gruppen und 2 Zusatzprüfungen der Webtools nach dem WASM-Build
+Die ersten Teilprotokolle sind unverändert bis auf Pfade. Ihre drei Fehler wurden separat nachgeprüft.
+Die Meldung TESTS FAILED bezieht sich auf den ersten Teillauf. Die erfolgreichen Einzelwiederholungen folgen unten.
+Die Abweichungen des zusätzlichen Bild- und Audiovergleichs stehen im Hauptbericht.
+
+==== Teil 1 ====
+  ok   sample-bank
+  ok   bank-tool
+  ok   lane-loops
+  ok   shroom-flash
+  ok   cuts-bank
+  ok   cuts-bank-full
+  ok   cuts-bank-sizes
+  ok   cuts
+  ok   live
+  ok   synth
+  ok   braids
+  ok   drumline
+  ok   fx
+  ok   seq
+  ok   miditime
+  ok   factory
+  ok   slew
+  ok   mixmute
+  ok   res
+  ok   sfz
+  FAIL cuts-stress (see app/build/tests/cuts-stress.log)
+       -- ASan and UBSan
+       app/dsp/synth.c:7370:1: fatal error: error writing to <scratch>/tmp/ccqHm1o0.s: No space left on device
+        7370 | }
+             | ^
+       compilation terminated.
+  ok   samples-web
+  ok   slices-page
+  ok   presets-web
+  ok   convert-web
+  ok   backup-web
+  ok   install-web
+common failed
+
+
+==== Teil 2 ====
+  ok   dsp-hash
+  FAIL ota-entry (see app/build/tests/ota-entry.log)
+       base/tests/ota_test.c:120:10: fatal error: ../bsp/chip/ota.c: No such file or directory
+         120 | #include "../bsp/chip/ota.c"
+             |          ^~~~~~~~~~~~~~~~~~~
+       compilation terminated.
+  FAIL update-loader (see app/build/tests/update-loader.log)
+       base/tests/ldr_test.c:79:10: fatal error: ../bsp/chip/ota.c: No such file or directory
+          79 | #include "../bsp/chip/ota.c"
+             |          ^~~~~~~~~~~~~~~~~~~
+       compilation terminated.
+  ok   host-build
+  ok   shroom-start
+  ok   shroom-core2
+  ok   shroom-band
+  ok   shroom-melody
+  ok   shroom-live-record
+  ok   shroom-grip-load
+  ok   shroom-grip-compat
+  ok   lookahead
+  ok   bank-too-big
+  ok   emu
+  ok   emu-page
+  ok   convert-web-webassembly
+  ok   presets-web-post
+  ok   scenario-algo
+  ok   scenario-arpchords
+  ok   scenario-arpswitch
+  ok   scenario-audition
+  ok   scenario-autosave_off
+  ok   scenario-backup
+  ok   scenario-barclamp
+  ok   scenario-barsteps
+  ok   scenario-bass
+  ok   scenario-beat
+  ok   scenario-bluetooth
+  ok   scenario-brain
+  ok   scenario-ccendless
+  ok   scenario-chordmode
+  ok   scenario-clearsound
+  ok   scenario-condhead
+  ok   scenario-copyempty
+  ok   scenario-copypaste
+  ok   scenario-customslice
+  ok   scenario-delaytime
+  ok   scenario-delbar
+  ok   scenario-demo_cmds
+  ok   scenario-drumfenv
+  ok   scenario-drumlen
+  ok   scenario-editpages
+  ok   scenario-edits
+  ok   scenario-export_fixture
+  ok   scenario-export_len
+  ok   scenario-export_midi
+  ok   scenario-export_slices
+  ok   scenario-fillcond
+  ok   scenario-firstnote
+  ok   scenario-format38
+  ok   scenario-gate
+  ok   scenario-glo_projects
+  ok   scenario-glomute
+  ok   scenario-gpump
+  ok   scenario-guard
+  ok   scenario-harmony
+  ok   scenario-heldpages
+  ok   scenario-heldsteplist
+  ok   scenario-hits
+  ok   scenario-holdedit
+  ok   scenario-jump
+  ok   scenario-kitchar
+  ok   scenario-kitedit
+  ok   scenario-kitkeys
+  ok   scenario-kitlights
+  ok   scenario-kitmidiin
+  ok   scenario-kitpack
+  ok   scenario-kitpages
+  ok   scenario-kitpick
+  ok   scenario-kits
+  ok   scenario-kits4
+  ok   scenario-kits8
+  ok   scenario-kitsends
+  ok   scenario-knitextras
+  ok   scenario-lastslot
+  ok   scenario-lfoctl
+  ok   scenario-lfotype
+  ok   scenario-liverec
+  ok   scenario-loadmodel
+  ok   scenario-longenv
+  ok   scenario-longpat
+  ok   scenario-loopchange
+  ok   scenario-masterfilter
+  ok   scenario-melcells
+  ok   scenario-menv
+  ok   scenario-meter
+  ok   scenario-midicc
+  ok   scenario-midiengine
+  ok   scenario-midisteprec
+  ok   scenario-migrate
+  ok   scenario-migrate17
+  ok   scenario-migrate36
+  ok   scenario-migrate37
+  ok   scenario-mixmute
+  ok   scenario-modknobs
+  ok   scenario-modpast
+  ok   scenario-modsave
+  ok   scenario-modtrack
+  ok   scenario-modview
+  ok   scenario-monosteal
+  ok   scenario-multistep
+  ok   scenario-muteout
+  ok   scenario-nopat
+  ok   scenario-osc2fine
+  ok   scenario-osc2page
+  ok   scenario-otherch
+  ok   scenario-padflash
+  ok   scenario-pageknobs
+  ok   scenario-pages
+  ok   scenario-pattern_octave
+  ok   scenario-pingwidth
+  ok   scenario-playfrom
+  ok   scenario-poolfull
+  ok   scenario-poolroom
+  ok   scenario-presetpack
+  ok   scenario-projects
+  ok   scenario-pump
+  ok   scenario-punch
+  ok   scenario-random
+  ok   scenario-reader
+  ok   scenario-recextend
+  ok   scenario-recfollow
+  ok   scenario-recknob
+  ok   scenario-reclatch
+  ok   scenario-res
+  ok   scenario-reset
+  ok   scenario-riser
+  ok   scenario-rotate
+  ok   scenario-samples
+  ok   scenario-save
+  ok   scenario-sceneclear
+  ok   scenario-scenepresets
+  ok   scenario-scenes
+  ok   scenario-scenesknob
+  ok   scenario-shroom_adsr
+  ok   scenario-shroom_arp_midi
+  ok   scenario-shroom_arp_stuck
+  ok   scenario-shroom_band
+  ok   scenario-shroom_bass
+  ok   scenario-shroom_beat
+  ok   scenario-shroom_boot
+  ok   scenario-shroom_builder
+  ok   scenario-shroom_caps
+  ok   scenario-shroom_chordedit
+  ok   scenario-shroom_chordnames
+  ok   scenario-shroom_conductorstatus
+  ok   scenario-shroom_conductortranspose
+  ok   scenario-shroom_drop
+  ok   scenario-shroom_drop_home
+  ok   scenario-shroom_drop_none
+  ok   scenario-shroom_drumgrid
+  ok   scenario-shroom_drumgridpoly
+  ok   scenario-shroom_figure
+  ok   scenario-shroom_forms
+  ok   scenario-shroom_glo
+  ok   scenario-shroom_glowoff
+  ok   scenario-shroom_gridfollow
+  ok   scenario-shroom_gridplay
+  ok   scenario-shroom_grip
+  ok   scenario-shroom_grip_arp_release
+  ok   scenario-shroom_grip_range
+  ok   scenario-shroom_groove
+  ok   scenario-shroom_guard
+  ok   scenario-shroom_guide
+  ok   scenario-shroom_harmony
+  ok   scenario-shroom_home
+  ok   scenario-shroom_home_lights
+  ok   scenario-shroom_home_return
+  ok   scenario-shroom_keyglow
+  ok   scenario-shroom_keysbeat
+  ok   scenario-shroom_kit
+  ok   scenario-shroom_latch
+  ok   scenario-shroom_live
+  ok   scenario-shroom_live_harmony
+  ok   scenario-shroom_live_keys
+  ok   scenario-shroom_live_scene
+  ok   scenario-shroom_long_press
+  ok   scenario-shroom_matrix
+  ok   scenario-shroom_melody
+  ok   scenario-shroom_melody_keys
+  ok   scenario-shroom_midi_retrigger
+  ok   scenario-shroom_modes
+  ok   scenario-shroom_nav
+  ok   scenario-shroom_nav_back
+  ok   scenario-shroom_nav_held
+  ok   scenario-shroom_nav_map
+  ok   scenario-shroom_nav_save
+  ok   scenario-shroom_navigation
+  ok   scenario-shroom_none
+  ok   scenario-shroom_none_knobrec
+  ok   scenario-shroom_offsets
+  ok   scenario-shroom_only
+  ok   scenario-shroom_padleds
+  ok   scenario-shroom_pair
+  ok   scenario-shroom_pianoroll
+  ok   scenario-shroom_quick_edge
+  ok   scenario-shroom_quick_edit
+  ok   scenario-shroom_recordpulse
+  ok   scenario-shroom_rhythm
+  ok   scenario-shroom_rhythm_preview
+  ok   scenario-shroom_rhythm_song
+  ok   scenario-shroom_role_save
+  ok   scenario-shroom_roles
+  ok   scenario-shroom_scene_build
+  ok   scenario-shroom_scenebeat68
+  ok   scenario-shroom_scenegrid2
+  ok   scenario-shroom_scenegrid3
+  ok   scenario-shroom_scenegrid4
+  ok   scenario-shroom_sendmem
+  ok   scenario-shroom_seq_tap
+  ok   scenario-shroom_seqhelp
+  ok   scenario-shroom_seqlevels
+  ok   scenario-shroom_slice_source
+  ok   scenario-shroom_songcue
+  ok   scenario-shroom_stop
+  ok   scenario-shroom_styles
+  ok   scenario-shroom_targets
+  ok   scenario-shroom_templates
+  ok   scenario-shroom_tension
+  ok   scenario-shroom_throws
+  ok   scenario-shroom_workshop
+  ok   scenario-slice
+  ok   scenario-slicegroup
+  ok   scenario-slicesedge
+  ok   scenario-slicespage
+  ok   scenario-slot_reads
+  ok   scenario-smoke
+  ok   scenario-smpdup
+  ok   scenario-smpskip
+  ok   scenario-solo
+  ok   scenario-songchord
+  ok   scenario-songend
+  ok   scenario-songprog
+  ok   scenario-spp
+  ok   scenario-stepadd
+  ok   scenario-stepclear
+  ok   scenario-stepfresh
+  ok   scenario-stepmove
+  ok   scenario-strumcond
+  ok   scenario-sub
+  ok   scenario-tartanpages
+  ok   scenario-ticks
+  ok   scenario-trackcuts
+  ok   scenario-undo
+  ok   scenario-undotip
+  ok   scenario-upload
+  ok   scenario-usbtracks
+  ok   scenario-userpresets
+  ok   scenario-ux_beat
+  ok   scenario-ux_chords
+  ok   scenario-ux_melody
+  ok   scenario-ux_sound
+  ok   scenario-wavetable
+  ok   scenario-weavelabel
+  ok   scenario-weavepage
+  ok   scenario-weavetrack
+  ok   shroom-views
+  ok   shroom-midi
+  ok   audition-plain
+  ok   export-wasm
+  ok   export-web
+  ok   usb-channels
+  ok   custom-slice-picture
+  ok   slices-keys
+  ok   slices-picture
+  ok   kit-slots
+  ok   kit-web
+  ok   kit-page
+  ok   layout-sweep
+  ok   layout-sweep-large
+  ok   layout-sweep-nores
+  ok   layout-sweep-large-nores
+  ok   weavepage-large
+  ok   weavetrack-large
+  ok   modtrack-large
+TESTS FAILED
+
+
+==== OTA · Testverzeichnis in base/tests wiederhergestellt ====
+  ok   dsp-hash
+  ok   ota-entry
+  ok   update-loader
+
+
+==== Stresstest · CC="cc -pipe" · die Rennen in der Negativkontrolle sind erwartet ====
+-- ASan and UBSan
+14558 edits, 3070 blocks on both cores, 535 notes (490 with both voices in use), 194441 frames heard (peak 0.192); half an edit seen 0 times, 0 not finite, 0 jumps over 0.012 (the largest step 0.0083)
+all passed
+-- TSan
+45809 edits, 3001 blocks on both cores, 524 notes (481 with both voices in use), 190321 frames heard (peak 0.192); half an edit seen 0 times, 0 not finite, 0 jumps over 0.012 (the largest step 0.0083)
+all passed
+-- TSan with the lock taken out: the voices must be seen to read a lane's data as it is written
+  exit 66, 50 races reported, 31 of a lane's data (read by the voices)
+  Write of size 1 at 0x55d0505d8438 by main thread:
+    #0 copy_bytes tests/host/cuts_stress.c:68 (cuts_stress_nolock+0x4d73) (BuildId: d2155912a592389f9b25a5b971a6290e903c74ae)
+    #1 engine_cuts_set tests/host/../../app/cuts.c:50 (cuts_stress_nolock+0x4d73)
+    #2 main tests/host/cuts_stress.c:264 (cuts_stress_nolock+0x5b6b) (BuildId: d2155912a592389f9b25a5b971a6290e903c74ae)
+  Previous read of size 1 at 0x55d0505d8438 by thread T1:
+    #0 smp_pts app/dsp/sample.h:137 (cuts_stress_nolock+0x9c11) (BuildId: d2155912a592389f9b25a5b971a6290e903c74ae)
+    #1 slc_find app/dsp/synth.c:3339 (cuts_stress_nolock+0x9c11)
+    #2 slc_run app/dsp/synth.c:3394 (cuts_stress_nolock+0xa348) (BuildId: d2155912a592389f9b25a5b971a6290e903c74ae)
+    #3 eng_run app/dsp/synth.c:3623 (cuts_stress_nolock+0x1ef72) (BuildId: d2155912a592389f9b25a5b971a6290e903c74ae)
+  Location is global 'pats' of size 71940 at 0x
+-- the lock taken out, without TSan: half an edit must be seen
+42487 edits, 3185 blocks on both cores, 560 notes (514 with both voices in use), 201559 frames heard (peak 0.192); half an edit seen 16 times, 0 not finite, 0 jumps over 0.012 (the largest step 0.0083)
+stress passed
+
+
+==== DSP Basis ====
+dsp_hash: 1603 cases, all the same
+
+
+==== DSP L1 ====
+dsp_hash: 1603 cases, all the same
+
+
+==== Erster Bildvergleich ohne feste Messuhr ====
+AssertionError: ('tests/scenarios/autosave_off.xy', 'aoff_after_reboot.png')
+
+==== Erster Projektvergleich bei LOOM_LOAD=20 ====
+AssertionError: ('melody-6', '.wav', 1615916, 1615916, '20de5573ebaba4cebcd5c8bef382f04a9c743aa2e4829f5b5f9430ac98e309dc', '00c352c118960c6e8376572db849a69702d8afdab712397838c2d4e7ef08e0dd')
+c7aeeeb67e81ab85fb665db9c549b73c9ccc821582b44563b3fc16d6ed6992cb  base.dsp
+c7aeeeb67e81ab85fb665db9c549b73c9ccc821582b44563b3fc16d6ed6992cb  pick.dsp
+525c46f5f630b0e06c700be5271637ac5f147891103b18216a9d02c75ab75489  projects.csv
+525c46f5f630b0e06c700be5271637ac5f147891103b18216a9d02c75ab75489  projects2.csv
+a4a7cd85109ff4e2cbaa76a9ba26114d0fb42a414bf640215f4413a4daaa576b  screens.csv
+518dc124cdd87208e0bc9ab891cd0455113dc3b8d5591c01d6a71e7bbb400f62  repeat.csv
+Gesamtergebnis nach den Wiederholungen · 302/302 bestanden

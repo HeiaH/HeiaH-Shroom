@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.56 · L1 zur Gegenprüfung · 20.12.2026
+
+[Messbericht und Prüfpatch](harmonize/l1/README.md) · [Größen](harmonize/l1/data/memory.csv) · [Tests](harmonize/l1/data/tests.log)
+
+Der isolierte Kandidat spart auf beiden Targets 1.084 B bei unverändertem SRAM. Standard hat damit 12.304 B Flash frei, m-card 15.568 B. Bitte die Namenszugriffe, die dynamischen LFO-Ziele und die Effektzuordnung gegenprüfen. Die erste WAV-Abweichung ließ sich nicht wiederholen. Die Limits für 007 bleiben offen. Erst R2 gegen B hören und über das Budget entscheiden, dann die Bassprüfung getrennt behandeln. 008 bleibt gesperrt. Die Diffs sind allein Reviewmaterial. Die Firmware wurde nicht umgestellt.
+
 ## 0.4.56 · Messrunde 2 vor L1 · 20.12.2026
 
 [007 · Testwerte und Prüfpatch](auftraege/007-harmonize.md#ergebnis) · [008 · Messregel und Downgrade-Test](auftraege/008-sekundaerdominanten.md)

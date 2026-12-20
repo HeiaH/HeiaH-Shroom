@@ -1,0 +1,10 @@
+base / pick
+>=4: 123 tables, 4692 pointer bytes
+exact: 92 converted lists, 720 names; 57 unchanged lists
+of the >=4 tables: 77 converted, 46 retained
+longest bounded scan (bytes): 201
+base-card / pick-card
+>=4: 123 tables, 4692 pointer bytes
+exact: 92 converted lists, 720 names; 60 unchanged lists
+of the >=4 tables: 77 converted, 46 retained
+longest bounded scan (bytes): 201
