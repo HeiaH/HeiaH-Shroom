@@ -48,7 +48,9 @@ static uint32_t user_bytes;
 static uint32_t user_blk = SMP_BLK;       /* the bank's checkpoints: every SMP_BLK, or SMP_BLK_V2 (a version 2 bank) */
 static const uint8_t *user_reg[SMP_NREG];
 #if !FM1B_SD
-static char empty_name[SMP_NUSER][SMP_NAME];
+/* Stable address per placeholder. Actual sample names still use SMP_NAME. */
+_Static_assert(SMP_NUSER <= 99, "two digits in user slot names");
+static char empty_name[SMP_NUSER][sizeof "user 99"];
 #endif
 /* a moved factory sample (its row empty, n 0: the breaks since 0.7, the rest on the FM-1 since 0.8) -> its entry in
  * the bank (the factory set's entry of its name, else the first entry of its name), -1 none; set by smp_user_scan

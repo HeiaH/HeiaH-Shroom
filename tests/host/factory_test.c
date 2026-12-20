@@ -68,6 +68,16 @@ int main(void)
     for (int i = 0; i < SMP_FACT_NSET; i++)
         named &= !smp_get(i) && !strcmp(smp_name(i), SMP_FACT[i].name);
     check("a bank without the factory set: its rows silent, still named", n == 2 && named);
+    smp_user_drop();
+    const char *names[SMP_NUSER];
+    for (int j = 0; j < SMP_NUSER; j++)
+        names[j] = smp_name(SMP_NFACT + j);
+    for (int j = 0; j < SMP_NUSER; j++) {
+        char want[24];
+        snprintf(want, sizeof want, "user %d", j + 1);
+        if (strcmp(names[j], want)) named = 0;
+    }
+    check("empty slot names remain distinct through user 32", named);
     puts(bad ? "FACTORY FAILED" : "factory: the bank's entries play the factory rows");
     return bad;
 }

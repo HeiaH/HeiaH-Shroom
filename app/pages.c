@@ -2603,6 +2603,9 @@ static int source_index(int t)
     int m=seq.player[t].grip_mode;
     return m>=GR_AUTO ? m-2 : m ? 4 : 0;
 }
+/* Main loop scratch. The pump knobs copy the formatted text immediately;
+ * par_now rebuilds the entire span for each drawing call. Neither keeps it. */
+static uint8_t page_par[NTP];
 static void page_knobs(knob_t *k)
 {
     int trk = sel_trk(), p = ui.page;
@@ -2849,7 +2852,8 @@ static void page_knobs(knob_t *k)
         glfo_rate_text(g[TP_LSPEED], rt);
         kname(&k[0], "SHAPE", GLFO_SHAPE, g[TP_LTYPE] % (NGS + 1), NGS + 1);
         if (g[TP_LTYPE] == 1 + GS_PUMP) {            /* a pump: its source, depth, release (as a track's pump) */
-            static uint8_t pp[NTP];                  /* (a track's pump, for its knobs' texts: release in TP_LX) */
+            uint8_t *pp = page_par;
+            memset(pp, 0, sizeof page_par);
             pp[TP_LTYPE] = LT_PUMP;
             kpar_val(&k[1], pp, TP_LSPEED, g[TP_LSPEED] > DUCK_KICK ? DUCK_KICK : g[TP_LSPEED]);
             kpar_val(&k[2], pp, TP_LAMT, g[TP_LAMT]);
@@ -6917,7 +6921,7 @@ static void pic_clock(int trk)                       /* (the clock eases out: it
  * pages' pictures draw, so a recorded motion moves them as it plays back (one buffer: one track at a time) */
 static const uint8_t *par_now(int trk)
 {
-    static uint8_t now[NTP];
+    uint8_t *now = page_par;
     const uint8_t *par = proj.trk[trk].par;
     for (int i = 0; i < NTP; i++) {
         int lv = engine_live(trk, i);
