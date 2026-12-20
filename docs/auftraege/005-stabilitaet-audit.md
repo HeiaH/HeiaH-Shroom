@@ -61,7 +61,7 @@ Vorgabe für den Fix (Codex darf die Form wählen, die Bedingungen gelten):
 
 Der statische Hauptstack von m-card liegt in 0.4.50 bei 10.492 von 12.288 B. Der Pfad `ms_on_region → f_write` läuft über einen Callback-Zeiger (`sfz_cb`), den `stack_depth.py` vermutlich nicht verfolgt.
 
-1. Am FM-1 (m-card): Kaltstart, ein großes SFZ-Instrument laden (viele Regionen, lange Pfade), danach `perf_read.py --stacks`. Wert in **Ergebnis** eintragen.
+1. Am FM-1 (m-card): Kaltstart, ein großes SFZ-Instrument laden (viele Regionen, lange Pfade), danach `perf_read.py --stacks`. Wert in **Ergebnis** eintragen. Dabei auch den Interrupt-Stack ablesen (statisch 5.584 von 6.400 B auf Standard, 5.692 B auf m-card, unter der 25-%-Marge von `stack_check`), am besten nach einigen Minuten dichtem Loop mit USB-Audio und BLE-MIDI.
 2. Wenn weniger als 1 KB Abstand bleibt: `sfz_t` aus dem Stack nehmen (eigene statische Instanz im Card-Build, oder ein Puffer in `LOOM_CR`, der beim SFZ-Laden nachweislich frei ist). Vorher prüfen, dass `io_buf`/`loom_io_buf` während `ms_build` nicht anderweitig benutzt wird.
 3. Wenn mehr als 1 KB Abstand bleibt: nichts umbauen, nur das Messergebnis eintragen.
 

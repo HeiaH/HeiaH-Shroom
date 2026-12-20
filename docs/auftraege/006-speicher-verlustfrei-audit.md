@@ -16,7 +16,7 @@ Flash und SRAM zurückholen, **ohne** dass sich etwas Hörbares, Sichtbares oder
 
 ## Kontext
 
-Lage nach 0.4.50: Standard 15.840 B Flash frei (7.648 B über der 8-KiB-Reserve), SRAM 17.552 B frei. 0.4.50 hat SRAM gegen Flash getauscht (Texte in `.data.shroom_text`). Deshalb zählt SRAM in dieser Runde wieder mit.
+Lage nach 0.4.50: Standard 15.840 B Flash frei (7.648 B über der 8-KiB-Reserve), SRAM 17.552 B frei. 0.4.50 hat SRAM gegen Flash getauscht (Texte in `.data.shroom_text`). Deshalb zählt SRAM in dieser Runde wieder mit. Die SRAM-Schritte 2 und 3 haben damit gleiches Gewicht wie der Flash-Schritt 1. Vorschlag aus dem Review von 0.4.50: 8 KiB SRAM als Planungsreserve, analog zum Flash. Jeder hier gewonnene SRAM-Byte ist Platz für den Zustand des gemeinsamen Grooves.
 
 HeiaH hat diesen Auftrag am 2026-12-20 freigegeben, mit der Vorgabe „minimal-invasiv und bitgenau“, keine großen Umbauten an `pages.c`, `synth.c` und `project.c` wegen der Nähe zu Upstream.
 
@@ -49,7 +49,8 @@ Jeder Schritt einzeln messen (Tabelle wie in 0.4.50: App-Bytes, Flash frei, SRAM
    - `sample.c` `empty_name[SMP_NUSER][SMP_NAME]` (384 B) für „user 1“ bis „user 32“: Text bei Bedarf erzeugen, wenn alle Aufrufer einen Zeiger nur kurz halten
    - `pages.c` `smp_col_lo/hi[200]` (400 B) und `par_now` `now[NTP]` (358 B): nur verschieben, wenn sie nachweislich nicht über Frames hinweg gelten (Hash-Vergleich der Screens bleibt 734/735 gleich)
    Erwartung **0,5–1 KB SRAM**. Nur Puffer, deren Lebensdauer im Code eindeutig ist.
-4. **Nur m-card: `sz_opcode` als Tabelle** (`sfz.c`, 45 verkettete `sz_eq`). Nach Auftrag 005, weil dort dieselbe Funktion geändert wird. Erwartung **0,5–1 KB Flash m-card**. `tests/host/sfz_test.c` muss unverändert grün bleiben.
+4. **SRAM-Reserve festschreiben.** In `tools/shroom_budget.json` eine Warnung bei weniger als 8 KiB freiem SRAM ergänzen (heute erst 2.048 B über `pool_spare`). Beim Messen beachten: `UI_TEXT_LIMIT` in `tools/size_fns.py` (14.336 B) ist fast voll, neue UI-Texte landen automatisch im Flash.
+5. **Nur m-card: `sz_opcode` als Tabelle** (`sfz.c`, 45 verkettete `sz_eq`). Nach Auftrag 005, weil dort dieselbe Funktion geändert wird. Erwartung **0,5–1 KB Flash m-card**. `tests/host/sfz_test.c` muss unverändert grün bleiben.
 
 ## Nicht Teil des Auftrags
 
