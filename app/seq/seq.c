@@ -283,7 +283,7 @@ static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
      * the next bar without borrowing a preview bank from the UI. */
     if ((s->rh_copy >> t & 1u) && s->pcue[t]<NPATT && !s->rec)
         return pat_st(s->P, &s->P->pat[t][s->pcue[t]],
-                      (s->t[t].nstep + ahead + s->rh_offset[t]) & 31u);
+                      (s->t[t].nstep + ahead + s->rh_offset[t]) & s->rh_mask);
     const rh_plan_t *r = s->rh_next;
     if (!r || s->rec || r->scene != s->scene || r->kit != s->ppat[0])
         return 0;
@@ -297,7 +297,7 @@ static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
             s->rh_play = r;
         if (!(r->group >> t & 1u) || r->source[t] != s->ppat[t])
             return 0;
-        return r->at[t*32 + ((s->t[t].nstep + ahead + r->phase[t]) & 31u)];
+        return r->at[t*r->stride + ((s->t[t].nstep + ahead + r->phase[t]) & (r->len-1u))];
     }
     if (r->track != t || r->pat != s->ppat[t])
         return 0;
@@ -4376,15 +4376,16 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
             stop_now(s, o);
             return;
         }
-        /* A printed style may restart the kit itself. Read its phrase
-         * position before restart resets the counter. */
-        int second = (s->t[0].nstep+8u)&16u;
+        /* Printing can restart the kit or the melody itself. Capture the
+         * next phrase bar before restart resets that track's counter. */
+        unsigned resume = line && s->rh_copy ?
+            (s->t[s->rh_lead].nstep+8u) & s->rh_mask & ~15u : 0;
         if (ch)
             restart(s, ch);
         if (line && s->rh_copy) {
-            if (second && (!(ch&1u) || (s->rh_copy&1u)))
+            if (resume && (s->rh_lead || !(ch&1u) || (s->rh_copy&1u)))
                 for (int t=0;t<NTRK;t++) if ((s->rh_copy & ch)>>t&1u)
-                    s->t[t].start_at=17;
+                    s->t[t].start_at=(uint16_t)(resume+1);
             s->rh_copy=0;
         }
     }

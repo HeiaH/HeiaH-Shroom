@@ -258,17 +258,21 @@ typedef struct {
     step_t base;
     uint16_t len;
     uint8_t track, scene, kit, pat, mode;
-    /* Shared loop uses the same 256 entries as eight rows of 32 steps. */
-    uint8_t group, source[NTRK], phase[NTRK];
+    /* Shared loop uses eight rows of 32. A single melody uses one
+     * contiguous phrase (stride 0). Both lengths are powers of two. */
+    uint8_t group, source[NTRK], phase[NTRK], stride;
     /* T1 styles merge up to 32 kit hits. The other seven voices borrow
      * source notes or carry at most eight rearticulated attacks each. */
-    step_t drums[32], gates[NTRK-1][8];
+    union {
+        struct { step_t drums[32], gates[NTRK-1][8]; };
+        step_t melody[4][16];  /* alternative use of the same inactive bank */
+    };
 } rh_plan_t;
 
 typedef struct {
     const rh_plan_t *volatile rh_next, *volatile rh_play;
     volatile uint8_t rh_copy;         /* printed tracks still waiting for the next bar */
-    uint8_t rh_offset[NTRK];
+    uint8_t rh_offset[NTRK], rh_lead, rh_mask;
     patterns_t *P;                    /* the project's patterns, lanes, scenes, song */
     uint8_t (*par)[NTP_ALL];          /* each track's parameters (NALLTRK of them): TP_PLAYER.., TP_BRAIN, mutes */
     volatile uint8_t playing;

@@ -1,0 +1,161 @@
+# One C major call. The reply returns to its first note.
+wait 450
+projnew
+bpm 120
+track 5
+preset 5 dusty_pad knit
+notes 5 1 1 1.5 103 C5
+notes 5 1 5 1.5 96 E5
+notes 5 1 9 1.5 90 E5
+notes 5 1 13 1.5 99 G5
+tap SEQ
+wait 600
+tap SEL
+row GROOVE
+turn SELECT 1
+expect rowval MELODY 2_bars_Echo
+expect rhhear 21
+wait 480
+shot echo.png
+turn ALGO 1
+expect rhhear 22
+expect rowval MELODY 2_bars_Lift
+tap PLAY
+wait 340
+expect rhplay 22
+turn ALGO 1
+expect rhhear 23
+expect rhplay 22
+shot next.png
+wait 1700
+expect rhplay 23
+tap HOME
+expect rhhear 0
+expect rhplay 0
+tap PLAY
+wait 700
+expect wireon 0
+expect spat1.5 1
+expect plen5 16
+tap SEL
+row MELODY
+expect rowval MELODY 2_bars_Reply
+wait 500
+shot reply.png
+tap SEL
+wait 450
+expect spat1.5 2
+expect plen5 32
+expect note 5 2 1 72
+expect note 5 2 13 79
+expect note 5 2 17 0
+expect note 5 2 19 79
+expect note 5 2 23 76
+expect note 5 2 27 76
+expect note 5 2 31 72
+press HOME
+tap REC
+release HOME
+expect spat1.5 1
+expect plen5 16
+press HOME
+tap PLAY
+release HOME
+expect spat1.5 2
+press HOME
+tap REC
+release HOME
+tap SEL
+row MELODY
+turn ALGO 1
+expect rhhear 24
+expect rowval MELODY 4_bars_Echo
+tap SEL
+wait 450
+expect spat1.5 3
+expect plen5 64
+expect note 5 3 61 79
+press HOME
+tap REC
+release HOME
+tap SEL
+row MELODY
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect rhhear 28
+expect rowval MELODY 8_bars_Lift
+tap SEL
+wait 450
+expect spat1.5 4
+expect plen5 128
+expect note 5 4 17 74
+expect note 5 4 49 76
+expect note 5 4 113 74
+expect note 5 4 125 79
+expect note 5 1 1 72
+expect wireon 0
+# Refuse to silently truncate the new eight-bar phrase.
+tap SEL
+row MELODY
+expect rhhear 0
+tap HOME
+expect spat1.5 4
+press HOME
+tap REC
+release HOME
+expect spat1.5 1
+# A full bank still allows listening. No partial print or slot reuse.
+step 5 5 1 61 95
+step 5 6 1 62 95
+step 5 7 1 63 95
+step 5 8 1 64 95
+tap SEL
+row MELODY
+turn ALGO 1
+expect rhhear 29
+tap PLAY
+wait 400
+expect rhplay 29
+tap PLAY
+wait 600
+tap SEL
+wait 450
+expect spat1.5 1
+expect note 5 8 1 64
+expect plen5 16
+expect wireon 0
+# No notes, chords, locks or arpeggiator. Leave other tracks untouched.
+track 4
+tap SEL
+row MELODY
+expect rhhear 0
+tap HOME
+notes 4 1 1 2 110 A3 C4 E4
+tap SEL
+row MELODY
+expect rhhear 0
+tap SEL
+expect spat1.4 1
+expect noteat 4 1 1 3 64
+track 3
+notes 3 1 1 1 96 C4
+lock 3 1 3 e1 30
+tap SEL
+row MELODY
+expect rhhear 0
+tap HOME
+expect lane 3 1 e1 1
+track 6
+notes 6 1 1 1 96 A4
+tap ARP
+turn K1 1
+tap SEQ
+wait 550
+tap SEL
+row MELODY
+expect rhhear 0
+tap HOME
+expect spat1.6 1
+expect wireon 0

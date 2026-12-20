@@ -916,7 +916,7 @@ static void do_undo(int redo)
             undo.u.groove[i]=was;
         }
         plat_unlock(f);
-        s_cat(t,"groove");
+        s_cat(t,undo.trk ? "melody" : "groove");
         break;
     }
     case U_RHYTHM: {   /* Keep both patterns, swap only this scene's selection. */
@@ -5018,6 +5018,7 @@ static void list_change_do(int32_t e)
         switch (lst.row[lst.sel].id) {
         case A_ENGINE: ui.pick_engine = (uint8_t)eg_step(ui.pick_engine, d); break;
         case A_CLEAR: ui.pick_clear = (uint8_t)clampi(ui.pick_clear % 3u + d, 0, 2); break;
+        case A_MELODY: ui.pick_melody = (uint8_t)(((ui.pick_melody+d)%MELODY_OPTIONS+MELODY_OPTIONS)%MELODY_OPTIONS); break;
         case A_GROOVE: ui.pick_groove = (uint8_t)(((ui.pick_groove+d)%GV_OPTIONS+GV_OPTIONS)%GV_OPTIONS); break;
         case A_RHYTHM: ui.pick_rhythm = (uint8_t)((ui.pick_rhythm+d+RH_COUNT-1)%(RH_COUNT-1)); break;
         case A_ROTATE: case A_SHIFT: {           /* how far: never 0 (left / down past 1 goes to -1) */
@@ -6323,7 +6324,7 @@ static void action_run(int a)
         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
         return;
     case A_RHYTHM: rhythm_make(0); break;
-    case A_GROOVE: groove_copy(); break;
+    case A_MELODY: case A_GROOVE: groove_copy(a==A_MELODY); break;
     case A_ROTATE: {                             /* (its steps one undo) */
         int r = pick_amount(ui.pick_rot);
         char t[12];
@@ -7246,17 +7247,17 @@ static void leds(void)
         }
     }
     if (proj.lights && lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK &&
-        (lst.row[lst.sel].id==A_RHYTHM || lst.row[lst.sel].id==A_GROOVE) && !home_show()) {
-        int group=lst.row[lst.sel].id==A_GROOVE;
+        (lst.row[lst.sel].id==A_RHYTHM || lst.row[lst.sel].id==A_GROOVE || lst.row[lst.sel].id==A_MELODY) && !home_show()) {
+        int group=lst.row[lst.sel].id!=A_RHYTHM;
         const rh_plan_t *plan=seq.rh_next;
         unsigned m=group ? 0 : rh_lights(trk);
         if (group && plan && plan->group)
-            for (int i=0;i<32;i++) if (plan->at[plan->track*32+i]!=&STEP_NONE) m|=1u<<(i/2);
+            for (int i=0;i<32;i++) if (plan->at[plan->track*plan->stride+i]!=&STEP_NONE) m|=1u<<(i/2);
         unsigned stops=rh_stops(m);
         level=-1;
         dim=k=mid=glow=0;
         if (group && plan && plan->group)
-            for (int t=0;t<NTRK;t++) if (!t || (plan->group>>t&1u)) k|=1u<<BLACK_K[t];
+            for (int t=0;t<NTRK;t++) if ((!t && plan->stride) || (plan->group>>t&1u)) k|=1u<<BLACK_K[t];
         for (int j=0;j<16;j++) {
             uint32_t key=1u<<WHITE_K[j];
             if (stops>>j&1u) k |= key;

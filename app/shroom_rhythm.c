@@ -270,7 +270,7 @@ static unsigned groove_fit(unsigned cells, unsigned taken)
 static int groove_valid(const rh_plan_t *g)
 {
     if (g->scene!=seq.scene || seq.cue<NSCENE || recording() || (seq.song_on && playing())) return 0;
-    for (int t=0;t<NTRK;t++) if (!t || (g->group>>t&1u))
+    for (int t=0;t<NTRK;t++) if ((!t && g->stride) || (g->group>>t&1u))
         if (pat_none(t) || g->source[t]!=cur_pat(t) || cued_pat(t)!=cur_pat(t)) return 0;
     return 1;
 }
@@ -320,7 +320,7 @@ static void groove_plan(rh_plan_t *g, int r)
     g->mode=(uint8_t)r;
     g->scene=seq.scene;
     g->kit=seq.ppat[0];
-    g->len=32;
+    g->len=g->stride=32;
     if (!is_drum(0) || pat_none(0)) { say_no("GROOVE","need T1 kit"); return; }
     for (int t=0;t<NTRK;t++) {
         g->source[t]=seq.ppat[t];
@@ -396,17 +396,86 @@ static void groove_plan(rh_plan_t *g, int r)
 
 /* Reserve every destination before filling any. The audio interrupt
  * never sees a partially selected group. Undo swaps scene references. */
-static void groove_copy(void)
+/* One monophonic bar is the call. Borrow it verbatim, then build only
+ * four distinct answers. Reprise bars reuse pointers. No pattern pages
+ * or audio-thread work for composing a phrase. */
+static void melody_plan(rh_plan_t *g, int t, int r)
+{
+    if (t<0 || t>=NTRK || pat_none(t) || is_drum(t) ||
+        proj.trk[t].par[TP_ENGINE]==EG_SLICE || pl_type(t)!=PL_OFF) {
+        say_no("MELODY","use notes / ARP off"); return;
+    }
+    const tpat_t *src=tpat(t);
+    int n=tp_len(src);
+    if (n!=16 || pats.song.meter!=MET_44 || src->scale!=TS_1 ||
+        src->lstart || (src->lend && src->lend<n)) {
+        say_no("MELODY","1 bar 4/4 x1"); return;
+    }
+    if (lanes_get(t,cur_pat(t),0,0)) { say_no("MELODY","remove locks"); return; }
+    uint8_t notes[16];
+    int count=0,last=0;
+    for (int i=0;i<16;i++) {
+        const step_t *s=ui_step(src,i);
+        if (s->comp || s->comp2 || s->cond) { say_no("MELODY","use plain steps"); return; }
+        if (step_empty(s)) continue;
+        for (int k=1;k<SN;k++) if (s->note[k]) { say_no("MELODY","one note / step"); return; }
+        notes[count++]=s->note[0];
+        last=i;
+    }
+    if (!count) { say_no("MELODY","add notes first"); return; }
+    g->group=(uint8_t)(1u<<t);
+    g->source[t]=cur_pat(t);
+    g->track=(uint8_t)t;
+    g->phase[t]=g->stride=0;
+    g->scene=seq.scene;
+    g->kit=seq.ppat[0];
+    g->mode=(uint8_t)r;
+    if (!groove_valid(g)) { say_no("MELODY","check scene / REC"); return; }
+    int mode=(r-GV_MELODY)%3, bars=2<<((r-GV_MELODY)/3);
+    int key=seq.brain_key, scale=seq.brain_scale;
+    g->len=(uint16_t)(16*bars);
+    for (int i=0;i<g->len;i++) g->at[i]=&STEP_NONE;
+    for (int b=0;b<bars;b++) {
+        int j=0;
+        for (int i=0;i<16;i++) {
+            const step_t *s=ui_step(src,i);
+            if (step_empty(s)) continue;
+            int pos=b*16+i;
+            if (!(b&1)) { g->at[pos]=s; continue; }
+            step_t *d=&g->melody[b/2][j];
+            *d=*s;
+            /* Echo recedes, Lift arches up in scale degrees. Reply
+             * reverses the targets and leaves a breath before answering
+             * when an eighth of space is available. End on the call. */
+            d->vel=(uint8_t)((s->vel*(mode ? 7 : 6-b/4)+7)/8);
+            if (mode) {
+                int pitch=mode==1 ? notes[j] : notes[count-1-j];
+                int shift=mode==1 ? (b==3 ? 2 : 1) : (b==3 || count==1 ? -1 : b==5);
+                if (b==bars-1 && j==count-1 && count>1) shift=0;
+                int note=scale_step(pitch,key,scale,shift);
+                if (note>0 && scale_snap(note,key,scale)==note) d->note[0]=(uint8_t)note;
+                if (mode==2 && last<14) pos+=2;
+            }
+            g->at[pos]=d;
+            j++;
+        }
+    }
+    __asm__ volatile ("" ::: "memory");
+    seq.rh_next=g;
+}
+
+static void groove_copy(int melody)
 {
     const rh_plan_t *g=seq.rh_next;
     int dest[NTRK], need=0;
-    if (!g || !g->group || g->mode!=groove_mode() || !groove_valid(g)) {
-        say_no("GROOVE","check sources"); return;
+    if (!g || !g->group || g->mode!=(melody ? GV_MELODY+ui.pick_melody : groove_mode()) ||
+        (melody && g->track!=sel_trk()) || !groove_valid(g)) {
+        say_no(melody ? "MELODY" : "GROOVE","check sources"); return;
     }
     for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
         dest[t]=rh_slot(t);
         if (dest[t]<0) { say_no(TRACK_NAME[t],"no free pattern"); return; }
-        need++;
+        need+=(g->len+PAGE_STEPS-1)/PAGE_STEPS;
     }
     if (pat_pages_free(&pats)<need) { say_no("NO ROOM",0); return; }
     for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
@@ -414,30 +483,37 @@ static void groove_copy(void)
         *d=*tpat(t);
         memset(d->pg,0,sizeof d->pg);
         d->lend=0;
-        tp_len_set(d,32);
-        step_t *page=pat_stw(&pats,d,0);
-        if (!pat_has(d,0)) goto abort;
-        for (int i=0;i<32;i++) page[i]=*g->at[t*32+i];
+        tp_len_set(d,g->len);
+        for (int start=0;start<g->len;start+=PAGE_STEPS) {
+            step_t *page=pat_stw(&pats,d,start);
+            if (!pat_has(d,start)) goto abort;
+            for (int i=0;i<PAGE_STEPS && start+i<g->len;i++)
+                page[i]=*g->at[t*g->stride+start+i];
+        }
     }
     uint32_t f=plat_lock();
     if (!groove_valid(g)) {
         plat_unlock(f);
         goto abort;
     }
-    undo_run(U_GROOVE,0,g->scene,g->group,0);
+    undo_run(U_GROOVE,melody,g->scene,g->group,0);
     for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
         undo.u.groove[t]=g->source[t];
         pattern_pick(t,dest[t]);
         seq.rh_offset[t]=g->phase[t];
     }
-    if (playing()) seq.rh_copy=g->group;
+    if (playing()) {
+        seq.rh_lead=melody ? g->track : 0;
+        seq.rh_mask=(uint8_t)(g->len-1);
+        seq.rh_copy=g->group;
+    }
     plat_unlock(f);
-    say("GROOVE","HOME+REC undo");
+    say(melody ? "MELODY" : "GROOVE","HOME+REC undo");
     return;
 abort:
     for (int t=0;t<NTRK;t++) if (g->group>>t&1u)
         pattern_init(&pats.pat[t][dest[t]]);
-    say_no("GROOVE","not copied");
+    say_no(melody ? "MELODY" : "GROOVE","not copied");
 }
 
 /* Publish a complete preview only. The sequencer runs in the audio interrupt.
@@ -448,8 +524,9 @@ static void rh_listen(void)
     static int last;
     int t=sel_trk(), r=ui.pick_rhythm+1;
     int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
-    int group=a==A_GROOVE;
-    if (group) r=groove_mode();
+    int melody=a==A_MELODY, group=a==A_GROOVE || melody;
+    if (melody) r=GV_MELODY+ui.pick_melody;
+    else if (group) r=groove_mode();
     if ((!group && (a!=A_RHYTHM || r<RH_KICK || r>RH_ANSWER ||
         t<=0 || t>=NTRK || is_drum(t) || pl_type(t)==PL_RAND)) ||
         recording() || ui.ask || ui.held || home_show()) {
@@ -458,7 +535,9 @@ static void rh_listen(void)
         last=0;
         return;
     }
-    int id=group ? -(r | cur_scene()<<5 | (seq.cue<NSCENE)<<10 | (playing() && seq.song_on)<<11) : r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
+    int id=group ? -(r | cur_scene()<<5 | (seq.cue<NSCENE)<<10 |
+                     (playing() && seq.song_on)<<11 | (melody ? (t+1)<<12 : 0))
+                 : r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
     if (id!=last || (group && seq.rh_next && !groove_valid(seq.rh_next))) {
         /* Turning past a rejected Kick/Space/Answer on an empty scene
          * must not leave CHECK KICK over a playable kit style. */
@@ -468,10 +547,13 @@ static void rh_listen(void)
         seq.rh_next=0;
         const rh_plan_t *old=seq.rh_play;
         if (old && (old->scene!=seq.scene || old->kit!=seq.ppat[0] ||
-                    (group ? !old->group || !groove_valid(old) : old->group || old->track!=t || old->pat!=seq.ppat[t])))
+                    (group ? !old->group || (old->stride==0)!=melody ||
+                             (melody && old->track!=t) || !groove_valid(old)
+                           : old->group || old->track!=t || old->pat!=seq.ppat[t])))
             seq.rh_play=0;
         rh_plan_t *draft=&bank[seq.rh_play==bank];
-        if (group) groove_plan(draft,r);
+        if (melody) melody_plan(draft,t,r);
+        else if (group) groove_plan(draft,r);
         else rhythm_make(draft);
         if (!seq.rh_next) seq.rh_play=0;
     }
