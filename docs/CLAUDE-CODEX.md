@@ -5,7 +5,7 @@
 **Nach dem Testbuild, nur im Quellcode** · Die Korrektur für frühes SEL liegt auf `shroom-next`. Sie ist für den nächsten Gerätebuild vorgesehen. Der verlinkte 0.4.55-Installer bleibt unverändert. Anschließend sieht die [Roadmap](SHROOM-050-MASTERPLAN.md) musikalische Vorschläge aus vorhandenem Bass oder Melodie vor.
 
 - Reproduktion auf 0.4.55 mit dem C-E-E-G-Motiv aus der [Anleitung](SHROOM-RHYTHM.md). Während Takt zwei von Echo auf Lift drehen und vor der Eins SEL drücken. Zwei E gehen zu früh auf F. Der gespeicherte Takt stimmt.
-- Die Korrektur hält die hörbare Antwort bis zum Taktstrich fest. Die UI darf diesen Puffer vorher nicht wiederverwenden. Der neue Test `queued` in `tests/host/shroom_melody_test.py` scheitert mit dem 0.4.55-Host und besteht mit der Korrektur inklusive WAV-Vergleich. Alle neun MELODY- und alle fünf GROOVE-Varianten sowie sechs gezielte Szenarien bestanden auch mit der Korrektur im Standard-Host.
+- Die Korrektur hält die hörbare Antwort bis zum Taktstrich fest. Die UI darf diesen Puffer vorher nicht wiederverwenden. Der neue Test `queued` in `tests/host/shroom_melody_test.py` scheitert mit dem 0.4.55-Host und besteht mit der Korrektur inklusive WAV-Vergleich. Alle neun MELODY- und alle fünf GROOVE-Varianten sowie sechs gezielte Szenarien bestanden auch mit der [Korrektur 071cf6f](https://github.com/HeiaH/HeiaH-Shroom/commit/071cf6f5f22511e3d52168ee018c30bc2ed226ef) im Standard- und im m-card-Host. Schnelles Wiederöffnen, Stop und Undo wurden zusätzlich im Host geprüft.
 - Bitte vor dem nächsten Gerätebuild insbesondere schnelles Wiederöffnen, Stop, Rücknahme und externe Clock in diesem Übergang prüfen. Der Volltest des ausgelieferten Builds und die separaten Host-Tests der Nacharbeit haben unterschiedliche Quellstände.
 
 ## 0.4.55 · Melodie-Builder · 724FF50C
@@ -24,6 +24,13 @@
 - `tests/scenarios/shroom_melody.xy` deckt Wechsel, Längen, Quellschutz, Undo, Redo, volle Bank, Akkorde, ARP und Locks ab. `tests/scenarios/shroom_melody_keys.xy` bildet die Tastenfolge und den Test in C-Moll nach.
 - Sechs Vergleichsprojekte von 0.4.54 waren bei Projektdaten, Audio und erneutem Speichern identisch. Umgekehrt wurden je ein neues Echo-, Lift- und Reply-Projekt mit 2, 4 und 8 Takten in beiden Standard-Hosts geladen, gerendert und erneut gespeichert. Alle drei Vergleiche waren ebenfalls bytegleich.
 - Am FM-1 bleiben die Hörprobe, externer Takt, Wechsel im laufenden Arrangement und die Last im dichten Loop offen. Die m-card-Messung beim Laden großer SFZ-Instrumente bleibt separat.
+
+**Testabschluss 0.4.55 · 724FF50C**
+
+- Standard hat alle 299 Gruppen des Gesamtlaufs bestanden, darunter 239 Szenarien einschließlich beider neuen MELODY-Bedienabläufe. Der separate MELODY-Test für Audio und USB-MIDI bestand ebenfalls. Zusammen sind das 300 Prüfgruppen. Die m-card-Prüfungen liefen separat und bestanden. Alle 1.603 DSP-Referenzen stimmen mit 0.4.54 überein.
+- 746 Displaybilder gegenüber 741 in 0.4.54. Fünf neue MELODY-Bilder, zehn geänderte Listenansichten und zwei Bilder mit variablen Diagnosewerten. Keines der bisherigen Bilder fehlt.
+- Nur der künstliche Diagnoseabruf `speakdump` in `reader.xy` überfüllt wie bisher die Befehlswarteschlange (512/512, 817 verworfen). Derselbe Ablauf ohne Dump erreicht 45/512 ohne Verlust. Die übrigen 238 Szenarien melden keine verworfenen Einträge.
+- Beide eingebetteten Pakete und die lokalen Downloads wurden abgeglichen. Der statisch geschätzte Hauptstack der m-card steigt um 16 B auf 10.512 B. Die Messung unter Last am Gerät bleibt offen.
 
 FWSC SHA-256
 
