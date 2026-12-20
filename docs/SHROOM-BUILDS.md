@@ -122,5 +122,7 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.49 | FM-1_16000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | m-card | Kick · Space · Answer · Vorschau · privat |
 | 0.4.50 | FM-1_10000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | Standard | Flash · UI-Texte · privat · HeiaH weiter |
 | 0.4.50 | FM-1_16000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | m-card | Flash · UI-Texte · privat |
-| 0.4.51 | FM-1_10000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | Standard | Groove · zwei Takte · privat |
+| 0.4.51 | FM-1_10000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | Standard | Groove · zwei Takte · privat · HeiaH weiter |
 | 0.4.51 | FM-1_16000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | m-card | Groove · zwei Takte · privat |
+| 0.4.52 | FM-1_10000452 | E80B6473 | 7685edaa951030194db46646a2a6951ccde0c0e3 | Standard | Dual-Core · privat |
+| 0.4.52 | FM-1_16000452 | E80B6473 | 7685edaa951030194db46646a2a6951ccde0c0e3 | m-card | Dual-Core · SFZ · privat |

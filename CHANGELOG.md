@@ -7,9 +7,17 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.52 · Stabile Stimmenübergabe und SFZ-Import · E80B6473
+
+[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Praxistest beider Varianten offen.
+
+- Bei dichten Loops konnten für einen Audioblock Stimmen und USB-Spuren fehlen, wenn der zweite Kern sie spät übernommen hatte. Die Audio-Engine wartet einmal pro Auftrag, übernimmt das Ergebnis und löscht den Auftrag. Bei einem Fehler berechnet der erste Kern die übernommenen Stimmen erneut.
+- Auf m-card und im Browser bleiben bei SFZ-Instrumenten Transposition und Feinstimmung über Gruppen und Regionen unabhängig. Kurze Filterangaben wie `lpf` sind abgesichert. Das bisherige Limit von 65.535 Samples für den Startversatz steht im [Handbuch](docs/MANUAL.md).
+- Freier Flash gegenüber 0.4.51 auf Standard 13.208 → 13.188 B, auf m-card 16.212 → 16.180 B. Freier SRAM bleibt bei 16.304 bzw. 15.672 B. Bedienung, Projektformat und Ressourcen bleiben gleich.
+
 ## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
 
-[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Für beide Varianten steht der Gerätetest aus.
+[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Steps → SEL → SELECT 1 → GROOVE direkt unter RHYTHM. Mit PLAY starten, mit ALGO Kick, Space oder Answer zum nächsten Takt wählen. HOME verwirft die Vorschau. Die bisherigen einzelnen RHYTHM-Varianten bleiben verfügbar.
 - T1 liefert den Beat. Die Bassrolle findet ihren Platz zur Kick, Chords setzt Akzente, Lead ruft im ersten Takt, Keys oder ein laufender Arpeggiator antworten im zweiten. Tonmaterial und Klang stammen aus den eigenen Spuren.

@@ -5,18 +5,18 @@
 | **Status** | offen, nach 005 |
 | **Von** | Claude, 2026-12-20, nach Prüfung des externen Audits gegen `shroom-next` |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
-| **Basis** | `shroom-next` @ `8063a2a` (0.4.50, Build `3D97BC46`) |
+| **Basis des Audits** | `shroom-next` @ `8063a2a` (0.4.50, Build `3D97BC46`) |
 | **Branch** | `shroom-next` |
-| **Version** | nach 005, eigene Kennung |
+| **Planungsziel** | 0.4.53 nach 005, eigene Kennung |
 | **Priorität** | mittel |
 
 ## Ziel
 
 Flash und SRAM zurückholen, **ohne** dass sich etwas Hörbares, Sichtbares oder an den Formaten ändert. Alle 1.603 DSP-Fingerabdrücke bleiben bitgleich. Realistisch sind 1–4 KB pro Runde, nicht die 39–63 KB aus dem Audit.
 
-## Aktualisierung nach 0.4.51
+## Vergleichsbasis nach 005
 
-Die Warnung unter 8 KiB freiem SRAM ist in `tools/shroom_budget.py` für beide Varianten umgesetzt und an der Grenze getestet. 0.4.51 hat auf Standard 13.208 B Flash und 16.304 B SRAM frei, auf m-card 16.212 B Flash und 15.672 B SRAM. Vor der ersten Optimierung nach 005 neu messen und die Vergleiche auf den dann aktuellen Quellstand beziehen.
+[0.4.52 · 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) mit Build `E80B6473` ist die Referenz für Klang, Projektdateien und Bilder. Die App belegt 584.760 B auf Standard und 675.976 B auf m-card. Freie Bytes siehe Tabelle unten. Vor der ersten Optimierung die Vergleichsbuilds mit derselben Toolchain nachbauen. Die Warnung unter 8 KiB freiem SRAM ist seit 0.4.51 in `tools/shroom_budget.py` für beide Varianten umgesetzt und an der Grenze getestet.
 
 ## Kontext bei Auftragserstellung
 
@@ -70,7 +70,7 @@ Codex hakt ab und schreibt den Commit dahinter.
 
 - [ ] Alle 1.603 DSP-Fingerabdrücke bitgleich
 - [ ] Host-Bildschirmbilder bytegleich (außer der bekannten Lastanzeige in `pages/status.png`)
-- [ ] Projektvergleich `tests/host/shroom_project_compare.py` 0.4.50 gegen neu bytegleich
+- [ ] Projektvergleich `tests/host/shroom_project_compare.py` 0.4.52 gegen neu bytegleich
 - [ ] Messtabelle pro Schritt (App-Bytes, Flash frei, SRAM frei) für Standard und m-card
 - [ ] Hochwasserzähler der Befehlswarteschlange mit Messwerten, bevor `CQ` geändert wird
 - [ ] Renderlast auf dem FM-1 vor und nach Schritt 1 eingetragen
@@ -84,7 +84,7 @@ Codex hakt ab und schreibt den Commit dahinter.
 git submodule update --init --recursive
 sh build.sh --host
 sh tests/run_tests.sh
-python3 tests/host/shroom_project_compare.py PFAD_ZUM_050_HOST PFAD_ZUM_NEUEN_HOST
+python3 tests/host/shroom_project_compare.py PFAD_ZUM_052_HOST PFAD_ZUM_NEUEN_HOST
 ```
 
 **Am FM-1 (HeiaH)**
@@ -94,12 +94,12 @@ python3 tests/host/shroom_project_compare.py PFAD_ZUM_050_HOST PFAD_ZUM_NEUEN_HO
 
 ## Flash/RAM-Budget
 
-| | Erlaubt | Vorher (0.4.50 bzw. nach 005) | Nachher |
+| | Erlaubt | Vorher (0.4.52) | Nachher |
 |---|---|---|---|
-| Flash Standard | nur Gewinn | | |
-| SRAM Standard | nur Gewinn | | |
-| Flash m-card | nur Gewinn | | |
-| SRAM m-card | nur Gewinn | | |
+| Flash Standard | nur Gewinn | 13.188 B frei | |
+| SRAM Standard | nur Gewinn | 16.304 B frei | |
+| Flash m-card | nur Gewinn | 16.180 B frei | |
+| SRAM m-card | nur Gewinn | 15.672 B frei | |
 
 Mindestens 8 KB Flash Reserve bleiben frei.
 

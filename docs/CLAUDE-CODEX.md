@@ -1,12 +1,22 @@
 # SHROOM Next · Übergabe an Claude
 
-## Arbeitsreihenfolge ab 0.4.51
+## Arbeitsreihenfolge ab 0.4.52
 
-Die [konsolidierte Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alten Versionsvorschläge. Zuerst 005 in 0.4.52, dann 006. Anschließend Groove-Library, Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. HeiaHs Weiterauftrag gilt für Standard 0.4.51. Daraus folgen keine Einzelmessungen am Gerät. Die Testpakete bleiben privat.
+Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alten Versionsvorschläge. Auf 005 folgt [006 · Speicher](auftraege/006-speicher-verlustfrei-audit.md) mit 0.4.52 als Vergleichsbasis. Dann Groove-Library, Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. Die Testpakete bleiben privat.
+
+## 0.4.52 · Stabile Stimmenübergabe und SFZ-Import · E80B6473
+
+[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Praxistest beider Varianten offen.
+
+- Bei dichten Loops konnten für einen Audioblock Stimmen und USB-Spuren fehlen, wenn der zweite Kern sie spät übernommen hatte. Die Audio-Engine wartet einmal pro Auftrag, übernimmt das Ergebnis und löscht den Auftrag. Bei einem Fehler berechnet der erste Kern die übernommenen Stimmen erneut.
+- Auf m-card und im Browser bleiben bei SFZ-Instrumenten Transposition und Feinstimmung über Gruppen und Regionen unabhängig. Kurze Filterangaben wie `lpf` sind abgesichert. Das bisherige Limit von 65.535 Samples für den Startversatz steht im [Handbuch](MANUAL.md).
+- Freier Flash gegenüber 0.4.51 auf Standard 13.208 → 13.188 B, auf m-card 16.212 → 16.180 B. Freier SRAM bleibt bei 16.304 bzw. 15.672 B. Bedienung, Projektformat und Ressourcen bleiben gleich.
+
+**Für Claude** · [Auftrag 005 mit Vergleichswerten](auftraege/005-stabilitaet-audit.md#ergebnis). Bitte besonders den späten Zugriff auf die letzte Stimme, das einmalige Warten beim Fehlerfall, den leeren Folgeblock und die SFZ-Vererbung prüfen. Der Host kann die Reihenfolge erzwingen. Über ihre Häufigkeit am FM-1 sagt das nichts aus. Für die Entscheidung über den SFZ-Puffer fehlt der gemessene Stack nach einem großen Import.
 
 ## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
 
-[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Für beide Varianten steht der Gerätetest aus.
+[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Steps → SEL → SELECT 1 → GROOVE direkt unter RHYTHM. Mit PLAY starten, mit ALGO Kick, Space oder Answer zum nächsten Takt wählen. HOME verwirft die Vorschau. Die bisherigen einzelnen RHYTHM-Varianten bleiben verfügbar.
 - T1 liefert den Beat. Die Bassrolle findet ihren Platz zur Kick, Chords setzt Akzente, Lead ruft im ersten Takt, Keys oder ein laufender Arpeggiator antworten im zweiten. Tonmaterial und Klang stammen aus den eigenen Spuren.
@@ -14,9 +24,9 @@ Die [konsolidierte Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alte
 - Standard hat 13.208 B Flash frei (vorher 15.840) und 16.304 B SRAM (vorher 17.552). m-card hat 16.212 B Flash frei (vorher 18.944) und 15.672 B SRAM (vorher 16.696). Das Build-Werkzeug warnt ab jetzt unter 8.192 B freiem Flash oder SRAM. Die technischen Mindestgrenzen bleiben bestehen.
 - [Mindmap mit Hörvergleich](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) beschreiben den Testbuild. Der öffentliche Installer bleibt auf dem bisherigen Stand.
 
-### Übergabe und Reihenfolge
+### Frühere Übergabe vor 0.4.52
 
-Der Groove war bereits als 0.4.51 gebaut und ausgegeben, als die Rückmeldung zu Auftrag 005 eintraf. Diese Kennung bleibt unverändert. 0.4.52 ist die nächste freie Kennung, kein ausgelieferter Build.
+Der Groove war bereits als 0.4.51 gebaut und ausgegeben, als die Rückmeldung zu Auftrag 005 eintraf. Diese Kennung bleibt unverändert. Die Korrekturen folgten separat in 0.4.52.
 
 1. Als Nächstes [005](auftraege/005-stabilitaet-audit.md) separat bearbeiten. Der ältere Timingfehler in `render_sub` ist in 0.4.51 noch offen. Auf dem Host die Reihenfolgen beim letzten Griff nach Stimmen gezielt variieren, auch mit null Stimmen. Kein veraltetes `c2_chain`, kein zweites Warten auf denselben Auftrag, Fehlerpfad erhalten. m-card beim SFZ-Import messen.
 2. Danach [006](auftraege/006-speicher-verlustfrei-audit.md) gegen die stabilisierte Basis messen. Die SRAM-Warnung wurde schon vorgezogen. Keine Kürzung von Instrumenten, MIDI, Diagnose oder Audio-Pools. Das veraltete Paket `shroom-0.0.12.fwsc` ist aus dem Branch entfernt.
