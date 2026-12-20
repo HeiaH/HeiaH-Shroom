@@ -258,10 +258,15 @@ typedef struct {
     step_t base;
     uint16_t len;
     uint8_t track, scene, kit, pat, mode;
+    /* Shared loop uses the same 256 entries as eight rows of 32 steps. */
+    uint8_t group, source[NTRK], phase[NTRK];
+    step_t gates[NTRK][5];
 } rh_plan_t;
 
 typedef struct {
     const rh_plan_t *volatile rh_next, *volatile rh_play;
+    volatile uint8_t rh_copy;         /* printed tracks still waiting for the next bar */
+    uint8_t rh_offset[NTRK];
     patterns_t *P;                    /* the project's patterns, lanes, scenes, song */
     uint8_t (*par)[NTP_ALL];          /* each track's parameters (NALLTRK of them): TP_PLAYER.., TP_BRAIN, mutes */
     volatile uint8_t playing;

@@ -279,9 +279,26 @@ static int step_kind(const seq_t *s, int t) { return t == AUX_PUNCH ? WK_FX : t 
  * without committing a bar change before its first actual step. */
 static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
 {
+    /* SEL closes the picker. Keep hearing the printed pattern until
+     * the next bar without borrowing a preview bank from the UI. */
+    if ((s->rh_copy >> t & 1u) && s->pcue[t]<NPATT && !s->rec)
+        return pat_st(s->P, &s->P->pat[t][s->pcue[t]],
+                      (s->t[t].nstep + ahead + s->rh_offset[t]) & 31u);
     const rh_plan_t *r = s->rh_next;
-    if (!r || r->track != t || s->rec || r->scene != s->scene ||
-        r->pat != s->ppat[t] || r->kit != s->ppat[0])
+    if (!r || s->rec || r->scene != s->scene || r->kit != s->ppat[0])
+        return 0;
+    if (r->group) {
+        if (!(r->group >> t & 1u) || r->source[t] != s->ppat[t])
+            return 0;
+        /* One plan for the whole band. A lookahead must never latch it. */
+        if (p & 15) {
+            if (!s->rh_play) return 0;
+            r = s->rh_play;
+        } else if (!ahead)
+            s->rh_play = r;
+        return r->at[t*32 + ((s->t[t].nstep + ahead + r->phase[t]) & 31u)];
+    }
+    if (r->track != t || r->pat != s->ppat[t])
         return 0;
     if (s->rh_play && (p & 15))
         r = s->rh_play;
@@ -4178,6 +4195,7 @@ static void ext_trim(seq_t *s)
 
 static void do_stop(seq_t *s, const seq_sink_t *o)
 {
+    s->rh_copy=0;
     int t;
     if (s->hm.live) s->hm.ref=s->hm.word;
     hm_end(s,o);
@@ -4359,6 +4377,13 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
         }
         if (ch)
             restart(s, ch);
+        if (line && s->rh_copy) {
+            /* Stay in the kit's two-bar phrase. Never rotate saved notes. */
+            if (!(ch&1u) && ((s->t[0].nstep+8u)&16u))
+                for (int t=1;t<NTRK;t++) if ((s->rh_copy & ch)>>t&1u)
+                    s->t[t].start_at=17;
+            s->rh_copy=0;
+        }
     }
     {
         uint32_t tc = to_change(s);
@@ -4867,6 +4892,7 @@ void seq_cue_pattern(seq_t *s, int trk, int pat)
 {
     if (trk < 0 || trk >= NSEQT || pat < 0 || pat >= NPATT)
         return;
+    s->rh_copy &= (uint8_t)~(1u<<trk);
     if (s->playing)
         s->pcue[trk] = (uint8_t)pat;
     else {

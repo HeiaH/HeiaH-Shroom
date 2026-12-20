@@ -321,7 +321,7 @@ static struct {
     uint8_t pick_engine, pick_slot, pick_weave, pick_save;   /* (pick_save: SAVE TO's slot) */
     uint8_t pick_kit, pick_kslot;                    /* a kit track's KIT (0..3 factory, 4.. user) and SAVE KIT */
     uint8_t pick_clear, pick_paste;
-    uint8_t pick_rhythm;
+    uint8_t pick_rhythm, pick_groove;
     int8_t pick_shift, pick_rot;                     /* SHIFT NOTES' semitones (-24..24) and ROTATE's steps (-16 left ..
                                                       * 16 right), never 0 (0: the first's, 1) */        /* Steps' CLEAR (notes, locks, both), ROTATE (forward, back),
                                                       * PASTE (the copy, its locks only): kept from list to list */
@@ -374,7 +374,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
-       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM,
+       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE,
 #if FM1B_USB_DRIVE
        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
 #endif
@@ -399,9 +399,9 @@ static const char *const ACTION_ROWS[] = {
     "RELEASE\0LOOP\0SPLIT SLICE\0MERGE SLICE\0EVEN SLICES\0USE SAMPLE'S SLICES\0MIDI CHANNEL\0LOOP LEAD-IN",
     "RISER\0RISER TAIL\0DELETE BAR\0CLEAR STEP\0AUDITION\0TIME SIGNATURE\0CLEAR SOUND\0KEY GLOW",
 #if FM1B_USB_DRIVE
-    "RHYTHM\0CARD"
+    "RHYTHM\0GROOVE\0CARD"
 #else
-    "RHYTHM"
+    "RHYTHM\0GROOVE"
 #endif
 };
 _Static_assert(A_RHYTHM == 120 && (NACTIONS + 7) / 8 == sizeof ACTION_ROWS / sizeof *ACTION_ROWS,
@@ -501,7 +501,7 @@ static const char *list_title(void);                /* (below: the list's name, 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
-enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD };
+enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD, U_GROOVE };
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -514,6 +514,7 @@ static struct {
         struct { trk_t s; cuts_t cut; } sc;          /* U_CUTS: cut, a track's points (v[0] 0: none). PASTE SOUND's
                                                       * U_SOUND (nl 1): its sound and them */
         uint8_t master[NMS];
+        uint8_t groove[NTRK];
         struct { song_t song; scene_t scene[NSCENE]; wvpat_t weave[NPATT]; hm_block_t local[NSCENE]; } a;
     } u;
 } undo LOOM_CR;
@@ -3405,6 +3406,11 @@ static const char *page_footer_str(int trk)
             return "SEL connect|HOME back";
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
+        if (k==LK_PICK && lst.row[lst.sel].id==A_GROOVE) {
+            if (!seq.rh_next || !seq.rh_next->group) return "T1 kick + bass|HOME back";
+            return playing() && seq.rh_play!=seq.rh_next ? "NEXT BAR|SEL copy all|HOME back"
+                : "PLAY hear|SEL copy all|HOME back";
+        }
         if (seq.rh_next)
             return playing() && seq.rh_play!=seq.rh_next ? "NEXT BAR|SEL copy|HOME back"
                 : "PLAY hear|SEL copy|HOME back";
@@ -4103,8 +4109,10 @@ static void list_steps(int trk)
         list_pick(A_SHIFT, sh_t);
     }
     list_act0(A_DOUBLE);
-    if (trk < NTRK)
+    if (trk < NTRK) {
         list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
+        list_pick(A_GROOVE, rh_names[RH_KICK+ui.pick_groove]);
+    }
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);
     list_act0(A_COPY_BAR);

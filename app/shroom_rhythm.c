@@ -155,6 +155,7 @@ static void rhythm_make(rh_plan_t *hear)
     tpat_t *dst=0;
     int to=0;
     if (hear) {
+        hear->group=0;
         hear->track=(uint8_t)t;
         hear->scene=seq.scene;
         hear->pat=seq.ppat[t];
@@ -242,6 +243,153 @@ static void rhythm_make(rh_plan_t *hear)
     say(rh_names[r],name);
 }
 
+/* GROOVE uses only the existing kit and notes. One attack per chosen
+ * quarter for the upper parts. Prefer the other eighth to doubling a
+ * bass/stab onset. Lead calls in bar one, Keys or an ARP answers in two. */
+_Static_assert(NTRK==8 && PAT_STEPS>=32*NTRK && PAGE_STEPS>=32, "groove bank");
+enum { GV_NONE, GV_BASS, GV_STAB, GV_CALL, GV_REPLY };
+static int groove_part(int t)
+{
+    if (is_drum(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE) return GV_NONE;
+    int role=role_at(t);
+    if (role==ROLE_BASS) return GV_BASS;
+    if (pl_type(t)==PL_ARP || role==ROLE_KEYS) return GV_REPLY;
+    if (role==ROLE_CHORD) return GV_STAB;
+    return role==ROLE_LEAD ? GV_CALL : GV_NONE;
+}
+static unsigned groove_fit(unsigned cells, unsigned taken)
+{
+    unsigned hits=0;
+    for (int i=0;i<16;i++) if (cells>>i&1u) {
+        unsigned a=1u<<(2*i), b=1u<<(2*(i^1));
+        /* Both eighths taken: leave a sixteenth of air after a hit. */
+        hits|=!(taken&a) ? a : !(taken&b) ? b : a<<1;
+    }
+    return hits;
+}
+static int groove_valid(const rh_plan_t *g)
+{
+    if (g->scene!=seq.scene || seq.cue<NSCENE || recording() || (seq.song_on && playing())) return 0;
+    for (int t=0;t<NTRK;t++) if (!t || (g->group>>t&1u))
+        if (pat_none(t) || g->source[t]!=cur_pat(t) || cued_pat(t)!=cur_pat(t)) return 0;
+    return 1;
+}
+static void groove_plan(rh_plan_t *g, int r)
+{
+    const tpat_t *kit=tpat(0);
+    unsigned hits[5]={0};
+    g->group=0;
+    g->track=0;
+    g->mode=(uint8_t)r;
+    g->scene=seq.scene;
+    g->kit=seq.ppat[0];
+    g->len=32;
+    if (!is_drum(0) || pat_none(0)) { say_no("GROOVE","need T1 kit"); return; }
+    for (int t=0;t<NTRK;t++) {
+        g->source[t]=seq.ppat[t];
+        int part=groove_part(t);
+        if (t && (!part || pat_none(t))) continue;
+        const tpat_t *src=tpat(t);
+        int n=tp_len(src), any=0, complex=0;
+        for (int i=0;i<n;i++) {
+            const step_t *s=ui_step(src,i);
+            any|=!step_empty(s);
+            complex|=s->comp || s->comp2 || s->cond;
+        }
+        if (t && !any) continue;
+        if (pats.song.meter!=MET_44 || (n!=16 && n!=32) || src->scale!=TS_1 ||
+            src->lstart || (src->lend && src->lend<n)) {
+            say_no(TRACK_NAME[t],"4/4 x1 1-2 bars"); return;
+        }
+        if (complex || pl_type(t)==PL_RAND || lanes_get(t,cur_pat(t),0,0)) {
+            say_no(TRACK_NAME[t],"use plain steps"); return;
+        }
+        if (!t) {
+            for (int i=0;i<32;i++) if (rh_pair(kit,i,r)) hits[GV_BASS]|=1u<<i;
+            if (!hits[GV_BASS]) { say_no("NO MATCH","check kick"); return; }
+            hits[GV_STAB]=groove_fit(rh_mask(RH_STOPS),hits[GV_BASS]);
+            unsigned taken=hits[GV_STAB]|hits[GV_BASS];
+            hits[GV_CALL]=groove_fit(rh_mask(RH_HOOK)&255u,taken);
+            hits[GV_REPLY]=groove_fit((rh_mask(RH_HOOK)&255u)<<8,taken);
+            continue;
+        }
+        g->group|=(uint8_t)(1u<<t);
+        if (part==GV_BASS) g->track=(uint8_t)t;
+        /* nstep can differ by a bar following individual pattern changes. */
+        g->phase[t]=playing() ? (uint8_t)((seq.t[0].nstep-seq.t[t].nstep+8u)&16u) : 0;
+        int next=0, count=0;
+        for (int i=0;i<32;i++) {
+            const step_t *s=&STEP_NONE;
+            if (hits[part]>>i&1u) {
+                do {
+                    s=ui_step(src,next);
+                    next=(next+1)%n;
+                } while (step_empty(s));
+                if (part!=GV_BASS) {
+                    /* Keep the chord intact. Five Stops, four calls/replies. */
+                    if (count>=5) { say_no("GROOVE","too many hits"); return; }
+                    step_t *d=&g->gates[t][count++];
+                    *d=*s;
+                    int cap=part==GV_REPLY ? 8 : 6;
+                    if (!d->len || d->len>cap) d->len=(uint8_t)cap;
+                    s=d;
+                }
+            }
+            g->at[t*32+i]=s;
+        }
+    }
+    if (!g->track) { say_no("GROOVE","need bass notes"); return; }
+    if (!groove_valid(g)) { say_no("GROOVE","check scene / REC"); return; }
+    __asm__ volatile ("" ::: "memory");
+    seq.rh_next=g;
+}
+
+/* Reserve every destination before filling any. The audio interrupt
+ * never sees a partially selected group. Undo swaps scene references. */
+static void groove_copy(void)
+{
+    const rh_plan_t *g=seq.rh_next;
+    int dest[NTRK], need=0;
+    if (!g || !g->group || g->mode!=RH_KICK+ui.pick_groove || !groove_valid(g)) {
+        say_no("GROOVE","check sources"); return;
+    }
+    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+        dest[t]=rh_slot(t);
+        if (dest[t]<0) { say_no(TRACK_NAME[t],"no free pattern"); return; }
+        need++;
+    }
+    if (pat_pages_free(&pats)<need) { say_no("NO ROOM",0); return; }
+    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+        tpat_t *d=&pats.pat[t][dest[t]];
+        *d=*tpat(t);
+        memset(d->pg,0,sizeof d->pg);
+        d->lend=0;
+        tp_len_set(d,32);
+        step_t *page=pat_stw(&pats,d,0);
+        if (!pat_has(d,0)) goto abort;
+        for (int i=0;i<32;i++) page[i]=*g->at[t*32+i];
+    }
+    uint32_t f=plat_lock();
+    if (!groove_valid(g)) {
+        plat_unlock(f);
+        goto abort;
+    }
+    undo_run(U_GROOVE,0,g->scene,g->group,0);
+    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+        undo.u.groove[t]=g->source[t];
+        pattern_pick(t,dest[t]);
+        seq.rh_offset[t]=g->phase[t];
+    }
+    if (playing()) seq.rh_copy=g->group;
+    plat_unlock(f);
+    say("GROOVE","HOME+REC undo");
+    return;
+abort:
+    for (int t=1;t<NTRK;t++) if (g->group>>t&1u)
+        pattern_init(&pats.pat[t][dest[t]]);
+    say_no("GROOVE","not copied");
+}
+
 /* Publish a complete preview only. The sequencer runs in the audio interrupt.
  * Withdraw the request before reusing the bank it hasn't picked up yet. */
 static void rh_listen(void)
@@ -249,24 +397,28 @@ static void rh_listen(void)
     static rh_plan_t bank[2];
     static int last;
     int t=sel_trk(), r=ui.pick_rhythm+1;
-    if (!lst.open || lst.sel>=lst.n || lst.row[lst.sel].kind!=LK_PICK ||
-        lst.row[lst.sel].id!=A_RHYTHM || r<RH_KICK || r>RH_ANSWER ||
-        t<=0 || t>=NTRK || is_drum(t) || recording() || pl_type(t)==PL_RAND ||
-        ui.ask || ui.held || home_show()) {
+    int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
+    int group=a==A_GROOVE;
+    if (group) r=RH_KICK+ui.pick_groove;
+    if ((!group && (a!=A_RHYTHM || r<RH_KICK || r>RH_ANSWER ||
+        t<=0 || t>=NTRK || is_drum(t) || pl_type(t)==PL_RAND)) ||
+        recording() || ui.ask || ui.held || home_show()) {
         seq.rh_next=0;
         seq.rh_play=0;
         last=0;
         return;
     }
-    int id=r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
-    if (id!=last) {
+    int id=group ? -(r | cur_scene()<<5 | (seq.cue<NSCENE)<<10 | (playing() && seq.song_on)<<11) : r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
+    if (id!=last || (group && seq.rh_next && !groove_valid(seq.rh_next))) {
         last=id;
         seq.rh_next=0;
         const rh_plan_t *old=seq.rh_play;
-        if (old && (old->track!=t || old->scene!=seq.scene ||
-                    old->pat!=seq.ppat[t] || old->kit!=seq.ppat[0]))
+        if (old && (old->scene!=seq.scene || old->kit!=seq.ppat[0] ||
+                    (group ? !old->group || !groove_valid(old) : old->group || old->track!=t || old->pat!=seq.ppat[t])))
             seq.rh_play=0;
-        rhythm_make(&bank[seq.rh_play==bank]);
+        rh_plan_t *draft=&bank[seq.rh_play==bank];
+        if (group) groove_plan(draft,r);
+        else rhythm_make(draft);
         if (!seq.rh_next) seq.rh_play=0;
     }
 }
