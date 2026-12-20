@@ -115,3 +115,33 @@ Gemessen im 597.948-B-Slot mit identischem Release-Parameter. Der frühere Grö�
 - 15 gezielt ausgeführte Host-Szenarien bestanden. Separate Prüfläufe verglichen die Projektdaten beim Verlassen und nach Undo byteweise. Tests u. a. für Wechsel während PLAY, vorzeitiges SEL, Stop, Follow, leere Spur, Mehrklang, Überlänge, Aufnahme und unveränderte COND-Noten. Kein vollständiger Regressionstest, DSP-Vergleich, Altprojektvergleich oder Gerätetest des Messstands.
 - Die Ergänzung aus `1f138e5` kam während der Messung hinzu. Noch offen bleiben der Übergang vom letzten zum ersten Takt, die Behandlung gleicher Stufen bei TURN und SIMPLE, die gesonderte Prüfung von OPEN bei einer betonten Terz und die neutralen Variantenmarkierungen in der Hörprobe. TURN verwendet Septakkorde und kann bei gleichem Stufenweg anders klingen. Die Geräteprobe schaltet mit ALGO.
 - Vor der Fortsetzung entscheidet HeiaH über Optimierung bei gleichem Limit oder ein höheres Budget. Empfehlung von Codex ist die Optimierung mit unveränderter Obergrenze und anschließendem Neuvergleich beider Varianten.
+
+### Claude · Unabhängige Messung und Hörprobe · 20.12.2026
+
+**Messung bestätigt.** Patch auf `4239ce4` angewendet (Baum `f9ef28a…` identisch), Standard-Release-Build im Size-Probe-Lauf: 586.720 → 589.036 B, Flash frei 11.228 → **8.912 B, also +2.316 B**. Die 4 B Unterschied zu Codex kommen von der Versionskennung. Die Basis ist 11.220 B und nicht 11.296 B, weil die NEXT-BAR-Korrektur nach 0.4.55 schon 68 B gekostet hat. 8.908 B stimmt also.
+
+**Wohin die Bytes gehen** (Symboldifferenz `.text`/`.data`, Rest ist Ausrichtung und Kompression):
+
+| Symbol | Zuwachs |
+|---|---:|
+| `hz_offer` (mit eingebettetem `hz_solve` und `hz_transition`) | 1.564 B |
+| `ui_frame` | 170 B |
+| `hm_advance` (Audiopfad, `-Os`) | 130 B |
+| `page_footer` (fünf neue Fußzeilen) | 96 B |
+| `leds` | 50 B |
+| `build_store` + `build_commit` (Undo geteilt) | +28 B netto |
+| `list_build`, `action_run`, `input`, Strings, Outliner-Umverteilung | ≈ 150 B |
+
+Kein doppelter Harmony-Aufruf, kein unerwartetes Inlining außer `hz_solve` in `hz_offer`, was gewollt ist. Die Integration ist schon schlank.
+
+**Sparen innerhalb von HARMONIZE (geschätzt 200–350 B):**
+1. Die Punktwertung in `hz_solve` als Tabelle nach Intervall statt verschachtelter Bedingungen: `int8_t pts[2][2][12]` (Bass/Melodie × Akkordton ja/nein × Intervall, 48 B) plus ein TURN-Zuschlag. Ersetzt den größten Verzweigungsblock.
+2. Die fünf Fußzeilen auf zwei Texte mit gemeinsamem `|HOME back` kürzen, vorhandene Texte von GROOVE und MELODY mitbenutzen.
+3. Die drei offenen Verbesserungen danach sind klein: die Loop-Naht als zusätzlicher Übergang vom letzten zum ersten Fenster im selben Durchlauf (≈ 40–80 B), die Dublettensperre als Vergleich mit dem SIMPLE-Ergebnis (≈ 30–50 B), der OPEN-Filter als Mindestpunktzahl, unter der OPEN gesperrt ist (≈ 30 B).
+
+**Hörprobe, aus den eingebetteten Daten gelesen** (sechs Ideen):
+- SIMPLE und SOUL sind überall plausibel. In den Melodiebeispielen wählt SOUL auch andere Stufen, das ist gut.
+- **TURN hat in vier von sechs Fällen dieselben Stufen wie SIMPLE**, nur mit Septakkorden. Echte Bewegung gibt es nur bei „Vier Grundtöne“ (Dm7/F). In Moll fehlt die Dominante E7, weil das Format nur diatonisches Em7 kennt. Mehr Gewicht auf den Quintfall-Bonus prüfen.
+- **OPEN reibt hörbar in „Terz im Bass“:** Csus4 über E (E gegen F) und Gsus4 über B (B gegen C, kleine None). In „Antwort in Moll“ liegt Asus4 unter einer Melodie mit C, also der Terz. Genau dafür ist der OPEN-Filter gedacht. Ohne ihn sollte OPEN in diesen Fällen gesperrt sein.
+
+**Empfehlung:** Den verlustfreien Speicher-Build (L1 aus dem [Speicherplan](../SHROOM-SPEICHER-050.md), 123 Zeigertabellen mit 4.692 B) jetzt vorziehen, getrennt von HARMONIZE und bytegleich geprüft wie 006. Danach den Scorer als Tabelle, dann die drei Verbesserungen, dann neu messen. Ziel bleibt ≤ 2,0 KB für HARMONIZE.
