@@ -288,14 +288,15 @@ static const step_t *rh_at(seq_t *s, int t, int p, unsigned ahead)
     if (!r || s->rec || r->scene != s->scene || r->kit != s->ppat[0])
         return 0;
     if (r->group) {
-        if (!(r->group >> t & 1u) || r->source[t] != s->ppat[t])
-            return 0;
-        /* One plan for the whole band. A lookahead must never latch it. */
+        /* Test membership in the audible bank, not the queued one. T1
+         * joins or leaves the group when switching to/from a style. */
         if (p & 15) {
             if (!s->rh_play) return 0;
             r = s->rh_play;
-        } else if (!ahead)
+        } else if (!ahead && (r->group >> t & 1u))
             s->rh_play = r;
+        if (!(r->group >> t & 1u) || r->source[t] != s->ppat[t])
+            return 0;
         return r->at[t*32 + ((s->t[t].nstep + ahead + r->phase[t]) & 31u)];
     }
     if (r->track != t || r->pat != s->ppat[t])
@@ -4375,12 +4376,14 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
             stop_now(s, o);
             return;
         }
+        /* A printed style may restart the kit itself. Read its phrase
+         * position before restart resets the counter. */
+        int second = (s->t[0].nstep+8u)&16u;
         if (ch)
             restart(s, ch);
         if (line && s->rh_copy) {
-            /* Stay in the kit's two-bar phrase. Never rotate saved notes. */
-            if (!(ch&1u) && ((s->t[0].nstep+8u)&16u))
-                for (int t=1;t<NTRK;t++) if ((s->rh_copy & ch)>>t&1u)
+            if (second && (!(ch&1u) || (s->rh_copy&1u)))
+                for (int t=0;t<NTRK;t++) if ((s->rh_copy & ch)>>t&1u)
                     s->t[t].start_at=17;
             s->rh_copy=0;
         }

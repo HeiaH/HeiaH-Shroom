@@ -146,6 +146,11 @@ tap SEQ
 wait 450
 tap SEL
 row GROOVE
+# Two more options before wrapping back to Kick.
+turn ALGO 1
+expect rhhear 19
+turn ALGO 1
+expect rhhear 20
 turn ALGO 1
 expect rhhear 15
 tap PLAY

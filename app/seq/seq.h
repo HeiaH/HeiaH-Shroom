@@ -260,7 +260,9 @@ typedef struct {
     uint8_t track, scene, kit, pat, mode;
     /* Shared loop uses the same 256 entries as eight rows of 32 steps. */
     uint8_t group, source[NTRK], phase[NTRK];
-    step_t gates[NTRK][5];
+    /* T1 styles merge up to 32 kit hits. The other seven voices borrow
+     * source notes or carry at most eight rearticulated attacks each. */
+    step_t drums[32], gates[NTRK-1][8];
 } rh_plan_t;
 
 typedef struct {

@@ -274,9 +274,46 @@ static int groove_valid(const rh_plan_t *g)
         if (pat_none(t) || g->source[t]!=cur_pat(t) || cued_pat(t)!=cur_pat(t)) return 0;
     return 1;
 }
+/* One bit per sixteenth, bit 0 = bar one's downbeat. Four upper
+ * masks select attacks, never pitches. Keep the project's kit, roles,
+ * chords, Conductor, ARP clock and tempo. No project data in this table. */
+typedef struct {
+    uint32_t kick, snare, hat, parts[4];  /* bass, chord, call, reply */
+} groove_style_t;
+static const groove_style_t groove_styles[] = {
+    /* House */
+    {0x11111111u, 0x10101010u, 0x44444444u,
+     {0x24444444u, 0x40822082u, 0x00000921u, 0x09210000u}},
+    /* Neo Soul */
+    {0x44090441u, 0x10101010u, 0x4d656565u,
+     {0x44094241u, 0x20842108u, 0x00008424u, 0x82220000u}},
+};
+
+/* The first three kit slots are the rhythm section. Keep every other
+ * percussion hit at its own position, including slots 9..11. A step
+ * carries one velocity and nudge shared by all its kit sounds. */
+static void groove_kit(rh_plan_t *g, const tpat_t *kit, const groove_style_t *style)
+{
+    int neo=g->mode==GV_NEO;
+    for (int i=0;i<32;i++) {
+        const step_t *s=ui_step(kit,i%tp_len(kit));
+        unsigned m=(style->kick>>i&1u) | ((style->snare>>i&1u)<<1) | ((style->hat>>i&1u)<<2);
+        step_t *d=&g->drums[i];
+        *d=*s;
+        kit_set(d,(kit_mask(s)&~7u)|m);
+        if (m) {
+            d->vel=(uint8_t)(m&1 ? (i%16 ? 107 : 118) : m&2 ? 103 : (i&1 ? 54 : 83));
+            d->nudge=(int8_t)(!neo || (m&1) ? 0 : m&2 ? 3 : (i&1 ? 4 : 1));
+        }
+        g->at[i]=step_empty(d) ? &STEP_NONE : d;
+    }
+    g->group=1;
+}
+
 static void groove_plan(rh_plan_t *g, int r)
 {
     const tpat_t *kit=tpat(0);
+    const groove_style_t *style=r>=GV_HOUSE ? &groove_styles[r-GV_HOUSE] : 0;
     unsigned hits[5]={0};
     g->group=0;
     g->track=0;
@@ -305,6 +342,12 @@ static void groove_plan(rh_plan_t *g, int r)
             say_no(TRACK_NAME[t],"use plain steps"); return;
         }
         if (!t) {
+            g->phase[0]=0;
+            if (style) {
+                groove_kit(g,kit,style);
+                for (int j=1;j<=GV_REPLY;j++) hits[j]=style->parts[j-1];
+                continue;
+            }
             for (int i=0;i<32;i++) if (rh_pair(kit,i,r)) hits[GV_BASS]|=1u<<i;
             if (!hits[GV_BASS]) { say_no("NO MATCH","check kick"); return; }
             hits[GV_STAB]=groove_fit(rh_mask(RH_STOPS),hits[GV_BASS]);
@@ -325,12 +368,19 @@ static void groove_plan(rh_plan_t *g, int r)
                     s=ui_step(src,next);
                     next=(next+1)%n;
                 } while (step_empty(s));
-                if (part!=GV_BASS) {
-                    /* Keep the chord intact. Five Stops, four calls/replies. */
-                    if (count>=5) { say_no("GROOVE","too many hits"); return; }
-                    step_t *d=&g->gates[t][count++];
+                if (style || part!=GV_BASS) {
+                    if (count>=8) { say_no("GROOVE","too many hits"); return; }
+                    step_t *d=&g->gates[t-1][count++];
                     *d=*s;
                     int cap=part==GV_REPLY ? 8 : 6;
+                    if (style) {
+                        int neo=r==GV_NEO;
+                        /* Short house stabs; neo leaves room for a delayed
+                         * backbeat and softer pickups. Keep the input dynamics. */
+                        if (part!=GV_REPLY) cap=neo ? 9 : part==GV_STAB ? 4 : 6;
+                        d->nudge=(int8_t)(neo ? ((i&1) ? 4 : part==GV_BASS ? 0 : 2) : 0);
+                        if (neo && (i&1)) d->vel=(uint8_t)(d->vel-d->vel/5);
+                    }
                     if (!d->len || d->len>cap) d->len=(uint8_t)cap;
                     s=d;
                 }
@@ -338,7 +388,7 @@ static void groove_plan(rh_plan_t *g, int r)
             g->at[t*32+i]=s;
         }
     }
-    if (!g->track) { say_no("GROOVE","need bass notes"); return; }
+    if (!g->track && !style) { say_no("GROOVE","need bass notes"); return; }
     if (!groove_valid(g)) { say_no("GROOVE","check scene / REC"); return; }
     __asm__ volatile ("" ::: "memory");
     seq.rh_next=g;
@@ -350,16 +400,16 @@ static void groove_copy(void)
 {
     const rh_plan_t *g=seq.rh_next;
     int dest[NTRK], need=0;
-    if (!g || !g->group || g->mode!=RH_KICK+ui.pick_groove || !groove_valid(g)) {
+    if (!g || !g->group || g->mode!=groove_mode() || !groove_valid(g)) {
         say_no("GROOVE","check sources"); return;
     }
-    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+    for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
         dest[t]=rh_slot(t);
         if (dest[t]<0) { say_no(TRACK_NAME[t],"no free pattern"); return; }
         need++;
     }
     if (pat_pages_free(&pats)<need) { say_no("NO ROOM",0); return; }
-    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+    for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
         tpat_t *d=&pats.pat[t][dest[t]];
         *d=*tpat(t);
         memset(d->pg,0,sizeof d->pg);
@@ -375,7 +425,7 @@ static void groove_copy(void)
         goto abort;
     }
     undo_run(U_GROOVE,0,g->scene,g->group,0);
-    for (int t=1;t<NTRK;t++) if (g->group>>t&1u) {
+    for (int t=0;t<NTRK;t++) if (g->group>>t&1u) {
         undo.u.groove[t]=g->source[t];
         pattern_pick(t,dest[t]);
         seq.rh_offset[t]=g->phase[t];
@@ -385,7 +435,7 @@ static void groove_copy(void)
     say("GROOVE","HOME+REC undo");
     return;
 abort:
-    for (int t=1;t<NTRK;t++) if (g->group>>t&1u)
+    for (int t=0;t<NTRK;t++) if (g->group>>t&1u)
         pattern_init(&pats.pat[t][dest[t]]);
     say_no("GROOVE","not copied");
 }
@@ -399,7 +449,7 @@ static void rh_listen(void)
     int t=sel_trk(), r=ui.pick_rhythm+1;
     int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
     int group=a==A_GROOVE;
-    if (group) r=RH_KICK+ui.pick_groove;
+    if (group) r=groove_mode();
     if ((!group && (a!=A_RHYTHM || r<RH_KICK || r>RH_ANSWER ||
         t<=0 || t>=NTRK || is_drum(t) || pl_type(t)==PL_RAND)) ||
         recording() || ui.ask || ui.held || home_show()) {
@@ -410,6 +460,10 @@ static void rh_listen(void)
     }
     int id=group ? -(r | cur_scene()<<5 | (seq.cue<NSCENE)<<10 | (playing() && seq.song_on)<<11) : r | t<<5 | cur_scene()<<9 | seq.ppat[t]<<15 | seq.ppat[0]<<23;
     if (id!=last || (group && seq.rh_next && !groove_valid(seq.rh_next))) {
+        /* Turning past a rejected Kick/Space/Answer on an empty scene
+         * must not leave CHECK KICK over a playable kit style. */
+        if (group && last<0 && !seq.rh_next && ui.msg_no)
+            ui.msg_until=plat_ms();
         last=id;
         seq.rh_next=0;
         const rh_plan_t *old=seq.rh_play;

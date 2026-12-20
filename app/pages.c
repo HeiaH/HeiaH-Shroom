@@ -1095,6 +1095,15 @@ static const char *const rh_names[RH_COUNT] = {
     "Off", "Son 23", "Son 32", "Tres", "Bossa", "Stops", "Hook", "Reply",
     "Skip", "Back", "Offbeat", "Beat", "Run", "Pull 23", "Pull 32", "Kick", "Space", "Answer", "Figure"
 };
+/* Style IDs live outside RHYTHM: Figure is still RH_FIGURE, never a style. */
+enum { GV_HOUSE=RH_COUNT, GV_NEO, GV_OPTIONS=5 };
+static const char *const groove_labels[GV_OPTIONS]={
+    "1/5 Kick", "2/5 Space", "3/5 Answer", "4/5 House", "5/5 Neo Soul"
+};
+static int groove_mode(void)
+{
+    return ui.pick_groove<3 ? RH_KICK+ui.pick_groove : GV_HOUSE+ui.pick_groove-3;
+}
 static int arp_rhythm(int t)
 {
     int r = proj.trk[t].rsv[1] >> 3;
@@ -3411,7 +3420,11 @@ static const char *page_footer_str(int trk)
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
         if (k==LK_PICK && lst.row[lst.sel].id==A_GROOVE) {
-            if (!seq.rh_next || !seq.rh_next->group) return "T1 kick + bass|HOME back";
+            if (!seq.rh_next || !seq.rh_next->group)
+                return groove_mode()>=GV_HOUSE ? "T1 kit|HOME back" : "Kick+bass|ALGO styles|HOME back";
+            if (groove_mode()>=GV_HOUSE)
+                return playing() && seq.rh_play!=seq.rh_next ? "NEXT BAR|SEL kit+band|HOME back"
+                    : "PLAY hear|SEL kit+band|HOME back";
             return playing() && seq.rh_play!=seq.rh_next ? "NEXT BAR|SEL copy all|HOME back"
                 : "PLAY hear|SEL copy all|HOME back";
         }
@@ -4115,7 +4128,7 @@ static void list_steps(int trk)
     list_act0(A_DOUBLE);
     if (trk < NTRK) {
         list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
-        list_pick(A_GROOVE, rh_names[RH_KICK+ui.pick_groove]);
+        list_pick(A_GROOVE, groove_labels[ui.pick_groove]);
     }
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);

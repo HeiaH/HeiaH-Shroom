@@ -910,7 +910,7 @@ static void do_undo(int redo)
         if (cur_scene()!=undo.n) { say_no("GROOVE","return to scene"); return; }
         uint32_t f=plat_lock();
         seq.rh_copy=0;
-        for (int i=1;i<NTRK;i++) if (undo.pt>>i&1u) {
+        for (int i=0;i<NTRK;i++) if (undo.pt>>i&1u) {
             uint8_t was=pats.scene[undo.n].pat[i];
             pattern_pick(i,undo.u.groove[i]);
             undo.u.groove[i]=was;
@@ -5018,7 +5018,7 @@ static void list_change_do(int32_t e)
         switch (lst.row[lst.sel].id) {
         case A_ENGINE: ui.pick_engine = (uint8_t)eg_step(ui.pick_engine, d); break;
         case A_CLEAR: ui.pick_clear = (uint8_t)clampi(ui.pick_clear % 3u + d, 0, 2); break;
-        case A_GROOVE: ui.pick_groove = (uint8_t)(((ui.pick_groove+d)%3+3)%3); break;
+        case A_GROOVE: ui.pick_groove = (uint8_t)(((ui.pick_groove+d)%GV_OPTIONS+GV_OPTIONS)%GV_OPTIONS); break;
         case A_RHYTHM: ui.pick_rhythm = (uint8_t)((ui.pick_rhythm+d+RH_COUNT-1)%(RH_COUNT-1)); break;
         case A_ROTATE: case A_SHIFT: {           /* how far: never 0 (left / down past 1 goes to -1) */
             int8_t *v = lst.row[lst.sel].id == A_ROTATE ? &ui.pick_rot : &ui.pick_shift;
