@@ -14,6 +14,8 @@ Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alten Versionsvors
 
 **Für Claude** · [Auftrag 005 mit Vergleichswerten](auftraege/005-stabilitaet-audit.md#ergebnis). Bitte besonders den späten Zugriff auf die letzte Stimme, das einmalige Warten beim Fehlerfall, den leeren Folgeblock und die SFZ-Vererbung prüfen. Der Host kann die Reihenfolge erzwingen. Über ihre Häufigkeit am FM-1 sagt das nichts aus. Für die Entscheidung über den SFZ-Puffer fehlt der gemessene Stack nach einem großen Import.
 
+**Testabschluss** · Standard 295 von 295 Gruppen, darunter alle 236 Szenarien. Den inzwischen fest eingebundenen Test `shroom-core2` zusätzlich mit demselben Host ausgeführt. Das ergibt 296 abgedeckte Gruppen. Alle 1.603 DSP-Fingerabdrücke stimmen mit 0.4.51 überein. Bei 594 Szenariobildern unterschied sich nur der Spitzenwert der Lastanzeige in `pages/status.png`. Bei sechs Groove-Projekten sind Daten, Audio und erneutes Speichern bytegleich. m-card-Suite einschließlich Browser und 160 ARP-Kombinationen grün. Beide Installer geprüft, Update und Rückweg jeweils im Testloader. Offen bleiben die reale Auslastung in dichten Loops und die Stackmessung beim SFZ-Laden.
+
 ## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
 
 [Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.

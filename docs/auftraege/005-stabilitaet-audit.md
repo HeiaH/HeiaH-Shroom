@@ -80,7 +80,7 @@ Codex hakt ab und schreibt den Commit dahinter.
 - [x] `6bb1d5d` · A: Nach der Stimmen-Schleife gibt es keinen Pfad mehr, in dem `late == 1` bleibt und `c2_l…` genullt wird, obwohl der zweite Kern Stimmen genommen hat
 - [x] `6bb1d5d, 7685eda` · A: `c2_chain == 0` am Ende jedes `render_sub`. Host-Prüfpunkt dafür (z. B. ein `expect`-Wert oder ein Zähler „stale chain“), mit einem Szenario, das die verspätete Übernahme gezielt simuliert, auch mit 0 Stimmen
 - [x] `6bb1d5d, 7685eda` · A: Pro Block höchstens ein `c2_wait()` aus `render_sub`, der Fehlerpfad (Neuberechnung auf Kern 1) bleibt
-- [ ] A: Alle 1.603 DSP-Fingerabdrücke unverändert
+- [x] `7685eda` · A: Alle 1.603 DSP-Fingerabdrücke unverändert
 - [x] `ba9dc0c` · B: Neue Fälle in `tests/host/sfz_test.c`:
   - `// 44444444444444444444` als Zeile vor `fil_type=lpf` → `SFZ_FIL_LP12`
   - `<group> transpose=1 tune=-10` + `<region> transpose=2` → 190 Cent
@@ -88,7 +88,7 @@ Codex hakt ab und schreibt den Commit dahinter.
   - `<region> transpose=-1 tune=20` → −80 Cent
 - [x] `ba9dc0c` · B: `tests/host/sfz_js_test.mjs` (Browser-Seite) liefert für dieselben Fälle dieselben Werte, sonst Abweichung unter **Rückfragen** notieren
 - [ ] C: Gemessener m-card-Hauptstack nach SFZ-Laden eingetragen, Entscheidung dokumentiert
-- [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`) und m-card-Suite (`tests/card/run.sh`)
+- [x] `7685eda` · Volle Test-Suite grün (`sh tests/run_tests.sh`) und m-card-Suite (`tests/card/run.sh`)
 - [x] `7685eda` · Flash/RAM vorher und nachher unter **Ergebnis** eingetragen
 
 ## Prüfhinweis für den Host
@@ -172,6 +172,8 @@ Der [Host-Test](../../tests/host/shroom_c2_test.py) aus `7685eda` erzwingt die R
 Die m-card-Analyse mit `stack_depth.py --bound action_run=2` enthält den Callback. Der längste ermittelte Weg führt über `ms_project → ms_build → sfz_feed → sz_take → sz_emit → ms_on_region → app_blit_gap → cs_pump`. Der alternative Pfad über `f_write` erreicht 10.432 B. Ab `ms_take` allein sind es 5.156 B, ohne seine Aufrufer. Im Modell bleiben 1.792 B am Hauptstack und 704 B am Interrupt-Stack. Die Analyse weist auf Rekursion in `s_note_on` hin und ersetzt keine Laufzeitmessung. Deshalb bleibt der Puffer vorerst an seinem Platz. Die Entscheidung nach Abschnitt C hängt vom realen Spitzenwert ab.
 
 **Vergleich und Pakete** · Bei zwei Ausgangsbeats mit jeweils Kick, Space und Answer stimmen Projekt, WAV und erneut gespeicherte Daten gegenüber 0.4.51 bytegenau überein. Bootdaten, OTA und Loader in beiden Richtungen für beide Varianten geprüft. Die Ressourcen blieben unverändert. Beide Installer bestehen die eingebettete Paketprüfung im Browser. Die m-card-Suite einschließlich Sample-Seite und 160 ARP-Kombinationen ist grün. Der Webemulator läuft mit dem Audio-Worklet bei 48 kHz.
+
+**Standard** · Alle 295 Gruppen des gestarteten Laufs bestanden, darunter 236 Szenarien. Die neue Gruppe `shroom-core2` kam während des Laufs ins Startskript und bestand separat mit demselben frisch gebauten Host. Bei einem neuen Lauf sind es damit 296 Gruppen. Keinen Test übersprungen. Die 1.603 DSP-Fingerabdrücke sind bytegleich mit 0.4.51. Von 594 Bildern der 236 Szenarien sind 593 bytegleich. In `pages/status.png` weicht allein die gemessene Spitzenlast auf der Debug-Seite ab. Alle acht Tests der Build-Prüfung sind grün.
 
 ## Abnahme
 
