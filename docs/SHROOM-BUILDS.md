@@ -118,5 +118,7 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.47 | FM-1_16000447 | ACE0EB26 | 15468e61708334165eca7d305b8d2a966abaac0d | m-card | zurückgezogen · chain.wav · durch 0.4.48 ersetzt |
 | 0.4.48 | FM-1_10000448 | 8A06850F | b976d3d82c618cb326445d8f1a7011f6845c3643 | Standard | Delay · Loop-Throws · Altprojekt · privat · FM-1 von HeiaH per „weiter“ freigegeben |
 | 0.4.48 | FM-1_16000448 | 8A06850F | b976d3d82c618cb326445d8f1a7011f6845c3643 | m-card | Delay · Loop-Throws · Altprojekt · privat |
-| 0.4.49 | FM-1_10000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | Standard | Kick · Space · Answer · Vorschau · privat |
+| 0.4.49 | FM-1_10000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | Standard | Kick · Space · Answer · Vorschau · privat · HeiaH weiter |
 | 0.4.49 | FM-1_16000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | m-card | Kick · Space · Answer · Vorschau · privat |
+| 0.4.50 | FM-1_10000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | Standard | Flash · UI-Texte · privat |
+| 0.4.50 | FM-1_16000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | m-card | Flash · UI-Texte · privat |

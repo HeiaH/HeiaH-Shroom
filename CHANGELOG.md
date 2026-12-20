@@ -7,9 +7,19 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.50 · Mehr Platz für Rhythmus und Begleitung · 3D97BC46
+
+[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Privater Testbuild, noch keine Rückmeldung vom FM-1.
+
+- Gleiche Bedienung, Klangerzeugung, Presets und Projektformate wie in 0.4.49. MIDI-Zeitstempel, Bluetooth-MIDI, Absturzprotokoll und Screenreader bleiben erhalten.
+- Der bestehende UPKR-Startvorgang entpackt auch längere Displaytexte in das SRAM. Gemeinsamer Code für wiederkehrende Bildschirmabfragen spart zusätzlich Flash. Die Audio-Pools bleiben gleich groß.
+- Standard hat 15.840 B Flash frei (+7.572 B), davon 7.648 B über der Planungsreserve von 8 KiB. Freies SRAM sinkt von 30.960 auf 17.552 B.
+- m-card hat 18.944 B Flash frei (+7.736 B), davon 10.752 B über der Planungsreserve. Freies SRAM sinkt von 30.680 auf 16.696 B.
+- Auf dem Gerät besonders den Kaltstart und die Texte bei HOME, SEL und RHYTHM beachten. Die Dauer des Starts wurde am Gerät noch nicht gemessen.
+
 ## 0.4.49 · Bass zu T1 vorhören · 56B10514
 
-[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Hardware noch unbestätigt.
+[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Standard mit dem Weiterauftrag von HeiaH freigegeben, m-card ohne eigene Rückmeldung.
 
 - T1 mit Kick und Snare, T2 mit den gewünschten Bassnoten. Auf der Steps-Seite von T2 **SEL** drücken, mit **SELECT** zu **RHYTHM** gehen, mit **ALGO** wählen. Von Son 23 vier Rastungen nach links zu Kick, je eine nach rechts zu Space und Answer.
 - **Kick** folgt der Bassdrum. **Space** nimmt nur die erste Kick je halbem Takt. **Answer** übernimmt eine Kick auf der Eins und antwortet eine Achtel nach einer Kick, wenn beide folgenden Steps frei von Kick und Snare sind. Die eigenen Töne laufen zyklisch weiter.

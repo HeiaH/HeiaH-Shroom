@@ -1,8 +1,41 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.50 · Mehr Platz für Rhythmus und Begleitung · 3D97BC46
+
+[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Privater Testbuild, noch keine Rückmeldung vom FM-1.
+
+- Gleiche Bedienung, Klangerzeugung, Presets und Projektformate wie in 0.4.49. MIDI-Zeitstempel, Bluetooth-MIDI, Absturzprotokoll und Screenreader bleiben erhalten.
+- Der bestehende UPKR-Startvorgang entpackt auch längere Displaytexte in das SRAM. Gemeinsamer Code für wiederkehrende Bildschirmabfragen spart zusätzlich Flash. Die Audio-Pools bleiben gleich groß.
+- Standard hat 15.840 B Flash frei (+7.572 B), davon 7.648 B über der Planungsreserve von 8 KiB. Freies SRAM sinkt von 30.960 auf 17.552 B.
+- m-card hat 18.944 B Flash frei (+7.736 B), davon 10.752 B über der Planungsreserve. Freies SRAM sinkt von 30.680 auf 16.696 B.
+- Auf dem Gerät besonders den Kaltstart und die Texte bei HOME, SEL und RHYTHM beachten. Die Dauer des Starts wurde am Gerät noch nicht gemessen.
+
+**Messreihe für Standard**
+
+| Schritt | App in Byte | Flash frei | Zugewinn zum vorherigen Schritt | SRAM frei |
+|---|---:|---:|---:|---:|
+| 0.4.49 und Vergleich mit Kennung 0.4.50 | 589.680 | 8.268 | – | 30.960 |
+| `playing` und `step_shown` als gemeinsame Funktionen | 589.444 | 8.504 | 236 | 30.960 |
+| Bestehende Code-Zusammenfassung auf die SHROOM-Seiten erweitern | 589.044 | 8.904 | 400 | 30.960 |
+| Zwischenversuch mit direkten Texten ab 12 Byte | 584.180 | 13.768 | 4.864 | 21.552 |
+| Final mit Texten ab 8 Byte und Menülisten | 582.108 | 15.840 | 2.072 | 17.552 |
+
+Die Schritte sind aufeinander aufgebaut. Die Größe des App-Images im Gerät ist maßgeblich. Ein gleich großes FWSC-Paket kann mehr freien App-Flash enthalten. Die Hauptänderung tauscht SRAM gegen Flash. Ohne diesen Tausch bleiben im Versuch 636 B Gewinn. Für die künftigen Groove-Bausteine auf Standard mit **7.648 B** zusätzlichem App-Code und Daten bis zur 8-KiB-Reserve planen. Den freien RAM separat verfolgen.
+
+**Geprüfte Grenzen**
+
+- Gleicher Compiler 23.1.8-1, unveränderte Build-Flags und Bootdecoder. `tools/size_fns.py` erkennt die zusätzlichen Quelldateien der Seiten. Die Sperre für Interrupts und getrennte Codebereiche bleibt aktiv. Längere, ausschließlich auf diesen Seiten verwendete Texte landen in `.data.shroom_text` mit höchstens 14.336 B vor Optimierung. Kürzere, von anderen Funktionen mitgenutzte oder überzählige Texte bleiben im Flash. Ohne UPKR entfällt die Umplatzierung.
+- Standard und m-card mit 683 und 727 tatsächlich eingebauten Texten aus den Startdaten gegen 0.4.49 verglichen. Nur die Kennung VERSION wechselt. Bootdaten jetzt 14.096 / 14.452 B gepackt. Die Ressourcen bleiben je Variante bytegleich. Die Audio-Pools umfassen weiterhin 360.224 / 343.032 B. Statische Stackgrenzen für Hauptprogramm und verschachtelte Interrupts bei 5.844 / 5.584 B bzw. 10.492 / 5.692 B.
+- Beide Varianten bestehen Boot-CRC, OTA und Loader in beide Richtungen zu 0.4.49. m-card-Suite inklusive 160 ARP-Kombinationen grün. Installer und Emulator mit eingebetteten Dateien geprüft.
+- Wiederholbarer Projektvergleich mit `python3 tests/host/shroom_project_compare.py PFAD_ZUM_049_HOST PFAD_ZUM_050_HOST`. Sechs Projekte mit Beat, Bass, Akkorden, Melodie und Arp auf 0.4.49 erzeugt. Über zehn Durchläufe sind Projektinhalt, PCM und erneutes Speichern bei allen 60 Vergleichen bytegleich. Mit gemessener Zeit pro Stimme gab es auch bei 0.4.49 allein eine Abweichung in 20 Wiederholungen. Eine feste Gesamtlast allein reichte nicht aus. Der Vergleich nutzt daher `LOOM_LOAD=0` und `LOOM_WORK=1` für identische Zeitvorgaben. Das ist kein Lasttest am Gerät.
+- Alle 293 Testgruppen der Standard-Suite bestanden, darunter 235 Szenarien, ohne Auslassungen. Alle 1.603 DSP-Fingerabdrücke stimmen mit 0.4.49 überein. Von 735 Host-Bildschirmbildern sind 734 bytegleich. Bei `pages/status.png` ändert sich nur die Anzeige der gemessenen Audio-Spitzenlast.
+- FWSC SHA-256 Standard `aab1a8c3471393e9e46151aea89a721560d5792f2f56332d17897726551a08e5`
+- FWSC SHA-256 m-card `ee040ab52ce31003fa1b18e9f244b8252fb0acb9e4a7d04747e5b59d42b83947`
+- 0.4.51 ist die nächste freie Kennung. Nächster Vorschlag bleibt ein gemeinsamer Loop, der die Phrasen für Drums, Bass, Harmonie, Melodie und Arp zum selben Takt verbindet. Der öffentliche Installer bleibt unverändert.
+
 ## 0.4.49 · Bass zu T1 vorhören · 56B10514
 
-[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Hardware noch unbestätigt.
+[Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Standard mit dem Weiterauftrag von HeiaH freigegeben, m-card ohne eigene Rückmeldung.
 
 - T1 mit Kick und Snare, T2 mit den gewünschten Bassnoten. Auf der Steps-Seite von T2 **SEL** drücken, mit **SELECT** zu **RHYTHM** gehen, mit **ALGO** wählen. Von Son 23 vier Rastungen nach links zu Kick, je eine nach rechts zu Space und Answer.
 - **Kick** folgt der Bassdrum. **Space** nimmt nur die erste Kick je halbem Takt. **Answer** übernimmt eine Kick auf der Eins und antwortet eine Achtel nach einer Kick, wenn beide folgenden Steps frei von Kick und Snare sind. Die eigenen Töne laufen zyklisch weiter.
