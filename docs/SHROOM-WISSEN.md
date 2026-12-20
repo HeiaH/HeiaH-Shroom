@@ -1,5 +1,7 @@
 # SHROOM NEXT · Hier weitermachen
 
+**Aktueller Einstieg** · [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) und [Buildregister](SHROOM-BUILDS.md). Die früheren Versionsvergleiche auf dieser Seite dokumentieren die Herkunft der Ideen.
+
 **Arbeitsort** ist HeiaH/HeiaH-Shroom auf `shroom-next`. Andere Branches und Projekte bleiben unberührt. Diese Seite ist der Einstieg für den nächsten Menschen oder Agenten. Die [Übergabe](CLAUDE-CODEX.md) enthält die Chronik. Für den tatsächlichen Funktionsumfang zuerst [Buildregister](SHROOM-BUILDS.md) und [Handbuch](SHROOM-HANDBUCH.md) abgleichen.
 
 ## Zuerst lesen

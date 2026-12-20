@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Arbeitsreihenfolge ab 0.4.51
+
+Die [konsolidierte Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alten Versionsvorschläge. Zuerst 005 in 0.4.52, dann 006. Anschließend Groove-Library, Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. HeiaHs Weiterauftrag gilt für Standard 0.4.51. Daraus folgen keine Einzelmessungen am Gerät. Die Testpakete bleiben privat.
+
 ## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
 
 [Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Für beide Varianten steht der Gerätetest aus.

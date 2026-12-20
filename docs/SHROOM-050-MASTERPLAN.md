@@ -1,4 +1,44 @@
-# SHROOM · Wie finde ich beim Spielen wieder zurück?
+# SHROOM NEXT · Roadmap bis 0.5.0
+
+**Ausgangspunkt 0.4.51 · Stand 20.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
+
+**Ziel** ist ein Song aus einer eigenen Idee. Wer mit Beat, Bass, Melodie oder Akkorden beginnt, kann die anderen Stimmen dazu ausprobieren, einen Loop ausarbeiten und daraus ein Stück live spielen. Eine Person am FM-1 soll Wege an Licht, Position und Symbol erkennen, eine Variante gefahrlos hören und anschließend zu ihrem Instrument zurückfinden.
+
+## Was schon funktioniert
+
+- Acht Klangrollen je Projekt, spielbares Startbild, HOME-Karte und Rückwege, Drum-Grid, Piano Roll, PLAY und WRITE.
+- Die gebaute Folge gehört zur Scene. Der Conductor, gespeicherte Griffe, STRUM und Live Harmony greifen zusammen. Bestehende Projektketten bleiben spielbar.
+- [GROOVE](SHROOM-RHYTHM.md) koordiniert über zwei Takte die vorhandenen Stimmen zur Kick. Bass, Akkordschläge, Ruf und Antwort lassen sich als Kick, Space und Answer vergleichen. Zum Vorhören bleibt die Bank frei. Erst SEL braucht Platz. Unter Feel bezeichnet GROOVE weiterhin einen Zahlenwert.
+- Figure ergänzt unter bestimmten Voraussetzungen Zwischentöne. Band, Throws, Weave, Matrix und DROP existieren bereits. Der Weg vom ersten eigenen Motiv zum vollständigen Arrangement bleibt die große Lücke.
+
+## Reihenfolge für Codex und Claude
+
+**0.4.52 ist beauftragt.** Ab 0.4.53 sind die Nummern Planungsziele, abhängig von Messungen, Hörproben und dem verfügbaren Platz. Den tatsächlichen Versandstand zeigt das Buildregister. Die Vergabe einer Versionsnummer allein ist keine Veröffentlichung.
+
+| Ziel | Arbeit | Woran wir das Ergebnis erkennen |
+|---|---|---|
+| 0.4.52 | [005 · Stabilität](auftraege/005-stabilitaet-audit.md) | Spät übernommene Stimmen und USB-Spuren bleiben erhalten. Kein alter Auftrag im nächsten Block, kein zweites Warten. SFZ-Tonhöhe und Filter stimmen mit dem Browser überein. m-card-Stack beim Laden gesondert messen. |
+| 0.4.53 | [006 · Speicher](auftraege/006-speicher-verlustfrei-audit.md) | Jeden Schritt gegen 005 messen. Ziel 1–4 KB Flash, ohne Klang, Funktionen oder Projektkompatibilität einzubüßen. Die 1.603 DSP-Vergleiche müssen übereinstimmen. |
+| 0.4.54 | Groove-Library | Einen eigenen Loop in verschiedenen Stilrichtungen hören. Zunächst zwei deutlich unterscheidbare Beispiele wie House und Neo Soul mit demselben Ausgangsmaterial vergleichen. Rhythmus- und Harmoniebausteine wiederverwenden, Kosten je Stil messen. |
+| 0.4.55 | Melodie-Builder | Aus eigenen Zieltönen eine Phrase mit Wiederholung, Variation, Ruf und Antwort bilden. Erst zwei, dann vier oder acht Takte. Die Harmonie kommt vom Conductor. |
+| 0.4.56 | Musikalische Vorschläge | Die größten Lücken zuerst schließen. Welche Akkorde passen zu meinem Bass oder meiner Melodie? Original und Vorschlag vergleichen, SEL übernimmt, HOME verwirft, Undo stellt den Ausgangspunkt wieder her. |
+| 0.4.57 | [Song Builder](https://github.com/HeiaH/HeiaH-Shroom/pull/27) | Aus einem Vier-Takt-Loop zunächst fünf Teile per Scene-Kopie und Rollen-Mutes ableiten. Intro, Aufbau, Drop, Break und Climax ergeben den [20-Takte-Test](SHROOM-050-SONG.md). Groove und Outro als optionale Erweiterung. Geteilte Patterns schützen. |
+| 0.4.58 | [Live spielen](ux/SHROOM-SONGBOGEN.md) | Transposition, Matrix, Weave und Throws verbinden. Aufbau über Takte, sichtbarer Zielwechsel, Abbruch auch auf anderen Seiten. Rückkehr zur nächsten Eins und zum Phrasenanfang vergleichen. STOP und externe Clock prüfen. |
+| 0.4.59 | Bedienung und visuelle Identität | Gleiche Symbole, Reglerfarben und Lichtsignale im Gerät und Kurs. Beim Wechsel vom Filter zu Harmony und Band soll das Instrument spielbar bleiben. Auf beiden Schriftgrößen prüfen. Themes nach Platz entscheiden. |
+| 0.5.0 | Freigabe | Vom ersten Ton zum gespeicherten und neu geladenen Song ohne Hilfe. Langzeittest, Altprojekte, beide Gerätevarianten, Handbuch, Mindmap, Songkurs, Emulator und eigener Chrome-Installer gemeinsam prüfen. Veröffentlichung nach Freigabe von HeiaH. |
+
+## Regeln für jeden Schritt
+
+- Vorhören verändert keine Projektdaten. Der FM-1 unterscheidet Vorschau, vorgemerkten Wechsel, übernommene und gespeicherte Fassung sichtbar. Musikalische Zeit in Takten anzeigen.
+- Bei jeder Änderung die relevanten Wege in der [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und im [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) mitprüfen. Neue Vorschläge aus dem [Songweg](https://github.com/HeiaH/HeiaH-Shroom/pull/27) sind erst nach Umsetzung Gerätegriffe.
+- 0.4.51 hat auf Standard 13.208 B Flash und 16.304 B SRAM frei, auf m-card 16.212 und 15.672 B. Über den beiden Planungsreserven von je 8 KiB bleiben auf Standard 5.016 B Flash und 8.112 B SRAM. Stacks separat prüfen. Die Zahl der Stile und der Umfang der Hilfen bleiben offen. Bei Platzmangel Kern und optionale Kompositionshilfen getrennt bewerten.
+- Codex dokumentiert Quellen, Tests und Messwerte in der gemeinsamen Übergabe. Claude prüft sie unabhängig. Testergebnisse am Host und Messungen am Gerät getrennt benennen. Reproduzierbare Datenverluste, Hänger und Audioaussetzer haben Vorrang.
+
+---
+
+## Historischer Bedienentwurf · Wie finde ich beim Spielen wieder zurück?
+
+Der folgende Entwurf dokumentiert die damaligen Versuche. Für heutige Bedienelemente gelten der aktuelle Build und die Anleitung oben. Die damaligen Versionsnummern und Shortcuts sind keine offenen Aufträge.
 
 [Gesamtreview und Prioritäten](SHROOM-050-REVIEW.md) · [Symbole suchen](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [20-Takte-Song](SHROOM-050-SONG.md)
 

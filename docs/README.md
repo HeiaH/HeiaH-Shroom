@@ -28,7 +28,7 @@ Aufbau und Regeln: [DOCS-STRUCTURE.md](DOCS-STRUCTURE.md).
 | [../BUILDING.md](../BUILDING.md) | Bauen und Release (LOOM-8) |
 | [SHROOM-NEXT-UX.md](SHROOM-NEXT-UX.md) | Bedienkonzept und Abnahmekriterien |
 | [Gesamtreview 0.5.0](SHROOM-050-REVIEW.md) | [Symbole und Shortcuts](https://heiah.github.io/HeiaH-Shroom/heimweg.html#finden) · [20-Takte-Song](SHROOM-050-SONG.md) · [HOME-Tabelle](SHROOM-050-HOME.csv) |
-| [Bedienplan 0.5.0](SHROOM-050-MASTERPLAN.md) | [Bedienprobe im Browser](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Tasten](SHROOM-050-TASTEN.md) · [Vorhören](SHROOM-050-AUDIO.md) · [Bühne](SHROOM-050-LIVE.md) |
+| [Aktuelle Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) | [Bedienprobe im Browser](https://heiah.github.io/HeiaH-Shroom/heimweg.html) · [Tasten](SHROOM-050-TASTEN.md) · [Vorhören](SHROOM-050-AUDIO.md) · [Bühne](SHROOM-050-LIVE.md) |
 | [SHROOM-PANEL.md](SHROOM-PANEL.md), [SHROOM-LAB.md](SHROOM-LAB.md) | Bedienfeld, Performance-Labor |
 | [SHROOM-BUILDS.md](SHROOM-BUILDS.md) | Versionen, Paketkennungen, Build-Register, Speicherbudget |
 | [HARDWARE-TEST.md](HARDWARE-TEST.md), [hardware-tests/](hardware-tests/) | Hardware-Testprotokolle |
