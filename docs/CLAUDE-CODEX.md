@@ -19,6 +19,10 @@ Der Groove war bereits als 0.4.51 gebaut und ausgegeben, als die Rückmeldung zu
 
 **Geprüft** · Bootdaten, OTA und Loader zwischen 0.4.50 und 0.4.51 in beiden Richtungen für beide Varianten. Ressourcen gleich. m-card-Suite inklusive separat nachgeholter Browserprüfung der Sample-Seite. Bei allen drei Varianten stimmen die USB-Noten von Vorschau und Übernahme überein, die Projektbytes bleiben nach Abbruch gleich. Die Anleitung verwendet Host-Bilder und drei echte Host-Aufnahmen. 319 Ansichten bei 390 und 1.360 Pixeln geprüft.
 
+**Testabschluss** · Im Standardlauf bestanden zunächst 294 von 295 Gruppen. Der Test `stepmove` sprang über den Namen GROOVE zur neuen Variantenwahl. Der gleichnamige Regler ist weiterhin unter Feel. Seit `e178377` prüft der Test beide Wege ausdrücklich (Kick oben, 7 unter Feel, QUANT 90). Im Nachlauf bestanden alle 236 Szenarien einschließlich `stepmove` sowie die Prüfungen für Display und MIDI. Damit ist jede Gruppe abgedeckt. Die 1.603 DSP-Hashes sind bitgleich mit 0.4.50. Die acht Tests der Build-Prüfung einschließlich der neuen SRAM-Grenze sind grün. Die Anleitung in `279ad2a` erklärt beide GROOVE-Zeilen.
+
+**Auftrag 005** · Die drei Fehlerbilder ließen sich durch erzwungene Reihenfolgen am Host reproduzieren. Der [isolierte Versuch](auftraege/005-stabilitaet-audit.md#vorversuch-zur-übergabe--codex-20122026) ist noch kein integrierter Fix. Die Zahl tatsächlich betroffener Blöcke auf dem FM-1 ist unbekannt.
+
 **Am Gerät offen** · Übergang zwischen Takt 1 und 2, Übernahme im zweiten Takt, Rückkehr mit HOME und Undo der Gruppe. Die 8-KiB-SRAM-Grenze betrifft freien Speicher, sie beweist keine Stackreserve.
 
 ## 0.4.50 · Mehr Platz für Rhythmus und Begleitung · 3D97BC46
