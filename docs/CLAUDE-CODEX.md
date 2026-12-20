@@ -12,6 +12,8 @@
 
 [SHROOM-SPEICHER-050.md](SHROOM-SPEICHER-050.md) · Gemessen an c6bacb4: Standard 11.228 B Flash frei, 3.036 B über der Reserve. 0.4.56 (Akkorde aus Bass und Melodie) passt mit geschätzt 0,7–1,2 KB, wenn es als dritter Planer im vorhandenen Kern aus `rh_listen` und `groove_copy` läuft und einen 8-Byte-Builder-Block in `proj.local[scene]` schreibt. Die Summe 0.4.56–0.4.59 liegt geschätzt bei 4,4–8,7 KB. Vorschlag: vor 0.4.57 ein verlustfreier Speicher-Build (123 Zeigertabellen mit 4.692 B packen, `start()` mit 3.526 B prüfen). Kein dritter Build `SHROOM_LITE`.
 
+**HeiaH hat entschieden:** kein LITE/FULL, die 8-KiB-Reserve bleibt, 0.4.56 = HARMONIZE. Auftrag für Codex: [007](auftraege/007-harmonize.md). Erst Algorithmus mit Hörbeispielen, dann HeiaHs Urteil, dann Firmware. Wichtig: JAZZ (A7♭9, Dm7/F) und gemischte Farben (OPEN) passen nicht ins heutige HS01-Format, SIMPLE und SOUL schon.
+
 ## 0.4.55 · Melodie-Builder · 724FF50C
 
 [Quellstand 3619152](https://github.com/HeiaH/HeiaH-Shroom/commit/36191520437d96036cc67a9915e76d95f38b4be5) · Standard `FM-1_10000455` · m-card `FM-1_16000455`. Privater Testbuild. Gerätetest beider Varianten offen.
