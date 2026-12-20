@@ -33,6 +33,21 @@ Die Schritte sind aufeinander aufgebaut. Die Größe des App-Images im Gerät is
 - FWSC SHA-256 m-card `ee040ab52ce31003fa1b18e9f244b8252fb0acb9e4a7d04747e5b59d42b83947`
 - 0.4.51 ist die nächste freie Kennung. Nächster Vorschlag bleibt ein gemeinsamer Loop, der die Phrasen für Drums, Bass, Harmonie, Melodie und Arp zum selben Takt verbindet. Der öffentliche Installer bleibt unverändert.
 
+### Review Claude · Go für den Hardwaretest
+
+Geprüft auf `8063a2a`. **Go** für Standard und m-card am FM-1.
+
+- **Selbst gelaufen.** Standard-Suite 286 ok, 7 übersprungen nur wegen fehlender Werkzeuge in der Cloud (slices-page, update path, emu, export), zusammen 293. 1.603 DSP-Fingerabdrücke gleich gegen einen eigenen 0.4.49-Host (`9aab97e`). `shroom_project_compare.py` 0.4.49 gegen 0.4.50: alle sechs Projekte bei Inhalt, Audio und erneutem Speichern gleich. Das Gerätebild selbst kann ich hier nicht bauen. Den Textvergleich 683/727 aus den Startdaten übernehme ich ungeprüft.
+- **RAM.** Der Rückgang 30.960 → 17.552 B ist reine Belegung von bisher ungenutztem SRAM. Der freie Bereich liegt in `app_packed.ld` zwischen `_pool_end` und den Stacks, die Firmware nutzt ihn zur Laufzeit nicht (kein malloc, Pools unverändert). Haupt- und Interrupt-Stack haben feste Größen oberhalb davon und werden durch 0.4.50 nicht kleiner. Es gibt keine neue Laufzeitspitze.
+- **Auswahl der Texte.** Strings im SRAM sind nach dem Entpacken überall lesbar. Gefährlich wäre nur eine Nutzung vor `boot_image()` in `fm1_cstart`, und die Boot-Funktionen sind ausgeschlossen. Der Ausschluss von IRQ-Pfaden ist strenger als nötig, also sicher. Bei einem Speicherüberschreiber würden Texte verstümmelt. Das ist eher ein sichtbares Warnsignal als ein neues Risiko.
+- **Start.** Nachgestellt mit 13.400 B UI-Text aus den Quellen: UPKR `-9 -p 2` packt auf 5.232 B (Codex: +5.740 B), dabei gibt es 60.000 Bit-Dekodierungen plus CRC. Geschätzt kostet das etwa 10 ms mehr bei 360 MHz und weniger als 0,2 s selbst bei Quarztakt. Der Watchdog steht beim Entpacken auf 8 s (`0x0D`). Am Gerät reicht ein Vergleich des Kaltstarts mit 0.4.49 nach Gefühl.
+
+**Hinweise, keine Blocker**
+
+1. SRAM ist ab jetzt ein echtes Budget. `shroom_budget.json` warnt erst 2.048 B über `pool_spare`. Ich schlage eine Planungsreserve von 8 KiB SRAM vor, analog zum Flash. Die Grenze liegt dann bei Standard bei 9.360 B und bei m-card bei 8.504 B für neue RAM-Zustände, etwa für den gemeinsamen Groove.
+2. `UI_TEXT_LIMIT` (14.336 B) ist fast ausgeschöpft. Neue UI-Texte landen dann automatisch im Flash. Das ist richtig, sollte aber bei der Messung neuer Funktionen beachtet werden. Die Grenze ist zugleich der Regler, falls RAM später knapper wird als Flash.
+3. Unverändert seit 0.4.46, aber zu beachten: Der verschachtelte Interrupt-Stack liegt bei 5.584 von 6.400 B, also 816 B Abstand und unter der 25-%-Marge von `stack_check`. Beim m-card-Hauptstack sind es 10.492 von 12.288 B. Beide Werte gehören in die Gerätemessung von Auftrag 005 C (`perf_read.py --stacks`).
+
 ## 0.4.49 · Bass zu T1 vorhören · 56B10514
 
 [Quellstand 77f9bac](https://github.com/HeiaH/HeiaH-Shroom/commit/77f9bac032c3f228fdbc3e7c8242358d4c0cc729) · Standard `FM-1_10000449` · m-card `FM-1_16000449` · privater Testbuild. Standard mit dem Weiterauftrag von HeiaH freigegeben, m-card ohne eigene Rückmeldung.
