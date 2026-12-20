@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Vorschlag · Einplanung entscheidet HeiaH |
+| **Status** | Vorschlag · Einplanung nach Messregel (unten) |
 | **Von** | Claude, 2026-12-20, nach HeiaH: „Sekundärdominanten sind mir sehr wichtig“ |
 | **Umsetzung** | Codex · Review: Claude · Hörurteil und Gerätetest: HeiaH |
 | **Basis** | `shroom-next` nach dem verlustfreien Speicher-Build und HARMONIZE ([007](007-harmonize.md)) |
@@ -41,7 +41,15 @@ Moll nutzt dieselben Werte, weil `hm_chord()` natürliches Moll über die parall
 | HARMONIZE: TURN wertet zusätzlich fünf Dominanten, mit Strafe, wenn das Ziel nicht folgt | 150–250 B |
 | **Summe** | **≈ 350–650 B**, SRAM 0 B, Projektgröße unverändert |
 
+## Einplanung (HeiaH, 20.12.2026)
+
+Nach dem verlustfreien Speicher-Build, der Scorer-Tabelle und den drei HARMONIZE-Korrekturen neu messen. **Bleiben mindestens 1.000 B über der 8-KiB-Reserve, kommt 008 direkt in 0.4.56** und TURN bekommt echte Zwischendominanten. Sonst folgt 008 als eigene Version direkt nach 0.4.56. Kein Feature-Flag (HeiaH: kein LITE/FULL).
+
 ## Offene Bedienfrage (HeiaH)
+
+Zweiter Vorschlag (ChatGPT, von HeiaH weitergegeben): kein neuer Griff, sondern ein Slot-Zyklus. Bei gehaltenem Platz schaltet ein Regler die Stufe von diatonisch auf „Dominante von“ weiter, PLAY hört, SEL übernimmt. Bis zur Übernahme Umriss, danach ausgefüllt. Der Builder kennt heute kein ALGO je Platz, nur Stufe halten + Platz tippen. Beide Varianten in der Browserprobe vergleichen.
+
+### Erster Vorschlag (Claude)
 
 Wie gibt man im Builder eine Sekundärdominante ein? Vorschlag Claude: **Stufe halten und zweimal auf den Platz tippen** schreibt „Dominante von dieser Stufe“, ein drittes Tippen nimmt sie wieder zurück. Dabei entsteht keine neue Haltezeit. Alternativ HOME + Stufe. Das vor der Umsetzung in einer Browserprobe vergleichen.
 
