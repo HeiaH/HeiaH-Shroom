@@ -126,5 +126,7 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.51 | FM-1_16000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | m-card | Groove · zwei Takte · privat |
 | 0.4.52 | FM-1_10000452 | E80B6473 | 7685edaa951030194db46646a2a6951ccde0c0e3 | Standard | Dual-Core · privat · HeiaH weiter |
 | 0.4.52 | FM-1_16000452 | E80B6473 | 7685edaa951030194db46646a2a6951ccde0c0e3 | m-card | Dual-Core · SFZ · privat |
-| 0.4.53 | FM-1_10000453 | D93E3880 | a32698bed36bb098bde6f4fc4c603d63b21b1ead | Standard | Speicher · privat |
+| 0.4.53 | FM-1_10000453 | D93E3880 | a32698bed36bb098bde6f4fc4c603d63b21b1ead | Standard | Speicher · privat · HeiaH weiter |
 | 0.4.53 | FM-1_16000453 | D93E3880 | a32698bed36bb098bde6f4fc4c603d63b21b1ead | m-card | Speicher · SFZ · privat |
+| 0.4.54 | FM-1_10000454 | EACFC119 | e8944e4357214aadfbdc7c3134b76df34c9003a7 | Standard | House und Neo Soul · privat |
+| 0.4.54 | FM-1_16000454 | EACFC119 | e8944e4357214aadfbdc7c3134b76df34c9003a7 | m-card | House und Neo Soul · privat |

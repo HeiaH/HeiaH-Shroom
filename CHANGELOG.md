@@ -7,9 +7,17 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.54 · House und Neo Soul · EACFC119
+
+[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Gerätetest beider Varianten offen.
+
+- [GROOVE](docs/SHROOM-RHYTHM.md) bietet zwei neue Stile für jeweils zwei Takte. Das vorhandene Kit reicht zum Einstieg. Eigene Töne und Griffe liefern Bass, Akkordschläge, Ruf und Antwort. Die ersten drei Varianten behalten den eigenen Beat.
+- Wechsel im Lauf zur nächsten Eins. HOME beendet die Vorschau. SEL übernimmt die Gruppe einschließlich T1 in freie Patterns. HOME + REC stellt die vorherige Auswahl wieder her. Projektformat und Klangressourcen bleiben gleich.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.53 auf Standard 13.372 / 16.496 → 12.724 / 15.344, auf m-card 16.624 / 16.056 → 15.932 / 14.904.
+
 ## 0.4.53 · Speicher ohne geänderte Bedienung · D93E3880
 
-[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Praxistest beider Varianten offen.
+[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Die Oberfläche verwendet einen gemeinsamen Parameterpuffer. Leere Benutzer-Sampleplätze belegen auf Standard weniger RAM. Die bestehende Kompression der Menütexte nutzt den verbleibenden Platz im bisherigen Budget.
 - Auf m-card verwenden 28 SFZ-Schreibweisen eine gemeinsame Feldtabelle. Klangerzeugung, Projektformat, Presets, Ressourcen und die 512 Plätze für Audiobefehle bleiben erhalten.

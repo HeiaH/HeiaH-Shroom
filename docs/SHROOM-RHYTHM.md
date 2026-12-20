@@ -2,13 +2,44 @@
 
 [Arbeitsstand](SHROOM-WISSEN.md) · [Quellen und Seiten](SHROOM-QUELLEN.md)
 
-## Gemeinsamer Groove · FM-1-Testbuild 0.4.51
+## Groove-Library · 0.4.54
+
+Derselbe Loop bei 120 BPM im Host-Simulator · [House anhören](spielprobe/groove-054-house.mp3) · [Neo Soul anhören](spielprobe/groove-054-neo-soul.mp3)
+
+Beide Aufnahmen verwenden die Ausgangsnoten aus [shroom_groove.xy](../tests/scenarios/shroom_groove.xy) vor der Zeile `row RHYTHM`. Je vier Takte, gleiche Klänge, gleicher Pegelaufschlag von 17 dB für den MP3-Export, kurze Ausblendung am Ende.
+
+**Erster Versuch auf dem FM-1** · T1 mit einem Kit wählen. Das Pattern darf leer sein. REC und Song ausschalten.
+In **Steps** alle Tasten loslassen und **SEL** antippen. Auf **SELECT 1** mit dem SELECT-Regler zu **GROOVE** gehen, direkt unter RHYTHM. Unter Feel gibt es einen gleichnamigen Regler mit einer Zahl. Hier steht ein Name.
+
+1. Ab **1/5 Kick** den Regler **ALGO** einmal nach links für **5/5 Neo Soul** drehen, zweimal nach links für **4/5 House**. Auf leerem Kit gilt der Hinweis auf die fehlende Kick nur für die ersten drei Varianten.
+2. **PLAY** drücken. Die Stile jeweils zwei Takte hören. Mit ALGO wechseln. **NEXT BAR** kündigt den Wechsel zur nächsten Eins an.
+3. **HOME** beendet den Vergleich ohne Kopie. Alternativ mit **SEL** den ausgewählten Stil in neue Patterns übernehmen. Dabei bekommt auch T1 ein neues Pattern. Für jede beteiligte Spur muss ein freier Platz vorhanden sein. Fehlt einer, bleibt die ganze Gruppe unverändert. Vorhören geht auch bei voller Bank.
+4. **HOME + REC** holt die vorherige Patternwahl zurück. **HOME + PLAY** wählt die Kopien erneut. Beide Fassungen bleiben erhalten. **SAVE** speichert das Projekt.
+
+| Neo Soul bei gestopptem Transport | House für die nächste Eins vorgemerkt |
+|---|---|
+| ![ALGO auf 5/5 Neo Soul, PLAY zum Anhören](img/groove-054-neo-soul.png) | ![ALGO auf 4/5 House, NEXT BAR unten links](img/groove-054-house.png) |
+
+| Was du hörst | House | Neo Soul |
+|---|---|---|
+| Kit | Kick auf jedem Viertel, Hat dazwischen | Synkopierte Kick, etwas spätere Snare, leise Zwischenschläge |
+| Bass | Gegen die Kick, mit Variation am Ende von Takt zwei | Teilweise mit der Kick, teilweise vorgezogen oder versetzt |
+| Akkorde | Kurze Schläge in den Lücken | Längere Schläge mit kleinen Verzögerungen |
+| Lead und Keys oder Arp | Ruf im ersten Takt, Antwort im zweiten | Anderes Ruf- und Antwortmuster mit weicheren Zwischentönen |
+
+**Dein Material** · Die ersten drei Kitplätze übernehmen Kick, Snare und Hat. Andere Percussion bleibt auf ihren Steps. Treffen mehrere Sounds auf einem Step zusammen, teilen sie sich Anschlagstärke und Zeitversatz. Bei eigenen Kits zählt die Platznummer, unabhängig vom geladenen Sound. Die schwarzen Tasten zeigen die Gruppe. Weiß zeigt das Bassraster oder ohne Bass das Kit.
+
+Für den Vergleich mit der ganzen Band zuerst eigene Basstöne, Akkorde und ein kurzes Motiv setzen. Der Stil verteilt die vorhandenen Töne und Griffe in ihrer Reihenfolge neu und wiederholt sie bei Bedarf. Er übernimmt Tempo, Instrumente, Rollen und die bisherige Harmonie. Der Conductor und der Arpeggiator arbeiten weiter. Ohne Noten auf den anderen Spuren hörst du nur das Kit. Pads ohne Arp bleiben unverändert.
+
+**Grenzen** · Leeres Kit-Pattern bedeutet ein ausgewähltes Pattern auf T1, kein Strich in der Scene. Einfache 16 oder 32 Steps, volle Takte, 4/4 bei x1, keine Locks, Bedingungen, Komponenten oder Zufallswiedergabe auf den beteiligten Spuren. Vorher vorgemerkte Wechsel abschließen. Für einen eigenen Beat mit unveränderter Kick die drei bisherigen Varianten wählen.
+
+## Kick, Space und Answer · seit 0.4.51
 
 [Anhören und ausprobieren](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) · [Einbau im Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-5-6)
 
 1. T1 mit Kit und Kick belegen und mindestens eine Bass-Spur mit Noten füllen. Optional Chords, Lead, Keys oder einen Arpeggiator ergänzen. Für den ersten Versuch einfache Steps in 4/4 mit x1 und einem oder zwei vollen Takten verwenden. Keine Locks, Bedingungen oder Komponenten. REC und Song aus, keine vorgemerkten Wechsel.
 2. In Steps alle Tasten loslassen, SEL antippen. Auf SELECT 1 mit SELECT eine Zeile unter RHYTHM zu GROOVE drehen. Hier steht ein Variantenname. Unter Feel heißt auch der Regler für das Timing GROOVE. Dort steht eine Zahl. PLAY startet bei Bedarf den Transport. Die schwarzen Tasten markieren die Gruppe, die weißen das Bassraster.
-3. ALGO wechselt zwischen Kick, Space und Answer. Im laufenden Loop kommt der Wechsel zur nächsten Eins. Bass orientiert sich am Kit, Akkordschläge suchen Lücken. Lead ruft im ersten Takt, Keys oder Arp antworten im zweiten. Eine Bassrolle behält auch mit Arp die Bassaufgabe. Leere Spuren werden übersprungen.
+3. Die ersten drei ALGO-Positionen sind Kick, Space und Answer. Im laufenden Loop kommt der Wechsel zur nächsten Eins. Bass orientiert sich am Kit, Akkordschläge suchen Lücken. Lead ruft im ersten Takt, Keys oder Arp antworten im zweiten. Eine Bassrolle behält auch mit Arp die Bassaufgabe. Leere Spuren werden übersprungen.
 4. HOME kehrt ohne Eintrag zum bisherigen Loop zurück. Das funktioniert selbst bei voller Bank. SEL übernimmt die ganze Begleitung, wenn für jede beteiligte Spur ein freies Pattern und insgesamt genug Platz vorhanden sind. Die Drums bleiben erhalten.
 5. HOME + REC bzw. HOME + PLAY wechseln zwischen alter und neuer Auswahl. Beide Fassungen bleiben im Projekt. SAVE sichert sie.
 

@@ -1,12 +1,31 @@
 # SHROOM Next · Übergabe an Claude
 
-## Arbeitsreihenfolge ab 0.4.53
+## Arbeitsreihenfolge ab 0.4.54
 
-Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) führt als Nächstes zur Groove-Library in 0.4.54. Zunächst denselben Loop als House und Neo Soul vergleichen. Danach folgen Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. Der öffentliche Installer und der auf Pages fixierte Simulator 0.4.52 bleiben unverändert.
+Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) sieht als Nächstes den Melodie-Builder vor. Erst zwei Takte aus eigenen Zieltönen und der Conductor-Harmonie formen, danach Variation und längere Phrasen. Öffentlicher Installer und Simulator 0.4.52 auf Pages bleiben unverändert.
+
+## 0.4.54 · House und Neo Soul · EACFC119
+
+[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Gerätetest beider Varianten offen.
+
+- [GROOVE](SHROOM-RHYTHM.md) bietet zwei neue Stile für jeweils zwei Takte. Das vorhandene Kit reicht zum Einstieg. Eigene Töne und Griffe liefern Bass, Akkordschläge, Ruf und Antwort. Die ersten drei Varianten behalten den eigenen Beat.
+- Wechsel im Lauf zur nächsten Eins. HOME beendet die Vorschau. SEL übernimmt die Gruppe einschließlich T1 in freie Patterns. HOME + REC stellt die vorherige Auswahl wieder her. Projektformat und Klangressourcen bleiben gleich.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.53 auf Standard 13.372 / 16.496 → 12.724 / 15.344, auf m-card 16.624 / 16.056 → 15.932 / 14.904.
+
+**Für Claude** · Zum Nachbauen den Quellcommit oben verwenden. Das Register setzt die nächste freie Kennung auf 0.4.55. Bitte den Wechsel zwischen Answer und den beiden Stilen in beide Richtungen prüfen. T1 darf erst auf der Eins dazukommen oder den eigenen Beat wieder aufnehmen. Weitere Grenzfälle sind Übernahme in Takt eins oder zwei, Undo bei belegtem T1 und eigene Percussion auf den Plätzen 4–11.
+
+- `app/shroom_rhythm.c` enthält sieben 32-Bit-Raster pro Stil, je 28 B vor Kompression. Mit geteilter Logik und Anzeige kosten beide Stile insgesamt 648 B App-Flash auf Standard und 692 B auf m-card. Die 28 B sind kein Pauschalpreis für einen weiteren Stil. Die beiden Vorschaupuffer in `app/seq/seq.h` kosten zusammen 1.152 B zusätzliches SRAM. Die Firmware enthält keine Demoaufnahmen.
+- `tests/scenarios/shroom_styles.xy` deckt leeres T1, Wechsel, Kitmasken, Anschlagversatz, Akkorde, Undo, Redo und eine volle T1-Bank ab. `tests/host/shroom_band_test.py` prüft die fünf Varianten und vergleicht bei beiden Stilen die Audioausgabe und MIDI-Noten der Vorschau mit Übernahmen vor dem Start sowie im ersten und im zweiten Takt. Der Host verwendet dafür eine feste Last. Das ersetzt keine Messung der Audiolast am Gerät.
+- Am FM-1 den hörbaren Kontrast, Wechsel ohne Aussetzer mit externer Clock und das Verhalten bei hoher Last beurteilen. Offen bleibt die Stackmessung beim Laden großer SFZ-Instrumente auf m-card.
+
+FWSC SHA-256
+
+- Standard `df82b4b1ae44c79dda2e53d8872315e94c1ef058b4ac3e71767f86e93a9f2f11`
+- m-card `351389b6cd25081223938c663b36812adc7164cc33739b66ef143debf7ca3537`
 
 ## 0.4.53 · Speicher ohne geänderte Bedienung · D93E3880
 
-[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Praxistest beider Varianten offen.
+[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Die Oberfläche verwendet einen gemeinsamen Parameterpuffer. Leere Benutzer-Sampleplätze belegen auf Standard weniger RAM. Die bestehende Kompression der Menütexte nutzt den verbleibenden Platz im bisherigen Budget.
 - Auf m-card verwenden 28 SFZ-Schreibweisen eine gemeinsame Feldtabelle. Klangerzeugung, Projektformat, Presets, Ressourcen und die 512 Plätze für Audiobefehle bleiben erhalten.
