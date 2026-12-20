@@ -946,7 +946,8 @@ static __attribute__((noinline)) const step_t *ui_step(const tpat_t *pat, int i)
 static int cur_pat(int t) { return is_seqt(t) ? seq.ppat[t] % NPATT : 0; }
 static int pat_none(int t) { return t >= 0 && t < NTRK && pats.scene[cur_scene()].pat[t] == PAT_NONE; }   /* ("-": no pattern) */
 static tpat_t *tpat(int t) { return &pats.pat[is_seqt(t) ? t : 0][cur_pat(t)]; }
-static int playing(void) { return seq.playing; }
+/* Called from many views. Share the load, as for step_shown below. */
+static __attribute__((noinline)) int playing(void) { return seq.playing; }
 #define NCIN 4                                       /* the count-in's choices (proj.rsv[0]): off, 1 bar, 2 bars, on note */
 #define CIN_NOTE 3
 static int recording(void) { return seq.rec || seq.rec_wait || ui.rec_armed; }
@@ -958,7 +959,7 @@ static int kit_edit_steps(void)
     int t = sel_trk();
     return is_drum(t) && PAGE_BTN[page_group(ui.page)].btn == B_EDIT && !recording() && !page_btn_held(B_EDIT);
 }
-static int step_shown(int i) { return ui.bar * 16 + i; }
+static __attribute__((noinline)) int step_shown(int i) { return ui.bar * 16 + i; }
 /* the page shown, by what its knobs edit: "Step 5" or "3 steps" while held (the knobs show the first's) */
 static const char *page_title(void)
 {

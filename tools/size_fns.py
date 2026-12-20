@@ -18,6 +18,7 @@ The same functions may have LLVM's machine outliner share their repeated runs of
 FM1B_OPEN_UNITY_CFLAGS, 2026-12-13); every other function of the unity build, so all an interrupt can reach and the
 RAM code, is marked `nooutline`: an outlined run costs a call each time.
 
+For UPKR builds, long text used only by the page code shares the existing compressed .data stream.
 The DSP units (build.py O2_UNITS, built at -O2) name theirs in COLD: what runs once a note, a hit, a step
 or a setting change (and the UI's text), never once a sample or a block. The same IR round trip.
 
@@ -40,7 +41,13 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
-SIZE_FILES = ["app/ui.c", "app/pages.c", "app/project.c", "app/lz.c", "app/samples.c", "app/gfx_loom.c", "app/app.c",
+# Pages, including the SHROOM modules included by pages.c and ui.c.
+UI_FILES = ["app/ui.c", "app/pages.c", "app/throws_view.c", "app/shroom_bass.c",
+            "app/shroom_bass_view.c", "app/shroom_drums.c", "app/shroom_edit.c",
+            "app/shroom_edit_ops.c", "app/shroom_harmony.c", "app/shroom_harmony_ui.c",
+            "app/shroom_harmony_view.c", "app/shroom_home.c", "app/shroom_knobs.c",
+            "app/shroom_nav.c", "app/shroom_rhythm.c", "app/shroom_start.c"]
+SIZE_FILES = UI_FILES + ["app/project.c", "app/lz.c", "app/samples.c", "app/gfx_loom.c", "app/app.c",
               "app/plat_loom.c", "base/device/panel.c", "base/device/main_fm1.c", "base/device/gfx.c",
               "base/device/storage.c", "base/bsp/chip/ota.c", "base/device/announce.c", "base/device/backup.c",
               "app/engine.c", "app/cuts.c", "base/lib/cards/card.c", "base/lib/cards/cstore.c",
@@ -386,6 +393,43 @@ def ram_place(ir, names, inl, groups, made):
     return ir
 
 
+UI_TEXT_LIMIT = 14 * 1024  # SRAM bytes before dead code elimination. Overflow stays in flash.
+
+
+def pack_ui_text(ir, funcs, glob, ui):
+    """Let the existing UPKR boot stream store long, read-only menu labels.
+    Only byte strings used exclusively by the main-loop UI qualify. Keep short
+    strings in XIP for suffix sharing, and exclude any mixed, IRQ or boot use.
+    """
+    if "boot_upkr" not in funcs:
+        return ir
+    refs = re.compile(r'@"?([\w.]+)')
+    selected, excluded = set(), set()
+    for name, (_, body) in funcs.items():
+        (selected if name in ui else excluded).update(refs.findall(body))
+    # One level of indirection for the existing table of action labels.
+    for name, value in glob.items():
+        if name != "ACTION_ROWS":
+            excluded.update(refs.findall(value))
+    table_is_ui = "ACTION_ROWS" in selected and "ACTION_ROWS" not in excluded
+    (selected if table_is_ui else excluded).update(refs.findall(glob.get("ACTION_ROWS", "")))
+    selected.difference_update(excluded)
+
+    # The compiler emits byte strings aligned to 1. Decline other IR shapes.
+    remaining = UI_TEXT_LIMIT
+
+    def place(m):
+        nonlocal remaining
+        length = int(m[2])
+        if m[1] not in selected or not 8 <= length <= remaining:
+            return m[0]
+        remaining -= length
+        return m[0] + ', section ".data.shroom_text"'
+    return re.sub(r'^@(\.str(?:\.\d+)?|PAGE_NAME|COMP_NAME|draw_slot\.ABOUT) = '
+                  r'(?:private unnamed_addr|internal) constant \[(\d+) x i8\] c".*\\00"(?=, align 1$)',
+                  place, ir, flags=re.M)
+
+
 def main(src, dst, unit=None):
     ir = Path(src).read_text()
     if os.environ.get("XY_SIZE") == "0":
@@ -401,8 +445,12 @@ def main(src, dst, unit=None):
         names |= cold_helpers(funcs, glob, names)
     else:
         hot = reachable(funcs, glob)
-        names = {fn for rel in SIZE_FILES for fn in definitions((SRC / rel).read_text())}
+        ui = {fn for rel in UI_FILES for fn in definitions((SRC / rel).read_text())}
+        names = ui | {fn for rel in SIZE_FILES if rel not in UI_FILES for fn in definitions((SRC / rel).read_text())}
     pick = {n for n in names & set(funcs) if n not in hot and " section " not in funcs[n][0]}
+
+    if not unit:
+        ir = pack_ui_text(ir, funcs, glob, pick & ui)
 
     # each picked definition gets its own attribute group: the old one plus minsize
     groups = dict(re.findall(r"^attributes #(\d+) = \{ (.*) \}$", ir, re.M))
