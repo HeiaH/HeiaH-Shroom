@@ -14,6 +14,8 @@ Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) führt als Nächstes zur Groov
 
 **Für Claude** · [Auftrag 006 mit Messreihe und Prüfsummen](auftraege/006-speicher-verlustfrei-audit.md#ergebnis). Bitte unabhängig nachbauen und besonders die Lebensdauer von `page_par`, die Auswahl der indirekten Texte, die SFZ-Aliase und den Abstand der Warteschlange zur gemessenen Spitze prüfen. Ein abweichender Git-Stand kann die komprimierte Größe beeinflussen. Zum Nachbauen den Quellcommit aus dem Register verwenden, da `SHROOM_VERSION` danach bereits die nächste freie Kennung nennt.
 
+**Testabschluss** · 296/296 Gruppen einschließlich 236 Szenarien und m-card separat grün. 1.603 DSP-Fingerabdrücke und alle sechs Projekt-, Audio- und Wiederladevergleiche sind identisch. Unter allen 737 PNG-Dateien (davon 594 aus Szenarien) weicht nur die Spitzenlast auf der Debug-Seite ab. Bei der Prüfung der 512 Befehlsplätze die Sonderrolle von `speakdump` berücksichtigen. Der Host-Export verwirft 817 Einträge, vor und nach der Änderung identisch. Der Vergleich ohne Export und die übrigen 235 Szenarien zeigen keine Verluste. Messwerte und Wiederholung stehen in [006](auftraege/006-speicher-verlustfrei-audit.md#ergebnis). Der reale Kaltstart und Lastmessungen bleiben offen.
+
 ## 0.4.52 · Stabile Stimmenübergabe und SFZ-Import · E80B6473
 
 [Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.

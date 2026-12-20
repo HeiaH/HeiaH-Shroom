@@ -68,13 +68,13 @@ Jeder Schritt einzeln messen (Tabelle wie in 0.4.50: App-Bytes, Flash frei, SRAM
 
 Codex hakt ab und schreibt den Commit dahinter.
 
-- [ ] Alle 1.603 DSP-Fingerabdrücke bitgleich
-- [ ] Host-Bildschirmbilder bytegleich (außer der bekannten Lastanzeige in `pages/status.png`)
+- [x] Alle 1.603 DSP-Fingerabdrücke bitgleich · a32698b
+- [x] Host-Bildschirmbilder bytegleich (außer der bekannten Lastanzeige in `pages/status.png`) · a32698b
 - [x] Projektvergleich `tests/host/shroom_project_compare.py` 0.4.52 gegen neu bytegleich · a32698b
 - [x] Messtabelle pro Schritt (App-Bytes, Flash frei, SRAM frei) für Standard und m-card · a32698b
 - [x] Hochwasserzähler der Befehlswarteschlange mit Messwerten, bevor `CQ` geändert wird · a32698b
 - [ ] Renderlast auf dem FM-1 vor und nach Schritt 1 eingetragen
-- [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`) und m-card-Suite (`tests/card/run.sh`)
+- [x] Volle Test-Suite grün (`sh tests/run_tests.sh`) und m-card-Suite (`tests/card/run.sh`) · a32698b
 
 ## Testschritte
 
@@ -89,7 +89,7 @@ python3 tests/host/shroom_project_compare.py PFAD_ZUM_052_HOST PFAD_ZUM_NEUEN_HO
 
 **Am FM-1 (HeiaH)**
 
-1. Kaltstart, dichtestes Demo-Projekt 10 Minuten spielen, Debug-Seite: Renderlast notieren.
+1. Kaltstart und das dichteste Demo-Projekt spielen. Die Renderlast lässt sich mit einer Diagnosefirmware prüfen. Der private Release-Build enthält keine Debug-Seite.
 2. Projekt laden, Presets wechseln, schnell an Knöpfen drehen. Kein verlorener Wert.
 
 ## Flash/RAM-Budget
@@ -141,6 +141,21 @@ Alle Werte in Byte, jeweils App-Größe / Flash frei / SRAM frei. Im freien SRAM
 **Prüfung der Pakete** · Bei beiden Varianten wurden die zwei Boot-Blöcke wieder zu den ursprünglichen Bytes entpackt. Ressourcen gegen 0.4.52 identisch. Der OTA-Einstieg und der Loader-Test in beide Richtungen sind grün. Beide eingebetteten Pakete und Ressourcen sind bytegleich zu den Build-Dateien. Beide Installer laden ohne Netzabruf in Chromium. Es wurde kein angeschlossenes Gerät beschrieben.
 
 **Vergleich mit 0.4.52** · Zwei Beats mit jeweils Kick, Space und Answer. Alle sechs Projekte, WAVs und erneut gespeicherten Projekte sind bytegleich. Die Menge der im alten oder neuen Boot-Datenblock enthaltenen Texte wurde mit dem jeweils anderen Image verglichen. Alle sind erhalten, nur die Versionsnummer wechselt. Die m-card-Suite einschließlich SFZ, Browser und 160 ARP-Tastenkombinationen ist grün. Für den Vergleich der Audiobefehle kann Claude die Standardsuite mit `SHROOM_CQ_STATS=1 sh tests/run_tests.sh` ausführen und anschließend `grep 'CQ peak' app/build/tests/scenario-*.log` auswerten.
+
+**Abschluss der Hosttests** · Standard besteht 296 von 296 Gruppen, darunter 236 Szenarien. Keine Gruppe übersprungen. Gegen die Referenz von 0.4.52 sind alle 1.603 DSP-Fingerabdrücke und 593 von 594 Szenario-Bildern bytegleich. Über das gesamte Bildverzeichnis einschließlich der zusätzlichen Bildtests stimmen 736 von 737 PNG-Dateien bytegenau überein. Die Abweichung in `pages/status.png` betrifft ausschließlich die gemessene Spitzenlast des Hosts. Die Bilddifferenz liegt in der Lastzeile bei x=146–208 und y=28–41. Die fünf Tests der Textplatzierung wurden nach dem letzten Werkzeug-Update separat wiederholt.
+
+**Warteschlange im Gesamtlauf** · In 235 Szenarien gingen keine Befehle verloren. Höchststand dort 93 bei `midicc`, also mindestens 372 Plätze mit vierfachem Abstand. Im verbleibenden Test `reader.xy` füllt der letzte Befehl `speakdump` alle 512 Plätze und 817 Einträge werden verworfen. Der nur für den Host gebaute Durchlauf betätigt in `app/ui.c` alle Regler in beiden Richtungen, ohne zwischen den Befehlen Audioblöcke abzuarbeiten. Mit derselben Zählung im Vergleichsstand vor der Pufferänderung sind es identisch 512 / 817. Ohne diese letzte Zeile erreichen beide Versionen 45 / 0. Die Screenreader-Ausgabe stimmt mit 0.4.52 überein. Der Hostbefund bleibt sichtbar. Die tatsächliche Last am FM-1 bleibt offen.
+
+Zum Nachstellen im gebauten Standard-Host aus dem Projektverzeichnis
+
+```sh
+out=$(mktemp -d)
+sed '/^speakdump$/d' tests/scenarios/reader.xy > "$out/ohne-dump.xy"
+for s in tests/scenarios/midicc.xy tests/scenarios/reader.xy "$out/ohne-dump.xy"
+do
+    SHROOM_CQ_STATS=1 app/build/host/loom_host "$s" "$out" | grep 'CQ peak'
+done
+```
 
 **Stackbedarf laut statischer Analyse** · Hauptprogramm und verschachtelte Interrupts liegen auf Standard bei 5.844 und 5.588 B, auf m-card bei 10.496 und 5.696 B. Alle vier Werte sind unverändert. Kaltstart, Last beim Spielen und die tatsächliche Stackreserve für große SFZ-Instrumente lassen sich nur am Gerät beurteilen.
 
