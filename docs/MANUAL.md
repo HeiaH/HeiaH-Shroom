@@ -1068,6 +1068,7 @@ long 16-bit WAV plays once its packed copy is made, which the screen shows as "p
 Use the **multi** engine to play a multisampled instrument from the card, such as a piano sampled note by note. An
 instrument is an SFZ file and its samples, anywhere in the card's /samples folder. Each note plays the sample its key
 and velocity fall on, with the instrument's loops, round robins and release samples.
+The card index supports SFZ offsets up to 65,535 sample frames. Larger offsets are ignored and playback starts at frame zero.
 
 To choose an instrument, press **SEL** on the Engine page, choose the inst row and press **SEL** again. The list shows the card's folders and instruments, and it
 holds as many as the card does. Turn **inst** to step through the instruments in the same folder as the one you have.
