@@ -1,0 +1,124 @@
+# Standard UI path. Check both the saved result and the shared COND notes.
+wait 450
+projnew
+bpm 120
+track 2
+preset 2 round_sub knit
+knob 2 brain 0
+pat 2 1 64
+notes 2 1 1 13 105 C2
+notes 2 1 17 13 105 A1
+notes 2 1 33 13 105 F1
+notes 2 1 49 13 105 G1
+preset 4 dusty_pad knit
+knob 4 vmode poly
+knob 4 brain 0
+notes 9 1 1 1 90 69 72 76
+tap SEQ
+wait 600
+projsave 1
+expect dirty 0
+tap SEL
+row HARMONIZE
+expect rowval HARMONIZE SIMPLE
+turn ALGO 1
+turn ALGO 1
+expect rowval HARMONIZE TURN
+wait 600
+shot turn.png
+tap PLAY
+wait 140
+expect playing 1
+expect hmode 1
+expect hnotes 1
+expect hroot 0
+expect hshape 2
+expect dirty 0
+wait 2000
+expect hroot 9
+expect hshape 3
+wait 2000
+expect hroot 2
+expect hshape 3
+turn ALGO 1
+wait 200
+shot next.png
+expect hroot 2
+wait 1800
+expect hroot 7
+expect hshape 10
+tap SEL
+wait 180
+expect dirty 1
+expect spat1.2 1
+wait 1800
+expect hroot 0
+expect hshape 10
+press HOME
+tap REC
+release HOME
+wait 2000
+expect hnotes 0
+expect hmode 0
+press HOME
+tap PLAY
+release HOME
+wait 2000
+expect hshape 10
+tap PLAY
+wait 400
+expect wireon 0
+projsave 1
+projnew
+projload 1
+wait 600
+press HOME
+tapkey w1
+release HOME
+expect hdraft 21601
+expect note 9 1 1 69
+tap HOME
+wait 500
+
+# HOME withdraws a preview without overwriting the scene.
+wait 450
+projnew
+bpm 120
+track 2
+preset 2 round_sub knit
+knob 2 brain 0
+pat 2 1 64
+notes 2 1 1 13 105 C2
+notes 2 1 17 13 105 A1
+notes 2 1 33 13 105 F1
+notes 2 1 49 13 105 G1
+preset 4 dusty_pad knit
+knob 4 vmode poly
+knob 4 brain 0
+tap SEQ
+wait 600
+projsave 1
+expect dirty 0
+tap SEL
+row HARMONIZE
+turn ALGO 1
+tap PLAY
+wait 180
+expect hnotes 1
+tap HOME
+wait 2220
+expect hnotes 0
+tap PLAY
+wait 320
+expect wireon 0
+expect dirty 0
+
+# Reject an active Follow route instead of rewriting it.
+knob 2 brain 1
+projsave 1
+tap SEL
+row HARMONIZE
+wait 320
+tap SEL
+wait 200
+expect dirty 0

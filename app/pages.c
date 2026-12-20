@@ -321,7 +321,7 @@ static struct {
     uint8_t pick_engine, pick_slot, pick_weave, pick_save;   /* (pick_save: SAVE TO's slot) */
     uint8_t pick_kit, pick_kslot;                    /* a kit track's KIT (0..3 factory, 4.. user) and SAVE KIT */
     uint8_t pick_clear, pick_paste;
-    uint8_t pick_rhythm, pick_groove, pick_melody;
+    uint8_t pick_rhythm, pick_groove, pick_melody, pick_hz;
     int8_t pick_shift, pick_rot;                     /* SHIFT NOTES' semitones (-24..24) and ROTATE's steps (-16 left ..
                                                       * 16 right), never 0 (0: the first's, 1) */        /* Steps' CLEAR (notes, locks, both), ROTATE (forward, back),
                                                       * PASTE (the copy, its locks only): kept from list to list */
@@ -374,7 +374,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
-       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY,
+       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY, A_HARMONIZE,
 #if FM1B_USB_DRIVE
        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
 #endif
@@ -399,9 +399,9 @@ static const char *const ACTION_ROWS[] = {
     "RELEASE\0LOOP\0SPLIT SLICE\0MERGE SLICE\0EVEN SLICES\0USE SAMPLE'S SLICES\0MIDI CHANNEL\0LOOP LEAD-IN",
     "RISER\0RISER TAIL\0DELETE BAR\0CLEAR STEP\0AUDITION\0TIME SIGNATURE\0CLEAR SOUND\0KEY GLOW",
 #if FM1B_USB_DRIVE
-    "RHYTHM\0GROOVE\0MELODY\0CARD"
+    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE\0CARD"
 #else
-    "RHYTHM\0GROOVE\0MELODY"
+    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE"
 #endif
 };
 _Static_assert(A_RHYTHM == 120 && (NACTIONS + 7) / 8 == sizeof ACTION_ROWS / sizeof *ACTION_ROWS,
@@ -1103,6 +1103,7 @@ static const char *const groove_labels[GV_OPTIONS]={
 static const char *const melody_labels[MELODY_OPTIONS]={
     "2 bars Echo", "2 bars Lift", "2 bars Reply", "4 bars Echo", "4 bars Lift", "4 bars Reply", "8 bars Echo", "8 bars Lift", "8 bars Reply"
 };
+static const char *const hz_names[]={"SIMPLE","SOUL","TURN","OPEN"};
 static int groove_mode(void)
 {
     return ui.pick_groove<3 ? RH_KICK+ui.pick_groove : GV_HOUSE+ui.pick_groove-3;
@@ -3422,6 +3423,11 @@ static const char *page_footer_str(int trk)
             return "SEL connect|HOME back";
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
+        if (k==LK_PICK && lst.row[lst.sel].id==A_HARMONIZE) {
+            if (!seq.hm.try_scene) return trk<NTRK && proj.trk[trk].par[TP_BRAIN] ? "Follow off below|HOME back" :
+                seq.hm.band.bass ? "Band bass off|HOME back" : "1-8 bars|plain notes|HOME back";
+            return seq.hm.request==HM_TRY ? "NEXT BAR|SEL scene|HOME back" : "PLAY hear|SEL scene|HOME back";
+        }
         if (k==LK_PICK && lst.row[lst.sel].id==A_MELODY && !seq.rh_next)
             return "1 bar notes|HOME back";
         if (k==LK_PICK && lst.row[lst.sel].id==A_GROOVE) {
@@ -4134,8 +4140,11 @@ static void list_steps(int trk)
     if (trk < NTRK) {
         list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
         list_pick(A_GROOVE, groove_labels[ui.pick_groove]);
-        if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE)
+        if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE) {
             list_pick(A_MELODY, melody_labels[ui.pick_melody]);
+            list_pick(A_HARMONIZE, hz_names[ui.pick_hz]);
+            list_pick(A_FOLLOW, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
+        }
     }
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);

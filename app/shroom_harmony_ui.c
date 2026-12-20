@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
+static void build_store(int n,hm_block_t block,int knob)
+{
+    if (!memcmp(&proj.local[n],&block,sizeof block)) return;
+    if (!undo_run(U_BUILD,0,n,knob,knob ? UNDO_RUN_MS : 0)) undo.u.a.local[0]=proj.local[n];
+    build_write(n,block);
+    mark_dirty();
+}
 static void build_commit(int knob)
 {
     int n=harmony.owner;
     if (n!=cur_scene() || recording()) { build_scene(); return; }
-    if (!memcmp(&proj.local[n],&harmony.edit,sizeof harmony.edit)) return;
-    if (!undo_run(U_BUILD,0,n,knob,knob ? UNDO_RUN_MS : 0)) undo.u.a.local[0]=proj.local[n];
-    build_write(n,harmony.edit);
-    mark_dirty();
+    build_store(n,harmony.edit,knob);
 }
 static void harmony_turn(int k,int d)
 {

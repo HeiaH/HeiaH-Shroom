@@ -532,6 +532,8 @@ static void rh_listen(void)
     }
     int t=sel_trk(), r=ui.pick_rhythm+1;
     int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
+    if (a==A_HARMONIZE || seq.hm.try_scene)
+        hz_offer(a==A_HARMONIZE && !home_show() && !ui.ask ? t : -1,0);
     int melody=a==A_MELODY, group=a==A_GROOVE || melody;
     if (melody) r=GV_MELODY+ui.pick_melody;
     else if (group) r=groove_mode();

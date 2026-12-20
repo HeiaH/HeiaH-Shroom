@@ -36,11 +36,14 @@ static inline int hm_valid(hm_block_t b)
 enum { HV_AUTO, HV_CLOSE, HV_OPEN, HV_DROP2, HV_INV1, HV_INV2, HV_COUNT };
 enum { HL_KEEP, HL_FIRST, HL_CHAIN=HM_SLOTS+1, HL_STOP };
 typedef struct { uint8_t bass, voice, link[NSCENE]; } hm_band_t;
-enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH };
+enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH, HM_TRY };
 typedef struct {
     /* UI publishes a snapshot under plat_lock. Audio owns the running copy. */
     const hm_block_t *local;   /* project-owned. Copied at a downbeat, never followed mid-chord */
     uint8_t from_scene;
+    /* Volatile audition, never part of a project. Zero owner means off. */
+    uint8_t try_scene, try_steps;
+    hm_block_t trial;
     hm_chain_t queued, run, bank;
     hm_band_t band;
     uint8_t scene_pending, bass_track, bass_note;
