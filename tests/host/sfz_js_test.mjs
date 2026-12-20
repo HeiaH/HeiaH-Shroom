@@ -10,6 +10,14 @@ import { readSfz } from "../../app/web/card_samples/sfz.js";
 
 const dump = process.argv[2];
 const CASES = {
+  "float-fields.sfz": `<group> volume=-8 ampeg_attack=0.02 ampeg_decay=0.13 ampeg_sustain=61 ampeg_release=0.22
+cutoff=900 resonance=3 fil_keytrack=47 fileg_attack=0.03 fileg_decay=0.15 fileg_sustain=65
+fileg_release=0.3 fileg_depth=800 pitchlfo_freq=5 pitchlfo_depth=16 pitchlfo_delay=0.55
+amplfo_freq=6 amplfo_depth=9 fillfo_freq=7 fillfo_depth=17 pan=-23 amp_veltrack=82
+amplitude=91 amplitude_oncc1=60 pitch_oncc1=-51 cutoff_oncc1=1150
+<region> sample=a.wav
+<region> sample=b.wav amplitude_cc1=22 cutoff_cc1=451 cutoff_fake=333
+<region> sample=c.wav volume=0 amplitude=0 pan=0`,
   "signed-and-short.sfz": `<global> tune=-30
 <master> transpose=1
 <group> tune=-10

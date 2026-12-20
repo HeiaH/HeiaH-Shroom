@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* An SFZ file's regions, read as a stream (sfz.h). No double, no libm: numbers parsed here. */
 #include "sfz.h"
+#include <stddef.h>
 #define memcpy __builtin_memcpy                  /* (no libc headers on the FM-1's toolchain) */
 #define memset __builtin_memset
 #define memcmp __builtin_memcmp
@@ -180,6 +181,44 @@ static uint32_t sz_oncc(const char *k, uint32_t kn, int *cc)
         }
     return 0;
 }
+/* Only direct float assignments belong here. Tune, controller defaults,
+ * key ranges, loops and other opcodes with special handling stay explicit. */
+static const struct {
+    const char *name;
+    size_t field;
+} sz_floats[] = {
+#define SZ_FLOAT(key, member) {key, offsetof(sfz_region_t, member)}
+    SZ_FLOAT("volume", volume),
+    SZ_FLOAT("ampeg_attack", amp_a),
+    SZ_FLOAT("ampeg_decay", amp_d),
+    SZ_FLOAT("ampeg_sustain", amp_s),
+    SZ_FLOAT("ampeg_release", amp_r),
+    SZ_FLOAT("cutoff", cutoff),
+    SZ_FLOAT("resonance", res),
+    SZ_FLOAT("fil_keytrack", fil_keytrack),
+    SZ_FLOAT("fileg_attack", fil_a),
+    SZ_FLOAT("fileg_decay", fil_d),
+    SZ_FLOAT("fileg_sustain", fil_s),
+    SZ_FLOAT("fileg_release", fil_r),
+    SZ_FLOAT("fileg_depth", fil_depth),
+    SZ_FLOAT("pitchlfo_freq", plfo_hz),
+    SZ_FLOAT("pitchlfo_depth", plfo_depth),
+    SZ_FLOAT("pitchlfo_delay", plfo_delay),
+    SZ_FLOAT("amplfo_freq", alfo_hz),
+    SZ_FLOAT("amplfo_depth", alfo_depth),
+    SZ_FLOAT("fillfo_freq", flfo_hz),
+    SZ_FLOAT("fillfo_depth", flfo_depth),
+    SZ_FLOAT("pan", pan),
+    SZ_FLOAT("amp_veltrack", veltrack),
+    SZ_FLOAT("amplitude", amp),
+    SZ_FLOAT("amplitude_oncc1", cc1_amp),
+    SZ_FLOAT("amplitude_cc1", cc1_amp),
+    SZ_FLOAT("pitch_oncc1", cc1_pitch),
+    SZ_FLOAT("cutoff_oncc1", cc1_cut),
+    SZ_FLOAT("cutoff_cc1", cc1_cut),
+#undef SZ_FLOAT
+};
+
 static void sz_opcode(sfz_t *p, const char *k, uint32_t kn, const char *v)
 {
     sfz_region_t *r;
@@ -268,8 +307,6 @@ static void sz_opcode(sfz_t *p, const char *k, uint32_t kn, const char *v)
         r->cents = (int16_t)(int)sz_num(v);
     else if (sz_eq(k, kn, "transpose"))
         r->transpose = (int16_t)(int)sz_num(v);
-    else if (sz_eq(k, kn, "volume"))
-        r->volume = sz_num(v);
     else if (sz_eq(k, kn, "offset"))
         r->offset = sz_u32(v);
     else if (sz_eq(k, kn, "loop_start") || sz_eq(k, kn, "loopstart"))
@@ -293,61 +330,20 @@ static void sz_opcode(sfz_t *p, const char *k, uint32_t kn, const char *v)
         r->sw_last = (int8_t)sfz_note(v);
     else if (sz_eq(k, kn, "sw_default"))
         p->sw_default = (int8_t)sfz_note(v);
-    else if (sz_eq(k, kn, "ampeg_attack"))
-        r->amp_a = sz_num(v);
-    else if (sz_eq(k, kn, "ampeg_decay"))
-        r->amp_d = sz_num(v);
-    else if (sz_eq(k, kn, "ampeg_sustain"))
-        r->amp_s = sz_num(v);
-    else if (sz_eq(k, kn, "ampeg_release"))
-        r->amp_r = sz_num(v);
     else if (sz_eq(k, kn, "fil_type") || sz_eq(k, kn, "filtype")) {
         const char c0 = v[0] | 32;
         const int poles = (sz_len(v) > 4 && v[4] >= '1' && v[4] <= '6') ? v[4] - '0' : 2;
         r->fil = c0 == 'l' ? (poles >= 4 ? SFZ_FIL_LP24 : SFZ_FIL_LP12) : c0 == 'h' ? SFZ_FIL_HP
                : c0 == 'b' ? SFZ_FIL_BP : r->fil;
-    } else if (sz_eq(k, kn, "cutoff"))
-        r->cutoff = sz_num(v);
-    else if (sz_eq(k, kn, "resonance"))
-        r->res = sz_num(v);
-    else if (sz_eq(k, kn, "fil_keytrack"))
-        r->fil_keytrack = sz_num(v);
-    else if (sz_eq(k, kn, "fileg_attack"))
-        r->fil_a = sz_num(v);
-    else if (sz_eq(k, kn, "fileg_decay"))
-        r->fil_d = sz_num(v);
-    else if (sz_eq(k, kn, "fileg_sustain"))
-        r->fil_s = sz_num(v);
-    else if (sz_eq(k, kn, "fileg_release"))
-        r->fil_r = sz_num(v);
-    else if (sz_eq(k, kn, "fileg_depth"))
-        r->fil_depth = sz_num(v);
-    else if (sz_eq(k, kn, "pitchlfo_freq"))
-        r->plfo_hz = sz_num(v);
-    else if (sz_eq(k, kn, "pitchlfo_depth"))
-        r->plfo_depth = sz_num(v);
-    else if (sz_eq(k, kn, "pitchlfo_delay"))
-        r->plfo_delay = sz_num(v);
-    else if (sz_eq(k, kn, "amplfo_freq"))
-        r->alfo_hz = sz_num(v);
-    else if (sz_eq(k, kn, "amplfo_depth"))
-        r->alfo_depth = sz_num(v);
-    else if (sz_eq(k, kn, "fillfo_freq"))
-        r->flfo_hz = sz_num(v);
-    else if (sz_eq(k, kn, "fillfo_depth"))
-        r->flfo_depth = sz_num(v);
-    else if (sz_eq(k, kn, "pan"))
-        r->pan = sz_num(v);
-    else if (sz_eq(k, kn, "amp_veltrack"))
-        r->veltrack = sz_num(v);
-    else if (sz_eq(k, kn, "amplitude"))
-        r->amp = sz_num(v);
-    else if (sz_eq(k, kn, "amplitude_oncc1") || sz_eq(k, kn, "amplitude_cc1"))
-        r->cc1_amp = sz_num(v);
-    else if (sz_eq(k, kn, "pitch_oncc1"))
-        r->cc1_pitch = sz_num(v);
-    else if (sz_eq(k, kn, "cutoff_oncc1") || sz_eq(k, kn, "cutoff_cc1"))
-        r->cc1_cut = sz_num(v);
+    } else {
+        for (unsigned i = 0; i < sizeof sz_floats / sizeof sz_floats[0]; i++) {
+            if (sz_eq(k, kn, sz_floats[i].name)) {
+                float value = sz_num(v);
+                memcpy((unsigned char *)r + sz_floats[i].field, &value, sizeof value);
+                break;
+            }
+        }
+    }
 }
 
 /* one line: headers and opcodes, in order. An opcode's value runs to the next "name=" or "<" or the line's end (a
