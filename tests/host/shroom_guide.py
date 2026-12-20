@@ -12,8 +12,32 @@ with sync_playwright() as pw:
         url = 'http://localhost/wegweiser.html'
         p.route(url, lambda route: route.fulfill(path=Path('docs/wegweiser.html')))
         p.goto(url)
-        assert '0.4.43' in p.inner_text('header')
+        assert '0.4.51' in p.inner_text('header')
         assert p.locator('#starts button').count() == 4
+        p.click('#grooveLink')
+        assert p.url.endswith('#10-0-0')
+        assert p.is_visible('#grooveDemo') and p.locator('#grooveGrid > div').count() == 6
+        p.click('#grooveChoices button:first-child')
+        p.wait_for_function("parts.length===3 && ctx.currentTime>origin")
+        assert p.evaluate("parts.every(p=>Math.abs(p.src.buffer.duration-4)<.001)")
+        p.click('#grooveChoices button:nth-child(2)')
+        assert 'Space' in p.inner_text('#grooveNext')
+        p.wait_for_function("current===1 && queued===-1")
+        assert p.locator('#grooveGrid div:nth-child(2) .strike').count()==2
+        p.click('#grooveToggle')
+        assert p.evaluate('parts.length===0')
+        p.evaluate('jump(6,5,6)')
+        assert p.locator('#controls .hit').inner_text()=='SEL'
+        p.click('#grooveLink')
+        assert p.is_visible('#fork #grooveDemo')
+        p.click('#return')
+        p.wait_for_selector('#socket #device')
+        assert p.url.endswith('#6-5-6')
+        p.evaluate('jump(10,3,0)')
+        assert p.locator('#controls .hold').inner_text()=='ARP'
+        p.evaluate('jump(3,2,0)')
+        assert p.locator('#controls .hold').inner_text()=='SEQ'
+        p.evaluate('jump(0,0,0)')
         for n, name in enumerate(('beat', 'bass', 'melody', 'harmony'), start=1):
             p.click(f'#starts button:nth-child({n})')
             assert p.url.endswith(f'#7-{n}-0')

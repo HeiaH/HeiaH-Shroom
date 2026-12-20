@@ -4,6 +4,7 @@ import os
 import tempfile
 import io
 from PIL import Image
+from shroom_groove_guide import capture
 import base64
 import json
 import re
@@ -47,6 +48,7 @@ def embed_image(path):
 
 
 images = {}
+groove_audio = capture(root, args.host, images, embed_image)
 with tempfile.TemporaryDirectory() as tmp:
     walk = Path(tmp)
     # Normal tests skip the startup selector. Exercise a genuine cold start here.
@@ -74,4 +76,4 @@ html = html.replace('src="CADENCE"', 'src="data:audio/mpeg;base64,' + base64.b64
 song = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(src / 'shroom_workshop/song.wav'),
                                 '-b:a', '112k', '-f', 'mp3', '-'])
 html = html.replace('src="AUDIO"', 'src="data:audio/mpeg;base64,' + base64.b64encode(song).decode() + '"')
-(root / 'docs/wegweiser.html').write_text(html.replace('const shots=IMAGES', 'const shots=' + json.dumps(images)), encoding='utf-8')
+(root / 'docs/wegweiser.html').write_text(html.replace('const shots=IMAGES', 'const shots=' + json.dumps(images)).replace('GROOVE_AUDIO', groove_audio), encoding='utf-8')
