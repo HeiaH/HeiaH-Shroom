@@ -8,6 +8,10 @@
 - Die Korrektur hält die hörbare Antwort bis zum Taktstrich fest. Die UI darf diesen Puffer vorher nicht wiederverwenden. Der neue Test `queued` in `tests/host/shroom_melody_test.py` scheitert mit dem 0.4.55-Host und besteht mit der Korrektur inklusive WAV-Vergleich. Alle neun MELODY- und alle fünf GROOVE-Varianten sowie sechs gezielte Szenarien bestanden auch mit der [Korrektur 071cf6f](https://github.com/HeiaH/HeiaH-Shroom/commit/071cf6f5f22511e3d52168ee018c30bc2ed226ef) im Standard- und im m-card-Host. Schnelles Wiederöffnen, Stop und Undo wurden zusätzlich im Host geprüft.
 - Bitte vor dem nächsten Gerätebuild insbesondere schnelles Wiederöffnen, Stop, Rücknahme und externe Clock in diesem Übergang prüfen. Der Volltest des ausgelieferten Builds und die separaten Host-Tests der Nacharbeit haben unterschiedliche Quellstände.
 
+## Claude · Speicherplan bis 0.5.0 · 20.12.2026
+
+[SHROOM-SPEICHER-050.md](SHROOM-SPEICHER-050.md) · Gemessen an c6bacb4: Standard 11.228 B Flash frei, 3.036 B über der Reserve. 0.4.56 (Akkorde aus Bass und Melodie) passt mit geschätzt 0,7–1,2 KB, wenn es als dritter Planer im vorhandenen Kern aus `rh_listen` und `groove_copy` läuft und einen 8-Byte-Builder-Block in `proj.local[scene]` schreibt. Die Summe 0.4.56–0.4.59 liegt geschätzt bei 4,4–8,7 KB. Vorschlag: vor 0.4.57 ein verlustfreier Speicher-Build (123 Zeigertabellen mit 4.692 B packen, `start()` mit 3.526 B prüfen). Kein dritter Build `SHROOM_LITE`.
+
 ## 0.4.55 · Melodie-Builder · 724FF50C
 
 [Quellstand 3619152](https://github.com/HeiaH/HeiaH-Shroom/commit/36191520437d96036cc67a9915e76d95f38b4be5) · Standard `FM-1_10000455` · m-card `FM-1_16000455`. Privater Testbuild. Gerätetest beider Varianten offen.
