@@ -1,6 +1,6 @@
 # SHROOM NEXT · Roadmap bis 0.5.0
 
-**Testbuild 0.4.52 · Stand 20.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
+**Testbuild 0.4.53 · Stand 20.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
 
 **Ziel** ist ein Song aus einer eigenen Idee. Wer mit Beat, Bass, Melodie oder Akkorden beginnt, kann die anderen Stimmen dazu ausprobieren, einen Loop ausarbeiten und daraus ein Stück live spielen. Eine Person am FM-1 soll Wege an Licht, Position und Symbol erkennen, eine Variante gefahrlos hören und anschließend zu ihrem Instrument zurückfinden.
 
@@ -13,12 +13,12 @@
 
 ## Reihenfolge für Codex und Claude
 
-**0.4.52 liegt als privater Testbuild vor.** Für Claude stehen die Prüfpunkte in [Auftrag 005](auftraege/005-stabilitaet-audit.md#ergebnis). Die Stackmessung beim Laden großer SFZ-Instrumente auf dem FM-1 steht aus. Ab 0.4.53 sind die Nummern Planungsziele, abhängig von Messungen, Hörproben und dem verfügbaren Platz. Den tatsächlichen Versandstand zeigt das Buildregister. Die Vergabe einer Versionsnummer allein ist keine Veröffentlichung.
+**0.4.53 liegt als privater Testbuild vor.** [Auftrag 006 mit Messwerten](auftraege/006-speicher-verlustfrei-audit.md#ergebnis) ist bereit für Claude. Die Stackmessung beim Laden großer SFZ-Instrumente auf dem FM-1 steht weiter aus. Ab 0.4.54 sind die Nummern Planungsziele, abhängig von Messungen, Hörproben und dem verfügbaren Platz. Den tatsächlichen Versandstand zeigt das Buildregister. Die Vergabe einer Versionsnummer allein ist keine Veröffentlichung.
 
 | Ziel | Arbeit | Woran wir das Ergebnis erkennen |
 |---|---|---|
 | 0.4.52 | [005 · Stabilität](auftraege/005-stabilitaet-audit.md) | Spät übernommene Stimmen und USB-Spuren bleiben erhalten. Kein alter Auftrag im nächsten Block, kein zweites Warten. SFZ-Tonhöhe und Filter stimmen mit dem Browser überein. m-card-Stack beim Laden gesondert messen. |
-| 0.4.53 | [006 · Speicher](auftraege/006-speicher-verlustfrei-audit.md) | Jeden Schritt gegen 005 messen. Ziel 1–4 KB Flash, ohne Klang, Funktionen oder Projektkompatibilität einzubüßen. Die 1.603 DSP-Vergleiche müssen übereinstimmen. |
+| 0.4.53 | [006 · Speicher](auftraege/006-speicher-verlustfrei-audit.md) | Standard gewinnt 184 B Flash und 192 B SRAM, m-card 444 B Flash und 384 B SRAM. Das Ziel von 1–4 KB Flash wurde verfehlt. |
 | 0.4.54 | Groove-Library | Einen eigenen Loop in verschiedenen Stilrichtungen hören. Zunächst zwei deutlich unterscheidbare Beispiele wie House und Neo Soul mit demselben Ausgangsmaterial vergleichen. Rhythmus- und Harmoniebausteine wiederverwenden, Kosten je Stil messen. |
 | 0.4.55 | Melodie-Builder | Aus eigenen Zieltönen eine Phrase mit Wiederholung, Variation, Ruf und Antwort bilden. Erst zwei, dann vier oder acht Takte. Die Harmonie kommt vom Conductor. |
 | 0.4.56 | Musikalische Vorschläge | Die größten Lücken zuerst schließen. Welche Akkorde passen zu meinem Bass oder meiner Melodie? Original und Vorschlag vergleichen, SEL übernimmt, HOME verwirft, Undo stellt den Ausgangspunkt wieder her. |
@@ -31,7 +31,7 @@
 
 - Vorhören verändert keine Projektdaten. Der FM-1 unterscheidet Vorschau, vorgemerkten Wechsel, übernommene und gespeicherte Fassung sichtbar. Musikalische Zeit in Takten anzeigen.
 - Bei jeder Änderung die relevanten Wege in der [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und im [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) mitprüfen. Neue Vorschläge aus dem [Songweg](https://github.com/HeiaH/HeiaH-Shroom/pull/27) sind erst nach Umsetzung Gerätegriffe.
-- 0.4.52 hat auf Standard 13.188 B Flash und 16.304 B SRAM frei, auf m-card 16.180 und 15.672 B. Über den beiden Planungsreserven von je 8 KiB bleiben auf Standard 4.996 B Flash und 8.112 B SRAM. Stacks separat prüfen. Die Zahl der Stile und der Umfang der Hilfen bleiben offen. Bei Platzmangel Kern und optionale Kompositionshilfen getrennt bewerten.
+- 0.4.53 hat auf Standard 13.372 B Flash und 16.496 B SRAM frei, auf m-card 16.624 und 16.056 B. Über den beiden Planungsreserven von je 8 KiB bleiben auf Standard 5.180 B Flash und 8.304 B SRAM. Stacks separat prüfen. Die Zahl der Stile und der Umfang der Hilfen bleiben offen. Bei Platzmangel Kern und optionale Kompositionshilfen getrennt bewerten.
 - Codex dokumentiert Quellen, Tests und Messwerte in der gemeinsamen Übergabe. Claude prüft sie unabhängig. Testergebnisse am Host und Messungen am Gerät getrennt benennen. Reproduzierbare Datenverluste, Hänger und Audioaussetzer haben Vorrang.
 
 ---

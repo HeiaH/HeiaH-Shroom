@@ -7,9 +7,17 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.53 · Speicher ohne geänderte Bedienung · D93E3880
+
+[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Praxistest beider Varianten offen.
+
+- Die Oberfläche verwendet einen gemeinsamen Parameterpuffer. Leere Benutzer-Sampleplätze belegen auf Standard weniger RAM. Die bestehende Kompression der Menütexte nutzt den verbleibenden Platz im bisherigen Budget.
+- Auf m-card verwenden 28 SFZ-Schreibweisen eine gemeinsame Feldtabelle. Klangerzeugung, Projektformat, Presets, Ressourcen und die 512 Plätze für Audiobefehle bleiben erhalten.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.52 auf Standard 13.188 / 16.304 → 13.372 / 16.496, auf m-card 16.180 / 15.672 → 16.624 / 16.056. Das Ziel von 1–4 KB zusätzlichem Flash wurde verfehlt.
+
 ## 0.4.52 · Stabile Stimmenübergabe und SFZ-Import · E80B6473
 
-[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Praxistest beider Varianten offen.
+[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Bei dichten Loops konnten für einen Audioblock Stimmen und USB-Spuren fehlen, wenn der zweite Kern sie spät übernommen hatte. Die Audio-Engine wartet einmal pro Auftrag, übernimmt das Ergebnis und löscht den Auftrag. Bei einem Fehler berechnet der erste Kern die übernommenen Stimmen erneut.
 - Auf m-card und im Browser bleiben bei SFZ-Instrumenten Transposition und Feinstimmung über Gruppen und Regionen unabhängig. Kurze Filterangaben wie `lpf` sind abgesichert. Das bisherige Limit von 65.535 Samples für den Startversatz steht im [Handbuch](docs/MANUAL.md).

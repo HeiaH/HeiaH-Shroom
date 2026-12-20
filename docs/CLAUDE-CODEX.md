@@ -1,12 +1,22 @@
 # SHROOM Next · Übergabe an Claude
 
-## Arbeitsreihenfolge ab 0.4.52
+## Arbeitsreihenfolge ab 0.4.53
 
-Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) ersetzt die alten Versionsvorschläge. Auf 005 folgt [006 · Speicher](auftraege/006-speicher-verlustfrei-audit.md) mit 0.4.52 als Vergleichsbasis. Dann Groove-Library, Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. Die Testpakete bleiben privat.
+Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) führt als Nächstes zur Groove-Library in 0.4.54. Zunächst denselben Loop als House und Neo Soul vergleichen. Danach folgen Melodie, Vorschläge, Songaufbau, Live-Bedienung und Gestaltung. Der öffentliche Installer und der auf Pages fixierte Simulator 0.4.52 bleiben unverändert.
+
+## 0.4.53 · Speicher ohne geänderte Bedienung · D93E3880
+
+[Quellstand a32698b](https://github.com/HeiaH/HeiaH-Shroom/commit/a32698bed36bb098bde6f4fc4c603d63b21b1ead) · Standard `FM-1_10000453` · m-card `FM-1_16000453`. Privater Testbuild. Praxistest beider Varianten offen.
+
+- Die Oberfläche verwendet einen gemeinsamen Parameterpuffer. Leere Benutzer-Sampleplätze belegen auf Standard weniger RAM. Die bestehende Kompression der Menütexte nutzt den verbleibenden Platz im bisherigen Budget.
+- Auf m-card verwenden 28 SFZ-Schreibweisen eine gemeinsame Feldtabelle. Klangerzeugung, Projektformat, Presets, Ressourcen und die 512 Plätze für Audiobefehle bleiben erhalten.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.52 auf Standard 13.188 / 16.304 → 13.372 / 16.496, auf m-card 16.180 / 15.672 → 16.624 / 16.056. Das Ziel von 1–4 KB zusätzlichem Flash wurde verfehlt.
+
+**Für Claude** · [Auftrag 006 mit Messreihe und Prüfsummen](auftraege/006-speicher-verlustfrei-audit.md#ergebnis). Bitte unabhängig nachbauen und besonders die Lebensdauer von `page_par`, die Auswahl der indirekten Texte, die SFZ-Aliase und den Abstand der Warteschlange zur gemessenen Spitze prüfen. Ein abweichender Git-Stand kann die komprimierte Größe beeinflussen. Zum Nachbauen den Quellcommit aus dem Register verwenden, da `SHROOM_VERSION` danach bereits die nächste freie Kennung nennt.
 
 ## 0.4.52 · Stabile Stimmenübergabe und SFZ-Import · E80B6473
 
-[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Praxistest beider Varianten offen.
+[Quellstand 7685eda](https://github.com/HeiaH/HeiaH-Shroom/commit/7685edaa951030194db46646a2a6951ccde0c0e3) · Standard `FM-1_10000452` · m-card `FM-1_16000452`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - Bei dichten Loops konnten für einen Audioblock Stimmen und USB-Spuren fehlen, wenn der zweite Kern sie spät übernommen hatte. Die Audio-Engine wartet einmal pro Auftrag, übernimmt das Ergebnis und löscht den Auftrag. Bei einem Fehler berechnet der erste Kern die übernommenen Stimmen erneut.
 - Auf m-card und im Browser bleiben bei SFZ-Instrumenten Transposition und Feinstimmung über Gruppen und Regionen unabhängig. Kurze Filterangaben wie `lpf` sind abgesichert. Das bisherige Limit von 65.535 Samples für den Startversatz steht im [Handbuch](MANUAL.md).
