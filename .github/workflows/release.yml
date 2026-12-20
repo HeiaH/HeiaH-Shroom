@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   prepare:
-    # A guide-only push reuses the public site. Tags and dispatches always build.
+    # Use [guide only] for guide and pinned simulator updates. Tags and dispatches always build.
     if: github.event_name != 'push' || github.ref != 'refs/heads/shroom-next' || !startsWith(github.event.head_commit.message, '[guide only]')
     runs-on: ubuntu-24.04
     permissions:
@@ -207,18 +207,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Read the guide and pinned simulator from this commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /docs/wegweiser.html
+            /docs/emu/0.4.52/index.html
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         if: needs.verify.result == 'success'
         with:
           name: packages
           path: build/attested
-      - name: Read the self-contained guide from the pushed commit
-        if: needs.prepare.result == 'skipped'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          sparse-checkout: docs/wegweiser.html
-          sparse-checkout-cone-mode: false
       - name: Reuse the last successful firmware site's packages
         if: needs.prepare.result == 'skipped'
         env:
@@ -235,7 +236,7 @@ jobs:
           tar -xzf build/attested/build/release-assets/shroom-next-site.tar.gz -C build/site
           test -f build/site/install/index.html
           test -s build/site/wegweiser.html
-      - name: Check the live installers before replacing only the guide
+      - name: Check both live installers before a guide or simulator update
         if: needs.prepare.result == 'skipped'
         run: |
           set -euo pipefail
@@ -245,6 +246,11 @@ jobs:
           test -s docs/wegweiser.html
           grep -q 'id="journey"' docs/wegweiser.html
           cp docs/wegweiser.html build/site/wegweiser.html
+      - name: Keep the standalone 0.4.52 simulator alongside the current emulator
+        run: |
+          set -euo pipefail
+          echo 'b268be7e3fa353222b0ab59fee62c2e53b44ea07a0d60e32c059ddff2baf99e3  docs/emu/0.4.52/index.html' | sha256sum --check
+          install -Dm644 docs/emu/0.4.52/index.html build/site/emu/0.4.52/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         id: site
