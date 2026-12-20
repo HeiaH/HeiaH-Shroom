@@ -2,6 +2,47 @@
 
 [Arbeitsstand](SHROOM-WISSEN.md) · [Quellen und Seiten](SHROOM-QUELLEN.md)
 
+## Melodie-Builder · 0.4.55
+
+**Aus einem Takt eine Frage und eine Antwort machen.** MELODY sitzt in Steps unter GROOVE. Die Antwort entsteht aus deinen Tönen. Klang, Tempo und Conductor-Einstellungen bleiben erhalten.
+
+[Echo, Lift und Reply direkt vergleichen](spielprobe/melody-055.mp3) · [Acht Takte Reply mit Neo Soul und Conductor](spielprobe/melody-055-soul.mp3)
+
+| Dein Motiv in WRITE | Zwei Takte mit Antwort | Wechsel zur nächsten Eins |
+|---|---|---|
+| ![T5 mit C5, E5, E5 und G5](img/melody-055-seed.png) | ![MELODY mit 2 bars Reply](img/melody-055-reply.png) | ![NEXT BAR unter MELODY](img/melody-055-next.png) |
+
+### In einem frischen Projekt ausprobieren
+
+1. **Steps** öffnen und mit **HOME + B5** zu T5 wechseln. B5 ist die fünfte schwarze Taste von links. Die weißen Tasten zählen wir von W1 bis W16. Im blauen PLAY hörst du den Ton, im orangefarbenen WRITE setzt du Steps. Ein kurzer Druck auf **SEQ** wechselt zwischen beiden. Nach jedem Wechsel die Anzeige abwarten.
+2. **OCT+** in Standardlage einmal tippen. Nacheinander die drei Zeilen spielen. Die letzte Spalte enthält die Nummern der weißen Tasten, die du im WRITE antippst. Sie bestimmen jetzt den Einsatz im Takt.
+
+| Im PLAY einen Ton vorhören und loslassen | Danach | Im WRITE setzen |
+|---|---|---|
+| W5 für C5 | SEQ kurz | W1 |
+| SEQ zurück zu PLAY, W7 für E5 | SEQ kurz | W5 und W9 |
+| SEQ zurück zu PLAY, W9 für G5 | SEQ kurz | W13 |
+
+3. Alle Tasten loslassen und **SEL** drücken. Auf SELECT 1 mit dem SELECT-Regler zu **MELODY** gehen. Ein leeres Kit genügt. Die Melodie braucht keine Kick.
+4. **PLAY** startet den Transport. **ALGO** wählt nacheinander Echo, Lift und Reply für zwei, vier und acht Takte. Für den ersten Versuch ab `2 bars Echo` zweimal nach rechts auf `2 bars Reply` drehen. Bei laufendem Transport kündigt **NEXT BAR** die nächste Eins an. Zum Vergleich beide Takte hören. **Bei 0.4.55 mit SEL warten, bis NEXT BAR verschwindet.** Sonst können einzelne Töne der gewählten Antwort vor der Eins erklingen.
+5. **HOME** verwirft die Vorschau. **SEL** übernimmt die gewählte Phrase in ein freies Pattern derselben Spur. **HOME + REC** holt die vorige Auswahl zurück. **HOME + PLAY** wählt die Kopie erneut. Beide Patterns bleiben erhalten. **SAVE** sichert das Projekt.
+
+### Was du hörst
+
+| Auswahl | Antwort auf C5 E5 E5 G5 in C-Dur bei zwei Takten |
+|---|---|
+| Echo | Dieselbe Folge, leiser gespielt |
+| Lift | D5 F5 F5 G5. Aufwärts in der Conductor-Skala, am Schluss zurück zum letzten Zielton |
+| Reply | G5 E5 E5 C5. Wenn die letzten zwei Steps frei sind, kommt der erste Ton eine Achtel später |
+
+In ungeraden Takten kehrt das Original zurück. Auf vier oder acht Takten verändert sich die Antwort. Lift geht in Takt vier zwei Stufen nach oben. Reply geht dort eine Stufe tiefer, in Takt sechs eine höher. Das Ende der letzten Antwort bei mehreren Ausgangstönen hat Vorrang. Der Builder verwendet die Tonart und die Skala bei der Auswahl. Die normale Follow-Einstellung der Spur bestimmt weiterhin, ob die gespielten Noten den Akkordwechseln folgen.
+
+**Mit der Band kombinieren.** Im zweiten Hörbeispiel zuerst Bass und Akkorde einspielen und T5 noch leer lassen. Über GROOVE mit Neo Soul die Begleitung übernehmen. Danach auf T5 den ersten Takt eingeben und MELODY auf `8 bars Reply` drehen. In der Aufnahme folgt T5 dem Conductor mit C, F, G und C über jeweils einen Takt. Die vorhandene GROOVE-Funktion verarbeitet nur ein oder zwei Takte pro beteiligter Stimme. Darum beim Aufbau mit der Begleitung beginnen.
+
+**Grenzen.** Ein Takt mit 16 Steps in 4/4 bei x1, ein Ton pro belegtem Step. Das Ausgangsmotiv kann auf jeder tonalen Spur ohne aktiven Player liegen. REC, Song und ARP ausschalten und vorgemerkte Wechsel abschließen. Für Akkorde, Locks, Bedingungen, Komponenten, längere Patterns und abweichende Loop-Grenzen wird keine Kopie erstellt. Bei voller Bank bleibt das Vorhören möglich. Für eine andere Variante erst mit HOME + REC wieder das eintaktige Motiv auswählen.
+
+Die [Tastenfolge](../tests/scenarios/shroom_melody_keys.xy) ist im Host getestet. Die Aufnahmen kommen aus dem Simulator bei 120 BPM. Für den MP3-Vergleich wurden die drei Solobeispiele um denselben Pegel angehoben und die Enden kurz ausgeblendet.
+
 ## Groove-Library · 0.4.54
 
 Derselbe Loop bei 120 BPM im Host-Simulator · [House anhören](spielprobe/groove-054-house.mp3) · [Neo Soul anhören](spielprobe/groove-054-neo-soul.mp3)

@@ -1,0 +1,87 @@
+wait 450
+projnew
+tap SEQ
+wait 600
+press HOME
+key b4 down
+wait 70
+key b4 up
+release HOME
+wait 600
+expect trk 5
+expect page Steps
+expect gridplay 1
+tap OCT+
+tapkey w4
+wait 300
+tap SEQ
+wait 500
+expect gridplay 0
+tapkey w0
+expect note 5 1 1 72
+tap SEQ
+wait 500
+tapkey w6
+wait 300
+tap SEQ
+wait 500
+tapkey w4
+tapkey w8
+expect note 5 1 5 76
+expect note 5 1 9 76
+tap SEQ
+wait 500
+tapkey w8
+wait 300
+tap SEQ
+wait 500
+tapkey w12
+expect note 5 1 13 79
+wait 700
+shot seed.png
+tap SEL
+row MELODY
+expect rhhear 21
+turn ALGO 1
+turn ALGO 1
+expect rhhear 23
+wait 550
+shot keys.png
+tap PLAY
+wait 2900
+tap SEL
+wait 1900
+tap PLAY
+wait 500
+expect wireon 0
+expect spat1.5 2
+expect plen5 32
+expect note 5 2 19 79
+expect note 5 2 31 72
+# A fresh project in C minor. The first two tones of Lift should be Eb and Ab.
+projnew
+wait 600
+knob 9 e3 1
+wait 400
+track 5
+notes 5 1 1 1.5 104 D5
+notes 5 1 5 1.5 96 G5
+notes 5 1 9 1.5 90 C5
+tap SEQ
+wait 600
+tap SEL
+row MELODY
+expect rhhear 23
+turn ALGO -1
+expect rhhear 22
+tap SEL
+wait 550
+expect spat1.5 2
+expect note 5 2 17 75
+expect note 5 2 21 80
+expect note 5 2 25 72
+tap PLAY
+wait 4100
+tap PLAY
+wait 500
+expect wireon 0

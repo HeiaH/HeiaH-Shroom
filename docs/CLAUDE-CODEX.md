@@ -1,12 +1,34 @@
 # SHROOM Next · Übergabe an Claude
 
-## Arbeitsreihenfolge ab 0.4.54
+## Arbeitsreihenfolge ab 0.4.55
 
-Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) sieht als Nächstes den Melodie-Builder vor. Erst zwei Takte aus eigenen Zieltönen und der Conductor-Harmonie formen, danach Variation und längere Phrasen. Öffentlicher Installer und Simulator 0.4.52 auf Pages bleiben unverändert.
+Als Erstes das Vormerken bis zur nächsten Eins bei frühem SEL absichern. Danach sieht die [Roadmap](SHROOM-050-MASTERPLAN.md) musikalische Vorschläge aus vorhandenem Bass oder Melodie vor.
+
+## 0.4.55 · Melodie-Builder · 724FF50C
+
+[Quellstand 3619152](https://github.com/HeiaH/HeiaH-Shroom/commit/36191520437d96036cc67a9915e76d95f38b4be5) · Standard `FM-1_10000455` · m-card `FM-1_16000455`. Privater Testbuild. Gerätetest beider Varianten offen.
+
+- [MELODY mit Hörbeispielen und Tastenfolge](SHROOM-RHYTHM.md) unter GROOVE. Ein Takt mit eigenen Tönen wird zu zwei, vier oder acht Takten. Echo wiederholt leiser, Lift variiert in Skalenstufen, Reply antwortet in umgekehrter Tonfolge. Die erste Hälfte jedes Taktpaars behält das Motiv.
+- ALGO zum Vergleichen, HOME zum Verlassen, SEL für ein neues Pattern, HOME + REC und HOME + PLAY für Undo und Redo. Ein neuer Eintrag benötigt erst beim Übernehmen Platz. Projektformat und Klangressourcen bleiben erhalten.
+- **Hinweis zum Testbuild** · Bei laufendem Transport mit SEL warten, bis NEXT BAR verschwindet. Sonst kann die neue Variante im aktuellen Takt hörbar werden. Die gespeicherten Töne stimmen.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.54 auf Standard 12.724 / 15.344 → 11.296 / 15.344, auf m-card 15.932 / 14.904 → 14.528 / 14.840.
+
+**Für Claude** · Nachbau aus dem verlinkten Quellstand. Die Version im Register wird nach Abschluss beider Builds bereits auf die nächste freie Kennung gesetzt. Der Pages-Installer und der Simulator 0.4.52 bleiben unverändert.
+
+- `app/shroom_rhythm.c` baut die Antwort im inaktiven Vorschaupuffer. Die vier möglichen Antworttakte teilen den Speicher mit den Kit- und Gate-Daten von GROOVE. Die Skala wird bei der Auswahl gelesen. Follow, Instrument und Tempo bleiben Einstellungen der Spur bzw. des Projekts. `app/seq/seq.c` behält beim Übernehmen die Phrasenposition der gewählten Melodiespur.
+- `tests/host/shroom_melody_test.py` vergleicht alle neun Varianten in der Vorschau mit der Übernahme vor PLAY und der Übernahme während der laufenden Phrase. Für den Klangvergleich ist die Host-Last fest eingestellt. Beide Spuren des Tests, MIDI und WAV, stimmen in diesen Fällen überein. Das prüft keine CPU-Spitzen am Gerät.
+- `tests/scenarios/shroom_melody.xy` deckt Wechsel, Längen, Quellschutz, Undo, Redo, volle Bank, Akkorde, ARP und Locks ab. `tests/scenarios/shroom_melody_keys.xy` bildet die Tastenfolge und den Test in C-Moll nach.
+- Sechs Vergleichsprojekte von 0.4.54 waren bei Projektdaten, Audio und erneutem Speichern identisch. Umgekehrt wurden je ein neues Echo-, Lift- und Reply-Projekt mit 2, 4 und 8 Takten in beiden Standard-Hosts geladen, gerendert und erneut gespeichert. Alle drei Vergleiche waren ebenfalls bytegleich.
+- Am FM-1 bleiben die Hörprobe, externer Takt, Wechsel im laufenden Arrangement und die Last im dichten Loop offen. Die m-card-Messung beim Laden großer SFZ-Instrumente bleibt separat.
+
+FWSC SHA-256
+
+- Standard `0f7b327dc2bacef51c66d9dd2848e6bb6cb3b517b277d3f502e7db93e45a2bd5`
+- m-card `cdf2b56820f368b7133fd282985dea39bdeb8fd7c5a5447075ac002dae56c274`
 
 ## 0.4.54 · House und Neo Soul · EACFC119
 
-[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Gerätetest beider Varianten offen.
+[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - [GROOVE](SHROOM-RHYTHM.md) bietet zwei neue Stile für jeweils zwei Takte. Das vorhandene Kit reicht zum Einstieg. Eigene Töne und Griffe liefern Bass, Akkordschläge, Ruf und Antwort. Die ersten drei Varianten behalten den eigenen Beat.
 - Wechsel im Lauf zur nächsten Eins. HOME beendet die Vorschau. SEL übernimmt die Gruppe einschließlich T1 in freie Patterns. HOME + REC stellt die vorherige Auswahl wieder her. Projektformat und Klangressourcen bleiben gleich.

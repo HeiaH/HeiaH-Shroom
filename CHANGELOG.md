@@ -7,9 +7,18 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.55 · Melodie-Builder · 724FF50C
+
+[Quellstand 3619152](https://github.com/HeiaH/HeiaH-Shroom/commit/36191520437d96036cc67a9915e76d95f38b4be5) · Standard `FM-1_10000455` · m-card `FM-1_16000455`. Privater Testbuild. Gerätetest beider Varianten offen.
+
+- [MELODY mit Hörbeispielen und Tastenfolge](docs/SHROOM-RHYTHM.md) unter GROOVE. Ein Takt mit eigenen Tönen wird zu zwei, vier oder acht Takten. Echo wiederholt leiser, Lift variiert in Skalenstufen, Reply antwortet in umgekehrter Tonfolge. Die erste Hälfte jedes Taktpaars behält das Motiv.
+- ALGO zum Vergleichen, HOME zum Verlassen, SEL für ein neues Pattern, HOME + REC und HOME + PLAY für Undo und Redo. Ein neuer Eintrag benötigt erst beim Übernehmen Platz. Projektformat und Klangressourcen bleiben erhalten.
+- **Hinweis zum Testbuild** · Bei laufendem Transport mit SEL warten, bis NEXT BAR verschwindet. Sonst kann die neue Variante im aktuellen Takt hörbar werden. Die gespeicherten Töne stimmen.
+- Freier Flash / freier SRAM in Byte gegenüber 0.4.54 auf Standard 12.724 / 15.344 → 11.296 / 15.344, auf m-card 15.932 / 14.904 → 14.528 / 14.840.
+
 ## 0.4.54 · House und Neo Soul · EACFC119
 
-[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Gerätetest beider Varianten offen.
+[Quellstand e8944e4](https://github.com/HeiaH/HeiaH-Shroom/commit/e8944e4357214aadfbdc7c3134b76df34c9003a7) · Standard `FM-1_10000454` · m-card `FM-1_16000454`. Privater Testbuild. Standard gilt mit HeiaHs Weiterauftrag als bestanden. Für m-card ist der Gerätetest offen.
 
 - [GROOVE](docs/SHROOM-RHYTHM.md) bietet zwei neue Stile für jeweils zwei Takte. Das vorhandene Kit reicht zum Einstieg. Eigene Töne und Griffe liefern Bass, Akkordschläge, Ruf und Antwort. Die ersten drei Varianten behalten den eigenen Beat.
 - Wechsel im Lauf zur nächsten Eins. HOME beendet die Vorschau. SEL übernimmt die Gruppe einschließlich T1 in freie Patterns. HOME + REC stellt die vorherige Auswahl wieder her. Projektformat und Klangressourcen bleiben gleich.
