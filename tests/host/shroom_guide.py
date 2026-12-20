@@ -11,11 +11,12 @@ with sync_playwright() as pw:
         p.set_default_timeout(12000)
         url = 'http://localhost/wegweiser.html'
         p.route(url, lambda route: route.fulfill(path=Path('docs/wegweiser.html')))
-        p.goto(url)
+        p.goto(url, timeout=60000)  # includes all embedded recordings and screens
         assert '0.4.51' in p.inner_text('header')
         assert p.locator('#starts button').count() == 4
         p.click('#grooveLink')
         assert p.url.endswith('#10-0-0')
+        assert 'Eine Zahl gehört zum Regler in Feel' in p.inner_text('body')
         assert p.is_visible('#grooveDemo') and p.locator('#grooveGrid > div').count() == 6
         p.click('#grooveChoices button:first-child')
         p.wait_for_function("parts.length===3 && ctx.currentTime>origin")

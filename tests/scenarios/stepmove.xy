@@ -184,6 +184,10 @@ spin K1 7
 wait 40
 shot feel.png
 tap SEL
+# SELECT 1 has a separate GROOVE action. Open the Feel knob list first.
+expect rowval GROOVE Kick
+row Feel
+tap SEL
 row GROOVE
 expect rowval GROOVE 7
 row QUANT

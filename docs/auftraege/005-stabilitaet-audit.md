@@ -95,6 +95,21 @@ Codex hakt ab und schreibt den Commit dahinter.
 
 In 0.4.51 (`4e2fa66`) definiert `app/app.h` das Makro `APP_HOST_CPU2`. Die Implementierung in `app/host.c` meldet bei `plat_cpu2_busy()` immer 0. Deshalb reicht `FM1B_HOST_CPU2_BUSY` aus dem Basispaket hier nicht aus. Test gezielt mit verspäteter Übernahme nach dem letzten `c2_late()`, bereits gelesenem leerem Slot, früh gemeldeter Übernahme und Fehler beim Warten ausführen. Neben dem Audio auch USB-Spuren und den Folgetakt prüfen.
 
+### Vorversuch zur Übergabe · Codex, 20.12.2026
+
+Nur in einer isolierten Host-Kopie von `4e2fa66` mit `tests/scenarios/shroom_groove.xy`, `LOOM_WORK=1`, `LOOM_LOAD=0` und WAV-Aufnahme über das gesamte Szenario. Keine Gerätemessung. Die Häufigkeiten sind durch den Test erzwungen.
+
+| Simulierter Zeitpunkt für den Effektjob | 0.4.51 | Isolierter Korrekturversuch |
+|---|---|---|
+| Sofort, wie im normalen Host | Kein Befund | WAV bytegleich zur Referenz |
+| Slot bereits gelesen, Kern meldet noch busy | Slot bleibt in 2.683 Abschnitten stehen | Kein Rest, WAV gleich zum alten Lauf mit derselben Arbeitsverteilung |
+| Zwischen erstem `c2_late` und `ws_take0` | 1.435 Abschnitte mit verworfenen, bereits berechneten Audiodaten | Kein Verwerfen, WAV bytegleich zur normalen Referenz |
+| Unmittelbar vor erstem `c2_late` | 2.683 doppelte Wartevorgänge | Kein doppeltes Warten, WAV bytegleich zur normalen Referenz |
+
+Für die Messung wurde ein erkannter Rest am Ende immer gelöscht, damit er den nächsten Abschnitt nicht verfälscht. Die Probe zählte tatsächlich belegte Puffer vor dem Nullsetzen. Der Versuch mit bereits gelesenem Slot rechnet die Stimmen auf Kern 1 und hat in beiden Fassungen einen anderen WAV-Hash als der normale Lauf.
+
+Im Korrekturversuch liefert `fx_done()` das Ergebnis des Wartens zurück. Wenn `fx_c2` noch aktiv ist, nach diesem einen Warten synchronisieren und `on2` aus `c2_chained` lesen. Nur bei separat gestartetem Stimmenjob selbst warten. `c2_chain` nach der Übergabe und vor dem nächsten FX-Start löschen. Der Versuch ist **kein Bestandteil der Firmware 0.4.51**. Vor Übernahme den Fehlschlag des Kerns, USB-Taps, leere Queue, Einzelkern und SFZ-Fälle separat testen. Die statische m-card-Analyse für 0.4.51 meldet 10.496 B Hauptstack und 5.692 B Interrupt-Stack. Die Messung auf dem FM-1 bleibt offen.
+
 ## Testschritte
 
 **Host / CI**
