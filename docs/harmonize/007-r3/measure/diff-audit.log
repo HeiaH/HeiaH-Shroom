@@ -1,0 +1,12 @@
+git object matches r2.c 5c7e887dde486c4b78682d9c41427fa43e348596 966237651f3ff0aac3d5119c7ecadcf2fdc4f12a9f678ad4df3bae86a8cce4a0
+A git apply --check + apply + source byte comparison OK f40fe9528b1b162af50eb5a9300f3c672bf87e242d008d6de68229e46a7d1709
+B git apply --check + apply + source byte comparison OK cc612b4b6c06ee991dd5a11367fc73186f2302c858530ce79b3ec195bd51b8ef
+C git apply --check + apply + source byte comparison OK 843b24b85e1e03c3923fc6e740eff7a33d70ff36381f182d7f89b357823e3054
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/pages.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/seq/harmony.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/seq/harmony.h identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/shroom_harmonize.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/shroom_harmony_ui.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/shroom_rhythm.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 app/ui.c identical
+636b3f4 + 4bf6d01:docs/harmonize/007-loop.patch vs. 5c7e887 tests/scenarios/shroom_harmonize.xy identical

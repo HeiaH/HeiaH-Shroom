@@ -1,0 +1,5 @@
+variant,ID,app,free,over8192,SRAMfree,text_ELF,text_before_rodata,rodata_inputs,ro_padding,bootpack,hz_solve,pts,hz_offer,cost_007,delta_app,delta_text_ELF,delta_text_before_rodata,delta_rodata_inputs,delta_ro_padding,delta_bootpack,delta_hz_solve
+R2,7567FEF2,589368,8580,388,15344,575136,522636,52493,7,14232,1306,48,618,2640,0,0,0,0,0,0,0
+A,15D9C77F,589376,8572,380,15344,575144,522644,52493,7,14232,1312,48,618,2648,8,8,8,0,0,0,6
+B,4E22DDF9,589428,8520,328,15344,575196,522696,52493,7,14232,1366,48,618,2700,60,60,60,0,0,0,60
+C,CD2454EB,589540,8408,216,15344,575308,522808,52493,7,14232,1478,48,618,2812,172,172,172,0,0,0,172

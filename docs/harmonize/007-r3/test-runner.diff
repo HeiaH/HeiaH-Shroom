@@ -1,0 +1,19 @@
+--- a/repro/r3own-first.sh
++++ b/repro/r3own.sh
+@@ -33,13 +33,13 @@
+          find build/host -maxdepth 1 -type f ! -name dsp_hash.ref -delete;;
+       scenario-*)
+          case "$n" in
+-            audition|customslice|usbtracks|export_fixture|export_len|shroom_arp_stuck|shroom_midi_retrigger) ;;
++            audition|customslice|usbtracks|export_fixture|export_len|export_slices|export_midi|shroom_arp_stuck|shroom_midi_retrigger) ;;
+             shroom_drumgrid|shroom_drumgridpoly|shroom_pianoroll|shroom_throws|shroom_targets|shroom_matrix|shroom_caps|shroom_kit|shroom_gridplay|shroom_grip)
+               find "$B/scenarios/$n" -type f ! -name '*.png' -delete;;
+             *) find "$B/scenarios/$n" -type f -delete;;
+          esac;;
+-      slices-keys|slices-picture|kit-slots|layout-*|*-large)
+-         find "$B/scenarios" -type f -delete;;
++      custom-slice-picture|slices-keys|slices-picture|kit-slots|layout-*|*-large)
++         find "$B/scenarios/" -type f -delete;;
+     esac
+ }
+ if [ -f build/host/dsp_hash.ref ]; then

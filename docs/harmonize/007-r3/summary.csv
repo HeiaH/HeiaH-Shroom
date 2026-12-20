@@ -1,0 +1,353 @@
+case,build,tonic,sum_1,peak_1,pre_1,post_1,veto_1,open,open_score,open_rank_vs_simple_turn,simple,simple_score,turn_raw,turn_raw_score,turn_dedup,no_open,same_open_bytes_R2,same_other_bytes_R2
+C-2bar-01-pass,r2,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-2bar-02-resolve,r2,Csus4,6,6,64,-4096,1,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-beat4,r2,Csus4,6,6,64,-4096,1,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-gap,r2,Csus4,6,6,52,-4096,1,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-reverse,r2,Csus4,6,6,19,-4096,1,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-2bar-03-long,r2,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-2bar-04-two,r2,Csus4,8,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-four,r2,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-sum12,r2,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-strong,r2,Csus4,38,38,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-across,r2,Csus4,38,38,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-2bar-05-bass,r2,Csus4,38,38,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-2bar-05-separate,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-2bar-06-sus,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-2bar-06-no-third,r2,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-2bar-07-rest-first,r2,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-2bar-07-rest-last,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-2bar-07-rest-all,r2,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-tied,r2,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-2bar-07-loop-tie,r2,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-dense,r2,Csus4,10,10,17,-4096,1,,,,C Am,154,Fmaj7 Cmaj7,191,0,1,1,1
+C-2bar-07-saturate,r2,Csus4,14,14,12,-4096,1,,,,C Am,143,Fmaj7 Cmaj7,182,0,1,1,1
+C-1bar-01-pass,r2,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-1bar-02-resolve,r2,Csus4,6,6,64,-4096,1,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-gap,r2,Csus4,6,6,52,-4096,1,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-reverse,r2,Csus4,6,6,19,-4096,1,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-1bar-03-long,r2,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-1bar-04-two,r2,Csus4,8,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-four,r2,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-sum12,r2,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-strong,r2,Csus4,22,22,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-across,r2,Csus4,22,22,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-1bar-05-bass,r2,Csus4,22,22,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-1bar-05-separate,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-1bar-06-sus,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-1bar-06-no-third,r2,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-1bar-07-rest-first,r2,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-1bar-07-rest-last,r2,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-1bar-07-rest-all,r2,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-1bar-07-tied,r2,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-1bar-07-loop-tie,r2,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-01-pass,r2,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-02-resolve,r2,Asus4,6,6,64,-4096,1,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-beat4,r2,Asus4,6,6,64,-4096,1,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-gap,r2,Asus4,6,6,52,-4096,1,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-reverse,r2,Asus4,6,6,19,-4096,1,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-2bar-03-long,r2,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-2bar-04-two,r2,Asus4,8,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-four,r2,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-sum12,r2,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-strong,r2,Asus4,38,38,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-across,r2,Asus4,38,38,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-2bar-05-bass,r2,Asus4,38,38,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-2bar-05-separate,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-06-sus,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-2bar-06-no-third,r2,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-2bar-07-rest-first,r2,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-2bar-07-rest-last,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-2bar-07-rest-all,r2,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-tied,r2,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-2bar-07-loop-tie,r2,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-dense,r2,Asus4,8,8,-19,-4096,1,,,,C F,146,Fmaj7 Am7,176,0,1,1,1
+Am-2bar-07-saturate,r2,Asus4,10,10,-27,-4096,1,,,,C F,135,Fmaj7 Am7,167,0,1,1,1
+Am-1bar-01-pass,r2,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-02-resolve,r2,Asus4,6,6,64,-4096,1,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-gap,r2,Asus4,6,6,52,-4096,1,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-reverse,r2,Asus4,6,6,19,-4096,1,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-1bar-03-long,r2,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-1bar-04-two,r2,Asus4,8,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-four,r2,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-sum12,r2,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-strong,r2,Asus4,22,22,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-across,r2,Asus4,22,22,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-1bar-05-bass,r2,Asus4,22,22,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-1bar-05-separate,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-06-sus,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-1bar-06-no-third,r2,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-1bar-07-rest-first,r2,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-1bar-07-rest-last,r2,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-1bar-07-rest-all,r2,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-1bar-07-tied,r2,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-1bar-07-loop-tie,r2,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+R2-motif-1,r2,Csus4,0,0,129,129,0,Csus4 Asus4 Fsus4 Gsus4,492,3,C Am F G,502,Cmaj7 Am7 Dm7 G7,558,0,0,1,1
+R2-motif-2,r2,Csus4,0,0,117,117,0,Csus4 Asus4 Fsus4 Gsus4,446,3,C Am F G,456,Cmaj7 Am7 Dm7 G7,524,0,0,1,1
+R2-motif-3,r2,Csus4,20,20,0,-4096,1,Gsus4 Fsus4 Dsus4 Csus4,160,2,C F G C,394,Cmaj7 Fmaj7 G7 Cmaj7,489,1,0,1,1
+R2-motif-4,r2,Csus4,0,0,105,105,0,Csus4 Asus4 Dsus4 Gsus4,419,2,C Am Dm G,427,Cmaj7 Am7 Dm7 G7,510,1,0,1,1
+R2-motif-5,r2,Csus4,16,10,42,-4096,1,Gsus4 Esus4 Asus4 Dsus4,266,3,C Am Dm C,407,Am7 Dm7 G7 Cmaj7,463,0,0,1,1
+R2-motif-6,r2,Asus4,4,4,93,93,0,Asus4 Csus4 Dsus4 Gsus4,321,3,Am F G Am,364,Am7 Dm7 G7 Cmaj7,466,0,0,1,1
+C-2bar-01-pass,A,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-2bar-02-resolve,A,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-beat4,A,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-gap,A,Csus4,6,6,52,20,0,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-reverse,A,Csus4,6,6,19,-13,0,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-2bar-03-long,A,Csus4,10,10,46,14,0,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-2bar-04-two,A,Csus4,8,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-four,A,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-sum12,A,Csus4,12,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-strong,A,Csus4,38,38,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-across,A,Csus4,38,38,-41,-73,0,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-2bar-05-bass,A,Csus4,38,38,-101,-133,0,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-2bar-05-separate,A,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-2bar-06-sus,A,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-2bar-06-no-third,A,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-2bar-07-rest-first,A,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-2bar-07-rest-last,A,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-2bar-07-rest-all,A,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-tied,A,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-2bar-07-loop-tie,A,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-dense,A,Csus4,10,10,17,-15,0,Fsus4 Csus4,110,3,C Am,154,Fmaj7 Cmaj7,191,0,0,0,1
+C-2bar-07-saturate,A,Csus4,14,14,12,-20,0,Fsus4 Csus4,114,3,C Am,143,Fmaj7 Cmaj7,182,0,0,0,1
+C-1bar-01-pass,A,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-1bar-02-resolve,A,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-gap,A,Csus4,6,6,52,20,0,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-reverse,A,Csus4,6,6,19,-13,0,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-1bar-03-long,A,Csus4,10,10,46,14,0,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-1bar-04-two,A,Csus4,8,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-four,A,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-sum12,A,Csus4,12,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-strong,A,Csus4,22,22,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-across,A,Csus4,22,22,-41,-73,0,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-1bar-05-bass,A,Csus4,22,22,-101,-133,0,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-1bar-05-separate,A,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-1bar-06-sus,A,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-1bar-06-no-third,A,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-1bar-07-rest-first,A,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-1bar-07-rest-last,A,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-1bar-07-rest-all,A,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-1bar-07-tied,A,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-1bar-07-loop-tie,A,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-01-pass,A,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-02-resolve,A,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-beat4,A,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-gap,A,Asus4,6,6,52,20,0,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-reverse,A,Asus4,6,6,19,-13,0,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-2bar-03-long,A,Asus4,10,10,46,14,0,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-2bar-04-two,A,Asus4,8,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-four,A,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-sum12,A,Asus4,12,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-strong,A,Asus4,38,38,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-across,A,Asus4,38,38,-41,-73,0,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-2bar-05-bass,A,Asus4,38,38,-101,-133,0,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-2bar-05-separate,A,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-06-sus,A,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-2bar-06-no-third,A,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-2bar-07-rest-first,A,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-2bar-07-rest-last,A,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-2bar-07-rest-all,A,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-tied,A,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-2bar-07-loop-tie,A,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-dense,A,Asus4,8,8,-19,-51,0,Fsus4 Asus4,85,3,C F,146,Fmaj7 Am7,176,0,0,0,1
+Am-2bar-07-saturate,A,Asus4,10,10,-27,-59,0,Fsus4 Asus4,89,3,C F,135,Fmaj7 Am7,167,0,0,0,1
+Am-1bar-01-pass,A,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-02-resolve,A,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-gap,A,Asus4,6,6,52,20,0,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-reverse,A,Asus4,6,6,19,-13,0,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-1bar-03-long,A,Asus4,10,10,46,14,0,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-1bar-04-two,A,Asus4,8,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-four,A,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-sum12,A,Asus4,12,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-strong,A,Asus4,22,22,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-across,A,Asus4,22,22,-41,-73,0,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-1bar-05-bass,A,Asus4,22,22,-101,-133,0,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-1bar-05-separate,A,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-06-sus,A,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-1bar-06-no-third,A,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-1bar-07-rest-first,A,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-1bar-07-rest-last,A,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-1bar-07-rest-all,A,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-1bar-07-tied,A,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-1bar-07-loop-tie,A,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+R2-motif-1,A,Csus4,0,0,129,129,0,Csus4 Asus4 Fsus4 Gsus4,492,3,C Am F G,502,Cmaj7 Am7 Dm7 G7,558,0,0,1,1
+R2-motif-2,A,Csus4,0,0,117,117,0,Csus4 Asus4 Fsus4 Gsus4,446,3,C Am F G,456,Cmaj7 Am7 Dm7 G7,524,0,0,1,1
+R2-motif-3,A,Csus4,20,20,0,-32,0,Gsus4 Fsus4 Gsus4 Csus4,165,2,C F G C,394,Cmaj7 Fmaj7 G7 Cmaj7,489,1,0,0,1
+R2-motif-4,A,Csus4,0,0,105,105,0,Csus4 Asus4 Dsus4 Gsus4,419,2,C Am Dm G,427,Cmaj7 Am7 Dm7 G7,510,1,0,1,1
+R2-motif-5,A,Csus4,16,10,42,10,0,Gsus4 Esus4 Asus4 Dsus4,266,3,C Am Dm C,407,Am7 Dm7 G7 Cmaj7,463,0,0,1,1
+R2-motif-6,A,Asus4,4,4,93,93,0,Asus4 Csus4 Dsus4 Gsus4,321,3,Am F G Am,364,Am7 Dm7 G7 Cmaj7,466,0,0,1,1
+C-2bar-01-pass,B,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-2bar-02-resolve,B,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-beat4,B,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-gap,B,Csus4,6,6,52,20,0,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-reverse,B,Csus4,6,6,19,-13,0,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-2bar-03-long,B,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-2bar-04-two,B,Csus4,8,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-four,B,Csus4,4,1,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-sum12,B,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-strong,B,Csus4,38,38,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-across,B,Csus4,38,38,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-2bar-05-bass,B,Csus4,38,38,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-2bar-05-separate,B,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-2bar-06-sus,B,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-2bar-06-no-third,B,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-2bar-07-rest-first,B,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-2bar-07-rest-last,B,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-2bar-07-rest-all,B,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-tied,B,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-2bar-07-loop-tie,B,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-dense,B,Csus4,10,10,17,-4096,1,Fsus4 Csus4,110,3,C Am,154,Fmaj7 Cmaj7,191,0,0,0,1
+C-2bar-07-saturate,B,Csus4,14,14,12,-4096,1,,,,C Am,143,Fmaj7 Cmaj7,182,0,1,1,1
+C-1bar-01-pass,B,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-1bar-02-resolve,B,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-gap,B,Csus4,6,6,52,20,0,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-reverse,B,Csus4,6,6,19,-13,0,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-1bar-03-long,B,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-1bar-04-two,B,Csus4,8,4,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-four,B,Csus4,4,1,-41,-73,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-sum12,B,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-strong,B,Csus4,22,22,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-across,B,Csus4,22,22,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-1bar-05-bass,B,Csus4,22,22,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-1bar-05-separate,B,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-1bar-06-sus,B,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-1bar-06-no-third,B,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-1bar-07-rest-first,B,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-1bar-07-rest-last,B,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-1bar-07-rest-all,B,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-1bar-07-tied,B,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-1bar-07-loop-tie,B,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-01-pass,B,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-02-resolve,B,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-beat4,B,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-gap,B,Asus4,6,6,52,20,0,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-reverse,B,Asus4,6,6,19,-13,0,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-2bar-03-long,B,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-2bar-04-two,B,Asus4,8,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-four,B,Asus4,4,1,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-sum12,B,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-strong,B,Asus4,38,38,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-across,B,Asus4,38,38,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-2bar-05-bass,B,Asus4,38,38,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-2bar-05-separate,B,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-06-sus,B,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-2bar-06-no-third,B,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-2bar-07-rest-first,B,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-2bar-07-rest-last,B,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-2bar-07-rest-all,B,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-tied,B,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-2bar-07-loop-tie,B,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-dense,B,Asus4,8,8,-19,-51,0,Fsus4 Asus4,85,3,C F,146,Fmaj7 Am7,176,0,0,0,1
+Am-2bar-07-saturate,B,Asus4,10,10,-27,-4096,1,,,,C F,135,Fmaj7 Am7,167,0,1,1,1
+Am-1bar-01-pass,B,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-02-resolve,B,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-gap,B,Asus4,6,6,52,20,0,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-reverse,B,Asus4,6,6,19,-13,0,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-1bar-03-long,B,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-1bar-04-two,B,Asus4,8,4,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-four,B,Asus4,4,1,-41,-73,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-sum12,B,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-strong,B,Asus4,22,22,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-across,B,Asus4,22,22,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-1bar-05-bass,B,Asus4,22,22,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-1bar-05-separate,B,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-06-sus,B,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-1bar-06-no-third,B,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-1bar-07-rest-first,B,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-1bar-07-rest-last,B,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-1bar-07-rest-all,B,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-1bar-07-tied,B,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-1bar-07-loop-tie,B,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+R2-motif-1,B,Csus4,0,0,129,129,0,Csus4 Asus4 Fsus4 Gsus4,492,3,C Am F G,502,Cmaj7 Am7 Dm7 G7,558,0,0,1,1
+R2-motif-2,B,Csus4,0,0,117,117,0,Csus4 Asus4 Fsus4 Gsus4,446,3,C Am F G,456,Cmaj7 Am7 Dm7 G7,524,0,0,1,1
+R2-motif-3,B,Csus4,20,20,0,-4096,1,Gsus4 Fsus4 Dsus4 Csus4,160,2,C F G C,394,Cmaj7 Fmaj7 G7 Cmaj7,489,1,0,1,1
+R2-motif-4,B,Csus4,0,0,105,105,0,Csus4 Asus4 Dsus4 Gsus4,419,2,C Am Dm G,427,Cmaj7 Am7 Dm7 G7,510,1,0,1,1
+R2-motif-5,B,Csus4,16,10,42,-4096,1,Gsus4 Esus4 Asus4 Dsus4,266,3,C Am Dm C,407,Am7 Dm7 G7 Cmaj7,463,0,0,1,1
+R2-motif-6,B,Asus4,4,4,93,93,0,Asus4 Csus4 Dsus4 Gsus4,321,3,Am F G Am,364,Am7 Dm7 G7 Cmaj7,466,0,0,1,1
+C-2bar-01-pass,C,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-2bar-02-resolve,C,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-beat4,C,Csus4,6,6,64,-4096,1,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-gap,C,Csus4,6,6,52,-4096,1,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-2bar-02-reverse,C,Csus4,6,6,19,-4096,1,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-2bar-03-long,C,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-2bar-04-two,C,Csus4,8,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-four,C,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-04-sum12,C,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-strong,C,Csus4,38,38,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-2bar-05-across,C,Csus4,38,38,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-2bar-05-bass,C,Csus4,38,38,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-2bar-05-separate,C,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-2bar-06-sus,C,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-2bar-06-no-third,C,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-2bar-07-rest-first,C,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-2bar-07-rest-last,C,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-2bar-07-rest-all,C,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-tied,C,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-2bar-07-loop-tie,C,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-2bar-07-dense,C,Csus4,10,10,17,-4096,1,,,,C Am,154,Fmaj7 Cmaj7,191,0,1,1,1
+C-2bar-07-saturate,C,Csus4,14,14,12,-4096,1,,,,C Am,143,Fmaj7 Cmaj7,182,0,1,1,1
+C-1bar-01-pass,C,Csus4,1,1,97,97,0,Gsus4 Csus4,221,3,C Am,227,Am7 Dm7,249,0,0,1,1
+C-1bar-02-resolve,C,Csus4,6,6,64,32,0,Fsus4 Csus4,163,3,Dm Am,181,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-gap,C,Csus4,6,6,52,-4096,1,Fsus4 Csus4,147,3,Dm Am,169,Fmaj7 Cmaj7,242,0,0,1,1
+C-1bar-02-reverse,C,Csus4,6,6,19,-4096,1,Asus4 Csus4,139,3,C Am,173,Fmaj7 Cmaj7,245,0,0,1,1
+C-1bar-03-long,C,Csus4,10,10,46,-4096,1,Fsus4 Csus4,138,3,Dm Am,162,Fmaj7 Cmaj7,243,0,0,1,1
+C-1bar-04-two,C,Csus4,8,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-four,C,Csus4,4,1,-41,-41,0,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-04-sum12,C,Csus4,12,4,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-strong,C,Csus4,22,22,-41,-4096,1,Esus4 Csus4,201,3,C Am,237,Cmaj7 Fmaj7,249,0,0,1,1
+C-1bar-05-across,C,Csus4,22,22,-41,-4096,1,Esus4 Asus4,217,3,C Em,229,Cmaj7 Fmaj7,259,0,0,1,1
+C-1bar-05-bass,C,Csus4,22,22,-101,-4096,1,Esus4 Csus4,241,2,Em C,259,Em7 Cmaj7,264,1,0,1,1
+C-1bar-05-separate,C,Csus4,0,0,109,109,0,Csus4 Fsus4,226,3,C Am,227,Dm7 Am7,250,0,0,1,1
+C-1bar-06-sus,C,Csus4,0,0,109,109,0,Csus4 Fsus4,226,2,Dm Am,229,Dm7 Am7,250,1,0,1,1
+C-1bar-06-no-third,C,Csus4,0,0,92,92,0,Gsus4 Csus4,226,2,C Am,186,Dm7 Am7,234,0,0,1,1
+C-1bar-07-rest-first,C,Csus4,0,0,9,9,0,Csus4 Fsus4,126,3,C Am,127,Dm7 Am7,140,0,0,1,1
+C-1bar-07-rest-last,C,Csus4,0,0,109,109,0,Csus4 Fsus4,126,3,Am C,127,Cmaj7 G7,140,0,0,1,1
+C-1bar-07-rest-all,C,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+C-1bar-07-tied,C,Csus4,0,0,9,9,0,Dsus4 Asus4,117,3,Em C,129,G7 Cmaj7,150,0,0,1,1
+C-1bar-07-loop-tie,C,Csus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-01-pass,C,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-02-resolve,C,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-beat4,C,Asus4,6,6,64,-4096,1,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-gap,C,Asus4,6,6,52,-4096,1,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-2bar-02-reverse,C,Asus4,6,6,19,-4096,1,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-2bar-03-long,C,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-2bar-04-two,C,Asus4,8,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-four,C,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-04-sum12,C,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-strong,C,Asus4,38,38,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-2bar-05-across,C,Asus4,38,38,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-2bar-05-bass,C,Asus4,38,38,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-2bar-05-separate,C,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-2bar-06-sus,C,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-2bar-06-no-third,C,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-2bar-07-rest-first,C,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-2bar-07-rest-last,C,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-2bar-07-rest-all,C,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-tied,C,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-2bar-07-loop-tie,C,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-2bar-07-dense,C,Asus4,8,8,-19,-4096,1,,,,C F,146,Fmaj7 Am7,176,0,1,1,1
+Am-2bar-07-saturate,C,Asus4,10,10,-27,-4096,1,,,,C F,135,Fmaj7 Am7,167,0,1,1,1
+Am-1bar-01-pass,C,Asus4,1,1,97,97,0,Asus4 Dsus4,214,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-02-resolve,C,Asus4,6,6,64,32,0,Gsus4 Dsus4,217,1,Dm Am,173,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-gap,C,Asus4,6,6,52,-4096,1,Gsus4 Dsus4,217,1,Dm Am,161,Dm7 Am7,242,1,0,1,1
+Am-1bar-02-reverse,C,Asus4,6,6,19,-4096,1,Gsus4 Dsus4,217,2,Am F,175,Dm7 Am7,245,0,0,1,1
+Am-1bar-03-long,C,Asus4,10,10,46,-4096,1,Gsus4 Dsus4,217,1,Dm Am,155,Dm7 Am7,243,1,0,1,1
+Am-1bar-04-two,C,Asus4,8,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-four,C,Asus4,4,1,-41,-41,0,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-04-sum12,C,Asus4,12,4,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-strong,C,Asus4,22,22,-41,-4096,1,Gsus4 Dsus4,217,3,Am F,239,Am7 Dm7,249,0,0,1,1
+Am-1bar-05-across,C,Asus4,22,22,-41,-4096,1,Csus4 Fsus4,217,3,Am F,229,Am7 Dm7,259,0,0,1,1
+Am-1bar-05-bass,C,Asus4,22,22,-101,-4096,1,Csus4 Asus4,239,2,C Am,257,Cmaj7 Am7,264,1,0,1,1
+Am-1bar-05-separate,C,Asus4,0,0,109,109,0,Asus4 Dsus4,226,3,Am F,229,Am7 Dm7,239,0,0,1,1
+Am-1bar-06-sus,C,Asus4,0,0,109,109,0,Asus4 Dsus4,226,2,Dm Am,218,Em7 Am7,249,0,0,1,1
+Am-1bar-06-no-third,C,Asus4,0,0,92,92,0,Esus4 Asus4,226,1,Am F,188,Am7 Dm7,222,0,0,1,1
+Am-1bar-07-rest-first,C,Asus4,0,0,9,9,0,Asus4 Dsus4,126,3,Am F,129,Cmaj7 Fmaj7,140,0,0,1,1
+Am-1bar-07-rest-last,C,Asus4,0,0,109,109,0,Asus4 Dsus4,126,3,F Am,129,Fmaj7 Cmaj7,140,0,0,1,1
+Am-1bar-07-rest-all,C,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+Am-1bar-07-tied,C,Asus4,0,0,9,9,0,Csus4 Fsus4,117,3,F Am,129,Am7 Dm7,149,0,0,1,1
+Am-1bar-07-loop-tie,C,Asus4,0,0,9,9,0,,,,,,,,0,1,1,1
+R2-motif-1,C,Csus4,0,0,129,129,0,Csus4 Asus4 Fsus4 Gsus4,492,3,C Am F G,502,Cmaj7 Am7 Dm7 G7,558,0,0,1,1
+R2-motif-2,C,Csus4,0,0,117,117,0,Csus4 Asus4 Fsus4 Gsus4,446,3,C Am F G,456,Cmaj7 Am7 Dm7 G7,524,0,0,1,1
+R2-motif-3,C,Csus4,20,20,0,-4096,1,Gsus4 Fsus4 Dsus4 Csus4,160,2,C F G C,394,Cmaj7 Fmaj7 G7 Cmaj7,489,1,0,1,1
+R2-motif-4,C,Csus4,0,0,105,105,0,Csus4 Asus4 Dsus4 Gsus4,419,2,C Am Dm G,427,Cmaj7 Am7 Dm7 G7,510,1,0,1,1
+R2-motif-5,C,Csus4,16,10,42,-4096,1,Gsus4 Esus4 Asus4 Dsus4,266,3,C Am Dm C,407,Am7 Dm7 G7 Cmaj7,463,0,0,1,1
+R2-motif-6,C,Asus4,4,4,93,93,0,Asus4 Csus4 Dsus4 Gsus4,321,3,Am F G Am,364,Am7 Dm7 G7 Cmaj7,466,0,0,1,1

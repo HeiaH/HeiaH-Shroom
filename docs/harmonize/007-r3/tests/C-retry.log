@@ -1,0 +1,16 @@
+  ok   emu
+  ok   emu-page
+  ok   convert-web-webassembly
+  ok   presets-web-post
+  ok   scenario-export_fixture
+  ok   scenario-export_len
+  ok   scenario-export_midi
+  ok   scenario-export_slices
+  ok   export-wasm
+  ok   export-web
+  ok   slices-keys
+  ok   slices-picture
+  ok   kit-slots
+  ok   kit-web
+  ok   kit-page
+all tests passed

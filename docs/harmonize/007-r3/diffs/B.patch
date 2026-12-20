@@ -1,0 +1,37 @@
+--- a/app/shroom_harmonize.c
++++ b/app/shroom_harmonize.c
+@@ -47,6 +47,7 @@
+     int any=0, bar=0;
+     for (int left=0;left<len;left+=span,bar++) {
+         uint16_t w[12]={0};
++        uint8_t peak[12]={0};
+         int total=0, end=left+span;
+         for (int j=0;j<end;j++) {
+             const step_t *s=ui_step(src,j);
+@@ -59,6 +60,8 @@
+             int beat=j<=left?6:j%8==0?4:j%4==0?2:0;
+             int weight=duration==1 && !beat ? 1 : 2*duration+beat;
+             w[s->note[0]%12]+=weight;
++            int pc=s->note[0]%12;
++            if (weight>peak[pc]) peak[pc]=(uint8_t)weight;
+             total+=weight;
+         }
+         any|=total;
+@@ -85,10 +88,13 @@
+                 points+=p*w[k];
+             }
+             fit[bar][i]=(total?points*10/total:0)+(!i && (!bar || end==len)?9:0)-(unstable?12:0);
+-            /* No implied major or minor third against a sus4. Six units
+-             * include a downbeat or a sustained note, not a short pickup. */
+-            if (style==HZ_OPEN && (q!=10 || w[(root+3)%12]>=6 || w[(root+4)%12]>=6))
+-                fit[bar][i]=-4096;
++            /* B: protect against one strong third or accumulated thirds. */
++            if (style==HZ_OPEN) {
++                int a=(root+3)%12, b=(root+4)%12;
++                int sum=w[a]+w[b], high=peak[a]>peak[b]?peak[a]:peak[b];
++                if (q!=10 || high>=10 || sum>=12) fit[bar][i]=-4096;
++                else if (sum>=6 || (sum>=4 && sum>high)) fit[bar][i]-=32;
++            }
+         }
+     }
+     if (!any) return 0;

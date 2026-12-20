@@ -1,0 +1,10 @@
+A 301 distinct original test groups incl. 27 common, 2 additional post-WASM. Repeated 0 initial failures [] remaining failures 0
+B 301 distinct original test groups incl. 27 common, 2 additional post-WASM. Repeated 0 initial failures [] remaining failures 0
+C 301 distinct original test groups incl. 27 common, 2 additional post-WASM. Repeated 15 initial failures ['export-web', 'slices-picture', 'kit-slots', 'kit-web'] remaining failures 0
+r2 DSP identical 1603, host 380 {'commit': 352, 'cancel': 24, 'withdraw': 4} plus 4 live wiring, OPEN changed results 0 filtered TURN 15
+A DSP identical 1603, host 376 {'commit': 352, 'cancel': 24} plus 4 live wiring, OPEN changed results 5 filtered TURN 15
+B DSP identical 1603, host 378 {'commit': 352, 'cancel': 24, 'withdraw': 2} plus 4 live wiring, OPEN changed results 2 filtered TURN 15
+C DSP identical 1603, host 380 {'commit': 352, 'cancel': 24, 'withdraw': 4} plus 4 live wiring, OPEN changed results 0 filtered TURN 15
+1514 host scenarios plus 16 playback probes including R2.
+DSP SHA-256 c7aeeeb67e81ab85fb665db9c549b73c9ccc821582b44563b3fc16d6ed6992cb
+Tests passing does not certify musical acceptance. See BERICHT.md for counterexamples.

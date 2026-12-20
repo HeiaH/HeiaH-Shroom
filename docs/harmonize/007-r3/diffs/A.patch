@@ -1,0 +1,19 @@
+--- a/app/shroom_harmonize.c
++++ b/app/shroom_harmonize.c
+@@ -85,10 +85,12 @@
+                 points+=p*w[k];
+             }
+             fit[bar][i]=(total?points*10/total:0)+(!i && (!bar || end==len)?9:0)-(unstable?12:0);
+-            /* No implied major or minor third against a sus4. Six units
+-             * include a downbeat or a sustained note, not a short pickup. */
+-            if (style==HZ_OPEN && (q!=10 || w[(root+3)%12]>=6 || w[(root+4)%12]>=6))
+-                fit[bar][i]=-4096;
++            /* A: keep the quality constraint; soften the third penalty. */
++            if (style==HZ_OPEN) {
++                if (q!=10) fit[bar][i]=-4096;
++                else if (w[(root+3)%12]>=6 || w[(root+4)%12]>=6)
++                    fit[bar][i]-=32;
++            }
+         }
+     }
+     if (!any) return 0;
