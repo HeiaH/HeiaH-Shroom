@@ -8896,7 +8896,12 @@ static void draw_status(void)
         num_s(xr, t);
         setup_row(66, "dropouts", t);
     }
+#if LOOM_DIAG && LOOM_TRACE
+    num_s(cq_drops, s_cat(num_s(cq_peak, t), " / "));
+    setup_row(LY(82, 53), "CQ peak / lost", t);
+#else
     setup_row(LY(82, 53), "version", APP_VERSION);
+#endif
     setup_row(LY(98, 66), "909 cymbals", CYMBALS_OK() ? "installed" : "missing");
     setup_f = 0;   /* (the resource region: the
                                                                                      * installer writes them) */

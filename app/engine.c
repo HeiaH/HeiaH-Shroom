@@ -276,12 +276,23 @@ enum { C_PARAM, C_ALL, C_KEY, C_KEYS_OFF, C_PUNCH, C_BRAIN_KEY, C_MASTER, C_PANI
 #define CQ 512u
 static uint32_t cq[CQ];
 static volatile uint32_t cq_w, cq_r;
+#if LOOM_DIAG
+/* Count inside the existing two-writer lock. Never instrument a release ISR. */
+static volatile uint32_t cq_peak, cq_drops;
+#endif
 
 static __attribute__((noinline)) void cq_put(uint32_t type, uint32_t a, uint32_t b, uint32_t c)
 {
     uint32_t f = plat_lock();         /* (two writers: the main loop and the keys' tick, ui.c app_tick, which may
                                        * come in between: one at a time) */
     uint32_t w = cq_w;
+#if LOOM_DIAG
+    uint32_t used = w - cq_r;
+    if (used >= CQ)
+        cq_drops++;
+    else if (used + 1 > cq_peak)
+        cq_peak = used + 1;
+#endif
     if (w - cq_r < CQ) {              /* (full: dropped, a knob flood; the project still has the value) */
         cq[w % CQ] = (type << 28) | ((a & 0xFFu) << 20) | ((b & 0xFFu) << 12) | (c & 0xFFFu);
         __asm__ volatile("" ::: "memory");
