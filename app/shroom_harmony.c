@@ -62,8 +62,13 @@ static int harmony_first(int group)
 }
 static void harmony_knobs(knob_t *k)
 {
-    static const char *const color[] = {"Orig","Triad","7th","9th","Sus4","9/13"};
-    static const char *const time[] = {"1/4","1/2","Bar","2 bar"};
+    static const char color[] = "Orig\0Triad\0"
+    "7th\0"
+    "9th\0Sus4\0"
+    "9/13";
+    static const char time[] = "1/4\0"
+    "1/2\0Bar\0"
+    "2 bar";
     harmony_init();
     hm_block_t b = harmony.edit;
     const hm_move_t *m = &hm_moves[b.move];
@@ -72,15 +77,15 @@ static void harmony_knobs(knob_t *k)
         kv(&k[1],"SCALE",m->minor?"Minor":"Major",m->minor,1);
     } else {
         int first = harmony_first(m->group);
-        kv(&k[0],"STYLE",hm_style[m->group],m->group,HM_GROUPS-1);
+        kv(&k[0],"STYLE",ui_label(hm_style, m->group),m->group,HM_GROUPS-1);
         kv(&k[1],"MOVE",ui_label(hm_titles, b.move),b.move-first,harmony_first(m->group+1)-first-1);
     }
     kname(&k[2],"COLOR",color,b.color,HM_COLORS);
     kname(&k[3],"TIME",time,b.time,HM_TIMES);
 }
 
-static const char *const band_voice[]={"Auto","Close","Open","Drop2","Inv 1","Inv 2"};
-static const char *const band_links[]={"Keep","Slot1","Slot2","Slot3","Slot4","Slot5","Slot6","Slot7","Slot8","Chain","Stop"};
+static const char band_voice[] = "Auto\0Close\0Open\0Drop2\0Inv 1\0Inv 2";
+static const char band_links[] = "Keep\0Slot1\0Slot2\0Slot3\0Slot4\0Slot5\0Slot6\0Slot7\0Slot8\0Chain\0Stop";
 static void band_knobs(knob_t *k)
 {
     harmony_init();

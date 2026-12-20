@@ -6,13 +6,9 @@ enum { HOME_BACK = 12, HOME_HARMONY, HOME_BAND, HOME_BASS, HOME_OPEN_MS = 180, H
 static const uint8_t home_order[] = {
     B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_ARP, B_SEQ, HOME_BACK, HOME_HARMONY, HOME_BAND, HOME_BASS
 };
-static const char *const home_name[] = {
-    "Throws","Pitch","Voice","LFO","Sound","Route","Close","Spore","Chord","Feel","Redo","Undo",
-    "Back","Harmony","Band","Role"
-};
-static const char *const home_label[] = {
-    "FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","W1","W2","W3","W4"
-};
+static const char home_name[] = "Throws\0Pitch\0Voice\0LFO\0Sound\0Route\0Close\0Spore\0Chord\0Feel\0Redo\0Undo\0Back\0"
+    "Harmony\0Band\0Role";
+static const char home_label[] = "FX\0SEL\0ENV\0LFO\0EDIT\0GLO\0HOME\0SAVE\0ARP\0SEQ\0PLAY\0REC\0W1\0W2\0W3\0W4";
 typedef struct {
     uint8_t dest, trk, inst, page, live, write, sound, bar, want, cut, hold, from;
     int8_t oct;
@@ -73,7 +69,7 @@ static uint32_t home_tracks(void)
 }
 #include "shroom_edit.c"
 static void start_icon(int,int,int,uint16_t,int);
-static const char *const home_role_name[]={"BEAT","BASS","MELODY","HARMONY"};
+static const char home_role_name[] = "BEAT\0BASS\0MELODY\0HARMONY";
 static unsigned role_keys(int r)
 {
     unsigned m=0;
@@ -162,8 +158,8 @@ static void draw_home_map(void)
                 text_c(120,1,&FONT_S,home.picks ? "PICK PULSING TRACK" : "PICK TRACK",K_TEXT);
             } else {
             home_glyph(active,7,3,3,mint);
-            text_fit(36,1,&FONT_S,home_name[active],144,K_TEXT);
-            text_c(211,2,&FONT_S,home_label[active],mint);
+            text_fit(36,1,&FONT_S,ui_label(home_name, active),144,K_TEXT);
+            text_c(211,2,&FONT_S,ui_label(home_label, active),mint);
             }
         } else {
             text_c(120,1,&FONT_S,fill==116 ? "Release HOME" : "Hold HOME",gold);
@@ -180,7 +176,7 @@ static void draw_home_map(void)
             cv_round(x,32,56,43,5,cap_well[i]);
             if(home.pinned) {
                 start_icon(i,x+15,34,c,2);
-                text_c(x+28,59,&LFONT_XS,home_role_name[i],c);
+                text_c(x+28,59,&LFONT_XS,ui_label(home_role_name, i),c);
             } else {
                 static const char *const kl[]={"K1","K2","K3","K4"};
                 text_c(x+28,34,&LFONT_XS,kl[i],c);
@@ -194,7 +190,7 @@ static void draw_home_map(void)
             uint16_t c=on ? CAP_BLACK : off ? K_DIM : blue;
             cv_round(x,y,36,30,4,on ? mint : off ? CAP_BLACK : K_PANEL);
             home_glyph(off ? -1 : i,x+11,y+2,2,c);
-            text_c(x+18,y+15,&LFONT_XS,home_label[i],c);
+            text_c(x+18,y+15,&LFONT_XS,ui_label(home_label, i),c);
         }
         for(int i=0;i<5;i++) {
             int x=i*48+2, on=i<4 && i+HOME_BACK==active && !home.choose;
@@ -203,7 +199,7 @@ static void draw_home_map(void)
             cv_round(x,143,44,19,3,on ? mint : off ? CAP_BLACK : K_PANEL);
             if(i==4) bin_icon(x+4,145,c);
             else home_glyph(off ? -1 : i+HOME_BACK,x+4,145,2,c);
-            text_c(x+31,144,&LFONT_XS,i==4 ? "W5" : home_label[i+HOME_BACK],c);
+            text_c(x+31,144,&LFONT_XS,i==4 ? "W5" : ui_label(home_label, i+HOME_BACK),c);
         }
         for(int i=0;i<home.depth;i++) cv_rect(5+10*i,160,6,2,gold);
         /* Same grouping as the eleven physical upper keys: 3 + 2 + 3 + 2 + 1. */
@@ -213,7 +209,7 @@ static void draw_home_map(void)
             {65,34,20,8,20,34,65}, {65,34,62,65,127,65,62},
             {60,36,47,45,61,9,15}, {28,119,65,93,65,93,127}, {8,8,8,127,8,8,8}
         };
-        static const char *const labels[]={"T1","T2","T3","T4","T5","T6","T7","T8","B9","B10","B11"};
+        static const char labels[] = "T1\0T2\0T3\0T4\0T5\0T6\0T7\0T8\0B9\0B10\0B11";
         for(int i=0;i<11;i++) {
             int x=i<8 ? 1+i*19+5*(i>=3)+5*(i>=5) : 168+(i-8)*23+3*(i==10);
             unsigned bit=1u<<BLACK_K[i];
@@ -235,7 +231,7 @@ static void draw_home_map(void)
             int kind=i<8 ? role_at(i) : i;
             for(int r=0;r<7;r++) for(int col=0;col<7;col++)
                 if(marks[kind][r] & (64>>col)) cv_rect(x+(i<8 ? 2 : 4)+col*2,167+r*2,2,2,c);
-            text_c(x+(i<8 ? 9 : 11),182,&LFONT_XS,labels[i],c);
+            text_c(x+(i<8 ? 9 : 11),182,&LFONT_XS,ui_label(labels, i),c);
         }
         cv_blit(0,(uint32_t)(HDR_H+r0));
         if (progress) break;

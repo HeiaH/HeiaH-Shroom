@@ -73,8 +73,8 @@ static inline float glide_to(float from, float to)
 /* ------------------------------------------------------------------ names --- */
 const char *const RL_NAME[NRL] = {"bass", "lead", "pad", "keys", "pluck", "bell", "stab", "strings", "brass", "voice",
                                   "chord", "fx", "drum", "loop"};
-const char *const EG_NAME[NENGINE] = {"knit", "rayon", "jacquard", "bellows", "cane", "voile", "sample", "slice",
-                                      "kit", "midi", "acid", "tulle", "lace", "tartan", "multi"};
+const char EG_NAME[] = "knit\0rayon\0jacquard\0bellows\0cane\0voile\0sample\0slice\0kit\0midi\0acid\0tulle\0"
+    "lace\0tartan\0multi";
 const char *const EG_KNOB[NENGINE][4] = {
     {"wave", "detune", "voices", "width"}, {"bright", "ratio", "edge", "tine"},     {"table", "scan", "bend", "ripple"},
     {"stops", "pedal", "rotor", "rate"},   {"model", "timbre", "color", "damp"},   {"model", "timbre", "color", "breath"},
@@ -92,58 +92,98 @@ static const uint8_t EG_DEF[NENGINE][4] = {{0, 20, 1, 0},  {40, 25, 0, 0}, {0, 4
                                            {0, 64, 50, 30},                 /* (lace: a bar) */
                                            {6, 64, 0, 10},    /* (tartan: Chordism's major, as it was) */
                                            {0, 0, 64, 0}};    /* (multi: no instrument, the note's velocity) */
-static const char *const VMODE_N[4] = {"poly", "mono", "legato", "retrig"};
-static const char *const FTYPE_N[NFT] = {"lp24", "ladder", "lp12", "hp12", "bp12", "off"};   /* FT_DYNAMIC: no
+static const char VMODE_N[] = "poly\0mono\0legato\0retrig";
+static const char FTYPE_N[] = "lp24\0ladder\0lp12\0hp12\0bp12\0off";   /* FT_DYNAMIC: no
                                                                           * filter on a synth track; the kit's
                                                                           * bus filter (on/off of its own) on a
                                                                           * drum track, never shown by this name */
-static const char *const LTYPE_N[NLT] = {"off", "wave", "wobble", "drift", "pump"};
-static const char *const VSHAPE_N[5] = {"square", "sine", "ramp", "saw", "random"};   /* (random: a fresh
+static const char LTYPE_N[] = "off\0wave\0wobble\0drift\0pump";
+static const char VSHAPE_N[] = "square\0sine\0ramp\0saw\0random";   /* (random: a fresh
                                                                                        * value each cycle, held) */
-static const char *const TSHAPE_N[5] = {"sine", "saw", "expo", "square", "blip"};
-static const char *const LDEST_N[NLD] = {"synth", "envelope", "filter", "voice", "synth free", "env free", "filter free",
-                                         "voice free"};
-static const char *const DUCK_N[DUCK_KICK + 1] = {"track 1", "track 2", "track 3", "track 4", "track 5", "track 6", "track 7",
-                                       "track 8", "conductor", "throws", "metro", "kicks"};
-static const char *const PLAYER_N[NPL] = {"off", "arp", "strum", "hold", "random"};
-static const char *const ARPSPD_N[NARPSPD] = {"1/4D", "1/4", "1/8D", "1/4T", "1/8", "1/16D", "1/8T", "1/16", "1/16T", "1/32",
-                                               "1/32T", "1/64"};
-static const char *const ARPPAT_N[6] = {"up", "down", "bounce", "bounce+", "played", "random"};
-static const char *const ARPSTY_N[6] = {"off", "pedal", "thirds", "double", "skip", "swap"};
-static const char *const ARPGLD_N[3] = {"off", "low", "high"};
-static const char *const ARPSTE_N[3] = {"mono", "narrow", "wide"};
-static const char *const MPAT_N[4] = {"up", "down", "updown", "random"};
-static const char *const BRAIN_N[NBM] = {"no", "diatonic", "transp", "harmony", "degree"};
-static const char *const BEND_N[9] = {"off", "1", "2", "3", "4", "5", "6", "7", "octave"};
-static const char *const WTNAME_N[WT_NTABLE + SMP_NWT] = {"shapes", "nasal", "grit", "vocal", "spiral", "fold", "octaves",
-                                                "glass", "chirp",
-    "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16"};   /* (the
+static const char TSHAPE_N[] = "sine\0saw\0expo\0square\0blip";
+static const char LDEST_N[] = "synth\0envelope\0filter\0voice\0synth free\0env free\0filter free\0voice free";
+static const char DUCK_N[] = "track 1\0track 2\0track 3\0track 4\0track 5\0track 6\0track 7\0track 8\0conductor\0"
+    "throws\0metro\0kicks";
+static const char PLAYER_N[] = "off\0arp\0strum\0hold\0random";
+static const char ARPSPD_N[] = "1/4D\0"
+    "1/4\0"
+    "1/8D\0"
+    "1/4T\0"
+    "1/8\0"
+    "1/16D\0"
+    "1/8T\0"
+    "1/16\0"
+    "1/16T\0"
+    "1/32\0"
+    "1/32T\0"
+    "1/64";
+static const char ARPPAT_N[] = "up\0down\0bounce\0bounce+\0played\0random";
+static const char ARPSTY_N[] = "off\0pedal\0thirds\0double\0skip\0swap";
+static const char ARPGLD_N[] = "off\0low\0high";
+static const char ARPSTE_N[] = "mono\0narrow\0wide";
+static const char MPAT_N[] = "up\0down\0updown\0random";
+static const char BRAIN_N[] = "no\0diatonic\0transp\0harmony\0degree";
+static const char BEND_N[] = "off\0"
+    "1\0"
+    "2\0"
+    "3\0"
+    "4\0"
+    "5\0"
+    "6\0"
+    "7\0octave";
+static const char WTNAME_N[] = "shapes\0nasal\0grit\0vocal\0spiral\0fold\0octaves\0glass\0chirp\0U1\0U2\0U3\0U4\0U5\0"
+    "U6\0U7\0U8\0U9\0U10\0U11\0U12\0U13\0U14\0U15\0U16";   /* (the
                                                   * user wavetables: the sample bank's, smp_wt) */
-static const char *const SYNC_N[LS_SYNC_N] = {"2/1", "1", "1/2", "1/4", "1/8", "1/16", "1/32", "1/64"};
-static const char *const ENVP_N[4] = {"attack", "decay", "sustain", "release"};
-static const char *const FLTP_N[5] = {"cutoff", "reso", "env", "keytrack", "low cut"};
-static const char *const AMPP_N[4] = {"volume", "pitch", "pan", "insert 1"};
-static const char *const OCT_N[5] = {"-2", "-1", "0", "+1", "+2"};
-static const char *const EF_N[NEF] = {"off", "drive", "rat", "fold", "crush", "ring", "tilt", "tape", "sampler", "lofi",
-                                     "tremolo", "phaser", "univibe", "chorus", "juno", "autowah", "delay", "rumble",
-                                     "reverb", "gate"};   /* (dsp/efx.c EFX[]'s names: synth_test checks they agree) */
-static const char *const SMODE_N[NSM] = {"one-shot", "loop", "reverse", "ping-pong"};
-static const char *const SLICES_N[SL_NCOUNT] = {"4", "8", "16", "32", "custom"};
-static const char *const DFTYPE_N[NDF] = {"off", "lp", "hp", "bp"};
-static const char *const CANE_N[NCANE] = {"pluck", "bow", "reed", "flute", "bell", "drum"};   /* (dsp/braids.h) */
-static const char *const VOILE_N[NVOILE] = {"vosim", "vowel", "choir", "whisper"};
-static const char *const LACE_N[NLACE] = {"bar", "marimba", "church", "glass", "plate", "string", "wood", "gong", "bowl"};
-static const char *const LACEX_N[NLX] = {"mallet", "noise", "bow"};
-static const char *const TT_CHORD_N[TT_NCHORD] = {"octaves", "fifth", "minor", "min7", "min9", "min11", "major", "maj7",
-                                                  "maj9", "sus4", "6/9", "min6", "10th", "dom7", "7b9", "half-dim",
-                                                  "in key", "conductor"};
-static const char *const TT_WAVES_N[TT_NWAVES] = {"saws", "sines", "pulses", "squares", "glass", "harmonic", "saw sine",
-                                                  "pls sine", "sine pls", "pls saw", "saw duo", "mixed"};
-static const char *const ACIDW_N[2] = {"saw", "square"};
-static const char *const ACIDD_N[3] = {"off", "soft", "rat"};
+static const char SYNC_N[] = "2/1\0"
+    "1\0"
+    "1/2\0"
+    "1/4\0"
+    "1/8\0"
+    "1/16\0"
+    "1/32\0"
+    "1/64";
+static const char ENVP_N[] = "attack\0decay\0sustain\0release";
+static const char FLTP_N[] = "cutoff\0reso\0env\0keytrack\0low cut";
+static const char AMPP_N[] = "volume\0pitch\0pan\0insert 1";
+static const char OCT_N[] = "-2\0-1\0"
+    "0\0+1\0+2";
+/* Effect labels already live in EFX. This tag has a distinct address. */
+static const char effect_labels[] = "FX";
+static const char SMODE_N[] = "one-shot\0loop\0reverse\0ping-pong";
+static const char SLICES_N[] = "4\0"
+    "8\0"
+    "16\0"
+    "32\0custom";
+static const char DFTYPE_N[] = "off\0lp\0hp\0bp";
+static const char CANE_N[] = "pluck\0bow\0reed\0flute\0bell\0drum";   /* (dsp/braids.h) */
+static const char VOILE_N[] = "vosim\0vowel\0choir\0whisper";
+static const char LACE_N[] = "bar\0marimba\0church\0glass\0plate\0string\0wood\0gong\0bowl";
+static const char LACEX_N[] = "mallet\0noise\0bow";
+static const char TT_CHORD_N[] = "octaves\0fifth\0minor\0min7\0min9\0min11\0major\0maj7\0maj9\0sus4\0"
+    "6/9\0min6\0"
+    "10th\0dom7\0"
+    "7b9\0half-dim\0in key\0conductor";
+static const char TT_WAVES_N[] = "saws\0sines\0pulses\0squares\0glass\0harmonic\0saw sine\0pls sine\0sine pls\0pls saw\0"
+    "saw duo\0mixed";
+static const char ACIDW_N[] = "saw\0square";
+static const char ACIDD_N[] = "off\0soft\0rat";
 /* ring: the modulator's ratios to the note, tone / 8 (dsp/efx.c RING_R) */
-static const char *const RING_N[16] = {"0.25:1", "0.5:1", "0.75:1", "1:1", "1.25:1", "1.41:1", "1.5:1", "1.75:1", "2:1",
-                                       "2.5:1", "2.76:1", "3:1", "3.5:1", "4:1", "5:1", "7:1"};   /* (as stack's ratio) */
+static const char RING_N[] = "0.25:1\0"
+    "0.5:1\0"
+    "0.75:1\0"
+    "1:1\0"
+    "1.25:1\0"
+    "1.41:1\0"
+    "1.5:1\0"
+    "1.75:1\0"
+    "2:1\0"
+    "2.5:1\0"
+    "2.76:1\0"
+    "3:1\0"
+    "3.5:1\0"
+    "4:1\0"
+    "5:1\0"
+    "7:1";   /* (as stack's ratio) */
 /* the LFO's module / knob to a parameter index */
 #define LX_EXT 8                      /* the most controls lfo_ext gives an engine (knit) */
 /* a track's LFO on a control past its module's four (lfo_ext): [0] it is, [1] [2] the knob's range. Each voice's own
@@ -6409,7 +6449,7 @@ static const tp_info_t FIXED[NTP_SOUND + 13] = {
     {"amount", 0, 127, 64, PK_BIP, 0},                  {"target", 0, NLD - 1, LD_FILTER, PK_NAMES, LDEST_N},
     {"control", 0, 3, 0, PK_NUM, 0},                      {"shape", 0, 4, 1, PK_NAMES, VSHAPE_N},
     /* the character stage: its amount and tone print per type (tp_text_par) */
-    {"effect", 0, NEF - 1, EF_OFF, PK_NAMES, EF_N},     {"amount", 0, 127, 64, PK_PCT, 0},
+    {"effect", 0, NEF - 1, EF_OFF, PK_NAMES, effect_labels},     {"amount", 0, 127, 64, PK_PCT, 0},
     {"tone", 0, 127, 64, PK_BIP, 0},                    {"mix", 0, 127, 127, PK_PCT, 0},
     /* TP_X1 .. TP_X4: the engine's second page: none but an engine's own (tp_info: knit's, rayon's) */
     {"-", 0, 0, 0, PK_NUM, 0}, {"-", 0, 0, 0, PK_NUM, 0}, {"-", 0, 0, 0, PK_NUM, 0}, {"-", 0, 0, 0, PK_NUM, 0},
@@ -6453,13 +6493,18 @@ static const tp_info_t ACID_E_P[4] = {{"attack", 0, 127, 32, PK_NUM, 0}, {"decay
                                       {"acc dec", 0, 127, 7, PK_NUM, 0}, {"length", 0, 127, 51, PK_NUM, 0}};
 static const tp_info_t ACID_X_P[4] = {{"drive", 0, 127, 0, PK_PCT, 0}, {"type", 0, 2, 1, PK_NAMES, ACIDD_N},
                                       {"shaper", 0, 127, 27, PK_PCT, 0}, {"-", 0, 0, 0, PK_NUM, 0}};
-static const char *const ACIDF_N[4] = {"cutoff", "reso", "env mod", "low cut"};
-static const char *const ACIDE_N[4] = {"attack", "decay", "acc dec", "length"};
+static const char ACIDF_N[] = "cutoff\0reso\0env mod\0low cut";
+static const char ACIDE_N[] = "attack\0decay\0acc dec\0length";
 static const tp_info_t LFO_PARAM_ACID = {"control", 0, 3, 0, PK_NAMES, ACIDF_N};
 static const tp_info_t LFO_PARAM_ACIDE = {"control", 0, 3, 0, PK_NAMES, ACIDE_N};
 /* its mode and filter type: one each, named (the pages read a type's name by its value, whatever it is) */
-static const char *const ACIDVM_N[3] = {"legato", "legato", "legato"};
-static const char *const ACIDFT_N[NFT] = {"303", "303", "303", "303", "303", "303"};
+static const char ACIDVM_N[] = "legato\0legato\0legato";
+static const char ACIDFT_N[] = "303\0"
+    "303\0"
+    "303\0"
+    "303\0"
+    "303\0"
+    "303";
 static const tp_info_t ACID_VM_P = {"mode", 0, 0, 0, PK_NAMES, ACIDVM_N};
 static const tp_info_t ACID_FT_P = {"type", 0, 0, 0, PK_NAMES, ACIDFT_N};
 /* knit's TP_X1..X4: osc 2's interval (+-24 semitones about 64; on the Osc 2 page) and level, the sub, the noise (on
@@ -6468,24 +6513,28 @@ static const tp_info_t KNIT_X_P[4] = {{"interval", 40, 88, 64, PK_BIPST, 0}, {"o
                                     {"sub", 0, 127, 0, PK_PCT, 0}, {"noise", 0, 127, 0, PK_PCT, 0}};
 /* osc 2's own (the Osc 2 page, after its interval): its wave (O2W_*), its own shape (as osc 1's wave knob: "-" but
  * for saw, square, pulse), its fine tune (+-50 cents) */
-static const char *const O2WAVE_N[NO2W] = {"same", "saw", "square", "pulse", "triangle", "sine"};
+static const char O2WAVE_N[] = "same\0saw\0square\0pulse\0triangle\0sine";
 static const tp_info_t O2WAVE_P = {"wave", 0, NO2W - 1, O2W_SAME, PK_NAMES, O2WAVE_N};
 static const tp_info_t O2SHAPE_P = {"shape", 0, 127, 0, PK_NN, 0};
 static const tp_info_t O2FINE_P = {"fine", 14, 114, 64, PK_CENT, 0};
-static const char *const KSUB_N[NKS] = {"sine", "square", "low square", "low pulse"};
-static const char *const RO_N[NRO] = {"off", "stack", "layer"};
+static const char KSUB_N[] = "sine\0square\0low square\0low pulse";
+static const char RO_N[] = "off\0stack\0layer";
 static const tp_info_t ROPS_P[4] = {{"ops", 0, NRO - 1, RO_OFF, PK_NAMES, RO_N}, {"ratio", 0, RO_NRATIO - 1, 1, PK_NUM, 0},
                                     {"depth", 0, 127, 0, PK_NN, 0}, {"feedback", 0, 127, 0, PK_NN, 0}};
 static const tp_info_t KANALOG_P = {"analog", 0, 127, 0, PK_NN, 0};
 static const tp_info_t HPF_P = {"low cut", 0, 127, 0, PK_LOWCUT, 0};
 /* the slots (synth.h TP_SLOT): slot 2's effect, a slot's mix; its knobs and extras as its effect names them (slot_info:
  * dsp/efx.c's catalog) */
-static const tp_info_t ITYPE_P = {"effect", 0, NEF - 1, EF_OFF, PK_NAMES, EF_N};
+static const tp_info_t ITYPE_P = {"effect", 0, NEF - 1, EF_OFF, PK_NAMES, effect_labels};
 static const tp_info_t SMIX_P = {"mix", 0, 127, 127, PK_PCT, 0};
 static const tp_info_t INS_ANY_P = {"", 0, 127, 0, PK_NN, 0};
-static const char *const JUNO_N[3] = {"I", "II", "I+II"};
-static const char *const PH_STYLE_N[3] = {"phaser", "jet", "deep"};   /* (efx.c efx_jet) */
-static const char *const PH_SYNC_N[5] = {"off", "1 bar", "2 bars", "4 bars", "8 bars"};
+static const char JUNO_N[] = "I\0II\0I+II";
+static const char PH_STYLE_N[] = "phaser\0jet\0deep";   /* (efx.c efx_jet) */
+static const char PH_SYNC_N[] = "off\0"
+    "1 bar\0"
+    "2 bars\0"
+    "4 bars\0"
+    "8 bars";
 static const tp_info_t *slot_info(const uint8_t *par, int q, int j)
 {
     static tp_info_t ring[8];                    /* (made on asking: a few held at once) */
@@ -6609,6 +6658,16 @@ static tp_info_t eknob[NENGINE][4] SY_SPARE;
  * at a time): the engine's four knobs' names, then lfo_ext's */
 static tp_info_t lparam SY_SPARE;
 static const char *lpname[4 + LX_EXT] SY_SPARE;
+/* Dynamic LFO labels and EFX have their own storage. Tags survive copies of tp_info_t. */
+static const char lfo_labels[] = "LFO";  /* Keep a named tag distinct from the shared empty string. */
+const char *tp_name(const tp_info_t *info, unsigned index)
+{
+    if (info->names == lfo_labels)
+        return lpname[index];
+    if (info->names == effect_labels)
+        return EFX[index].name;
+    return ui_label(info->names, index);
+}
 /* a drum model's knobs (four, up to eight): made when asked, into a ring (16: no caller holds
  * more at once; the UI's, the main loop's only). RAM is short: a table of every model's would take 48 bytes a model,
  * 96 with eight knobs */
@@ -6701,7 +6760,7 @@ static const tp_info_t *lparam_of(int e)
     while (n < 4 + LX_EXT && (p = lfo_ext(e, LD_SYNTH, n - 4)) != LD_NONE)
         lpname[n++] = tp_info(p, e)->name;
     lparam = LFO_PARAM_ENV;
-    lparam.names = lpname;
+    lparam.names = lfo_labels;
     lparam.hi = (uint8_t)(n - 1);
     return &lparam;
 }
@@ -7068,7 +7127,7 @@ static void tp_text_i(const tp_info_t *i, int p, int v, int engine, char *num, c
         break;
     case PK_NAMES:
         if (i->names && v >= i->lo && v <= i->hi)
-            put_s(num, i->names[v - i->lo]);
+            put_s(num, tp_name(i, v - i->lo));
         else
             put_i(num, v);
         break;
@@ -7080,7 +7139,7 @@ static void tp_text_i(const tp_info_t *i, int p, int v, int engine, char *num, c
     case PK_MS: ms_text(env_seconds((float)v * (1.0f / 127.0f)), num, unit); break;
     case PK_HZ_SYNC:
         if (v < LS_SYNC_N) {
-            put_s(num, SYNC_N[v]);
+            put_s(num, ui_label(SYNC_N, v));
         } else {
             put_f1(num, lfo_hz(v, 120.0f));
             put_s(unit, "Hz");
@@ -7179,7 +7238,7 @@ void tp_text_par(int p, int v, const uint8_t *par, char *num, char *unit)
             return;
         }
         if (j == SL_K2 && ef == EF_RING) {       /* the ratio */
-            put_s(num, RING_N[v * 16 / 128]);
+            put_s(num, ui_label(RING_N, v * 16 / 128));
             unit[0] = 0;
             return;
         }

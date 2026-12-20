@@ -102,7 +102,7 @@ int main(void)
             for (i = 0; i < (int)(sizeof NV / sizeof NV[0]); i++) {
                 int k0, k1;
                 double a = run(eng, NV[i], d, 0, &k0), b = run(eng, NV[i], d, 1, &k1);
-                printf("  %-10s %2d voices%s  %7.0f -> %7.0f  (%+5.1f %%, k %d)\n", EG_NAME[eng], NV[i],
+                printf("  %-10s %2d voices%s  %7.0f -> %7.0f  (%+5.1f %%, k %d)\n", ui_label(EG_NAME, eng), NV[i],
                        d ? " + kit" : "      ", a, b, a > 0.0 ? 100.0 * (b - a) / a : 0.0, k1);
             }
     }

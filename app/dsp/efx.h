@@ -7,6 +7,17 @@
  * Everything per sample runs in the audio interrupt (or the second core's job); the coefficients' functions in the
  * main loop or once a block. Float, fastmath.h; no double, no libm. */
 #pragma once
+
+/* Small immutable lists in display order. The caller supplies a valid index.
+ * Return a stable pointer, so drawing several values needs no scratch buffers. */
+static __attribute__((noinline, unused)) const char *ui_label(const char *s, unsigned index)
+{
+    while (index--) {
+        while (*s) s++;
+        s++;
+    }
+    return s;
+}
 #include <stddef.h>
 #include <stdint.h>
 
@@ -137,7 +148,7 @@ static const uint8_t RV_ORDER[NRV] = {RV_LUSH_S, RV_ROOM, RV_STUDIO_S, RV_STUDIO
 static inline int rv_lush(int mode) { return mode == RV_LUSH || mode == RV_SHIMMER || mode == RV_LUSH_S; }   /* (shimmer
                                                                                 * and lush S are lush's) */
 #define NSPU RV_ECHO_ONE                           /* the SPU modes: RV_ROOM .. RV_ECHO_ONE */
-extern const char *const RV_NAME[NRV];         /* "plate", "room", "studio S", ... */
+extern const char RV_NAME[];         /* "plate", "room", "studio S", ... */
 #define FX_DLY_LEN 22400              /* the delay's longest lines: int16 samples a side, at half rate (22.05 kHz): 1.01 s
                                        * plus a 128-sample margin (the second core's lag, 256 frames at most): 1/4D to 89 BPM,
                                        * 1/4 to 60 (2026-11-27; was 0.5 s). A delay takes what its time needs of the pool
@@ -286,7 +297,7 @@ void efx_insert(int ef, efx_ins_t *st, float *ph, int16_t *mem, int nb, const fl
  * of every rate's 16 steps */
 #define EFX_SONG 384
 extern volatile float efx_song;
-extern const char *const EFX_GATE_N[EFX_NGATE];
+extern const char EFX_GATE_N[];
 void efx_gate_levels(int pat, int vary, uint8_t lv[16]);
 /* the dirt and the color (efx_char_stage: drive, fold, crush, ring, tilt, tape, sampler), against the rest (efx_insert) */
 static inline int efx_is_char(int ef) { return ef == EF_DRIVE || (ef >= EF_FOLD && ef <= EF_SAMPLER); }

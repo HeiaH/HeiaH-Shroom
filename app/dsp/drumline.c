@@ -49,10 +49,17 @@
 #define NRESO 2                       /* strings: string sounds past two steal the older's line */
 _Static_assert((RESO_LEN & (RESO_LEN - 1)) == 0, "a string's line wraps by a mask");
 
-const char *const DM_NAME[NDM] = {"kick", "snare", "hat", "clap", "shaker", "tambourine", "string",
-                                  "conga", "tom", "fm", "sample", "x kick", "x snare", "x hat", "x clap", "x tom",
-                                  "x rim", "x fm", "x noise", "clang", "sophie", "909 kick", "909 snare", "909 tom",
-                                  "909 rim", "909 clap", "909 hat", "909 open", "909 ride", "909 crash"};
+const char DM_NAME[] = "kick\0snare\0hat\0clap\0shaker\0tambourine\0string\0conga\0tom\0fm\0sample\0x kick\0"
+    "x snare\0x hat\0x clap\0x tom\0x rim\0x fm\0x noise\0clang\0sophie\0"
+    "909 kick\0"
+    "909 snare\0"
+    "909 tom\0"
+    "909 rim\0"
+    "909 clap\0"
+    "909 hat\0"
+    "909 open\0"
+    "909 ride\0"
+    "909 crash";
 /* UI labels only. The same words recur across models and pages.
  * One byte per slot, with zero for an absent knob. Keep string literals
  * separate so the linker can share them with the rest of the UI. */
@@ -114,10 +121,10 @@ const char *dm_knob_name(int model, int knob)
 {
     return dk_text[dk_word[model][knob]];
 }
-const char *const SPH_MODEL_N[7] = {"fuse", "stack", "split", "shard", "pipe", "boom", "kick"};
-const char *const CLANG_MODEL_N[4] = {"fuse", "boom", "pipe", "shard"};
-const char *const DM9_SHAPE_N[7] = {"diode", "clip", "sat", "fuzz", "pdist", "fold", "crush"};   /* (9W9's dists) */
-const char *const DM9_SIZE_N[3] = {"low", "mid", "high"};
+const char SPH_MODEL_N[] = "fuse\0stack\0split\0shard\0pipe\0boom\0kick";
+const char CLANG_MODEL_N[] = "fuse\0boom\0pipe\0shard";
+const char DM9_SHAPE_N[] = "diode\0clip\0sat\0fuzz\0pdist\0fold\0crush";   /* (9W9's dists) */
+const char DM9_SIZE_N[] = "low\0mid\0high";
 const uint8_t DM_NKNOB[] = {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 7, 7, 7, 3, 7, 6, 7, 3, 8, 8, 7, 6, 6, 3, 4, 4, 4, 4, 4};
 _Static_assert(sizeof DM_NKNOB == NDM, "a knob count for each model");
 /* the kit tuned to C (the pitch knobs, from start()'s mappings; measured by tests/host/drumline_test.c):
@@ -155,7 +162,7 @@ const uint8_t DM_DEFAULT2[NDM][4] = {
     [DM_SOPHIE] = {3, 23, 82, 38},                  /* shard, feedback 18, sweep 28, crush 30 */
     [DM_909KICK] = {0, 0, 0}, [DM_909SNARE] = {36, 0}, [DM_909TOM] = {41, 0},
 };
-const char *const PM_NAME[NPM] = {"one-shot", "gated", "loop", "choke 1", "choke 2", "choke 3"};
+const char PM_NAME[] = "one-shot\0gated\0loop\0choke 1\0choke 2\0choke 3";
 const char *const DL_SOUND_NAME[DL_NSOUND] = {"kick", "snare", "hat", "open", "clap", "ltom", "htom", "conga",
                                               "shaker", "string", "fm"};
 /* the default kit up the eleven black keys: kick, snare, closed hat, open hat (the same model with a long

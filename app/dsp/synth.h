@@ -139,7 +139,7 @@ static inline int sl_slices(smp_pts_t pt, int v)   /* how many slices at this ch
 {
     return v != SL_CUSTOM ? sl_count(v) : pt.n ? (int)pt.n : SL_NONE;
 }
-extern const char *const EG_NAME[NENGINE];         /* "knit", "rayon", ... "slice", "kit" */
+extern const char EG_NAME[];         /* "knit", "rayon", ... "slice", "kit" */
 extern const char *const EG_KNOB[NENGINE][4];      /* each engine's four knob names */
 
 /* a drumline key: its model (drumline.h DM_*), the model's four knobs (names per model: dm_knob_name), then
@@ -380,8 +380,9 @@ typedef struct {
     const char *name;                 /* short, as on the knob row (<= 8 chars) */
     uint8_t lo, hi, def;
     uint8_t kind;                     /* PK_* */
-    const char *const *names;         /* PK_NAMES */
+    const char *names;                /* PK_NAMES: read via tp_name, including dynamic LFO choices */
 } tp_info_t;
+const char *tp_name(const tp_info_t *info, unsigned index);
 const tp_info_t *tp_info(int p, int engine);        /* engine: the track's (TP_E1..E4 names depend on it) */
 int tp_auto_hi(int p, int engine);                  /* the top an LFO's range, a MOD lane's and a leftover lock's value
                                                      * keep: the parameter's hi, but slices' is 32 (never custom) */

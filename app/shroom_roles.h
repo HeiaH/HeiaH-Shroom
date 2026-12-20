@@ -4,7 +4,7 @@
  * (old projects) uses the track default. A drum engine always uses kits. */
 enum { ROLE_BASS, ROLE_CHORD, ROLE_PAD, ROLE_LEAD, ROLE_KEYS, ROLE_PLUCK, ROLE_FX, NROLE, ROLE_KIT=NROLE };
 _Static_assert(NROLE<=15 && NTRK==NROLE+1, "track role storage and defaults");
-static const char *const role_title[]={"Bass","Chords","Pads","Lead","Keys","Pluck","FX","Drums"};
+static const char role_title[] = "Bass\0Chords\0Pads\0Lead\0Keys\0Pluck\0FX\0Drums";
 #define RBIT(x) (1u<<RL_##x)
 static const uint16_t role_mask[NROLE]={
     RBIT(BASS), RBIT(CHORD)|RBIT(STAB)|RBIT(BRASS)|RBIT(KEYS),

@@ -123,16 +123,6 @@ static uint16_t col_mix(uint16_t a, uint16_t b, uint32_t s)   /* a moved s/16 of
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
        P_VOICES, P_STATUS, P_MOD, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked) */
-/* Small, immutable label lists. Walk only the selected list, never a global
- * dictionary. Keep the NULs so callers can retain several names at once. */
-static __attribute__((noinline)) const char *ui_label(const char *s, unsigned index)
-{
-    while (index--) {
-        while (*s) s++;
-        s++;
-    }
-    return s;
-}
 static const char PAGE_NAME[] =
     "Arrange\0" "Song\0" "Steps\0" "Feel\0" "Engine\0" "Notes\0" "Output\0" "Sub\0"
     "Osc 2\0" "Mod\0" "Amp env\0" "Filter\0" "Filter env\0" "Kit filter\0" "Mod env 1\0" "Mod env 2\0"
@@ -142,8 +132,8 @@ static const char PAGE_NAME[] =
 _Static_assert(NPAGES == 38, "check PAGE_NAME labels");
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
-static const char *const GLFO_SHAPE[NGS + 1] = {"off", "sine", "triangle", "saw up", "saw down", "square", "random", "pump"};
-static const char *const GLFO_DEST[NGD] = {"cutoff", "reso", "pitch", "pan", "volume", "FX I", "FX II", "insert 1"};
+static const char GLFO_SHAPE[] = "off\0sine\0triangle\0saw up\0saw down\0square\0random\0pump";
+static const char GLFO_DEST[] = "cutoff\0reso\0pitch\0pan\0volume\0FX I\0FX II\0insert 1";
 static void glfo_rate_text(int v, char *t)       /* synth.c glfo_hz: 16 bars .. 1/16 synced, then 0.02 .. 10 Hz */
 {
     static const char *const SYNC[GL_SYNC_N] = {"16 bars", "8 bars", "4 bars", "2 bars", "1 bar", "1/2", "1/4", "1/8",
@@ -225,16 +215,24 @@ static const char BEND_VAL[] =
 static const char TON_VAL[] =
     "ignore\0" "transpose\0" "oct up\0" "5th up\0" "3rd up\0" "semi up\0" "semi down\0" "snap 33%\0"
     "snap 66%\0" "snap 100%";
-static const char *const JUMP_MOVE[6] = {"forward", "back", "fwd or back", "stay", "align", "random"};   /* 4..9 */
-static const char *const TS_NAME[NTS] = {"1/2", "1", "2", "3", "4", "5", "6", "8", "16"};
-static const char *const LIGHTS_NAME[3] = {"off", "on", "keys"};
+static const char JUMP_MOVE[] = "forward\0back\0fwd or back\0stay\0align\0random";   /* 4..9 */
+static const char TS_NAME[] = "1/2\0"
+    "1\0"
+    "2\0"
+    "3\0"
+    "4\0"
+    "5\0"
+    "6\0"
+    "8\0"
+    "16";
+static const char LIGHTS_NAME[] = "off\0on\0keys";
 /* Setup's CLOCK: the knob's order (internal, receive, send) and the stored SEQ_CLK_* (0, 1 were off, on) */
-static const char *const CLOCK_NAME[SEQ_NCLK] = {"internal", "receive", "send"};
+static const char CLOCK_NAME[] = "internal\0receive\0send";
 static const uint8_t CLOCK_POS[SEQ_NCLK] = {0, 2, 1};                  /* SEQ_CLK_* -> the knob's position */
 static const uint8_t CLOCK_AT[SEQ_NCLK] = {SEQ_CLK_INTERNAL, SEQ_CLK_RECEIVE, SEQ_CLK_SEND};
-static const char *const METRO_NAME[3] = {"off", "rec only", "on"};
-static const char *const ONOFF[2] = {"off", "on"};
-static const char *const LINK_NAME[9] = {"off", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"};
+static const char METRO_NAME[] = "off\0rec only\0on";
+static const char ONOFF[] = "off\0on";
+static const char LINK_NAME[] = "off\0T1\0T2\0T3\0T4\0T5\0T6\0T7\0T8";
 static const char *const FOLLOW_NAME[NBM] = {"no", "diatonic", "transpose", "harmony", "degree"};
 static const char *const CORE2_NAME[4] = {"one core", "two cores", "lost", "barred"};
 static const char *const USBA_NAME[3] = {"follows volume", "full level", "stereo"};
@@ -438,7 +436,7 @@ static int pick_sets(int a)
 static const char *const MIDI_CC_ROW[8] = {"KNOB 1 CC", "KNOB 2 CC", "KNOB 3 CC", "KNOB 4 CC", "KNOB 5 CC",
                                            "KNOB 6 CC", "KNOB 7 CC", "KNOB 8 CC"};
 /* the weave's ways (pattern.h WV_*): what this pattern keeps of itself */
-static const char *const WEAVE_NAME[NWV] = {"bars", "steps", "rhythm", "pitch"};
+static const char WEAVE_NAME[] = "bars\0steps\0rhythm\0pitch";
 #define LIST_ROWS 42                  /* (HOME's, EDIT's: their pages' knobs, their actions, the sections' names; knit's the longest: 42 since Play 2's GROUP) */
 #define LIST_SHOWN 10                 /* rows of LIST_RH on the screen (a section's name is LIST_HH) */
 #define LIST_RH (LARGE ? 26 : 20)     /* (large type: taller rows, about seven on the screen) */
@@ -1091,18 +1089,24 @@ static int group_n(int g)
 static int wv_from(int t) { return t < NSEQT && proj.trk[t].rsv[0] <= NSEQT ? proj.trk[t].rsv[0] : 0; }
 #include "seq/shroom_rhythm.h"
 _Static_assert(NPATT==8 && RH_PULL23<=32, "ARP rhythm shares WEAVE pattern byte");
-static const char *const rh_names[RH_COUNT] = {
-    "Off", "Son 23", "Son 32", "Tres", "Bossa", "Stops", "Hook", "Reply",
-    "Skip", "Back", "Offbeat", "Beat", "Run", "Pull 23", "Pull 32", "Kick", "Space", "Answer", "Figure"
-};
+static const char rh_names[] = "Off\0Son 23\0Son 32\0Tres\0Bossa\0Stops\0Hook\0Reply\0Skip\0Back\0Offbeat\0Beat\0Run\0"
+    "Pull 23\0Pull 32\0Kick\0Space\0Answer\0Figure";
 /* Style IDs live outside RHYTHM: Figure is still RH_FIGURE, never a style. */
 enum { GV_HOUSE=RH_COUNT, GV_NEO, GV_MELODY, GV_OPTIONS=5, MELODY_OPTIONS=9 };
-static const char *const groove_labels[GV_OPTIONS]={
-    "1/5 Kick", "2/5 Space", "3/5 Answer", "4/5 House", "5/5 Neo Soul"
-};
-static const char *const melody_labels[MELODY_OPTIONS]={
-    "2 bars Echo", "2 bars Lift", "2 bars Reply", "4 bars Echo", "4 bars Lift", "4 bars Reply", "8 bars Echo", "8 bars Lift", "8 bars Reply"
-};
+static const char groove_labels[] = "1/5 Kick\0"
+    "2/5 Space\0"
+    "3/5 Answer\0"
+    "4/5 House\0"
+    "5/5 Neo Soul";
+static const char melody_labels[] = "2 bars Echo\0"
+    "2 bars Lift\0"
+    "2 bars Reply\0"
+    "4 bars Echo\0"
+    "4 bars Lift\0"
+    "4 bars Reply\0"
+    "8 bars Echo\0"
+    "8 bars Lift\0"
+    "8 bars Reply";
 static int groove_mode(void)
 {
     return ui.pick_groove<3 ? RH_KICK+ui.pick_groove : GV_HOUSE+ui.pick_groove-3;
@@ -1780,9 +1784,9 @@ static const char *pump_by_text(int v, char *t)
     num_i(v - PB_T1 + 1, s_cat(t, "T"));
     return t;
 }
-static void kname(knob_t *k, const char *name, const char *const *names, int v, int n)
+static void kname(knob_t *k, const char *name, const char *names, int v, int n)
 {
-    kv(k, name, names[clampi(v, 0, n - 1)], v, 0);
+    kv(k, name, ui_label(names, clampi(v, 0, n - 1)), v, 0);
 }
 static const char *short_name(const char *n)        /* a knob name short enough for the strip */
 {
@@ -1850,7 +1854,7 @@ static int mod_pat_now(void)
     return m ? (m - 1) % NPATT : ui.mod_pat % NPATT;
 }
 static int mod_none(void) { return !pats.scene_mod[cur_scene()]; }   /* the scene's MOD pattern "-": no lanes shown */
-static const char *const LANE_SHAPE_NAME[NLS] = {"step", "ramp", "slow start", "slow end", "smooth"};   /* (LS_*) */
+static const char LANE_SHAPE_NAME[] = "step\0ramp\0slow start\0slow end\0smooth";   /* (LS_*) */
 static int mod_lanes_now(uint8_t *ix) { return mod_none() ? 0 : mod_lanes(pats.lane, mod_pat_now(), ix); }
 /* the step KNOB 4 sets with none held: the one last tapped on the lane picked (-1: none, or the lane or the length
  * changed since) */
@@ -2109,7 +2113,7 @@ static const char *comp_val_text(int comp, int v, char *t)
     case SC_TONALITY: return ui_label(TON_VAL, clampi(v, 0, 9));
     case SC_JUMP:                                    /* "to 13", "to 49": a beat (0..3, then 10..21), or a move */
         if (v >= 4 && v <= 9)
-            return JUMP_MOVE[v - 4];
+            return ui_label(JUMP_MOVE, v - 4);
         num_s((uint32_t)(v < 4 ? v * 4 : (clampi(v, 10, JUMP_LAST) - 6) * 4) + 1u, s_cat(t, "to "));
         return t;
     case SC_SKIP_LOCK: case SC_SKIP_COMP: case SC_SKIP: {   /* "on 4", "not 4", "1st/4" of the cycle */
@@ -2366,7 +2370,7 @@ static const char *fx_label(int trk)
     if (fx_ef(trk) != EF_REVERB)
         return EFX[fx_ef(trk)].name;
     o[0] = 0;
-    s_cat(s_cat(s_cat(o, EFX[EF_REVERB].name), " "), RV_NAME[fx_mode(trk)]);
+    s_cat(s_cat(s_cat(o, EFX[EF_REVERB].name), " "), ui_label(RV_NAME, fx_mode(trk)));
     return o;
 }
 /* an effect's four knobs, 00..99; the delay's time as a note ("1/8D", or what the line plays: "1/4 as 1/8") and its
@@ -2412,7 +2416,7 @@ static void aux_engine_knobs(knob_t *k, int trk)
 {
     const uint8_t *par = proj.trk[trk].par;
     if (trk == AUX_BRAIN) {
-        kname(&k[0], BRAIN_KNOB[0], NOTE_NAME, par[TP_E2], 12);
+        kv(&k[0], BRAIN_KNOB[0], NOTE_NAME[clampi(par[TP_E2], 0, 11)], par[TP_E2], 0);
         kname(&k[1], BRAIN_KNOB[1], BS_NAME, par[TP_E3], NBS);
         kname(&k[2], BRAIN_KNOB[2], LINK_NAME, par[TP_E4], 9);
         kname(&k[3], BRAIN_KNOB[3], ONOFF, par[TP_BSNAP] & 1, 2);
@@ -2584,7 +2588,7 @@ static void route_dest(int d, char *dest)
         char *v = dest;
         *v++ = 'T';
         *v++ = '1' + (d < 10 ? d-2 : live_track(d));
-        s_cat(v, d < 10 ? " Wv" : live_dest[live_control(d)]);
+        s_cat(v, d < 10 ? " Wv" : ui_label(live_dest, live_control(d)));
     }
 }
 
@@ -2635,8 +2639,10 @@ static void page_knobs(knob_t *k)
         return;
     }
     if (rec_settings()) {                            /* REC held: the record settings */
-        static const char *const CIN[NCIN] = {"off", "1 bar", "2 bars", "first note"};
-        static const char *const MODE[4] = {"auto", "overdub", "replace", "extend"};
+        static const char CIN[] = "off\0"
+    "1 bar\0"
+    "2 bars\0first note";
+        static const char MODE[] = "auto\0overdub\0replace\0extend";
         kname(&k[0], "CLICK", METRO_NAME, proj.metronome, 3);
         kname(&k[1], "COUNT", CIN, proj.rsv[0] < NCIN ? proj.rsv[0] : 0, NCIN);
         if (is_seqt(trk))
@@ -2810,7 +2816,7 @@ static void page_knobs(knob_t *k)
         kv(&k[1], "PATTERN", f ? wt : "-", wv_pat(trk), NPATT - 1);
         kname(&k[2], "KEEP", WEAVE_NAME, wv_rule(trk), NWV);
         if (f) {
-            static const char *const PLAYS[2] = {"always", "on WEAVE"};
+            static const char PLAYS[] = "always\0on WEAVE";
             kname(&k[3], "PLAYS", PLAYS, wv_cued(trk), 2);
         }
         break;
@@ -2903,7 +2909,7 @@ static void page_knobs(knob_t *k)
         if (p == P_PLAYERS3 && pl_type(trk) == PL_ARP)   /* KNOB 2: the arp's keys (arp_chords) */
             kv(&k[1], "KEYS", arp_chords(trk) ? "chords" : "notes", arp_chords(trk), 1);
         if (p == P_PLAYERS3 && pl_type(trk) == PL_ARP)
-            kv(&k[2], "RHYTHM", rh_names[arp_rhythm(trk)], arp_rhythm(trk), RH_PULL23-1);
+            kv(&k[2], "RHYTHM", ui_label(rh_names, arp_rhythm(trk)), arp_rhythm(trk), RH_PULL23-1);
         break;
     }
     if (seq.mod_own && mod_view())                   /* MOD VIEW: a knob a MOD lane holds shows the value playing */
@@ -3111,7 +3117,7 @@ static void track_crumb(char *t)
     char *e = s_cat(t, TRACK_NAME[trk]);
     if (!is_aux(trk)) {
         e = s_cat(e, " ");
-        e = s_cat(e, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
+        e = s_cat(e, ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
     }
     if (is_seqt(trk)) {
         e = num_s((uint32_t)cur_pat(trk) + 1u, s_cat(e, ">P"));
@@ -3190,7 +3196,7 @@ static void page_tag(char *t)
         const int ef = par[TP_SLOT[q][SL_EF]] % NEF;
         e = s_cat(s_cat(s_cat(t, st < 0 ? "master" : TRACK_NAME[st]), ">"), EFX[ef].name);
         if (ef == EF_REVERB)
-            s_cat(s_cat(e, ">"), RV_NAME[par[TP_SLOT[q][SL_X1]] % NRV]);
+            s_cat(s_cat(e, ">"), ui_label(RV_NAME, par[TP_SLOT[q][SL_X1]] % NRV));
         break;
     }
     case P_MASTER: case P_MFILT: case P_MASTER3: case P_GLFO: case P_SETUP: case P_VOICES: case P_STATUS:
@@ -3218,9 +3224,7 @@ typedef struct {
 static void harmony_name(char *text, uint8_t v);
 static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
 {
-    static const char *const roman[] = {
-        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
-    };
+    static const char roman[] = "I\0II\0III\0IV\0V\0VI\0VII\0VIII\0IX\0X\0XI\0XII";
     const int track = inst_trk();
     const uint32_t flags = plat_lock();
     const int key = seq.brain_key % 12, scale = seq.brain_scale % NBS;
@@ -3231,11 +3235,11 @@ static __attribute__((noinline)) void brain_steps_head(brain_steps_head_t *head)
     plat_unlock(flags);
     const int degrees = __builtin_popcount((unsigned)BRAIN_SCALE[scale]);
     const int mode = source || is_drum(track) ? BM_NO : proj.trk[track].par[TP_BRAIN] % NBM;
-    char *end = s_cat(s_cat(s_cat(head->harmony, NOTE_NAME[key]), " "), BS_NAME[scale]);
+    char *end = s_cat(s_cat(s_cat(head->harmony, NOTE_NAME[key]), " "), ui_label(BS_NAME, scale));
     if (live>=0) harmony_name(s_cat(end,"   "),live);
     else {
         char *numeral = s_cat(end, "   ");
-        end = s_cat(numeral, roman[(degree % degrees + degrees) % degrees]);
+        end = s_cat(numeral, ui_label(roman, (degree % degrees + degrees) % degrees));
         unsigned thirds = 0;
         const unsigned bass = chord & 0xFFu;
         for (uint32_t tones = chord >> 8; tones; tones >>= 8) {
@@ -3860,7 +3864,7 @@ static void proj_slot_text(int slot, char *t)     /* "Proj 2", "Proj 3 (open)", 
 #include "kits.h"
 #define NFKITS (1 + NGKITS)
 #define NKITS (NFKITS + NUSER_KITS)
-static const char *kit_name(int k) { return k == 0 ? "Loom" : GKIT_NAME[k - 1]; }
+static const char *kit_name(int k) { return k == 0 ? "Loom" : ui_label(GKIT_NAME, k - 1); }
 static void kit_label(int k, char *t)              /* "Loom", "K2 deep", "K3 (empty)" */
 {
     if (k < NFKITS) {
@@ -4022,7 +4026,7 @@ static void list_menv(int e)                     /* mod envelope e's rows: TARGE
  * (GLIDE / STEP; its target: TRACK, PAGE and KNOB, ALGORITHM moves the lane there at once, its steps and values kept;
  * LEARN: the next knob turned by hand; REMOVE, CLEAR), "new lane" (TRACK, PAGE and KNOB: ALGORITHM; ADD LANE; LEARN:
  * the next knob turned by hand). The scene's MOD pattern "-": a note */
-static const char *const MOD_ROW[NMODL] = {"LANE 1", "LANE 2", "LANE 3", "LANE 4", "LANE 5", "LANE 6", "LANE 7", "LANE 8"};
+static const char MOD_ROW[] = "LANE 1\0LANE 2\0LANE 3\0LANE 4\0LANE 5\0LANE 6\0LANE 7\0LANE 8";
 static void list_mod_target(int tg, int p, int ida)   /* TRACK, PAGE, KNOB of target (tg, p): ids ida, + 1, + 2 */
 {
     char t[24];
@@ -4035,7 +4039,7 @@ static void list_mod_target(int tg, int p, int ida)   /* TRACK, PAGE, KNOB of ta
         char tr[8 + 12 + NAME_LEN];
         char *e = s_cat(tr, tg == MODT_MST ? "master" : TRACK_NAME[tg]);
         if (tg < NTRK) {
-            const char *eg = EG_NAME[proj.trk[tg].par[TP_ENGINE] % NENGINE], *nm = proj.trk[tg].name;
+            const char *eg = ui_label(EG_NAME, proj.trk[tg].par[TP_ENGINE] % NENGINE), *nm = proj.trk[tg].name;
             const int own = nm[0] && !s_eq(nm, eg);
             e = s_cat(s_cat(e, " "), LARGE && own ? nm : eg);   /* (large type: room for the sound's name alone) */
             if (own && !LARGE)
@@ -4066,8 +4070,8 @@ static void list_mod(void)
         list_add("NO LANES YET", "add one below", LK_NOTE, 0);
     for (int i = 0; i < n; i++) {                    /* "T2 cutoff, glide" */
         mod_tgt_name(lane_mod_tgt(&pats.lane[ix[i]]), pats.lane[ix[i]].param, t);
-        s_cat(s_cat(t + s_len(t), ", "), LANE_SHAPE_NAME[lane_shape(&pats.lane[ix[i]])]);
-        list_add(MOD_ROW[i], t, LK_ACTION, A_MOD_LANE);
+        s_cat(s_cat(t + s_len(t), ", "), ui_label(LANE_SHAPE_NAME, lane_shape(&pats.lane[ix[i]])));
+        list_add(ui_label(MOD_ROW, i), t, LK_ACTION, A_MOD_LANE);
     }
     if (l >= 0) {                                    /* "this lane: 2, T2 cutoff" (the heads' face has no middle dot) */
         const lane_t *L = &pats.lane[l];
@@ -4075,7 +4079,7 @@ static void list_mod(void)
         mod_tgt_name(lane_mod_tgt(L), L->param,
                      s_cat(num_s((uint32_t)ui.mod_lane % NMODL + 1u, s_cat(th, "lane ")), ", "));
         list_head(th);
-        list_pick(A_MOD_KIND, LANE_SHAPE_NAME[lane_shape(L)]);
+        list_pick(A_MOD_KIND, ui_label(LANE_SHAPE_NAME, lane_shape(L)));
         list_mod_target(lane_mod_tgt(L), L->param, A_MOD_TTRK);
         list_act(A_MOD_TLEARN, ui.mod_learn == 2 ? "turn a knob" : "from a knob");
         list_act0(A_MOD_REMOVE);
@@ -4132,10 +4136,10 @@ static void list_steps(int trk)
     }
     list_act0(A_DOUBLE);
     if (trk < NTRK) {
-        list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
-        list_pick(A_GROOVE, groove_labels[ui.pick_groove]);
+        list_pick(A_RHYTHM, ui_label(rh_names, ui.pick_rhythm+1));
+        list_pick(A_GROOVE, ui_label(groove_labels, ui.pick_groove));
         if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE)
-            list_pick(A_MELODY, melody_labels[ui.pick_melody]);
+            list_pick(A_MELODY, ui_label(melody_labels, ui.pick_melody));
     }
     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
     list_head(bar_t);
@@ -4217,7 +4221,7 @@ static void list_sound(int trk)
         const int k = ui.dsound % DL_NSOUND;
         list_head(DL_SOUND_NAME[k]);
         list_sample_row(trk);                      /* (the drum's sample, on the sample model) */
-        list_pick(A_PLAYMODE, PM_NAME[proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM]);
+        list_pick(A_PLAYMODE, ui_label(PM_NAME, proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM));
         list_add(action_name(A_COPY_SOUND), 0, LK_ACTION, A_COPY_KEY);
         if (key_clip && key_clip - 1 < NTRK && is_drum(key_clip - 1) && (key_clip - 1 != trk || key_clip_k != k)) {
             char *e = s_cat(key_t, "from ");
@@ -4233,7 +4237,7 @@ static void list_sound(int trk)
         list_head("kit");
         kit_label(ui.pick_kit % NKITS, kit_t);
         list_pick(A_KIT, kit_t);
-        list_pick(A_ENGINE, EG_NAME[ui.pick_engine % NENGINE]);
+        list_pick(A_ENGINE, ui_label(EG_NAME, ui.pick_engine % NENGINE));
         kit_label(NFKITS + ui.pick_kslot % NUSER_KITS, slot_t);
         list_pick(A_SAVE_KIT, slot_t);
         list_add("RANDOMIZE KIT", 0, LK_ACTION, A_SCRAMBLE);
@@ -4243,12 +4247,12 @@ static void list_sound(int trk)
         list_midi_out(trk);
     } else if (!is_aux(trk)) {
         list_head("sound");                          /* (the engine first: it decides the presets, and a sample) */
-        list_pick(A_ENGINE, EG_NAME[ui.pick_engine % NENGINE]);
+        list_pick(A_ENGINE, ui_label(EG_NAME, ui.pick_engine % NENGINE));
         if (NPRESETS > 0)
             list_pick(A_PRESET, factory_name(&PRESETS[ui.pick_preset % NPRESETS]));
         list_sample_row(trk);
         if (proj.trk[trk].par[TP_ENGINE] == EG_SLICE)   /* (one-shot or gated: synth.h TP_SLGATED) */
-            list_pick(A_PLAYMODE, PM_NAME[proj.trk[trk].par[TP_SLGATED] ? PM_GATED : PM_ONESHOT]);
+            list_pick(A_PLAYMODE, ui_label(PM_NAME, proj.trk[trk].par[TP_SLGATED] ? PM_GATED : PM_ONESHOT));
         list_head("edit");                           /* (what is done to the sound, apart from what it is) */
         {                                            /* "U3 BASS 2", "U4 (empty)": as the kits' */
             int u = ui.pick_slot % NUSER_PRESETS;
@@ -4546,10 +4550,10 @@ static void list_build(void)
                                                       * all four pages */
             fq = TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE);
             fi = tp_info_par(fq, proj.trk[trk].par);
-            list_add("SOUND FILTER", fi->names[proj.trk[trk].par[fq] % (fi->hi + 1u)], LK_PICK, A_FTYPE);
+            list_add("SOUND FILTER", tp_name(fi, proj.trk[trk].par[fq] % (fi->hi + 1u)), LK_PICK, A_FTYPE);
             list_pick(A_KIT_FILTER, proj.trk[trk].par[TP_FTYPE] == FT_DYNAMIC ? "on" : "off");
         } else
-            list_pick(A_FTYPE, fi->names[proj.trk[trk].par[fq] % (fi->hi + 1u)]);
+            list_pick(A_FTYPE, tp_name(fi, proj.trk[trk].par[fq] % (fi->hi + 1u)));
     } else if (sl_page()) {
         sl_t v;
         char at[12], from[4];
@@ -5327,7 +5331,7 @@ static void steps_head(int trk, char *nm, char *t)
             nm[i] = proj.trk[trk].name[i];
         nm[NAME_LEN] = 0;
         if (!nm[0])
-            s_cat(nm, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
+            s_cat(nm, ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
         if (is_drum(trk)) {
             e = s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
             if (shown_own(trk))                       /* (its own length) */
@@ -5377,9 +5381,7 @@ static __attribute__((noinline)) void draw_step_bar_tabs(int len, int playing_ba
 static void draw_drum_grid(int trk)
 {
     static const loom_font_t small = {9, 1, 32, 126, 8, 7, 0, 0};
-    static const char *const compact_name[NDRUM] = {
-        "KICK", "SNRE", "HAT", "OPEN", "CLAP", "LTOM", "HTOM", "CONG", "SHKR", "STR", "FM",
-    };
+    static const char compact_name[] = "KICK\0SNRE\0HAT\0OPEN\0CLAP\0LTOM\0HTOM\0CONG\0SHKR\0STR\0FM";
     static uint32_t sounds;
     const tpat_t *tp = tpat(trk);
     const int first = ui.bar * 16;
@@ -5451,7 +5453,7 @@ static void draw_drum_grid(int trk)
         kit_icon(drum, zoom == 2 ? 11 : 7, y+(rh-1)/2, zoom, drum == sound ? K_NOW : K_TEXT);
         int label = zoom == 2 ? 23 : 15;
         text_fit(label, rh >= 12 ? cap_y(y, rh, font) : y + (rh - 8) / 2, font,
-                 rh >= 12 && text_w(font, DL_SOUND_NAME[drum]) <= x0-label-3 ? DL_SOUND_NAME[drum] : compact_name[drum], x0 - label - 3, drum == sound ? K_SEL : K_DIM);
+                 rh >= 12 && text_w(font, DL_SOUND_NAME[drum]) <= x0-label-3 ? DL_SOUND_NAME[drum] : ui_label(compact_name, drum), x0 - label - 3, drum == sound ? K_SEL : K_DIM);
         for (int col = 0; col < 16 && first + col < len; col++) {
             const int x = x0 + col * cw;
             const int hit = masks[col] >> drum & 1u;
@@ -5690,10 +5692,10 @@ static void draw_steps_as(void)
             if (t[0]) nm[0] = 0;
             if (!step_write && ui.nrem && text_w(&FONT_XS,t)<42) {
                 nm[0] = 0;
-                s_cat(s_cat(s_cat(s_cat(t,"   "),NOTE_NAME[seq.brain_key%12])," "),BS_NAME[seq.brain_scale%NBS]);
+                s_cat(s_cat(s_cat(s_cat(t,"   "),NOTE_NAME[seq.brain_key%12])," "),ui_label(BS_NAME, seq.brain_scale%NBS));
             } else if (!step_write && !ui.nrem) {
                 nm[0] = 0;
-                s_cat(s_cat(s_cat(t,NOTE_NAME[seq.brain_key%12])," "),BS_NAME[seq.brain_scale%NBS]);
+                s_cat(s_cat(s_cat(t,NOTE_NAME[seq.brain_key%12])," "),ui_label(BS_NAME, seq.brain_scale%NBS));
             }
         }
         if (nm[0])
@@ -5760,9 +5762,8 @@ static void draw_steps_as(void)
             } else if (trk == AUX_PUNCH) {
                 int fx = st->note[0] - 1;
                 /* the effect in capitals (no descender to meet the line under it), three letters, over its group */
-                static const char *const PX_CELL[NPUNCH] = {"MUT", "STU", "REP", "ECH", "BLD", "FLR", "JMB", "WBL",
-                                                            "PAN", "OCT", "CHP", "RNG"};
-                const char *a = PX_VALID(fx) ? PX_CELL[(fx & 15) % NPUNCH] : "?", *b = PX_VALID(fx) && fx >= PX_MEL ? "mel" : "drm";
+                static const char PX_CELL[] = "MUT\0STU\0REP\0ECH\0BLD\0FLR\0JMB\0WBL\0PAN\0OCT\0CHP\0RNG";
+                const char *a = PX_VALID(fx) ? ui_label(PX_CELL, (fx & 15) % NPUNCH) : "?", *b = PX_VALID(fx) && fx >= PX_MEL ? "mel" : "drm";
                 text_c(x + ST_MID, y + ST_L1, st_font(a), a, fg);
                 text_c(x + ST_MID, y + ST_L2, st_font(b), b, dim);
             } else {                                 /* notes: two lines, each one name (they never fit two a line) */
@@ -7055,7 +7056,7 @@ static void draw_engine(void)
     h = hash_s(h, proj.trk[trk].name);
     if (!begin_main(h))
         return;
-    const int32_t nx = page_text(10, 2, EG_NAME[eg], TX_B | INK_TEXT);
+    const int32_t nx = page_text(10, 2, ui_label(EG_NAME, eg), TX_B | INK_TEXT);
     if (eg == EG_KNIT) {                             /* the page's oscillator: osc 1, or osc 2's tuning */
         char t[24], *e = t;
         int st = clampi((int)p[TP_X1] - 64, -24, 24), ct = (int)p[TP_O2FINE] - 64;
@@ -7075,7 +7076,7 @@ static void draw_engine(void)
         page_text(50, 6, t, TX_S | INK_DIM);
     }
     if (eg == EG_TARTAN)                             /* its chord */
-        page_text(LY(56, nx + 8), 6, tp_info(TP_E1, EG_TARTAN)->names[p[TP_E1] % TT_NCHORD], TX_S | INK_DIM);
+        page_text(LY(56, nx + 8), 6, tp_name(tp_info(TP_E1, EG_TARTAN), p[TP_E1] % TT_NCHORD), TX_S | INK_DIM);
     if (eg == EG_LACE) {                             /* what sets it ringing */
         static const char *const EX[3] = {"struck", "blown", "bowed"};
         page_text(50, 6, EX[p[TP_X1] % 3], TX_S | INK_DIM);
@@ -7181,7 +7182,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
     char t[48], *e;
     int32_t cy;                                      /* the chips' row */
     e = s_cat(s_cat(t, NOTE_NAME[key]), " ");
-    s_cat(e, BS_NAME[sc]);
+    s_cat(e, ui_label(BS_NAME, sc));
     page_text(12, cap_y(0, 26, &FONT_B), t, TX_B | INK_TEXT);
     if (ui.page == P_PLAY) {
         page_text(12, 28, "press black keys 1 to 8 to route tracks", TX_FXS | INK_DIM);
@@ -7206,8 +7207,8 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
         {   /* under the degree: a link, and the active chord's tones (what harmony plays) left of it */
             int32_t r = 230;
             if (p[TP_E4]) {
-                page_text(r, 30, LINK_NAME[p[TP_E4] % 9], TX_XS | INK_DIM | TX_RIGHT);
-                r -= text_w(&FONT_XS, LINK_NAME[p[TP_E4] % 9]) + 4;
+                page_text(r, 30, ui_label(LINK_NAME, p[TP_E4] % 9), TX_XS | INK_DIM | TX_RIGHT);
+                r -= text_w(&FONT_XS, ui_label(LINK_NAME, p[TP_E4] % 9)) + 4;
                 page_text(r, 30, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
                 r -= text_w(&FONT_XS, "keys to") + 8;
             }
@@ -7257,7 +7258,7 @@ static void draw_brain(void)
         return;
     }
     e = s_cat(s_cat(t, NOTE_NAME[key]), " ");
-    s_cat(e, BS_NAME[sc]);
+    s_cat(e, ui_label(BS_NAME, sc));
     page_text(12, 4, t, TX_L | INK_TEXT);
     if (src) {
         s_cat(s_cat(t, "chords from "), TRACK_NAME[src - 1]);
@@ -7284,7 +7285,7 @@ static void draw_brain(void)
         }
         if (p[TP_E4]) {                      /* top right, under "chords from" when that shows */
             int32_t ky = src ? 20 : 6;
-            page_text(230, ky, LINK_NAME[p[TP_E4] % 9], TX_XS | INK_DIM | TX_RIGHT), page_text(230 - text_w(&FONT_XS, LINK_NAME[p[TP_E4] % 9]) - 4, ky, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
+            page_text(230, ky, ui_label(LINK_NAME, p[TP_E4] % 9), TX_XS | INK_DIM | TX_RIGHT), page_text(230 - text_w(&FONT_XS, ui_label(LINK_NAME, p[TP_E4] % 9)) - 4, ky, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
         }
     }
     cv_text(12, 70, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
@@ -7358,9 +7359,9 @@ static void draw_play(void)
                     : p[TP_VMODE] % 4 == VM_RETRIG ? "one voice, each note from silence" : "one voice, held keys glide";
     int32_t ty;
     if (LARGE)                                       /* (large type: the line on the title's, right) */
-        ty = title_sub(tp_info_par(TP_VMODE, p)->names[p[TP_VMODE] % 4], sub, K_DIM);
+        ty = title_sub(tp_name(tp_info_par(TP_VMODE, p), p[TP_VMODE] % 4), sub, K_DIM);
     else {
-        page_text(12, 6, tp_info_par(TP_VMODE, p)->names[p[TP_VMODE] % 4], TX_B | INK_TEXT);
+        page_text(12, 6, tp_name(tp_info_par(TP_VMODE, p), p[TP_VMODE] % 4), TX_B | INK_TEXT);
         page_text(12, 26, sub, TX_FXS | INK_DIM);
         ty = 0;
     }
@@ -7842,7 +7843,7 @@ static void draw_key_filter(void)
                ((float)p[DP_FENV] - 64.0f) * (6.0f / 64.0f) * 22.0f, p[DP_FENV] != 64);
     rect_faint(fc, y0, 1, hh);
     {
-        char *e = s_cat(s_cat(s_cat(t, DL_SOUND_NAME[key]), ": "), tp_info_par(TP_DRUM(key, DP_FTYPE), proj.trk[trk].par)->names[ft]);
+        char *e = s_cat(s_cat(s_cat(t, DL_SOUND_NAME[key]), ": "), tp_name(tp_info_par(TP_DRUM(key, DP_FTYPE), proj.trk[trk].par), ft));
         if (p[DP_DRIVE])
             e = s_cat(e, ", driven");
         if (p[DP_FENV] != 64)
@@ -7991,7 +7992,7 @@ static void draw_filter(void)
     filt_paint(x0, y0, w, hh, fm, 0.7f + (float)res * 6.0f / 127.0f, ft == FT_HP12, ft == FT_BP12,
                ft == FT_LP24 || ft == FT_LADDER, 0.0f, 0);
     rect_faint(fc, y0, 1, hh);
-    page_text(x0, y0 + hh + 3, tp_info_par(TP_FTYPE, p)->names[ft], TX_XS | INK_DIM);
+    page_text(x0, y0 + hh + 3, tp_name(tp_info_par(TP_FTYPE, p), ft), TX_XS | INK_DIM);
     page_text(x0 + w, y0 + hh + 3, is_acid(trk) ? "" : p[TP_KTRK] ? "key tracking on" : "", TX_XS | INK_DIM | TX_RIGHT);
     main_blit();
 }
@@ -8062,7 +8063,7 @@ static void draw_slot(int pg)
         page_text(12, LY(40, 62), ui_label(ABOUT, ef), TX_XS | INK_DIM);
     else {                                           /* "Reverb · hall": its type under its name */
         cv_round(12, 36 + FONT_B.h / 2, 4, 4, 2, K_DIM);
-        page_text(20, 36, RV_NAME[p[TP_SLOT[q][SL_X1]] % NRV], TX_B | INK_TEXT);
+        page_text(20, 36, ui_label(RV_NAME, p[TP_SLOT[q][SL_X1]] % NRV), TX_B | INK_TEXT);
     }
     if (mst)
         s_cat(t, "on the whole mix");
@@ -8339,7 +8340,7 @@ static void draw_lfo(void)
         s_cat(e, num);
         page_text(x0, y0 + hh + 3, t, TX_XS | INK_DIM);
     } else if (lt)
-        page_text(x0, y0 + hh + 3, tp_info_par(TP_LTYPE, p)->names[lt], TX_XS | INK_DIM);
+        page_text(x0, y0 + hh + 3, tp_name(tp_info_par(TP_LTYPE, p), lt), TX_XS | INK_DIM);
     main_blit();
 }
 #define BLACK_KEY(n) ((0x54Au >> ((n) % 12)) & 1)          /* C# D# F# G# A#: a black key's semitones */
@@ -8367,7 +8368,7 @@ static void draw_players(void)
         main_blit();
         return;
     }
-    int32_t ty = title_sub(tp_info_par(TP_PLAYER, proj.trk[trk].par)->names[pl],
+    int32_t ty = title_sub(tp_name(tp_info_par(TP_PLAYER, proj.trk[trk].par), pl),
                            pr->grip_mode && pl<=PL_STRUM ? "one key plays a chord" : pl == PL_OFF ? "keys play normally" : pl == PL_ARP ? arp_chords(trk) ? "each key adds its chord's notes" : "held notes play one after another"
                            : pl == PL_STRUM ? "one key plays, more set chord"
                            : pl == PL_RAND ? "plays notes from the pool at random" : "each note holds until the next", K_DIM);
@@ -8600,7 +8601,14 @@ static void draw_mix(void)
 {
     static float m_db[NALLTRK], m_hold[NALLTRK];
     static uint32_t m_hold_ms[NALLTRK], m_last;
-    static const char *const SHORT_NM[NALLTRK] = {"1", "2", "3", "4", "5", "6", "7", "8", "CO", "TH", "F1", "F2", "WV"};
+    static const char SHORT_NM[] = "1\0"
+    "2\0"
+    "3\0"
+    "4\0"
+    "5\0"
+    "6\0"
+    "7\0"
+    "8\0CO\0TH\0F1\0F2\0WV";
     static const int8_t COL[NALLTRK] = {0, 1, 2, 3, 4, 5, 6, 7, -1, -1, 8, 9, -1};   /* the strips' places (the conductor and the
                                                                               * throws make no sound: none) */
     uint32_t now = plat_ms(), dt = now - m_last;
@@ -8658,7 +8666,7 @@ static void draw_mix(void)
         } else if (t < NTRK && proj.mixm[t] == MIX_WET)
             text_c(x + 7, 94, &FONT_XS, "W", trk_ink(t));
         else
-            text_c(x + 7, 94, &FONT_XS, SHORT_NM[t], t == sel ? K_TEXT : muted || !sound ? K_FAINT : K_DIM);
+            text_c(x + 7, 94, &FONT_XS, ui_label(SHORT_NM, t), t == sel ? K_TEXT : muted || !sound ? K_FAINT : K_DIM);
         if (muted)                               /* the scene's (note) mute: a dim row and a bar */
             rect_faint(x + 2, 104, 10, 2);
         if (t == sel)
@@ -8821,7 +8829,7 @@ static void draw_glfo(void)
             pen_to(&pn, (float)x0 + ph * (float)w, (float)cy - v * (float)(24 - up / 4), K_NOW);
         }
         cv_round(x0 + w + 4, cy - now - 3, 6, 6, 3, K_TEXT);   /* (where it is now, at the right) */
-        s_cat(s_cat(t, "moves "), GLFO_DEST[g[TP_LDEST] % NGD]);
+        s_cat(s_cat(t, "moves "), ui_label(GLFO_DEST, g[TP_LDEST] % NGD));
         page_text(16, 72 - up, t, TX_FXS | INK_DIM);
         {                                         /* (on a kit: the sound it moves) */
             int ks = g[TP_P1];
@@ -9026,7 +9034,7 @@ static void draw_weave(void)
     s_cat(s_cat(s_cat(t, bn), " woven into "), an);   /* "T1 P3 woven into T2 P1": T2 changes, T1 plays as it was */
     if (!LARGE)                                      /* (large type: the header and the knobs say it) */
         page_text(8, 2, t, TX_B | INK_TEXT);
-    e = s_cat(s_cat(t, "by "), WEAVE_NAME[r]);
+    e = s_cat(s_cat(t, "by "), ui_label(WEAVE_NAME, r));
     e = s_cat(e, ": ");
     if (r == WV_BARS || r == WV_STEPS) {             /* in words, with their names */
         e = s_cat(s_cat(e, r == WV_BARS ? "a bar of " : "a step of "), an);
@@ -9084,7 +9092,7 @@ static void draw_weave_play(void)
                 trk_pat(s_cat(wt, "+"), f - 1, wv_pat(t));
             text_c(x + 21, LY(y + 18, y + 17), F_CAP, wt, lit ? K_BG : K_DIM);
             if (!LARGE)
-                text_c(x + 21, y + 29, &FONT_XS, WEAVE_NAME[wv_rule(t)], lit ? K_BG : K_DIM);
+                text_c(x + 21, y + 29, &FONT_XS, ui_label(WEAVE_NAME, wv_rule(t)), lit ? K_BG : K_DIM);
             any = 1;
         } else
             page_text(x + 21, LY(y + 22, y + 16), "-", TX_FXS | INK_FAINT | TX_CENTER);
@@ -9206,7 +9214,7 @@ static void draw_mod(void)
         mod_tgt_name(tg, L->param, t);
         cv_text(gx, 0, LY(&FONT_S, &LFONT_S), t, ink);
         e = num_s((uint32_t)ui.mod_lane % NMODL + 1u, t);
-        e = s_cat(s_cat(s_cat(num_s((uint32_t)n, s_cat(e, "/")), " "), LANE_SHAPE_NAME[lane_shape(L)]), ", ");
+        e = s_cat(s_cat(s_cat(num_s((uint32_t)n, s_cat(e, "/")), " "), ui_label(LANE_SHAPE_NAME, lane_shape(L))), ", ");
         mod_len_text(len * six, e);
         page_text(gx + gw, LY(2, 0), t, TX_FXS | INK_DIM | TX_RIGHT);
     }
@@ -9269,7 +9277,7 @@ static void draw_mod(void)
             s_cat(e, mp->scale == TS_1 ? "a sixteenth each" : mp->scale == TS_2 ? "an eighth each"
                      : mp->scale == TS_4 ? "a beat each" : "a bar each");
         else
-            s_cat(s_cat(e, TS_NAME[mp->scale % NTS]), " sixteenths each");
+            s_cat(s_cat(e, ui_label(TS_NAME, mp->scale % NTS)), " sixteenths each");
         page_text(gx, fy, t, TX_FXS | INK_DIM);
         for (int b = 0; b < (len + 15) / 16; b++)
             cv_round(gx + gw - 4 * 12 + b * 12, fy + 3, 9, 7, 2,

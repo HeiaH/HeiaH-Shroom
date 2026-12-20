@@ -77,7 +77,7 @@ WEB_EXPORT const char *loom_x_trk_name(int t)    /* track t's engine and sound, 
     if (t < 0 || t >= NTRK)
         return x_nm;
     e = proj.trk[t].par[TP_ENGINE];
-    for (const char *q = e < NENGINE ? EG_NAME[e] : ""; *q && n < NAME_LEN; q++)
+    for (const char *q = e < NENGINE ? ui_label(EG_NAME, e) : ""; *q && n < NAME_LEN; q++)
         x_nm[n++] = *q;
     x_nm[n] = 0;
     if (strncmp(proj.trk[t].name, x_nm, NAME_LEN) == 0)   /* (a sound named for its engine: once) */

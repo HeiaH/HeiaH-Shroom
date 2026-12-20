@@ -154,7 +154,7 @@ static void harmony_key(int w,int black)
             proj.hm_out=(uint8_t)(proj.hm_out==black+1?0:black+1);
             harmony_publish();
             mark_dirty();
-            say("CHORD OUT",LINK_NAME[seq.hm.out]);
+            say("CHORD OUT",ui_label(LINK_NAME, seq.hm.out));
         } else {
             /* B9/B10/B11 select V, ii V or substitute. Repeat for major/minor. */
             int first=HM_BRIDGE+2*(black-7);

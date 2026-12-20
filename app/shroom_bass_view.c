@@ -50,7 +50,7 @@ static void draw_bass(void)
     if (ui.sig[1]==h) return;
     ui.sig[1]=h;
     uint16_t accent=cap_ink[bass.preview ? 1 : 3];
-    const char *value[]={role_title[bass.role],number,
+    const char *value[]={ui_label(role_title, bass.role),number,
         kit ? "-" : !bass.shape ? "Auto" : acid ? (bass.shape==1 ? "Fast" : "Slow") :
         bass.role!=ROLE_BASS ? (bass.shape==1 ? "Poly" : "Mono") : bass.shape==1 ? "Snap" : "Slide",
         bass.preview ? "B" : "A"};
@@ -60,7 +60,7 @@ static void draw_bass(void)
         home_glyph(role_glyph[bass.role],6,5,3,accent);
         cv_text(34,2,&FONT_S,bass.engine ? "ENGINE" : "ROLE",K_TEXT);
         cv_text(107,2,&FONT_S,TRACK_NAME[t],accent);
-        text_r(234,3,&FONT_XS,EG_NAME[bass.preview ? engine : proj.trk[t].par[TP_ENGINE]%NENGINE],K_DIM);
+        text_r(234,3,&FONT_XS,ui_label(EG_NAME, bass.preview ? engine : proj.trk[t].par[TP_ENGINE]%NENGINE),K_DIM);
         cv_round(4,32,232,42,6,K_PANEL);
         text_fit(12,36,&FONT_L,bass.preview ? candidate : original[0] ? original : "Original",213,accent);
         /* Show B even while listening to A. */

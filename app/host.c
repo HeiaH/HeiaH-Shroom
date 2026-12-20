@@ -1771,8 +1771,8 @@ static int value_of(int t, int p, const char *s)   /* a number, a name of the va
     const tp_info_t *in = t < NTRK || t == AUX_FX1 || t == AUX_FX2 ? tp_info_par(p, proj.trk[t].par) : 0;
     if (in && in->kind == PK_NAMES && in->names)
         for (int k = in->lo; k <= in->hi; k++)
-            if (in->names[k] && (ieq(s, in->names[k]) ||   /* (a reverb's SPU mode: "hall" or "PSX hall") */
-                                 (!strncmp(in->names[k], "PSX ", 4) && ieq(s, in->names[k] + 4))))
+            if (tp_name(in, k) && (ieq(s, tp_name(in, k)) ||   /* (a reverb's SPU mode: "hall" or "PSX hall") */
+                                 (!strncmp(tp_name(in, k), "PSX ", 4) && ieq(s, tp_name(in, k) + 4))))
                 return k;
     if (s[0] == 'u' && isnum(s + 1))
         return smp_factory() + atoi(s + 1) - 1;
@@ -1800,8 +1800,8 @@ static void fx_old_knob(int t, int k, const char *val)
     int w = dl ? p[TP_S1X2] : 127, wob = dl ? p[TP_S1X3] : 0, smr = dl ? p[TP_S1X4] : 0, lev = p[TP_CMIX], v = -1;
     if (k == TP_ENGINE)
         for (int i = 0; i < NFXPICK && v < 0; i++)
-            if (ieq(val, i < FXT_REVERB ? FXN[i] : RV_NAME[i - FXT_REVERB]) ||   /* (an SPU mode: "hall" or "PSX hall") */
-                (i >= FXT_REVERB && !strncmp(RV_NAME[i - FXT_REVERB], "PSX ", 4) && ieq(val, RV_NAME[i - FXT_REVERB] + 4)))
+            if (ieq(val, i < FXT_REVERB ? FXN[i] : ui_label(RV_NAME, i - FXT_REVERB)) ||   /* (an SPU mode: "hall" or "PSX hall") */
+                (i >= FXT_REVERB && !strncmp(ui_label(RV_NAME, i - FXT_REVERB), "PSX ", 4) && ieq(val, ui_label(RV_NAME, i - FXT_REVERB) + 4)))
                 v = i;
     if (v < 0 && !isnum(val))
         host_die("no value", val);
@@ -2154,7 +2154,7 @@ static int song_cmd(const char *cmd)
             if (p == TP_ENGINE) {                /* (the engines by name) */
                 fprintf(f, "%s\"%s\": [", t++ ? ", " : "", NM[k]);
                 for (int e = 0; e < NENGINE; e++)
-                    fprintf(f, "%s\"%s\"", e ? ", " : "", EG_NAME[e]);
+                    fprintf(f, "%s\"%s\"", e ? ", " : "", ui_label(EG_NAME, e));
                 fprintf(f, "]");
                 continue;
             }
@@ -2162,7 +2162,7 @@ static int song_cmd(const char *cmd)
                 continue;
             fprintf(f, "%s\"%s\": [", t++ ? ", " : "", NM[k]);
             for (int v = 0; v <= in->hi; v++)
-                fprintf(f, "%s\"%s\"", v ? ", " : "", v >= in->lo && in->names[v] ? in->names[v] : "");
+                fprintf(f, "%s\"%s\"", v ? ", " : "", v >= in->lo && tp_name(in, v) ? tp_name(in, v) : "");
             fprintf(f, "]");
         }
         fprintf(f, "}}\n");
@@ -2209,7 +2209,7 @@ static int song_cmd(const char *cmd)
             fprintf(f, "%s\"%s\"", k ? ", " : "", DL_SOUND_NAME[k]);
         fprintf(f, "],\n \"models\": [");
         for (int m = 0; m < NDM; m++) {
-            fprintf(f, "%s\n  {\"name\": \"%s\", \"knobs\": [", m ? "," : "", DM_NAME[m]);
+            fprintf(f, "%s\n  {\"name\": \"%s\", \"knobs\": [", m ? "," : "", ui_label(DM_NAME, m));
             for (int j = 0; j < 4; j++) {
                 const char *name = dm_knob_name(m, j);
                 fprintf(f, "%s\"%s\"", j ? ", " : "", name ? name : "");
@@ -2282,7 +2282,7 @@ static int song_cmd(const char *cmd)
         }
         if (pick < 0 && n > 3) {
             for (k = 0; k < NENGINE; k++)
-                if (ieq(w[3], EG_NAME[k]))
+                if (ieq(w[3], ui_label(EG_NAME, k)))
                     pick = preset_first(k);
             if (pick >= 0)
                 printf("demo: no preset \"%s\": %s's first, \"%s\"\n", w[2], w[3], factory_name(&PRESETS[pick]));
@@ -2651,7 +2651,7 @@ static int song_cmd(const char *cmd)
         mst_override();
         run_ms(1);
     } else if (!strcmp(cmd, "groove")) {
-        for (k = 0; k < NGROOVE && !ieq(w[1], GR_NAME[k]); k++)
+        for (k = 0; k < NGROOVE && !ieq(w[1], ui_label(GR_NAME, k)); k++)
             ;
         if (k == NGROOVE)
             host_die("no groove", w[1]);

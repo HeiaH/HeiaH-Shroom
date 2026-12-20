@@ -281,7 +281,7 @@ int main(void)
             db = dbfs(h.peak);
             kpk[s] = db;
             snprintf(name, sizeof name, "  %-7s %-7s %6.1f dBFS %6.1f rms  %5.2f s  %5.2f s", DL_SOUND_NAME[s],
-                     DM_NAME[DL_DEFAULT_KIT[s][0]], (double)db, (double)dbfs(h.rms), (double)h.t60, (double)h.tend);
+                     ui_label(DM_NAME, DL_DEFAULT_KIT[s][0]), (double)db, (double)dbfs(h.rms), (double)h.t60, (double)h.tend);
             check(name, !nan_seen && db >= -20.0f && db <= 0.0f && h.tend > 0.0f && h.t60 < 4.0f);
         }
         {
@@ -403,18 +403,18 @@ int main(void)
                                                                                        : -26.0f) || d2 > 1.0f) {
                                                        /* (the sample's start at 99 %: its tail, faded to silence; a
                                                         * 909 cymbal's shortest decay, 9W9's 15 / 20 ms tick) */
-                    printf("  %s %s=%d: %.1f dBFS, nan %d\n", DM_NAME[m], knob_name(m, k), e, (double)d2, nan_seen);
+                    printf("  %s %s=%d: %.1f dBFS, nan %d\n", ui_label(DM_NAME, m), knob_name(m, k), e, (double)d2, nan_seen);
                     ok = 0;
                 }
                 if (k == 1 && m != DM_SAMPLE && ((e == 0 && (h2.tend < 0.0f || h2.tend > 1.5f)) ||
                                                  (e == 127 && (h2.tend < 0.0f || h2.tend > 12.0f)))) {
-                    printf("  %s length=%d ends at %.2f s\n", DM_NAME[m], e, (double)h2.tend);
+                    printf("  %s length=%d ends at %.2f s\n", ui_label(DM_NAME, m), e, (double)h2.tend);
                     ok = 0;
                 }
                 par[knob_par(0, k)] = (uint8_t)knob_def(m, k);
             }
         }
-        snprintf(name, sizeof name, "  %-10s %s/%s/%s/%s  default %5.1f dBFS, ends %5.1f .. %5.1f", DM_NAME[m],
+        snprintf(name, sizeof name, "  %-10s %s/%s/%s/%s  default %5.1f dBFS, ends %5.1f .. %5.1f", ui_label(DM_NAME, m),
                  knob_name(m, 0), knob_name(m, 1), knob_name(m, 2), knob_name(m, 3), (double)db, (double)worst_lo,
                  (double)worst_hi);
         check(name, ok);
@@ -900,7 +900,7 @@ int main(void)
                         h = one_hit(0, 127, 0, 0, 0, 0);
                         pk = fm_maxf(pk, h.peak);
                         if (nan_seen || h.peak > 1.5f || h.tend < 0.0f) {
-                            printf("  %s, filter %d, corner %d: peak %.2f, nan %d, ends %.2f\n", DM_NAME[mdl], ft, c,
+                            printf("  %s, filter %d, corner %d: peak %.2f, nan %d, ends %.2f\n", ui_label(DM_NAME, mdl), ft, c,
                                    (double)h.peak, nan_seen, (double)h.tend);
                             ok = 0;
                         }
@@ -1197,7 +1197,7 @@ int main(void)
             drumline_render(dl, l, r, a, b2, 256);
             drumline_render(dl, l, r, a, b2, 256);
             di = instr_now() - i0;
-            printf("  %-10s %5.0f\n", DM_NAME[m], (double)di / 512.0);
+            printf("  %-10s %5.0f\n", ui_label(DM_NAME, m), (double)di / 512.0);
         }
         kit_default();
         for (s = 0; s < DL_NSOUND; s++)

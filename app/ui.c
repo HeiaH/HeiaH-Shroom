@@ -3690,12 +3690,12 @@ static void slot_turn(int pg, int j, int32_t e)
             if (passed < 0)
                 passed = n;
             if ((at += d) < 0 || at >= NRV || (n = RV_ORDER[at]) < 0) {
-                say_no("NO MEMORY", RV_NAME[passed]);   /* (nothing further fits: the first one passed) */
+                say_no("NO MEMORY", ui_label(RV_NAME, passed));   /* (nothing further fits: the first one passed) */
                 return;
             }
         }
         if (passed >= 0)
-            say_no("NO MEMORY", RV_NAME[passed]);
+            say_no("NO MEMORY", ui_label(RV_NAME, passed));
     }
     if (j == SL_X2 && ef == EF_PHASER && n > 0 && v == 0 && !slot_fits(pg, EF_PHASER, n)) {
         say_no("NO MEMORY", n == 1 ? "jet" : "deep");   /* (jet and deep take a block of the pool) */
@@ -3760,13 +3760,13 @@ static void mod_edited(void)                     /* a lane's values or kind, the
 }
 static void mod_set_shape(int l, int sh)         /* lane l (a pool index): its shape (LS_*) */
 {
-    static const char *const SAY[NLS] = {"STEP", "LINEAR", "EASE IN", "EASE OUT", "SMOOTH"};
+    static const char SAY[] = "STEP\0LINEAR\0EASE IN\0EASE OUT\0SMOOTH";
     char t[24];
     if (sh < 0 || sh >= NLS || lane_shape(&pats.lane[l]) == sh)
         return;
     pats.lane[l].pat = (uint8_t)((pats.lane[l].pat & ~(LANE_GLIDE | LANE_SHAPE)) | lane_shape_bits(sh));
     mod_tgt_name(lane_mod_tgt(&pats.lane[l]), pats.lane[l].param, t);
-    say(SAY[sh], t);
+    say(ui_label(SAY, sh), t);
     mod_edited();
 }
 /* lane l (a pool index) to target (tg, p): its steps and values kept, clamped to the target's range; the old target
@@ -4669,7 +4669,7 @@ static void knob_do(int k, int32_t e)
             undo_sound(trk);
             proj.trk[trk].rsv[1]=(uint8_t)(wv_pat(trk) | r<<3);
             mark_dirty();
-            say("RHYTHM",rh_names[r]);
+            say("RHYTHM",ui_label(rh_names, r));
         }
         return;
     }
@@ -4791,7 +4791,7 @@ static void presets(int32_t e)
                 break;
             }
             set_tp(trk, q, (par[q] + d + n) % n);
-            say("FILTER", tp_info_par(q, par)->names[par[q] % n]);
+            say("FILTER", tp_name(tp_info_par(q, par), par[q] % n));
         }
         break;
     case P_THROWS:
@@ -5744,7 +5744,7 @@ static void save_user_preset(int slot)
         (&up.o2fine)[k] = proj.trk[trk].par[PS_X[k]];
     memcpy(up.name, proj.trk[trk].name, NAME_LEN);
     if (!up.name[0])
-        s_cat(up.name, EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
+        s_cat(up.name, ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
     if (user_preset_set(slot, &up) != 0) {
         say_not_saved();
         return;
@@ -6403,7 +6403,7 @@ static void action_run(int a)
                 set_tp(sel_trk(), q, tp_info(q, ui.pick_engine)->def);
         if (ui.pick_engine == EG_SLICE)          /* its notes pick slices: the conductor's chords would move them */
             set_tp(sel_trk(), TP_BRAIN, 0);
-        say("ENGINE", EG_NAME[ui.pick_engine % NENGINE]);
+        say("ENGINE", ui_label(EG_NAME, ui.pick_engine % NENGINE));
         break;
     }
     case A_EFFECT: {                             /* a slot list's effect: its row's (no memory there: refused) */
@@ -6434,7 +6434,7 @@ static void action_run(int a)
         memset(proj.trk[sel_trk()].name, 0, NAME_LEN);
         engine_set_all(sel_trk());
         mark_dirty();
-        say("RESET", EG_NAME[proj.trk[sel_trk()].par[TP_ENGINE] % NENGINE]);
+        say("RESET", ui_label(EG_NAME, proj.trk[sel_trk()].par[TP_ENGINE] % NENGINE));
         break;
     case A_FOLLOW: case A_USB_AUDIO: case A_COUNT_IN: case A_THEME: case A_LARGE_TYPE: case A_PLAYMODE: case A_FTYPE: case A_FX_HP: case A_FX_LP:
     case A_FX_SEND: case A_PUMP_BY: case A_PUMP_REL: case A_PUMP_ACC: case A_LEVEL: case A_SCENE_AT: case A_AUTOSAVE:
@@ -7514,7 +7514,7 @@ static void sp_main(void)
         mod_tgt_name(lane_mod_tgt(&pats.lane[l]), pats.lane[l].param, t);
         sp_text(t);
         sp_cat(", ");
-        sp_cat(LANE_SHAPE_NAME[lane_shape(&pats.lane[l])]);
+        sp_cat(ui_label(LANE_SHAPE_NAME, lane_shape(&pats.lane[l])));
         sp_cat(", values on: ");
         for (int s = 0; s < md_len(&pats.mod[mod_pat_now()]); s++)
             if (n < 16 && mod_val_at(pats.lane, l, s) != LOCK_NONE) {
@@ -7568,7 +7568,7 @@ static void sp_main(void)
             sp_text(smp_missing(smp_index(proj.trk[trk].par)));
     } else if (ui.page == P_ENGINE && !is_aux(trk)) {
         sp_cat("engine ");
-        sp_cat(EG_NAME[proj.trk[trk].par[TP_ENGINE] % NENGINE]);
+        sp_cat(ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
 #if FM1B_SD
     } else if (ui.page == P_VOICES) {           /* (draw_voices: its numbers) */
         sp_cat("all tracks ");

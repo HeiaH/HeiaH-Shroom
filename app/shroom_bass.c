@@ -91,7 +91,7 @@ static void bass_close(int accept)
     }
     bass.on=0;
     ui_redraw();
-    say(accept ? "SET" : "BACK",accept ? (bass.preview ? candidate_name() : role_title[bass.role]) : "Original");
+    say(accept ? "SET" : "BACK",accept ? (bass.preview ? candidate_name() : ui_label(role_title, bass.role)) : "Original");
 }
 static void bass_input(uint32_t buttons, uint32_t keys)
 {

@@ -4,7 +4,7 @@
 static int live_track(int d) { return d < 50 ? (d-10)/5 : (d-50)/8; }
 static int live_control(int d) { return d < 50 ? d%5 : 5 + (d-50)%8; }
 /* Short labels for the four knob fields. */
-static const char *const live_dest[] = {"Vol","FX1","FX2","Cut","Res","Atk","Dec","Sus","Rel","Env","LFO","Mx1","Mx2"};
+static const char live_dest[] = "Vol\0FX1\0FX2\0Cut\0Res\0Atk\0Dec\0Sus\0Rel\0Env\0LFO\0Mx1\0Mx2";
 static struct {
     int16_t sent[LIVE_DESTS];
     int row, target, back, entered;

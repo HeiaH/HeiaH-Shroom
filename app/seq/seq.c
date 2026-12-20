@@ -101,8 +101,7 @@ const char *const PUNCH_NAME[NPUNCH] = {"mute", "stutter", "repeat", "echo", "bu
 /* an octave's keys in chromatic order (F F# G G# A A# B C C# D D# E) to their effect */
 static const uint8_t KEY2PX[12] = {PX_MUTE, PX_WARBLE, PX_STUTTER, PX_PAN, PX_REPEAT, PX_OCTAVE, PX_ECHO,
                                    PX_BUILD, PX_CHOP, PX_FLOOR, PX_RING, PX_JUMBLE};
-const char *const BS_NAME[NBS] = {"major", "minor", "dorian", "mixolyd", "lydian", "phrygian", "harm min",
-                                  "penta", "penta min", "chrom"};
+const char BS_NAME[] = "major\0minor\0dorian\0mixolyd\0lydian\0phrygian\0harm min\0penta\0penta min\0chrom";
 const uint16_t BRAIN_SCALE[NBS] = {
     0x0AB5, /* major      C D E F G A B  */
     0x05AD, /* minor      C D Eb F G Ab Bb */

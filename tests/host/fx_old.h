@@ -15,7 +15,7 @@ static const uint8_t RV_SPU_DEFAULT[4] = {127, 64, 64, 0};
 static inline const char *fx_pick_name(int pick)
 {
     int t = fx_pick_type(pick);
-    return t == FXT_REVERB ? RV_NAME[fx_pick_mode(pick)] : FXT_NAME[t];
+    return t == FXT_REVERB ? ui_label(RV_NAME, fx_pick_mode(pick)) : FXT_NAME[t];
 }
 static fxslot_t *fxo;
 static uint8_t fxo_pick, fxo_k[4], fxo_w = 127, fxo_wob, fxo_smr;

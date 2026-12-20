@@ -95,7 +95,7 @@ int main(int argc, char **argv)
     int engines[NENGINE], ne = 0, a, k;
     for (a = 1; a < argc; a++)
         for (k = 0; k < NENGINE; k++)
-            if (!strcmp(argv[a], EG_NAME[k]))
+            if (!strcmp(argv[a], ui_label(EG_NAME, k)))
                 engines[ne++] = k;
     if (!ne)
         for (k = 0; k < 3; k++)
@@ -112,14 +112,14 @@ int main(int argc, char **argv)
                 continue;
             full(k, &fi, &fn);
             alone(&ei, &en);
-            printf("%-9s %-14s %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f)\n", EG_NAME[engines[a]],
+            printf("%-9s %-14s %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f)\n", ui_label(EG_NAME, engines[a]),
                    factory_name(&PRESETS[k]), fi, fn, early_i, early_n, eng_ei, eng_en, ei, en);
             sfi += fi; sfn += fn; sei += ei; sen += en;
             s1 += early_i; s2 += early_n; s3 += eng_ei; s4 += eng_en;
             n++;
         }
         if (n)
-            printf("%-9s %-14s %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f)\n\n", EG_NAME[engines[a]],
+            printf("%-9s %-14s %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f) %6.1f (%5.1f)\n\n", ui_label(EG_NAME, engines[a]),
                    "MEAN", sfi / n, sfn / n, s1 / n, s2 / n, s3 / n, s4 / n, sei / n, sen / n);
     }
     return 0;

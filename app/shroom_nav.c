@@ -127,7 +127,7 @@ static void home_jump(int b)
         home_return();
         return;
     }
-    if (same) { say(home_name[b],0); return; }
+    if (same) { say(ui_label(home_name, b),0); return; }
     home_save(b);
     home_leave();
     proj.trk_sel=(uint8_t)target;
@@ -139,7 +139,7 @@ static void home_jump(int b)
         learn.mode=seq.player[t].grip_kind==2 ? 2 : 1;
         learn.n=learn.shape=0;
     }
-    say(home_name[b], "HOME + W1  BACK");
+    say(ui_label(home_name, b), "HOME + W1  BACK");
     ui.msg_kind=AL_DONE;
 }
 
@@ -329,7 +329,7 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
             home.pinned=1;
             home.focus=0;
             ui.msg_until=0;
-            sp_msg("HOME",home_name[home_order[0]],ANN_NOW);
+            sp_msg("HOME",ui_label(home_name, home_order[0]),ANN_NOW);
         }
     }
     int pinned=home.pinned;
@@ -395,5 +395,5 @@ static void home_turn(int d)
         while (home_blocked(home_order[home.focus],home_instrument()));
         d-=dir;
     }
-    sp_msg(home_name[home_order[home.focus]],home_label[home_order[home.focus]],ANN_NOW);
+    sp_msg(ui_label(home_name, home_order[home.focus]),ui_label(home_label, home_order[home.focus]),ANN_NOW);
 }

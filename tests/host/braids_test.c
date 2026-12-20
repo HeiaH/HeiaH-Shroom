@@ -155,7 +155,7 @@ int main(void)
                     peak = 0.0f;
                     held(n, 0, 30, 0);
                     if (!finite_ok || peak > 3.0f) {   /* (the pluck's attack, at the knobs' corners: ~2.9) */
-                        printf("    %s %s knobs %d %d %d note %d: peak %.2f%s\n", EG_NAME[ENG[e]], MNAME[e][m], V[k % 3],
+                        printf("    %s %s knobs %d %d %d note %d: peak %.2f%s\n", ui_label(EG_NAME, ENG[e]), MNAME[e][m], V[k % 3],
                                V[(k + 1) % 3], e4, n, (double)peak, finite_ok ? "" : " NOT FINITE");
                         ok = 0;
                     }
@@ -163,7 +163,7 @@ int main(void)
                         worst = peak;
                 }
             }
-        printf("    %s: the loudest corner %.2f\n", EG_NAME[ENG[e]], (double)worst);
+        printf("    %s: the loudest corner %.2f\n", ui_label(EG_NAME, ENG[e]), (double)worst);
         check(e == 0 ? "cane: every model bounded and finite, knobs' corners, notes 24..108"
                      : "voile: every model bounded and finite, knobs' corners, notes 24..108", ok);
     }
@@ -192,7 +192,7 @@ int main(void)
                     if (x > r)
                         r = x;
                 }
-                printf("  %-8s %-8s %6.1f / %6.1f\n", e < NENG ? EG_NAME[ENG[e]] : "knit", e < NENG ? MNAME[e][m] : "(scale)",
+                printf("  %-8s %-8s %6.1f / %6.1f\n", e < NENG ? ui_label(EG_NAME, ENG[e]) : "knit", e < NENG ? MNAME[e][m] : "(scale)",
                        20.0 * log10(r + 1e-12), 20.0 * log10((double)peak + 1e-12));
                 if (e == NENG)
                     break;
@@ -217,7 +217,7 @@ int main(void)
         for (k = 0; k < (int)(sizeof P / sizeof P[0]); k++) {
             int ok = 1;
             char what[96];
-            printf("  %-8s %-6s", EG_NAME[ENG[P[k].e]], MNAME[P[k].e][P[k].m]);
+            printf("  %-8s %-6s", ui_label(EG_NAME, ENG[P[k].e]), MNAME[P[k].e][P[k].m]);
             for (n = 36; n <= 84; n += 12) {
                 double f, c;
                 reset(ENG[P[k].e], P[k].m, P[k].e2, P[k].e3, 0);
@@ -229,7 +229,7 @@ int main(void)
                     ok = 0;
             }
             printf("\n");
-            sprintf(what, "%s %s in tune (within %.0f cents, notes 36..84)", EG_NAME[ENG[P[k].e]], MNAME[P[k].e][P[k].m],
+            sprintf(what, "%s %s in tune (within %.0f cents, notes 36..84)", ui_label(EG_NAME, ENG[P[k].e]), MNAME[P[k].e][P[k].m],
                     P[k].tol);
             check(what, ok);
         }
@@ -253,7 +253,7 @@ int main(void)
                         buf[i] -= a[i];
                     d = rms(buf, 40 * N) / (rms(a, 40 * N) + 1e-9);
                     if (d < 0.05) {
-                        printf("    %s %s: %s changes little (%.3f)\n", EG_NAME[ENG[e]], MNAME[e][m], kn ? "color" : "timbre", d);
+                        printf("    %s %s: %s changes little (%.3f)\n", ui_label(EG_NAME, ENG[e]), MNAME[e][m], kn ? "color" : "timbre", d);
                         ok = 0;
                     }
                 }
@@ -338,7 +338,7 @@ int main(void)
             for (b = 0; b < 400; b++)
                 block();
             t = instr_now() - t0;
-            printf("  %-8s (default)   %6.1f\n", EG_NAME[eg], (double)t / (400.0 * N));
+            printf("  %-8s (default)   %6.1f\n", ui_label(EG_NAME, eg), (double)t / (400.0 * N));
             base += (double)t / (800.0 * N);
         }
         for (e = 0; e < NENG; e++)
@@ -363,7 +363,7 @@ int main(void)
                     if (c > worst)
                         worst = c;
                 }
-                printf("  %-8s %-8s %6.1f  (%.2f x the ordinary voice; %.1f split units)\n", EG_NAME[ENG[e]], MNAME[e][m],
+                printf("  %-8s %-8s %6.1f  (%.2f x the ordinary voice; %.1f split units)\n", ui_label(EG_NAME, ENG[e]), MNAME[e][m],
                        worst, base > 0.0 ? worst / base : 0.0, base > 0.0 ? 4.0 * worst / base : 0.0);
             }
     }

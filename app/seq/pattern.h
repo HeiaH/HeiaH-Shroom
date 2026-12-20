@@ -111,7 +111,7 @@ enum { TS_HALF, TS_1, TS_2, TS_3, TS_4, TS_5, TS_6, TS_8, TS_16, NTS };   /* tra
  * velocity tables (negative = early / narrow), the random ones roll per hit */
 enum { GR_SWING, GR_LILT, GR_WEAVE, GR_STRETCH, GR_DRUNK, GR_JITTER, GR_ACCENT, GR_LAZY, GR_PUSHPULL,
        GR_SWAY, GR_SWELL, NGROOVE };
-extern const char *const GR_NAME[NGROOVE];   /* "swing", "lilt", .. */
+extern const char GR_NAME[];   /* "swing", "lilt", .. */
 
 /* a pattern's steps come from the project's pool of pages (patterns_t page[]), 64 steps a page, a page for each quarter
  * of the pattern that has steps written (pg[]: the page + 1, 0 none: a zeroed pattern holds none). A page belongs to

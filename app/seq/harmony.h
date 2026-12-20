@@ -23,8 +23,8 @@ typedef struct {
 } hm_move_t;
 extern const hm_move_t hm_moves[];
 extern const char hm_titles[];
-extern const char *const hm_style[HM_GROUPS];
-extern const char *const hm_suffix[];
+extern const char hm_style[];
+extern const char hm_suffix[];
 uint8_t hm_chord(hm_block_t block, unsigned index);
 uint32_t hm_voicing(uint8_t chord, uint32_t prev, int voice);
 static inline int hm_valid(hm_block_t b)

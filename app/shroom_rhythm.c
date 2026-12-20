@@ -240,7 +240,7 @@ static void rhythm_make(rh_plan_t *hear)
     pattern_pick(t,to);
     char name[8];
     num_s((uint32_t)to+1,s_cat(name,"P"));
-    say(rh_names[r],name);
+    say(ui_label(rh_names, r),name);
 }
 
 /* GROOVE uses only the existing kit and notes. One attack per chosen

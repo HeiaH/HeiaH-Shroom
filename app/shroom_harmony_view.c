@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 static void harmony_name(char *text, uint8_t v)
 {
-    s_cat(s_cat(text,NOTE_NAME[v & 15]),hm_suffix[v >> 4]);
+    s_cat(s_cat(text,NOTE_NAME[v & 15]),ui_label(hm_suffix, v >> 4));
 }
 static void draw_live(void)
 {
@@ -86,7 +86,7 @@ static __attribute__((noinline)) void draw_harmony(void)
         s_cat(s_cat(t+s_len(t),"  "),n);
     }
     text_fit(4,0,&FONT_B,t,183,cap_ink[1]);
-    s_cat(s_cat(t,"Out "),LINK_NAME[voice]);
+    s_cat(s_cat(t,"Out "),ui_label(LINK_NAME, voice));
     text_c(211,1,&FONT_XS,t,cap_ink[0]);
     /* Preview the editable move even while a different one is playing. */
     int count=b.degrees ? 8 : m->count;
@@ -141,7 +141,7 @@ static void draw_band(void)
     harmony_name(n,(uint8_t)chord);
     s_cat(s_cat(t,active?"Now  ":"Try  "),n);
     text_fit(4,0,&FONT_B,t,123,cap_ink[1]);
-    s_cat(s_cat(s_cat(t,LINK_NAME[proj.hm_out])," + "),LINK_NAME[proj.band.bass]);
+    s_cat(s_cat(s_cat(t,ui_label(LINK_NAME, proj.hm_out))," + "),ui_label(LINK_NAME, proj.band.bass));
     text_fit(135,1,&FONT_XS,t,100,cap_ink[0]);
     int height=LARGE?28:44;
     for (int i=0;i<28;i++) cv_rect(8+8*i,24,7,height,K_TEXT);
@@ -155,7 +155,7 @@ static void draw_band(void)
         }
     }
     char *end=num_s(scene+1,s_cat(t,"S"));
-    s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),band_links[link]),scene==cur_scene()?"  *":"");
+    s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),ui_label(band_links, link)),scene==cur_scene()?"  *":"");
     text_fit(5,LARGE?56:75,&FONT_XS,t,160,cap_ink[3]);
     if (bass) {
         s_cat(s_cat(t,NOTE_NAME[bass%12]),"2");

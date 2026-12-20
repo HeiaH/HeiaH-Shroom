@@ -78,7 +78,7 @@ int punch_key_of(int fx);
 /* brain scales (the key's), 12-bit masks in BRAIN_SCALE[] */
 enum { BS_MAJOR, BS_MINOR, BS_DORIAN, BS_MIXO, BS_LYDIAN, BS_PHRYGIAN, BS_HARM_MINOR, BS_PENTA, BS_PENTA_MIN,
        BS_CHROMATIC, NBS };
-extern const char *const BS_NAME[NBS];
+extern const char BS_NAME[];
 extern const uint16_t BRAIN_SCALE[NBS];
 int brain_shift(int note, int key, int scale, int degree, int mode, int snap);   /* the note moved `degree` scale
                                                * steps (mode: TP_BRAIN 1 diatonic, 2 transpose); snap: diatonic at

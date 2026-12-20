@@ -103,7 +103,7 @@ const char *efx_list_name(int ef, int k, int v)
 {
     static const char *const JUNO_MODE[3] = {"I", "II", "I+II"};
     if (ef == EF_GATE && k == 0)
-        return EFX_GATE_N[(v < 0 ? 0 : v) % EFX_NGATE];
+        return ui_label(EFX_GATE_N, (v < 0 ? 0 : v) % EFX_NGATE);
     return ef == EF_JUNO && k == 0 ? JUNO_MODE[(v < 0 ? 0 : v) % 3] : "";
 }
 
@@ -569,9 +569,8 @@ static void zero16(int16_t *b, int32_t n)
 }
 #include "psxrev.h"
 
-const char *const RV_NAME[NRV] = {"plate", "PSX room", "PSX studio S", "PSX studio M", "PSX studio L", "PSX hall",
-                                  "PSX half echo", "PSX space echo", "PSX chaos echo", "PSX one echo", "lush", "shimmer",
-                                  "lush S"};
+const char RV_NAME[] = "plate\0PSX room\0PSX studio S\0PSX studio M\0PSX studio L\0PSX hall\0PSX half echo\0"
+    "PSX space echo\0PSX chaos echo\0PSX one echo\0lush\0shimmer\0lush S";
                                   /* (the user's names: PSX, the original PlayStation's SPU presets, schwung-psxverb's) */
 /* the reverb's lines inside the int16 buffer: 9W9's comb lengths, each with room to grow 1.9x,
  * and its four allpasses (left 556 / 441, right 579 / 457) */
@@ -2028,7 +2027,11 @@ static const uint8_t GT_PAT[EFX_NGATE][8] = {
     {0x0C, 0xC0, 0x00, 0x0C, 0xC0, 0xC0, 0x00, 0x0C}, {0x60, 0xCC, 0x60, 0xCC, 0x60, 0xCC, 0x60, 0xCC},
     {0x00, 0x00, 0xCC, 0xCC, 0x00, 0x00, 0xCC, 0xCC}, {0x0C, 0x0C, 0x0C, 0x00, 0x0C, 0x0C, 0x0C, 0x00},
     {0x61, 0xCA, 0x61, 0xCA, 0x61, 0xCA, 0x61, 0xCA}, {0xAC, 0x16, 0xAC, 0x16, 0xAC, 0x16, 0xAC, 0x16}};
-const char *const EFX_GATE_N[EFX_NGATE] = {"all", "trance", "chord", "hard", "offbeat", "odd 16s", "2 on 2", "3-3-2", "3-3-3-4", "dotted", "half", "quarter", "gallop", "gallop 2", "stutter", "build", "ghosts", "accent", "sync", "pump", "back", "skip", "ramp", "fall"};
+const char EFX_GATE_N[] = "all\0trance\0chord\0hard\0offbeat\0odd 16s\0"
+    "2 on 2\0"
+    "3-3-2\0"
+    "3-3-3-4\0dotted\0half\0quarter\0gallop\0gallop 2\0stutter\0build\0ghosts\0accent\0sync\0"
+    "pump\0back\0skip\0ramp\0fall";
 volatile float efx_song;
 /* vary: the open steps give way in an order of the pattern's own, the downbeat last, each to half and then to nothing */
 void efx_gate_levels(int pat, int vary, uint8_t lv[16])

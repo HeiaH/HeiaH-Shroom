@@ -535,7 +535,7 @@ void project_defaults(void)
             apply_preset(tr, preset_first(ORDER[t]));
         }
         if (!tr->name[0])
-            set_name(tr, EG_NAME[ORDER[t]]);
+            set_name(tr, ui_label(EG_NAME, ORDER[t]));
         tr->par[TP_ENGINE] = ORDER[t];                    /* (a preset carries its engine; the kit keeps its own) */
         tr->par[TP_BRAIN] = t ? 1 : 0;                    /* the melodic tracks follow the brain from the start
                                                            * (the notebook: "several tracks are routed by default") */

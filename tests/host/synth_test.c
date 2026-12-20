@@ -1451,7 +1451,7 @@ static void acid_tests(void)
     float pk100, pk127, steady, dip_tie, dip_gap;
     char num[16], unit[8];
     printf("-- acid\n");
-    check("acid is an engine with presets", preset_first(EG_ACID) >= 0 && !strcmp(EG_NAME[EG_ACID], "acid"));
+    check("acid is an engine with presets", preset_first(EG_ACID) >= 0 && !strcmp(ui_label(EG_NAME, EG_ACID), "acid"));
     tp_text(TP_CUT, 0, EG_ACID, num, unit);
     check("acid's cutoff 0 shows 60 Hz (below the stock 303's 314)", !strcmp(num, "60") && !strcmp(unit, "Hz"));
     tp_text(TP_CUT, 64, EG_ACID, num, unit);
@@ -1486,9 +1486,9 @@ static void acid_tests(void)
     {   /* any value a page indexes its names by has one */
         int v, ok = 1;
         for (v = 0; v < NFT; v++)
-            ok &= tp_info(TP_FTYPE, EG_ACID)->names[v] != 0;
+            ok &= tp_name(tp_info(TP_FTYPE, EG_ACID), v) != 0;
         for (v = 0; v < 3; v++)
-            ok &= tp_info(TP_VMODE, EG_ACID)->names[v] != 0;
+            ok &= tp_name(tp_info(TP_VMODE, EG_ACID), v) != 0;
         check("acid's mode and filter type are named whatever their value", ok);
     }
 
@@ -1733,10 +1733,10 @@ static void bench(void)
         if (e == EG_RAYON)
             orbit_mean = (double)total / (380.0 * N * NVOICE);
 #ifdef __APPLE__
-        printf("  %-10s %6.1f / %6.1f   (%d voices sounding)\n", EG_NAME[e], (double)total / (380.0 * N * NVOICE),
+        printf("  %-10s %6.1f / %6.1f   (%d voices sounding)\n", ui_label(EG_NAME, e), (double)total / (380.0 * N * NVOICE),
                (double)worst / (double)(N * NVOICE), synth_voices_used(S));
 #else
-        printf("  %-10s %6.3f us / sample / voice (clock)\n", EG_NAME[e],
+        printf("  %-10s %6.3f us / sample / voice (clock)\n", ui_label(EG_NAME, e),
                (double)total / (380.0 * N * NVOICE) / (double)CLOCKS_PER_SEC * 1e6);
 #endif
     }
@@ -2128,7 +2128,7 @@ static void knit_osc2_tests(void)
           finite && saw > 0.1 && sine < saw * 0.01 && tri < saw * 0.01 && sq < saw * 0.05);
     check("knit's osc 2: a lock on its wave plays that wave", lk == sine && !memcmp(a, b, sizeof a));
     check("knit's osc 2: the wave's names and ranges", tp_info(TP_O2WAVE, EG_KNIT)->hi == NO2W - 1 &&
-          !strcmp(tp_info(TP_O2WAVE, EG_KNIT)->names[O2W_TRI], "triangle") && tp_info(TP_O2SHAPE, EG_KNIT)->hi == 127);
+          !strcmp(tp_name(tp_info(TP_O2WAVE, EG_KNIT), O2W_TRI), "triangle") && tp_info(TP_O2SHAPE, EG_KNIT)->hi == 127);
     par[0][TP_O2WAVE] = O2W_SINE;
     check("knit's osc 2: shape is \"-\" but for saw, square and pulse", tp_info_par(TP_O2SHAPE, par[0])->hi == 0);
     par[0][TP_O2WAVE] = O2W_PULSE;
@@ -2202,11 +2202,11 @@ static void knit_mod_tests(void)
     check("knit's sub: the low square two octaves down, the square one", finite && lo > lo1 * 10.0 && sq > 0.05);
     check("knit's Mod page: names and ranges", tp_info(TP_KSYNC, EG_KNIT)->hi == 1 &&
           tp_info(TP_KSWEEP, EG_KNIT)->hi == KSWEEP_MAX && tp_info(TP_KCROSS, EG_KNIT)->hi == 127 &&
-          tp_info(TP_KSUB, EG_KNIT)->hi == NKS - 1 && !strcmp(tp_info(TP_KSUB, EG_KNIT)->names[KS_LOW_PULSE], "low pulse"));
+          tp_info(TP_KSUB, EG_KNIT)->hi == NKS - 1 && !strcmp(tp_name(tp_info(TP_KSUB, EG_KNIT), KS_LOW_PULSE), "low pulse"));
     sound_default(par[0], EG_KNIT);
     par[0][TP_LTYPE] = LT_WAVE;
     check("the LFO's wave has a fifth shape, random", tp_info_par(TP_LX2, par[0])->hi == 4 &&
-          !strcmp(tp_info_par(TP_LX2, par[0])->names[4], "random"));
+          !strcmp(tp_name(tp_info_par(TP_LX2, par[0]), 4), "random"));
 }
 /* rayon's Ops page (TP_ROPS .. TP_RFB): each mode sounds, changes the pair's sound, stays finite and bounded; off is
  * the pair as it was (dsp_hash) */
@@ -2250,7 +2250,7 @@ static void rayon_ops_tests(void)
         char num[12], unit[6];
         tp_text(TP_RRATIO, 6, EG_RAYON, num, unit);
         check("rayon's Ops page: names, ranges, the ratio shown as 3.5:1", !strcmp(num, "3.5:1") &&
-              tp_info(TP_ROPS, EG_RAYON)->hi == NRO - 1 && !strcmp(tp_info(TP_ROPS, EG_RAYON)->names[RO_LAYER], "layer") &&
+              tp_info(TP_ROPS, EG_RAYON)->hi == NRO - 1 && !strcmp(tp_name(tp_info(TP_ROPS, EG_RAYON), RO_LAYER), "layer") &&
               tp_info(TP_RRATIO, EG_RAYON)->hi == RO_NRATIO - 1);
         tp_text(TP_RRATIO, 18, EG_RAYON, num, unit);
         check("rayon's Ops page: an inharmonic ratio with two decimals (1.41:1)", !strcmp(num, "1.41:1"));
@@ -2854,7 +2854,7 @@ static void insert_tests(void)
     {
         int same = 1;
         for (int k = 0; k < NEF; k++)
-            same &= !strcmp(EFX[k].name, tp_info(TP_ITYPE, EG_KNIT)->names[k]);
+            same &= !strcmp(EFX[k].name, tp_name(tp_info(TP_ITYPE, EG_KNIT), k));
         check("the slots' effects named as the catalog; their knobs by their effect", same &&
               !strcmp(tp_info(TP_ITYPE, EG_KNIT)->name, "effect") &&
               !strcmp(tp_info_par(TP_I1, (const uint8_t[NTP]){[TP_ITYPE] = EF_TREMOLO})->name, "rate") &&
@@ -3364,17 +3364,17 @@ int main(void)
         for (e = 0; e < EG_DRUMLINE; e++) {
             uint8_t p[NTP];
             sound_default(p, e);
-            names &= !strcmp(EG_NAME[e], NAMES[e]);
+            names &= !strcmp(ui_label(EG_NAME, e), NAMES[e]);
             for (k = 0; k < 4; k++) {
                 if (p[TP_E1 + k] != DEF[e][k]) {
-                    printf("    %s knob %d defaults to %d, not %d\n", EG_NAME[e], k + 1, p[TP_E1 + k], DEF[e][k]);
+                    printf("    %s knob %d defaults to %d, not %d\n", ui_label(EG_NAME, e), k + 1, p[TP_E1 + k], DEF[e][k]);
                     ok = 0;
                 }
                 names &= !strcmp(EG_KNOB[e][k], KNOBS[e][k]);
             }
         }
         check("the engines' defaults are their plain sounds", ok);
-        check("the engines and their knobs have their names", names && !strcmp(EG_NAME[EG_DRUMLINE], "kit"));
+        check("the engines and their knobs have their names", names && !strcmp(ui_label(EG_NAME, EG_DRUMLINE), "kit"));
         tp_text(TP_E2, 40, EG_KNIT, num, unit);
         check("knit's detune 40 shows 31", !strcmp(num, "31"));
         tp_text(TP_E1, 51, EG_RAYON, num, unit);
@@ -3449,14 +3449,14 @@ int main(void)
         for (k = 0; k < NPRESETS; k++)
             n += PRESETS[k].engine == e;
         if (n < 1) {                             /* (the bank by role and genre: as many as each engine earns) */
-            printf("    engine %s has no presets\n", EG_NAME[e]);
+            printf("    engine %s has no presets\n", ui_label(EG_NAME, e));
             check("every engine has presets", 0);
         }
         if (preset_first(e) < 0 || PRESETS[preset_first(e)].engine != e)
             check("preset_first", 0);
         for (k = preset_first(e); k >= 0 && k < preset_first(e) + n; k++)   /* together: PRESETS steps through them */
             if (k >= NPRESETS || PRESETS[k].engine != e) {
-                printf("    engine %s's presets are not together\n", EG_NAME[e]);
+                printf("    engine %s's presets are not together\n", ui_label(EG_NAME, e));
                 check("an engine's presets together", 0);
                 break;
             }
@@ -3498,9 +3498,9 @@ int main(void)
             continue;
         char what[64];
         sound_default(par[0], e);
-        sprintf(what, "engine %s renders a note (default sound)", EG_NAME[e]);
+        sprintf(what, "engine %s renders a note (default sound)", ui_label(EG_NAME, e));
         check(what, note_test(what, 0, &pk, 1));
-        printf("    %-10s peak %6.1f dBFS\n", EG_NAME[e], (double)db(pk));
+        printf("    %-10s peak %6.1f dBFS\n", ui_label(EG_NAME, e), (double)db(pk));
     }
     for (e = 0; e < NENGINE; e++) {
         if (!eg_synth(e))
@@ -3512,9 +3512,9 @@ int main(void)
             par[0][TP_RES] = 127;
             par[0][TP_CUT] = (uint8_t)(ft == FT_HP12 ? 30 : 110);   /* a high-pass at 8 kHz would leave nothing */
             par[0][TP_E1] = par[0][TP_E2] = par[0][TP_E3] = par[0][TP_E4] = (uint8_t)(ft & 1 ? 127 : 0);
-            ok &= note_test(EG_NAME[e], 0, &pk, 0);   /* some corners are quiet by design */
+            ok &= note_test(ui_label(EG_NAME, e), 0, &pk, 0);   /* some corners are quiet by design */
         }
-        check(ok ? "engine with every filter type, knobs at the ends" : EG_NAME[e], ok);
+        check(ok ? "engine with every filter type, knobs at the ends" : ui_label(EG_NAME, e), ok);
     }
     {   /* the filter types behave as their names say, on a saw (stack's) at a low cutoff */
         float lv[NFT];

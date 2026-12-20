@@ -118,7 +118,7 @@ static void synth_cases(void)
                 if (e == EG_SAMPLE) {             /* the sung ah, looped */
                     par[0][TP_E1] = 4; par[0][TP_E2] = 0; par[0][TP_E3] = 127; par[0][TP_E4] = SM_LOOP;
                 }
-                snprintf(name, sizeof name, "synth %s %d %d", EG_NAME[e], ft, ct);
+                snprintf(name, sizeof name, "synth %s %d %d", ui_label(EG_NAME, e), ft, ct);
                 synth_case(name);
             }
     }
@@ -219,7 +219,7 @@ static void drum_cases(void)
             drumline_hit(dl, 1, 100, 0, 0, 0);
             drumline_hit(dl, 2, 90, 0, 0, 1);
             drum_blocks(80);
-            snprintf(name, sizeof name, "drum %s %d", DM_NAME[m], f);
+            snprintf(name, sizeof name, "drum %s %d", ui_label(DM_NAME, m), f);
             out(name);
         }
 }
@@ -337,7 +337,7 @@ static void smp_cases(void)
                     drum_blocks(m >= DM_909RIDE ? 2200 : 700);
                     drumline_hit(dl, 0, 90, 0, 0, 0);
                     drum_blocks(300);
-                    snprintf(name, sizeof name, "909 %s shape %d drive %d pitch %d", DM_NAME[m], sh, DRIVE[d], PITCH[pt]);
+                    snprintf(name, sizeof name, "909 %s shape %d drive %d pitch %d", ui_label(DM_NAME, m), sh, DRIVE[d], PITCH[pt]);
                     out(name);
                 }
     d909_res_get = 0;
@@ -390,7 +390,7 @@ static void fx_cases(void)
                 fx_process(fx, in, L, R, b % 3 ? N : 100);
                 hash_buf(L, N); hash_buf(R, N);
             }
-            snprintf(name, sizeof name, "fx %s %d", t >= FXT_REVERB ? RV_NAME[fx_pick_mode(t)] : FXN[t], v);
+            snprintf(name, sizeof name, "fx %s %d", t >= FXT_REVERB ? ui_label(RV_NAME, fx_pick_mode(t)) : FXN[t], v);
             out(name);
         }
 }

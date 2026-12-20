@@ -52,22 +52,22 @@ enum { DM_KICK, DM_SNARE, DM_HIHAT, DM_CLAP, DM_SHAKER, DM_TAMB, DM_RESO, DM_CON
 #define DM_IS909(m) ((m) >= DM_909KICK && (m) <= DM_909CRASH)
 #define N909 8                                       /* 909 hits sounding at once, every kit together (a ninth takes
                                                       * the oldest's slot) */
-extern const char *const DM9_SHAPE_N[7];             /* a 909 model's shape (its 9W9 distortion): diode .. crush */
-extern const char *const DM9_SIZE_N[3];              /* the 909 tom's size: low mid high */
-extern const char *const DM_NAME[NDM];
+extern const char DM9_SHAPE_N[];             /* a 909 model's shape (its 9W9 distortion): diode .. crush */
+extern const char DM9_SIZE_N[];              /* the 909 tom's size: low mid high */
+extern const char DM_NAME[];
 const char *dm_knob_name(int model, int knob);  /* knob 0..7, NULL if absent */
 extern const uint8_t DM_DEFAULT[NDM][4];
 /* a model with eight knobs has its second four on the key's second Engine page (synth.h TP_DRUMX); a model with
  * four (all of them, now) has 0 there */
 extern const uint8_t DM_DEFAULT2[NDM][4];
 extern const uint8_t DM_NKNOB[NDM];
-extern const char *const SPH_MODEL_N[7];             /* sophie's MODEL (its knob 5): fuse .. boom, kick */
-extern const char *const CLANG_MODEL_N[4];           /* clang's: fuse boom pipe shard (digisophie's order) */               /* each model's knobs (4; up to 8) */
+extern const char SPH_MODEL_N[];             /* sophie's MODEL (its knob 5): fuse .. boom, kick */
+extern const char CLANG_MODEL_N[];           /* clang's: fuse boom pipe shard (digisophie's order) */               /* each model's knobs (4; up to 8) */
 static inline int dm_knobs(int m) { return m >= 0 && m < NDM ? DM_NKNOB[m] : 4; }
 /* play modes: one-shot, gated (while the key / step is held), loop, choke groups 1..3 (one-shots that cut
  * each other within the group) */
 enum { PM_ONESHOT, PM_GATED, PM_LOOP, PM_CHOKE1, PM_CHOKE2, PM_CHOKE3, NPM };
-extern const char *const PM_NAME[NPM];
+extern const char PM_NAME[];
 extern const char *const DL_SOUND_NAME[DL_NSOUND];     /* the default kit's key names: "kick", "snare", "hat", "open", ... */
 extern const uint8_t DL_DEFAULT_KIT[DL_NSOUND][DP_N];  /* DP_* of each key of a new drum track */
 

@@ -2,7 +2,12 @@
 /* Included by seq.c. One chord per grid event, no allocations or retuning of
  * voices belonging to the sequencer. The conductor underneath keeps running. */
 enum { H_M, H_m, H_M7, H_m7, H_7, H_half, H_flat9, H_M9, H_m9, H_9, H_sus, H_power, H_13, H_dim };
-const char *const hm_suffix[] = {"","m","maj7","m7","7","m7b5","7b9","maj9","m9","9","sus4","5","13","dim"};
+const char hm_suffix[] = "\0m\0maj7\0m7\0"
+    "7\0m7b5\0"
+    "7b9\0maj9\0m9\0"
+    "9\0sus4\0"
+    "5\0"
+    "13\0dim";
 /* Four conductor voices. Keep 3 and 7 for extended chords, omit the fifth. */
 static const uint8_t hm_shape[][4] = {
     {0,4,7},{0,3,7},{0,4,7,11},{0,3,7,10},{0,4,7,10},{0,3,6,10},
@@ -12,7 +17,7 @@ static const uint8_t hm_shape[][4] = {
 /* Keep HC01 IDs in order. One style per group, one packed list of titles.
  * The sequencer still reads chords directly, without scanning UI strings.
  * Rows are group, minor destination, display title and the actual chords. */
-const char *const hm_style[HM_GROUPS] = {"Jazz", "Soul", "R&B", "Blues", "Rock", "Pop", "EDM", "Film", "Gospel", "Bridge", "Forms"};
+const char hm_style[] = "Jazz\0Soul\0R&B\0Blues\0Rock\0Pop\0EDM\0Film\0Gospel\0Bridge\0Forms";
 #define HM_LIBRARY(X) \
     X(m0, 0, 0, "ii V I", HC(2,m7),HC(7,7),HC(0,M7)) \
     X(m1, 0, 0, "Turn", HC(0,M7),HC(9,7),HC(2,m7),HC(7,7)) \
