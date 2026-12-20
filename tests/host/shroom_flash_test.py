@@ -53,6 +53,21 @@ class UiText(unittest.TestCase):
             mixed = ir + body("other", ref)
             self.assertEqual(pack(mixed), mixed)
 
+    def test_menu_tables_only_use_remaining_space(self):
+        ir = (literal(1) + literal(2)
+              + "@MIDI_CC_ROW = internal constant [1 x ptr] [ptr @.str.1], align 4\n"
+              + body("page", "MIDI_CC_ROW", ".str.2"))
+        self.assertEqual(pack(ir).count(".data.shroom_text"), 2)
+        self.assertIn(literal(1), pack(ir.replace("internal constant", "internal global")))
+        nested = ir + "@SM_NAME = internal constant ptr @MIDI_CC_ROW, align 4\n"
+        self.assertIn(literal(1), pack(nested))
+        with patch.object(size, "UI_TEXT_LIMIT", 17):
+            self.assertIn(literal(1), pack(ir))
+            self.assertNotIn(literal(2), pack(ir))
+        for ref in ("MIDI_CC_ROW", ".str.1"):
+            self.assertIn(literal(1), pack(ir + body("audio_irq", ref)))
+            self.assertIn(literal(1), pack(ir + f"@other = internal constant ptr @{ref}, align 4\n"))
+
     def test_alignment_and_budget(self):
         ir = (literal(1).replace("align 1", "align 4") + literal(2) + literal(3)
               + body("page", ".str.1", ".str.2", ".str.3"))

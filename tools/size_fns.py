@@ -407,13 +407,27 @@ def pack_ui_text(ir, funcs, glob, ui):
     selected, excluded = set(), set()
     for name, (_, body) in funcs.items():
         (selected if name in ui else excluded).update(refs.findall(body))
-    # One level of indirection for the existing table of action labels.
+    # One level of indirection through immutable UI label tables only.
+    tables = {"ACTION_ROWS", "say_as.DONE", "say_as.UNDOABLE", "draw_play2.WHAT",
+              "MIDI_CC_ROW", "PROJ_ROW", "SM_NAME"}
+    indirect = {}
     for name, value in glob.items():
-        if name != "ACTION_ROWS":
-            excluded.update(refs.findall(value))
-    table_is_ui = "ACTION_ROWS" in selected and "ACTION_ROWS" not in excluded
-    (selected if table_is_ui else excluded).update(refs.findall(glob.get("ACTION_ROWS", "")))
+        targets = set(refs.findall(value))
+        if name in tables and " constant " in value:
+            indirect[name] = targets
+            excluded.update(targets & tables)  # no table chains
+        else:
+            excluded.update(targets)
+    extra = set()
+    for name, targets in indirect.items():
+        if name not in selected or name in excluded:
+            excluded.update(targets)
+        elif name == "ACTION_ROWS":
+            selected.update(targets)
+        else:
+            extra.update(targets)
     selected.difference_update(excluded)
+    extra.difference_update(excluded | selected)
 
     # The compiler emits byte strings aligned to 1. Decline other IR shapes.
     remaining = UI_TEXT_LIMIT
@@ -425,9 +439,14 @@ def pack_ui_text(ir, funcs, glob, ui):
             return m[0]
         remaining -= length
         return m[0] + ', section ".data.shroom_text"'
-    return re.sub(r'^@(\.str(?:\.\d+)?|PAGE_NAME|COMP_NAME|draw_slot\.ABOUT) = '
-                  r'(?:private unnamed_addr|internal) constant \[(\d+) x i8\] c".*\\00"(?=, align 1$)',
-                  place, ir, flags=re.M)
+    labels = re.compile(
+        r'^@(\.str(?:\.\d+)?|PAGE_NAME|COMP_NAME|draw_slot\.ABOUT) = '
+        r'(?:private unnamed_addr|internal) constant \[(\d+) x i8\] c".*\\00"(?=, align 1$)', re.M)
+    # Preserve the original placement first. Only fill leftover SRAM capacity
+    # with the extra tables (the card build usually has no room left).
+    ir = labels.sub(place, ir)
+    selected = extra
+    return labels.sub(place, ir) if remaining >= 8 else ir
 
 
 def main(src, dst, unit=None):
