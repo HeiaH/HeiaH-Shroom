@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.56 · HARMONIZE · Budgetstopp, 20.12.2026
+
+[Auftrag 007 mit Messwerten, Testumfang und offenen Punkten](auftraege/007-harmonize.md#ergebnis) · [Hörprobe für Chrome zum Herunterladen](harmonize/SHROOM-Harmonize.html) · [Prüfpatch](harmonize/007-teststand.patch)
+
+Standard benötigt bei gleicher Kennung 2.312 B zusätzlich. Damit liegt die Messfassung 312 B über der vereinbarten Obergrenze. 8.908 B Flash und 15.344 B SRAM bleiben frei. Keine Auslieferung, kein m-card-Integrationsbuild. Die Firmware auf shroom-next bleibt bei 0.4.55 mit der NEXT-BAR-Nacharbeit. Die Dateien in docs sind für den Review bestimmt. Die spätere Ergänzung aus 1f138e5 ist mit ihren offenen Punkten im Auftrag festgehalten. Entscheidung von HeiaH abwarten.
+
 ## Arbeitsreihenfolge ab 0.4.55
 
 **Nach dem Testbuild, nur im Quellcode** · Die Korrektur für frühes SEL liegt auf `shroom-next`. Sie ist für den nächsten Gerätebuild vorgesehen. Der verlinkte 0.4.55-Installer bleibt unverändert. Anschließend sieht die [Roadmap](SHROOM-050-MASTERPLAN.md) musikalische Vorschläge aus vorhandenem Bass oder Melodie vor.
@@ -12,7 +18,7 @@
 
 [SHROOM-SPEICHER-050.md](SHROOM-SPEICHER-050.md) · Gemessen an c6bacb4: Standard 11.228 B Flash frei, 3.036 B über der Reserve. 0.4.56 (Akkorde aus Bass und Melodie) passt mit geschätzt 0,7–1,2 KB, wenn es als dritter Planer im vorhandenen Kern aus `rh_listen` und `groove_copy` läuft und einen 8-Byte-Builder-Block in `proj.local[scene]` schreibt. Die Summe 0.4.56–0.4.59 liegt geschätzt bei 4,4–8,7 KB. Vorschlag: vor 0.4.57 ein verlustfreier Speicher-Build (123 Zeigertabellen mit 4.692 B packen, `start()` mit 3.526 B prüfen). Kein dritter Build `SHROOM_LITE`.
 
-**HeiaH hat entschieden:** kein LITE/FULL, die 8-KiB-Reserve bleibt, 0.4.56 = HARMONIZE. Auftrag für Codex: [007](auftraege/007-harmonize.md). Erst Algorithmus mit Hörbeispielen, dann HeiaHs Urteil, dann Firmware. Wichtig: JAZZ (A7♭9, Dm7/F) und gemischte Farben (OPEN) passen nicht ins heutige HS01-Format, SIMPLE und SOUL schon.
+**HeiaH hat entschieden:** kein LITE/FULL, die 8-KiB-Reserve bleibt, 0.4.56 = HARMONIZE. Auftrag für Codex: [007](auftraege/007-harmonize.md). Erst Algorithmus mit Hörbeispielen, dann HeiaHs Urteil, dann Firmware. Wichtig: Ein frei gesetztes A7♭9 und gemischte Farben passen nicht ins heutige HS01-Format. Dm7/F ergibt sich aus dem F der Bassspur. SIMPLE, SOUL, TURN und durchgängiges Sus4 sind darstellbar.
 
 ## 0.4.55 · Melodie-Builder · 724FF50C
 

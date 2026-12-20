@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen |
+| **Status** | **Angehalten · Standard +2.312 B · Budgetentscheidung bei HeiaH** |
 | **Von** | Claude, 2026-12-20, nach HeiaHs Entscheidung zur [Roadmap](../SHROOM-050-MASTERPLAN.md) und zum [Speicherplan](../SHROOM-SPEICHER-050.md) |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest und Hörurteil: HeiaH |
 | **Basis** | `shroom-next` @ `9b99b96` (0.4.55 + Korrektur 071cf6f) |
@@ -88,4 +88,30 @@ Claude prüft unabhängig: Nachbau, Volltest, Szenarien, Projektvergleich, Messw
 
 ## Ergebnis
 
-*(Codex)*
+### Messung am 20.12.2026 · kein Versand
+
+**Stopp bei 2.312 B zusätzlich.** Die Grenze von 2.000 B ist um 312 B überschritten. Der Versionszähler, das veröffentlichte Gerät und der öffentliche Installer bleiben unverändert. Es gibt keine Freigabe für einen neuen Flash. Die zugehörigen Dateien unter `docs/harmonize/` dienen ausschließlich der Prüfung.
+
+| Standard · gleiche Kennung 0.4.56, LLVM 23.1.8-1 + UPKR | Image | Flash frei | Zuwachs zur Basis | SRAM frei |
+|---|---:|---:|---:|---:|
+| 4239ce4 einschließlich NEXT BAR | 586.728 B | 11.220 B | – | 15.344 B |
+| Scorer mit isoliertem Messaufruf | 588.020 B | 9.928 B | 1.292 B | 15.344 B |
+| Alle vier Varianten mit Integration | 589.040 B | 8.908 B | 2.312 B | 15.344 B |
+
+Gemessen im 597.948-B-Slot mit identischem Release-Parameter. Der frühere Größenlauf von Claude mit anderer Kennung war 8 B kleiner. Die Zwischendifferenz von 1.020 B umfasst auch Inlining, Ausrichtung und Kompression. Die Gesamtreserve von 8.192 B bleibt erhalten, darüber liegen noch 716 B. Die m-card-Basis hat 14.484 B Flash und 14.840 B SRAM frei. Nach dem Standard-Stopp gab es keinen m-card-Integrationsbuild.
+
+**Stack.** Im Standard-Messbuild belegt der eigene Rahmen von `hz_offer` 328 B inklusive Register. Darin liegen unter anderem 24 B für die zwölf Tongewichte, 56 B für die Vorgänger und 56 B für zwei Zeilen der Suche. Diese lokalen Werte sind keine statische Reserve. Der Stack-Analyzer meldet maximal 5.848 B im Hauptpfad und 5.588 B für verschachtelte Interrupts. Keine Messung am Gerät.
+
+### Prüfen ohne Installation am FM-1
+
+- [Hörprobe als einzelne HTML-Datei](../harmonize/SHROOM-Harmonize.html) über „Download raw file“ herunterladen und lokal in Chrome öffnen. Sechs Ideen, pro Idee Original und vier Varianten, mit eingebettetem Audio. Die Datei enthält die ursprüngliche Studie einschließlich der vier Farbpunkte. Diese Farben sind keine FM-1-Reglerbelegung.
+- [Messstand als Patch](../harmonize/007-teststand.patch) mit C-Code und Bedienprüfung. In einem getrennten Checkout von `4239ce4` mit `git apply` anwenden. Der Abgleich des resultierenden Git-Baums ergab `f9ef28a907c0b76e1f33297c03fd44d8512e0001`. Standard-Messung mit `sh build.sh --release 0.4.56`. Keine Version verteilen. In den aktiven Firmwarequellen auf shroom-next ist der Patch nicht eingebaut.
+- In der Probe öffnet eine tonale Spur über Steps, SEL und HARMONIZE die Auswahl. ALGO wechselt, PLAY hört, SEL schreibt die lokale Scene-Harmonie mit Builder-Undo und HOME verwirft. Der echte `HM_PREVIEW` spielt nur einen Akkord im Stand. Die laufende Probe überlagert deshalb die lokale Harmonie an der Taktgrenze. Follow muss auf der Quelle aus sein, der Eintrag dafür steht direkt darunter. Auch automatischer Band-Bass und eine identische Quell- und Akkordspur sperren den Vorschlag. Die Quelle wird nicht still umgestellt.
+- [TURN](../harmonize/turn.png) · [Wechsel zur Eins](../harmonize/next.png)
+
+### Befunde und offene Punkte
+
+- 504 Übereinstimmungen zwischen dem Rechner der Hörstudie und der Gerätefunktion (sechs Originale und 120 generierte einstimmige Muster, jeweils vier Varianten). Bei allen 24 Hörkombinationen stimmten im Standard-Host Basston bzw. Melodieton, Anschlagsstärke und Akkordlage in Vorschau und nach Übernahme mit Neuladen. Dm7/F funktioniert durch die eigene F-Bassnote.
+- 15 gezielt ausgeführte Host-Szenarien bestanden. Separate Prüfläufe verglichen die Projektdaten beim Verlassen und nach Undo byteweise. Tests u. a. für Wechsel während PLAY, vorzeitiges SEL, Stop, Follow, leere Spur, Mehrklang, Überlänge, Aufnahme und unveränderte COND-Noten. Kein vollständiger Regressionstest, DSP-Vergleich, Altprojektvergleich oder Gerätetest des Messstands.
+- Die Ergänzung aus `1f138e5` kam während der Messung hinzu. Noch offen bleiben der Übergang vom letzten zum ersten Takt, die Behandlung gleicher Stufen bei TURN und SIMPLE, die gesonderte Prüfung von OPEN bei einer betonten Terz und die neutralen Variantenmarkierungen in der Hörprobe. TURN verwendet Septakkorde und kann bei gleichem Stufenweg anders klingen. Die Geräteprobe schaltet mit ALGO.
+- Vor der Fortsetzung entscheidet HeiaH über Optimierung bei gleichem Limit oder ein höheres Budget. Empfehlung von Codex ist die Optimierung mit unveränderter Obergrenze und anschließendem Neuvergleich beider Varianten.

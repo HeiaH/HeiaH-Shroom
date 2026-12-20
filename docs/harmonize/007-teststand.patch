@@ -1,0 +1,474 @@
+diff --git a/app/pages.c b/app/pages.c
+index 3cc2c26..ead771d 100644
+--- a/app/pages.c
++++ b/app/pages.c
+@@ -321,7 +321,7 @@ static struct {
+     uint8_t pick_engine, pick_slot, pick_weave, pick_save;   /* (pick_save: SAVE TO's slot) */
+     uint8_t pick_kit, pick_kslot;                    /* a kit track's KIT (0..3 factory, 4.. user) and SAVE KIT */
+     uint8_t pick_clear, pick_paste;
+-    uint8_t pick_rhythm, pick_groove, pick_melody;
++    uint8_t pick_rhythm, pick_groove, pick_melody, pick_hz;
+     int8_t pick_shift, pick_rot;                     /* SHIFT NOTES' semitones (-24..24) and ROTATE's steps (-16 left ..
+                                                       * 16 right), never 0 (0: the first's, 1) */        /* Steps' CLEAR (notes, locks, both), ROTATE (forward, back),
+                                                       * PASTE (the copy, its locks only): kept from list to list */
+@@ -374,7 +374,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
+        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
+        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
+        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
+-       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY,
++       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY, A_HARMONIZE,
+ #if FM1B_USB_DRIVE
+        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
+ #endif
+@@ -399,9 +399,9 @@ static const char *const ACTION_ROWS[] = {
+     "RELEASE\0LOOP\0SPLIT SLICE\0MERGE SLICE\0EVEN SLICES\0USE SAMPLE'S SLICES\0MIDI CHANNEL\0LOOP LEAD-IN",
+     "RISER\0RISER TAIL\0DELETE BAR\0CLEAR STEP\0AUDITION\0TIME SIGNATURE\0CLEAR SOUND\0KEY GLOW",
+ #if FM1B_USB_DRIVE
+-    "RHYTHM\0GROOVE\0MELODY\0CARD"
++    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE\0CARD"
+ #else
+-    "RHYTHM\0GROOVE\0MELODY"
++    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE"
+ #endif
+ };
+ _Static_assert(A_RHYTHM == 120 && (NACTIONS + 7) / 8 == sizeof ACTION_ROWS / sizeof *ACTION_ROWS,
+@@ -1103,6 +1103,7 @@ static const char *const groove_labels[GV_OPTIONS]={
+ static const char *const melody_labels[MELODY_OPTIONS]={
+     "2 bars Echo", "2 bars Lift", "2 bars Reply", "4 bars Echo", "4 bars Lift", "4 bars Reply", "8 bars Echo", "8 bars Lift", "8 bars Reply"
+ };
++static const char *const hz_names[]={"SIMPLE","SOUL","TURN","OPEN"};
+ static int groove_mode(void)
+ {
+     return ui.pick_groove<3 ? RH_KICK+ui.pick_groove : GV_HOUSE+ui.pick_groove-3;
+@@ -3422,6 +3423,11 @@ static const char *page_footer_str(int trk)
+             return "SEL connect|HOME back";
+         if (k == LK_NOTE || lst.row[lst.sel].off)
+             return "HOME back";
++        if (k==LK_PICK && lst.row[lst.sel].id==A_HARMONIZE) {
++            if (!seq.hm.try_scene) return trk<NTRK && proj.trk[trk].par[TP_BRAIN] ? "Follow off below|HOME back" :
++                seq.hm.band.bass ? "Band bass off|HOME back" : "1-8 bars|plain notes|HOME back";
++            return seq.hm.request==HM_TRY ? "NEXT BAR|SEL scene|HOME back" : "PLAY hear|SEL scene|HOME back";
++        }
+         if (k==LK_PICK && lst.row[lst.sel].id==A_MELODY && !seq.rh_next)
+             return "1 bar notes|HOME back";
+         if (k==LK_PICK && lst.row[lst.sel].id==A_GROOVE) {
+@@ -4134,8 +4140,11 @@ static void list_steps(int trk)
+     if (trk < NTRK) {
+         list_pick(A_RHYTHM, rh_names[ui.pick_rhythm+1]);
+         list_pick(A_GROOVE, groove_labels[ui.pick_groove]);
+-        if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE)
++        if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE) {
+             list_pick(A_MELODY, melody_labels[ui.pick_melody]);
++            list_pick(A_HARMONIZE, hz_names[ui.pick_hz]);
++            list_pick(A_FOLLOW, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
++        }
+     }
+     num_s((uint32_t)ui.bar + 1u, s_cat(bar_t, "bar "));
+     list_head(bar_t);
+diff --git a/app/seq/harmony.c b/app/seq/harmony.c
+index 58903a5..05c7b14 100644
+--- a/app/seq/harmony.c
++++ b/app/seq/harmony.c
+@@ -220,8 +220,19 @@ static int hm_advance(seq_t *s, const seq_sink_t *o)
+             else if (edit->degrees || h->from_scene) scene=s->scene+1;
+         }
+     }
++    /* The menu publishes at most one complete candidate. The original
++     * scene and any shared COND pattern stay in place until SEL. */
++    int align=0;
++    if (h->request==HM_TRY && (scene || !s->in_bar)) {
++        h->request=0;
++        if (!scene) {
++            scene=s->scene+1;
++            align=h->try_steps;
++        }
++    }
+     int valid=scene && scene<=NSCENE;
+     const hm_block_t *local=valid && h->local ? &h->local[scene-1] : 0;
++    if (scene && scene==h->try_scene) local=&h->trial;
+     int link=valid ? h->band.link[scene-1] : HL_KEEP;
+     /* A linked launch owns its downbeat, even when the UI has not yet
+      * cleared the drop macros. Never transpose the incoming scene. */
+@@ -244,7 +255,8 @@ static int hm_advance(seq_t *s, const seq_sink_t *o)
+         h->run.block[0]=*local;
+         h->run.count=h->from_scene=1;
+         h->active=HM_MOVE;
+-        h->slot=h->pos=0;
++        h->slot=0;
++        h->pos=align ? (s->step_tick % align) >> (local->time+2) : 0;
+     } else if (link != HL_KEEP || (scene && h->from_scene)) {
+         h->from_scene=0;
+         h->request=0;
+diff --git a/app/seq/harmony.h b/app/seq/harmony.h
+index 309c657..2fdf50a 100644
+--- a/app/seq/harmony.h
++++ b/app/seq/harmony.h
+@@ -36,11 +36,14 @@ static inline int hm_valid(hm_block_t b)
+ enum { HV_AUTO, HV_CLOSE, HV_OPEN, HV_DROP2, HV_INV1, HV_INV2, HV_COUNT };
+ enum { HL_KEEP, HL_FIRST, HL_CHAIN=HM_SLOTS+1, HL_STOP };
+ typedef struct { uint8_t bass, voice, link[NSCENE]; } hm_band_t;
+-enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH };
++enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH, HM_TRY };
+ typedef struct {
+     /* UI publishes a snapshot under plat_lock. Audio owns the running copy. */
+     const hm_block_t *local;   /* project-owned. Copied at a downbeat, never followed mid-chord */
+     uint8_t from_scene;
++    /* Volatile audition, never part of a project. Zero owner means off. */
++    uint8_t try_scene, try_steps;
++    hm_block_t trial;
+     hm_chain_t queued, run, bank;
+     hm_band_t band;
+     uint8_t scene_pending, bass_track, bass_note;
+diff --git a/app/shroom_harmonize.c b/app/shroom_harmonize.c
+new file mode 100644
+index 0000000..36e25ba
+--- /dev/null
++++ b/app/shroom_harmonize.c
+@@ -0,0 +1,137 @@
++// SPDX-License-Identifier: MPL-2.0
++/* Included by ui.c. Score in the foreground on a choice, never in the
++ * interrupt. Keep only the best two rows of the search and eight back-links
++ * per degree. The stored form is the same eight bytes as Harmony Build. */
++enum { HZ_SIMPLE, HZ_SOUL, HZ_TURN, HZ_OPEN };
++
++/* The real four-voice chord mask, including omitted fifths in wide chords.
++ * The nearest distance in either direction approximates voice movement. */
++static int hz_transition(int a, int b, unsigned ma, unsigned mb, int turn)
++{
++    if (a==b) return -9;
++    int score=(b-a+12)%12==5 ? (turn?24:9) : 0;
++    for (unsigned bit=1;ma;bit<<=1) {
++        if (!(ma&bit)) continue;
++        ma-=bit;
++        if (mb&bit) score+=3;
++        else {
++            unsigned both=bit;
++            do {
++                both=(both<<1 | both>>1 | both>>11 | both<<11)&4095u;
++                --score;
++            } while (!(both&mb));
++        }
++    }
++    return score;
++}
++
++static uint32_t hz_solve(const tpat_t *src, hm_block_t key, int bass, int style)
++{
++    int len=tp_len(src), span=len<32?8:16;
++    if (len>128 || len<16 || len%16) return 0;
++    uint8_t chord[7],prev[8][7];
++    uint16_t mask[7];
++    int row[2][7];
++    for (int i=0;i<7;i++) {
++        key.degrees=i+1;
++        chord[i]=hm_chord(key,0);
++        unsigned m=0;
++        for (uint32_t v=hm_voicing(chord[i],0,HV_AUTO);v;v>>=8) m|=1u<<((v&255)%12);
++        mask[i]=m;
++    }
++    int any=0, best=0, bar=0;
++    for (int left=0;left<len;left+=span,bar++) {
++        uint16_t w[12]={0};
++        int total=0, end=left+span;
++        for (int j=0;j<end;j++) {
++            const step_t *s=ui_step(src,j);
++            if (!s->note[0]) continue;
++            if (s->note[1] || s->note[2] || s->note[3] || s->cond || s->comp || s->comp2) return 0;
++            int stop=j+(s->len ? (step_len_q(s->len)+3)/4 : 1);
++            /* A tied anticipation shifts its accent across the downbeat. */
++            if (stop<=left || (j>=end-2 && stop>end)) continue;
++            int duration=(stop<end?stop:end)-(j<left-2?left:j);
++            int beat=j<=left?6:j%8==0?4:j%4==0?2:0;
++            int weight=duration==1 && !beat ? 1 : 2*duration+beat;
++            w[s->note[0]%12]+=weight;
++            total+=weight;
++        }
++        any|=total;
++        int *here=row[bar&1], *before=row[1-(bar&1)];
++        for (int i=0;i<7;i++) {
++            int root=chord[i]&15, q=chord[i]>>4, unstable=q==13 || q==5;
++            unsigned m=mask[i];
++            int points=0;
++            for (int k=0;k<12;k++) if (w[k]) {
++                int d=(k+12-root)%12, hit=(m>>k)&1;
++                int fifth=d==7 && !unstable;
++                int p;
++                if (bass)
++                    p=!d?12 : hit && (d==3 || d==4)?(style==HZ_TURN?10:7) :
++                      fifth?(style==HZ_TURN?8:5) : hit?1:-11;
++                else
++                    p=hit?(d==3 || d==4 || d==10 || d==11?11:10) : fifth?8 :
++                      d==1 || d==6 || d==11?-11 :
++                      style && (d==2 || d==9 || (d==5 && !(m>>((k+11)%12)&1)))?4:-5;
++                points+=p*w[k];
++            }
++            int top=0;
++            if (bar) for (int j=0;j<7;j++) {
++                int v=before[j]+hz_transition(chord[j]&15,root,mask[j],m,style==HZ_TURN);
++                if (!j || v>top) {top=v;prev[bar][i]=j;}
++            }
++            here[i]=top+(total?points*10/total:0)+(!i && (!bar || end==len)?9:0)-(unstable?12:0);
++            /* The diminished degree stays half-diminished even at color 4. */
++            if (style==HZ_OPEN && q!=10) here[i]=-30000;
++            if (!i || here[i]>here[best]) best=i;
++        }
++    }
++    if (!any) return 0;
++    uint32_t degrees=0;
++    while (bar) {
++        degrees=(degrees<<4)|(best+1);
++        if (--bar) best=prev[bar][best];
++    }
++    return degrees;
++}
++
++/* Never silently reroute a played part. Refuse Follow, automatic Band bass
++ * and a chord output on the source, including for the final SEL recheck. */
++static void hz_offer(int t,int accept)
++{
++    static const uint8_t colors[]={0,5,2,4};
++    hm_state_t *h=&seq.hm;
++    int n=cur_scene(), style=ui.pick_hz;
++    int owner=0, len=0;
++    hm_block_t b={0};
++    if ((unsigned)t<NTRK && !recording() && !pat_none(t) &&
++        !is_drum(t) && pl_type(t)==PL_OFF && !proj.trk[t].par[TP_BRAIN] &&
++        !h->band.bass && h->out && h->out!=t+1 && !h->live && !h->cue &&
++        (!seq.song_on || !playing()) && seq.cue>=NSCENE && h->active!=HM_CHAIN &&
++        cued_pat(t)==cur_pat(t) &&
++        pats.song.meter==MET_44) {
++        const tpat_t *p=tpat(t);
++        b=scene_harmony(n);
++        b.color=colors[style];
++        if (!accept && h->try_scene==n+1 && h->trial.color==b.color) return;
++        len=tp_len(p);
++        b.time=len==16?1:2;
++        b.degrees=p->scale==TS_1 && !p->lstart && (!p->lend || p->lend>=len) ?
++            hz_solve(p,b,role_at(t)==ROLE_BASS,style) : 0;
++        if (b.degrees) owner=n+1;
++    }
++    if (accept) {
++        if (!owner || h->try_scene!=owner || memcmp(&h->trial,&b,sizeof b)) {
++            say_no("HARMONIZE","check Follow / Band"); return;
++        }
++        build_store(n,b,0);
++        say("SCENE",hz_names[style]);
++        owner=0;
++    } else if (!owner && !h->try_scene) return;
++    uint32_t f=plat_lock();
++    h->try_scene=owner;
++    h->try_steps=owner || accept ? len : 0;
++    h->trial=b;
++    if (playing() && seq.scene==n) h->request=HM_TRY;
++    plat_unlock(f);
++}
+diff --git a/app/shroom_harmony_ui.c b/app/shroom_harmony_ui.c
+index ea98852..9d4b27e 100644
+--- a/app/shroom_harmony_ui.c
++++ b/app/shroom_harmony_ui.c
+@@ -1,12 +1,16 @@
+ // SPDX-License-Identifier: MPL-2.0
++static void build_store(int n,hm_block_t block,int knob)
++{
++    if (!memcmp(&proj.local[n],&block,sizeof block)) return;
++    if (!undo_run(U_BUILD,0,n,knob,knob ? UNDO_RUN_MS : 0)) undo.u.a.local[0]=proj.local[n];
++    build_write(n,block);
++    mark_dirty();
++}
+ static void build_commit(int knob)
+ {
+     int n=harmony.owner;
+     if (n!=cur_scene() || recording()) { build_scene(); return; }
+-    if (!memcmp(&proj.local[n],&harmony.edit,sizeof harmony.edit)) return;
+-    if (!undo_run(U_BUILD,0,n,knob,knob ? UNDO_RUN_MS : 0)) undo.u.a.local[0]=proj.local[n];
+-    build_write(n,harmony.edit);
+-    mark_dirty();
++    build_store(n,harmony.edit,knob);
+ }
+ static void harmony_turn(int k,int d)
+ {
+diff --git a/app/shroom_rhythm.c b/app/shroom_rhythm.c
+index 3e69217..ff74e33 100644
+--- a/app/shroom_rhythm.c
++++ b/app/shroom_rhythm.c
+@@ -532,6 +532,8 @@ static void rh_listen(void)
+     }
+     int t=sel_trk(), r=ui.pick_rhythm+1;
+     int a=lst.open && lst.sel<lst.n && lst.row[lst.sel].kind==LK_PICK ? lst.row[lst.sel].id : -1;
++    if (a==A_HARMONIZE || seq.hm.try_scene)
++        hz_offer(a==A_HARMONIZE && !home_show() && !ui.ask ? t : -1,0);
+     int melody=a==A_MELODY, group=a==A_GROOVE || melody;
+     if (melody) r=GV_MELODY+ui.pick_melody;
+     else if (group) r=groove_mode();
+diff --git a/app/ui.c b/app/ui.c
+index 7332be1..c79c28b 100644
+--- a/app/ui.c
++++ b/app/ui.c
+@@ -5018,6 +5018,7 @@ static void list_change_do(int32_t e)
+         switch (lst.row[lst.sel].id) {
+         case A_ENGINE: ui.pick_engine = (uint8_t)eg_step(ui.pick_engine, d); break;
+         case A_CLEAR: ui.pick_clear = (uint8_t)clampi(ui.pick_clear % 3u + d, 0, 2); break;
++        case A_HARMONIZE: ui.pick_hz=(ui.pick_hz+d)&3; break;
+         case A_MELODY: ui.pick_melody = (uint8_t)(((ui.pick_melody+d)%MELODY_OPTIONS+MELODY_OPTIONS)%MELODY_OPTIONS); break;
+         case A_GROOVE: ui.pick_groove = (uint8_t)(((ui.pick_groove+d)%GV_OPTIONS+GV_OPTIONS)%GV_OPTIONS); break;
+         case A_RHYTHM: ui.pick_rhythm = (uint8_t)((ui.pick_rhythm+d+RH_COUNT-1)%(RH_COUNT-1)); break;
+@@ -6219,6 +6220,7 @@ static void bt_poll(void)
+     }
+ }
+
++#include "shroom_harmonize.c"
+ #include "shroom_rhythm.c"
+ static void action_run(int a)
+ {
+@@ -6324,6 +6326,7 @@ static void action_run(int a)
+         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
+         return;
+     case A_RHYTHM: rhythm_make(0); break;
++    case A_HARMONIZE: hz_offer(sel_trk(),1); break;
+     case A_MELODY: case A_GROOVE: groove_copy(a==A_MELODY); break;
+     case A_ROTATE: {                             /* (its steps one undo) */
+         int r = pick_amount(ui.pick_rot);
+@@ -7265,6 +7268,13 @@ static void leds(void)
+             else dim |= key;
+         }
+     }
++    if (proj.lights && seq.hm.try_scene && lst.open && trk<NTRK && seq.hm.out) {
++        uint32_t target=1u<<BLACK_K[seq.hm.out-1];
++        k=1u<<BLACK_K[trk];
++        if (seq.hm.request!=HM_TRY || pulse) k|=target;
++        dim=target;
++        mid=0;
++    }
+     if (bass.on && proj.lights) {
+         level=-1;
+         b=(b & (1u<<B_PLAY)) | HOME_BIT | (bass_can_set() ? 1u<<B_SEL : 0);
+diff --git a/tests/scenarios/shroom_harmonize.xy b/tests/scenarios/shroom_harmonize.xy
+new file mode 100644
+index 0000000..01e0311
+--- /dev/null
++++ b/tests/scenarios/shroom_harmonize.xy
+@@ -0,0 +1,124 @@
++# Standard UI path. Check both the saved result and the shared COND notes.
++wait 450
++projnew
++bpm 120
++track 2
++preset 2 round_sub knit
++knob 2 brain 0
++pat 2 1 64
++notes 2 1 1 13 105 C2
++notes 2 1 17 13 105 A1
++notes 2 1 33 13 105 F1
++notes 2 1 49 13 105 G1
++preset 4 dusty_pad knit
++knob 4 vmode poly
++knob 4 brain 0
++notes 9 1 1 1 90 69 72 76
++tap SEQ
++wait 600
++projsave 1
++expect dirty 0
++tap SEL
++row HARMONIZE
++expect rowval HARMONIZE SIMPLE
++turn ALGO 1
++turn ALGO 1
++expect rowval HARMONIZE TURN
++wait 600
++shot turn.png
++tap PLAY
++wait 140
++expect playing 1
++expect hmode 1
++expect hnotes 1
++expect hroot 0
++expect hshape 2
++expect dirty 0
++wait 2000
++expect hroot 9
++expect hshape 3
++wait 2000
++expect hroot 2
++expect hshape 3
++turn ALGO 1
++wait 200
++shot next.png
++expect hroot 2
++wait 1800
++expect hroot 7
++expect hshape 10
++tap SEL
++wait 180
++expect dirty 1
++expect spat1.2 1
++wait 1800
++expect hroot 0
++expect hshape 10
++press HOME
++tap REC
++release HOME
++wait 2000
++expect hnotes 0
++expect hmode 0
++press HOME
++tap PLAY
++release HOME
++wait 2000
++expect hshape 10
++tap PLAY
++wait 400
++expect wireon 0
++projsave 1
++projnew
++projload 1
++wait 600
++press HOME
++tapkey w1
++release HOME
++expect hdraft 21601
++expect note 9 1 1 69
++tap HOME
++wait 500
++
++# HOME withdraws a preview without overwriting the scene.
++wait 450
++projnew
++bpm 120
++track 2
++preset 2 round_sub knit
++knob 2 brain 0
++pat 2 1 64
++notes 2 1 1 13 105 C2
++notes 2 1 17 13 105 A1
++notes 2 1 33 13 105 F1
++notes 2 1 49 13 105 G1
++preset 4 dusty_pad knit
++knob 4 vmode poly
++knob 4 brain 0
++tap SEQ
++wait 600
++projsave 1
++expect dirty 0
++tap SEL
++row HARMONIZE
++turn ALGO 1
++tap PLAY
++wait 180
++expect hnotes 1
++tap HOME
++wait 2220
++expect hnotes 0
++tap PLAY
++wait 320
++expect wireon 0
++expect dirty 0
++
++# Reject an active Follow route instead of rewriting it.
++knob 2 brain 1
++projsave 1
++tap SEL
++row HARMONIZE
++wait 320
++tap SEL
++wait 200
++expect dirty 0
