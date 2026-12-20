@@ -2,7 +2,17 @@
 
 [Arbeitsstand](SHROOM-WISSEN.md) · [Quellen und Seiten](SHROOM-QUELLEN.md)
 
-**Lokaler FM-1-Versuch 0.4.32.** Die Funktionen dieser Seite sind in der öffentlich verfügbaren 0.4.31 noch nicht enthalten. Firmware und Tests befinden sich auf `shroom-next`. Das Installationspaket bleibt privat. Die Bedienung ist ein erster Test.
+## Gemeinsamer Groove · FM-1-Testbuild 0.4.51
+
+[Anhören und ausprobieren](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) · [Einbau im Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-5-6)
+
+1. T1 mit Kit und Kick belegen und mindestens eine Bass-Spur mit Noten füllen. Optional Chords, Lead, Keys oder einen Arpeggiator ergänzen. Für den ersten Versuch einfache Steps in 4/4 mit x1 und einem oder zwei vollen Takten verwenden. Keine Locks, Bedingungen oder Komponenten. REC und Song aus, keine vorgemerkten Wechsel.
+2. In Steps alle Tasten loslassen, SEL antippen. Auf SELECT 1 mit SELECT eine Zeile unter RHYTHM zu GROOVE drehen. PLAY startet bei Bedarf den Transport. Die schwarzen Tasten markieren die Gruppe, die weißen das Bassraster.
+3. ALGO wechselt zwischen Kick, Space und Answer. Im laufenden Loop kommt der Wechsel zur nächsten Eins. Bass orientiert sich am Kit, Akkordschläge suchen Lücken. Lead ruft im ersten Takt, Keys oder Arp antworten im zweiten. Eine Bassrolle behält auch mit Arp die Bassaufgabe. Leere Spuren werden übersprungen.
+4. HOME kehrt ohne Eintrag zum bisherigen Loop zurück. Das funktioniert selbst bei voller Bank. SEL übernimmt die ganze Begleitung, wenn für jede beteiligte Spur ein freies Pattern und insgesamt genug Platz vorhanden sind. Die Drums bleiben erhalten.
+5. HOME + REC bzw. HOME + PLAY wechseln zwischen alter und neuer Auswahl. Beide Fassungen bleiben im Projekt. SAVE sichert sie.
+
+Für eine einzelne Spur weiterhin RHYTHM wählen. Die ursprünglichen Versuche ab 0.4.32 sind unten als Hintergrund beschrieben.
 
 ## Der musikalische Zusammenhang
 

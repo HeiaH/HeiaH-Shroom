@@ -6,8 +6,8 @@
 | **Von** | Claude, 2026-12-20, nach Prüfung des externen Audits gegen `shroom-next` |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `8063a2a` (0.4.50 registriert, Build `3D97BC46`) |
-| **Branch** | |
-| **Version** | 0.4.51 (oder zusammen mit dem nächsten privaten Testbuild) |
+| **Branch** | `shroom-next` |
+| **Version** | 0.4.52 vorgesehen · eigener Stabilitätsbuild nach dem bereits ausgegebenen 0.4.51 |
 | **Priorität** | hoch, vor neuen Funktionen |
 
 ## Ziel
@@ -78,7 +78,7 @@ Der statische Hauptstack von m-card liegt in 0.4.50 bei 10.492 von 12.288 B. Der
 Codex hakt ab und schreibt den Commit dahinter.
 
 - [ ] A: Nach der Stimmen-Schleife gibt es keinen Pfad mehr, in dem `late == 1` bleibt und `c2_l…` genullt wird, obwohl der zweite Kern Stimmen genommen hat
-- [ ] A: `c2_chain == 0` am Ende jedes `render_sub`. Host-Prüfpunkt dafür (z. B. ein `expect`-Wert oder ein Zähler „stale chain“), mit einem Szenario, das über `FM1B_HOST_CPU2_BUSY` (fm1-base host) den späten zweiten Kern simuliert, auch mit 0 Stimmen
+- [ ] A: `c2_chain == 0` am Ende jedes `render_sub`. Host-Prüfpunkt dafür (z. B. ein `expect`-Wert oder ein Zähler „stale chain“), mit einem Szenario, das die verspätete Übernahme gezielt simuliert, auch mit 0 Stimmen
 - [ ] A: Pro Block höchstens ein `c2_wait()` aus `render_sub`, der Fehlerpfad (Neuberechnung auf Kern 1) bleibt
 - [ ] A: Alle 1.603 DSP-Fingerabdrücke unverändert
 - [ ] B: Neue Fälle in `tests/host/sfz_test.c`:
@@ -90,6 +90,10 @@ Codex hakt ab und schreibt den Commit dahinter.
 - [ ] C: Gemessener m-card-Hauptstack nach SFZ-Laden eingetragen, Entscheidung dokumentiert
 - [ ] Volle Test-Suite grün (`sh tests/run_tests.sh`) und m-card-Suite (`tests/card/run.sh`)
 - [ ] Flash/RAM vorher und nachher unter **Ergebnis** eingetragen
+
+## Prüfhinweis für den Host
+
+In 0.4.51 (`4e2fa66`) definiert `app/app.h` das Makro `APP_HOST_CPU2`. Die Implementierung in `app/host.c` meldet bei `plat_cpu2_busy()` immer 0. Deshalb reicht `FM1B_HOST_CPU2_BUSY` aus dem Basispaket hier nicht aus. Test gezielt mit verspäteter Übernahme nach dem letzten `c2_late()`, bereits gelesenem leerem Slot, früh gemeldeter Übernahme und Fehler beim Warten ausführen. Neben dem Audio auch USB-Spuren und den Folgetakt prüfen.
 
 ## Testschritte
 
@@ -110,12 +114,12 @@ sh tests/run_tests.sh
 
 ## Flash/RAM-Budget
 
-| | Erlaubt | Vorher (0.4.50) | Nachher |
+| | Erlaubt | Vorher (0.4.51) | Nachher |
 |---|---|---|---|
-| Flash Standard | + 200 B | 15.840 B frei | |
-| SRAM Standard | + 0 B | 17.552 B frei | |
-| Flash m-card | + 400 B | 18.944 B frei | |
-| SRAM m-card | + 2 KB (nur falls `sfz_t` aus dem Stack wandert) | 16.696 B frei | |
+| Flash Standard | + 200 B | 13.208 B frei | |
+| SRAM Standard | + 0 B | 16.304 B frei | |
+| Flash m-card | + 400 B | 16.212 B frei | |
+| SRAM m-card | + 2 KB (nur falls `sfz_t` aus dem Stack wandert) | 15.672 B frei | |
 
 Mindestens 8 KB Flash Reserve bleiben frei. Bei Überschreitung: Rückfrage statt weiterbauen.
 

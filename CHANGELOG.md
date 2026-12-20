@@ -7,9 +7,19 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
+
+[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Für beide Varianten steht der Gerätetest aus.
+
+- Steps → SEL → SELECT 1 → GROOVE direkt unter RHYTHM. Mit PLAY starten, mit ALGO Kick, Space oder Answer zum nächsten Takt wählen. HOME verwirft die Vorschau. Die bisherigen einzelnen RHYTHM-Varianten bleiben verfügbar.
+- T1 liefert den Beat. Die Bassrolle findet ihren Platz zur Kick, Chords setzt Akzente, Lead ruft im ersten Takt, Keys oder ein laufender Arpeggiator antworten im zweiten. Tonmaterial und Klang stammen aus den eigenen Spuren.
+- SEL legt je beteiligter Begleitspur eine freie Kopie mit 32 Steps an. Bei Platzmangel bleibt alles unverändert. HOME + REC nimmt die Gruppenauswahl zurück, HOME + PLAY stellt sie wieder her. Die Kopien bleiben erhalten. Mit SAVE das Projekt sichern.
+- Standard hat 13.208 B Flash frei (vorher 15.840) und 16.304 B SRAM (vorher 17.552). m-card hat 16.212 B Flash frei (vorher 18.944) und 15.672 B SRAM (vorher 16.696). Das Build-Werkzeug warnt ab jetzt unter 8.192 B freiem Flash oder SRAM. Die technischen Mindestgrenzen bleiben bestehen.
+- [Mindmap mit Hörvergleich](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) beschreiben den Testbuild. Der öffentliche Installer bleibt auf dem bisherigen Stand.
+
 ## 0.4.50 · Mehr Platz für Rhythmus und Begleitung · 3D97BC46
 
-[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Privater Testbuild, noch keine Rückmeldung vom FM-1.
+[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Standard nach Weiterauftrag akzeptiert. Für m-card liegt keine Rückmeldung vom Gerät vor.
 
 - Gleiche Bedienung, Klangerzeugung, Presets und Projektformate wie in 0.4.49. MIDI-Zeitstempel, Bluetooth-MIDI, Absturzprotokoll und Screenreader bleiben erhalten.
 - Der bestehende UPKR-Startvorgang entpackt auch längere Displaytexte in das SRAM. Gemeinsamer Code für wiederkehrende Bildschirmabfragen spart zusätzlich Flash. Die Audio-Pools bleiben gleich groß.

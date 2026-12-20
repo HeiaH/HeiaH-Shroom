@@ -1,5 +1,5 @@
 {
-  "_": "SHROOM's memory budget (tools/shroom_budget.py). The build itself refuses an image over the slot and SRAM under pool_spare; these limits warn earlier. flash: app slot minus app image. sram: SRAM free above pool_spare (fm1.toml). Both variants use the same headroom thresholds above their respective reserves.",
-  "standard": {"flash_fail": 1024, "flash_warn": 4096, "sram_fail": 512, "sram_warn": 2048},
-  "card": {"flash_fail": 1024, "flash_warn": 4096, "sram_fail": 512, "sram_warn": 2048}
+  "_": "SHROOM's memory budget (tools/shroom_budget.py). The build itself refuses an image over the slot and SRAM under pool_spare; these limits warn earlier. flash: app slot minus app image. sram: SRAM free above pool_spare (fm1.toml). The planning target is total free SRAM including pool_spare. Warnings do not block a package.",
+  "standard": {"flash_fail": 1024, "flash_warn": 8192, "sram_fail": 512, "sram_warn": 2048, "sram_free_warn": 8192},
+  "card": {"flash_fail": 1024, "flash_warn": 8192, "sram_fail": 512, "sram_warn": 2048, "sram_free_warn": 8192}
 }

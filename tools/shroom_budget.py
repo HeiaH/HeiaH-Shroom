@@ -40,6 +40,12 @@ def measure(sizes_path, log_path, variant):
                 sram=free-spare, sram_free=free, sram_spare=spare)
 
 
+def headroom_limits(have, limits):
+    """Compare the total SRAM target and the linker floor on the same basis."""
+    planning = limits["sram_free_warn"] - have["sram_spare"]
+    return dict(limits, sram_warn=max(limits["sram_warn"], planning))
+
+
 def judge(have, limits):
     """[(name, headroom, status)]: status ok, warn or FAIL; a measure missing from the log is FAIL"""
     rows = []
@@ -71,6 +77,7 @@ def main(argv):
     except (OSError, KeyError, TypeError, ValueError) as err:
         print(f"::error title=Speicherbudget {variant}::{err}")
         return 2
+    limits = headroom_limits(have, limits)
     rows = judge(have, limits)
     label = {"flash": "App-Flash frei", "sram": "SRAM über Reserve"}
     lines = [f"### Speicherbudget {variant}", "", "| | Byte | Warnung unter | Fehler unter | Status |", "|---|---:|---:|---:|---|"]

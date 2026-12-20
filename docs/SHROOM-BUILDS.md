@@ -21,7 +21,7 @@ python3 tools/shroom_version.py record build/shroom-card.log "Hardwaretest" m-ca
 
 ## Speicherprüfung
 
-Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den freien SRAM nach Abzug von pool_spare. Für Standard und m-card gilt aktuell eine Warnung unter 4096 B Flash oder 2048 B zusätzlichem SRAM. Unter 1024 B Flash oder 512 B zusätzlichem SRAM schlägt der Build fehl. Das sind vorsorgliche Projektgrenzen, konfiguriert in tools/shroom_budget.json. Die technischen Grenzen der Toolchain bleiben bestehen. Die Prüfschritte laufen lokal und in der CI, einschließlich PRs. Bei Warnungen den Vergleich zum letzten Build dokumentieren. Auch bei vorhandener Paketdatei gilt ein abgebrochener Build als gesperrt.
+Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den freien SRAM nach Abzug von pool_spare. Die Planungsreserve beträgt je 8.192 B App-Flash und freies SRAM einschließlich pool_spare. Unterhalb einer der beiden Grenzen warnt der Build. Die Prüftabelle zieht pool_spare auch von der SRAM-Warnschwelle ab. Mindestens 2.048 B oberhalb von pool_spare bleiben als zusätzliche Warnschwelle erhalten. Unter 1024 B Flash oder 512 B zusätzlichem SRAM schlägt der Build fehl. Das sind vorsorgliche Projektgrenzen, konfiguriert in tools/shroom_budget.json. Die technischen Grenzen der Toolchain bleiben bestehen. Die Prüfschritte laufen lokal und in der CI, einschließlich PRs. Bei Warnungen den Vergleich zum letzten Build dokumentieren. Auch bei vorhandener Paketdatei gilt ein abgebrochener Build als gesperrt.
 
 ## Bekannte Builds
 
@@ -120,5 +120,7 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.48 | FM-1_16000448 | 8A06850F | b976d3d82c618cb326445d8f1a7011f6845c3643 | m-card | Delay · Loop-Throws · Altprojekt · privat |
 | 0.4.49 | FM-1_10000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | Standard | Kick · Space · Answer · Vorschau · privat · HeiaH weiter |
 | 0.4.49 | FM-1_16000449 | 56B10514 | 77f9bac032c3f228fdbc3e7c8242358d4c0cc729 | m-card | Kick · Space · Answer · Vorschau · privat |
-| 0.4.50 | FM-1_10000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | Standard | Flash · UI-Texte · privat |
+| 0.4.50 | FM-1_10000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | Standard | Flash · UI-Texte · privat · HeiaH weiter |
 | 0.4.50 | FM-1_16000450 | 3D97BC46 | 29463cdbbfd07e0d6f0cf39c8be652f93a345c39 | m-card | Flash · UI-Texte · privat |
+| 0.4.51 | FM-1_10000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | Standard | Groove · zwei Takte · privat |
+| 0.4.51 | FM-1_16000451 | 134E8C12 | 4e2fa6626a118609d624a6f9970251b91b25954f | m-card | Groove · zwei Takte · privat |

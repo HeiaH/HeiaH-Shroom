@@ -95,6 +95,16 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 budget.measure(self.sizes, self.log, "standard")
 
+    def test_planning_reserve(self):
+        config = json.loads(Path(budget.__file__).with_suffix(".json").read_text())
+        for name, spare in [("standard", 1520), ("card", 600)]:
+            limits = budget.headroom_limits(dict(sram_spare=spare), config[name])
+            for free, expected in [(8191, "warn"), (8192, "ok")]:
+                rows = budget.judge(dict(flash=free, sram=free-spare), limits)
+                self.assertEqual([r[2] for r in rows], [expected, expected])
+            rows = budget.judge(dict(flash=1023, sram=511), limits)
+            self.assertEqual([r[2] for r in rows], ["FAIL", "FAIL"])
+
     def test_boundaries(self):
         limits = dict(flash_fail=1024, flash_warn=4096, sram_fail=512, sram_warn=2048)
         for flash, sram, status in [(4096, 2048, "ok"), (4095, 2047, "warn"),

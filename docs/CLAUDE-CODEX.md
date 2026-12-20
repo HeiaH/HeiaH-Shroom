@@ -1,8 +1,29 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.51 · Gemeinsamer Groove über zwei Takte · 134E8C12
+
+[Quellstand 4e2fa66](https://github.com/HeiaH/HeiaH-Shroom/commit/4e2fa6626a118609d624a6f9970251b91b25954f) · Standard `FM-1_10000451` · m-card `FM-1_16000451`. Privater Testbuild. Für beide Varianten steht der Gerätetest aus.
+
+- Steps → SEL → SELECT 1 → GROOVE direkt unter RHYTHM. Mit PLAY starten, mit ALGO Kick, Space oder Answer zum nächsten Takt wählen. HOME verwirft die Vorschau. Die bisherigen einzelnen RHYTHM-Varianten bleiben verfügbar.
+- T1 liefert den Beat. Die Bassrolle findet ihren Platz zur Kick, Chords setzt Akzente, Lead ruft im ersten Takt, Keys oder ein laufender Arpeggiator antworten im zweiten. Tonmaterial und Klang stammen aus den eigenen Spuren.
+- SEL legt je beteiligter Begleitspur eine freie Kopie mit 32 Steps an. Bei Platzmangel bleibt alles unverändert. HOME + REC nimmt die Gruppenauswahl zurück, HOME + PLAY stellt sie wieder her. Die Kopien bleiben erhalten. Mit SAVE das Projekt sichern.
+- Standard hat 13.208 B Flash frei (vorher 15.840) und 16.304 B SRAM (vorher 17.552). m-card hat 16.212 B Flash frei (vorher 18.944) und 15.672 B SRAM (vorher 16.696). Das Build-Werkzeug warnt ab jetzt unter 8.192 B freiem Flash oder SRAM. Die technischen Mindestgrenzen bleiben bestehen.
+- [Mindmap mit Hörvergleich](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) beschreiben den Testbuild. Der öffentliche Installer bleibt auf dem bisherigen Stand.
+
+### Übergabe und Reihenfolge
+
+Der Groove war bereits als 0.4.51 gebaut und ausgegeben, als die Rückmeldung zu Auftrag 005 eintraf. Diese Kennung bleibt unverändert. 0.4.52 ist die nächste freie Kennung, kein ausgelieferter Build.
+
+1. Als Nächstes [005](auftraege/005-stabilitaet-audit.md) separat bearbeiten. Der ältere Timingfehler in `render_sub` ist in 0.4.51 noch offen. Auf dem Host die Reihenfolgen beim letzten Griff nach Stimmen gezielt variieren, auch mit null Stimmen. Kein veraltetes `c2_chain`, kein zweites Warten auf denselben Auftrag, Fehlerpfad erhalten. m-card beim SFZ-Import messen.
+2. Danach [006](auftraege/006-speicher-verlustfrei-audit.md) gegen die stabilisierte Basis messen. Die SRAM-Warnung wurde schon vorgezogen. Keine Kürzung von Instrumenten, MIDI, Diagnose oder Audio-Pools. Das veraltete Paket `shroom-0.0.12.fwsc` ist aus dem Branch entfernt.
+
+**Geprüft** · Bootdaten, OTA und Loader zwischen 0.4.50 und 0.4.51 in beiden Richtungen für beide Varianten. Ressourcen gleich. m-card-Suite inklusive separat nachgeholter Browserprüfung der Sample-Seite. Bei allen drei Varianten stimmen die USB-Noten von Vorschau und Übernahme überein, die Projektbytes bleiben nach Abbruch gleich. Die Anleitung verwendet Host-Bilder und drei echte Host-Aufnahmen. 319 Ansichten bei 390 und 1.360 Pixeln geprüft.
+
+**Am Gerät offen** · Übergang zwischen Takt 1 und 2, Übernahme im zweiten Takt, Rückkehr mit HOME und Undo der Gruppe. Die 8-KiB-SRAM-Grenze betrifft freien Speicher, sie beweist keine Stackreserve.
+
 ## 0.4.50 · Mehr Platz für Rhythmus und Begleitung · 3D97BC46
 
-[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Privater Testbuild, noch keine Rückmeldung vom FM-1.
+[Quellstand 29463cd](https://github.com/HeiaH/HeiaH-Shroom/commit/29463cdbbfd07e0d6f0cf39c8be652f93a345c39) · Standard `FM-1_10000450` · m-card `FM-1_16000450`. Standard nach Weiterauftrag akzeptiert. Für m-card liegt keine Rückmeldung vom Gerät vor.
 
 - Gleiche Bedienung, Klangerzeugung, Presets und Projektformate wie in 0.4.49. MIDI-Zeitstempel, Bluetooth-MIDI, Absturzprotokoll und Screenreader bleiben erhalten.
 - Der bestehende UPKR-Startvorgang entpackt auch längere Displaytexte in das SRAM. Gemeinsamer Code für wiederkehrende Bildschirmabfragen spart zusätzlich Flash. Die Audio-Pools bleiben gleich groß.

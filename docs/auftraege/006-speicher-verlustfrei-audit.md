@@ -6,7 +6,7 @@
 | **Von** | Claude, 2026-12-20, nach Prüfung des externen Audits gegen `shroom-next` |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `8063a2a` (0.4.50, Build `3D97BC46`) |
-| **Branch** | |
+| **Branch** | `shroom-next` |
 | **Version** | nach 005, eigene Kennung |
 | **Priorität** | mittel |
 
@@ -14,7 +14,11 @@
 
 Flash und SRAM zurückholen, **ohne** dass sich etwas Hörbares, Sichtbares oder an den Formaten ändert. Alle 1.603 DSP-Fingerabdrücke bleiben bitgleich. Realistisch sind 1–4 KB pro Runde, nicht die 39–63 KB aus dem Audit.
 
-## Kontext
+## Aktualisierung nach 0.4.51
+
+Die Warnung unter 8 KiB freiem SRAM ist in `tools/shroom_budget.py` für beide Varianten umgesetzt und an der Grenze getestet. 0.4.51 hat auf Standard 13.208 B Flash und 16.304 B SRAM frei, auf m-card 16.212 B Flash und 15.672 B SRAM. Vor der ersten Optimierung nach 005 neu messen und die Vergleiche auf den dann aktuellen Quellstand beziehen.
+
+## Kontext bei Auftragserstellung
 
 Lage nach 0.4.50: Standard 15.840 B Flash frei (7.648 B über der 8-KiB-Reserve), SRAM 17.552 B frei. 0.4.50 hat SRAM gegen Flash getauscht (Texte in `.data.shroom_text`). Deshalb zählt SRAM in dieser Runde wieder mit. Die SRAM-Schritte 2 und 3 haben damit gleiches Gewicht wie der Flash-Schritt 1. Vorschlag aus dem Review von 0.4.50: 8 KiB SRAM als Planungsreserve, analog zum Flash. Jeder hier gewonnene SRAM-Byte ist Platz für den Zustand des gemeinsamen Grooves.
 
