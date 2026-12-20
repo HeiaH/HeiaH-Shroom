@@ -18,6 +18,14 @@ Die [Roadmap bis 0.5.0](SHROOM-050-MASTERPLAN.md) sieht als Nächstes den Melodi
 - `tests/scenarios/shroom_styles.xy` deckt leeres T1, Wechsel, Kitmasken, Anschlagversatz, Akkorde, Undo, Redo und eine volle T1-Bank ab. `tests/host/shroom_band_test.py` prüft die fünf Varianten und vergleicht bei beiden Stilen die Audioausgabe und MIDI-Noten der Vorschau mit Übernahmen vor dem Start sowie im ersten und im zweiten Takt. Der Host verwendet dafür eine feste Last. Das ersetzt keine Messung der Audiolast am Gerät.
 - Am FM-1 den hörbaren Kontrast, Wechsel ohne Aussetzer mit externer Clock und das Verhalten bei hoher Last beurteilen. Offen bleibt die Stackmessung beim Laden großer SFZ-Instrumente auf m-card.
 
+**Testabschluss 0.4.54**
+
+- Gesamtlauf mit 296 von 297 grünen Gruppen. Die einzige Abweichung war die bisherige Sollanzeige `Kick` in `stepmove.xy`. Die Erwartung lautet jetzt `1/5 Kick`. Der separate Feel-Wert bleibt bei 7. Nach der Korrektur liefen alle 237 Szenarien erneut grün, darunter alle fünf GROOVE-Beschriftungen. Die übrigen 60 Gruppen stammen aus dem Gesamtlauf. Firmware unverändert.
+- m-card separat grün. Beide Host-Varianten liefern beim Vergleich über vier Takte für beide Stile dieselben MIDI-Anschläge und bytegleiche WAV-Dateien vor und nach SEL. Für beide Varianten liefen die Prüfungen von Bootdaten, OTA und Loader in beide Richtungen mit 0.4.53 durch. Statische Stackwerte für Hauptprogramm / Interrupts bleiben auf Standard bei 5.844 / 5.588 B und auf m-card bei 10.496 / 5.696 B.
+- 1.603 DSP-Fingerabdrücke identisch. Sechs Vergleichsprojekte aus 0.4.53 liefern dieselben Daten und denselben Klang. Je ein mit 0.4.54 übernommenes House- und Neo-Soul-Projekt ließ sich in beiden Hosts der Standard-Firmware (0.4.53 und 0.4.54) identisch abspielen und erneut speichern.
+- 741 Displaybilder, davon vier neu. Gegen 0.4.53 ändern sich zehn Bilder durch die Nummerierung und zwei durch den dynamischen Spitzenwert der Debug-Anzeige. Die [Bedienseite](SHROOM-RHYTHM.md) enthält Aufnahmen und zwei echte Displaybilder.
+- In den beiden GROOVE-Szenarien erreichte die Audiowarteschlange 47 bzw. 50 von 512 Plätzen ohne verworfene Einträge. Wie bei [006](auftraege/006-speicher-verlustfrei-audit.md#ergebnis) verwirft der reine Host-Export `speakdump` in `reader.xy` 817 Einträge. Ohne diesen Befehl waren es 0 bei einer Spitze von 45.
+
 FWSC SHA-256
 
 - Standard `df82b4b1ae44c79dda2e53d8872315e94c1ef058b4ac3e71767f86e93a9f2f11`

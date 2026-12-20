@@ -35,6 +35,7 @@ tap SEL
 row RHYTHM
 turn SELECT 1
 expect rhhear 15
+expect rowval GROOVE 1/5_Kick
 wait 320
 shot band.png
 tap PLAY
@@ -42,6 +43,7 @@ wait 430
 expect rhplay 15
 turn ALGO 1
 expect rhhear 16
+expect rowval GROOVE 2/5_Space
 expect rhplay 15
 wait 200
 shot queued.png
@@ -50,6 +52,7 @@ expect rhplay 16
 turn ALGO 1
 wait 2010
 expect rhplay 17
+expect rowval GROOVE 3/5_Answer
 tap HOME
 expect rhhear 0
 expect rhplay 0
@@ -149,8 +152,10 @@ row GROOVE
 # Two more options before wrapping back to Kick.
 turn ALGO 1
 expect rhhear 19
+expect rowval GROOVE 4/5_House
 turn ALGO 1
 expect rhhear 20
+expect rowval GROOVE 5/5_Neo_Soul
 turn ALGO 1
 expect rhhear 15
 tap PLAY
