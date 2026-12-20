@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Angehalten · Standard +2.312 B · Budgetentscheidung bei HeiaH** |
+| **Status** | **Messrunde 2 angehalten · Standard +2.640 B vor L1** |
 | **Von** | Claude, 2026-12-20, nach HeiaHs Entscheidung zur [Roadmap](../SHROOM-050-MASTERPLAN.md) und zum [Speicherplan](../SHROOM-SPEICHER-050.md) |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest und Hörurteil: HeiaH |
 | **Basis** | `shroom-next` @ `9b99b96` (0.4.55 + Korrektur 071cf6f) |
@@ -87,6 +87,28 @@ Die Vorschau unter `preview.chatgpt.site` verlangt eine ChatGPT-Anmeldung. Claud
 Claude prüft unabhängig: Nachbau, Volltest, Szenarien, Projektvergleich, Messwerte. Ergebnis hier unter **Ergebnis** eintragen.
 
 ## Ergebnis
+
+### Messrunde 2 · 007 vor L1 · 20.12.2026
+
+**Kein Versand.** Der [Vergleichspatch](../harmonize/007-loop.patch) ist ein vollständiger Messstand auf `636b3f4`. Er ersetzt den ersten Patch. Der resultierende Git-Baum ist `fbdae6bafcf752e536c000b584cd7ef70634fe70`. Die aktiven Firmwarequellen bleiben unverändert.
+
+Vergleich auf Standard mit derselben Kennung 0.4.56, Toolchain und UPKR. Die Änderungen an der Dokumentation seit 4239ce4 ändern die Basis im Gerät nicht.
+
+| Versuch | App-Image | Zuwachs zur Basis | Frei | Über 8.192 B |
+|---|---:|---:|---:|---:|
+| Ohne 007 inkl. NEXT BAR | 586.728 | – | 11.220 | 3.028 |
+| Ursprünglicher Versuch | 589.040 | 2.312 | 8.908 | 716 |
+| 48 B Punktetabelle und kürzere Hinweise | 588.964 | 2.236 | 8.984 | 792 |
+| Tabelle, Loop, TURN-Prüfung, OPEN-Filter und Sperrhinweis | 589.368 | 2.640 | 8.580 | 388 |
+
+Die Tabelle samt Textkürzung spart 76 B. Mit den drei Korrekturen und dem Sperrhinweis kommen 404 B hinzu. Der Gesamtaufwand liegt 640 B über dem 2.000-B-Limit. Der Stand vor L1 verfehlt die 1.000-B-Schwelle für 008 um 612 B. Beide Grenzen getrennt auswerten. Auch mit mehr Platz durch L1 gilt das Kostenlimit von 007 weiter.
+
+- Die Tabellenfassung ohne Neuwertung ergab dieselben Stufen wie die Hörstudie in 504 Vergleichen. Die kompakteren Fußzeilen enthalten weniger Erklärungen und sind keine finale UX.
+- Der vollständige Versuch prüft alle sieben Startstufen einschließlich der Kante vom letzten zum ersten Akkord. TURN ist bei identischem Stufenweg gesperrt. OPEN schließt Sus4 mit hervorgehobener kleiner oder großer Terz aus (ab sechs Gewichtspunkten). Der Spieler behält sein Pattern.
+- Standard-Host, sechs Motive mal vier Varianten. 22 konnten vorgespielt, mit SEL übernommen und nach Neuladen als dieselben Stufen gelesen werden. Zwei TURN-Dubletten (Terz im Bass, Kurze Wege) blieben gesperrt, das Projekt unverändert laut Dirty-Flag. Die frühere Hörseite spielt weiterhin den ersten Stand. Kein neuer Hörentscheid, keine vollständige Testsuite oder Hardwareprüfung.
+- SRAM statisch weiter 15.344 B frei. Stackrahmen `hz_offer` 68 B und `hz_solve` 432 B inkl. gesicherter Register. Darin liegen u. a. 24 B Histogramm, 112 B Fensterwertungen und 49 B Übergänge. Maximaler berechneter Hauptpfad 5.848 B, verschachtelte Interrupts 5.588 B.
+- Offene Entscheidung vor jeder Integration. L1 als eigene verlustfreie Messung fehlt. 008 ist ausgeschlossen, bis die Voraussetzungen erfüllt sind.
+
 
 ### Messung am 20.12.2026 · kein Versand
 

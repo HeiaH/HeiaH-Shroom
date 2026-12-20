@@ -9,7 +9,7 @@
 
 ## Ergebnis der Prüfung: Das Format muss nicht wachsen
 
-Ein Builder-Block `hm_block_t` speichert bis zu acht Stufen als 4-Bit-Werte in `degrees`. Benutzt werden heute nur 0 (Pause) und 1–8 (Stufe I–VII und I oben). `hm_valid()` lehnt jeden Wert über 8 ab. **Die Werte 9–15 sind also frei** und waren in keinem gespeicherten Projekt je erlaubt.
+Ein Builder-Block `hm_block_t` speichert bis zu acht Stufen als 4-Bit-Werte in `degrees`. Benutzt werden heute nur 0 (leerer, übersprungener Platz) und 1–8 (Stufe I–VII und I oben). `hm_valid()` lehnt jeden Wert über 8 ab. **Die Werte 9–15 sind also frei** und waren in keinem gespeicherten Projekt je erlaubt.
 
 Vorschlag für die Belegung, jeweils als Dominantseptakkord eine Quinte über dem Ziel:
 
@@ -29,7 +29,9 @@ Moll nutzt dieselben Werte, weil `hm_chord()` natürliches Moll über die parall
 ## Kompatibilität
 
 - **Alte Projekte auf neuer Firmware:** unverändert. Sie enthalten keine Werte über 8. Blockgröße, HC02, HB01, HS01 und HG01 bleiben gleich. Der Projektvergleich muss bytegleich sein.
-- **Neue Projekte auf alter Firmware (Downgrade):** Eine alte Firmware verwirft beim Laden eine Scene-Phrase mit Sekundärdominante (`proj.local[j]` wird leer) und bei der Projektkette sogar die ganze Kette (`count = 0`). Musik geht dabei nicht verloren, nur die Harmonie dieser Scene. Das im Handbuch und im Changelog nennen. Mit der Speicherung ändert sich nichts.
+- **Neue Projekte auf alter Firmware (Downgrade)** können Harmonien verlieren. Im 0.4.55-Standard-Host löscht ein ungültiger Stufenwert in HS01 beim Laden den betroffenen lokalen Block. Enthält HC02 den Wert, fällt die komplette Kette aus. Die Bedingung `ok == count` in `app/project.c` überspringt dann auch die Auswertung von HB01 und HS01. Damit fehlte im Test sogar die gültige Scene-Harmonie. Beim erneuten Speichern war sie nicht mehr enthalten. Vor einem Downgrade das Original sichern und mit der alten Version nur eine Kopie öffnen.
+- [Reproduktion](../harmonize/008-old-reader.py) gegen einen unveränderten 0.4.55-Host mit `python3 docs/harmonize/008-old-reader.py /pfad/zu/loom_host`. Eine Kontrolle und je sieben synthetische Fälle mit Werten 9–15 in HS01 bzw. HC02, alle 15 Beobachtungen bestätigt. Dies prüft das Verhalten des alten Lesers, keine künftige Implementierung von 008.
+- Vor der Erweiterung `app/shroom_harmony_view.c` absichern. Die römischen Namen enthalten acht Einträge. `ui_label(..., d-1)` darf bei 9–13 nicht hinter die Tabelle laufen. Die bisherige Akkordauswahl kennt Sus4 ohne Septime. 7sus4 braucht eine eigene Klangprüfung.
 
 ## Kosten, geschätzt
 
@@ -42,6 +44,8 @@ Moll nutzt dieselben Werte, weil `hm_chord()` natürliches Moll über die parall
 | **Summe** | **≈ 350–650 B**, SRAM 0 B, Projektgröße unverändert |
 
 ## Einplanung (HeiaH, 20.12.2026)
+
+**Zwischenstand vor L1** · [007 Messrunde 2](007-harmonize.md#ergebnis) lässt 388 B über der Reserve. Selbst der untere Schätzwert von 350 B für 008 ließe nur 38 B. Bei 650 B fehlten 262 B zur Reserve. Keine Freigabe und keine Implementierung von 008. Erst nach L1 erneut einordnen.
 
 Nach dem verlustfreien Speicher-Build, der Scorer-Tabelle und den drei HARMONIZE-Korrekturen neu messen. **Bleiben mindestens 1.000 B über der 8-KiB-Reserve, kommt 008 direkt in 0.4.56** und TURN bekommt echte Zwischendominanten. Sonst folgt 008 als eigene Version direkt nach 0.4.56. Kein Feature-Flag (HeiaH: kein LITE/FULL).
 
@@ -59,3 +63,6 @@ Wie gibt man im Builder eine Sekundärdominante ein? Vorschlag Claude: **Stufe h
 - Laden und Speichern alter Projekte bytegleich, DSP-Fingerabdrücke gleich.
 - Downgrade-Fall dokumentiert und mit dem 0.4.55-Host nachgestellt.
 - HARMONIZE: C-A-F-G ergibt mit TURN eine Folge mit Zwischendominante, die sich auflöst. Keine Dominante ohne folgendes Ziel. In Moll erscheint E7 vor Am.
+
+
+**Bedienkonflikt im Bestand** · ALGO ohne gehaltenen Platz ruft `track_step` auf, SEL hängt die gewählte Stufe an. Für die Probe den Platz W9–W16 als temporäre Auswahl benutzen. Nur dort darf ALGO den Zielakkord bzw. seine Dominante vorhören und SEL die Änderung übernehmen. Loslassen ohne SEL verwirft den Entwurf. Das vermeidet einen unbeabsichtigten Spurwechsel und einen zusätzlichen Eintrag. Noch keine Gerätebelegung.

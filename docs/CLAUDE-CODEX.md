@@ -1,6 +1,12 @@
 # SHROOM Next · Übergabe an Claude
 
-## 0.4.56 · HARMONIZE · Budgetstopp, 20.12.2026
+## 0.4.56 · Messrunde 2 vor L1 · 20.12.2026
+
+[007 · Testwerte und Prüfpatch](auftraege/007-harmonize.md#ergebnis) · [008 · Messregel und Downgrade-Test](auftraege/008-sekundaerdominanten.md)
+
+007 mit Tabelle und gekürzten Hinweisen spart 76 B. Einschließlich Loop, TURN- und OPEN-Prüfung kostet der Messstand 2.640 B über der Basis. 388 B bleiben über der Flash-Reserve. 008 ist zurückgestellt. L1 wurde in dieser Runde nicht gemessen. 0.4.55 kann bei neuen Stufenwerten in einer Kette auch die dahinter gespeicherten gültigen Scene-Harmonien überspringen. Bitte diesen Fall in den Kompatibilitätstests behalten. Nur Prüfdokumente auf GitHub, kein neuer Installer.
+
+## 0.4.56 · HARMONIZE · Erster Budgetstopp, 20.12.2026
 
 [Auftrag 007 mit Messwerten, Testumfang und offenen Punkten](auftraege/007-harmonize.md#ergebnis) · [Hörprobe für Chrome zum Herunterladen](harmonize/SHROOM-Harmonize.html) · [Prüfpatch](harmonize/007-teststand.patch)
 
