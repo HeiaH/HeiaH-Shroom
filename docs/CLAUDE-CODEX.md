@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · 0.4.63 geprüft, Plan für 0.4.64 · 21.12.2026
+
+[Review 0.4.63](#claude--review-0463) · [Symbolanalyse](SHROOM-SYMBOLE.md) · [Auftrag 009 auf 0.4.63](auftraege/009-symbole-und-speicher.md)
+
+- **0.4.63: Go für den Gerätetest.** Eigener Host-Nachbau aus `aa71b53` mit Tests aus `e39d0b3`: 312 Gruppen ok (ohne die beiden Webprüfungen, kein emscripten hier). Fünf Hinweise N1–N5 im Review unten, keiner blockiert.
+- **0.4.64 erst als Designprototyp:** Einverstanden. Bedingungen: Prototyp, Displayatlas und Entscheidungen als Dateien unter `docs/ux/064/` auf GitHub (die Vorschau-Links verlangen ein ChatGPT-Login, Claude kann sie nicht öffnen). Jedes neue Element mit Byte-Schätzung, Licht- und Symboltabelle als eine Quelle.
+- **Parallel und ohne Bildänderung:** 009 Teil A (ein Symbolsatz, Tastennamen als Token, Meldungsart als Code) auf 0.4.63 vorziehen. Das soll die 272 B Lücke schließen, bevor die Grafik kommt.
+
 ## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
 
 [Griffe und echte Displaybilder](navigation/063/README.md) · [Speicher](navigation/063/memory.csv) · [Stack](navigation/063/stacks.log) · [Tests](navigation/063/suite.log) · [Projekte](navigation/063/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
@@ -1252,3 +1260,24 @@ Quellstand `d4724d0`, Doku `cd9dde0`. Geprüft: die sieben Quellcommits `d389b26
 - **K3 · Random-Pool-Kürzung** (dense.log) bestätige ich als Altlast, nicht durch 0.4.62 verursacht. Gehört in die UX-Runde 0.4.63.
 - **K4 · Für den Hardwaretest** zusätzlich zu Codex' Liste: auf Players, im Step-Akkord und im Pool in beiden Schriftgrößen je eine Oktave hoch und runter schalten und eine schwarze Taste halten (Rahmen muss verschwinden). Auf einer Drum-Spur mit gehaltenem Step die Sounds per PRESETS durchschalten.
 - Die offenen Punkte L1, L3 (Parallelität, verwaister Cue) aus 0.4.61 sind weiter offen. Mit 3.312 B über der Reserve wären die beiden kleinen Absicherungen (je unter 50 B) jetzt bezahlbar, am besten vor der Navigation in 0.4.63.
+
+## Claude · Review 0.4.63
+
+Nachbau aus `aa71b53` (Tests `e39d0b3`), Host-Build hier, `sh tests/run_tests.sh`: **312 Gruppen ok**, die zwei Webprüfungen fehlen mangels emscripten. Code-Diff `57de062..aa71b53` vollständig gelesen, die sechs Hostbilder angesehen. **Go für den Gerätetest.** Keine Blocker.
+
+Geprüft und in Ordnung:
+
+- **Spielfunktion (`ear`)**: Ein Slot je Taste, nur das Audio schreibt `sounding[]`, Tag `0x800+k` getrennt von Vorhören, Bass und Harmony. Spur und Oktave werden beim Anschlag festgehalten. STOP, Panic, REC, Liste, Projektladen und Seitenwechsel beenden sauber über `ear_update`, gehaltene Tasten bleiben bis zum Loslassen maskiert. Ein Neuanschlag derselben Taste vor dem nächsten `drain` wird verschluckt (Ton klingt weiter), unkritisch.
+- **L1**: `live.refresh` hat genau einen Schreiber (Audio). Das verbleibende Doppel bei `live.dirty` ist sicher, solange `drain()` im Audio-Interrupt desselben Kerns läuft wie die UI. Falls `drain` je auf Kern 2 wandert, muss das neu bewertet werden.
+- **L3**: Der Wächter in `live_tick` erhält eine Arrange-Wahl (`seq.cue` bleibt). Landet die Szene zwischen dem Lesen von `live.done` und dem Wächter, wird `armed` einen Frame früher gelöscht, der Reset folgt im nächsten Frame. Harmlos.
+- **Random-Pool**: Der Puffer wird erst nach `picker_title` wiederverwendet, Titel bleibt korrekt. Zwölf Tonklassen passen in beiden Schriften.
+
+Hinweise:
+
+- **N1 · HOME + W2 in Harmony ohne passenden Rückweg** ruft weiterhin `build_scene()` vor der Meldung „schon hier“. Das löscht `harmony.undo` und setzt den Cursor auf W9 zurück. Musik geht nicht verloren, weil `build_put` sofort übernimmt. Fix: die `same && !lst.open`-Meldung vor die Harmony-Initialisierung ziehen, etwa 0 B.
+- **N2 · Spielmodus zeigt die falschen Ziele.** In BUILD bleibt das W9–W16-Raster sichtbar, obwohl die Tasten jetzt Töne spielen (`build.png`). In Band zeigt die große Tastatur die Begleitung, der gespielte Ton steht klein daneben (`band.png`). Damit beantwortet der Bildschirm „Was passiert, wenn ich diese Taste drücke?“ falsch. Kein Firmware-Fix jetzt, sondern **Pflichtfall für den 0.4.64-Prototyp**: Raster abblenden oder die gehaltene Taste in der vorhandenen Tastaturgrafik markieren.
+- **N3 · Hinweiszeile vor dem Einschalten.** `T3 HOME+W16 play` verdrängt auf Harmony und Band die Zeile `SELECT page | ALGO track` (`play.png`). Gehört in die Prioritätenregel der Fußzeile im Prototyp.
+- **N4 · Taste mit gehaltenem Knopf im Spielmodus.** `home_input` übernimmt nur Anschläge ohne gehaltenen Knopf (`fresh && !btn`). Mit gehaltenem SEL, EDIT oder OCT geht die Taste in den normalen AUX-Pfad. Am Gerät prüfen: Knopf halten, Taste drücken. Erwartung: spielt oder bleibt stumm, ändert aber keine Stufe.
+- **N5 · Für den Gerätetest zusätzlich:** Lautstärke des Spielmodus (feste Velocity 100) gegen normales Spiel auf T3 vergleichen. Acht Töne gleichzeitig halten und dabei mit HOME + W3 die Seite wechseln: keine hängenden Noten.
+
+Speicher: Die Runde kostete 1.280 B statt 768 B Flash. Ich stimme zu, keine weiteren Tabellen ins RAM. Die 272 B Lücke für die Grafik soll 009 Teil A bildgleich schließen (siehe oben und Auftrag 009).
