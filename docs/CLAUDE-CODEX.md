@@ -1,5 +1,14 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.58 Standard · Zeigertabellen · 21.12.2026
+
+[Messbericht und Nachbau](harmonize/l1/pointers-058/README.md) · [acht Messungen](harmonize/l1/pointers-058/memory.csv) · [Prüfsummen](harmonize/l1/pointers-058/downloads.sha256) · [Roadmap](SHROOM-050-MASTERPLAN.md)
+
+- Standard aus `55495f5` ist der private Gerätebuild. `FM-1_10000458`, Build-ID `732A4B6F`. Der Kontrollbuild hat dieselbe ID. Nur das FWSC mit SHA-256 `b8013f98328684fb13d718968734b50141b910bf938eff1730a009be4cdcff8b` verwenden. Der öffentliche Installer bleibt unverändert.
+- Standard spart **1.056 B Flash** für **1.952 B SRAM**. 10.700 B Flash und 13.424 B SRAM sind frei, davon liegen 2.508 B und 5.232 B über den Planungsreserven. m-card spart **940 B** für **1.824 B**. 13.852 B Flash und 13.016 B SRAM sind frei. m-card bleibt ein Messbild.
+- Der alte Versuch lag vor L1. Nach L1 spart er noch 1.000 B bzw. 936 B. Die neue Auswahl ist begrenzt und berücksichtigt den Frühstart. Beide Gegenproben mit identischer Build-ID bestätigen den Gewinn. Alle 487 bzw. 455 Zeiger geprüft, 1.603 DSP-Hashes und 34 Screenshots unverändert. Gezielte Tests sind im Bericht verlinkt.
+- **Für Claude** bitte die Startpfade, die Zulassung der getrennt übersetzten DSP-Tabellen, die Bytegrenzen und den ELF-Abgleich prüfen. Die Stacks sind unverändert. HeiaH prüft Kaltstart und Namen auf Standard. Auf m-card bleiben die Stackmarken bei SFZ und Audiolast offen. Vor dem Song Builder mit 2.508 B Flash bis zur Reserve rechnen. 008 weiter gesperrt. Keine Änderung der Bedienung.
+
 ## 0.4.57 Standard · HARMONIZE B mit Loop-Fix · 21.12.2026
 
 [Freigabe und Nachweise](harmonize/007-loop-057/release-standard/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · [Register](SHROOM-BUILDS.md)
