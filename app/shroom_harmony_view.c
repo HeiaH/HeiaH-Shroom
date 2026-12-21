@@ -21,8 +21,8 @@ static void draw_live(void)
         harmony_name(t,i==active ? held : hm_chord(b,0));
         if (i==8) s_cat(t+s_len(t)," 8va");
         cv_round(x+1,y,58,LARGE?19:25,3,i==active?cap_ink[2]:K_PANEL);
-        text_c(x+30,y+(LARGE?0:4),&FONT_B,t,i==active?CAP_BLACK:K_TEXT);
-        if (i==cue || (cue==9 && i==active)) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[1]);
+        text_center_b(x+30, y+(LARGE?0:4), t, i==active?CAP_BLACK:K_TEXT);
+        if (i==cue || (cue==9 && i==active)) rect_fixed(x+6, y+(LARGE?16:21), BOX_WH(48, 2), cap_ink[1]);
     }
     page_text(120, LARGE?63:80, cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8", TX_XS | INK_TEXT | TX_CENTER);
     if (!LARGE && active && !cue) page_text(120, 98, "Tap held key to return", TX_XS | INK_DIM | TX_CENTER);
@@ -47,7 +47,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     if (!begin_main(hash)) return;
     char t[40];
     if (harmony.build) {
-        char *end=num_s(harmony.owner+1,s_chr(t, 'S'));
+        char *end=number_tag(t, 'S', harmony.owner+1);
         end=s_cat(end," BUILD ");
         end=s_cat(end,NOTE_NAME[b.root]);
         end=s_cat(end,m->minor ? "m  " : "  ");
@@ -66,10 +66,10 @@ static __attribute__((noinline)) void draw_harmony(void)
             int x=60*(i%4), y=22+(LARGE?20:27)*(i/4);
             int hot=mode==HM_MOVE && pos==(unsigned)i && h->run.block[0].degrees;
             cv_round(x+1,y,58,LARGE?19:25,3,hot?cap_ink[2]:K_PANEL);
-            num_s(9+i,s_chr(t, 'W'));
+            number_tag(t, 'W', 9+i);
             if (build_at(i)) harmony_name(t,hm_chord(b,i));
             text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
-            if(i==harmony.target) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[3]);
+            if(i==harmony.target) rect_fixed(x+6, y+(LARGE?16:21), BOX_WH(48, 2), cap_ink[3]);
         }
         page_text(120, LARGE?63:80, "W1-8 + W9-16   SEL Add", TX_XS | INK_TEXT | TX_CENTER);
         if (!LARGE) page_text(120, 98, "W1 = I    EDIT > Chain", TX_XS | INK_DIM | TX_CENTER);
@@ -79,7 +79,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     const char *status = request == HM_CHAIN ? "Cue chain" : request == HM_MOVE ? "Cue move" :
         mode == HM_CHAIN ? "Chain" : mode == HM_MOVE ? "Loop" : mode == HM_PREVIEW ? "Hear" : "EDIT";
     char *end=s_cat(s_cat(s_cat(t,NOTE_NAME[b.root]),m->minor?"m  ":"  "),status);
-    if (mode==HM_CHAIN && !request) num_s(playing_slot+1,s_chr(end, ' '));
+    if (mode==HM_CHAIN && !request) number_tag(end, ' ', playing_slot+1);
     if (mode && !request) {
         char n[16];
         harmony_name(n,(uint8_t)chord);
@@ -87,7 +87,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     }
     text_fit(4,0,&FONT_B,t,183,cap_ink[1]);
     s_cat(s_cat(t,"Out "),ui_label(LINK_NAME, voice));
-    text_c(211,1,&FONT_XS,t,cap_ink[0]);
+    text_center_xs(211, 1, t, cap_ink[0]);
     /* Preview the editable move even while a different one is playing. */
     int count=b.degrees ? 8 : m->count;
     int base=mode==HM_MOVE && pos<(unsigned)count ? (int)pos/4*4 : 0;
@@ -109,8 +109,8 @@ static __attribute__((noinline)) void draw_harmony(void)
             hm_block_t a = proj.harmony.block[i];
             s_cat(s_cat(t,NOTE_NAME[a.root]),hm_moves[a.move].minor?"m":"");
         } else num_s((unsigned)i+1,t);
-        text_c(x+13,y+2,&FONT_XS,t,hot?CAP_BLACK:used?cap_ink[0]:K_DIM);
-        if (used && i==harmony.selected) cv_rect(x+3,y+17,21,2,cap_ink[3]);
+        text_center_xs(x+13, y+2, t, hot?CAP_BLACK:used?cap_ink[0]:K_DIM);
+        if (used && i==harmony.selected) rect_fixed(x+3, y+17, BOX_WH(21, 2), cap_ink[3]);
     }
     if (!LARGE) {
         page_text(120, 76, "9 Add   10 Set   11 Del   12 Key", TX_XS | INK_DIM | TX_CENTER);
@@ -154,7 +154,7 @@ static void draw_band(void)
             if (on || black) cv_rect(8+56*(i/12)+dx,24,black?6:7,black?height*3/5:height,on?cap_ink[1]:CAP_BLACK);
         }
     }
-    char *end=num_s(scene+1,s_chr(t, 'S'));
+    char *end=number_tag(t, 'S', scene+1);
     s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),ui_label(band_links, link)),scene==cur_scene()?"  *":"");
     text_fit(5,LARGE?56:75,&FONT_XS,t,160,cap_ink[3]);
     if (bass) {

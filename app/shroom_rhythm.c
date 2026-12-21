@@ -239,7 +239,7 @@ static void rhythm_make(rh_plan_t *hear)
     undo_run(U_RHYTHM,t,cur_scene(),cur_pat(t),0);
     pattern_pick(t,to);
     char name[8];
-    num_s((uint32_t)to+1,s_chr(name, 'P'));
+    number_tag(name, 'P', (uint32_t)to+1);
     say(ui_label(rh_names, r),name);
 }
 

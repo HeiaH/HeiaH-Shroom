@@ -36,7 +36,7 @@ static void throw_route_view(const int8_t *r, int next)
     page_label(120, 53, 42, t, TX_FS | INK_DIM | TX_CENTER);
     if (r[1] >= 2 && r[1] < 10) {
         int track = r[1] - 2;
-        e = num_s(track + 1, s_chr(t, 'T'));
+        e = number_tag(t, 'T', track + 1);
         s_cat(e, !wv_from(track) ? "  WEAVE: set FROM" : "  WEAVE: on 60 / off <50");
     } else if (r[0] > 4) {
         int key = (r[0] - 5) % 24;
@@ -95,7 +95,7 @@ static void throws_view(uint32_t h)
             int held = (live.keys >> key) & 1u;
             cv_round(x, y, 16, LY(18, 15), 2, held ? K_NOW : K_PANEL2);
             num_s(key + 1, t);
-            text_c(x+8, cap_y(y, LY(18, 15), F_CAP), F_CAP, t, held ? K_BG : K_TEXT);
+            text_center_hint(x+8, cap_y(y, LY(18, 15), F_CAP), t, held ? K_BG : K_TEXT);
         }
     }
     e = t;
@@ -116,7 +116,7 @@ static void throws_view(uint32_t h)
     if (seq.wv_macro) {
         e = s_cat(t, "WV gate");
         for (int i = 0; i < NTRK; ++i)
-            if (seq.wv_macro & (1u << i)) e = num_s(i+1, s_chr(e, ' '));
+            if (seq.wv_macro & (1u << i)) e = number_tag(e, ' ', i+1);
         if (LARGE) page_text(6, 70, t, TX_FXS | INK_NOW);
         else page_text(120, 95, t, TX_FS | INK_NOW | TX_CENTER);
     } else if (targets) {

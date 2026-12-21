@@ -77,15 +77,15 @@ static void quick_draw(void)
     if (!begin_main(hash_s(hash_s(h,ui.ask_q),quick.source))) return;
     int notes=quick.src.kind!=QE_SCENE && !quick.src.kit && quick.op!=QE_CLEAR;
     text_fit(8,3,&LFONT_XS,quick.source,notes ? 139 : 222,K_TEXT);
-    if(notes) text_c(192,5,&LFONT_XS,"NOTES ONLY",K_TEXT);
+    if(notes) text_center_hint(192, 5, "NOTES ONLY", K_TEXT);
     for (int j=0;j<2;j++) {
         unsigned mask=j ? quick.after : quick.before;
         int y=27+j*23;
-        text_c(29,y,&FONT_XS,j ? "NEW" : "OLD",j ? K_TEXT : K_DIM);
+        text_center_xs(29, y, j ? "NEW" : "OLD", j ? K_TEXT : K_DIM);
         int inc=quick.src.kind==QE_SCENE ? 22 : 11;
         for (int i=0;i*inc<176;i++)
             cv_round(57+inc*i,y,inc-2,15,2,(mask>>i)&1 ? (j ? K_TEXT : K_DIM) : K_LINE);
     }
-    if(quick.src.kind==QE_SCENE) text_c(120,74,&FONT_XS,"PATTERN LINKS",K_DIM);
+    if(quick.src.kind==QE_SCENE) text_center_xs(120, 74, "PATTERN LINKS", K_DIM);
     main_blit();
 }

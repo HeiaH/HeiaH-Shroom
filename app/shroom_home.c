@@ -121,9 +121,9 @@ static unsigned home_candidates(unsigned upper)
 }
 static void bin_icon(int x,int y,uint16_t c)
 {
-    cv_rect(x+4,y,5,2,c); cv_rect(x,y+2,13,2,c);
-    cv_rect(x+1,y+5,11,9,c);
-    for(int i=3;i<11;i+=3) cv_rect(x+i,y+6,1,6,CAP_BLACK);
+    rect_fixed(x+4, y, BOX_WH(5, 2), c); rect_fixed(x, y+2, BOX_WH(13, 2), c);
+    rect_fixed(x+1, y+5, BOX_WH(11, 9), c);
+    for(int i=3;i<11;i+=3) rect_fixed(x+i, y+6, BOX_WH(1, 6), CAP_BLACK);
 }
 
 static void draw_home_map(void)
@@ -160,17 +160,17 @@ static void draw_home_map(void)
                 page_text(120, 1, home.picks ? "PICK PULSING TRACK" : "PICK TRACK", TX_S | INK_TEXT | TX_CENTER);
             } else {
             home_glyph(active,7,3,3,mint);
-            text_fit(36,1,&FONT_S,ui_label(home_name, active),144,K_TEXT);
-            text_c(211,2,&FONT_S,ui_label(home_label, active),mint);
+            page_fit(36, 1, ui_label(home_name, active), 144, TX_S | INK_TEXT);
+            text_center_s(211, 2, ui_label(home_label, active), mint);
             }
         } else {
-            text_c(120,1,&FONT_S,cancel ? "W14 Cancel   W15 Back" : live.entered ? "W15 Back" : fill==116 ? "Release HOME" : "Hold HOME",gold);
+            text_center_s(120, 1, cancel ? "W14 Cancel   W15 Back" : live.entered ? "W15 Back" : fill==116 ? "Release HOME" : "Hold HOME", gold);
         }
-        cv_rect(4,26,232,3,K_LINE);
+        rect_fixed(4, 26, BOX_WH(232, 3), K_LINE);
         if (home.pinned) {
             /* Four equal parts of the bar, in phase with the physical search light. */
             for (int i=0; i<4; ++i)
-                cv_rect(4+i*58,26,56,3,home.beat==3-i ? mint : cap_well[1]);
+                rect_fixed(4+i*58, 26, BOX_WH(56, 3), home.beat==3-i ? mint : cap_well[1]);
         } else if (fill) cv_rect(120-fill,26,2*fill,3,gold);
         for(int i=0;i<4;i++) {
             int x=i*60+2;
@@ -178,13 +178,13 @@ static void draw_home_map(void)
             cv_round(x,32,56,43,5,cap_well[i]);
             if(home.pinned) {
                 start_icon(i,x+15,34,c,2);
-                text_c(x+28,59,&LFONT_XS,ui_label(home_role_name, i),c);
+                text_center_hint(x+28, 59, ui_label(home_role_name, i), c);
             } else {
                 static const char *const kl[]={"K1","K2","K3","K4"};
-                text_c(x+28,34,&LFONT_XS,kl[i],c);
+                text_center_hint(x+28, 34, kl[i], c);
                 home_glyph(HOME_BACK,x+21,53,2,c);
             }
-            for(int j=0;j<=i;j++) cv_rect(x+4,36+4*j,4,2,c);
+            for(int j=0;j<=i;j++) rect_fixed(x+4, 36+4*j, BOX_WH(4, 2), c);
         }
         for(int i=0;i<12;i++) {
             int x=i%6*40+2, y=78+i/6*32;
@@ -192,7 +192,7 @@ static void draw_home_map(void)
             uint16_t c=on ? CAP_BLACK : off ? K_DIM : blue;
             cv_round(x,y,36,30,4,on ? mint : off ? CAP_BLACK : K_PANEL);
             home_glyph(off ? -1 : i,x+11,y+2,2,c);
-            text_c(x+18,y+15,&LFONT_XS,ui_label(home_label, i),c);
+            text_center_hint(x+18, y+15, ui_label(home_label, i), c);
         }
         for(int i=0;i<5;i++) {
             int x=i*48+2, on=i<4 && i+HOME_BACK==active && !home.choose;
@@ -201,9 +201,9 @@ static void draw_home_map(void)
             cv_round(x,143,44,19,3,on ? mint : off ? CAP_BLACK : K_PANEL);
             if(i==4) bin_icon(x+4,145,c);
             else home_glyph(off ? -1 : i+HOME_BACK,x+4,145,2,c);
-            text_c(x+31,144,&LFONT_XS,i==4 ? "W5" : ui_label(home_label, i+HOME_BACK),c);
+            text_center_hint(x+31, 144, i==4 ? "W5" : ui_label(home_label, i+HOME_BACK), c);
         }
-        for(int i=0;i<home.depth;i++) cv_rect(5+10*i,160,6,2,gold);
+        for(int i=0;i<home.depth;i++) rect_fixed(5+10*i, 160, BOX_WH(6, 2), gold);
         /* Same grouping as the eleven physical upper keys: 3 + 2 + 3 + 2 + 1. */
         static const uint8_t marks[][7]={
             {0,48,72,73,9,6,0}, {2,14,2,14,2,14,12}, {28,54,99,127,99,54,28},
@@ -223,7 +223,7 @@ static void draw_home_map(void)
              * pulse independently when the current track is a candidate. */
             if(pick) {
                 uint16_t edge=home.beat==3 ? K_TEXT : home.beat==1 ? K_LINE : K_DIM;
-                cv_rect(x+1,161,16,3,edge);
+                rect_fixed(x+1, 161, BOX_WH(16, 3), edge);
                 if(!on) {
                     cv_round(x,165,18,34,3,edge);
                     cv_round(x+1,166,16,32,2,CAP_BLACK);
@@ -232,8 +232,8 @@ static void draw_home_map(void)
             }
             int kind=i<8 ? role_at(i) : i;
             for(int r=0;r<7;r++) for(int col=0;col<7;col++)
-                if(marks[kind][r] & (64>>col)) cv_rect(x+(i<8 ? 2 : 4)+col*2,167+r*2,2,2,c);
-            text_c(x+(i<8 ? 9 : 11),182,&LFONT_XS,ui_label(labels, i),c);
+                if(marks[kind][r] & (64>>col)) rect_fixed(x+(i<8 ? 2 : 4)+col*2, 167+r*2, BOX_WH(2, 2), c);
+            text_center_hint(x+(i<8 ? 9 : 11), 182, ui_label(labels, i), c);
         }
         cv_blit(0,(uint32_t)(HDR_H+r0));
         if (progress) break;

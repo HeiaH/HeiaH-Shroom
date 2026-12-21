@@ -65,7 +65,7 @@ static void draw_bass(void)
         text_fit(12,36,&FONT_L,bass.preview ? candidate : original[0] ? original : "Original",213,accent);
         /* Show B even while listening to A. */
         page_text(7, 77, bass.preview ? "A" : "B", TX_XS | INK_DIM);
-        text_fit(30,77,&FONT_XS,bass.preview ? (original[0] ? original : "Original") : candidate,142,K_TEXT);
+        page_fit(30, 77, bass.preview ? (original[0] ? original : "Original") : candidate, 142, TX_XS | INK_TEXT);
         if (bass.role==ROLE_BASS && !bass.engine)
             text_r(233,77,&FONT_XS,BASS_GROUP[bass_group()].name,cap_ink[0]);
         if (kit) {
@@ -77,17 +77,17 @@ static void draw_bass(void)
             int k=WHITE_K[j];
             cv_round(1+j*15,101,13,21,2,bass.keys>>k&1u ? accent : K_DIM);
             if (j && k-WHITE_K[j-1]==2)
-                cv_rect(j*15-4,101,8,12,bass.keys>>(k-1)&1u ? accent : CAP_BLACK);
+                rect_fixed(j*15-4, 101, BOX_WH(8, 12), bass.keys>>(k-1)&1u ? accent : CAP_BLACK);
         }
         for (int i=0;i<4;i++) {
             int x=60*i;
             cv_round(x+1,127,58,49,4,cap_well[i]);
-            cv_rect(x+5,128,50,3,cap_ink[i]);
-            text_c(x+30,133,&LFONT_XS,label[i],cap_ink[i]);
+            rect_fixed(x+5, 128, BOX_WH(50, 3), cap_ink[i]);
+            text_center_hint(x+30, 133, label[i], cap_ink[i]);
             page_text(x+30, 152, value[i], TX_FXS | INK_TEXT | TX_CENTER);
         }
-        text_c(120,181,&FONT_XS,bass.keys ? "Release keys" : bass.confirm ? "Edited! SEL again" :
-            bass.preview ? "SEL set   HOME back" : bass_can_set() ? "SEL role only" : "K2 try   HOME back",accent);
+        text_center_xs(120, 181, bass.keys ? "Release keys" : bass.confirm ? "Edited! SEL again" :
+            bass.preview ? "SEL set   HOME back" : bass_can_set() ? "SEL role only" : "K2 try   HOME back", accent);
         cv_blit(0,(uint32_t)(HDR_H+r));
     }
 }

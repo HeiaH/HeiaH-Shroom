@@ -54,7 +54,7 @@ changed:
 static void quick_range(char *p,int step,int single)
 {
     p=num_s(step+1,s_cat(p,single ? " STEP " : " "));
-    if(!single) num_s(step+16,s_chr(p, '-'));
+    if(!single) number_tag(p, '-', step+16);
 }
 static void quick_edit(int op)
 {
@@ -130,7 +130,7 @@ static void quick_edit(int op)
     }
     char *source=s_cat(quick.source,op==QE_CLEAR ? "REMOVE " : "FROM ");
     if (op==QE_CLEAR) s_cat(source,scope==QE_ROW ? "HITS ONLY" : scope==QE_STEP && c->kit ? "ALL HITS" : "NOTES");
-    else if (scope==QE_SCENE) num_s(c->pos+1,s_chr(source, 'S'));
+    else if (scope==QE_SCENE) number_tag(source, 'S', c->pos+1);
     else {
         source=num_s(c->pt+1,s_cat(s_cat(source,TRACK_NAME[c->tr])," P"));
         if (scope==QE_ROW) source=s_cat(s_chr(source, ' '),DL_SOUND_NAME[c->snd]);
