@@ -20,20 +20,20 @@ static void throw_route_view(const int8_t *r, int next)
     int only = r[0] > 4 && live_only((r[0]-5)%24);
     num_s(live.row + 1, s_cat(t, "MATRIX  "));
     s_cat(t + s_len(t), " / 16");
-    cv_text(7, 2, &LFONT_B, t, K_NOW);
+    page_text(7, 2, t, TX_FB | INK_NOW);
     if (next) num_s(next, s_cat(t, "Also row "));
     text_r(233, 3, &LFONT_S, next ? t : "PRESETS  row", next ? K_TEXT : K_DIM);
     e = s_cat(s_cat(t, src), "  >  ");
     e = s_cat(e, dest);
     num_i(r[2], s_cat(e, r[2] > 0 ? "  +" : "  "));
-    text_c(120, LY(28, 21), &LFONT_B, t, K_TEXT);
+    page_text(120, LY(28, 21), t, TX_FB | INK_TEXT | TX_CENTER);
 
     if (r[3]) num_s(r[3], s_cat(t, "Hold Key "));
     else s_cat(t, "No gate");
     e = s_cat(t + s_len(t), "   /   ");
     s_cat(e, !r[0] ? "Route off" : only ? "Only: no throw" :
              r[0] > 4 ? "Key + throw" : r[0] == 1 && r[1] == 15 ? "Above 50%" : "Macro");
-    text_c(120, LY(53, 42), &LFONT_S, t, K_DIM);
+    page_text(120, LY(53, 42), t, TX_FS | INK_DIM | TX_CENTER);
     if (r[1] >= 2 && r[1] < 10) {
         int track = r[1] - 2;
         e = num_s(track + 1, s_cat(t, "T"));
@@ -43,8 +43,8 @@ static void throw_route_view(const int8_t *r, int next)
         e = num_s(key + 1, s_cat(t, key < 12 ? "Drum " : "Melody "));
         s_cat(s_cat(e, only ? "  skips " : "  "), PUNCH_NAME[punch_of_key(key) & 15]);
     } else s_cat(t, "Tap key to assign");
-    text_c(120, LY(77, 61), &LFONT_S, t, K_NOW);
-    if (!LARGE) text_c(120, 100, F_CAP, "Tap again: Key / Only", K_DIM);
+    page_text(120, LY(77, 61), t, TX_FS | INK_NOW | TX_CENTER);
+    if (!LARGE) page_text(120, 100, "Tap again: Key / Only", TX_FXS | INK_DIM | TX_CENTER);
 }
 
 static void throws_view(uint32_t h)
@@ -83,13 +83,13 @@ static void throws_view(uint32_t h)
         return;
     }
     num_s(live.target + 1, s_cat(t, live.armed ? "DROP  S" : "TARGET  S"));
-    cv_text(6, 1, &LFONT_B, t, K_NOW);
+    page_text(6, 1, t, TX_FB | INK_NOW);
     if (beats) s_cat(num_s(beats, t), beats == 1 ? " beat" : " beats");
     else s_cat(t, live.back ? "BACK" : live.armed ? "next bar" : "PRESETS");
     text_r(234, 2, &LFONT_B, t, live.armed || live.back ? K_NOW : K_DIM);
     for (int row = 0; row < 2; ++row) {
         int y = LY(26, 20) + row * LY(21, 17);
-        cv_text(5, y, F_CAP, row ? "MEL" : "DRM", K_DIM);
+        page_text(5, y, row ? "MEL" : "DRM", TX_FXS | INK_DIM);
         for (int i = 0; i < 12; ++i) {
             int x = 30 + 17*i, key = row*12+i;
             int held = (live.keys >> key) & 1u;
@@ -117,8 +117,8 @@ static void throws_view(uint32_t h)
         e = s_cat(t, "WV gate");
         for (int i = 0; i < NTRK; ++i)
             if (seq.wv_macro & (1u << i)) e = num_s(i+1, s_cat(e, " "));
-        if (LARGE) cv_text(6, 70, F_CAP, t, K_NOW);
-        else text_c(120, 95, &LFONT_S, t, K_NOW);
+        if (LARGE) page_text(6, 70, t, TX_FXS | INK_NOW);
+        else page_text(120, 95, t, TX_FS | INK_NOW | TX_CENTER);
     } else if (targets) {
         int limit = LARGE ? 1 : 2;
         e = t;
@@ -130,10 +130,10 @@ static void throws_view(uint32_t h)
             if (!LARGE) e = num_i(live.sent[d], s_cat(e, live.sent[d] > 0 ? " +" : " "));
         }
         if (targets > limit) num_s(targets-limit, s_cat(e, "  +"));
-        if (LARGE) cv_text(6, 70, F_CAP, t, K_NOW);
-        else text_c(120, 95, &LFONT_S, t, K_NOW);
+        if (LARGE) page_text(6, 70, t, TX_FXS | INK_NOW);
+        else page_text(120, 95, t, TX_FS | INK_NOW | TX_CENTER);
     } else if (!LARGE) {
-        text_c(120, 95, F_CAP, count ? "W15 Back  B11 Cancel  W16 Drop" : "Hold a key to throw", K_DIM);
+        page_text(120, 95, count ? "W15 Back  B11 Cancel  W16 Drop" : "Hold a key to throw", TX_FXS | INK_DIM | TX_CENTER);
     }
     main_blit();
 }

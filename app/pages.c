@@ -648,6 +648,17 @@ static void cv_round(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint
             cv_blend(x + w - 1 - i, y + h - 1 - j, c, a);
         }
 }
+/* A fixed badge has three byte-sized dimensions. Send these in one register,
+ * leaving x, y and RGB565 intact. Dynamic and clipped sizes keep the full range. */
+static __attribute__((noinline)) void round_fixed(int32_t x, int32_t y, unsigned size, uint16_t c)
+{
+    cv_round(x, y, size & 255u, (size >> 8) & 255u, size >> 16, c);
+}
+#define BOX_BYTE(n) (__builtin_constant_p(n) && (unsigned)(n) <= 255u)
+#define cv_round(x, y, w, h, r, color) \
+    (BOX_BYTE(w) && BOX_BYTE(h) && BOX_BYTE(r) \
+        ? round_fixed((x), (y), (unsigned)(w) | ((unsigned)(h) << 8) | ((unsigned)(r) << 16), (color)) \
+        : cv_round((x), (y), (w), (h), (r), (color)))
 static void cv_frame(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c, uint16_t in)
 {
     cv_round(x, y, w, h, r, c);
@@ -664,7 +675,7 @@ static void text_r(int32_t xr, int32_t y, const felucca_font_t *f, const char *s
 /* Like LOOM-8's compact drawing calls, pass a style as one argument.
  * Resolve the current theme and large-type faces only at paint time. */
 enum {
-    TX_XS, TX_S, TX_B, TX_L, TX_FXS, TX_FS,
+    TX_XS, TX_S, TX_B, TX_L, TX_FXS, TX_FS, TX_FB, TX_HINT,
     INK_TEXT=0, INK_DIM=16, INK_FAINT=32, INK_NOW=48, INK_REC=64,
     INK_BG=80,
     TX_CENTER=256, TX_RIGHT=512
@@ -688,6 +699,8 @@ static int32_t page_text(int x,int y,const char *s,unsigned style)
     case TX_B: f=&FONT_B; break;
     case TX_FXS: f=&LFONT_XS; break;
     case TX_FS: f=&LFONT_S; break;
+    case TX_FB: f=&LFONT_B; break;
+    case TX_HINT: f=lt_on ? &LFONT_XS : &FONT_S; break;
     default: f=&LFONT_L;
     }
     uint16_t c;
@@ -5184,7 +5197,7 @@ static void draw_song(void)
         return;
     if (!sg->len) {
         page_text(120, LY(40, 18), "No scenes in the song yet", TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, LY(62, 48), LY(&FONT_S, F_CAP), ui.scene_pg ? "Press a white key to add scene 17-32" : "Press a white key to add scene 1-16", K_DIM);
+        page_text(120, LY(62, 48), ui.scene_pg ? "Press a white key to add scene 17-32" : "Press a white key to add scene 1-16", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -7240,7 +7253,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
             page_text(12, 29, t, TX_FXS | INK_DIM);
-            cv_text(12, 41, F_CAP, "chords or bass; it follows nothing", K_DIM);
+            page_text(12, 41, "chords or bass; it follows nothing", TX_FXS | INK_DIM);
         }
         cy = 58;
     } else {
@@ -7258,7 +7271,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
                 brain_tones(r, 30, seq_chord(&seq));
             }
         }
-        cv_text(12, 36, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
+        page_text(12, 36, src ? "tracks that follow; the source in color" : "tracks that follow", TX_FXS | INK_DIM);
         cy = 52;
     }
     brain_chips(src, cy, cap_y(cy, 22, &FONT_B));
@@ -7317,7 +7330,7 @@ static void draw_brain(void)
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
             page_text(12, 34, t, TX_XS | INK_DIM);
-            cv_text(12, 48, &FONT_XS, "chords or bass; it follows nothing", K_DIM);
+            page_text(12, 48, "chords or bass; it follows nothing", TX_XS | INK_DIM);
         }
     } else {
         brain_label(t,deg);
@@ -7330,7 +7343,7 @@ static void draw_brain(void)
             page_text(230, ky, ui_label(LINK_NAME, p[TP_E4] % 9), TX_XS | INK_DIM | TX_RIGHT), page_text(230 - text_w(&FONT_XS, ui_label(LINK_NAME, p[TP_E4] % 9)) - 4, ky, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
         }
     }
-    cv_text(12, 70, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
+    page_text(12, 70, src ? "tracks that follow; the source in color" : "tracks that follow", TX_FXS | INK_DIM);
     brain_chips(src, 86, 90);
     main_blit();
 }
@@ -8406,7 +8419,7 @@ static void draw_players(void)
     if (is_drum(trk)) {
         page_text(12, 4, "no player", TX_B | INK_DIM);
         page_text(12, 24, "kit keys play sounds, so no arp or strum", TX_FXS | INK_DIM);
-        cv_text(12, LY(48, 40), LY(&FONT_S, F_CAP), "press SELECT to reach WEAVE", K_DIM);
+        page_text(12, LY(48, 40), "press SELECT to reach WEAVE", TX_HINT | INK_DIM);
         main_blit();
         return;
     }
@@ -8845,7 +8858,7 @@ static void draw_glfo(void)
         return;
     if (!sh) {
         page_text(120, 24 - up / 2, "the shared LFO is off", TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, 50 - up / 2, LY(&FONT_S, F_CAP), "turn KNOB 1 to choose a shape", K_DIM);
+        page_text(120, 50 - up / 2, "turn KNOB 1 to choose a shape", TX_HINT | INK_DIM | TX_CENTER);
     } else if (sh - 1 == GS_PUMP) {              /* a pump: a record of its duck, scrolling (duck_trace) */
         duck_trace(NTRK, -engine_glfo_now(), x0, cy - (24 - up / 4), w, (24 - up / 4) * 2);
         s_cat(t, "ducks the volume");
@@ -9139,9 +9152,8 @@ static void draw_weave_play(void)
         } else
             page_text(x + 21, LY(y + 22, y + 16), "-", TX_FXS | INK_FAINT | TX_CENTER);
     }
-    cv_text(8, LY(99, 66), F_CAP, !any ? "no weaves yet. Add one from a track's ARP"
-                             : proj.trk[AUX_WEAVE].par[TP_E1] ? "tap a key to weave, again to stop" : "hold a key to weave its track",
-            K_DIM);
+    page_text(8, LY(99, 66), !any ? "no weaves yet. Add one from a track's ARP"
+                             : proj.trk[AUX_WEAVE].par[TP_E1] ? "tap a key to weave, again to stop" : "hold a key to weave its track", TX_FXS | INK_DIM);
     main_blit();
 }
 /* the MOD page: the lane picked as it plays over the pattern's steps (a glide's line, a step's stairs; its values dots,
@@ -9236,17 +9248,17 @@ static void draw_mod(void)
         return;
     if (mod_none()) {                                /* the scene plays none: what to do */
         text_c(120, LY(34, 16), LY(&FONT_B, &LFONT_S), LARGE ? "No MOD pattern here" : "No MOD pattern in this scene", K_TEXT);
-        text_c(120, LY(58, 44), LY(&FONT_S, F_CAP), "Turn KNOB 1 to choose one", K_DIM);
-        text_c(120, LY(74, 60), LY(&FONT_S, F_CAP), "for this scene", K_DIM);
+        page_text(120, LY(58, 44), "Turn KNOB 1 to choose one", TX_HINT | INK_DIM | TX_CENTER);
+        page_text(120, LY(74, 60), "for this scene", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
     if (!L) {
         num_s((uint32_t)pt + 1u, s_cat(t, "No lanes on P"));
         page_text(120, LY(34, 16), t, TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, LY(58, 44), LY(&FONT_S, F_CAP), ui.mod_learn ? "Turn the knob you want to move" : "Press SEL to add one", K_DIM);
+        page_text(120, LY(58, 44), ui.mod_learn ? "Turn the knob you want to move" : "Press SEL to add one", TX_HINT | INK_DIM | TX_CENTER);
         if (!ui.mod_learn)
-            text_c(120, LY(74, 60), LY(&FONT_S, F_CAP), "or learn one from a knob", K_DIM);
+            page_text(120, LY(74, 60), "or learn one from a knob", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -9340,14 +9352,14 @@ static int seq_help_visible(int trk)
 static void draw_seq_help(int trk)
 {
     if (!begin_main(hash_tag(0x53455148u ^ ((unsigned)trk << 8) ^ seq_live))) return;
-    cv_text(8, 0, &LFONT_B, trk == AUX_BRAIN ? "Conductor shortcuts" :
-            is_drum(trk) ? "Drum shortcuts" : "Keys shortcuts", K_NOW);
-    cv_text(8, 21, &LFONT_XS, seq_live ? "SEQ: steps" :
-            is_drum(trk) ? "SEQ twice: pads" : trk == AUX_BRAIN ? "SEQ twice: keys" : "SEQ play / write    2x roll", K_TEXT);
-    cv_text(8, 38, &LFONT_XS, is_drum(trk) ? "BLACK drum" :
-            trk == AUX_BRAIN ? "KEYS roots" : "KEYS notes", K_TEXT);
-    cv_text(8, 55, &LFONT_XS, trk < NTRK && !is_drum(trk) ? "SEQ + OCT: transpose" :
-            "OCT bar", K_TEXT);
+    page_text(8, 0, trk == AUX_BRAIN ? "Conductor shortcuts" :
+            is_drum(trk) ? "Drum shortcuts" : "Keys shortcuts", TX_FB | INK_NOW);
+    page_text(8, 21, seq_live ? "SEQ: steps" :
+            is_drum(trk) ? "SEQ twice: pads" : trk == AUX_BRAIN ? "SEQ twice: keys" : "SEQ play / write    2x roll", TX_FXS | INK_TEXT);
+    page_text(8, 38, is_drum(trk) ? "BLACK drum" :
+            trk == AUX_BRAIN ? "KEYS roots" : "KEYS notes", TX_FXS | INK_TEXT);
+    page_text(8, 55, trk < NTRK && !is_drum(trk) ? "SEQ + OCT: transpose" :
+            "OCT bar", TX_FXS | INK_TEXT);
     page_text(8, 72, seq_live ? "Both OCT follow" : "SELECT Steps / Feel", TX_FXS | INK_TEXT);
     main_blit();
 }

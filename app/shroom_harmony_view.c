@@ -24,8 +24,8 @@ static void draw_live(void)
         text_c(x+30,y+(LARGE?0:4),&FONT_B,t,i==active?CAP_BLACK:K_TEXT);
         if (i==cue || (cue==9 && i==active)) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[1]);
     }
-    text_c(120,LARGE?63:80,&FONT_XS,cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8",K_TEXT);
-    if (!LARGE && active && !cue) text_c(120,98,&FONT_XS,"Tap held key to return",K_DIM);
+    page_text(120, LARGE?63:80, cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8", TX_XS | INK_TEXT | TX_CENTER);
+    if (!LARGE && active && !cue) page_text(120, 98, "Tap held key to return", TX_XS | INK_DIM | TX_CENTER);
     main_blit();
 }
 static __attribute__((noinline)) void draw_harmony(void)
@@ -71,8 +71,8 @@ static __attribute__((noinline)) void draw_harmony(void)
             text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
             if(i==harmony.target) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[3]);
         }
-        text_c(120,LARGE?63:80,&FONT_XS,"W1-8 + W9-16   SEL Add",K_TEXT);
-        if (!LARGE) text_c(120,98,&FONT_XS,"W1 = I    EDIT > Chain",K_DIM);
+        page_text(120, LARGE?63:80, "W1-8 + W9-16   SEL Add", TX_XS | INK_TEXT | TX_CENTER);
+        if (!LARGE) page_text(120, 98, "W1 = I    EDIT > Chain", TX_XS | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -113,9 +113,9 @@ static __attribute__((noinline)) void draw_harmony(void)
         if (used && i==harmony.selected) cv_rect(x+3,y+17,21,2,cap_ink[3]);
     }
     if (!LARGE) {
-        text_c(120,76,&FONT_XS,"9 Add   10 Set   11 Del   12 Key",K_DIM);
-        text_c(120,96,&FONT_XS,"13 Move  14 Chain  15 Off  16 Hear",K_TEXT);
-    } else text_c(120,63,&FONT_XS,"13 Play 14 All 15 Off 16 Hear",K_TEXT);
+        page_text(120, 76, "9 Add   10 Set   11 Del   12 Key", TX_XS | INK_DIM | TX_CENTER);
+        page_text(120, 96, "13 Move  14 Chain  15 Off  16 Hear", TX_XS | INK_TEXT | TX_CENTER);
+    } else page_text(120, 63, "13 Play 14 All 15 Off 16 Hear", TX_XS | INK_TEXT | TX_CENTER);
     main_blit();
 }
 
@@ -161,6 +161,6 @@ static void draw_band(void)
         s_cat(s_cat(t,NOTE_NAME[bass%12]),"2");
         text_fit(190,LARGE?56:75,&FONT_XS,t,45,cap_ink[0]);
     }
-    if (!LARGE) text_c(120,96,&FONT_XS,"1-8 Slot   16 Hear   > Harmony",K_DIM);
+    if (!LARGE) page_text(120, 96, "1-8 Slot   16 Hear   > Harmony", TX_XS | INK_DIM | TX_CENTER);
     main_blit();
 }

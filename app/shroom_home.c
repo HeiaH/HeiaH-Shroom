@@ -157,7 +157,7 @@ static void draw_home_map(void)
         strip_begin(height,r0,K_BG);
         if (home.pinned) {
             if (home.choose) {
-                text_c(120,1,&FONT_S,home.picks ? "PICK PULSING TRACK" : "PICK TRACK",K_TEXT);
+                page_text(120, 1, home.picks ? "PICK PULSING TRACK" : "PICK TRACK", TX_S | INK_TEXT | TX_CENTER);
             } else {
             home_glyph(active,7,3,3,mint);
             text_fit(36,1,&FONT_S,ui_label(home_name, active),144,K_TEXT);

@@ -58,13 +58,13 @@ static void draw_bass(void)
     for (int r=0;r<height;r+=CV_ROWS) {
         strip_begin(height,r,K_BG);
         home_glyph(role_glyph[bass.role],6,5,3,accent);
-        cv_text(34,2,&FONT_S,bass.engine ? "ENGINE" : "ROLE",K_TEXT);
+        page_text(34, 2, bass.engine ? "ENGINE" : "ROLE", TX_S | INK_TEXT);
         cv_text(107,2,&FONT_S,TRACK_NAME[t],accent);
-        text_r(234,3,&FONT_XS,ui_label(EG_NAME, bass.preview ? engine : proj.trk[t].par[TP_ENGINE]%NENGINE),K_DIM);
+        page_text(234, 3, ui_label(EG_NAME, bass.preview ? engine : proj.trk[t].par[TP_ENGINE]%NENGINE), TX_XS | INK_DIM | TX_RIGHT);
         cv_round(4,32,232,42,6,K_PANEL);
         text_fit(12,36,&FONT_L,bass.preview ? candidate : original[0] ? original : "Original",213,accent);
         /* Show B even while listening to A. */
-        cv_text(7,77,&FONT_XS,bass.preview ? "A" : "B",K_DIM);
+        page_text(7, 77, bass.preview ? "A" : "B", TX_XS | INK_DIM);
         text_fit(30,77,&FONT_XS,bass.preview ? (original[0] ? original : "Original") : candidate,142,K_TEXT);
         if (bass.role==ROLE_BASS && !bass.engine)
             text_r(233,77,&FONT_XS,BASS_GROUP[bass_group()].name,cap_ink[0]);
@@ -84,7 +84,7 @@ static void draw_bass(void)
             cv_round(x+1,127,58,49,4,cap_well[i]);
             cv_rect(x+5,128,50,3,cap_ink[i]);
             text_c(x+30,133,&LFONT_XS,label[i],cap_ink[i]);
-            text_c(x+30,152,&LFONT_XS,value[i],K_TEXT);
+            page_text(x+30, 152, value[i], TX_FXS | INK_TEXT | TX_CENTER);
         }
         text_c(120,181,&FONT_XS,bass.keys ? "Release keys" : bass.confirm ? "Edited! SEL again" :
             bass.preview ? "SEL set   HOME back" : bass_can_set() ? "SEL role only" : "K2 try   HOME back",accent);
