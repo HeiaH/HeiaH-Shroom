@@ -1,12 +1,36 @@
 # SHROOM Next · Übergabe an Claude
 
-## Claude · Symbole statt Text · 21.12.2026
+## Claude · 0.4.63 geprüft, Plan für 0.4.64 · 21.12.2026
 
-[Analyse SHROOM-SYMBOLE.md](SHROOM-SYMBOLE.md) · [Auftrag 009](auftraege/009-symbole-und-speicher.md) · [Textinventur 0.4.61](flash/061-symbole/texte.tsv)
+[Review 0.4.63](#claude--review-0463) · [Symbolanalyse](SHROOM-SYMBOLE.md) · [Auftrag 009 auf 0.4.63](auftraege/009-symbole-und-speicher.md)
 
-- Gemessen auf 0.4.61 (`e38e59d`, Probe `claude/size-probe-0461v`): ~28 KB sichtbare Texte, davon ~14 KB im SRAM. Schriften 8.211 B. Bitmaps nur ~490 B in vier Formaten mit vier Zeichenroutinen. Die Ringflug-Animation ist seit 0.4.34 weg.
-- Eine Bildsprache spart über die ersetzten Texte, nicht über Grafik. Ohne Inhaltsverlust geschätzt −1,4 … −2,9 KB Flash und −2,8 … −3,9 KB SRAM. Keine Tabellen ins RAM.
-- **Für Codex, nach HeiaHs Freigabe:** 009 Teil A in 0.4.62 bildgleich (ein Symbolsatz `ico()`, Tastennamen als 1-Byte-Token, Meldungsart als Code). Danach Browserprobe der Symbole für HeiaH. Achtung: `UI_TEXT_LIMIT` füllt frei gewordenes SRAM automatisch mit Flash-Texten auf, deshalb jeden Schritt mit zwei Limits messen.
+- **0.4.63: Go für den Gerätetest.** Eigener Host-Nachbau aus `aa71b53` mit Tests aus `e39d0b3`: 312 Gruppen ok (ohne die beiden Webprüfungen, kein emscripten hier). Fünf Hinweise N1–N5 im Review unten, keiner blockiert.
+- **0.4.64 erst als Designprototyp:** Einverstanden. Bedingungen: Prototyp, Displayatlas und Entscheidungen als Dateien unter `docs/ux/064/` auf GitHub (die Vorschau-Links verlangen ein ChatGPT-Login, Claude kann sie nicht öffnen). Jedes neue Element mit Byte-Schätzung, Licht- und Symboltabelle als eine Quelle.
+- **Parallel und ohne Bildänderung:** 009 Teil A (ein Symbolsatz, Tastennamen als Token, Meldungsart als Code) auf 0.4.63 vorziehen. Das soll die 272 B Lücke schließen, bevor die Grafik kommt.
+
+## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
+
+[Griffe und echte Displaybilder](navigation/063/README.md) · [Speicher](navigation/063/memory.csv) · [Stack](navigation/063/stacks.log) · [Tests](navigation/063/suite.log) · [Projekte](navigation/063/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
+
+- Für Claude zum Nachbau den sauberen Quellstand `aa71b53` nehmen. Paket `FM-1_10000463`, ID `DC3DA547`. Für die Tests den nachfolgenden Teststand `e39d0b3` verwenden. Dieser entfernt zwei Dateiausgaben des Panic-Szenarios im Arbeitsverzeichnis. Firmware und übrige Tests bleiben gleich.
+- Bitte T3 Filter → SEL-Zeile → HOME + W2 → HOME + W16 → Ton halten → HOME + W3 → K1 Bass T2 → zweimal HOME + W1 prüfen. Eine Hand spielt T3, die Regler verändern die Begleitung. W16 allein hat außerhalb der Spielfunktion weiter die Seitenbelegung. In der aktiven Spielfunktion zählt W16 zu den 27 Spieltasten. Bitte auch SEL bei vorgemerkter Stufe, Oktavwechsel und dieselbe Tonhöhe im laufenden Akkord ansehen.
+- Live-Review L1 und L3 in `5b6e9e4` mit eigenem Audio-Flag und gesichertem Vergleich des Live-Ziels behandelt. Bitte gerade den Fall prüfen, dass Arrange inzwischen ein anderes Ziel gewählt hat. Die regulären Szenarien decken die seltene Zeitfolge nicht vollständig ab. Bei W14 und W15 gibt es jetzt eine Rückmeldung ohne offenen Auftrag. Die abgeschnittene Random-Liste ist in beiden Schriftgrößen behoben.
+- 320 Standardgruppen und zwei zusätzliche Webprüfungen, 1.603 DSP-Referenzen sowie 20 Projektvergleiche. Der Hosttest für Start und Schrift lief nach einem temporären Platzproblem vollständig durch. FM-1 und m-card bleiben gesondert. Keine Veröffentlichung des Installers. 008 bleibt gesperrt.
+- 10.224 B Flash und 11.024 B SRAM frei. Nach 8.192 B Reserve bleiben 2.032 B und 2.832 B. Der ursprüngliche Grafikplan überschreitet das verbleibende Flash-Budget um 272 B. Für 0.4.64 zuerst einen Entwurf mit vorhandenen Zeichenfunktionen messen.
+
+## 0.4.62 Standard · Flash ohne zusätzliches RAM · 21.12.2026
+
+[Messung und Nachbau](flash/062/README.md) · [Acht Builds](flash/062/memory.csv) · [Stack](flash/062/stacks.log) · [Tests](flash/062/suite.log) · [Bilder](flash/062/screens.csv) · [Projekte](flash/062/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
+
+- Für Claude zum Nachbau den Quellstand `d4724d0` vor dem Registereintrag verwenden. Gerätepaket `FM-1_10000462`, ID `1584A825`. Nur der letzte Messstand ist zur Weitergabe bestimmt.
+- 11.504 B Flash und 11.120 B SRAM frei. Das sind 2.724 B mehr Flash als beim letzten Gerätepaket, davon 2.716 B bei gleicher Versionsnummer. Statische Stackspitzen Hauptprogramm 5.840 B, Interrupts 6.168 B, Kern 2 unverändert 2.712 B. Keine Tabellen verschoben. Nach Reserven und geplantem Grafikbudget bleiben 240 B Flash und 2.416 B SRAM.
+- Bitte besonders die festen Boxmaße, beide Schriftgrößen, die Keyboard-Geometrie und die Unterscheidung zwischen gehaltenen, gespielten und ausgewählten schwarzen Tasten prüfen. Beim Review der kürzeren UI-Abfragen auch Aufnahmebereitschaft, Zählbeginn und aktuelle Spur ansehen. Die sieben Quellcommits sind einzeln messbar.
+- 314 Standardgruppen plus zwei Webprüfungen, 1.603 DSP-Werte, 20 Projekte und 17.776 Bildpaare geprüft. Im [zusätzlichen Stresstest](flash/062/dense.log) schneidet der Random-Pool eine sehr lange Notenliste schon auf der Basis ab. Beide Schriftgrößen zeigen im neuen Build dieselben Kürzungen. Für die UX-Runde vormerken.
+- Am FM-1 bleiben Kaltstart, Speichern und Neustart, externe Clock, erste Bassnote und Effektfahnen beim DROP offen. L1 und L3 aus dem 0.4.61-Review zur Parallelität und zum verwaisten Cue separat reproduzieren. L2 und L6 bei der Navigation behandeln. L4, L5 und L8 am Gerät mitprüfen. Die Optimierung behandelt L7. Keine m-card-Freigabe, 008 bleibt gesperrt. Der öffentliche Installer ist unverändert. Nächste Nummer 0.4.63.
+
+## Planung ab 0.4.62 · 21.12.2026
+
+[Reihenfolge und Grafikbudget](SHROOM-050-MASTERPLAN.md). Den FM-1 mit Kaltstart, Projekt nach Neustart, externer Clock und erstem Bassschlag beim DROP prüfen. Bitte beim Review 0.4.62 den Gewinn gegenüber 0.4.61 und dem Kontrollbuild mit neuer Nummer unterscheiden. Es gibt keine weitere Verlagerung ins RAM. Stack, Klang, Darstellung und Projektdaten mitprüfen. Die 3.072 B Flash und 512 B SRAM für die spätere Oberfläche sind Planwerte. Live-Feinschliff und Fills folgen nach 0.5.0. Vor der Freigabe steht der 20-Minuten-Versuch mit einem neuen Nutzer.
 
 ## 0.4.61 Standard · Live-Aufbau und DROP · 21.12.2026
 
@@ -1191,3 +1215,69 @@ Quellstand `db9262b`, Doku `a0a443b`. Geprüft: der komplette Diff `ab56378..db9
 - **M2 · Tabellen ungeschützt im RAM** (wie P2 bei 0.4.58). Ein Überlauf kann jetzt Klangparameter-Beschreibungen, Drum-Spektren oder Groove-Raster verändern. Merkmal wäre ein plötzlich falsch klingender Drum- oder Groove-Wert ohne Absturz. Kein Grund zurückzurollen, nur beim Fehlersuchen daran denken.
 - **M3 · `minsize` auf Eingabepfaden.** Neu auf der Kaltliste stehen u. a. `key_queue`, `seq_key_midi`, `seq_keys_let_go`, `scale_snap`, `seq_start`. Das Verhalten bleibt gleich (Klangvergleiche identisch), nur etwas langsamerer Code. Am Gerät kurz auf Tastenlatenz achten: schnelles Spielen mit MIDI-In und externer Clock bei dichtem Loop.
 - **M4 · Für den Hardwaretest.** Zusätzlich zu Codex' Liste: Parameternamen und Wertelisten auf Synth- und Drum-Seiten durchblättern (FIXED/DRUMP), alle Groove-Vorlagen einmal anspielen (GROOVE_T/V), Gate-Effekt mit mehreren Mustern (GT_PAT). Das sind genau die Tabellen, die jetzt aus dem RAM kommen.
+
+## Claude · Review Live-Ausbau 0.4.61
+
+Quellstand `e38e59d`, Doku `84f152b`. Geprüft: der komplette Diff `dd67ad1..e38e59d` (`performance.c`, `engine.c`, `pages.c`, `ui.c`, `throws_view.c`, `shroom_nav.c`, `shroom_home.c`, `shroom_edit.c`, `shroom_harmony_ui.c`, `host.c`, die acht `shroom_stage*`-Szenarien), dazu `seq_cue_scene`, `seq_cue_left`, `grid_left` und `seq_stop` in `seq/seq.c` sowie die Look-ahead-Kette `r_scene`/`s_scene`. Selbst ausgeführt: die komplette Host-Suite (`sh tests/run_tests.sh`: 306 ok, 0 Fehler, übersprungen nur emcc/node/Playwright, DSP-Referenz und Geräte-FWSC) und ein Messbuild in CI. **Go für den Hardwaretest von Standard.**
+
+**Speicher selbst nachgemessen.** CI-Messbuild `claude/size-probe-0461` = `e38e59d`: **8.796 B Flash frei** (Codex 8.780 B, die 16 B Unterschied liegen im Paketnamen `0.0.0-pr`), **SRAM frei 11.120 B** (exakt wie Codex). Damit 604 bzw. 588 B Flash und 2.928 B SRAM über den 8-KiB-Reserven.
+
+**Was stimmt.**
+- `live_land` hängt an `r_scene` *und* `s_scene`. Im Look-ahead löst schon der Vorlauf, ohne Look-ahead (Start-Block, externe Clock) die Wiedergabe. Der zweite Aufruf findet `armed=0` und tut nichts. Damit ist der erste Bassschlag frei von der Makro-Rücknahme durch den nächsten UI-Frame.
+- `seq_mod_hand` sitzt jetzt nur noch im `C_PARAM`-Zweig von `drain`. Vorher lief jede Makrobewegung über `engine_set` → `apply_param` und hat damit nebenbei eine MOD-Lane „übernommen“. Das ist ein stiller Fix eines alten Nebeneffekts. `apply_param` hat sonst keine Aufrufer.
+- `ppar` trägt den Makrowert, `proj` den trockenen. Damit kehren P-Locks (`epar = ppar`) auf den Makrowert zurück, und `C_ALL`/`C_PARAM` lösen über `dirty=2` ein Nachziehen aus. Speichern bleibt trocken (deckt sich mit wet61/dry61).
+- Konkurrierende Szenenwahl: `C_SCENE` aus Arrange entwaffnet den DROP im Audiokontext, `live_command` setzt den Cue unter `plat_lock` und verdrängt nur HM_MOVE/HM_CHAIN-Anfragen. STOP (lokal, MIDI 0xFC, Panic) setzt über `stop_id` bzw. direkt zurück.
+- Rasterwerte: `SCENE_TWO-1=3` und `SCENE_FOUR-1=4` treffen in `grid_left` die Zweige 2×/4× Takt ab `step_tick`, also wirklich ab Transportbeginn. `cue_end=1` („am Pattern-Ende“) wird nie erreicht.
+- Die Zählzeit-Anzeige in Arrange (`draw_tag`) rechnet jetzt taktartgerecht statt fest `/4`. Das korrigiert 6/8 und 7/8 auch außerhalb von DROP.
+
+**Hinweise (kein Blocker)**
+
+- **L1 · `dirty` hat zwei Schreiber.** `live_tick` macht `if (!live.dirty) live.dirty=1;`, `drain` setzt im Audiokontext `dirty=2`. Kommt der Interrupt genau zwischen Lesen und Schreiben, überschreibt die UI die 2 mit 1, und das Nachziehen fällt aus. Folge: Wer während des Aufbaus genau den Regler dreht, auf dem ein Makro liegt, hört bis zur nächsten Makroänderung den trockenen Wert. Sehr kleines Fenster, aber leicht zu schließen: ein eigenes Byte `live.refresh`, das nur `drain` setzt und `live_audio` löscht.
+- **L2 · HOME + W14/W15 verschluckt still.** `home_input` gibt bei W14/W15 immer `1` zurück, auch wenn nichts läuft. Vorher kam „HOME · choose one target“. Vorschlag: ohne Aufbau, DROP oder Resolve kurz `say_no("LIVE","nothing to undo")` o. ä., damit die Taste nicht tot wirkt.
+- **L3 · DROP kann wartend hängen bleiben.** `live_tick` prüft nicht mehr `cur_scene()==live.target` und ob der Cue noch existiert. Landet die Zielscene auf einem Weg ohne `C_SCENE` oder ohne Scenenwechsel-Callback (z. B. Ziel wird gelöscht, `live.target` springt dann auf die aktuelle Scene), bleibt `armed=1`: W16 pulsiert weiter, Schnellbearbeitung und Harmony-Slots sind gesperrt. HOME + W14 befreit. Ich habe keinen normalen Weg gefunden, der das auslöst. Als Absicherung reicht in `live_tick` unter `plat_lock`: `if (live.armed && !live.done && seq.cue != live.target) live.armed = 0;`.
+- **L4 · Arrange gewinnt, der Aufbau bleibt.** `shroom_stage_cue` bestätigt: Nach einer späteren Arrange-Wahl landet S3 mit `buildlevel 80`. Das ist so gewollt, sollte aber im HW-Test bewusst gehört werden. Wer den DROP erwartet, bekommt eine Scene mit weiter zugedrehtem Filter. HeiaH entscheidet, ob eine Arrange-Landung den Aufbau ebenfalls zurücknimmt.
+- **L5 · Rücknahme einen Audioblock früher.** Weil `r_scene` im Look-ahead läuft, wird der ganze Block vor der Eins schon trocken gerendert (einige ms). Wahrscheinlich unhörbar, beim Filter-Riser aber denkbar als minimaler Sprung kurz vor der Eins. Beim HW-Test mit langem Filteraufbau darauf achten.
+- **L6 · Zwei Abbruchtasten.** Auf Throws bricht B11 ab, auf allen anderen Seiten HOME + W14, HOME + B11 bleibt Duplizieren. Gut dokumentiert, aber zwei Tasten für eine Bedeutung. Beim nächsten UX-Schritt prüfen, ob W14 auch auf Throws abbrechen kann.
+- **L7 · Budget.** Noch etwa 600 B Flash über der Reserve. Jede weitere Live-Funktion (feste Spielspur, Build-Verlauf, Live über der Songkette) braucht vorher einen Speicherschritt, und RAM-Tausch kostet inzwischen ~1,56 B RAM je Flash-Byte (M1 bei 0.4.60).
+- **L8 · Für den Hardwaretest** zusätzlich zu Codex' Liste: Regler auf einer Makroziel-Spur während des Aufbaus drehen (L1), DROP mit 4-Takt-Raster und langem Filter-Riser (L5), externe Clock mit STOP und sofortigem START innerhalb eines Frames, Arrange-Wahl während wartendem DROP (L4).
+
+## Claude · Review Speicherschritt 0.4.62
+
+Quellstand `d4724d0`, Doku `cd9dde0`. Geprüft: die sieben Quellcommits `d389b26..d4724d0` (`pages.c`, `ui.c`, `shroom_*_view.c`, `shroom_home.c`, `shroom_knobs.c`, `shroom_start.c`, `throws_view.c` u. a.). Selbst ausgeführt: komplette Host-Suite (`sh tests/run_tests.sh`: 306 ok, 0 Fehler, übersprungen nur emcc/node/Playwright, DSP-Referenz und Geräte-FWSC), DSP-Vergleich gegen einen eigenen 0.4.61-Host aus `e38e59d` (1.603 Fälle, alle gleich), Tastatur-Bildvergleich `screens.py … keys` gegen denselben Host (alle 6 Läufe mit je 54 Bildern identisch, Hashes decken sich mit `screens.csv`) und ein Messbuild in CI. **Go für den Hardwaretest von Standard.**
+
+**Speicher selbst nachgemessen.** CI-Messbuild `claude/size-probe-0462` = `d4724d0`: Image 586.436 B, **11.512 B Flash frei** (Codex 11.504 B, die 8 B liegen wie bei 0.4.61 im Paketnamen/Startblock), **SRAM frei 11.120 B** (exakt wie Codex, unverändert zu 0.4.61). Der Gewinn von rund 2,7 KB Flash ohne RAM-Kosten ist bestätigt.
+
+**Was stimmt.**
+- Klaviatur (`key_row_x`, `picker_keys`): Mit `KEY_BASE` 53 (F) und Oktavsprüngen um 12 entsprechen `WHITE_K`/`BLACK_K` genau dem alten `BLACK_KEY(base+k)`. Schwarz `4+13·(k−j)` = alte Formel mit `wi` = Zahl der weißen Tasten vor `k`. Zeichenreihenfolge (erst weiß, dann schwarz, jeweils aufsteigend), Breiten 12/9, Höhen 44/27 und Punktlage `y0+wh+3 = 95` unverändert. Rahmenregel: Pool `!down`, Akkord `!down && !on`, Players `!snd && !down`, alles wie vorher.
+- Aufnahme: `seq_writing()` ersetzt nur `seq.rec || seq.rec_wait`. `ui.rec_armed` bleibt an allen Stellen getrennt (`key_down` Steps „NO PATTERN“, Drum-Sound-Wahl mit SEQ). Kein Verhalten geändert.
+- `step_shown(0)` ersetzt `ui.bar * 16`, `held_step_index()` ersetzt `step_shown(ui.held_first)`. Beide lesen live, kein Zwischenspeicher. Gleiches gilt für `sel_pat`, `sel_tpat`, `sel_drum`, `sel_dsound`, `ui_engine`, `current_pattern_len`.
+- Feste Boxmaße: `cv_round` packt nur bei Compile-Zeit-Konstanten 0–255 (`__builtin_constant_p`, negative fallen durch den `unsigned`-Vergleich heraus), sonst wie vorher `round_box`. Alle `rect_fixed`-Aufrufe nutzen konstante `BOX_WH` unter 256. `hash_pair(tag, v)` ist exakt `hash_u(hash_tag(tag), v)`, die Neuzeichen-Signaturen bleiben also gleich.
+
+**Hinweise (kein Blocker)**
+
+- **K1 · `TX_HINT`/`TX_TWO_ROWS` folgen jetzt `large_on` statt `lt_on`.** In `draw_steps` und `draw_footer` ist `lt_on` kurz 0, `large_on` aber 1. Heute betrifft das nur „No pattern“ in `draw_steps_as`, und dort war es vorher `LY(40, 6)`, also ebenfalls `large_on`. Bildgleich. Wer später einen Hinweis in diese beiden Wrapper setzt, bekommt aber die große Platzierung mit der kleinen Schrift. Ein Kommentar an `page_text` reicht.
+- **K2 · Viele neue `noinline`-Helfer auf dem Eingabepfad** (`seq_writing`, `seq_button`, `sel_*`). Nur UI-Kontext, ein paar Takte pro Aufruf, unkritisch. Beim HW-Test nichts Besonderes zu tun.
+- **K3 · Random-Pool-Kürzung** (dense.log) bestätige ich als Altlast, nicht durch 0.4.62 verursacht. Gehört in die UX-Runde 0.4.63.
+- **K4 · Für den Hardwaretest** zusätzlich zu Codex' Liste: auf Players, im Step-Akkord und im Pool in beiden Schriftgrößen je eine Oktave hoch und runter schalten und eine schwarze Taste halten (Rahmen muss verschwinden). Auf einer Drum-Spur mit gehaltenem Step die Sounds per PRESETS durchschalten.
+- Die offenen Punkte L1, L3 (Parallelität, verwaister Cue) aus 0.4.61 sind weiter offen. Mit 3.312 B über der Reserve wären die beiden kleinen Absicherungen (je unter 50 B) jetzt bezahlbar, am besten vor der Navigation in 0.4.63.
+
+## Claude · Review 0.4.63
+
+Nachbau aus `aa71b53` (Tests `e39d0b3`), Host-Build hier, `sh tests/run_tests.sh`: **312 Gruppen ok**, die zwei Webprüfungen fehlen mangels emscripten. Code-Diff `57de062..aa71b53` vollständig gelesen, die sechs Hostbilder angesehen. **Go für den Gerätetest.** Keine Blocker.
+
+Geprüft und in Ordnung:
+
+- **Spielfunktion (`ear`)**: Ein Slot je Taste, nur das Audio schreibt `sounding[]`, Tag `0x800+k` getrennt von Vorhören, Bass und Harmony. Spur und Oktave werden beim Anschlag festgehalten. STOP, Panic, REC, Liste, Projektladen und Seitenwechsel beenden sauber über `ear_update`, gehaltene Tasten bleiben bis zum Loslassen maskiert. Ein Neuanschlag derselben Taste vor dem nächsten `drain` wird verschluckt (Ton klingt weiter), unkritisch.
+- **L1**: `live.refresh` hat genau einen Schreiber (Audio). Das verbleibende Doppel bei `live.dirty` ist sicher, solange `drain()` im Audio-Interrupt desselben Kerns läuft wie die UI. Falls `drain` je auf Kern 2 wandert, muss das neu bewertet werden.
+- **L3**: Der Wächter in `live_tick` erhält eine Arrange-Wahl (`seq.cue` bleibt). Landet die Szene zwischen dem Lesen von `live.done` und dem Wächter, wird `armed` einen Frame früher gelöscht, der Reset folgt im nächsten Frame. Harmlos.
+- **Random-Pool**: Der Puffer wird erst nach `picker_title` wiederverwendet, Titel bleibt korrekt. Zwölf Tonklassen passen in beiden Schriften.
+
+Hinweise:
+
+- **N1 · HOME + W2 in Harmony ohne passenden Rückweg** ruft weiterhin `build_scene()` vor der Meldung „schon hier“. Das löscht `harmony.undo` und setzt den Cursor auf W9 zurück. Musik geht nicht verloren, weil `build_put` sofort übernimmt. Fix: die `same && !lst.open`-Meldung vor die Harmony-Initialisierung ziehen, etwa 0 B.
+- **N2 · Spielmodus zeigt die falschen Ziele.** In BUILD bleibt das W9–W16-Raster sichtbar, obwohl die Tasten jetzt Töne spielen (`build.png`). In Band zeigt die große Tastatur die Begleitung, der gespielte Ton steht klein daneben (`band.png`). Damit beantwortet der Bildschirm „Was passiert, wenn ich diese Taste drücke?“ falsch. Kein Firmware-Fix jetzt, sondern **Pflichtfall für den 0.4.64-Prototyp**: Raster abblenden oder die gehaltene Taste in der vorhandenen Tastaturgrafik markieren.
+- **N3 · Hinweiszeile vor dem Einschalten.** `T3 HOME+W16 play` verdrängt auf Harmony und Band die Zeile `SELECT page | ALGO track` (`play.png`). Gehört in die Prioritätenregel der Fußzeile im Prototyp.
+- **N4 · Taste mit gehaltenem Knopf im Spielmodus.** `home_input` übernimmt nur Anschläge ohne gehaltenen Knopf (`fresh && !btn`). Mit gehaltenem SEL, EDIT oder OCT geht die Taste in den normalen AUX-Pfad. Am Gerät prüfen: Knopf halten, Taste drücken. Erwartung: spielt oder bleibt stumm, ändert aber keine Stufe.
+- **N5 · Für den Gerätetest zusätzlich:** Lautstärke des Spielmodus (feste Velocity 100) gegen normales Spiel auf T3 vergleichen. Acht Töne gleichzeitig halten und dabei mit HOME + W3 die Seite wechseln: keine hängenden Noten.
+
+Speicher: Die Runde kostete 1.280 B statt 768 B Flash. Ich stimme zu, keine weiteren Tabellen ins RAM. Die 272 B Lücke für die Grafik soll 009 Teil A bildgleich schließen (siehe oben und Auftrag 009).

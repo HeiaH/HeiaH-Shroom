@@ -1,0 +1,86 @@
+# The target is the player's instrument. Band bass and chord output are
+# independent. Hardware W1 / W2 / W3 / W16 are w0 / w1 / w2 / w15 here.
+wait 380
+projnew
+turn ALGO 2
+tap ENV
+turn SELECT 1
+expect page Filter
+knob 3 res 20
+tap SEL
+row Filter
+tap SEL
+row reso
+expect listopen 1
+press HOME
+tapkey w1
+release HOME
+expect page Harmony
+expect hbuild 1
+expect homedepth 1
+press HOME
+key w15 down
+release HOME
+key w15 up
+expect eartrack 3
+expect earkeys 0
+expect homedepth 1
+key w4 down
+wait 100
+expect earkeys 1
+expect held3 1
+expect wireons 0
+wait 1020
+shot ear-build.png
+tap OCT+
+press HOME
+tapkey w2
+release HOME
+expect page Band
+expect eartrack 3
+expect homedepth 2
+turn K1 1
+expect hbtrack 2
+expect held3 1
+key b3 down
+wait 100
+expect held3 2
+expect earkeys 2
+key w4 up
+wait 100
+expect held3 1
+wait 1100
+shot ear-band.png
+key b3 up
+wait 100
+expect keysheld 0
+expect wireons 0
+expect hslots 0
+expect playing 0
+expect nsteps 3 0
+expect tkmiss 0
+
+# The route unwinds to the exact Filter row. Held notes cannot leak into it.
+press HOME
+tapkey w0
+release HOME
+expect page Harmony
+expect eartrack 3
+key w3 down
+wait 80
+expect held3 1
+press HOME
+tapkey w0
+release HOME
+expect page Filter
+expect trk 3
+expect eartrack 0
+expect homedepth 0
+expect listopen 1
+wait 80
+expect held3 0
+key w3 up
+turn ALGO 1
+expect par3.res 21
+expect wireons 0
+expect tkmiss 0

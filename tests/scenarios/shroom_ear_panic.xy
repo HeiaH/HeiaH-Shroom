@@ -1,0 +1,33 @@
+# SEL + PLAY with held local notes must silence them and clear the monitor.
+wait 380
+projnew
+turn ALGO 2
+press HOME
+tapkey w1
+release HOME
+press HOME
+tapkey w15
+release HOME
+expect eartrack 3
+key b10 down
+key w1 down
+key w6 down
+wait 100
+expect earkeys 3
+expect held3 3
+expect wireons 0
+press SEL
+tap PLAY
+release SEL
+wait 150
+expect eartrack 0
+expect held3 0
+expect playing 0
+key w6 up
+key w1 up
+key b10 up
+expect keysheld 0
+expect wireons 0
+expect hslots 0
+expect hdraft 0
+expect tkmiss 0

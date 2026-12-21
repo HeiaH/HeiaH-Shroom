@@ -580,8 +580,25 @@ static char *s_cat(char *b, const char *s)
     *b = 0;
     return b;
 }
+/* Like s_cat for one ASCII character, including the terminating NUL. */
+static __attribute__((noinline)) char *s_chr(char *b, char c)
+{
+    b[0] = c;
+    b[1] = 0;
+    return b+1;
+}
+/* A prefix and its number, e.g. T3, P1 or S2. */
+static __attribute__((noinline)) char *number_tag(char *b, char c, uint32_t value)
+{
+    *b++ = c;
+    return num_s(value, b);
+}
 static __attribute__((noinline)) uint32_t hash_u(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 static __attribute__((noinline)) uint32_t hash_tag(uint32_t tag) { return hash_u(2166136261u, tag); }
+static __attribute__((noinline)) uint32_t hash_pair(uint32_t tag, uint32_t value)
+{
+    return hash_u(hash_tag(tag), value);
+}
 static uint32_t hash_s(uint32_t h, const char *s)
 {
     while (s && *s)
@@ -621,7 +638,7 @@ static int32_t sin100(uint32_t k) { return SIN32[k & 31u]; }
 static int32_t cos100(uint32_t k) { return SIN32[(k + 8u) & 31u]; }
 
 /* a rounded box; the corners anti-aliased (each corner pixel by its distance from the corner's centre) */
-static void cv_round(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
+static void round_box(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
 {
 #ifdef GFX_AUDIT
     gfx_audit_box(x, y, w, h);
@@ -648,6 +665,22 @@ static void cv_round(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint
             cv_blend(x + w - 1 - i, y + h - 1 - j, c, a);
         }
 }
+/* A fixed badge has three byte-sized dimensions. Send these in one register,
+ * leaving x, y and RGB565 intact. Dynamic and clipped sizes keep the full range. */
+static __attribute__((noinline)) void round_fixed(int32_t x, int32_t y, unsigned size, uint16_t c)
+{
+    round_box(x, y, size & 255u, (size >> 8) & 255u, size >> 16, c);
+}
+#define BOX_BYTE(n) (__builtin_constant_p(n) && (unsigned)(n) <= 255u)
+#define cv_round(x, y, w, h, r, color) \
+    (BOX_BYTE(w) && BOX_BYTE(h) && BOX_BYTE(r) \
+        ? round_fixed((x), (y), (unsigned)(w) | ((unsigned)(h) << 8) | ((unsigned)(r) << 16), (color)) \
+        : round_box((x), (y), (w), (h), (r), (color)))
+#define BOX_WH(w, h) ((unsigned)(w) | ((unsigned)(h) << 8))
+static __attribute__((noinline)) void rect_fixed(int x, int y, unsigned size, uint16_t color)
+{
+    cv_rect(x, y, size & 255u, size >> 8, color);
+}
 static void cv_frame(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c, uint16_t in)
 {
     cv_round(x, y, w, h, r, c);
@@ -657,17 +690,27 @@ static void text_c(int32_t cx, int32_t y, const felucca_font_t *f, const char *s
 {
     cv_text(cx - text_w(f, s) / 2, y, f, s, c);
 }
+/* A dynamic color still fits with a caption in four arguments. */
+#define CENTER_FACE(tag, face) \
+    static __attribute__((noinline)) void text_center_##tag(int x, int y, const char *s, uint16_t c) \
+    { text_c(x, y, &(face), s, c); }
+CENTER_FACE(xs, FONT_XS)
+CENTER_FACE(s, FONT_S)
+CENTER_FACE(b, FONT_B)
+CENTER_FACE(hint, LFONT_XS)
+#undef CENTER_FACE
 static void text_r(int32_t xr, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     cv_text(xr - text_w(f, s), y, f, s, c);
 }
+static uint8_t large_on;                             /* the band is not BANDS[0] (a byte: 400 B smaller than comparing) */
 /* Like LOOM-8's compact drawing calls, pass a style as one argument.
  * Resolve the current theme and large-type faces only at paint time. */
 enum {
-    TX_XS, TX_S, TX_B, TX_L, TX_FXS, TX_FS,
+    TX_XS, TX_S, TX_B, TX_L, TX_FXS, TX_FS, TX_FB, TX_HINT,
     INK_TEXT=0, INK_DIM=16, INK_FAINT=32, INK_NOW=48, INK_REC=64,
     INK_BG=80,
-    TX_CENTER=256, TX_RIGHT=512
+    TX_CENTER=256, TX_RIGHT=512, TX_TWO_ROWS=1024, TX_FIT=2048
 };
 /* Common opaque fills also fit in four registers. */
 #define PAGE_RECT(name, color) \
@@ -679,6 +722,7 @@ PAGE_RECT(now, K_NOW)
 PAGE_RECT(tint, K_TINT)
 PAGE_RECT(faint, K_FAINT)
 #undef PAGE_RECT
+static int32_t text_fit(int32_t x, int32_t y, const felucca_font_t *f, const char *s, int32_t w, uint16_t c);
 static int32_t page_text(int x,int y,const char *s,unsigned style)
 {
     const felucca_font_t *f;
@@ -688,6 +732,10 @@ static int32_t page_text(int x,int y,const char *s,unsigned style)
     case TX_B: f=&FONT_B; break;
     case TX_FXS: f=&LFONT_XS; break;
     case TX_FS: f=&LFONT_S; break;
+    case TX_FB: f=&LFONT_B; break;
+    /* TX_HINT and TX_TWO_ROWS follow the display setting, even while
+     * the footer or Steps temporarily selects the small drawing font. */
+    case TX_HINT: f=large_on ? &LFONT_XS : &FONT_S; break;
     default: f=&LFONT_L;
     }
     uint16_t c;
@@ -699,10 +747,18 @@ static int32_t page_text(int x,int y,const char *s,unsigned style)
     case INK_BG: c=K_BG; break;
     default: c=K_TEXT;
     }
+    if (style & TX_FIT) return text_fit(x, y, f, s, (int)(style >> 12), c);
+    if ((style & TX_TWO_ROWS) && large_on) y=(int)(style >> 12);
     if (style&TX_CENTER) x-=text_w(f,s)/2;
     if (style&TX_RIGHT) x-=text_w(f,s);
     return cv_text(x,y,f,s,c);
 }
+/* A fixed row in each font size. Keep the two coordinates with the style
+ * rather than branching at every label. */
+#define page_label(x, normal, large, s, style) \
+    page_text((x), (normal), (s), (style) | TX_TWO_ROWS | ((unsigned)(large) << 12))
+#define page_fit(x, y, s, w, style) \
+    page_text((x), (y), (s), (style) | TX_FIT | ((unsigned)(w) << 12))
 static int32_t cap_y(int32_t top, int32_t h, const felucca_font_t *f)
 {
     int32_t c2 = f == &FONT_L ? 28 : f == &FONT_M ? 21 : f->data ? 14 : 2 * f->base - 15;   /* (large type's) */
@@ -826,7 +882,6 @@ static const bands_t BANDS[3] = {{24, 24, 120, 144, 14, 158, 50, 208, 224},
                                  {30, 30, 82, 112, 24, 136, 72, 208, 224},
                                  {30, 30, 98, 128, 24, 152, 72, 224, 224}};   /* (large, Steps: one hint row) */
 static const bands_t *band = &BANDS[0];
-static uint8_t large_on;                             /* the band is not BANDS[0] (a byte: 400 B smaller than comparing) */
 #define HDR_H (band->hdr_h)
 #define MAIN_Y (band->main_y)
 #define MAIN_H (band->main_h)
@@ -860,27 +915,40 @@ static int mod_sel(void) { return proj.trk_sel == AUX_MOD; }   /* the MOD track 
 static int is_aux(int t) { return t >= NTRK; }
 static int is_seqt(int t) { return t < NSEQT; }
 static int steps_page(int p) { return p == P_STEPS || p == P_BAR; }   /* SEQ's pages: both write steps */
-static int is_drum(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_DRUMLINE; }
-static int is_midi(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_MIDI; }   /* (no sound: notes and CCs
+static __attribute__((noinline)) uint8_t ui_engine(int t) { return proj.trk[t].par[TP_ENGINE]; }
+static int is_drum(int t) { return t < NTRK && ui_engine(t) == EG_DRUMLINE; }
+/* Small, shared queries for the active page and track. Read current state
+ * on each call, including after a page change in the same input frame. */
+static __attribute__((noinline)) int on_steps(void) { return steps_page(ui.page); }
+static __attribute__((noinline)) trk_t *selected_track(void) { return &proj.trk[sel_trk()]; }
+static __attribute__((noinline)) int sel_drum(void) { return is_drum(sel_trk()); }
+static __attribute__((noinline)) int sel_seq(void) { return is_seqt(sel_trk()); }
+#if NDRUM != DL_NSOUND
+#error "Drum pattern and keyboard need the same sound count"
+#endif
+static __attribute__((noinline)) int sel_dsound(void) { return ui.dsound % NDRUM; }
+static __attribute__((noinline)) const char *sel_dsound_name(void) { return DL_SOUND_NAME[sel_dsound()]; }
+static __attribute__((noinline)) unsigned seq_button(void) { return ui.btn >> B_SEQ & 1u; }
+static int is_midi(int t) { return t < NTRK && ui_engine(t) == EG_MIDI; }   /* (no sound: notes and CCs
                                                                                          * out, synth.h EG_MIDI) */
-static int is_knit(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_KNIT; }
-static int is_rayon(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_RAYON; }
-static int is_tulle(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_TULLE; }
-static int is_lace(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_LACE; }
-static int is_tartan(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_TARTAN; }
-static int is_acid(int t) { return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_ACID; }   /* (its 303's own envelope:
+static int is_knit(int t) { return t < NTRK && ui_engine(t) == EG_KNIT; }
+static int is_rayon(int t) { return t < NTRK && ui_engine(t) == EG_RAYON; }
+static int is_tulle(int t) { return t < NTRK && ui_engine(t) == EG_TULLE; }
+static int is_lace(int t) { return t < NTRK && ui_engine(t) == EG_LACE; }
+static int is_tartan(int t) { return t < NTRK && ui_engine(t) == EG_TARTAN; }
+static int is_acid(int t) { return t < NTRK && ui_engine(t) == EG_ACID; }   /* (its 303's own envelope:
                                                                                          * no Filter env page) */
 /* the Slices page (P_SUB on a slice track), there while its SLICES knob is custom (never a lock's or an LFO's: not a
  * lock editor's page either). Its sample (0: none, or too short for two slices: no edits), the points in effect at
  * custom, how many slices and the one selected (from 0) */
 static int slices_on(int t)
 {
-    return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_SLICE && proj.trk[t].par[TP_E2] == SL_CUSTOM && !ui.lockpg;
+    return t < NTRK && ui_engine(t) == EG_SLICE && proj.trk[t].par[TP_E2] == SL_CUSTOM && !ui.lockpg;
 }
 static int sl_page(void) { return ui.page == P_SUB && slices_on(sel_trk()); }
 static const smp_t *cuts_smp(int trk)
 {
-    const smp_t *sm = trk >= 0 && trk < NTRK && proj.trk[trk].par[TP_ENGINE] == EG_SLICE ? smp_get(smp_index(proj.trk[trk].par)) : 0;
+    const smp_t *sm = trk >= 0 && trk < NTRK && ui_engine(trk) == EG_SLICE ? smp_get(smp_index(proj.trk[trk].par)) : 0;
     return sm && sm->n >= 2u * SMP_CUT_MIN ? sm : 0;
 }
 #define SL_ZOOM 4                                    /* x1 << 4 at most */
@@ -896,7 +964,7 @@ static int sl_now(sl_t *v)                           /* 0: no such sample */
     return 1;
 }
 /* a page's name: a drum track's Play page is its Key page, its Filter env page the key's */
-static int step_held(void) { return steps_page(ui.page) && ui.held && is_seqt(sel_trk()); }   /* the knobs: the step's */
+static int step_held(void) { return on_steps() && ui.held && sel_seq(); }   /* the knobs: the step's */
 static const char *page_name_of(int p, int trk)
 {
     if (is_drum(trk) && p == P_PLAY)
@@ -915,7 +983,7 @@ static const char *page_name_of(int p, int trk)
         return "Routing";
     if (trk < NTRK && !is_drum(trk) && !is_aux(trk) && p == P_PLAYERS3 && proj.trk[trk].par[TP_PLAYER] % NPL == PL_RAND)
         return "Players 3";                          /* (the arp's page 3 is Hold) */
-    if (trk < NTRK && p == P_SUB && proj.trk[trk].par[TP_ENGINE] == EG_SAMPLE)
+    if (trk < NTRK && p == P_SUB && ui_engine(trk) == EG_SAMPLE)
         return "Loop";
     if (slices_on(trk) && p == P_SUB)
         return "Slices";
@@ -940,7 +1008,7 @@ static const char *page_name_of(int p, int trk)
 static int ftype_param(int trk, int page)
 {
     if (is_drum(trk) && (page == P_ENV || page == P_FILTER || page == P_ENV2))
-        return TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE);
+        return TP_DRUM(sel_dsound(), DP_FTYPE);
     return TP_FTYPE;
 }
 static int is_fx(int t) { return t == AUX_FX1 || t == AUX_FX2; }
@@ -954,11 +1022,16 @@ static __attribute__((noinline)) const step_t *ui_step(const tpat_t *pat, int i)
 static int cur_pat(int t) { return is_seqt(t) ? seq.ppat[t] % NPATT : 0; }
 static int pat_none(int t) { return t >= 0 && t < NTRK && pats.scene[cur_scene()].pat[t] == PAT_NONE; }   /* ("-": no pattern) */
 static tpat_t *tpat(int t) { return &pats.pat[is_seqt(t) ? t : 0][cur_pat(t)]; }
+static __attribute__((noinline)) int current_pattern_len(int t) { return tp_len(tpat(t)); }
+static __attribute__((noinline)) int sel_pat(void) { return cur_pat(sel_trk()); }
+static __attribute__((noinline)) tpat_t *sel_tpat(void) { return tpat(sel_trk()); }
 /* Called from many views. Share the load, as for step_shown below. */
 static __attribute__((noinline)) int playing(void) { return seq.playing; }
 #define NCIN 4                                       /* the count-in's choices (proj.rsv[0]): off, 1 bar, 2 bars, on note */
 #define CIN_NOTE 3
-static int recording(void) { return seq.rec || seq.rec_wait || ui.rec_armed; }
+/* Sequencer recording or waiting for the count-in. UI arming is separate. */
+static __attribute__((noinline)) int seq_writing(void) { return seq.rec || seq.rec_wait; }
+static int recording(void) { return seq_writing() || ui.rec_armed; }
 static int page_btn_held(int b);
 /* a kit's EDIT pages: the white keys put the key shown (black keys pick it) on the bar's steps, as Steps does; while
  * recording, or with EDIT held, they play the kit as before */
@@ -968,6 +1041,7 @@ static int kit_edit_steps(void)
     return is_drum(t) && PAGE_BTN[page_group(ui.page)].btn == B_EDIT && !recording() && !page_btn_held(B_EDIT);
 }
 static __attribute__((noinline)) int step_shown(int i) { return ui.bar * 16 + i; }
+static __attribute__((noinline)) int held_step_index(void) { return step_shown(ui.held_first); }
 /* the page shown, by what its knobs edit: "Step 5" or "3 steps" while held (the knobs show the first's) */
 static const char *page_title(void)
 {
@@ -978,7 +1052,7 @@ static const char *page_title(void)
     if (n > 1)
         s_cat(num_s((uint32_t)n, t), " steps");
     else
-        num_s((uint32_t)step_shown(ui.held_first) + 1u, s_cat(t, "Step "));
+        num_s((uint32_t)held_step_index() + 1u, s_cat(t, "Step "));
     return t;
 }
 static step_t *chord_step(int t, int i)              /* chord mode's held cell i: in the bar and pattern it began in */
@@ -1004,7 +1078,7 @@ static void rec_mode_set(int m)
  * the page's own, recorded as they turn (a punch-in of motion, as the keys punch in notes) */
 static int rec_settings(void)
 {
-    return (ui.btn >> B_REC & 1u) && !home_held() && (!playing() || steps_page(ui.page));
+    return (ui.btn >> B_REC & 1u) && !home_held() && (!playing() || on_steps());
 }
 static int kit_slot(int t)                           /* a kit track's place among the kits (scene_t kmute), -1 none */
 {
@@ -1048,12 +1122,12 @@ static const uint8_t *mod_shown(int trk, const uint8_t *par, uint8_t *buf, int n
 static int kit_x_page(int t)                         /* a kit whose key shown has eight knobs: its
                                                       * knobs 5..8 on Engine 2 (TP_DRUMX) */
 {
-    return t < NTRK && proj.trk[t].par[TP_ENGINE] == EG_DRUMLINE &&
-           dm_knobs(proj.trk[t].par[TP_DRUM(ui.dsound % DL_NSOUND, DP_MODEL)] % NDM) > 4;
+    return t < NTRK && ui_engine(t) == EG_DRUMLINE &&
+           dm_knobs(proj.trk[t].par[TP_DRUM(sel_dsound(), DP_MODEL)] % NDM) > 4;
 }
 static int x_page(int t)                             /* the engine has a second page of knobs (TP_X1..X4) */
 {
-    int e = t < NTRK ? proj.trk[t].par[TP_ENGINE] : -1, m = t < NTRK ? proj.trk[t].par[TP_E4] % NSM : 0;
+    int e = t < NTRK ? ui_engine(t) : -1, m = t < NTRK ? proj.trk[t].par[TP_E4] % NSM : 0;
     return e == EG_RAYON || e == EG_KNIT || e == EG_MIDI || e == EG_ACID || e == EG_TULLE || e == EG_LACE ||
            e == EG_TARTAN || (e == EG_SAMPLE && (m == SM_LOOP || m == SM_PINGPONG)) ||   /* (the
                                                                                      * sample's loop page: looping) */
@@ -1136,8 +1210,8 @@ static int wv_cued(int t) { return proj.trk[t].rsv[3] & 1u; }   /* PLAYS: 0 alwa
 static int trk_drums(int t)
 {
     unsigned g = proj.trk[t].rsv[3] >> GRP_SHIFT & 3u;
-    return t < NTRK && (proj.trk[t].par[TP_ENGINE] == EG_DRUMLINE || g == 1u ||
-                        (g != 2u && proj.trk[t].par[TP_ENGINE] == EG_SLICE));
+    return t < NTRK && (ui_engine(t) == EG_DRUMLINE || g == 1u ||
+                        (g != 2u && ui_engine(t) == EG_SLICE));
 }
 static int grp_knob(int t) { return t < NTRK && !is_drum(t) && !is_midi(t); }   /* (Play 2's KNOB 1) */
 /* the arp's KEYS (its Hold page's KNOB 2; proj.trk[t].rsv[3] bit 3): notes, or chords: each key gives the arp the
@@ -1154,7 +1228,7 @@ static int grp_page(int g, int i)
 {
     if ((PAGE_BTN[g].btn == B_ENV || PAGE_BTN[g].btn == B_LFO) && is_midi(sel_trk()))
         return P_ENGINE;                             /* (a MIDI track has no sound to shape: its knobs instead) */
-    if (PAGE_BTN[g].btn == B_ENV && !is_drum(sel_trk())) {   /* a synth: its envelopes, its filter, the mod envelopes
+    if (PAGE_BTN[g].btn == B_ENV && !sel_drum()) {   /* a synth: its envelopes, its filter, the mod envelopes
                                                       * (acid: its 303's two, then the mod envelopes) */
         static const uint8_t ENP[5] = {P_ENV, P_FILTER, P_ENV2, P_MENV1, P_MENV2};
         return is_acid(sel_trk()) && i >= 2 ? P_MENV1 + (i & 1) : ENP[i >= 0 && i < 5 ? i : 0];
@@ -1242,7 +1316,7 @@ static int tp_page_param(int p, int k, int trk)
         return is_aux(trk) || is_drum(trk) || is_midi(trk) ? -1 : TP_ME(p - P_MENV1, MK[k]);
     }
     if (p == P_SENDS)                                /* (a kit's: the key's own, below) */
-        return is_aux(trk) ? -1 : is_drum(trk) && k < 2 ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND1 + k)
+        return is_aux(trk) ? -1 : is_drum(trk) && k < 2 ? TP_DRUM(sel_dsound(), DP_SEND1 + k)
                                                         : M[p - P_ENGINE][k];
     if (p == P_CHARACTER || p == P_INSERT)
         return -1;
@@ -1260,7 +1334,7 @@ static int tp_page_param(int p, int k, int trk)
         return -1;
     }
     if (is_drum(trk)) {
-        int key = ui.dsound % DL_NSOUND;
+        int key = sel_dsound();
         if (p == P_ENGINE)
             return TP_DRUM(key, DP_K1 + k);
         if (p == P_SUB)                              /* the key's knobs 5..8 (a model's with eight) */
@@ -1368,14 +1442,14 @@ static void alert_box(int kind)
     cv_round(bx, by, 16, 16, 8, badge);
     if (kind == AL_DONE) {
         for (int j = 0; j < 3; j++)
-            cv_rect(bx + 4 + j, by + 7 + j, 2, 2, mark);
+            rect_fixed(bx + 4 + j, by + 7 + j, BOX_WH(2, 2), mark);
         for (int j = 0; j < 5; j++)
-            cv_rect(bx + 7 + j, by + 9 - j, 2, 2, mark);
+            rect_fixed(bx + 7 + j, by + 9 - j, BOX_WH(2, 2), mark);
     } else if (kind == AL_UNDO || kind == AL_REDO) {
         int f = kind == AL_REDO, o = f ? -1 : 1;
-        cv_rect(bx + 5 + o, by + 5, 6, 2, mark);
-        cv_rect(bx + (f ? 4 : 10) + o, by + 5, 2, 6, mark);
-        cv_rect(bx + 5 + o, by + 9, 6, 2, mark);
+        rect_fixed(bx + 5 + o, by + 5, BOX_WH(6, 2), mark);
+        rect_fixed(bx + (f ? 4 : 10) + o, by + 5, BOX_WH(2, 6), mark);
+        rect_fixed(bx + 5 + o, by + 9, BOX_WH(6, 2), mark);
         for (int j = 0; j < 3; j++)
             cv_rect(bx + (f ? 13 - j : 2 + j) + o, by + 6 - j, 1, 2 * j + 1, mark);
     } else
@@ -1498,7 +1572,7 @@ static void draw_header(void)
     if (drop && ui.msg_kind==AL_DONE && !ui.msg_no) msg=0;
     h=hash_u(h,drop ? drop*256+live.target : live.entered);
     h = hash_u(h, (uint32_t)(plat_battery() + 1));
-    h = hash_u(h, (uint32_t)cnt | (uint32_t)playing() << 8 | (uint32_t)is_drum(sel_trk()) << 9 |
+    h = hash_u(h, (uint32_t)cnt | (uint32_t)playing() << 8 | (uint32_t)sel_drum() << 9 |
                       (uint32_t)page_trk(ui.page) << 10 | (uint32_t)trk_ink(page_trk(ui.page)) << 16);
     h = hash_u(h, (uint32_t)cur_scene() | (uint32_t)seq.rec_wait << 8 | (uint32_t)ui.held << 16);   /* (held: page_title) */
     h = hash_u(h, ui.bar);
@@ -1657,7 +1731,7 @@ static void draw_header(void)
             cv_round(r, HDR_H / 2 - 4, 9, 9, 4, K_REC);
             r -= 6;
         }
-        num_s((uint32_t)cur_scene() + 1u, s_cat(t, "S"));   /* the scene playing, on every page */
+        number_tag(t, 'S', (uint32_t)cur_scene() + 1u);   /* the scene playing, on every page */
         if (r - text_w(&FONT_S, t) >= x + 6) {
             r -= text_w(&FONT_S, t);
             page_text(r, cap_y(0, HDR_H, &FONT_S), t, TX_S | INK_DIM);
@@ -1808,7 +1882,7 @@ static const char *pump_by_text(int v, char *t)
         return "kick";
     if (v == PB_METRO)
         return "metronome";
-    num_i(v - PB_T1 + 1, s_cat(t, "T"));
+    num_i(v - PB_T1 + 1, s_chr(t, 'T'));
     return t;
 }
 static void kname(knob_t *k, const char *name, const char *names, int v, int n)
@@ -1847,7 +1921,7 @@ static void kpar_val(knob_t *k, const uint8_t *par, int p, int v)
     e = s_cat(val, num);
     if (unit[0]) {
         if (unit[0] != '%')
-            e = s_cat(e, " ");
+            e = s_chr(e, ' ');
         s_cat(e, unit);
     }
     kv(k, short_name(in->name), val, v - in->lo,
@@ -2095,7 +2169,7 @@ static void quarters_text(int q, char *t)
     if (q >= 4) {
         e = num_s((uint32_t)q / 4u, t);
         if (q & 3)
-            e = s_cat(e, " ");
+            e = s_chr(e, ' ');
     }
     if (q & 3 || !q)
         s_cat(e, q ? Q[q & 3] : "0");
@@ -2123,7 +2197,7 @@ static void cond_text(int c, char *t)
     else if (c >= COND_FILL) {
         t = s_cat(t, c < COND_LAST ? "FILL" : "LAST");
         if ((c - COND_FILL) & 3)
-            s_cat(num_s(100u - 25u * (uint32_t)((c - COND_FILL) & 3), s_cat(t, " ")), "%");
+            s_cat(number_tag(t, ' ', 100u - 25u * (uint32_t)((c - COND_FILL) & 3)), "%");
     } else {
         int a, b;
         cond_ab(c - COND_AB, &a, &b);
@@ -2179,11 +2253,11 @@ static void hit_get(int trk, int pt, int s, int snd, hit_t *h)
 }
 /* a held step's chance and tricks are the sound shown's, on a kit step it is on; else the step's own (a synth's, an
  * empty kit step's: its jump) */
-static int hit_edits(int trk, int s) { return is_drum(trk) && kit_has(ui_step(tpat(trk), s), ui.dsound % NDRUM + 1); }
+static int hit_edits(int trk, int s) { return is_drum(trk) && kit_has(ui_step(tpat(trk), s), sel_dsound() + 1); }
 static void hit_view(int trk, int s, hit_t *h)   /* what the knobs show for step s */
 {
     if (hit_edits(trk, s))
-        hit_get(trk, cur_pat(trk), s, ui.dsound % NDRUM, h);
+        hit_get(trk, cur_pat(trk), s, sel_dsound(), h);
     else
         hit_of_step(ui_step(tpat(trk), s), h);
 }
@@ -2191,7 +2265,7 @@ static void hit_view(int trk, int s, hit_t *h)   /* what the knobs show for step
 static void hit_marks(int trk, int pt, int s, const step_t *st, hit_t *h)
 {
     uint32_t m = is_drum(trk) ? kit_mask(st) : 0u;
-    int cond = 0, shown = ui.dsound % NDRUM;
+    int cond = 0, shown = sel_dsound();
     hit_t o;
     hit_of_step(st, h);
     if (!m)
@@ -2311,17 +2385,17 @@ static void hit_sound_off(int trk, int pt, int s, int snd)   /* a sound taken of
 
 static void step_knobs(knob_t *k)
 {
-    const tpat_t *tp = tpat(sel_trk());
-    const step_t *st = ui_step(tp, step_shown(ui.held_first));
+    const tpat_t *tp = sel_tpat();
+    const step_t *st = ui_step(tp, held_step_index());
     char t[16];
-    if (is_drum(sel_trk())) {                         /* a kit: the velocity of the sound shown (its own, or the step's) */
-        int own = kit_has(st, ui.dsound % NDRUM + 1) ? step_vel(pats.lane, sel_trk(), cur_pat(sel_trk()),
-                                                              step_shown(ui.held_first), ui.dsound % NDRUM) : 0;
+    if (sel_drum()) {                         /* a kit: the velocity of the sound shown (its own, or the step's) */
+        int own = kit_has(st, sel_dsound() + 1) ? step_vel(pats.lane, sel_trk(), sel_pat(),
+                                                              held_step_index(), sel_dsound()) : 0;
         kn(&k[0], "VELOCITY", own ? own : st->vel, 127);
     } else
         kn(&k[0], "VELOCITY", st->vel, 127);
     if (ui.held_pg) {                                 /* its second page */
-        num_i(st->nudge, st->nudge > 0 ? s_cat(t, "+") : t);
+        num_i(st->nudge, st->nudge > 0 ? s_chr(t, '+') : t);
         kv(&k[0], "NUDGE", t, st->nudge + 12, 24);
         return;
     }
@@ -2331,17 +2405,17 @@ static void step_knobs(knob_t *k)
     t[0] = 0;
     {
         hit_t h;
-        hit_view(sel_trk(), step_shown(ui.held_first), &h);   /* (a kit: the sound shown's) */
+        hit_view(sel_trk(), held_step_index(), &h);   /* (a kit: the sound shown's) */
         cond_text(h.cond, t);
     }
     kv(&k[2], "CHANCE", t, 0, 0);
-    if (is_drum(sel_trk())) {                         /* the sound shown's pitch (its own, or the step's): semitones */
-        int sh = step_shown(ui.held_first), own = kit_has(st, ui.dsound % NDRUM + 1) ?
-            step_tune_own(pats.lane, sel_trk(), cur_pat(sel_trk()), sh, ui.dsound % NDRUM) : LOCK_NONE;
-        int semi = own != LOCK_NONE ? own - TUNE_0 : step_tune(pats.lane, sel_trk(), cur_pat(sel_trk()), sh);
+    if (sel_drum()) {                         /* the sound shown's pitch (its own, or the step's): semitones */
+        int sh = held_step_index(), own = kit_has(st, sel_dsound() + 1) ?
+            step_tune_own(pats.lane, sel_trk(), sel_pat(), sh, sel_dsound()) : LOCK_NONE;
+        int semi = own != LOCK_NONE ? own - TUNE_0 : step_tune(pats.lane, sel_trk(), sel_pat(), sh);
         char *e = t;
         if (semi > 0)
-            e = s_cat(e, "+");
+            e = s_chr(e, '+');
         s_cat(num_i(semi, e), " st");
         kv(&k[3], "PITCH", t, semi + TUNE_MAX, 2 * TUNE_MAX);
     } else {                                          /* the step's (first) note */
@@ -2353,7 +2427,7 @@ static void step_knobs(knob_t *k)
         else if (n)
             note_name(n, t);
         else
-            s_cat(t, "-");
+            s_chr(t, '-');
         kv(&k[3], "PITCH", t, n, 127);
     }
 }
@@ -2362,7 +2436,7 @@ static void comp_knobs(knob_t *k)
 {
     hit_t h, *st = &h;                                /* (a kit: the sound shown's) */
     char t[16];
-    hit_view(sel_trk(), step_shown(ui.held_first), &h);
+    hit_view(sel_trk(), held_step_index(), &h);
     kv(&k[0], "TRICK 1", st->comp ? ui_label(COMP_NAME, st->comp % NSC) : "-", 0, 0);
     kv(&k[1], "VALUE", st->comp ? comp_val_text(st->comp, st->cval, t) : "-", 0, 0);
     kv(&k[2], "TRICK 2", st->comp2 ? ui_label(COMP_NAME, st->comp2 % NSC) : "-", 0, 0);
@@ -2371,7 +2445,7 @@ static void comp_knobs(knob_t *k)
 /* the lock editor: a step held + EDIT / ENV / FX / LFO: that page's four, with the lock's value ("-": none) */
 static void lock_knobs(knob_t *k)
 {
-    int trk = sel_trk(), pg = ui.lockpg - 1, step = step_shown(ui.held_first);   /* (lock pages are the track's own) */
+    int trk = sel_trk(), pg = ui.lockpg - 1, step = held_step_index();   /* (lock pages are the track's own) */
     for (int i = 0; i < 4; i++) {
         int p = tp_page_param(pg, i, trk), ln;
         if (p < 0)
@@ -2461,7 +2535,7 @@ static void mod_knobs(knob_t *k)
     if (ui.held) {
         if (l >= 0) {
             const lane_t *L = &pats.lane[l];
-            const int tg = lane_mod_tgt(L), v = mod_val_at(pats.lane, l, step_shown(ui.held_first));
+            const int tg = lane_mod_tgt(L), v = mod_val_at(pats.lane, l, held_step_index());
             mod_knob_v(&k[3], tg, L->param, v == LOCK_NONE ? mod_val(tg, L->param) : v);
             if (v == LOCK_NONE)
                 kv(&k[3], k[3].name, "-", 0, 0);
@@ -2471,7 +2545,7 @@ static void mod_knobs(knob_t *k)
     {
         static char pn[6];
         pn[0] = 0;
-        num_s((uint32_t)pt + 1u, s_cat(pn, "P"));
+        number_tag(pn, 'P', (uint32_t)pt + 1u);
         kv(&k[0], "PATTERN", sm ? pn : "-", sm, NPATT);
     }
     if (!sm)                                         /* (none: KNOB 1 alone) */
@@ -2535,15 +2609,15 @@ static void sl_knobs(knob_t *k)
         kv(&k[1], NM[1], "fixed", 0, 0);
         kv(&k[2], NM[2], "fixed", 0, 0);
     }
-    num_s(1u << ui.sl_zoom, s_cat(t, "x"));
+    number_tag(t, 'x', 1u << ui.sl_zoom);
     kv(&k[3], NM[3], t, ui.sl_zoom, SL_ZOOM);
 }
 /* the steps the notes shown go round after, and where they are: the pattern's, or the drum shown's own (drum_len) */
 static int shown_own(int trk)
 {
-    return is_drum(trk) ? drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), ui.dsound % NDRUM), tpat(trk)) : 0;
+    return is_drum(trk) ? drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), sel_dsound()), tpat(trk)) : 0;
 }
-static int shown_len(int trk) { const int n = shown_own(trk); return n ? n : tp_len(tpat(trk)); }
+static int shown_len(int trk) { const int n = shown_own(trk); return n ? n : current_pattern_len(trk); }
 static int shown_pos(int trk)
 {
     const int n = shown_own(trk);
@@ -2551,27 +2625,27 @@ static int shown_pos(int trk)
 }
 static int drum_held(void)                           /* a kit's black key held on Steps or Feel: KNOB 2 its length */
 {
-    for (int k = 0; steps_page(ui.page) && !ui.held && is_drum(sel_trk()) && k < NKEYS; k++)
+    for (int k = 0; on_steps() && !ui.held && sel_drum() && k < NKEYS; k++)
         if (ui.kmode[k] == KM_SOUND && (ui.keys >> k & 1u))
             return 1;
     return 0;
 }
 static void knob_drum_len(knob_t *k)                 /* a number, or past the highest PAT: the pattern's, whatever it is */
 {
-    const int n = drum_len(pats.lane, sel_trk(), cur_pat(sel_trk()), ui.dsound % NDRUM), top = tp_len(tpat(sel_trk())) + 1;
+    const int n = drum_len(pats.lane, sel_trk(), sel_pat(), sel_dsound()), top = tp_len(sel_tpat()) + 1;
     char t[8];
     if (n)
         num_s((uint32_t)n, t);
     kv(k, "DRM LEN", n ? t : "PAT", n ? n : top, top);
 }
 /* what ROTATE moves: a kit's sound shown alone, else (0xFF) the whole pattern */
-static int rot_snd(void) { return is_drum(sel_trk()) ? ui.dsound % NDRUM : 0xFF; }
+static int rot_snd(void) { return sel_drum() ? sel_dsound() : 0xFF; }
 /* its count for that pattern and sound: kept through other edits (the pattern's length changed: on from there), 0 for
  * another. smv.d is the part of it the undo's stage can take back exactly (rot_now; recording: none, each click goes
  * from the pattern as it is, with what was recorded since) */
 static int16_t rot_c;
 static uint16_t rot_k;
-static uint16_t rot_key(void) { return (uint16_t)((sel_trk() * NPATT + cur_pat(sel_trk())) << 8 | rot_snd()); }
+static uint16_t rot_key(void) { return (uint16_t)((sel_trk() * NPATT + sel_pat()) << 8 | rot_snd()); }
 static int rot_now(void) { return smv.on && smv.rot && !seq.rec && smv.snd == rot_snd() && rot_k == rot_key() ? smv.d : 0; }
 static void mv_end(void)                              /* an edit: steps moved stay where they are, ROTATE's count too */
 {
@@ -2587,7 +2661,7 @@ static struct {
 static uint8_t seq_live, latch_track, step_write;
 static int tonal_grid(int trk)
 {
-    return steps_page(ui.page) && trk < NTRK && !is_drum(trk) && !seq_live;
+    return on_steps() && trk < NTRK && !is_drum(trk) && !seq_live;
 }
 static int grid_play(int trk) { return tonal_grid(trk) && !step_write; }
 static int can_switch_grid(int trk)
@@ -2597,7 +2671,7 @@ static int can_switch_grid(int trk)
 }
 static int plays_notes(int trk)
 {
-    return seq_live || grid_play(trk) || (ui.btn >> B_SEQ & 1u) || recording();
+    return seq_live || grid_play(trk) || seq_button() || recording();
 }
 
 static int latch_available(int t)
@@ -2712,7 +2786,7 @@ static void page_knobs(knob_t *k)
             static char mpn[6];
             const int m = pats.scene_mod[cur_scene()];
             mpn[0] = 0;
-            num_s((uint32_t)m, s_cat(mpn, "P"));
+            number_tag(mpn, 'P', (uint32_t)m);
             kv(&k[3], "MOD PAT", m ? mpn : "-", m, NPATT);
         } else if (is_seqt(trk)) {
             static char pn[12];                      /* the track's pattern in this scene ("T2 PAT"; cued: "1>2";
@@ -2789,7 +2863,7 @@ static void page_knobs(knob_t *k)
         k[0].num += 99;
         k[0].ctr = 1;
         e = num_s(tp->nlen, t);
-        s_cat(e, "%");
+        s_chr(e, '%');
         kv(&k[1], "GATE", t, tp->nlen, 100);   /* (the note length of steps with none of their own) */
         if (drum_held())
             knob_drum_len(&k[1]);
@@ -2799,7 +2873,7 @@ static void page_knobs(knob_t *k)
         else {                                       /* how far it has been turned */
             char q[8];
             const int n = shown_len(trk), d = rot_k == rot_key() ? (rot_c + (smv.on && smv.rot ? smv.d : 0)) % n : 0;
-            num_i(d, d > 0 ? s_cat(q, "+") : q);
+            num_i(d, d > 0 ? s_chr(q, '+') : q);
             kv(&k[2], "ROTATE", q, d + n, 2 * n);
         }
         kn(&k[3], "RAMP", tp->shape, 100);
@@ -2816,8 +2890,8 @@ static void page_knobs(knob_t *k)
         break;
     case P_SENDS: {                                  /* the instrument's sends (a kit's: the key's), pan and level */
         int it = inst_trk();
-        ktp(&k[0], it, is_drum(it) ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND1) : TP_SEND1);
-        ktp(&k[1], it, is_drum(it) ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND2) : TP_SEND2);
+        ktp(&k[0], it, is_drum(it) ? TP_DRUM(sel_dsound(), DP_SEND1) : TP_SEND1);
+        ktp(&k[1], it, is_drum(it) ? TP_DRUM(sel_dsound(), DP_SEND2) : TP_SEND2);
         ktp(&k[2], it, TP_PAN);
         ktp(&k[3], it, TP_LEVEL);
         k[0].name = "fx I";
@@ -2839,7 +2913,7 @@ static void page_knobs(knob_t *k)
         int f = wv_from(trk);
         static char wt[8];
         kv(&k[0], "FROM", f ? TRACK_NAME[f - 1] : "off", f, NSEQT);
-        num_s((uint32_t)wv_pat(trk) + 1u, s_cat(wt, "P"));
+        number_tag(wt, 'P', (uint32_t)wv_pat(trk) + 1u);
         kv(&k[1], "PATTERN", f ? wt : "-", wv_pat(trk), NPATT - 1);
         kname(&k[2], "KEEP", WEAVE_NAME, wv_rule(trk), NWV);
         if (f) {
@@ -2964,7 +3038,7 @@ static void knob_tick(const knob_t *k, int32_t x, int32_t w, int32_t y)   /* MOD
     if (!k->mod)
         return;
     x += w * (k->mod - 1) / k->max;
-    cv_rect(x - 1, y, 4, 11, K_PANEL);
+    rect_fixed(x - 1, y, BOX_WH(4, 11), K_PANEL);
     rect_text(x, y + 1, 2, 9);
 }
 /* a knob's bar (x, w wide, at y): its value's share from the left, or (ctr) from the centre to it */
@@ -3000,7 +3074,7 @@ static void knob_large(int32_t cx, const knob_t *k, int index, uint16_t vc)
             loom_track = 0;
     }
     if (text_w(&FONT_XS, nm) <= KL_LW - 2) {
-        text_c(cx, cap_y(1, 22, &FONT_XS), &FONT_XS, nm, CAP_BLACK);
+        text_center_xs(cx, cap_y(1, 22, &FONT_XS), nm, CAP_BLACK);
         loom_track = 0;
     }
     else if (nm[sp = (uint32_t)s_find_sp(nm)]) {
@@ -3036,7 +3110,7 @@ static void knob_large(int32_t cx, const knob_t *k, int index, uint16_t vc)
         text_fit(cx - (text_w(&FONT_XS, v + sp + 1) < KL_VW ? text_w(&FONT_XS, v + sp + 1) : KL_VW) / 2, 42, &FONT_XS,
                  v + sp + 1, KL_VW, vc);
     } else if (text_w(&FONT_XS, v) <= KL_VW)
-        text_c(cx, cap_y(26, 34, &FONT_XS), &FONT_XS, v, vc);
+        text_center_xs(cx, cap_y(26, 34, &FONT_XS), v, vc);
     else {                                           /* (15 px; a pixel or two over: the letters 1 px closer) */
         loom_track = text_w(&LFONT_S, v) > KL_VW;
         text_fit(cx - (text_w(&LFONT_S, v) < KL_VW ? text_w(&LFONT_S, v) : KL_VW) / 2, cap_y(26, 34, &LFONT_S), &LFONT_S,
@@ -3075,13 +3149,13 @@ static void knobs_paint(const knob_t *k, int now_touch)   /* the knob band (draw
             nw = 46;
         text_fit(cx - nw / 2, 0, &FONT_XS, k[i].name, 46, CAP_BLACK);
         if (text_w(&FONT_B, k[i].val) <= 27 && cap_picture(i, &k[i], cx))
-            text_c(cx+10, cap_y(12, 28, &FONT_B), &FONT_B, k[i].val, vc);
+            text_center_b(cx+10, cap_y(12, 28, &FONT_B), k[i].val, vc);
         else if (upper_only(k[i].val) && text_w(&FONT_M, k[i].val) <= 48)   /* (48 px: clear of the panel's sides) */
             text_c(cx, cap_y(12, 28, &FONT_M), &FONT_M, k[i].val, vc);
         else if (text_w(&FONT_B, k[i].val) <= 48)
-            text_c(cx, cap_y(12, 28, &FONT_B), &FONT_B, k[i].val, vc);
+            text_center_b(cx, cap_y(12, 28, &FONT_B), k[i].val, vc);
         else if (text_w(&FONT_XS, k[i].val) <= 48)
-            text_c(cx, cap_y(12, 28, &FONT_XS), &FONT_XS, k[i].val, vc);
+            text_center_xs(cx, cap_y(12, 28, &FONT_XS), k[i].val, vc);
         else if (k[i].val[s_find_sp(k[i].val)] || (!k[i].file && s_find_c(k[i].val, '-'))) {   /* two words: two lines ("ramp" /
                                                   * "down"; "ping-" / "pong": a hyphen stays on the first) */
             char a[24];
@@ -3143,8 +3217,8 @@ static void track_crumb(char *t)
     int trk = sel_trk();
     char *e = s_cat(t, TRACK_NAME[trk]);
     if (!is_aux(trk)) {
-        e = s_cat(e, " ");
-        e = s_cat(e, ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
+        e = s_chr(e, ' ');
+        e = s_cat(e, ui_label(EG_NAME, ui_engine(trk) % NENGINE));
     }
     if (is_seqt(trk)) {
         e = num_s((uint32_t)cur_pat(trk) + 1u, s_cat(e, ">P"));
@@ -3154,6 +3228,17 @@ static void track_crumb(char *t)
             e = trk_pat(s_cat(e, ">woven "), wv_from(trk) - 1, wv_pat(trk));
     }
     num_s((uint32_t)cur_scene() + 1u, s_cat(e, ">S"));
+}
+/* Band links, chord outputs and local monitoring use the same set of
+ * playable pitched tracks. A slice key addresses a region, not a pitch. */
+static int harmony_voice(int t) { return grp_knob(t) && ui_engine(t)!=EG_SLICE; }
+static int band_or_harmony(void)
+{
+    return sel_trk()==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2);
+}
+static int ear_available(void)
+{
+    return band_or_harmony() && !lst.open && harmony_voice(inst_trk());
 }
 static void page_tag(char *t)
 {
@@ -3168,14 +3253,14 @@ static void page_tag(char *t)
         e = mod_none() ? s_cat(t, "MOD>none") : num_s((uint32_t)mod_pat_now() + 1u, s_cat(t, "MOD>P"));
         e = num_s((uint32_t)cur_scene() + 1u, s_cat(e, ">S"));
         if (ui.held)
-            e = num_s((uint32_t)step_shown(ui.held_first) + 1u, s_cat(e, ">step "));
+            e = num_s((uint32_t)held_step_index() + 1u, s_cat(e, ">step "));
         if (l >= 0)
-            mod_tgt_name(lane_mod_tgt(&pats.lane[l]), pats.lane[l].param, s_cat(e, ">"));
+            mod_tgt_name(lane_mod_tgt(&pats.lane[l]), pats.lane[l].param, s_chr(e, '>'));
         return;
     }
     switch (ui.page) {
     case P_ARRANGE:
-        e = num_s((uint32_t)cur_scene() + 1u, s_cat(t, "S"));
+        e = number_tag(t, 'S', (uint32_t)cur_scene() + 1u);
         if (seq.cue != 0xFFu && seq.cue != seq.scene)
             num_s((uint32_t)seq.cue + 1u, s_cat(e, ">next S"));
         break;
@@ -3187,17 +3272,21 @@ static void page_tag(char *t)
         if (ui.lockpg) {
             int lp = ui.lockpg - 1;
             e = t + s_len(t);
-            if (is_drum(sel_trk()) && (lp == P_ENGINE || lp == P_SUB || lp == P_PLAY || lp == P_PLAY2 || lp == P_ENV ||
+            if (sel_drum() && (lp == P_ENGINE || lp == P_SUB || lp == P_PLAY || lp == P_PLAY2 || lp == P_ENV ||
                                        lp == P_FILTER || lp == P_SENDS))
-                e = s_cat(s_cat(e, ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);   /* the key the locks reach (its
+                e = s_cat(s_chr(e, '>'), sel_dsound_name());   /* the key the locks reach (its
                                                       * sends too: on a step with two sounds, PRESETS picks) */
-            s_cat(s_cat(e, ">"), page_name_of(lp, sel_trk()));
-        } else if (step_held() && hit_edits(sel_trk(), step_shown(ui.held_first)))   /* a kit: the sound its knobs
+            s_cat(s_chr(e, '>'), page_name_of(lp, sel_trk()));
+        } else if (step_held() && hit_edits(sel_trk(), held_step_index()))   /* a kit: the sound its knobs
                                                   * reach (the step: the page's title) */
-            s_cat(s_cat(t + s_len(t), ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_chr(t + s_len(t), '>'), sel_dsound_name());
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
+        if (ear.track) {
+            s_cat(s_cat(t,TRACK_NAME[ear.track-1]),"  PLAY");
+            break;
+        }
         if (ui.page==P_OSC2 && sel_trk()==AUX_BRAIN) {
             s_cat(t,LARGE?"13 Play 14 All 15 Off":"13 Move  14 Chain  15 Off");
             break;
@@ -3207,14 +3296,14 @@ static void page_tag(char *t)
             break;
         }
         track_crumb(t);
-        if (is_drum(sel_trk()))                      /* the key the knobs edit (the kit's own pages: the whole kit) */
-            s_cat(s_cat(t + s_len(t), ">"), ui.page == P_KITF ? "all sounds"
-                                             : DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+        if (sel_drum())                      /* the key the knobs edit (the kit's own pages: the whole kit) */
+            s_cat(s_chr(t + s_len(t), '>'), ui.page == P_KITF ? "all sounds"
+                                             : sel_dsound_name());
         break;
     case P_SENDS:
         e = s_cat(s_cat(t, TRACK_NAME[inst_trk()]), ">sends");
         if (is_drum(inst_trk()))                     /* a kit's sends are its keys': the one shown */
-            s_cat(s_cat(e, ">"), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_chr(e, '>'), sel_dsound_name());
         break;
     case P_CHARACTER: case P_INSERT: case P_FX1: case P_FX2: case P_MASTER2: {   /* T2>drive, FX II>reverb>hall */
         uint8_t mp[NTP];
@@ -3223,7 +3312,7 @@ static void page_tag(char *t)
         const int ef = par[TP_SLOT[q][SL_EF]] % NEF;
         e = s_cat(s_cat(s_cat(t, st < 0 ? "master" : TRACK_NAME[st]), ">"), EFX[ef].name);
         if (ef == EF_REVERB)
-            s_cat(s_cat(e, ">"), ui_label(RV_NAME, par[TP_SLOT[q][SL_X1]] % NRV));
+            s_cat(s_chr(e, '>'), ui_label(RV_NAME, par[TP_SLOT[q][SL_X1]] % NRV));
         break;
     }
     case P_MASTER: case P_MFILT: case P_MASTER3: case P_GLFO: case P_SETUP: case P_VOICES: case P_STATUS:
@@ -3239,7 +3328,7 @@ static void draw_step_bar_tabs(int len, int playing_bar, int x, int large);
 enum { INPUT_STEP, INPUT_PAD, INPUT_KEYS };
 static int steps_input_mode(int trk)
 {
-    if (!seq_live || !steps_page(ui.page) || (is_aux(trk) && trk != AUX_BRAIN))
+    if (!seq_live || !on_steps() || (is_aux(trk) && trk != AUX_BRAIN))
         return INPUT_STEP;
     return is_drum(trk) ? INPUT_PAD : INPUT_KEYS;
 }
@@ -3316,7 +3405,7 @@ static void draw_tag(void)
     int32_t r = 232, x, w;
     uint32_t h;
     pages_now(&n, &d);
-    int big = LARGE, st = big && steps_page(ui.page) && is_seqt(sel_trk()) && sel_trk() != AUX_WEAVE;
+    int big = LARGE, st = big && on_steps() && sel_seq() && sel_trk() != AUX_WEAVE;
     char nm[NAME_LEN + 2], hd[48];
     brain_steps_head_t harmony;
     int nb = 0, pb = -1;
@@ -3329,7 +3418,7 @@ static void draw_tag(void)
             h = hash_u(h, pats.scene[i].used);
     }
     if (st) {                                        /* large type, Steps: the sound and the bars here */
-        const tpat_t *tp = tpat(sel_trk());
+        const tpat_t *tp = sel_tpat();
         if (sel_trk() == AUX_BRAIN) {
             brain_steps_head(&harmony);
             h = hash_s(hash_s(h, harmony.harmony), harmony.routing);
@@ -3387,7 +3476,7 @@ static void draw_tag(void)
         }
         x = 8;
         if (nm[0])
-            x = text_fit(x, cap_y(0, TAG_H, &FONT_S), &FONT_S, nm, 80, K_TEXT) + 8;
+            x = page_fit(x, cap_y(0, TAG_H, &FONT_S), nm, 80, TX_S | INK_TEXT) + 8;
         if (hd[0]) {
             int room = r - 6 - x;
             const loom_font_t *f = text_w(&FONT_S, hd) <= room ? &FONT_S : &LFONT_XS;
@@ -3492,7 +3581,7 @@ static const char *page_footer_str(int trk)
     switch (ui.page) {
     case P_SONG: return "WHITE add scene|PLAY song|OCT 1-16, 17-32";
     case P_STEPS: case P_BAR:
-        if (trk == AUX_WEAVE && steps_page(ui.page))
+        if (trk == AUX_WEAVE && on_steps())
             return ui.wv_step < WV_NSTEP ? "BLACK 1-10 choose tracks|WHITE set end" : "WHITE tap to add, again to clear";
         if (!is_seqt(trk))
             return "ALGO choose another track";
@@ -3512,7 +3601,7 @@ static const char *page_footer_str(int trk)
             return "OCT move|WHITE length|ARP tricks|EDIT ENV FX LFO lock|SEQ notes";
         if (ui.rec_armed)
             return "KEYS write|OCT move|REC+OCT clear|REC done";
-        if (seq.rec || seq.rec_wait)
+        if (seq_writing())
             return "KEYS record|REC stop";
         if (ui.page == P_STEPS && learn.track) return "SELECT shape|K1 apply|K4 exit";
         if (ui.page == P_STEPS && trk < NTRK && !is_drum(trk) && seq.player[trk].grip_mode)
@@ -3521,7 +3610,7 @@ static const char *page_footer_str(int trk)
             return is_drum(trk) ? "LIVE PADS|OCT bars|SEQ steps" : "LIVE KEYS|OCT pitch|SEQ steps";
         if (tonal_grid(trk))
             return step_write ? "WRITE|SEQ play|2x roll" : "PLAY|SEQ write|2x roll";
-        if (ui.btn >> B_SEQ & 1u)
+        if (seq_button())
             return is_drum(trk) ? "KEYS choose sound" : "KEYS choose notes|OCT shift octave";
         return is_drum(trk) ? "WHITE steps|BLACK sound|SEQ twice pads"
                             : "WHITE steps|SEQ twice keys|OCT bar";
@@ -3591,7 +3680,7 @@ static void page_footer(char *t)
             s_cat(t, "SEL yes|HOME no");
         return;
     }
-    s = page_footer_str(trk);
+    s = ear.track ? "HOME+W16 off|HOME+W1 back" : page_footer_str(trk);
     if (s) {
         s_cat(t, s);
         return;
@@ -3620,6 +3709,10 @@ static void enc_line(char *t)
         return;
     if (home_held()) {
         s_cat(t, ui.page == P_ARRANGE ? "SELECT tempo|PRESET scene|KNOB 1 fine tempo" : "SELECT tempo|PRESET scene|KNOBS reset");
+        return;
+    }
+    if (!ear.track && ear_available()) {
+        s_cat(s_cat(t,TRACK_NAME[inst_trk()]),"  HOME+W16 play");
         return;
     }
     if ((ui.btn >> B_EDIT & 1u) && PAGE_BTN[g].btn == B_EDIT && !is_aux(trk)) {   /* EDIT held: ALGORITHM turns the
@@ -3905,9 +3998,9 @@ static void kit_label(int k, char *t)              /* "Loom", "K2 deep", "K3 (em
         return;
     }
     k -= NFKITS;
-    t = num_s((uint32_t)k + 1u, s_cat(t, "K"));
+    t = number_tag(t, 'K', (uint32_t)k + 1u);
     if (user_kit_name[k][0])
-        s_cat(s_cat(t, " "), user_kit_name[k]);
+        s_cat(s_chr(t, ' '), user_kit_name[k]);
     else
         s_cat(t, " (empty)");
 }
@@ -4053,7 +4146,7 @@ static void list_menv(int e)                     /* mod envelope e's rows: TARGE
 {
     static char nm[2][3][12], vt[2][3][16];
     for (int r = 0; r < 3; r++)
-        list_slot_row(proj.trk[sel_trk()].par, TP_ME(e, ME_ROW[r]), nm[e][r], vt[e][r], A_ME_TGT1 + e * 3 + r);
+        list_slot_row(selected_track()->par, TP_ME(e, ME_ROW[r]), nm[e][r], vt[e][r], A_ME_TGT1 + e * 3 + r);
 }
 /* the MOD page's list, in sections: "lanes" (each its target, glide or step; SEL picks it), "this lane: N, target"
  * (GLIDE / STEP; its target: TRACK, PAGE and KNOB, ALGORITHM moves the lane there at once, its steps and values kept;
@@ -4074,7 +4167,7 @@ static void list_mod_target(int tg, int p, int ida)   /* TRACK, PAGE, KNOB of ta
         if (tg < NTRK) {
             const char *eg = ui_label(EG_NAME, proj.trk[tg].par[TP_ENGINE] % NENGINE), *nm = proj.trk[tg].name;
             const int own = nm[0] && !s_eq(nm, eg);
-            e = s_cat(s_cat(e, " "), LARGE && own ? nm : eg);   /* (large type: room for the sound's name alone) */
+            e = s_cat(s_chr(e, ' '), LARGE && own ? nm : eg);   /* (large type: room for the sound's name alone) */
             if (own && !LARGE)
                 s_cat(s_cat(e, " - "), nm);
         }
@@ -4141,7 +4234,7 @@ static void list_steps(int trk)
     int to = pat_first_empty(trk), paste = clip_ok && clip_kind != CK_STEP;   /* (a step pastes onto steps held) */
     list_head("pattern");
     if (to >= 0)
-        num_s((uint32_t)to + 1u, s_cat(empty_t, "P"));
+        number_tag(empty_t, 'P', (uint32_t)to + 1u);
     else
         s_cat(empty_t, "all full");
     list_act(A_COPY_EMPTY, empty_t);
@@ -4152,7 +4245,7 @@ static void list_steps(int trk)
                                                       * at once, 2026-12-15) */
         static char cs_t[20];
         char *e = s_cat(cs_t, "CLEAR ");
-        for (const char *n = DL_SOUND_NAME[ui.dsound % DL_NSOUND]; *n; n++)
+        for (const char *n = sel_dsound_name(); *n; n++)
             *e++ = *n >= 'a' && *n <= 'z' ? (char)(*n - 32) : *n;
         *e = 0;
         list_add(cs_t, 0, LK_ACTION, A_CLEAR_SOUND);
@@ -4171,7 +4264,7 @@ static void list_steps(int trk)
     if (trk < NTRK) {
         list_pick(A_RHYTHM, ui_label(rh_names, ui.pick_rhythm+1));
         list_pick(A_GROOVE, ui_label(groove_labels, ui.pick_groove));
-        if (!is_drum(trk) && proj.trk[trk].par[TP_ENGINE]!=EG_SLICE) {
+        if (!is_drum(trk) && ui_engine(trk)!=EG_SLICE) {
             list_pick(A_MELODY, ui_label(melody_labels, ui.pick_melody));
             list_pick(A_HARMONIZE, ui_label(hz_names, ui.pick_hz));
             list_pick(A_FOLLOW, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
@@ -4249,13 +4342,13 @@ static void list_sound(int trk)
     if (trk == AUX_BRAIN) {
         list_head("follow");
         for (int t = 0; t < NTRK; t++) {
-            s_cat(num_s((uint32_t)t + 1u, s_cat(nm[t], "T")), " FOLLOWS");
+            s_cat(number_tag(nm[t], 'T', (uint32_t)t + 1u), " FOLLOWS");
             list_add(nm[t], FOLLOW_NAME[proj.trk[t].par[TP_BRAIN] % NBM], LK_PICK, A_FOLLOW);
         }
     } else if (is_drum(trk)) {                     /* the drum shown first (edited most: its sample, its play mode,
                                                     * COPY SOUND for that drum), then the kit (COPY KIT for all
                                                     * eleven), then MIDI */
-        const int k = ui.dsound % DL_NSOUND;
+        const int k = sel_dsound();
         list_head(DL_SOUND_NAME[k]);
         list_sample_row(trk);                      /* (the drum's sample, on the sample model) */
         list_pick(A_PLAYMODE, ui_label(PM_NAME, proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM));
@@ -4263,7 +4356,7 @@ static void list_sound(int trk)
         if (key_clip && key_clip - 1 < NTRK && is_drum(key_clip - 1) && (key_clip - 1 != trk || key_clip_k != k)) {
             char *e = s_cat(key_t, "from ");
             if (key_clip - 1 != trk)
-                e = s_cat(num_s((uint32_t)key_clip, s_cat(e, "T")), " ");
+                e = s_cat(number_tag(e, 'T', (uint32_t)key_clip), " ");
             s_cat(e, DL_SOUND_NAME[key_clip_k % DL_NSOUND]);
             list_add(action_name(A_PASTE_SOUND), key_t, LK_ACTION, A_PASTE_KEY);
         } else {
@@ -4288,14 +4381,14 @@ static void list_sound(int trk)
         if (NPRESETS > 0)
             list_pick(A_PRESET, factory_name(&PRESETS[ui.pick_preset % NPRESETS]));
         list_sample_row(trk);
-        if (proj.trk[trk].par[TP_ENGINE] == EG_SLICE)   /* (one-shot or gated: synth.h TP_SLGATED) */
+        if (ui_engine(trk) == EG_SLICE)   /* (one-shot or gated: synth.h TP_SLGATED) */
             list_pick(A_PLAYMODE, ui_label(PM_NAME, proj.trk[trk].par[TP_SLGATED] ? PM_GATED : PM_ONESHOT));
         list_head("edit");                           /* (what is done to the sound, apart from what it is) */
         {                                            /* "U3 BASS 2", "U4 (empty)": as the kits' */
             int u = ui.pick_slot % NUSER_PRESETS;
-            char *e = num_s((uint32_t)u + 1u, s_cat(slot_t, "U"));
+            char *e = number_tag(slot_t, 'U', (uint32_t)u + 1u);
             if (user_name[u][0])
-                s_cat(s_cat(e, " "), user_name[u]);
+                s_cat(s_chr(e, ' '), user_name[u]);
             else
                 s_cat(e, " (empty)");
         }
@@ -4473,7 +4566,7 @@ static void list_knit_extras(void)                /* knit's Mod page extras (the
                                                    * quiet, the sweep on the pulse's width): no knob of their own */
 {
     char lv[8];
-    const uint8_t *par = proj.trk[sel_trk()].par;
+    const uint8_t *par = selected_track()->par;
     lv[0] = 0;
     s_cat(num_s((uint32_t)((127 - par[TP_K1CUT] % 128) * 100 + 63) / 127u, lv), "%");
     list_head("more knobs");
@@ -4515,7 +4608,7 @@ static void list_build(void)
         return;
     }
     if (steps_page(keep) && ui.held && is_seqt(trk)) {   /* a step held + SEL: its notes, to remove */
-        const step_t *st = ui_step(tpat(trk), step_shown(ui.held_first));
+        const step_t *st = ui_step(tpat(trk), held_step_index());
         if (is_drum(trk)) {                           /* each sound on the step, by key */
             for (int i = 1, r = 0; i <= NDRUM; i++)
                 if (kit_has(st, i)) {
@@ -4553,7 +4646,7 @@ static void list_build(void)
         if (wv_from(trk)) {
             int to = pat_first_empty(trk);
             if (to >= 0)
-                num_s((uint32_t)to + 1u, s_cat(keep_t, "P"));
+                number_tag(keep_t, 'P', (uint32_t)to + 1u);
             else
                 s_cat(keep_t, "all full");
             list_act(A_WEAVE, keep_t);
@@ -4585,7 +4678,7 @@ static void list_build(void)
         const tp_info_t *fi = tp_info_par(fq, proj.trk[trk].par);
         if (is_drum(trk)) {                          /* the key's filter and the kit's bus (on: dynamic, or off), on
                                                       * all four pages */
-            fq = TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE);
+            fq = TP_DRUM(sel_dsound(), DP_FTYPE);
             fi = tp_info_par(fq, proj.trk[trk].par);
             list_add("SOUND FILTER", tp_name(fi, proj.trk[trk].par[fq] % (fi->hi + 1u)), LK_PICK, A_FTYPE);
             list_pick(A_KIT_FILTER, proj.trk[trk].par[TP_FTYPE] == FT_DYNAMIC ? "on" : "off");
@@ -4594,7 +4687,7 @@ static void list_build(void)
     } else if (sl_page()) {
         sl_t v;
         char at[12], from[4];
-        s_cat(at, "-");
+        s_chr(at, '-');
         if (sl_now(&v))
             num_s((uint32_t)v.k + 1u, s_cat(at, "slice "));
         num_s(4u << ui.sl_start, from);
@@ -4652,17 +4745,17 @@ static void list_tidy(void)
 }
 static void glyph_enter(int32_t x, int32_t y, uint16_t c)
 {
-    cv_rect(x + 8, y, 2, 7, c);
-    cv_rect(x + 2, y + 5, 8, 2, c);
-    cv_rect(x + 2, y + 3, 1, 6, c);
-    cv_rect(x + 1, y + 4, 1, 4, c);
-    cv_rect(x, y + 5, 1, 2, c);
+    rect_fixed(x + 8, y, BOX_WH(2, 7), c);
+    rect_fixed(x + 2, y + 5, BOX_WH(8, 2), c);
+    rect_fixed(x + 2, y + 3, BOX_WH(1, 6), c);
+    rect_fixed(x + 1, y + 4, BOX_WH(1, 4), c);
+    rect_fixed(x, y + 5, BOX_WH(1, 2), c);
 }
 static void glyph_menu(int32_t x, int32_t y, uint16_t c)   /* a submenu: a chevron, 6 by 11 */
 {
     for (int j = 0; j < 6; j++) {
-        cv_rect(x + j, y + j, 2, 1, c);
-        cv_rect(x + j, y + 10 - j, 2, 1, c);
+        rect_fixed(x + j, y + j, BOX_WH(2, 1), c);
+        rect_fixed(x + j, y + 10 - j, BOX_WH(2, 1), c);
     }
 }
 static void glyph_pick(int32_t x, int32_t y, uint16_t c)
@@ -4772,7 +4865,7 @@ static void fb_row_name(int r, char *o, uint32_t max)
     }
     if (cfb.sfz ? ms_row_name(cfb.dir, cfb.pos[r], cfb.fold[r], o, max)
                 : clib_row_name(cfb.dir, cfb.pos[r], cfb.fold[r], o, max))
-        s_cat(o, "?");
+        s_chr(o, '?');
 
 }
 static void fb_names(void)                           /* the rows shown and the picked one's name, when they changed */
@@ -4856,7 +4949,7 @@ static void fb_paint(int32_t oy)
         {
             char *e = s_cat(t, cfb.name[i]);
             if (r >= cfb.up && cfb.fold[r])
-                s_cat(e, "/");
+                s_chr(e, '/');
         }
         if (use)                                     /* (the file playing: a dot before it) */
             cv_round(10, y + LIST_RH / 2 - 3, 5, 5, 2, fg);
@@ -4907,12 +5000,12 @@ static int list_row_sample(int r)
     if (lst.row[r].kind != LK_KNOB || is_aux(sel_trk()))
         return 0;
     const int p = tp_page_param(lst.row[r].id >> 2, lst.row[r].id & 3, sel_trk());
-    return p >= 0 && (tp_info_par(p, proj.trk[sel_trk()].par)->kind == PK_SAMPLE ||
-                      tp_info_par(p, proj.trk[sel_trk()].par)->kind == PK_INST);
+    return p >= 0 && (tp_info_par(p, selected_track()->par)->kind == PK_SAMPLE ||
+                      tp_info_par(p, selected_track()->par)->kind == PK_INST);
 }
 static void draw_fb(void)
 {
-    uint32_t h = hash_u(hash_tag(0x46u), (uint32_t)cfb.sel | (uint32_t)cfb.top << 16);
+    uint32_t h = hash_pair(0x46u, (uint32_t)cfb.sel | (uint32_t)cfb.top << 16);
     fb_names();
     h = hash_s(hash_u(h, (uint32_t)cfb.n), cfb.dir);
     h = hash_u(h, (uint32_t)proj.trk[cfb.trk].par[cfb.p] | (uint32_t)(cfb.usev < 0) << 8);   /* (a pick: drawn
@@ -4931,7 +5024,7 @@ static void draw_fb(void)
 #endif
 static void draw_list(void)
 {
-    uint32_t h = hash_u(hash_tag(0x4Cu), lst.sel | (uint32_t)lst.top << 8), i;
+    uint32_t h = hash_pair(0x4Cu, lst.sel | (uint32_t)lst.top << 8), i;
     list_build();
     h = hash_u(h, lst.n);
     for (i = 0; i < lst.n; i++) {
@@ -4994,7 +5087,7 @@ static void arrange_large(const int *mh, const int *amh)
 {
     for (int tr = 0; tr < NSEQT; tr++) {
         int32_t cw = 44, ch = 38, x = 2 + (tr % 5) * (cw + 4), y = 2 + (tr / 5) * (ch + 4);
-        int muted = seq.mute >> tr & 1u, pt = seq.ppat[tr] % NPATT, len = tp_len(tpat(tr)), pos = eng_step[tr], lf, le;
+        int muted = seq.mute >> tr & 1u, pt = seq.ppat[tr] % NPATT, len = current_pattern_len(tr), pos = eng_step[tr], lf, le;
         int m = tr < NTRK ? mh[tr] : amh[tr - NTRK];
         uint16_t ink = muted ? K_FAINT : trk_ink(tr);
         char nm[8], t[12];
@@ -5004,12 +5097,12 @@ static void arrange_large(const int *mh, const int *amh)
             cv_frame(x, y, cw, ch, 4, K_SEL, K_PANEL);
         nm[0] = 0;
         if (tr < NTRK)
-            num_s((uint32_t)tr + 1u, s_cat(nm, "T"));
+            number_tag(nm, 'T', (uint32_t)tr + 1u);
         else
             s_cat(nm, tr == AUX_BRAIN ? "CO" : "TH");
         cv_round(x + 3, y + 3, 20, 17, 4, ink);
         page_text(x + 13, cap_y(y + 3, 17, &LFONT_S), nm, TX_FS | INK_BG | TX_CENTER);
-        num_s((uint32_t)pt + 1u, s_cat(t, "P"));
+        number_tag(t, 'P', (uint32_t)pt + 1u);
         pf = text_w(&FONT_XS, t) <= cw - 28 ? &FONT_XS : &LFONT_S;
         text_c(x + 33, cap_y(y + 3, 17, pf), pf, t, muted ? K_FAINT : K_TEXT);
         if (muted)
@@ -5039,7 +5132,7 @@ static void draw_arrange(void)
     static uint32_t a_last;
     int sc = cur_scene(), cue = seq.cue, left = seq_cue_left(&seq), mh[NTRK];
     uint32_t now = plat_ms(), dt = now - a_last;
-    uint32_t h = hash_u(hash_tag(0xA0u), (uint32_t)sc | (uint32_t)cue << 8 | (uint32_t)playing() << 16 |
+    uint32_t h = hash_pair(0xA0u, (uint32_t)sc | (uint32_t)cue << 8 | (uint32_t)playing() << 16 |
                                           (uint32_t)sel_trk() << 20 | (uint32_t)seq.cue_end << 24 |
                                           (uint32_t)ui.scene_pg << 25);
     h = hash_u(h, (uint32_t)(left + 1) | (uint32_t)meter_of(pats.song.meter) << 16);
@@ -5062,7 +5155,7 @@ static void draw_arrange(void)
     char t[16];
     for (int tr = 0; tr < NSEQT; tr++)
         h = hash_u(h, (uint32_t)seq.ppat[tr] | (uint32_t)eng_step[tr] << 8 | (uint32_t)(seq.mute >> tr & 1u) << 16 |
-                          (uint32_t)tp_len(tpat(tr)) << 20 | (uint32_t)tpat(tr)->lstart << 24 | (uint32_t)tpat(tr)->lend << 16);
+                          (uint32_t)current_pattern_len(tr) << 20 | (uint32_t)tpat(tr)->lstart << 24 | (uint32_t)tpat(tr)->lend << 16);
     for (int i = 0; i < NSCENE; i++)
         h = hash_u(h, pats.scene[i].used);
     h = hash_u(h, (uint32_t)pats.scene_mod[sc] | (uint32_t)seq.mod_pos << 8 | (uint32_t)seq.mod_pat << 16 |
@@ -5077,11 +5170,11 @@ static void draw_arrange(void)
     for (int tr = 0; tr < NSEQT; tr++) {
         int32_t y = 2 + tr * 10 + (tr >= NTRK ? 4 : 0);
         const int none = pat_none(tr);
-        int muted = (seq.mute >> tr & 1u) || none, pt = seq.ppat[tr] % NPATT, len = tp_len(tpat(tr)), pos = eng_step[tr];
+        int muted = (seq.mute >> tr & 1u) || none, pt = seq.ppat[tr] % NPATT, len = current_pattern_len(tr), pos = eng_step[tr];
         uint16_t ink = muted ? K_FAINT : K_DIM;
         char nm[8];
         if (tr < NTRK)
-            num_s((uint32_t)tr + 1u, s_cat(nm, "T"));
+            number_tag(nm, 'T', (uint32_t)tr + 1u);
         else
             s_cat(nm, tr == AUX_BRAIN ? "CO" : tr == AUX_PUNCH ? "TH" : "TP");
         text_r(22, y - 3, &FONT_XS, nm, tr == sel_trk() && !mod_sel() ? K_TEXT : ink);
@@ -5090,11 +5183,11 @@ static void draw_arrange(void)
         else if (tr >= NTRK && amh[tr - NTRK] > 0)
             cv_rect(4, y + 5 - AR_MH, 3, AR_MH, muted ? K_FAINT : trk_ink(tr));
         if (none)
-            s_cat(t, "-");
+            s_chr(t, '-');
         else
-            num_s((uint32_t)pt + 1u, s_cat(t, "P"));
-        text_c(37, y - 3, &FONT_XS, t, muted ? K_FAINT : trk_ink(tr));
-        cv_rect(52, y + 3, 84, 2, K_PANEL2);         /* (84 px: "mute" fits before the rule at 168) */
+            number_tag(t, 'P', (uint32_t)pt + 1u);
+        text_center_xs(37, y - 3, t, muted ? K_FAINT : trk_ink(tr));
+        rect_fixed(52, y + 3, BOX_WH(84, 2), K_PANEL2);         /* (84 px: "mute" fits before the rule at 168) */
         int lf, le, bw = 84 * len / NSTEP;
         pat_loop(tpat(tr), &lf, &le);
         if (len > 0 && len <= NSTEP) {
@@ -5125,9 +5218,9 @@ static void draw_arrange(void)
         const int ml = m ? md_len(&pats.mod[m - 1]) : 0;
         text_r(22, y - 3, &FONT_XS, "MD", mod_sel() ? K_TEXT : muted ? K_FAINT : K_DIM);
         if (m) {                                     /* (the whole pattern across the row, as a track's) */
-            num_s((uint32_t)m, s_cat(t, "P"));
-            text_c(37, y - 3, &FONT_XS, t, muted ? K_FAINT : theme->aux);
-            cv_rect(52, y + 3, 84, 2, muted ? K_LINE : K_DIM);
+            number_tag(t, 'P', (uint32_t)m);
+            text_center_xs(37, y - 3, t, muted ? K_FAINT : theme->aux);
+            rect_fixed(52, y + 3, BOX_WH(84, 2), muted ? K_LINE : K_DIM);
             if (playing() && !muted && seq.mod_pat == m - 1 && ml > 0)
                 cv_round(52 + 82 * (seq.mod_pos % ml) / (ml > 1 ? ml - 1 : 1), y + 1, 3, 6, 1, theme->aux);
         } else
@@ -5147,7 +5240,7 @@ static void draw_arrange(void)
             int beat = meter_beat(meter_of(pats.song.meter)), beats = (left + beat) / beat;
             s_cat(num_s((uint32_t)beats, s_cat(t, "in ")), beats == 1 ? " beat" : " beats");
             page_text(204, 74, t, TX_XS | INK_DIM | TX_CENTER);
-            cv_rect(180, 87, 48, 2, K_PANEL2);
+            rect_fixed(180, 87, BOX_WH(48, 2), K_PANEL2);
             cv_rect(180, 87, 48 * (left + 1) / (span > 0 ? span : 16), 2, K_NOW);
         }
     } else if (meter_of(pats.song.meter) != MET_44)   /* (its time signature, 4/4 not said) */
@@ -5166,7 +5259,7 @@ static void draw_song(void)
 {
     const song_t *sg = &pats.song;
     int cur = ui.name_slot <= sg->len ? ui.name_slot : sg->len, top = (cur / 16) * 16, pp = seq.song_pos;
-    uint32_t h = hash_u(hash_tag(0x50u), (uint32_t)cur | (uint32_t)sg->len << 8 | (uint32_t)sg->loop << 16 |
+    uint32_t h = hash_pair(0x50u, (uint32_t)cur | (uint32_t)sg->len << 8 | (uint32_t)sg->loop << 16 |
                                           (uint32_t)(seq.song_on && playing() ? pp + 1 : 0) << 20);
     char t[16];
     int32_t fill = 0;                                /* the playing slot's way through, 0..48 px: its bars and the bar's sixteenths */
@@ -5183,8 +5276,8 @@ static void draw_song(void)
     if (!begin_main(h))
         return;
     if (!sg->len) {
-        page_text(120, LY(40, 18), "No scenes in the song yet", TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, LY(62, 48), LY(&FONT_S, F_CAP), ui.scene_pg ? "Press a white key to add scene 17-32" : "Press a white key to add scene 1-16", K_DIM);
+        page_label(120, 40, 18, "No scenes in the song yet", TX_B | INK_TEXT | TX_CENTER);
+        page_label(120, 62, 48, ui.scene_pg ? "Press a white key to add scene 17-32" : "Press a white key to add scene 1-16", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -5200,11 +5293,11 @@ static void draw_song(void)
         if (on || i == cur)                          /* (the frame: the playing one's ink, the picked one's) */
             cv_round(x + 2, y + 2, 48, 18, 4, K_PANEL);
         if (on) {                                    /* playing: a bar along its foot fills as it plays, to the step */
-            cv_rect(x + 6, y + 17, 40, 3, K_PANEL2);
+            rect_fixed(x + 6, y + 17, BOX_WH(40, 3), K_PANEL2);
             if (fill > 0)
                 rect_now(x + 6, y + 17, fill * 40 / 48, 3);
         }
-        num_s((uint32_t)sg->slot[i].scene + 1u, s_cat(t, "S"));
+        number_tag(t, 'S', (uint32_t)sg->slot[i].scene + 1u);
         page_text(x + 6, y + 3, t, TX_B | INK_TEXT);
         if (sg->slot[i].rise)                        /* a riser into it: a wedge rising to its left edge */
             for (int c = 0; c < 5; c++)
@@ -5215,7 +5308,7 @@ static void draw_song(void)
     if (sg->len==SB_COUNT && undo.valid && undo.kind==U_SONG_BUILD && !undo.redo) {
         int part=seq.song_on && playing() ? pp : cur;
         if (part<SB_COUNT)
-            page_text(120, LY(74,55), ui_label(sb_names,part), TX_B | INK_TEXT | TX_CENTER);
+            page_label(120, 74, 55, ui_label(sb_names,part), TX_B | INK_TEXT | TX_CENTER);
     }
     if (sg->len >= 16) {
         num_s((uint32_t)sg->len, s_cat(num_s((uint32_t)top + 1u, s_cat(t, "slots ")), " to "));
@@ -5320,7 +5413,7 @@ static void draw_weave_steps(void)
 {
     const wvpat_t *wp = &pats.weave[pats.scene[cur_scene()].weave % NPATT];
     int len = wp->len < 1 ? 16 : wp->len, pos = playing() ? (int)((seq.step_tick + (uint32_t)len - 1u) % (uint32_t)len) : -1;
-    uint32_t h = hash_u(hash_tag(0x5Bu), (uint32_t)ui.bar | (uint32_t)(pos + 1) << 4 | (uint32_t)ui.wv_step << 12 |
+    uint32_t h = hash_pair(0x5Bu, (uint32_t)ui.bar | (uint32_t)(pos + 1) << 4 | (uint32_t)ui.wv_step << 12 |
                                           (uint32_t)len << 20);
     char t[24];
     for (int i = 0; i < WV_NSTEP; i++)
@@ -5344,18 +5437,17 @@ static void draw_weave_steps(void)
         cv_text(x + 4, y + ST_NUM, &FONT_XS, n, bg == K_NOW ? K_BG : K_DIM);
         if (m) {                                     /* the first track woven, and how many more */
             int first = __builtin_ctz(m), more = __builtin_popcount(m) - 1;
-            text_c(x + ST_MID, y + ST_L1, &FONT_XS, first < NTRK ? TRACK_NAME[first] : first == AUX_BRAIN ? "CO" : "TH",
-                   bg == K_NOW ? K_BG : K_TEXT);
+            text_center_xs(x + ST_MID, y + ST_L1, first < NTRK ? TRACK_NAME[first] : first == AUX_BRAIN ? "CO" : "TH", bg == K_NOW ? K_BG : K_TEXT);
             if (more > 0) {
-                num_s((uint32_t)more, s_cat(t, "+"));
-                text_c(x + ST_MID, y + ST_L2, &FONT_XS, t, bg == K_NOW ? K_BG : K_DIM);
+                number_tag(t, '+', (uint32_t)more);
+                text_center_xs(x + ST_MID, y + ST_L2, t, bg == K_NOW ? K_BG : K_DIM);
             }
         }
     }
     for (int i = 0; i < 16; i++) {                   /* the lengths, over the cells: a bar from each step on */
-        const wv_step_t *w = &wp->st[ui.bar * 16 + i];
+        const wv_step_t *w = &wp->st[step_shown(i)];
         int32_t y = ST_Y + (i / 8) * (ST_CH + 4);
-        if (!wv_mask(w) || ui.bar * 16 + i >= len)
+        if (!wv_mask(w) || step_shown(i) >= len)
             continue;
         for (int j = 0; j < (w->len ? w->len : 1) && i + j < 16 && (i + j) / 8 == i / 8; j++)
             cv_rect(ST_X + ((i + j) % 8) * ST_CW + (j ? 0 : 3), y + ST_CH - 4, ST_CW - (j ? 0 : 3) - (j + 1 == (w->len ? w->len : 1) ? 3 : 0), 2, K_NOW);
@@ -5373,11 +5465,11 @@ static void steps_head(int trk, char *nm, char *t)
             nm[i] = proj.trk[trk].name[i];
         nm[NAME_LEN] = 0;
         if (!nm[0])
-            s_cat(nm, ui_label(EG_NAME, proj.trk[trk].par[TP_ENGINE] % NENGINE));
+            s_cat(nm, ui_label(EG_NAME, ui_engine(trk) % NENGINE));
         if (is_drum(trk)) {
-            e = s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            e = s_cat(t, sel_dsound_name());
             if (shown_own(trk))                       /* (its own length) */
-                num_s((uint32_t)shown_own(trk), s_cat(e, " "));
+                number_tag(e, ' ', (uint32_t)shown_own(trk));
             return;
         }
     } else if (trk == AUX_PUNCH) {
@@ -5392,7 +5484,7 @@ static void steps_head(int trk, char *nm, char *t)
     for (int i = 0; i < ui.nrem && i < SN && (is_aux(trk) || pl_type(trk) != PL_RAND); i++) {   /* (the random
                                                      * player: no notes held for its steps) */
         if (i)
-            e = s_cat(e, " ");
+            e = s_chr(e, ' ');
         e = note_name(ui.rem[i], e);
     }
 }
@@ -5426,13 +5518,13 @@ static void draw_drum_grid(int trk)
     static const char compact_name[] = "KICK\0SNRE\0HAT\0OPEN\0CLAP\0LTOM\0HTOM\0CONG\0SHKR\0STR\0FM";
     static uint32_t sounds;
     const tpat_t *tp = tpat(trk);
-    const int first = ui.bar * 16;
+    const int first = step_shown(0);
     const int len = tp_len(tp);
     const int pos = playing() ? eng_step[trk] : -1;
     const uint32_t step_clock = seq.t[trk].nstep;
     const int weave = seq.t[trk].wv_on;
     const int cursor = ui.rec_armed ? (int)ui.cursor - first : -1;
-    const int sound = ui.dsound % NDRUM;
+    const int sound = sel_dsound();
     const int x0 = 53, cw = 11;
     uint16_t masks[16], lengths[NDRUM];
     uint32_t h = hash_tag(0xD6u);
@@ -5480,7 +5572,7 @@ static void draw_drum_grid(int trk)
                 t[0] = "1e&a2e&a3e&a4e&a"[col]; t[1] = 0;
             } else if (col % 4) continue;
             else num_s((uint32_t)col + 1u, t);
-            text_c(x0 + col * cw + cw / 2, 12, &LFONT_XS, t, col % 4 ? K_DIM : K_NOW);
+            text_center_hint(x0 + col * cw + cw / 2, 12, t, col % 4 ? K_DIM : K_NOW);
         }
     int row = 0;
     for (uint32_t lanes = sounds; lanes; lanes &= lanes - 1u) {
@@ -5545,7 +5637,7 @@ static void draw_piano_roll(int trk)
 {
     const tpat_t *tp = tpat(trk);
     const int none = pat_none(trk);
-    const int first = none ? 0 : ui.bar * 16;
+    const int first = none ? 0 : step_shown(0);
     const int end = none ? 0 : clampi(tp_len(tp) - first, 0, 16);
     const int low = KEY_BASE + ui.oct * 12;
     const int play = playing() ? (int)eng_step[trk] - first : -1;
@@ -5553,7 +5645,7 @@ static void draw_piano_roll(int trk)
     const int x0 = 38, cw = 12, top = LARGE && !latch_track && !seq.player[trk].grip_mode ? 4 : 24;
     const int rh = (MAIN_H - top - 4) / NKEYS;
     const int gate = cw * clampi(tp->nlen, 0, 100) / 100;
-    uint32_t hash = hash_u(hash_tag(0xD7u), ui.keys);
+    uint32_t hash = hash_pair(0xD7u, ui.keys);
     char label[8], title[32] = {0};
     uint32_t tones = 0;
     hash = grip_hash(hash_u(hash,none),trk);
@@ -5595,7 +5687,7 @@ static void draw_piano_roll(int trk)
     if (latch_track) {
         char notes[48], nm[NAME_LEN+1];
         steps_head(trk, nm, notes);
-        text_fit(4, 0, &LFONT_XS, notes, 232, K_NOW);
+        page_fit(4, 0, notes, 232, TX_FXS | INK_NOW);
     } else if (title[0]) {
         text_fit(5,0,&LFONT_XS,title,162,cap_ink[1]);
         if (!none) draw_step_bar_tabs(tp_len(tp), playing() ? eng_step[trk]/16 : -1,174,0);
@@ -5666,11 +5758,11 @@ static void draw_steps_as(void)
         return;
     }
     if (pat_none(sel_trk())) {                   /* "-": no pattern in this scene, so no steps to show */
-        const uint32_t h = hash_u(hash_tag(0x58u), (uint32_t)sel_trk() | (uint32_t)cur_scene() << 4);
+        const uint32_t h = hash_pair(0x58u, (uint32_t)sel_trk() | (uint32_t)cur_scene() << 4);
         char t[64];                                  /* (a track's name and the 49 characters after it) */
         if (!begin_main(h))
             return;
-        page_text(12, LY(40, 6), "No pattern", TX_L | INK_TEXT);   /* (large type: above the sound's row) */
+        page_label(12, 40, 6, "No pattern", TX_L | INK_TEXT);   /* (large type: above the sound's row) */
         t[0] = 0;
         s_cat(s_cat(t, TRACK_NAME[sel_trk()]), " is stopped in this scene. Turn KNOB 1 to choose.");
         wrap(12, LY(80, 40), 216, LARGE ? &LFONT_S : &FONT_XS, t, K_DIM);
@@ -5681,7 +5773,7 @@ static void draw_steps_as(void)
     int trk = sel_trk(), drum = is_drum(trk), pt = cur_pat(trk), ph = shown_pos(trk);
     const int slen = shown_len(trk);
     const tpat_t *tp = tpat(trk);
-    uint32_t h = hash_u(hash_tag(0x57u), (uint32_t)trk | (uint32_t)pt << 4 | (uint32_t)ui.bar << 8 |
+    uint32_t h = hash_pair(0x57u, (uint32_t)trk | (uint32_t)pt << 4 | (uint32_t)ui.bar << 8 |
                                           (uint32_t)ui.held << 10 | (uint32_t)ui.dsound << 26);
     char t[40];
     h = hash_u(h, (uint32_t)ph | (uint32_t)playing() << 8 | (uint32_t)ui.rec_armed << 9 | (uint32_t)ui.cursor << 16 |
@@ -5689,7 +5781,7 @@ static void draw_steps_as(void)
     h = hash_u(h, ui.trickpg | (uint32_t)ui.rem_fx << 16 | (uint32_t)(ui.frame / 8 & 1u) << 31);
     h = grip_hash(hash_u(h, step_write | seq.brain_key << 8 | seq.brain_scale << 16),trk);
     h = hash_pat(h, tp);
-    h = hash_s(hash_u(h, proj.trk[trk].par[TP_ENGINE]), proj.trk[trk].name);   /* the sound's name, shown */
+    h = hash_s(hash_u(h, ui_engine(trk)), proj.trk[trk].name);   /* the sound's name, shown */
     for (int i = 0; i < 4; i++)
         h = hash_u(h, ui.rem[i]);
     h = hash_u(h, lane_count(pats.lane) | (uint32_t)slen << 8);
@@ -5703,7 +5795,7 @@ static void draw_steps_as(void)
         return;
     }
     for (int i = 0; i < 16; i++)
-        h = hash_u(h, step_has_lock(pats.lane, trk, pt, ui.bar * 16 + i));
+        h = hash_u(h, step_has_lock(pats.lane, trk, pt, step_shown(i)));
     brain_steps_head_t harmony;
     if (!LARGE && trk == AUX_BRAIN) {
         brain_steps_head(&harmony);
@@ -5721,14 +5813,14 @@ static void draw_steps_as(void)
             uint16_t c = cap_ink[step_write ? 3 : 0];
             cv_round(4,0,60,16,5,c);
             if (step_write) {
-                for (int q=0;q<7;q++) cv_rect(9+q,10-q,3,3,CAP_BLACK);
-                cv_rect(8,12,1,1,CAP_BLACK);
+                for (int q=0;q<7;q++) rect_fixed(9+q, 10-q, BOX_WH(3, 3), CAP_BLACK);
+                rect_fixed(8, 12, BOX_WH(1, 1), CAP_BLACK);
             } else {
-                for (int q=0;q<4;q++) cv_rect(8+3*q,4,2,9,CAP_BLACK);
-                cv_rect(9,4,3,5,CAP_BLACK);
-                cv_rect(15,4,3,5,CAP_BLACK);
+                for (int q=0;q<4;q++) rect_fixed(8+3*q, 4, BOX_WH(2, 9), CAP_BLACK);
+                rect_fixed(9, 4, BOX_WH(3, 5), CAP_BLACK);
+                rect_fixed(15, 4, BOX_WH(3, 5), CAP_BLACK);
             }
-            text_c(41,1,&LFONT_XS,step_write ? "WRITE" : "PLAY",CAP_BLACK);
+            text_center_hint(41, 1, step_write ? "WRITE" : "PLAY", CAP_BLACK);
             x = 68;
             if (ui.nrem == 1) grip_title(trk,ui.rem[0],t);
             if (t[0]) nm[0] = 0;
@@ -5741,14 +5833,14 @@ static void draw_steps_as(void)
             }
         }
         if (nm[0])
-            x = text_fit(x, 0, &FONT_XS, nm, 96, K_TEXT) + 8;
+            x = page_fit(x, 0, nm, 96, TX_XS | INK_TEXT) + 8;
         if (t[0])
             text_fit(x, 0, &FONT_XS, t, 168 - x, K_DIM);
     }
     if (!LARGE)
         draw_step_bar_tabs(tp_len(tp), playing() ? ph / 16 : -1, 174, 0);
     for (int i = 0; i < 16; i++) {
-        int s = ui.bar * 16 + i, in = s < slen, held = ui.held >> i & 1u, on, implicit;
+        int s = step_shown(i), in = s < slen, held = ui.held >> i & 1u, on, implicit;
         const step_t *st = ui_step(tp, s);
         int32_t x = ST_X + (i % 8) * ST_CW, y = ST_Y + (i / 8) * (ST_CH + 4) + (!LARGE && trk == AUX_BRAIN ? 2 : 0);
         uint16_t bg, fg;
@@ -5783,19 +5875,19 @@ static void draw_steps_as(void)
                     } else {
                         int r = j >= row1, n = r ? nt - row1 : row1, c = r ? j - row1 : j;
                         int32_t tx = x + (ST_CW - 2) / 2 - (n * 4 - 1) / 2 + c * 4;
-                        cv_rect(tx, y + ST_TICK - 1 + r * 4, 3, 3, tc);
+                        rect_fixed(tx, y + ST_TICK - 1 + r * 4, BOX_WH(3, 3), tc);
                     }
                     j++;
                 }
             if (on) {
-                s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+                s_cat(t, sel_dsound_name());
                 t[3] = 0;
                 text_c(x + ST_MID, y + ST_L1, st_font(t), t, fg);
             }
         } else if (on) {
             uint16_t dim = bg == K_NOW ? K_BG : K_DIM;
             if (pl_type(trk) == PL_RAND) {
-                text_c(x + ST_MID, y + ST_L1, &FONT_XS, "on", implicit ? dim : fg);
+                text_center_xs(x + ST_MID, y + ST_L1, "on", implicit ? dim : fg);
                 if (!implicit) {                     /* its register: the octave its note sets (4: C4, a plain tap) */
                     char o[4];
                     num_i((st->note[0] ? st->note[0] : 60) / 12 - 1, o);
@@ -5842,7 +5934,7 @@ static void draw_steps_as(void)
                     if (nn == 2)
                         cell_note(shown[1], l2);
                     else if (nn > 2)
-                        num_s((uint32_t)nn - 1u, s_cat(l2, "+"));
+                        number_tag(l2, '+', (uint32_t)nn - 1u);
                 }
                 text_c(x + ST_MID, y + ST_L1, st_font(l1), l1, fg);
                 if (l2[0])
@@ -5869,7 +5961,7 @@ static void draw_steps_as(void)
             for (int r = 0; r < 7; r++)
                 for (int b = 0; b < 5; b++)
                     if (MK[mk][r] >> (4 - b) & 1u)
-                        cv_rect(x + 3 + b, y + ST_MK + 4 + r, 1, 1, bg == K_NOW ? K_BG : K_DIM);
+                        rect_fixed(x + 3 + b, y + ST_MK + 4 + r, BOX_WH(1, 1), bg == K_NOW ? K_BG : K_DIM);
 #ifdef GFX_AUDIT
             ga_text(mk == 0 ? "%" : mk == 2 ? "L" : "F", x + 3, y + ST_MK + 4 + cv_oy, x + 7, y + ST_MK + 10 + cv_oy, 0);   /* audited as a label */
 #endif
@@ -5879,7 +5971,7 @@ static void draw_steps_as(void)
     }
     {   /* lengths: a bar from a step across the steps its note covers, past the bar and round from the pattern's end
          * to its start; an arrow where it goes on onto another bar (or round), one in where it came from one */
-        int plen = tp_len(tp) < 1 ? 1 : tp_len(tp) > NSTEP ? NSTEP : tp_len(tp), b0 = ui.bar * 16;
+        int plen = tp_len(tp) < 1 ? 1 : tp_len(tp) > NSTEP ? NSTEP : tp_len(tp), b0 = step_shown(0);
         for (int s0 = 0; s0 < plen; s0++) {
             const step_t *st = ui_step(tp, s0);
             int c = step_cover(st);
@@ -6557,7 +6649,7 @@ static void pic_lace(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t
                 float z = fm_sin_turns(0.5f * (float)na * u) * fm_sin_turns(0.5f * (float)nb * v) -
                           fm_sin_turns(0.5f * (float)nb * u) * fm_sin_turns(0.5f * (float)na * v);
                 if (fm_fabsf(z) < 0.12f + 0.1f * lv)
-                    cv_rect((int32_t)(pl + u * pw), (int32_t)(pt + sh + v * ph), 1, 1, lv > 0.1f ? K_NOW : K_DIM);
+                    rect_fixed((int32_t)(pl + u * pw), (int32_t)(pt + sh + v * ph), BOX_WH(1, 1), lv > 0.1f ? K_NOW : K_DIM);
             }
         sx = pl + pw * pos;
         sy = pt;
@@ -7010,7 +7102,7 @@ static void pic_midi(int32_t x0, int32_t y0, const uint8_t *p, int second, int h
         cv_round(x, y0, 4, 56, 2, K_LINE);
         cv_round(x, y0 + 56 - hb, 4, hb, 2, on ? K_NOW : K_FAINT);
         num_s(p[midi_cc_par(k)] % NMIDI_CC, t);
-        text_c(x + 2, y0 + 62, &FONT_XS, t, on ? K_TEXT : K_DIM);
+        text_center_xs(x + 2, y0 + 62, t, on ? K_TEXT : K_DIM);
     }
     cv_round(cx - 25, cy - 25, 50, 50, 25, hit > 40 ? K_NOW : K_LINE);
     cv_round(cx - 21, cy - 21, 42, 42, 21, hit > 40 ? K_NOW : K_BG);
@@ -7028,13 +7120,13 @@ static void kit_silent_veil(int32_t x0, int32_t y0, int32_t w, int32_t h)
 }
 static void draw_engine(void)
 {
-    int trk = sel_trk(), eg = proj.trk[trk].par[TP_ENGINE] % NENGINE;
+    int trk = sel_trk(), eg = ui_engine(trk) % NENGINE;
     const uint8_t *p = par_now(trk);
     slv_t slv;
     uint32_t h;
     if (!main_r0)                                    /* (its clock moves once a frame, not once a strip) */
         pic_clock(trk);
-    h = hash_u(hash_tag(0xE0u), (uint32_t)trk | (uint32_t)eg << 4 | (uint32_t)ui.dsound << 8 |
+    h = hash_pair(0xE0u, (uint32_t)trk | (uint32_t)eg << 4 | (uint32_t)ui.dsound << 8 |
                                           (eg == EG_SAMPLE || eg == EG_SLICE || eg == EG_TULLE ? 0u : (pic_f / 2) << 12));
     h = hash_u(h, (uint32_t)(pic_lvl * 32.0f));
     for (int i = 0; i < 4; i++)
@@ -7187,8 +7279,8 @@ static void brain_chips(int src, int32_t cy, int32_t ty)
         else
             cv_frame(x, cy, 22, 22, 5, m == BM_TRANSPOSE || m == BM_DEGREE ? K_TEXT : K_LINE, K_BG);
         if (m >= BM_HARMONY)                         /* the harmony modes: a bar under the number */
-            cv_rect(x + 6, cy + 18, 10, 2, m == BM_HARMONY ? K_BG : K_TEXT);
-        text_c(x + 11, ty, &FONT_B, t, m == BM_DIATONIC || m == BM_HARMONY ? K_BG : m ? K_TEXT : K_FAINT);
+            rect_fixed(x + 6, cy + 18, BOX_WH(10, 2), m == BM_HARMONY ? K_BG : K_TEXT);
+        text_center_b(x + 11, ty, t, m == BM_DIATONIC || m == BM_HARMONY ? K_BG : m ? K_TEXT : K_FAINT);
     }
 }
 static void brain_tones(int32_t xr, int32_t y, uint32_t chord)   /* the active chord: the tones harmony plays */
@@ -7200,7 +7292,7 @@ static void brain_tones(int32_t xr, int32_t y, uint32_t chord)   /* the active c
         if (!v)
             continue;
         if (q != cb)
-            q = s_cat(q, " ");
+            q = s_chr(q, ' ');
         q = s_cat(q, NOTE_NAME[v % 12]);
     }
     page_text(xr, y, cb, TX_XS | INK_FAINT | TX_RIGHT);
@@ -7240,7 +7332,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
             page_text(12, 29, t, TX_FXS | INK_DIM);
-            cv_text(12, 41, F_CAP, "chords or bass; it follows nothing", K_DIM);
+            page_text(12, 41, "chords or bass; it follows nothing", TX_FXS | INK_DIM);
         }
         cy = 58;
     } else {
@@ -7258,7 +7350,7 @@ static void brain_large(const uint8_t *p, int key, int sc, int deg, int src)
                 brain_tones(r, 30, seq_chord(&seq));
             }
         }
-        cv_text(12, 36, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
+        page_text(12, 36, src ? "tracks that follow; the source in color" : "tracks that follow", TX_FXS | INK_DIM);
         cy = 52;
     }
     brain_chips(src, cy, cap_y(cy, 22, &FONT_B));
@@ -7285,7 +7377,7 @@ static void draw_brain(void)
     const uint8_t *p = proj.trk[AUX_BRAIN].par;
     int key = seq.brain_key % 12, sc = seq.brain_scale % NBS, deg = (int8_t)seq.brain_deg, src = p[TP_E1] % 9u;
     uint32_t chord = seq_chord(&seq);
-    uint32_t h = hash_u(hash_u(hash_tag(0xB0u), (uint32_t)key | (uint32_t)sc << 4 |
+    uint32_t h = hash_u(hash_pair(0xB0u, (uint32_t)key | (uint32_t)sc << 4 |
                                           (uint32_t)(deg + 64) << 8 | (uint32_t)src << 16 | (uint32_t)ui.page << 20 |
                                           (uint32_t)p[TP_E4] << 26), chord);
     char t[48], *e;
@@ -7317,7 +7409,7 @@ static void draw_brain(void)
         } else {
             s_cat(s_cat(t, TRACK_NAME[src - 1]), "'s notes set the chord.");
             page_text(12, 34, t, TX_XS | INK_DIM);
-            cv_text(12, 48, &FONT_XS, "chords or bass; it follows nothing", K_DIM);
+            page_text(12, 48, "chords or bass; it follows nothing", TX_XS | INK_DIM);
         }
     } else {
         brain_label(t,deg);
@@ -7330,7 +7422,7 @@ static void draw_brain(void)
             page_text(230, ky, ui_label(LINK_NAME, p[TP_E4] % 9), TX_XS | INK_DIM | TX_RIGHT), page_text(230 - text_w(&FONT_XS, ui_label(LINK_NAME, p[TP_E4] % 9)) - 4, ky, "keys to", TX_XS | INK_FAINT | TX_RIGHT);
         }
     }
-    cv_text(12, 70, F_CAP, src ? "tracks that follow; the source in color" : "tracks that follow", K_DIM);
+    page_text(12, 70, src ? "tracks that follow; the source in color" : "tracks that follow", TX_FXS | INK_DIM);
     brain_chips(src, 86, 90);
     main_blit();
 }
@@ -7338,7 +7430,7 @@ static void draw_brain(void)
 static void draw_punch(void)
 {
     uint32_t dm = eng_punch_drum, mm = eng_punch_mel;
-    uint32_t h = hash_u(hash_tag(0xD0u), dm ^ (mm << 12) ^ (ui.keys << 3) ^ (ui.punch_latched << 7));
+    uint32_t h = hash_pair(0xD0u, dm ^ (mm << 12) ^ (ui.keys << 3) ^ (ui.punch_latched << 7));
     char t[64], *e;
     if (ui.page == P_THROWS) {
         throws_view(h);
@@ -7392,7 +7484,7 @@ static void draw_play(void)
 {
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
-    uint32_t h = hash_u(hash_tag(0x9Au), (uint32_t)trk | (uint32_t)p[TP_VMODE] << 4 | (uint32_t)eng_voices << 24);
+    uint32_t h = hash_pair(0x9Au, (uint32_t)trk | (uint32_t)p[TP_VMODE] << 4 | (uint32_t)eng_voices << 24);
     char t[40];
     if (!begin_main(h))
         return;
@@ -7417,7 +7509,7 @@ static void draw_play(void)
 static void draw_volume(void)
 {
     int trk = sel_trk(), v = par_now(trk)[TP_VOLUME], lit = (v * 16 + 63) / 127;
-    uint32_t h = hash_u(hash_tag(0x0Du), (uint32_t)trk | (uint32_t)v << 4);
+    uint32_t h = hash_pair(0x0Du, (uint32_t)trk | (uint32_t)v << 4);
     int32_t top, base;
     if (!begin_main(h))
         return;
@@ -7435,7 +7527,7 @@ static void draw_play2(void)
     static const char *const WHAT[5] = {"two octaves down (sub)", "an octave down (bass)", "as played",
                                         "an octave up", "two octaves up"};
     int trk = sel_trk(), o = proj.trk[trk].par[TP_OCT] % 5;
-    uint32_t h = hash_u(hash_tag(0x0Cu), (uint32_t)trk | (uint32_t)o << 4);
+    uint32_t h = hash_pair(0x0Cu, (uint32_t)trk | (uint32_t)o << 4);
     if (!begin_main(h))
         return;
     page_text(12, 6, "octave", TX_B | INK_TEXT);
@@ -7444,7 +7536,7 @@ static void draw_play2(void)
         static const char *const LAB[5] = {"-2", "-1", "0", "+1", "+2"};
         int x = 24 + i * 40;
         cv_round(x, 52, 32, 24, 5, i == o ? K_NOW : K_LINE);
-        text_c(x + 16, 57, &FONT_XS, LAB[i], i == o ? K_BG : K_DIM);
+        text_center_xs(x + 16, 57, LAB[i], i == o ? K_BG : K_DIM);
     }
     main_blit();
 }
@@ -7455,7 +7547,7 @@ static void draw_rayon_fall(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int fl = p[TP_X1], fo = p[TP_X2], ks = p[TP_X3];
-    uint32_t h = hash_u(hash_tag(0x0Fu), (uint32_t)trk | (uint32_t)fl << 4 | (uint32_t)fo << 12 |
+    uint32_t h = hash_pair(0x0Fu, (uint32_t)trk | (uint32_t)fl << 4 | (uint32_t)fo << 12 |
                                                     (uint32_t)ks << 20);
     float tau = 0.02f * fm_exp2f((float)fl * (7.64f / 127.0f)), floor_ = (float)fo / 127.0f;
     float hi = fm_exp2f(-2.0f * (float)ks / 127.0f);
@@ -7493,7 +7585,7 @@ static void draw_knit_x(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int st = clampi((int)p[TP_X1] - 64, -24, 24);
-    uint32_t h = hash_u(hash_tag(0xA4u), (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)p[TP_X2] << 12 |
+    uint32_t h = hash_pair(0xA4u, (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)p[TP_X2] << 12 |
                                                     (uint32_t)p[TP_X3] << 20);
     float ratio = fm_exp2f((float)st * (1.0f / 12.0f)), lv[4] = {1.0f, (float)p[TP_X2] / 127.0f, (float)p[TP_X3] / 127.0f,
                                                                    (float)p[TP_X4] / 127.0f};
@@ -7523,7 +7615,7 @@ static void draw_knit_x(void)
         num_i(st, s_cat(t, st > 0 ? "osc 2 +" : "osc 2 ")), s_cat(t + s_len(t), " st");
     else
         s_cat(t, "osc 2 in unison");
-    page_text(230, LY(100, 64), t, TX_FXS | INK_DIM | TX_RIGHT);
+    page_label(230, 100, 64, t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* knit's Mod page (P_KMOD): osc 2 (bright) over osc 1 (faint), two of osc 1's cycles, synced (starting again with
@@ -7535,7 +7627,7 @@ static void draw_knit_mod(void)
     const uint8_t *p = par_now(trk);
     int st = clampi((int)p[TP_X1] - 64, -24, 24), sync = p[TP_KSYNC] != 0, sw = p[TP_KSWEEP], cr = p[TP_KCROSS];
     int sub = p[TP_KSUB] % NKS;
-    uint32_t h = hash_u(hash_tag(0xA8u), (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)sync << 12 |
+    uint32_t h = hash_pair(0xA8u, (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)sync << 12 |
                                                     (uint32_t)sw << 13 | (uint32_t)cr << 20);
     float ratio = fm_exp2f((float)st * (1.0f / 12.0f)), top = ratio * fm_exp2f((float)sw * (1.0f / 12.0f));
     float cy = (float)MY(32), amp = (float)MY(20), sy = (float)MY(84), samp = (float)MY(10);
@@ -7565,7 +7657,7 @@ static void draw_knit_mod(void)
         e = s_cat(num_i(sw, s_cat(e, ", sweep +")), " st");
     if (cr)
         num_i((cr * 100 + 64) / 128, s_cat(e, ", cross "));
-    page_text(230, LY(56, 44), t, TX_FXS | INK_DIM | TX_RIGHT);
+    page_label(230, 56, 44, t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* rayon's Ops page (P_KMOD): its four operators as boxes, each with its ratio, the modulators (dim) above what they
@@ -7582,13 +7674,13 @@ static void draw_rayon_ops(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int ro = p[TP_ROPS] % NRO, fb = p[TP_RFB];
-    uint32_t h = hash_u(hash_tag(0xA9u), (uint32_t)trk | (uint32_t)ro << 4 | (uint32_t)p[TP_RRATIO] << 8 |
+    uint32_t h = hash_pair(0xA9u, (uint32_t)trk | (uint32_t)ro << 4 | (uint32_t)p[TP_RRATIO] << 8 |
                                                     (uint32_t)(fb > 0) << 16 | (uint32_t)p[TP_E2] << 20);
     int32_t bw = 40, bh = 16, rs = LY(20, 18), cs = LY(60, 44), ox = LY(50, 2), oy = LY(8, 6), bx[4], by[4];
     char rt[4][12], num[16], unit[6], cap[48];
     if (!begin_main(h))
         return;
-    s_cat(rt[0], "1");
+    s_chr(rt[0], '1');
     tp_text(TP_E2, p[TP_E2], EG_RAYON, num, unit);
     s_cat(rt[1], num);
     tp_text(TP_RRATIO, p[TP_RRATIO], EG_RAYON, num, unit);
@@ -7622,10 +7714,10 @@ static void draw_rayon_ops(void)
         if (off)
             continue;
         cv_round(bx[k], by[k], bw, bh, 3, car ? K_NOW : K_PANEL2);
-        text_c(bx[k] + bw / 2, by[k] + (bh - 12) / 2, &LFONT_XS, rt[k], car ? K_BG : K_DIM);
+        text_center_hint(bx[k] + bw / 2, by[k] + (bh - 12) / 2, rt[k], car ? K_BG : K_DIM);
     }
     s_cat(cap, ro == RO_OFF ? "ops 1 and 2 only" : ro == RO_STACK ? "3 and 4 modulate the pair" : "two pairs side by side");
-    page_text(230, LY(100, 2), cap, TX_FXS | INK_DIM | TX_RIGHT);
+    page_label(230, 100, 2, cap, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* tulle's Grain page (P_KMOD): a grain's window as its shape makes it (synth.c tl_win: its peak from the middle toward
@@ -7635,7 +7727,7 @@ static void draw_tulle_grain(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int sh = p[TP_KSYNC], rv = p[TP_KSWEEP];
-    uint32_t h = hash_u(hash_tag(0xAAu), (uint32_t)trk | (uint32_t)sh << 4 | (uint32_t)rv << 12);
+    uint32_t h = hash_pair(0xAAu, (uint32_t)trk | (uint32_t)sh << 4 | (uint32_t)rv << 12);
     float att = 0.5f - 0.47f * (float)sh / 127.0f, x0 = 30.0f, w = 180.0f, base = (float)MY(70), hh = (float)MY(56);
     pen_t pn = {0};
     char t[32];
@@ -7650,10 +7742,10 @@ static void draw_tulle_grain(void)
     {   /* ten grains as arrows: the backward ones by the knob's share */
         int back = (rv * 10 + 63) / 127;
         for (int k = 0; k < 10; k++)
-            text_c(36 + k * 18, LY(80, 49), &LFONT_XS, k < 10 - back ? ">" : "<", k < 10 - back ? K_DIM : K_NOW);
+            text_center_hint(36 + k * 18, LY(80, 49), k < 10 - back ? ">" : "<", k < 10 - back ? K_DIM : K_NOW);
     }
     s_cat(num_i((rv * 100 + 63) / 127, s_cat(t, sh < 20 ? "smooth, " : sh < 90 ? "sharp, " : "plucked, ")), "% reverse");
-    page_text(230, LY(100, 64), t, TX_FXS | INK_DIM | TX_RIGHT);
+    page_label(230, 100, 64, t, TX_FXS | INK_DIM | TX_RIGHT);
     main_blit();
 }
 /* acid's Sub page: its drive (TP_X1 amount, TP_X2 off / soft / rat; bass303.c drive_block) on two cycles of a sine,
@@ -7665,7 +7757,7 @@ static void draw_acid_x(void)
     int ty = p[TP_X2] % 3;
     float d = (float)p[TP_X1] / 127.0f, g = ty == 1 ? fm_exp2f(d * 24.0f * 0.166096405f) : 1.0f + d * 40.0f;
     float cy = (float)MY(54), amp = (float)MY(34), y[171], top = 0.0f;
-    uint32_t h = hash_u(hash_tag(0xA7u), (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)ty << 12 |
+    uint32_t h = hash_pair(0xA7u, (uint32_t)trk | (uint32_t)p[TP_X1] << 4 | (uint32_t)ty << 12 |
                                                     (uint32_t)p[TP_X3] << 16);
     pen_t a = {0}, b = {0};
     char t[32];
@@ -7694,15 +7786,15 @@ static void draw_acid_x(void)
         s_cat(t, "drive off");
     else
         num_i((int32_t)(d * 100.0f + 0.5f), s_cat(s_cat(s_cat(t, "drive "), ty == 1 ? "soft" : "rat"), " ")), s_cat(t + s_len(t), " %");
-    page_text(8, LY(100, 64), t, TX_FXS | INK_DIM);
-    page_text(230, LY(100, 64), "shaper sharpens the square", TX_FXS | INK_FAINT | TX_RIGHT);
+    page_label(8, 100, 64, t, TX_FXS | INK_DIM);
+    page_label(230, 100, 64, "shaper sharpens the square", TX_FXS | INK_FAINT | TX_RIGHT);
     main_blit();
 }
 /* the Sub page: the engine's second page of knobs (TP_X1..X4): knit's Levels (its layers), rayon's fall, acid's
  * drive */
 static void draw_sub(void)
 {
-    int eg = proj.trk[sel_trk()].par[TP_ENGINE];
+    int eg = selected_track()->par[TP_ENGINE];
     if (eg == EG_RAYON)
         draw_rayon_fall();
     else if (eg == EG_ACID)
@@ -7731,9 +7823,9 @@ static __attribute__((noinline)) void env_paint(const float *px, const float *py
 }
 static void draw_key_env(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *p = par_now(trk) + TP_DRUM(key, 0);
-    uint32_t h = hash_u(hash_tag(0xE8u), (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)p[DP_ATTACK] << 8 |
+    uint32_t h = hash_pair(0xE8u, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)p[DP_ATTACK] << 8 |
                                           (uint32_t)p[DP_HOLD] << 16 | (uint32_t)p[DP_DECAY] << 24);
     float x0 = 16.0f, w = 208.0f, hh = 84.0f, base = 16.0f + hh, x = x0, px[48], py[48];
     int n = 0, open = p[DP_DECAY] >= 127;
@@ -7768,7 +7860,7 @@ static void draw_key_env(void)
     }
     env_paint(px, py, n, base);
     s_cat(s_cat(t, DL_SOUND_NAME[key]), open ? ": amp env, its own length" : ": amp envelope");
-    text_fit(16, LY(16 + 84 + 3, MAIN_H - 15), F_CAP, t, 208, K_DIM);
+    page_fit(16, LY(16 + 84 + 3, MAIN_H - 15), t, 208, TX_FXS | INK_DIM);
     main_blit();
 }
 /* a filter's response in dB at x px from its cutoff (an octave every 22 px): a resonant two-pole section,
@@ -7824,10 +7916,10 @@ static int fenv_moves(const uint8_t *par, int key)
 /* the Filter env page on a kit: where the key's envelope takes its cutoff, up or down from the middle line, over time */
 static void draw_key_fenv(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *par = par_now(trk), *p = par + TP_DRUM(key, 0), *q = par + TP_DFE(key, 0);
     const int own = q[DFE_D] < 127, off = p[DP_FTYPE] % NDF == DF_OFF, amt = (int)p[DP_FENV] - 64, flat = !fenv_moves(par, key);
-    uint32_t h = hash_u(hash_tag(0xEAu), (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)q[DFE_A] << 8 | (uint32_t)q[DFE_D] << 16 |
+    uint32_t h = hash_pair(0xEAu, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)q[DFE_A] << 8 | (uint32_t)q[DFE_D] << 16 |
                                           (uint32_t)p[DP_FENV] << 24);
     float x0 = 16.0f, w = 208.0f, mid = 58.0f, hh = 40.0f * (float)amt / 64.0f, x = x0, px[48], py[48], a, hd, d;
     int n = 0;
@@ -7856,17 +7948,17 @@ static void draw_key_fenv(void)
         rect_dim(16, (int32_t)mid, 208, 2);
     s_cat(s_cat(t, DL_SOUND_NAME[key]), off ? ": no filter. Choose one on Filter" : !amt ? ": turn env up or down to sweep"
                                         : flat ? ": turn decay down to sweep" : amt > 0 ? ": opens the filter" : ": closes the filter");
-    text_fit(16, LY(16 + 84 + 3, MAIN_H - 15), F_CAP, t, 208, K_DIM);
+    page_fit(16, LY(16 + 84 + 3, MAIN_H - 15), t, 208, TX_FXS | INK_DIM);
     main_blit();
 }
 /* a drum key's own filter: its response at the cutoff (bright), at where the envelope takes the cutoff
  * (faint), the cutoff's mark; off: a flat line */
 static void draw_key_filter(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *p = par_now(trk) + TP_DRUM(key, 0);
     int ft = p[DP_FTYPE] % NDF;
-    uint32_t h = hash_u(hash_tag(0xF2u), (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)ft << 8 |
+    uint32_t h = hash_pair(0xF2u, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)ft << 8 |
                                           (uint32_t)p[DP_CUT] << 12 | (uint32_t)p[DP_RES] << 20);
     int32_t x0 = 16, y0 = 12, w = 208, hh = 84, fc = x0 + 10 + p[DP_CUT] * (w - 20) / 127;
     char t[48];
@@ -7900,7 +7992,7 @@ static void draw_env(int which)                      /* 0 the amp's, 1 the filte
     int trk = sel_trk(), filter = which == 1, b = which == 0 ? TP_A : filter ? TP_FA : TP_ME(which - 2, ME_A);
     const uint8_t *p = par_now(trk);
     char cap[40], num[12], unit[6];
-    uint32_t h = hash_u(hash_tag(0xE7u), (uint32_t)trk | (uint32_t)which << 4 | (uint32_t)p[b] << 8 |
+    uint32_t h = hash_pair(0xE7u, (uint32_t)trk | (uint32_t)which << 4 | (uint32_t)p[b] << 8 |
                                           (uint32_t)p[b + 1] << 16 | (uint32_t)p[b + 2] << 24);
     float x0 = 16.0f, y0 = 16.0f, w = 208.0f, hh = 84.0f, base = y0 + hh, x = x0, a, d, r, s;
     float px[64], py[64], dy;
@@ -8000,7 +8092,7 @@ static void draw_filter(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int ft = p[TP_FTYPE] % NFT, cut = p[TP_CUT], res = p[TP_RES], dyn = ft == FT_DYNAMIC;
-    uint32_t h = hash_u(hash_tag(0xF1u), (uint32_t)trk | (uint32_t)ft << 4 | (uint32_t)cut << 8 | (uint32_t)res << 16 |
+    uint32_t h = hash_pair(0xF1u, (uint32_t)trk | (uint32_t)ft << 4 | (uint32_t)cut << 8 | (uint32_t)res << 16 |
                                           (uint32_t)p[TP_KTRK] << 24);
     int32_t x0 = 16, y0 = 12, w = 208, hh = 84, fc = x0 + 10 + cut * (w - 20) / 127, py = -1, fm = fc;
     if (is_drum(trk) && ui.page == P_FILTER) {       /* a kit's Filter page: the key's own */
@@ -8102,7 +8194,7 @@ static void draw_slot(int pg)
                                                       * does or this note; where it is, small above it) */
         page_text(12, 62, "memory full, so it's silent", TX_XS | INK_TEXT);
     else if (ef != EF_REVERB)
-        page_text(12, LY(40, 62), ui_label(ABOUT, ef), TX_XS | INK_DIM);
+        page_label(12, 40, 62, ui_label(ABOUT, ef), TX_XS | INK_DIM);
     else {                                           /* "Reverb · hall": its type under its name */
         cv_round(12, 36 + FONT_B.h / 2, 4, 4, 2, K_DIM);
         page_text(20, 36, ui_label(RV_NAME, p[TP_SLOT[q][SL_X1]] % NRV), TX_B | INK_TEXT);
@@ -8252,9 +8344,9 @@ static void draw_slot(int pg)
 static void draw_sends(void)                         /* the instrument's two sends (a kit's: the key's), named with
                                                       * the effects on them */
 {
-    int trk = inst_trk(), key = ui.dsound % DL_NSOUND, drum = is_drum(trk);
+    int trk = inst_trk(), key = sel_dsound(), drum = is_drum(trk);
     const uint8_t *p = par_now(trk), *sv = drum ? p + TP_DRUM(key, DP_SEND1) : p + TP_SEND1;
-    uint32_t h = hash_u(hash_tag(0x5Eu), (uint32_t)trk | (uint32_t)sv[0] << 4 | (uint32_t)sv[1] << 12 |
+    uint32_t h = hash_pair(0x5Eu, (uint32_t)trk | (uint32_t)sv[0] << 4 | (uint32_t)sv[1] << 12 |
                                           (uint32_t)p[TP_LEVEL] << 28);
     char t[32];
     h = hash_u(h, (uint32_t)fx_ef(AUX_FX1) | (uint32_t)fx_ef(AUX_FX2) << 5 | (uint32_t)fx_mode(AUX_FX1) << 10 |
@@ -8334,7 +8426,7 @@ static void draw_lfo(void)
     int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     int lt = p[TP_LTYPE] % NLT, sh = p[TP_LX2];
-    uint32_t h = hash_u(hash_tag(0x1Fu), (uint32_t)trk | (uint32_t)lt << 4 | (uint32_t)p[TP_LAMT] << 8 |
+    uint32_t h = hash_pair(0x1Fu, (uint32_t)trk | (uint32_t)lt << 4 | (uint32_t)p[TP_LAMT] << 8 |
                                           (uint32_t)sh << 16 | (lt ? ui.frame / 2 : 0u) << 24);
     int32_t x0 = 16, y0 = 12, w = 208, hh = 84, cy = y0 + hh / 2, amp = 6 + p[TP_LAMT] * (hh / 2 - 8) / 127;
     uint32_t r = 12345u;
@@ -8385,12 +8477,18 @@ static void draw_lfo(void)
         page_text(x0, y0 + hh + 3, tp_name(tp_info_par(TP_LTYPE, p), lt), TX_XS | INK_DIM);
     main_blit();
 }
-#define BLACK_KEY(n) ((0x54Au >> ((n) % 12)) & 1)          /* C# D# F# G# A#: a black key's semitones */
+/* F3 .. G5 transposes by whole octaves. Draw the 16 naturals first, then
+ * the 11 accidentals. Before black key i, k-i white keys have been drawn.
+ * Share the physical key maps instead of building three x[27] arrays. */
+static int key_row_x(int black, int i, int k)
+{
+    return black ? 4 + 13 * (k - i) : 8 + 13 * i;
+}
 static void draw_players(void)
 {
     int trk = sel_trk(), pl = pl_type(trk);
     const player_t *pr = &seq.player[trk < NTRK ? trk : 0];
-    uint32_t h = hash_u(hash_tag(0x9Cu), (uint32_t)trk | (uint32_t)pl << 4 | (uint32_t)pr->nheld << 8 |
+    uint32_t h = hash_pair(0x9Cu, (uint32_t)trk | (uint32_t)pl << 4 | (uint32_t)pr->nheld << 8 |
                                           (uint32_t)pr->nchord << 12 | (uint32_t)pr->arp_note << 16 | (uint32_t)pr->chord[0] << 24);
     char t[64], *e;
     for (int i = 0; i < 16; i++)
@@ -8406,7 +8504,7 @@ static void draw_players(void)
     if (is_drum(trk)) {
         page_text(12, 4, "no player", TX_B | INK_DIM);
         page_text(12, 24, "kit keys play sounds, so no arp or strum", TX_FXS | INK_DIM);
-        cv_text(12, LY(48, 40), LY(&FONT_S, F_CAP), "press SELECT to reach WEAVE", K_DIM);
+        page_label(12, 48, 40, "press SELECT to reach WEAVE", TX_HINT | INK_DIM);
         main_blit();
         return;
     }
@@ -8425,30 +8523,27 @@ static void draw_players(void)
     }
     if (shown==notes || pl==PL_STRUM) {
         e=chord_name(shown,count,s_cat(t,"chord: "));
-        for (int i=0;i<count;i++) e=note_name(shown[i],i ? s_cat(e," ") : e);
+        for (int i=0;i<count;i++) e=note_name(shown[i],i ? s_chr(e, ' ') : e);
     } else {
         e=s_cat(t,"held: ");
         for (int i = 0; i < pr->nheld && i < 8; i++) {
             if (i)
-                e = s_cat(e, " ");
+                e = s_chr(e, ' ');
             e = note_name(pr->held[i], e);
         }
         if (!pr->nheld)
-            e = s_cat(e, "-");
+            e = s_chr(e, '-');
     }
     text_fit(12, LY(48, ty), LY(&FONT_S, &FONT_XS), t, 216, K_TEXT);
     {   /* the keys as they are under the hands (F3 .. G5 at this octave): down (held, or latched by hold) in the track's
          * ink, the notes the player sounds now bright, the strum's chord marked under its keys (large type: shorter) */
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = LY(64, ty + 21), wh = LY(44, MAIN_H - ty - 29), bh = LY(27, (MAIN_H - ty - 29) * 3 / 5), ww = 13;
+        int base = KEY_BASE + ui.oct * 12;
+        int32_t y0 = LY(64, ty + 21), wh = LY(44, MAIN_H - ty - 29), bh = LY(27, (MAIN_H - ty - 29) * 3 / 5);
         uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)                 /* the white keys first, then the black on top */
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), down = 0, snd = 0, ch = 0;
-                if (blk != pass)
-                    continue;
+        for (int blk = 0; blk < 2; blk++)
+            for (int j = 0; j < (blk ? 11 : 16); j++) {
+                int k = blk ? BLACK_K[j] : WHITE_K[j], x = key_row_x(blk, j, k);
+                int n = base + k, down = 0, snd = 0, ch = 0;
                 for (int i = 0; i < pr->nheld && i < 16; i++)
                     down |= pr->held[i] == n;
                 down |= n < 128 && (pr->phys[n >> 5] >> (n & 31) & 1u);
@@ -8458,13 +8553,13 @@ static void draw_players(void)
                 for (int i=0;i<count;i++) ch |= shown[i]==n;
                 uint16_t c = snd ? K_TEXT : down ? ink : blk ? K_BG : K_PANEL2;
                 if (blk) {
-                    cv_round(wx[k], y0, 9, bh, 2, c);
+                    cv_round(x, y0, 9, bh, 2, c);
                     if (!snd && !down)
-                        cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
+                        cv_frame(x, y0, 9, bh, 2, K_LINE, c);
                 } else
-                    cv_round(wx[k], y0, ww - 1, wh, 2, c);
+                    cv_round(x, y0, 12, wh, 2, c);
                 if (ch && pl == PL_STRUM)            /* the chord a key strums: a dot under each of its notes */
-                    cv_round(wx[k] + (blk ? 2 : 3), blk ? y0 + bh + 3 : y0 + wh + 3, 5, 4, 2, ink);
+                    cv_round(x + (blk ? 2 : 3), blk ? y0 + bh + 3 : y0 + wh + 3, 5, 4, 2, ink);
             }
         for (int i = 0; i < pr->nheld && i < 16; i++)    /* a held note off these keys (another octave): an arrow */
             if (pr->held[i] < base || pr->held[i] >= base + 27)
@@ -8488,65 +8583,70 @@ static int rand_in_scale(int t, int pc)
     }
     return (BRAIN_SCALE[seq.brain_scale % NBS] >> (((pc - seq.brain_key) % 12 + 12) % 12)) & 1u;
 }
+static uint32_t picker_hash(uint32_t h)
+{
+    for (int i = 0; i < NKEYS; i++)
+        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    return h;
+}
+static void picker_title(const char *t)
+{
+    page_text(12, 4, t, TX_B | INK_REC);
+    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
+}
+/* A chord selects exact notes. The random pool selects pitch classes and
+ * keeps a black outline even on selected keys. Both show physical presses. */
+static void picker_keys(int trk, const step_t *chord, uint16_t pool)
+{
+    int base = KEY_BASE + ui.oct * 12;
+    uint16_t ink = trk_ink(trk);
+    for (int blk = 0; blk < 2; blk++)
+        for (int j = 0; j < (blk ? 11 : 16); j++) {
+            int k = blk ? BLACK_K[j] : WHITE_K[j], x = key_row_x(blk, j, k);
+            int n = base + k, down = 0, on = 0;
+            if (chord) {
+                for (int i = 0; i < SN; i++)
+                    on |= chord->note[i] == n;
+            } else
+                on = (pool >> (n % 12)) & 1u;
+            for (int i = 0; i < NKEYS; i++)
+                down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
+            uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
+            if (blk) {
+                cv_round(x, 48, 9, 27, 2, c);
+                if (!down && (!chord || !on))
+                    cv_frame(x, 48, 9, 27, 2, K_LINE, c);
+            } else
+                cv_round(x, 48, 12, 44, 2, c);
+            if (!chord && rand_in_scale(trk, n % 12))
+                rect_fixed(x + (blk ? 2 : 3), 95, BOX_WH(5, 3), K_NOW);
+        }
+}
 /* the random pool picker (chord mode on a PL_RAND track): the keys toggle pitch classes of the current
  * pattern's pool; a dot under a key marks the notes the track's follow mode allows */
 static void draw_step_pool(void)
 {
     int trk = sel_trk(), pat = ui.chord_pat % NPATT;
     uint16_t pool = lane_pool_get(pats.lane, trk, pat);
-    uint32_t h = hash_u(hash_u(hash_tag(0xC4u),
+    uint32_t h = hash_u(hash_pair(0xC4u,
                                (uint32_t)trk | (uint32_t)pat << 4 | (uint32_t)ui.oct << 12), pool);
     char t[48], *e;
-    for (int i = 0; i < NKEYS; i++)
-        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    h = picker_hash(h);
     h = hash_u(hash_u(h, seq_chord(&seq)), (uint32_t)seq.brain_key | (uint32_t)seq.brain_scale << 8 |
                                                   (uint32_t)seq.brain_route << 16);
     if (!begin_main(h))
         return;
     num_s((uint32_t)pat + 1u, s_cat(t, "POOL P"));
-    page_text(12, 4, t, TX_B | INK_REC);
-    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
-    e = s_cat(t, "notes: ");
-    if (!pool)
-        e = s_cat(e, "all");
-    else {
-        int any = 0;
-        for (int i = 0; i < 12; i++)
-            if (pool >> i & 1u) {
-                if (any)
-                    e = s_cat(e, " ");
-                e = note_name(60 + i, e);
-                any = 1;
-            }
-    }
-    text_fit(12, 24, &FONT_S, t, 216, K_TEXT);
-    {
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = 48, wh = 44, bh = 27, ww = 13;
-        uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), on = 0, down = 0, sc = rand_in_scale(trk, n % 12);
-                if (blk != pass)
-                    continue;
-                on = (pool >> (n % 12)) & 1u;
-                for (int i = 0; i < NKEYS; i++)
-                    down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
-                {
-                    uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
-                    if (blk) {
-                        cv_round(wx[k], y0, 9, bh, 2, c);
-                        if (!down)
-                            cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
-                    } else
-                        cv_round(wx[k], y0, ww - 1, wh, 2, c);
-                    if (sc)                           /* a note the follow mode allows: a dot under its key */
-                        cv_rect(wx[k] + (blk ? 2 : 3), y0 + wh + 3, 5, 3, K_NOW);
-                }
-            }
-    }
+    picker_title(t);
+    /* Pool entries are pitch classes. A repeated octave number would
+     * push the last pitches off-screen when all twelve are selected. */
+    e=t;
+    if (!pool) s_cat(t,"notes: all");
+    for (int i=0;i<12;i++)
+        if (pool >> i & 1u)
+            e=s_cat(e==t ? e : s_chr(e,' '), NOTE_NAME[i]);
+    page_fit(12, 24, t, 216, TX_FXS | INK_TEXT);
+    picker_keys(trk, 0, pool);
     main_blit();
 }
 /* chord mode (a step held, SEQ tapped), on Steps: the keys are a keyboard (Players') writing the held step's chord
@@ -8565,19 +8665,17 @@ static void draw_step_chord(void)
         }
     s = ui.chord_bar * 16 + first;
     st = chord_step(trk, first);
-    h = hash_u(hash_tag(0xC2u), (uint32_t)trk | (uint32_t)s << 5 | (uint32_t)ui.oct << 13);
+    h = hash_pair(0xC2u, (uint32_t)trk | (uint32_t)s << 5 | (uint32_t)ui.oct << 13);
     char t[48], *e;
     uint8_t nt[SN];
     int any = 0;
     for (int i = 0; i < SN; i++)
         h = hash_u(h, st->note[i]);
-    for (int i = 0; i < NKEYS; i++)
-        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    h = picker_hash(h);
     if (!begin_main(h))
         return;
     num_s((uint32_t)s + 1u, s_cat(t, "STEP "));
-    page_text(12, 4, t, TX_B | INK_REC);
-    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
+    picker_title(t);
     for (int i = 0; i < SN; i++)
         if (st->note[i])
             nt[any++] = st->note[i];
@@ -8586,39 +8684,14 @@ static void draw_step_chord(void)
     for (int i = 0; i < SN; i++)
         if (st->note[i]) {
             if (any)
-                e = s_cat(e, " ");
+                e = s_chr(e, ' ');
             e = note_name(st->note[i], e);
             any = 1;
         }
     if (!any)
-        e = s_cat(e, "-");
-    text_fit(12, 24, &FONT_S, t, 216, K_TEXT);
-    {
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = 48, wh = 44, bh = 27, ww = 13;
-        uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), on = 0, down = 0;
-                if (blk != pass)
-                    continue;
-                for (int i = 0; i < SN; i++)
-                    on |= st->note[i] == n;
-                for (int i = 0; i < NKEYS; i++)
-                    down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
-                {
-                    uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
-                    if (blk) {
-                        cv_round(wx[k], y0, 9, bh, 2, c);
-                        if (!on && !down)
-                            cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
-                    } else
-                        cv_round(wx[k], y0, ww - 1, wh, 2, c);
-                }
-            }
-    }
+        e = s_chr(e, '-');
+    page_fit(12, 24, t, 216, TX_S | INK_TEXT);
+    picker_keys(trk, st, 0);
     main_blit();
 }
 /* the Mix page: a strip a track, its meter (after the fader, eng_peak) and its fader on one scale in dB, +6 at the
@@ -8655,7 +8728,7 @@ static void draw_mix(void)
                                                                               * throws make no sound: none) */
     uint32_t now = plat_ms(), dt = now - m_last;
     int sel = sel_trk();
-    uint32_t h = hash_u(hash_u(hash_tag(0x3Cu), (uint32_t)sel | (uint32_t)seq.mute << 4), ui.solo | (uint32_t)ui.solo_lat << 16);
+    uint32_t h = hash_u(hash_pair(0x3Cu, (uint32_t)sel | (uint32_t)seq.mute << 4), ui.solo | (uint32_t)ui.solo_lat << 16);
     for (int t = 0; t < NTRK; t++)               /* (the mixer's mutes) */
         h = hash_u(h, proj.mixm[t]);
     float fall = (float)(dt > 1000u ? 1000u : dt) * 0.024f;
@@ -8698,17 +8771,17 @@ static void draw_mix(void)
             const uint16_t c = out ? K_FAINT : t == sel ? K_TEXT : K_DIM;
             const int32_t gx = x + 7 - 5, gy = 98;      /* (10 wide: the cone 4, a gap, the cross 5; 7 tall, on the
                                                          * digits' middle: their caps 97 .. 105) */
-            cv_rect(gx, gy + 2, 2, 3, c);
-            cv_rect(gx + 2, gy + 1, 1, 5, c);
-            cv_rect(gx + 3, gy, 1, 7, c);
+            rect_fixed(gx, gy + 2, BOX_WH(2, 3), c);
+            rect_fixed(gx + 2, gy + 1, BOX_WH(1, 5), c);
+            rect_fixed(gx + 3, gy, BOX_WH(1, 7), c);
             for (int i = 0; i < 5; i++) {
-                cv_rect(gx + 5 + i, gy + 1 + i, 1, 1, c);
-                cv_rect(gx + 9 - i, gy + 1 + i, 1, 1, c);
+                rect_fixed(gx + 5 + i, gy + 1 + i, BOX_WH(1, 1), c);
+                rect_fixed(gx + 9 - i, gy + 1 + i, BOX_WH(1, 1), c);
             }
         } else if (t < NTRK && proj.mixm[t] == MIX_WET)
-            text_c(x + 7, 94, &FONT_XS, "W", trk_ink(t));
+            text_center_xs(x + 7, 94, "W", trk_ink(t));
         else
-            text_c(x + 7, 94, &FONT_XS, ui_label(SHORT_NM, t), t == sel ? K_TEXT : muted || !sound ? K_FAINT : K_DIM);
+            text_center_xs(x + 7, 94, ui_label(SHORT_NM, t), t == sel ? K_TEXT : muted || !sound ? K_FAINT : K_DIM);
         if (muted)                               /* the scene's (note) mute: a dim row and a bar */
             rect_faint(x + 2, 104, 10, 2);
         if (t == sel)
@@ -8724,9 +8797,9 @@ static void draw_mix(void)
         if (lv > 0)
             cv_round(x + 3, y0 - lv, 8, lv, 2, ink);
         if (pk > 1)
-            cv_rect(x + 3, y0 - pk, 8, 1, ink);
+            rect_fixed(x + 3, y0 - pk, BOX_WH(8, 1), ink);
         cv_round(x - 1, y0 - fy - 2, 16, 4, 1, amute ? K_FAINT : t == sel ? K_SEL : K_DIM);   /* the fader (dim: muted) */
-        cv_rect(x + 1, y0 - fy, 12, 1, K_BG);
+        rect_fixed(x + 1, y0 - fy, BOX_WH(12, 1), K_BG);
     }
     if (ui.solo)
         text_r(236, 104, &FONT_XS, ui.solo_lat ? "SOLO" : "solo", ui.solo_lat ? K_SEL : K_TEXT);
@@ -8737,7 +8810,7 @@ static void draw_master(void)
     int pg = ui.page == P_MASTER ? 0 : 2;
     uint8_t ms[NMS];
     const uint8_t *m = mod_shown(MODT_MST, proj.master, ms, NMS);   /* (MOD VIEW: as the MOD lanes play them) */
-    uint32_t h = hash_u(hash_tag(0x3Au), (uint32_t)pg);
+    uint32_t h = hash_pair(0x3Au, (uint32_t)pg);
     int32_t x0 = 16, y0 = 12, w = 208, hh = 84, cy = y0 + hh / 2;
     int pv = pg == 2 ? (int)(eng_pump_db * (float)(hh - 10) / 24.0f)   /* the pump's duck, now (pixels) */
                      : (int)(eng_clip * (float)(hh - 10));   /* how deep CLIP is clipping, now (its ceiling: all) */
@@ -8791,7 +8864,7 @@ static void draw_mfilt(void)
     static const char *const NM[3] = {"drums", "melodic", "mix"};
     uint8_t ms[NMS];
     const uint8_t *m = mod_shown(MODT_MST, proj.master, ms, NMS);   /* (MOD VIEW: as the MOD lanes play them) */
-    uint32_t h = hash_u(hash_tag(0x3Bu), (uint32_t)m[MS_DFILT] | (uint32_t)m[MS_MELF] << 8 |
+    uint32_t h = hash_pair(0x3Bu, (uint32_t)m[MS_DFILT] | (uint32_t)m[MS_MELF] << 8 |
                                                      (uint32_t)m[MS_MFILT] << 16 | (uint32_t)m[MS_FRES] << 24);
     const int32_t x0 = 16, w = 208, y0 = LARGE ? 2 : 10, gap = 4;
     const int32_t ph = (MAIN_H - y0 - 2 * gap - 6) / 3 < 30 ? (MAIN_H - y0 - 2 * gap - 6) / 3 : 30;
@@ -8833,7 +8906,7 @@ static void draw_glfo(void)
 {
     const uint8_t *g = proj.trk[AUX_BRAIN].par;
     int sh = g[TP_LTYPE] % (NGS + 1), now = (int)(engine_glfo_now() * (float)LY(24, 18)), route = (int)glfo_route();
-    uint32_t h = hash_u(hash_tag(0x6F0u), (uint32_t)sh | (uint32_t)route << 4 | (uint32_t)g[TP_LDEST] << 12 |
+    uint32_t h = hash_pair(0x6F0u, (uint32_t)sh | (uint32_t)route << 4 | (uint32_t)g[TP_LDEST] << 12 |
                                            (uint32_t)(now + 32) << 16 | (uint32_t)g[TP_LAMT] << 24);
     h = hash_u(h, g[TP_P1] | (uint32_t)proj.tempo_x10 << 8);
     if (sh - 1 == GS_PUMP)                       /* (its record scrolls) */
@@ -8845,7 +8918,7 @@ static void draw_glfo(void)
         return;
     if (!sh) {
         page_text(120, 24 - up / 2, "the shared LFO is off", TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, 50 - up / 2, LY(&FONT_S, F_CAP), "turn KNOB 1 to choose a shape", K_DIM);
+        page_text(120, 50 - up / 2, "turn KNOB 1 to choose a shape", TX_HINT | INK_DIM | TX_CENTER);
     } else if (sh - 1 == GS_PUMP) {              /* a pump: a record of its duck, scrolling (duck_trace) */
         duck_trace(NTRK, -engine_glfo_now(), x0, cy - (24 - up / 4), w, (24 - up / 4) * 2);
         s_cat(t, "ducks the volume");
@@ -8883,7 +8956,7 @@ static void draw_glfo(void)
     for (int i = 0; i < NTRK; i++) {             /* the tracks it moves: black keys 1-8 */
         int32_t x = 16 + i * 26, on = route >> i & 1;
         cv_round(x, 90 - up, 22, 16, 4, on ? trk_ink(i) : K_PANEL);
-        text_c(x + 11, 92 - up, F_CAP, TRACK_NAME[i], on ? K_BG : K_DIM);
+        text_center_hint(x + 11, 92 - up, TRACK_NAME[i], on ? K_BG : K_DIM);
     }
     main_blit();
 }
@@ -8954,7 +9027,7 @@ static void draw_status(void)
     e = num_s(cpu, t);
     e = s_cat(e, "%, peak ");
     e = num_s(peak, e);
-    s_cat(e, "%");
+    s_chr(e, '%');
     setup_row(LY(2, 1), "audio load", t);
     e = num_s((uint32_t)eng_voices, t);
     e = s_cat(e, " of ");
@@ -8993,7 +9066,7 @@ static void draw_rec_strip(void)
     if (!ui.rec_armed || playing() || !is_seqt(trk) || lst.open || ui.page < P_ENGINE || ui.page > P_PLAYERS3)
         return;
     tp = tpat(trk);
-    h = hash_u(hash_tag(0x55u), (uint32_t)ui.cursor | (uint32_t)trk << 8);
+    h = hash_pair(0x55u, (uint32_t)ui.cursor | (uint32_t)trk << 8);
     for (int i = 0; i < 16; i++)
         h = hash_u(h, !step_empty(ui_step(tp, b * 16 + i)));
     if (h == ui.sig[5])
@@ -9014,7 +9087,7 @@ static void ink_follow(void)                         /* another track: its ink, 
 {
     int trk = sel_trk();
     const bands_t *b = &BANDS[!loom_type(large_type()) ? 0     /* (gfx_loom.c) */
-                              : steps_page(ui.page) && is_seqt(trk) && trk != AUX_WEAVE ? 2 : 1];
+                              : on_steps() && is_seqt(trk) && trk != AUX_WEAVE ? 2 : 1];
     theme = THEME_OF_PROJ();
     if (k_th == theme && k_now == trk_ink(trk) && band == b)
         return;
@@ -9055,7 +9128,7 @@ static void weave_row(int32_t y, const char *label, uint16_t lc, const tpat_t *p
 static void draw_weave(void)
 {
     int trk = sel_trk(), f = wv_from(trk), r = wv_rule(trk);
-    uint32_t h = hash_u(hash_tag(0x57u), (uint32_t)trk | (uint32_t)f << 4 | (uint32_t)wv_pat(trk) << 8 |
+    uint32_t h = hash_pair(0x57u, (uint32_t)trk | (uint32_t)f << 4 | (uint32_t)wv_pat(trk) << 8 |
                                           (uint32_t)r << 12 | (uint32_t)cur_pat(trk) << 16 |
                                           (uint32_t)((seq.wv_live | seq.wv_rec) >> trk & 1u) << 24 |
                                           (uint32_t)wv_cued(trk) << 25 | (uint32_t)ui.bar << 26);
@@ -9092,7 +9165,7 @@ static void draw_weave(void)
         /* (large type: the rows 12 apart in the shorter band, the status line under them) */
         weave_row(LY(44, 20), an, K_DIM, a, a, b, ka, kb, r, ca, cb, bar);
         weave_row(LY(58, 33), bn, K_DIM, b, a, b, ka, kb, r, ca, cb, bar);
-        cv_rect(54, LY(73, 46), 175, 1, K_LINE);
+        rect_fixed(54, LY(73, 46), BOX_WH(175, 1), K_LINE);
         weave_row(LY(77, 49), "plays", K_TEXT, 0, a, b, ka, kb, r, ca, cb, bar);
         if (nb > 1) {                                /* more than a bar: which one, OCT for the others */
             char bt[16];
@@ -9113,7 +9186,7 @@ static void draw_weave(void)
 static void draw_weave_play(void)
 {
     uint32_t on = (uint32_t)(seq.wv_live | seq.wv_rec | seq.wv_always);
-    uint32_t h = hash_u(hash_tag(0x5Au), on | (uint32_t)proj.trk[AUX_WEAVE].par[TP_E1] << 16);
+    uint32_t h = hash_pair(0x5Au, on | (uint32_t)proj.trk[AUX_WEAVE].par[TP_E1] << 16);
     int any = 0;
     for (int t = 0; t < NSEQT; t++)
         h = hash_u(h, (uint32_t)wv_from(t) | (uint32_t)wv_pat(t) << 8 | (uint32_t)wv_rule(t) << 12);
@@ -9131,17 +9204,16 @@ static void draw_weave_play(void)
             if (t == f - 1)
                 num_s((uint32_t)wv_pat(t) + 1u, s_cat(wt, "+P"));
             else
-                trk_pat(s_cat(wt, "+"), f - 1, wv_pat(t));
-            text_c(x + 21, LY(y + 18, y + 17), F_CAP, wt, lit ? K_BG : K_DIM);
+                trk_pat(s_chr(wt, '+'), f - 1, wv_pat(t));
+            text_center_hint(x + 21, LY(y + 18, y + 17), wt, lit ? K_BG : K_DIM);
             if (!LARGE)
-                text_c(x + 21, y + 29, &FONT_XS, ui_label(WEAVE_NAME, wv_rule(t)), lit ? K_BG : K_DIM);
+                text_center_xs(x + 21, y + 29, ui_label(WEAVE_NAME, wv_rule(t)), lit ? K_BG : K_DIM);
             any = 1;
         } else
             page_text(x + 21, LY(y + 22, y + 16), "-", TX_FXS | INK_FAINT | TX_CENTER);
     }
-    cv_text(8, LY(99, 66), F_CAP, !any ? "no weaves yet. Add one from a track's ARP"
-                             : proj.trk[AUX_WEAVE].par[TP_E1] ? "tap a key to weave, again to stop" : "hold a key to weave its track",
-            K_DIM);
+    page_label(8, 99, 66, !any ? "no weaves yet. Add one from a track's ARP"
+                             : proj.trk[AUX_WEAVE].par[TP_E1] ? "tap a key to weave, again to stop" : "hold a key to weave its track", TX_FXS | INK_DIM);
     main_blit();
 }
 /* the MOD page: the lane picked as it plays over the pattern's steps (a glide's line, a step's stairs; its values dots,
@@ -9219,7 +9291,7 @@ static void draw_mod(void)
     const lane_t *L = l >= 0 ? &pats.lane[l] : 0;
     const int tg = L ? lane_mod_tgt(L) : 0, v0 = L ? mod_val(tg, L->param) : 0;
     const int32_t gx = 8, gw = 224, gy = LY(20, 18), fy = MAIN_H - F_CAP->h - 1, gh = fy - gy - 7;
-    uint32_t h = hash_u(hash_tag(0x4Du), (uint32_t)pt | (uint32_t)(l + 1) << 4 | (uint32_t)len << 12 |
+    uint32_t h = hash_pair(0x4Du, (uint32_t)pt | (uint32_t)(l + 1) << 4 | (uint32_t)len << 12 |
                                           (uint32_t)(pos + 1) << 20 | (uint32_t)ui.bar << 28);
     int16_t cv[MOD_STEPS];
     uint8_t mv[MOD_STEPS];                           /* (the lane's values, its pages' lanes together) */
@@ -9236,17 +9308,17 @@ static void draw_mod(void)
         return;
     if (mod_none()) {                                /* the scene plays none: what to do */
         text_c(120, LY(34, 16), LY(&FONT_B, &LFONT_S), LARGE ? "No MOD pattern here" : "No MOD pattern in this scene", K_TEXT);
-        text_c(120, LY(58, 44), LY(&FONT_S, F_CAP), "Turn KNOB 1 to choose one", K_DIM);
-        text_c(120, LY(74, 60), LY(&FONT_S, F_CAP), "for this scene", K_DIM);
+        page_label(120, 58, 44, "Turn KNOB 1 to choose one", TX_HINT | INK_DIM | TX_CENTER);
+        page_label(120, 74, 60, "for this scene", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
     if (!L) {
         num_s((uint32_t)pt + 1u, s_cat(t, "No lanes on P"));
-        page_text(120, LY(34, 16), t, TX_B | INK_TEXT | TX_CENTER);
-        text_c(120, LY(58, 44), LY(&FONT_S, F_CAP), ui.mod_learn ? "Turn the knob you want to move" : "Press SEL to add one", K_DIM);
+        page_label(120, 34, 16, t, TX_B | INK_TEXT | TX_CENTER);
+        page_label(120, 58, 44, ui.mod_learn ? "Turn the knob you want to move" : "Press SEL to add one", TX_HINT | INK_DIM | TX_CENTER);
         if (!ui.mod_learn)
-            text_c(120, LY(74, 60), LY(&FONT_S, F_CAP), "or learn one from a knob", K_DIM);
+            page_label(120, 74, 60, "or learn one from a knob", TX_HINT | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -9256,13 +9328,13 @@ static void draw_mod(void)
         mod_tgt_name(tg, L->param, t);
         cv_text(gx, 0, LY(&FONT_S, &LFONT_S), t, ink);
         e = num_s((uint32_t)ui.mod_lane % NMODL + 1u, t);
-        e = s_cat(s_cat(s_cat(num_s((uint32_t)n, s_cat(e, "/")), " "), ui_label(LANE_SHAPE_NAME, lane_shape(L))), ", ");
+        e = s_cat(s_cat(s_cat(number_tag(e, '/', (uint32_t)n), " "), ui_label(LANE_SHAPE_NAME, lane_shape(L))), ", ");
         mod_len_text(len * six, e);
-        page_text(gx + gw, LY(2, 0), t, TX_FXS | INK_DIM | TX_RIGHT);
+        page_label(gx + gw, 2, 0, t, TX_FXS | INK_DIM | TX_RIGHT);
     }
     mod_grid(len, six, gx, gw, gy, gh);
     if (len > 16) {                                  /* the keys' 16 steps: a bar under the curve */
-        int b0 = ui.bar * 16 < len ? ui.bar * 16 : 0, b1 = b0 + 16 < len ? b0 + 16 : len;
+        int b0 = step_shown(0) < len ? step_shown(0) : 0, b1 = b0 + 16 < len ? b0 + 16 : len;
         rect_dim(gx + gw * b0 / len, gy + gh + 5, gw * b1 / len - gw * b0 / len, 2);
     }
     mod_curve(L, mv, len, v0, cv);
@@ -9329,7 +9401,7 @@ static void draw_mod(void)
 }
 static int seq_help_context(int trk)
 {
-    return steps_page(ui.page) && (trk < NTRK || trk == AUX_BRAIN) &&
+    return on_steps() && (trk < NTRK || trk == AUX_BRAIN) &&
            !ui.held && !ui.keys && !ui.chordmode && !ui.ask && !lst.open;
 }
 static int seq_help_visible(int trk)
@@ -9340,14 +9412,14 @@ static int seq_help_visible(int trk)
 static void draw_seq_help(int trk)
 {
     if (!begin_main(hash_tag(0x53455148u ^ ((unsigned)trk << 8) ^ seq_live))) return;
-    cv_text(8, 0, &LFONT_B, trk == AUX_BRAIN ? "Conductor shortcuts" :
-            is_drum(trk) ? "Drum shortcuts" : "Keys shortcuts", K_NOW);
-    cv_text(8, 21, &LFONT_XS, seq_live ? "SEQ: steps" :
-            is_drum(trk) ? "SEQ twice: pads" : trk == AUX_BRAIN ? "SEQ twice: keys" : "SEQ play / write    2x roll", K_TEXT);
-    cv_text(8, 38, &LFONT_XS, is_drum(trk) ? "BLACK drum" :
-            trk == AUX_BRAIN ? "KEYS roots" : "KEYS notes", K_TEXT);
-    cv_text(8, 55, &LFONT_XS, trk < NTRK && !is_drum(trk) ? "SEQ + OCT: transpose" :
-            "OCT bar", K_TEXT);
+    page_text(8, 0, trk == AUX_BRAIN ? "Conductor shortcuts" :
+            is_drum(trk) ? "Drum shortcuts" : "Keys shortcuts", TX_FB | INK_NOW);
+    page_text(8, 21, seq_live ? "SEQ: steps" :
+            is_drum(trk) ? "SEQ twice: pads" : trk == AUX_BRAIN ? "SEQ twice: keys" : "SEQ play / write    2x roll", TX_FXS | INK_TEXT);
+    page_text(8, 38, is_drum(trk) ? "BLACK drum" :
+            trk == AUX_BRAIN ? "KEYS roots" : "KEYS notes", TX_FXS | INK_TEXT);
+    page_text(8, 55, trk < NTRK && !is_drum(trk) ? "SEQ + OCT: transpose" :
+            "OCT bar", TX_FXS | INK_TEXT);
     page_text(8, 72, seq_live ? "Both OCT follow" : "SELECT Steps / Feel", TX_FXS | INK_TEXT);
     main_blit();
 }
@@ -9390,7 +9462,7 @@ static void draw_main(int trk)
             if (i<learn.n) {
                 char name[12];
                 note_name(learn.notes[i],name);
-                text_c(x+27,y+3,&LFONT_XS,name,CAP_BLACK);
+                text_center_hint(x+27, y+3, name, CAP_BLACK);
             }
         }
         page_text(120, 101, "SELECT shape", TX_FXS | INK_DIM | TX_CENTER);
@@ -9400,7 +9472,7 @@ static void draw_main(int trk)
     if (ui.ask) {
         if (ui.ask_yes==quick_apply) { quick_draw(); return; }
         if (begin_main(hash_s(hash_tag(0x41534b), ui.ask_q))) {
-            text_fit(10, 28, &FONT_B, ui.ask_q, 220, K_TEXT);
+            page_fit(10, 28, ui.ask_q, 220, TX_B | INK_TEXT);
             page_text(120, 66, "SEL yes   HOME no", TX_B | INK_NOW | TX_CENTER);
             main_blit();
         }

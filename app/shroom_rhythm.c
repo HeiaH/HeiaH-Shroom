@@ -116,7 +116,7 @@ static void rhythm_make(rh_plan_t *hear)
     }
     const tpat_t *kit=0;
     if (r==RH_FIGURE) {
-        if (is_drum(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE) { say_no("FIGURE","use melody"); return; }
+        if (is_drum(t) || ui_engine(t)==EG_SLICE) { say_no("FIGURE","use melody"); return; }
     } else if (r>=RH_KICK) {
         if (!t || is_drum(t) || !is_drum(0) || pat_none(0) || cued_pat(0)!=cur_pat(0)) {
             say_no("NEED T1 KIT","select bass"); return;
@@ -239,7 +239,7 @@ static void rhythm_make(rh_plan_t *hear)
     undo_run(U_RHYTHM,t,cur_scene(),cur_pat(t),0);
     pattern_pick(t,to);
     char name[8];
-    num_s((uint32_t)to+1,s_cat(name,"P"));
+    number_tag(name, 'P', (uint32_t)to+1);
     say(ui_label(rh_names, r),name);
 }
 
@@ -250,7 +250,7 @@ _Static_assert(NTRK==8 && PAT_STEPS>=32*NTRK && PAGE_STEPS>=32, "groove bank");
 enum { GV_NONE, GV_BASS, GV_STAB, GV_CALL, GV_REPLY };
 static int groove_part(int t)
 {
-    if (is_drum(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE) return GV_NONE;
+    if (is_drum(t) || ui_engine(t)==EG_SLICE) return GV_NONE;
     int role=role_at(t);
     if (role==ROLE_BASS) return GV_BASS;
     if (pl_type(t)==PL_ARP || role==ROLE_KEYS) return GV_REPLY;
@@ -402,7 +402,7 @@ static void groove_plan(rh_plan_t *g, int r)
 static void melody_plan(rh_plan_t *g, int t, int r)
 {
     if (t<0 || t>=NTRK || pat_none(t) || is_drum(t) ||
-        proj.trk[t].par[TP_ENGINE]==EG_SLICE || pl_type(t)!=PL_OFF) {
+        ui_engine(t)==EG_SLICE || pl_type(t)!=PL_OFF) {
         say_no("MELODY","use notes / ARP off"); return;
     }
     const tpat_t *src=tpat(t);

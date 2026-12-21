@@ -7,6 +7,18 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.63 · Navigation und Shortcuts · DC3DA547
+
+- [HOME + W16](docs/navigation/063/README.md) spielt das ausgewählte lokale Instrument in Harmony und Band. Spur und Ton sind sichtbar. In der Spielfunktion belegen die weißen und schwarzen Tasten weder Steps noch Akkordplätze. HOME + W1 führt bis in die ursprüngliche SEL-Zeile zurück.
+- Die Wiederholung eines Sprungs funktioniert auch bei offener Zielliste. Live trennt die Aktualisierung der Audio-Parameter vom UI und prüft das vorgemerkte Ziel. W14 und W15 geben unter HOME bei fehlender Aktion einen Hinweis. Im Random-Pool passen alle zwölf Tonklassen in die Anzeige.
+- Standard `aa71b53` · `FM-1_10000463` · Flash frei 11.504 → 10.224 B, SRAM frei 11.120 → 11.024 B. Host und Web geprüft. Privater Testbuild, FM-1 offen, m-card nicht gebaut.
+
+## 0.4.62 · Platzsparender UI-Code · 1584A825
+
+- Standard `FM-1_10000462`, [d4724d0](https://github.com/HeiaH/HeiaH-Shroom/commit/d4724d0). [Vergleich und Prüfungen](docs/flash/062/README.md). Privater Testbuild, FM-1-Test und m-card offen.
+- Wiederkehrende Zeichenbefehle, Tastenpositionen, Beschriftungen und Abfragen der aktiven Spur werden gemeinsam genutzt. Keine Änderung der Gesten oder des Projektformats.
+- Standard frei in Byte. Flash 8.780 → 11.504, SRAM 11.120 → 11.120. Keine neue Verlagerung ins RAM. Die bekannte Kürzung sehr langer Notenlisten im Random-Pool besteht fort.
+
 ## 0.4.61 · Live-Aufbau und DROP · 5C484E75
 
 - Standard `FM-1_10000461`, [e38e59d](https://github.com/HeiaH/HeiaH-Shroom/commit/e38e59d). [Anleitung und Messwerte](docs/live/061/README.md). Privater Testbuild, FM-1-Test offen. Keine m-card-Freigabe.

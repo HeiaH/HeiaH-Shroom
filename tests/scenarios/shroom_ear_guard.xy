@@ -1,0 +1,63 @@
+# HOME + W16 in Harmony on a kit is inert. A tonal WRITE track can play without editing.
+wait 380
+projnew
+press HOME
+tapkey w1
+release HOME
+press HOME
+tapkey w15
+release HOME
+expect eartrack 0
+expect drumhits 0
+press HOME
+tapkey b2
+release HOME
+wait 410
+expect trk 3
+tap SEQ
+wait 500
+expect gridplay 0
+press HOME
+tapkey w15
+release HOME
+expect eartrack 0
+expect nsteps 3 0
+press HOME
+tapkey w1
+release HOME
+expect page Harmony
+tapkey w1
+wait 100
+expect hdraft 0
+press HOME
+tapkey w15
+release HOME
+expect eartrack 3
+# SEL may not append a previous degree to the scene when the keys play.
+tap SEL
+expect hdraft 0
+key w15 down
+wait 80
+expect held3 1
+key w15 up
+wait 80
+expect held3 0
+expect eartrack 3
+key w1 down
+wait 80
+press HOME
+tapkey w15
+release HOME
+wait 90
+expect eartrack 0
+expect held3 0
+key w1 up
+expect hdraft 0
+expect keysheld 0
+expect tkmiss 0
+press HOME
+tapkey w0
+release HOME
+expect trk 3
+expect gridplay 0
+expect nsteps 3 0

@@ -1,0 +1,3 @@
+target,source,build_id,image,flash_free,flash_over_8192,sram_free,sram_over_8192,text,compressed_boot,raw_data,raw_bss,undo
+0.4.62,d4724d0,1584A825,586444,11504,3312,11120,2928,570488,15956,18256,81932,2812
+0.4.63,aa71b53,DC3DA547,587724,10224,2032,11024,2832,571784,15940,18256,82028,2812

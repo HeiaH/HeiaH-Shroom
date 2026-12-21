@@ -834,7 +834,7 @@ static struct {
     int16_t sent[LIVE_DESTS];
     int row, target, back, entered;
     volatile uint8_t armed, done, dirty, writing;
-    uint8_t stop_id, applied, weave;
+    uint8_t stop_id, applied, weave, refresh; /* refresh is owned only by audio */
     int16_t prev[LIVE_TENSION];
     uint32_t keys, native, start;
     uint8_t level[4], from[4];
@@ -1178,6 +1178,33 @@ static void midi_in(uint32_t pkt, uint32_t src)   /* src: the port it came from 
     }
 }
 
+/* Local monitor for the Harmony and Band pages. One slot per physical
+ * key, outside the sequencer, player, MIDI and command FIFOs. A later
+ * release always replaces its request, even if a queue is full. Only
+ * audio touches sounding[]. A 16-bit request is one aligned store. */
+static struct {
+    volatile uint16_t want[NKEYS];
+    uint16_t sounding[NKEYS];
+    volatile uint8_t change;
+    uint8_t track, stop;
+    uint32_t keys;
+} ear;
+static void ear_audio(void)
+{
+    if (!ear.change) return;
+    ear.change=0;
+    for (int k=0;k<NKEYS;k++) {
+        unsigned next=ear.want[k], old=ear.sounding[k];
+        if (next==old) continue;
+        /* Separate from 0x500 preview, 0x600 bass and 0x700 harmony.
+         * The tag follows the finger even if OCT changes its pitch. */
+        unsigned tag=0x800u+k;
+        if (old) s_note_off(0,(old>>8)-1,tag);
+        if (next) s_note_on(0,(next>>8)-1,next&127,100,0,tag);
+        ear.sounding[k]=(uint16_t)next;
+    }
+}
+
 /* ---------------------------------------------------------------- render --- */
 static void drain(void)
 {
@@ -1185,7 +1212,7 @@ static void drain(void)
     while (r != cq_w) {
         uint32_t c = cq[r % CQ], type = c >> 28, a = (c >> 20) & 0xFFu, b = (c >> 12) & 0xFFu, v = c & 0xFFFu;
         r++;
-        if (live.applied && (type==C_PARAM || type==C_ALL || type==C_MASTER)) live.dirty=2;
+        if (live.applied && (type==C_PARAM || type==C_ALL || type==C_MASTER)) live.refresh=1;
         switch (type) {
         case C_PARAM: {
             int p=(int)(b | (v >> 8 & 1u) << 8);
@@ -1235,8 +1262,9 @@ static void drain(void)
         }
     }
     cq_r = r;
+    ear_audio();
     if (live.entered && live.stop_id!=seq.stop_id) live_audio(1);
-    else if (live.dirty && !live.writing) live_audio(0);
+    else if ((live.dirty || live.refresh) && !live.writing) live_audio(0);
 }
 /* MIDI in on time (miditime.h): USB's and the jack's messages wait for their frame, a block after they came in;
  * Bluetooth's play now (no time of their own: the radio bunches them), and the CCs (the main loop's, whenever it looks), but

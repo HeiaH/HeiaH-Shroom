@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
+/* The held note uses its octave at key-down. The Band keyboard above
+ * remains the actual band voicing. */
+static const char *ear_note(char *s)
+{
+    if (!ear.keys) return "KEYS play";
+    note_name(ear.want[__builtin_ctz(ear.keys)]&127,s);
+    return s;
+}
 static void harmony_name(char *text, uint8_t v)
 {
     s_cat(s_cat(text,NOTE_NAME[v & 15]),ui_label(hm_suffix, v >> 4));
@@ -7,7 +15,7 @@ static void draw_live(void)
 {
     hm_block_t b=live_key();
     unsigned active=seq.hm.live, cue=seq.hm.cue, held=seq.hm.held_chord;
-    if (!begin_main(hash_u(hash_tag(0x4c4800u),b.move | b.root<<6 | active<<10 | cue<<14 | held<<18))) return;
+    if (!begin_main(hash_pair(0x4c4800u,b.move | b.root<<6 | active<<10 | cue<<14 | held<<18))) return;
     char t[32];
     s_cat(s_cat(s_cat(t,"LIVE   "),NOTE_NAME[b.root]),hm_moves[b.move].minor?"m":"");
     text_fit(4,0,&FONT_B,t,95,cap_ink[0]);
@@ -21,11 +29,11 @@ static void draw_live(void)
         harmony_name(t,i==active ? held : hm_chord(b,0));
         if (i==8) s_cat(t+s_len(t)," 8va");
         cv_round(x+1,y,58,LARGE?19:25,3,i==active?cap_ink[2]:K_PANEL);
-        text_c(x+30,y+(LARGE?0:4),&FONT_B,t,i==active?CAP_BLACK:K_TEXT);
-        if (i==cue || (cue==9 && i==active)) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[1]);
+        text_center_b(x+30, y+(LARGE?0:4), t, i==active?CAP_BLACK:K_TEXT);
+        if (i==cue || (cue==9 && i==active)) rect_fixed(x+6, y+(LARGE?16:21), BOX_WH(48, 2), cap_ink[1]);
     }
-    text_c(120,LARGE?63:80,&FONT_XS,cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8",K_TEXT);
-    if (!LARGE && active && !cue) text_c(120,98,&FONT_XS,"Tap held key to return",K_DIM);
+    page_text(120, LARGE?63:80, cue==9?"RETURN ON 1":cue?"NEXT BAR":"W1 - W8", TX_XS | INK_TEXT | TX_CENTER);
+    if (!LARGE && active && !cue) page_text(120, 98, "Tap held key to return", TX_XS | INK_DIM | TX_CENTER);
     main_blit();
 }
 static __attribute__((noinline)) void draw_harmony(void)
@@ -36,18 +44,19 @@ static __attribute__((noinline)) void draw_harmony(void)
     const hm_move_t *m = &hm_moves[b.move];
     unsigned playing_slot = h->slot, pos = h->pos, mode = h->active, request = h->request;
     unsigned voice = h->out, chord = h->chord;
-    uint32_t hash = hash_u(hash_tag(0x48434d31u),b.move | b.root<<8 | b.time<<12 | b.color<<16);
+    uint32_t hash = hash_pair(0x48434d31u,b.move | b.root<<8 | b.time<<12 | b.color<<16);
     hash = hash_u(hash,proj.harmony.count | harmony.selected<<4 | voice<<8 | playing_slot<<12 | pos<<16);
     hash = hash_u(hash,mode | request<<4 | chord<<8 | harmony.audition<<16);
     for (int i=0;i<proj.harmony.count;i++)
         hash = hash_u(hash,proj.harmony.block[i].root | proj.harmony.block[i].move<<8);
     hash=hash_u(hash,b.degrees);
     hash=hash_u(hash,harmony.owner | h->live<<8 | h->held_chord<<12);
-    hash=hash_u(hash,harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
+    hash=hash_u(hash,ear.keys);
+    hash=hash_u(hash,ear.track<<20 | harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
     if (!begin_main(hash)) return;
     char t[40];
     if (harmony.build) {
-        char *end=num_s(harmony.owner+1,s_cat(t,"S"));
+        char *end=number_tag(t, 'S', harmony.owner+1);
         end=s_cat(end," BUILD ");
         end=s_cat(end,NOTE_NAME[b.root]);
         end=s_cat(end,m->minor ? "m  " : "  ");
@@ -59,27 +68,27 @@ static __attribute__((noinline)) void draw_harmony(void)
             temp.degrees=d;
             end=s_cat(end,ui_label(m->minor ? "i\0ii\0III\0iv\0v\0VI\0VII\0i+" :
                 "I\0ii\0iii\0IV\0V\0vi\0vii\0I+",d-1));
-            harmony_name(s_cat(end," "),hm_chord(temp,0));
+            harmony_name(s_chr(end, ' '),hm_chord(temp,0));
         }
         text_fit(4,0,&FONT_B,t,229,cap_ink[3]);
         for(int i=0;i<8;i++) {
             int x=60*(i%4), y=22+(LARGE?20:27)*(i/4);
             int hot=mode==HM_MOVE && pos==(unsigned)i && h->run.block[0].degrees;
             cv_round(x+1,y,58,LARGE?19:25,3,hot?cap_ink[2]:K_PANEL);
-            num_s(9+i,s_cat(t,"W"));
+            number_tag(t, 'W', 9+i);
             if (build_at(i)) harmony_name(t,hm_chord(b,i));
             text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
-            if(i==harmony.target) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[3]);
+            if(i==harmony.target) rect_fixed(x+6, y+(LARGE?16:21), BOX_WH(48, 2), cap_ink[3]);
         }
-        text_c(120,LARGE?63:80,&FONT_XS,"W1-8 + W9-16   SEL Add",K_TEXT);
-        if (!LARGE) text_c(120,98,&FONT_XS,"W1 = I    EDIT > Chain",K_DIM);
+        page_text(120, LARGE?63:80, ear.track ? ear_note(t) : "W1-8 + W9-16   SEL Add", TX_XS | INK_TEXT | TX_CENTER);
+        if (!LARGE && !ear.track) page_text(120, 98, "W1 = I    EDIT > Chain", TX_XS | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
     const char *status = request == HM_CHAIN ? "Cue chain" : request == HM_MOVE ? "Cue move" :
         mode == HM_CHAIN ? "Chain" : mode == HM_MOVE ? "Loop" : mode == HM_PREVIEW ? "Hear" : "EDIT";
     char *end=s_cat(s_cat(s_cat(t,NOTE_NAME[b.root]),m->minor?"m  ":"  "),status);
-    if (mode==HM_CHAIN && !request) num_s(playing_slot+1,s_cat(end," "));
+    if (mode==HM_CHAIN && !request) number_tag(end, ' ', playing_slot+1);
     if (mode && !request) {
         char n[16];
         harmony_name(n,(uint8_t)chord);
@@ -87,7 +96,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     }
     text_fit(4,0,&FONT_B,t,183,cap_ink[1]);
     s_cat(s_cat(t,"Out "),ui_label(LINK_NAME, voice));
-    text_c(211,1,&FONT_XS,t,cap_ink[0]);
+    text_center_xs(211, 1, t, cap_ink[0]);
     /* Preview the editable move even while a different one is playing. */
     int count=b.degrees ? 8 : m->count;
     int base=mode==HM_MOVE && pos<(unsigned)count ? (int)pos/4*4 : 0;
@@ -109,13 +118,14 @@ static __attribute__((noinline)) void draw_harmony(void)
             hm_block_t a = proj.harmony.block[i];
             s_cat(s_cat(t,NOTE_NAME[a.root]),hm_moves[a.move].minor?"m":"");
         } else num_s((unsigned)i+1,t);
-        text_c(x+13,y+2,&FONT_XS,t,hot?CAP_BLACK:used?cap_ink[0]:K_DIM);
-        if (used && i==harmony.selected) cv_rect(x+3,y+17,21,2,cap_ink[3]);
+        text_center_xs(x+13, y+2, t, hot?CAP_BLACK:used?cap_ink[0]:K_DIM);
+        if (used && i==harmony.selected) rect_fixed(x+3, y+17, BOX_WH(21, 2), cap_ink[3]);
     }
-    if (!LARGE) {
-        text_c(120,76,&FONT_XS,"9 Add   10 Set   11 Del   12 Key",K_DIM);
-        text_c(120,96,&FONT_XS,"13 Move  14 Chain  15 Off  16 Hear",K_TEXT);
-    } else text_c(120,63,&FONT_XS,"13 Play 14 All 15 Off 16 Hear",K_TEXT);
+    if (ear.track) page_text(120, LARGE?63:80, ear_note(t), TX_XS | INK_TEXT | TX_CENTER);
+    else if (!LARGE) {
+        page_text(120, 76, "9 Add   10 Set   11 Del   12 Key", TX_XS | INK_DIM | TX_CENTER);
+        page_text(120, 96, "13 Move  14 Chain  15 Off  16 Hear", TX_XS | INK_TEXT | TX_CENTER);
+    } else page_text(120, 63, "13 Play 14 All 15 Off 16 Hear", TX_XS | INK_TEXT | TX_CENTER);
     main_blit();
 }
 
@@ -133,8 +143,9 @@ static void draw_band(void)
         chord=hm_chord(harmony.edit,0);
         notes=hm_voicing((uint8_t)chord,0,proj.band.voice);
     }
-    uint32_t hash=hash_u(hash_tag(0x424e4431u),notes);
-    hash=hash_u(hash,scene | link<<6 | proj.hm_out<<12 | proj.band.bass<<16 | cur_scene()<<20);
+    uint32_t hash=hash_pair(0x424e4431u,notes);
+    hash=hash_u(hash,ear.keys);
+    hash=hash_u(hash,ear.track<<25 | scene | link<<6 | proj.hm_out<<12 | proj.band.bass<<16 | cur_scene()<<20);
     hash=hash_u(hash,active | chord<<4 | bass<<12 | pats.scene[scene].used<<20);
     if (!begin_main(hash)) return;
     char t[40],n[16];
@@ -154,13 +165,13 @@ static void draw_band(void)
             if (on || black) cv_rect(8+56*(i/12)+dx,24,black?6:7,black?height*3/5:height,on?cap_ink[1]:CAP_BLACK);
         }
     }
-    char *end=num_s(scene+1,s_cat(t,"S"));
+    char *end=number_tag(t, 'S', scene+1);
     s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),ui_label(band_links, link)),scene==cur_scene()?"  *":"");
     text_fit(5,LARGE?56:75,&FONT_XS,t,160,cap_ink[3]);
     if (bass) {
         s_cat(s_cat(t,NOTE_NAME[bass%12]),"2");
         text_fit(190,LARGE?56:75,&FONT_XS,t,45,cap_ink[0]);
     }
-    if (!LARGE) text_c(120,96,&FONT_XS,"1-8 Slot   16 Hear   > Harmony",K_DIM);
+    if (!LARGE) page_text(120, 96, ear.track ? ear_note(t) : "1-8 Slot   16 Hear   > Harmony", TX_XS | INK_DIM | TX_CENTER);
     main_blit();
 }

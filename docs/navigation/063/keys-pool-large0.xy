@@ -1,0 +1,195 @@
+# random: eight knobs, a per-pattern note pool picked on the piano, in-scale dots; steps as active slots; no format bump
+wait 300
+large 0
+expect large 0
+turn ALGO 1
+expect trk 2
+knob 2 player random
+expect par2.player 4
+tap ARP
+expect page Players
+turn SELECT 1
+expect page Weave
+
+turn SELECT 1
+expect page Players_2
+
+turn SELECT 1
+expect page Players_3
+# the octave knobs at 0 down, 2 up: the step's own octave and up to two above
+knob 2 rup 2
+expect par2.rup 2
+wait 40
+
+# the pool picker: hold a step, SEQ; the keys toggle C and E
+tap SEQ
+wait 450
+tap SEQ
+wait 550
+expect gridplay 0
+key w0 down
+tap SEQ
+key w0 up
+knob 2 brain diatonic
+key 0 down
+wait 100
+shot 0-down.png
+key 0 up
+wait 100
+shot 0-up.png
+key 1 down
+wait 100
+shot 1-down.png
+key 1 up
+wait 100
+shot 1-up.png
+key 2 down
+wait 100
+shot 2-down.png
+key 2 up
+wait 100
+shot 2-up.png
+key 3 down
+wait 100
+shot 3-down.png
+key 3 up
+wait 100
+shot 3-up.png
+key 4 down
+wait 100
+shot 4-down.png
+key 4 up
+wait 100
+shot 4-up.png
+key 5 down
+wait 100
+shot 5-down.png
+key 5 up
+wait 100
+shot 5-up.png
+key 6 down
+wait 100
+shot 6-down.png
+key 6 up
+wait 100
+shot 6-up.png
+key 7 down
+wait 100
+shot 7-down.png
+key 7 up
+wait 100
+shot 7-up.png
+key 8 down
+wait 100
+shot 8-down.png
+key 8 up
+wait 100
+shot 8-up.png
+key 9 down
+wait 100
+shot 9-down.png
+key 9 up
+wait 100
+shot 9-up.png
+key 10 down
+wait 100
+shot 10-down.png
+key 10 up
+wait 100
+shot 10-up.png
+key 11 down
+wait 100
+shot 11-down.png
+key 11 up
+wait 100
+shot 11-up.png
+key 12 down
+wait 100
+shot 12-down.png
+key 12 up
+wait 100
+shot 12-up.png
+key 13 down
+wait 100
+shot 13-down.png
+key 13 up
+wait 100
+shot 13-up.png
+key 14 down
+wait 100
+shot 14-down.png
+key 14 up
+wait 100
+shot 14-up.png
+key 15 down
+wait 100
+shot 15-down.png
+key 15 up
+wait 100
+shot 15-up.png
+key 16 down
+wait 100
+shot 16-down.png
+key 16 up
+wait 100
+shot 16-up.png
+key 17 down
+wait 100
+shot 17-down.png
+key 17 up
+wait 100
+shot 17-up.png
+key 18 down
+wait 100
+shot 18-down.png
+key 18 up
+wait 100
+shot 18-up.png
+key 19 down
+wait 100
+shot 19-down.png
+key 19 up
+wait 100
+shot 19-up.png
+key 20 down
+wait 100
+shot 20-down.png
+key 20 up
+wait 100
+shot 20-up.png
+key 21 down
+wait 100
+shot 21-down.png
+key 21 up
+wait 100
+shot 21-up.png
+key 22 down
+wait 100
+shot 22-down.png
+key 22 up
+wait 100
+shot 22-up.png
+key 23 down
+wait 100
+shot 23-down.png
+key 23 up
+wait 100
+shot 23-up.png
+key 24 down
+wait 100
+shot 24-down.png
+key 24 up
+wait 100
+shot 24-up.png
+key 25 down
+wait 100
+shot 25-down.png
+key 25 up
+wait 100
+shot 25-up.png
+key 26 down
+wait 100
+shot 26-down.png
+key 26 up
+wait 100
+shot 26-up.png

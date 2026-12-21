@@ -21,7 +21,7 @@ static void cap_tile(int i, int cx, int hot)
     }
     /* One through four tactile-style dots, independent of hue. */
     for (int j = 0; j <= i; ++j)
-        cv_rect(cx-w/2+2, (LARGE ? 42 : 27)-2*i+4*j, 2, 2, ink);
+        rect_fixed(cx-w/2+2, (LARGE ? 42 : 27)-2*i+4*j, BOX_WH(2, 2), ink);
 }
 
 /* Draw the meaning next to short values. Name identity avoids stale icons on
@@ -56,26 +56,26 @@ static int cap_picture(int i, const knob_t *k, int cx)
         for (int j = 0; j < 4; ++j)
             cv_round(x+(j%2)*8,y-7+(j/2)*8,6,6,2, j == ((k->num-1)&3) ? ink : dim);
     } else if (s_eq(k->name,"PAT LEN")) {
-        cv_rect(x,y-5,2,11,ink);
-        cv_rect(x+14,y-5,2,11,ink);
-        cv_rect(x,y,16,2,ink);
+        rect_fixed(x, y-5, BOX_WH(2, 11), ink);
+        rect_fixed(x+14, y-5, BOX_WH(2, 11), ink);
+        rect_fixed(x, y, BOX_WH(16, 2), ink);
     } else if (s_eq(k->name,"SCALE") && ui.page == P_STEPS && i == 2) {
         cv_round(x,y-7,15,15,7,ink);
         cv_round(x+2,y-5,11,11,5,CAP_BLACK);
-        cv_rect(x+7,y-4,2,6,ink);
+        rect_fixed(x+7, y-4, BOX_WH(2, 6), ink);
         static const int8_t hand[][2] = {{0,-5},{4,-3},{5,0},{4,3},{0,5},{-4,3},{-5,0},{-4,-3},{0,-5}};
         int n = clampi(k->num,0,8);
         cv_line(x+7,y,x+7+hand[n][0],y+hand[n][1],ink);
     } else if (s_eq(k->name,"GROOVE") && k->ctr) {
-        cv_rect(x,y-6,3,12,ink);
-        cv_rect(x+13,y-6,3,12,ink);
-        cv_rect(x+6+(k->num-99)/25,y-3,3,6,ink);
+        rect_fixed(x, y-6, BOX_WH(3, 12), ink);
+        rect_fixed(x+13, y-6, BOX_WH(3, 12), ink);
+        rect_fixed(x+6+(k->num-99)/25, y-3, BOX_WH(3, 6), ink);
     } else if (s_eq(k->name,"Latch") && k->max == 1) {
         /* A held note, distinct from the map's unavailable padlock. */
         cv_round(x+1,y-7,14,14,7,ink);
         cv_round(x+3,y-5,10,10,5,cap_well[i]);
         if (k->num) cv_round(x+5,y-3,6,6,3,ink);
-        else cv_rect(x+11,y-3,5,6,cap_well[i]);
+        else rect_fixed(x+11, y-3, BOX_WH(5, 6), cap_well[i]);
     } else if (k->max > 1 && !LARGE) {
         static const int8_t mark[][2]={{-4,4},{-6,1},{-5,-3},{-3,-5},{0,-6},{3,-5},{5,-3},{6,1},{4,4}};
         int n=clampi(8*k->num/k->max,0,8);

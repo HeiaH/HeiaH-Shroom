@@ -21,7 +21,7 @@ static int quick_scope(void)
     int t=sel_trk();
     if (live.armed || lst.open || !home_ready() || ui.lockpg || ui.trickpg || (ui.held_multi && ui.held)) return 0;
     if (ui.page==P_ARRANGE) return ui.keys ? 0 : QE_SCENE;
-    if (!steps_page(ui.page) || mod_sel() || t>=NTRK || pat_none(t)) return 0;
+    if (!on_steps() || mod_sel() || t>=NTRK || pat_none(t)) return 0;
     if (ui.held) return QE_STEP;
     if (ui.keys) return 0;
     return is_drum(t) ? QE_ROW : QE_BAR;
@@ -29,7 +29,7 @@ static int quick_scope(void)
 static int quick_can_paste(int scope)
 {
     return scope && scope==quick_clip.kind &&
-        (scope==QE_SCENE || quick_clip.kit==!!is_drum(sel_trk()));
+        (scope==QE_SCENE || quick_clip.kit==!!sel_drum());
 }
 /* Share boundary checks with DUP, also for the last allocated page. */
 static const char *quick_limit(int scope,int op,int at,int len)
@@ -59,7 +59,7 @@ static unsigned quick_lights(void)
         } else {
             if(action==QE_CLEAR && (ui.keys & (1u<<WHITE_K[4]))) continue;
             int at=step_shown(scope==QE_STEP ? ui.held_first : 0);
-            tpat_t *tp=tpat(sel_trk());
+            tpat_t *tp=sel_tpat();
             if(quick_limit(scope,action,at,tp_len(tp))) continue;
             if(scope==QE_ROW && action!=QE_PASTE) {
                 int i=0;
@@ -73,19 +73,19 @@ static unsigned quick_lights(void)
 }
 static void quick_draw(void)
 {
-    uint32_t h=hash_u(hash_tag(0x51454454),quick.before | quick.after<<16);
+    uint32_t h=hash_pair(0x51454454,quick.before | quick.after<<16);
     if (!begin_main(hash_s(hash_s(h,ui.ask_q),quick.source))) return;
     int notes=quick.src.kind!=QE_SCENE && !quick.src.kit && quick.op!=QE_CLEAR;
     text_fit(8,3,&LFONT_XS,quick.source,notes ? 139 : 222,K_TEXT);
-    if(notes) text_c(192,5,&LFONT_XS,"NOTES ONLY",K_TEXT);
+    if(notes) text_center_hint(192, 5, "NOTES ONLY", K_TEXT);
     for (int j=0;j<2;j++) {
         unsigned mask=j ? quick.after : quick.before;
         int y=27+j*23;
-        text_c(29,y,&FONT_XS,j ? "NEW" : "OLD",j ? K_TEXT : K_DIM);
+        text_center_xs(29, y, j ? "NEW" : "OLD", j ? K_TEXT : K_DIM);
         int inc=quick.src.kind==QE_SCENE ? 22 : 11;
         for (int i=0;i*inc<176;i++)
             cv_round(57+inc*i,y,inc-2,15,2,(mask>>i)&1 ? (j ? K_TEXT : K_DIM) : K_LINE);
     }
-    if(quick.src.kind==QE_SCENE) text_c(120,74,&FONT_XS,"PATTERN LINKS",K_DIM);
+    if(quick.src.kind==QE_SCENE) text_center_xs(120, 74, "PATTERN LINKS", K_DIM);
     main_blit();
 }

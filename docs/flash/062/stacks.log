@@ -1,0 +1,239 @@
+### base
+tp_info_par, r0 & 3, 4 validated word targets at 0x204f080 ['0x204f090', '0x204f0fc', '0x204f10a', '0x204f044']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5844 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6172
+BLE (2) 960 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_710>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>uac_service
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5020 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_710>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4824 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### paint
+tp_info_par, r0 & 3, 4 validated word targets at 0x204eda8 ['0x204edb8', '0x204ee24', '0x204ee32', '0x204ed6c']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5844 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>OUTLINED_FUNCTION_670>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6172
+BLE (2) 960 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_680>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>uac_service
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5020 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_680>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4824 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### labels
+tp_info_par, r0 & 3, 4 validated word targets at 0x204ec60 ['0x204ec70', '0x204ecdc', '0x204ecea', '0x204ec24']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5844 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6172
+BLE (2) 960 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>app_tick>cq_put>plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5020 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4824 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### captions
+tp_info_par, r0 & 3, 4 validated word targets at 0x204ea10 ['0x204ea20', '0x204ea8c', '0x204ea9a', '0x204e9d4']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5844 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6172
+BLE (2) 960 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_665>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>uac_service
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5020 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_665>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4824 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### rows
+tp_info_par, r0 & 3, 4 validated word targets at 0x204e914 ['0x204e924', '0x204e990', '0x204e99e', '0x204e8d8']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5840 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6168
+BLE (2) 956 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>uac_service
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5016 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4820 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### small
+tp_info_par, r0 & 3, 4 validated word targets at 0x204e830 ['0x204e840', '0x204e8ac', '0x204e8ba', '0x204e7f4']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5840 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6168
+BLE (2) 956 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_659>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>app_tick>cq_put>plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5012 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_659>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4816 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### keys
+tp_info_par, r0 & 3, 4 validated word targets at 0x204e708 ['0x204e718', '0x204e784', '0x204e792', '0x204e6cc']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5840 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6168
+BLE (2) 956 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>app_tick>cq_put>plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5012 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4816 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
+
+### safe
+tp_info_par, r0 & 3, 4 validated word targets at 0x204e5dc ['0x204e5ec', '0x204e658', '0x204e666', '0x204e5a0']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29475952 <synth_mem : 1c1c470 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 5840 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>knob>knob_do>slot_turn>slot_put>set_tp>mod_learned>mod_retarget>mod_tgt_name>mod_knob_v>ktp_val>kpar_val>tp_text_par>tp_info_par>lparam_of>lfo_ext>menv_target_ok>tp_info>eknob_init
+irq 6168
+BLE (2) 956 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 3952 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>r_drum>s_drum>pump_drum>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>app_tick>cq_put>plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1072 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>loom_text>loom_adv
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2712
+frame hz_offer 68
+via hz_offer 5012 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 4816 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word
