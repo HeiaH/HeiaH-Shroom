@@ -1,0 +1,68 @@
+01c7e880 00000030 b lpname
+0204d49a 0000003c T tp_name
+0204de2a 00000064 t lparam_of
+02086aba 00000004 t lfo_labels
+02086abe 00000003 t effect_labels
+0208a6ac 000001e0 T EFX
+
+loom.elf:	file format elf32-pi32v2
+
+Disassembly of section .text:
+
+0204d49a <tp_name>:
+ 204d49a: 10 04        		[--sp] = rets
+ 204d49c: 00 62        		r0 = [r0+8]
+ 204d49e: c2 ff ba 6a 08 02    		r2 = 34106042
+ 204d4a4: 02 e8 08 00  		if (r0 == r2) goto 16 <tp_name+0x1e>
+ 204d4a8: c2 ff be 6a 08 02    		r2 = 34106046
+ 204d4ae: 02 e8 0a 00  		if (r0 == r2) goto 20 <tp_name+0x2c>
+ 204d4b2: bd ea 69 dc  		call -280366 <ui_label>
+ 204d4b6: 00 04        		pc = [sp++]
+ 204d4b8: 10 a2        		r0 = r1 << 2
+ 204d4ba: c1 ff 74 e8 c7 01    		r1 = 29878388
+ 204d4c0: 10 1c        		r0 = r1 + r0
+ 204d4c2: 00 63        		r0 = [r0+12]
+ 204d4c4: 00 04        		pc = [sp++]
+ 204d4c6: e0 e1 18 10  		r0 = r1 * 0x18
+ 204d4ca: c1 ff ac a6 08 02    		r1 = 34121388
+ 204d4d0: d8 ec 12 00  		r0 = [r1+r0]
+ 204d4d4: 00 04        		pc = [sp++]
+
+0204de2a <lparam_of>:
+ 204de2a: 77 04        		[--sp] = {rets, r7-r4}
+ 204de2c: 04 16        		r4 = r0
+ 204de2e: 00 a4        		r0 = r0 << 4
+ 204de30: c1 ff ec 67 08 02    		r1 = 34105324
+ 204de36: 10 1c        		r0 = r1 + r0
+ 204de38: 41 24        		r1 = 4
+ 204de3a: c6 ff 74 e8 c7 01    		r6 = 29878388
+ 204de40: 6a 8c        		r2 = r6 + 12
+ 204de42: 03 05        		r3 = [r0++=4]
+ 204de44: a3 05        		[r2++=4] = r3
+ 204de46: 01 ea fc ff  		if (--r1 != 0) goto -8 <lparam_of+0x18>
+ 204de4a: 45 20        		r5 = 0
+ 204de4c: 6f 9c        		r7 = r6 + 28
+ 204de4e: 40 16        		r0 = r4
+ 204de50: 41 20        		r1 = 0
+ 204de52: 52 16        		r2 = r5
+ 204de54: bf ea 9f eb  		call -10434 <lfo_ext>
+ 204de58: 70 f8 0a fe  		if (r0 == -1) goto 20 <lparam_of+0x46>
+ 204de5c: 41 16        		r1 = r4
+ 204de5e: bf ea be eb  		call -10372 <tp_info>
+ 204de62: 00 60        		r0 = [r0+0]
+ 204de64: f0 05        		[r7++=4] = r0
+ 204de66: 5d 81        		r5 = r5 + 1
+ 204de68: 85 f8 f1 11  		if (r5 != 8) goto -30 <lparam_of+0x24>
+ 204de6c: 40 2c        		r0 = 12
+ 204de6e: 04 81        		goto 2 <lparam_of+0x48>
+ 204de70: 58 84        		r0 = r5 + 4
+ 204de72: c1 ff c8 73 08 02    		r1 = 34108360
+ 204de78: 12 61        		r2 = [r1+4]
+ 204de7a: e2 61        		[r6+4] = r2
+ 204de7c: c2 ff ba 6a 08 02    		r2 = 34106042
+ 204de82: e2 62        		[r6+8] = r2
+ 204de84: 11 60        		r1 = [r1+0]
+ 204de86: e1 60        		[r6+0] = r1
+ 204de88: f8 3f        		r0 += -1
+ 204de8a: e8 45        		b[r6+5] = r0
+ 204de8c: 57 04        		{pc, r7-r4} = [sp++]

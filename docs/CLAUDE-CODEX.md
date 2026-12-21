@@ -1,5 +1,14 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.56 · L1 ohne HARMONIZE · 21.12.2026
+
+[Build, Messwerte, Zeitgebertest und Prüfliste](harmonize/l1/release-056/README.md) · [Register](SHROOM-BUILDS.md) · Quellstand `ed061f0` · Build `79E3EE3B`. Nur private Installer. Die folgenden älteren Abschnitte mit 0.4.56 beschreiben Versuche vor der Vergabe der Geräteversion.
+
+- 1.080 B weniger Flash pro Ziel. Standard hat 12.300 B frei, m-card 15.564 B. SRAM unverändert. Die vier Byte gegenüber der ersten L1-Probe sind die benannte LFO-Kennung. Beide Marker sind in beiden ELF-Dateien getrennt.
+- Die Basis liefert unter LOOM_LOAD=20 ebenfalls vereinzelt andere WAVs. Dieselbe Zeitreihe führt auf beiden Hosts zum selben Ergebnis, einschließlich der reproduzierten Abweichung. Für die allererste Auffälligkeit fehlt die Zeitreihe.
+- Am Gerät stehen die Namensseiten in beiden Schriftgrößen aus. Der frühe SEL-Fix für MELODY ist enthalten. Kein neuer Projektblock.
+- 0.4.57 ist die nächste freie Kennung. Vor 007 stehen Hörvergleich R2 gegen B mit Pad und Pluck sowie die Entscheidung über das 2.000-B-Limit aus. 12.300 − 2.700 = 9.600 B frei wäre nur eine lineare Schätzung. Vor der Integration beide Varianten neu messen. Bassprüfung separat für alle Stile behandeln. 008 bleibt gesperrt.
+
 ## 0.4.56 · L1 zur Gegenprüfung · 20.12.2026
 
 [Messbericht und Prüfpatch](harmonize/l1/README.md) · [Größen](harmonize/l1/data/memory.csv) · [Tests](harmonize/l1/data/tests.log)

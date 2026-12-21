@@ -132,3 +132,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.54 | FM-1_16000454 | EACFC119 | e8944e4357214aadfbdc7c3134b76df34c9003a7 | m-card | House und Neo Soul · privat |
 | 0.4.55 | FM-1_10000455 | 724FF50C | 36191520437d96036cc67a9915e76d95f38b4be5 | Standard | Melodie-Builder · privat |
 | 0.4.55 | FM-1_16000455 | 724FF50C | 36191520437d96036cc67a9915e76d95f38b4be5 | m-card | Melodie-Builder · privat |
+| 0.4.56 | FM-1_10000456 | 79E3EE3B | ed061f07ed1e7818732e92697907073dc349fc50 | Standard | L1 · Namenstabellen · privat · Hardwaretest offen |
+| 0.4.56 | FM-1_16000456 | 79E3EE3B | ed061f07ed1e7818732e92697907073dc349fc50 | m-card | L1 · Namenstabellen · privat · Hardwaretest offen |

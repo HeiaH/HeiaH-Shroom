@@ -1,0 +1,16 @@
+standard, resources equal
+ramtext 8214 15628 0x9632
+data 5985 14264 0x387b
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+b5d1c735e816d0732d91d24442c659a5a4d5208d738a283bd6dd7adf6c1e0597  loom-0.4.56.fwsc
+card, resources equal
+ramtext 8290 15772 0x18e1
+data 6130 15924 0xab0e
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+5231bb5da14148c1e7028627bb2385e14320c4af5115aa89b44e98c0d51e8b59  loom-card-0.4.56.fwsc

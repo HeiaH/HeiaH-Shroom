@@ -1,0 +1,14 @@
+standard
+>=4: 123 tables, 4692 pointer bytes
+exact: 92 converted lists, 720 names; 57 unchanged lists
+of the >=4 tables: 77 converted, 46 retained
+longest bounded scan (bytes): 201
+lfo_labels 02086ABA 4 bytes, contents and address reference verified
+effect_labels 02086ABE 3 bytes, contents and address reference verified
+card
+>=4: 123 tables, 4692 pointer bytes
+exact: 92 converted lists, 720 names; 60 unchanged lists
+of the >=4 tables: 77 converted, 46 retained
+longest bounded scan (bytes): 201
+lfo_labels 0209CD3E 4 bytes, contents and address reference verified
+effect_labels 0209CD42 3 bytes, contents and address reference verified
