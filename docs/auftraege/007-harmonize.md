@@ -2,20 +2,24 @@
 
 | | |
 |---|---|
-| **Status** | **[Variante B mit Loop-Korrektur geprüft](../harmonize/007-loop-057/README.md) · Standard +2.660 B · Entscheidung über 660 B Mehrbedarf offen** |
+| **Status** | **[0.4.57 Standard zum Test bereit](../harmonize/007-loop-057/release-standard/README.md)** · B mit Loop-Korrektur · 2.660 B genehmigt · Hör- und Gerätetest offen |
 | **Von** | Claude, 2026-12-20, nach HeiaHs Entscheidung zur [Roadmap](../SHROOM-050-MASTERPLAN.md) und zum [Speicherplan](../SHROOM-SPEICHER-050.md) |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest und Hörurteil: HeiaH |
 | **Basis** | `shroom-next` @ `9b99b96` (0.4.55 + Korrektur 071cf6f) |
-| **Planungsziel** | 0.4.57 vorbehaltlich der Budgetentscheidung. 0.4.56 enthält L1 ohne 007. |
+| **Version** | 0.4.57 Standard · Quellcommit `2426875` · m-card nur Messstand · 0.4.56 enthält L1 ohne 007 |
 | **Priorität** | hoch |
 
-## Zusatzprüfung am 21.12.2026
+## Freigabe am 21.12.2026
 
-[07-loop-tie](../harmonize/007-loop-057/README.md) ist im Prüfpatch behoben. Der neue Test scheitert auf B allein und besteht mit der Korrektur. Standard hat dann 9.644 B, m-card 12.912 B frei. Hörurteil und Freigabe offen. Die statische Stackanalyse weist für m-card auf die knappe Marge beim SFZ-Laden und im Interruptstack hin.
+HeiaH hat für 007 die gemessenen **2.660 B** freigegeben, davon 20 B für `07-loop-tie`. Diese Einzelentscheidung ersetzt den ursprünglichen Haltepunkt bei 2.000 B für diesen Stand. Die 8.192 B Flash-Reserve bleibt bestehen. [Gerätetest und Belege](../harmonize/007-loop-057/release-standard/README.md). Eine zusätzliche Bassspur wird noch nicht ausgewertet. 008 bleibt gesperrt.
+
+## Vorprüfung am 21.12.2026
+
+[07-loop-tie](../harmonize/007-loop-057/README.md) ist im Prüfpatch behoben. Der neue Test scheitert auf B allein und besteht mit der Korrektur. Standard hat dann 9.644 B, m-card 12.912 B frei. Die Budgetfreigabe folgte nach dieser Messung. Die statische Stackanalyse weist für m-card auf die knappe Marge beim SFZ-Laden und im Interruptstack hin.
 
 ## Nachmessung vom 21.12.2026
 
-[Messung mit 0.4.57](../harmonize/007-b-057/README.md) auf Basis von `34108f6`. Standard hat mit B 9.664 B frei und m-card 12.928 B. Die 8.192 B Reserve sind eingehalten. Die separate 2.000-B-Grenze ist überschritten. Der Prüfpatch bleibt außerhalb der aktiven Firmware. Frühere Angaben zu 0.4.56 in den Messrunden beschreiben Laborstände vor L1.
+[Messung mit 0.4.57](../harmonize/007-b-057/README.md) auf Basis von `34108f6`. Standard hat mit B 9.664 B frei und m-card 12.928 B. Die 8.192 B Reserve sind eingehalten. Die separate 2.000-B-Grenze ist überschritten. Zu diesem Zeitpunkt war der Prüfpatch noch separat. Frühere Angaben zu 0.4.56 in den Messrunden beschreiben Laborstände vor L1.
 
 ## Ziel
 

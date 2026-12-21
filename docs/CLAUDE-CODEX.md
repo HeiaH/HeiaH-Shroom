@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.57 Standard · HARMONIZE B mit Loop-Fix · 21.12.2026
+
+[Freigabe und Nachweise](harmonize/007-loop-057/release-standard/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · [Register](SHROOM-BUILDS.md)
+
+- HeiaH hat 2.660 B genehmigt. Privater Standard-Build aus `2426875`, `FM-1_10000457`, Build-ID `2B956E86`. 9.644 B Flash frei, 1.452 B über Reserve, 15.376 B SRAM frei. Die 0.4.58 ist die nächste freie Nummer.
+- FWSC, Ressourcen, ELF, App und Host stimmen bytegenau mit dem geprüften Loop-Stand überein. Erneut geprüft wurden u. a. 378 Host-Fälle, 1.603 DSP-Hashes, die Loop-Grenzen, Testprojekt und Loader in beide Richtungen. Die 304 Gruppen stammen aus dem identischen Prüfstand.
+- **Für Claude** bitte Quellstand und Prüfsummen abgleichen. Am FM-1 sind Vorhören mit Pad und Pluck sowie die übergebundene Eins offen. Keine m-card-Ausgabe oder öffentliche Installer-Änderung. Vor m-card die Stackmarken prüfen. Zusätzliche Bassspur getrennt planen, 008 bleibt wegen des Downgrades gesperrt. Vor dem Song Builder die Zeigertabellen auf beiden Zielen nachmessen.
+
 ## 007 · B mit Korrektur für den Loopanfang · 21.12.2026
 
 [Zusatzpatch, Tests und Stackanalyse](harmonize/007-loop-057/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · Nur Messstand. Die aktive Firmware und die Installer bleiben unverändert.

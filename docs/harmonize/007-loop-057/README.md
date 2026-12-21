@@ -1,6 +1,8 @@
 # 007 · HARMONIZE B und der Auftakt vor der Eins
 
-**Prüfstand vom 21.12.2026.** Der [Zusatzpatch](loop.patch) auf [Variante B](../007-b-057/README.md) korrigiert `07-loop-tie` und enthält einen Regressionstest. Der aktive Branch bleibt bei 0.4.56. Kein Gerätepaket, keine Vergabe der 0.4.57, kein neuer Installer. Die Entscheidung über die Ausnahme vom [2.000-B-Limit](../../auftraege/007-harmonize.md) und das Hörurteil liegen bei HeiaH.
+**Aktuell** · [0.4.57 Standard zum privaten FM-1-Test freigegeben](release-standard/README.md). HeiaH hat 2.660 B genehmigt. Die folgenden Messungen dokumentieren die Vorprüfung. Für m-card gibt es weiterhin nur den Messstand.
+
+**Prüfstand vom 21.12.2026.** Der [Zusatzpatch](loop.patch) auf [Variante B](../007-b-057/README.md) korrigiert `07-loop-tie` und enthält einen Regressionstest. Bei dieser Vorprüfung lag der aktive Firmwarestand noch bei 0.4.56.
 
 | Messung in Byte | Standard | m-card |
 |---|---:|---:|
