@@ -55,8 +55,8 @@ static void home_return(void)
     ui.bar_want=p->want;
     ui.bar_hold=p->hold;
     int t=sel_trk();
-    if (is_seqt(t) && ui.bar*16>=tp_len(tpat(t)))
-        ui.bar=ui.bar_cut=(uint8_t)((tp_len(tpat(t))-1)/16);
+    if (is_seqt(t) && ui.bar*16>=current_pattern_len(t))
+        ui.bar=ui.bar_cut=(uint8_t)((current_pattern_len(t)-1)/16);
     if (ui.page!=P_MOD && grp_index(ui.page)<0) {
         ui.page=(uint8_t)grp_page(page_group(ui.page),0);
         say_no("BACK","page changed");

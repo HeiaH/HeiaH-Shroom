@@ -66,7 +66,7 @@ static void quick_edit(int op)
     int n=quick_size(scope), dest=at;
     if (scope==QE_SCENE && op==QE_CLEAR) { say_no("SCENE","SEL > CLEAR SCENE"); return; }
     if(scope!=QE_SCENE) {
-        const char *err=quick_limit(scope,op,at,tp_len(tpat(t)));
+        const char *err=quick_limit(scope,op,at,current_pattern_len(t));
         if(err) { say_no(err,scope==QE_STEP ? "pattern end" : "edit single steps"); return; }
     }
     if (op==QE_DUP) {
@@ -99,7 +99,7 @@ static void quick_edit(int op)
         } else {
             c->kit=!!is_drum(t);
             if (op!=QE_CLEAR)
-                for (int i=0;i<n && at+i<tp_len(tpat(t));i++)
+                for (int i=0;i<n && at+i<current_pattern_len(t);i++)
                     c->data.step[i]=*ui_step(tpat(t),at+i);
         }
     }

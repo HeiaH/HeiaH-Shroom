@@ -921,7 +921,11 @@ static __attribute__((noinline)) int on_steps(void) { return steps_page(ui.page)
 static __attribute__((noinline)) trk_t *selected_track(void) { return &proj.trk[sel_trk()]; }
 static __attribute__((noinline)) int sel_drum(void) { return is_drum(sel_trk()); }
 static __attribute__((noinline)) int sel_seq(void) { return is_seqt(sel_trk()); }
+#if NDRUM != DL_NSOUND
+#error "Drum pattern and keyboard need the same sound count"
+#endif
 static __attribute__((noinline)) int sel_dsound(void) { return ui.dsound % NDRUM; }
+static __attribute__((noinline)) const char *sel_dsound_name(void) { return DL_SOUND_NAME[sel_dsound()]; }
 static __attribute__((noinline)) unsigned seq_button(void) { return ui.btn >> B_SEQ & 1u; }
 static int is_midi(int t) { return t < NTRK && ui_engine(t) == EG_MIDI; }   /* (no sound: notes and CCs
                                                                                          * out, synth.h EG_MIDI) */
@@ -1002,7 +1006,7 @@ static const char *page_name_of(int p, int trk)
 static int ftype_param(int trk, int page)
 {
     if (is_drum(trk) && (page == P_ENV || page == P_FILTER || page == P_ENV2))
-        return TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE);
+        return TP_DRUM(sel_dsound(), DP_FTYPE);
     return TP_FTYPE;
 }
 static int is_fx(int t) { return t == AUX_FX1 || t == AUX_FX2; }
@@ -1016,6 +1020,7 @@ static __attribute__((noinline)) const step_t *ui_step(const tpat_t *pat, int i)
 static int cur_pat(int t) { return is_seqt(t) ? seq.ppat[t] % NPATT : 0; }
 static int pat_none(int t) { return t >= 0 && t < NTRK && pats.scene[cur_scene()].pat[t] == PAT_NONE; }   /* ("-": no pattern) */
 static tpat_t *tpat(int t) { return &pats.pat[is_seqt(t) ? t : 0][cur_pat(t)]; }
+static __attribute__((noinline)) int current_pattern_len(int t) { return tp_len(tpat(t)); }
 static __attribute__((noinline)) int sel_pat(void) { return cur_pat(sel_trk()); }
 static __attribute__((noinline)) tpat_t *sel_tpat(void) { return tpat(sel_trk()); }
 /* Called from many views. Share the load, as for step_shown below. */
@@ -1116,7 +1121,7 @@ static int kit_x_page(int t)                         /* a kit whose key shown ha
                                                       * knobs 5..8 on Engine 2 (TP_DRUMX) */
 {
     return t < NTRK && ui_engine(t) == EG_DRUMLINE &&
-           dm_knobs(proj.trk[t].par[TP_DRUM(ui.dsound % DL_NSOUND, DP_MODEL)] % NDM) > 4;
+           dm_knobs(proj.trk[t].par[TP_DRUM(sel_dsound(), DP_MODEL)] % NDM) > 4;
 }
 static int x_page(int t)                             /* the engine has a second page of knobs (TP_X1..X4) */
 {
@@ -1309,7 +1314,7 @@ static int tp_page_param(int p, int k, int trk)
         return is_aux(trk) || is_drum(trk) || is_midi(trk) ? -1 : TP_ME(p - P_MENV1, MK[k]);
     }
     if (p == P_SENDS)                                /* (a kit's: the key's own, below) */
-        return is_aux(trk) ? -1 : is_drum(trk) && k < 2 ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND1 + k)
+        return is_aux(trk) ? -1 : is_drum(trk) && k < 2 ? TP_DRUM(sel_dsound(), DP_SEND1 + k)
                                                         : M[p - P_ENGINE][k];
     if (p == P_CHARACTER || p == P_INSERT)
         return -1;
@@ -1327,7 +1332,7 @@ static int tp_page_param(int p, int k, int trk)
         return -1;
     }
     if (is_drum(trk)) {
-        int key = ui.dsound % DL_NSOUND;
+        int key = sel_dsound();
         if (p == P_ENGINE)
             return TP_DRUM(key, DP_K1 + k);
         if (p == P_SUB)                              /* the key's knobs 5..8 (a model's with eight) */
@@ -2610,7 +2615,7 @@ static int shown_own(int trk)
 {
     return is_drum(trk) ? drum_len_plays(drum_len(pats.lane, trk, cur_pat(trk), sel_dsound()), tpat(trk)) : 0;
 }
-static int shown_len(int trk) { const int n = shown_own(trk); return n ? n : tp_len(tpat(trk)); }
+static int shown_len(int trk) { const int n = shown_own(trk); return n ? n : current_pattern_len(trk); }
 static int shown_pos(int trk)
 {
     const int n = shown_own(trk);
@@ -2883,8 +2888,8 @@ static void page_knobs(knob_t *k)
         break;
     case P_SENDS: {                                  /* the instrument's sends (a kit's: the key's), pan and level */
         int it = inst_trk();
-        ktp(&k[0], it, is_drum(it) ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND1) : TP_SEND1);
-        ktp(&k[1], it, is_drum(it) ? TP_DRUM(ui.dsound % DL_NSOUND, DP_SEND2) : TP_SEND2);
+        ktp(&k[0], it, is_drum(it) ? TP_DRUM(sel_dsound(), DP_SEND1) : TP_SEND1);
+        ktp(&k[1], it, is_drum(it) ? TP_DRUM(sel_dsound(), DP_SEND2) : TP_SEND2);
         ktp(&k[2], it, TP_PAN);
         ktp(&k[3], it, TP_LEVEL);
         k[0].name = "fx I";
@@ -3256,12 +3261,12 @@ static void page_tag(char *t)
             e = t + s_len(t);
             if (sel_drum() && (lp == P_ENGINE || lp == P_SUB || lp == P_PLAY || lp == P_PLAY2 || lp == P_ENV ||
                                        lp == P_FILTER || lp == P_SENDS))
-                e = s_cat(s_chr(e, '>'), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);   /* the key the locks reach (its
+                e = s_cat(s_chr(e, '>'), sel_dsound_name());   /* the key the locks reach (its
                                                       * sends too: on a step with two sounds, PRESETS picks) */
             s_cat(s_chr(e, '>'), page_name_of(lp, sel_trk()));
         } else if (step_held() && hit_edits(sel_trk(), held_step_index()))   /* a kit: the sound its knobs
                                                   * reach (the step: the page's title) */
-            s_cat(s_chr(t + s_len(t), '>'), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_chr(t + s_len(t), '>'), sel_dsound_name());
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
@@ -3276,12 +3281,12 @@ static void page_tag(char *t)
         track_crumb(t);
         if (sel_drum())                      /* the key the knobs edit (the kit's own pages: the whole kit) */
             s_cat(s_chr(t + s_len(t), '>'), ui.page == P_KITF ? "all sounds"
-                                             : DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+                                             : sel_dsound_name());
         break;
     case P_SENDS:
         e = s_cat(s_cat(t, TRACK_NAME[inst_trk()]), ">sends");
         if (is_drum(inst_trk()))                     /* a kit's sends are its keys': the one shown */
-            s_cat(s_chr(e, '>'), DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            s_cat(s_chr(e, '>'), sel_dsound_name());
         break;
     case P_CHARACTER: case P_INSERT: case P_FX1: case P_FX2: case P_MASTER2: {   /* T2>drive, FX II>reverb>hall */
         uint8_t mp[NTP];
@@ -4219,7 +4224,7 @@ static void list_steps(int trk)
                                                       * at once, 2026-12-15) */
         static char cs_t[20];
         char *e = s_cat(cs_t, "CLEAR ");
-        for (const char *n = DL_SOUND_NAME[ui.dsound % DL_NSOUND]; *n; n++)
+        for (const char *n = sel_dsound_name(); *n; n++)
             *e++ = *n >= 'a' && *n <= 'z' ? (char)(*n - 32) : *n;
         *e = 0;
         list_add(cs_t, 0, LK_ACTION, A_CLEAR_SOUND);
@@ -4322,7 +4327,7 @@ static void list_sound(int trk)
     } else if (is_drum(trk)) {                     /* the drum shown first (edited most: its sample, its play mode,
                                                     * COPY SOUND for that drum), then the kit (COPY KIT for all
                                                     * eleven), then MIDI */
-        const int k = ui.dsound % DL_NSOUND;
+        const int k = sel_dsound();
         list_head(DL_SOUND_NAME[k]);
         list_sample_row(trk);                      /* (the drum's sample, on the sample model) */
         list_pick(A_PLAYMODE, ui_label(PM_NAME, proj.trk[trk].par[TP_DRUM(k, DP_MODE)] % NPM));
@@ -4652,7 +4657,7 @@ static void list_build(void)
         const tp_info_t *fi = tp_info_par(fq, proj.trk[trk].par);
         if (is_drum(trk)) {                          /* the key's filter and the kit's bus (on: dynamic, or off), on
                                                       * all four pages */
-            fq = TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE);
+            fq = TP_DRUM(sel_dsound(), DP_FTYPE);
             fi = tp_info_par(fq, proj.trk[trk].par);
             list_add("SOUND FILTER", tp_name(fi, proj.trk[trk].par[fq] % (fi->hi + 1u)), LK_PICK, A_FTYPE);
             list_pick(A_KIT_FILTER, proj.trk[trk].par[TP_FTYPE] == FT_DYNAMIC ? "on" : "off");
@@ -5061,7 +5066,7 @@ static void arrange_large(const int *mh, const int *amh)
 {
     for (int tr = 0; tr < NSEQT; tr++) {
         int32_t cw = 44, ch = 38, x = 2 + (tr % 5) * (cw + 4), y = 2 + (tr / 5) * (ch + 4);
-        int muted = seq.mute >> tr & 1u, pt = seq.ppat[tr] % NPATT, len = tp_len(tpat(tr)), pos = eng_step[tr], lf, le;
+        int muted = seq.mute >> tr & 1u, pt = seq.ppat[tr] % NPATT, len = current_pattern_len(tr), pos = eng_step[tr], lf, le;
         int m = tr < NTRK ? mh[tr] : amh[tr - NTRK];
         uint16_t ink = muted ? K_FAINT : trk_ink(tr);
         char nm[8], t[12];
@@ -5129,7 +5134,7 @@ static void draw_arrange(void)
     char t[16];
     for (int tr = 0; tr < NSEQT; tr++)
         h = hash_u(h, (uint32_t)seq.ppat[tr] | (uint32_t)eng_step[tr] << 8 | (uint32_t)(seq.mute >> tr & 1u) << 16 |
-                          (uint32_t)tp_len(tpat(tr)) << 20 | (uint32_t)tpat(tr)->lstart << 24 | (uint32_t)tpat(tr)->lend << 16);
+                          (uint32_t)current_pattern_len(tr) << 20 | (uint32_t)tpat(tr)->lstart << 24 | (uint32_t)tpat(tr)->lend << 16);
     for (int i = 0; i < NSCENE; i++)
         h = hash_u(h, pats.scene[i].used);
     h = hash_u(h, (uint32_t)pats.scene_mod[sc] | (uint32_t)seq.mod_pos << 8 | (uint32_t)seq.mod_pat << 16 |
@@ -5144,7 +5149,7 @@ static void draw_arrange(void)
     for (int tr = 0; tr < NSEQT; tr++) {
         int32_t y = 2 + tr * 10 + (tr >= NTRK ? 4 : 0);
         const int none = pat_none(tr);
-        int muted = (seq.mute >> tr & 1u) || none, pt = seq.ppat[tr] % NPATT, len = tp_len(tpat(tr)), pos = eng_step[tr];
+        int muted = (seq.mute >> tr & 1u) || none, pt = seq.ppat[tr] % NPATT, len = current_pattern_len(tr), pos = eng_step[tr];
         uint16_t ink = muted ? K_FAINT : K_DIM;
         char nm[8];
         if (tr < NTRK)
@@ -5441,7 +5446,7 @@ static void steps_head(int trk, char *nm, char *t)
         if (!nm[0])
             s_cat(nm, ui_label(EG_NAME, ui_engine(trk) % NENGINE));
         if (is_drum(trk)) {
-            e = s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+            e = s_cat(t, sel_dsound_name());
             if (shown_own(trk))                       /* (its own length) */
                 number_tag(e, ' ', (uint32_t)shown_own(trk));
             return;
@@ -5854,7 +5859,7 @@ static void draw_steps_as(void)
                     j++;
                 }
             if (on) {
-                s_cat(t, DL_SOUND_NAME[ui.dsound % DL_NSOUND]);
+                s_cat(t, sel_dsound_name());
                 t[3] = 0;
                 text_c(x + ST_MID, y + ST_L1, st_font(t), t, fg);
             }
@@ -7797,7 +7802,7 @@ static __attribute__((noinline)) void env_paint(const float *px, const float *py
 }
 static void draw_key_env(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *p = par_now(trk) + TP_DRUM(key, 0);
     uint32_t h = hash_pair(0xE8u, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)p[DP_ATTACK] << 8 |
                                           (uint32_t)p[DP_HOLD] << 16 | (uint32_t)p[DP_DECAY] << 24);
@@ -7890,7 +7895,7 @@ static int fenv_moves(const uint8_t *par, int key)
 /* the Filter env page on a kit: where the key's envelope takes its cutoff, up or down from the middle line, over time */
 static void draw_key_fenv(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *par = par_now(trk), *p = par + TP_DRUM(key, 0), *q = par + TP_DFE(key, 0);
     const int own = q[DFE_D] < 127, off = p[DP_FTYPE] % NDF == DF_OFF, amt = (int)p[DP_FENV] - 64, flat = !fenv_moves(par, key);
     uint32_t h = hash_pair(0xEAu, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)q[DFE_A] << 8 | (uint32_t)q[DFE_D] << 16 |
@@ -7929,7 +7934,7 @@ static void draw_key_fenv(void)
  * (faint), the cutoff's mark; off: a flat line */
 static void draw_key_filter(void)
 {
-    int trk = sel_trk(), key = ui.dsound % DL_NSOUND;
+    int trk = sel_trk(), key = sel_dsound();
     const uint8_t *p = par_now(trk) + TP_DRUM(key, 0);
     int ft = p[DP_FTYPE] % NDF;
     uint32_t h = hash_pair(0xF2u, (uint32_t)trk | (uint32_t)key << 4 | (uint32_t)ft << 8 |
@@ -8318,7 +8323,7 @@ static void draw_slot(int pg)
 static void draw_sends(void)                         /* the instrument's two sends (a kit's: the key's), named with
                                                       * the effects on them */
 {
-    int trk = inst_trk(), key = ui.dsound % DL_NSOUND, drum = is_drum(trk);
+    int trk = inst_trk(), key = sel_dsound(), drum = is_drum(trk);
     const uint8_t *p = par_now(trk), *sv = drum ? p + TP_DRUM(key, DP_SEND1) : p + TP_SEND1;
     uint32_t h = hash_pair(0x5Eu, (uint32_t)trk | (uint32_t)sv[0] << 4 | (uint32_t)sv[1] << 12 |
                                           (uint32_t)p[TP_LEVEL] << 28);

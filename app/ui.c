@@ -1259,7 +1259,7 @@ static void step_toggle(int i)
         st->vel = 100;
         step_say(s, 0);
     }
-    if (s >= tp_len(tpat(trk)))
+    if (s >= current_pattern_len(trk))
         tp_len_set(tpat(trk), (s + 1));
     if (s >= shown_len(trk))                     /* (past a drum's own length: longer too) */
         drum_len_put(s + 1);
@@ -1341,7 +1341,7 @@ static void trick_knob(int k, int32_t e)
                 *val = v;
                 *kind = (uint8_t)c;
             } else if (c == SC_JUMP) {           /* the beats the pattern has (to 1, 5 ..), then the moves */
-                int v = jump_turn(*val, d, tp_len(tpat(trk)));
+                int v = jump_turn(*val, d, current_pattern_len(trk));
                 *kind = SC_NONE;
                 *val = (uint8_t)v;
                 *kind = (uint8_t)c;
@@ -1445,7 +1445,7 @@ static void step_knob(int k, int32_t e)          /* k 4: its nudge (its second p
             else if (k == 4)
                 st->nudge = (int8_t)clampi(st->nudge + e, -12, 12);
             else if (k == 1)
-                st->len = (uint8_t)clampi(st->len + e, 0, step_len_code(tp_len(tpat(trk)) * 4));   /* (the pattern's
+                st->len = (uint8_t)clampi(st->len + e, 0, step_len_code(current_pattern_len(trk) * 4));   /* (the pattern's
                                                                                                 * length at most) */
             else if (k == 2) {                   /* the chance: a kit's sound shown's own (hit_edits) */
                 int sh = step_shown(i), mine = hit_edits(trk, sh), c;
@@ -1830,7 +1830,7 @@ static void step_rec_key(int v)
     step_t *st;
     if (!is_seqt(trk) || v <= 0 || v > 255)
         return;
-    if (ui.cursor >= tp_len(tpat(trk)))
+    if (ui.cursor >= current_pattern_len(trk))
         ui.cursor = 0;
     st = pat_stw(&pats, tpat(trk), ui.cursor);
     undo_keep();
@@ -1864,7 +1864,7 @@ static void step_rec_move(int d)                  /* the cursor a step on (a res
     char t[16];
     if (!is_seqt(trk))
         return;
-    len = tp_len(tpat(trk)) ? tp_len(tpat(trk)) : 1;
+    len = current_pattern_len(trk) ? current_pattern_len(trk) : 1;
     ui.cursor = (uint8_t)((ui.cursor + d + len) % len);
     ui.bar = (uint8_t)(ui.cursor / 16);
     if (ann_on()) {
@@ -2281,8 +2281,8 @@ static void track_select(int t)
         ui.bar_want = ui.bar;
     ui.bar_cut = 0xFF;
     ui.bar = ui.bar_want;
-    if (is_seqt(t) && step_shown(0) >= tp_len(tpat(t)))
-        ui.bar = ui.bar_cut = (uint8_t)((tp_len(tpat(t)) - 1) / 16);
+    if (is_seqt(t) && step_shown(0) >= current_pattern_len(t))
+        ui.bar = ui.bar_cut = (uint8_t)((current_pattern_len(t) - 1) / 16);
     if (ui.rec_armed)
         step_rec_start();
     if (ui.dsound >= DL_NSOUND)
@@ -5194,12 +5194,12 @@ static void list_change_do(int32_t e)
             mark_dirty();
             break;
         case A_PLAYMODE: {
-            int t = sel_trk(), kit = is_drum(t), q = kit ? TP_DRUM(ui.dsound % DL_NSOUND, DP_MODE) : TP_SLGATED;
+            int t = sel_trk(), kit = is_drum(t), q = kit ? TP_DRUM(sel_dsound(), DP_MODE) : TP_SLGATED;
             set_tp(t, q, clampi(proj.trk[t].par[q] + d, 0, kit ? NPM - 1 : PM_GATED));
             break;
         }
         case A_FTYPE: {                          /* (a kit: the key's, KEY FILTER) */
-            int t = sel_trk(), q = is_drum(t) ? TP_DRUM(ui.dsound % DL_NSOUND, DP_FTYPE) : ftype_param(t, ui.page);
+            int t = sel_trk(), q = is_drum(t) ? TP_DRUM(sel_dsound(), DP_FTYPE) : ftype_param(t, ui.page);
             set_tp(t, q, clampi(proj.trk[t].par[q] + d, 0, tp_info_par(q, proj.trk[t].par)->hi));
             break;
         }
@@ -5582,7 +5582,7 @@ static void act_paste_sound(void)
 /* PASTE DRUM: a kit key's sound (its model, knobs, envelope, filter, sends) onto the key shown */
 static void act_paste_key(void)
 {
-    int trk = sel_trk(), src = key_clip - 1, k = ui.dsound % DL_NSOUND, sk = key_clip_k % DL_NSOUND;
+    int trk = sel_trk(), src = key_clip - 1, k = sel_dsound(), sk = key_clip_k % DL_NSOUND;
     uint8_t *par = proj.trk[trk].par;
     if (src < 0 || src >= NTRK || !is_drum(src) || !is_drum(trk) || (src == trk && sk == k))
         return;
@@ -5718,7 +5718,7 @@ static void act_scramble(void)                   /* a random sound: the engine s
     int n = (int)sizeof P;
     undo_sound(trk);
     if (is_drum(trk)) {
-        int key = ui.dsound % DL_NSOUND;
+        int key = sel_dsound();
         for (int k = 0; k < dm_knobs(par[TP_DRUM(key, DP_MODEL)] % NDM); k++) {   /* (a model with eight: all of them) */
             int q = k < 4 ? TP_DRUM(key, DP_K1 + k) : TP_DRUMX(key, k - 4);
             const tp_info_t *in = tp_info_par(q, par);
@@ -6389,7 +6389,7 @@ static void action_run(int a)
     case A_PASTE_SOUND: act_paste_sound(); break;
     case A_COPY_KEY:
         key_clip = (uint8_t)(sel_trk() + 1);
-        key_clip_k = (uint8_t)(ui.dsound % DL_NSOUND);
+        key_clip_k = (uint8_t)(sel_dsound());
         say("COPIED", DL_SOUND_NAME[key_clip_k]);
         break;
     case A_PASTE_KEY: act_paste_key(); break;
