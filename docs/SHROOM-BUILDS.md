@@ -137,3 +137,4 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.57 | FM-1_10000457 | 2B956E86 | 24268758afba49b2c4b252a53a95e73e7b2097f8 | Standard | HARMONIZE B + Loop-Fix · privat · Hör- und Gerätetest offen |
 | 0.4.58 | FM-1_10000458 | 732A4B6F | 55495f54d43aacb710f91ba33405514203166a2c | Standard | Zeigertabellen · privat · Gerätetest offen |
 | 0.4.59 | FM-1_10000459 | BC5A60ED | ab56378f065f3eb0c249fc02a3729ebbc964c823 | Standard | Song Builder · privat · Gerätetest offen |
+| 0.4.60 | FM-1_10000460 | 4AA81593 | db9262b986aaf0032d997b6fe916e4d2e30710c2 | Standard | Speicher und Song Builder S1/S2 · privat · Gerätetest offen |

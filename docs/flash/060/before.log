@@ -1,0 +1,79 @@
+### shroom_song_retry
+projsave: slot 1 "NEW", 8 % of the slot
+  ok rowval SONG BUILDER: "Build"
+  ok songpreview == 2
+said!: Arrange list. song. SONG BUILDER Build, 7 of 18
+said: ALGO: part. PLAY: stop.
+said!: STOP FIRST PLAY off / REC off
+  ok said "STOP FIRST"
+FAIL expect listopen == 1, got 0
+  ok playing == 1
+  ok songlen == 0
+  ok used == 1
+  ok dirty == 0
+FAIL expect songpreview == 2, got 0
+  ok rowval SONG BUILDER: "Build"
+  ok listopen == 0
+  ok songpreview == 0
+  ok dirty == 0
+said!: STOP FIRST PLAY off / REC off
+FAIL expect listopen == 1, got 0
+  ok playing == 1
+said!: Stop
+FAIL expect songlen == 5, got 0
+FAIL expect used == 63, got 1
+FAIL expect listopen == 0, got 1
+FAIL expect dirty == 1, got 0
+host: 2120 ms simulated, 70 blits, render 0.5% of real time (host CPU), EXPECTATIONS FAILED
+
+### shroom_song_band
+ok page "Harmony"
+  ok hslots == 1
+  ok hout == 4
+  ok page "Band"
+  ok hbtrack == 0
+  ok hlink == 1
+  ok page "Arrange"
+  ok hnotes == 1
+FAIL expect songlen == 5, got 0
+FAIL expect used == 63, got 1
+FAIL expect scmute2 == 82, got 0
+  ok hnotes == 1
+  ok page "Harmony"
+  ok hout == 0
+  ok page "Band"
+  ok hbtrack == 2
+  ok hlink == 9
+  ok page "Arrange"
+FAIL expect songlen == 5, got 0
+  ok scmute2 == 0
+  ok hnotes == 0
+  ok hbass == 38
+  ok hlink == 10
+said!: Arrange list. song. SONG BUILDER Intro, 7 of 18
+said: ALGO: part. PLAY: hear. SEL: 20 bars.
+said!: NO NOTES choose a loop
+  ok said "NO NOTES"
+  ok songlen == 0
+  ok used == 1
+said!: NEW PROJECT slot 1
+said!: Pitch HOME + W1 BACK
+said!: ADDED ii V I
+said!: CHORD OUT off
+  ok hout == 0
+  ok hlink == 1
+  ok hbtrack == 0
+said!: NO NOTES choose a loop
+  ok said "NO NOTES"
+  ok songlen == 0
+  ok used == 1
+said!: NEW PROJECT slot 1
+said!: Pitch HOME + W1 BACK
+said!: ADDED ii V I
+  ok hlink == 1
+  ok mute == 8
+said!: NO NOTES choose a loop
+  ok said "NO NOTES"
+  ok songlen == 0
+  ok used == 1
+host: 7200 ms simulated, 289 blits, render 0.6% of real time (host CPU), EXPECTATIONS FAILED

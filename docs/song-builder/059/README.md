@@ -14,6 +14,8 @@ Ein Loop wird zu **fünf Scenes mit je vier Takten**. Der Ausgangsloop bleibt an
 
 ### Zwei Stolperstellen in 0.4.59
 
+Beide Punkte sind in [0.4.60 Standard](../../flash/060/README.md) behoben. Die folgenden Umwege gelten nur für 0.4.59.
+
 - **STOP FIRST** erscheint, wenn du während der laufenden Vorschau SEL drückst. Die Liste schließt sich. Stoppe mit PLAY, öffne die Liste erneut mit SEL, wähle SONG BUILDER und bestätige mit SEL. Einfacher ist es, direkt in der Vorschau zuerst PLAY zum Stoppen und dann SEL zu drücken.
 - **NO NOTES** kann trotz hörbarer Band-Begleitung erscheinen, wenn nur die verknüpfte Harmony-Folge die Töne liefert. Zum Testen eignet sich eine Scene mit eigenen Pattern-Noten oder einer lokalen Akkordfolge auf einer hörbaren Spur.
 

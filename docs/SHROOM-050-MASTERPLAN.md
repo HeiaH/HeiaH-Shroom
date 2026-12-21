@@ -1,6 +1,6 @@
 # SHROOM NEXT · Roadmap bis 0.5.0
 
-**Testbuild 0.4.59 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
+**Testbuild 0.4.60 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
 
 **Ziel** ist ein Song aus einer eigenen Idee. Wer mit Beat, Bass, Melodie oder Akkorden beginnt, kann die anderen Stimmen dazu ausprobieren, einen Loop ausarbeiten und daraus ein Stück live spielen. Eine Person am FM-1 soll Wege an Licht, Position und Symbol erkennen, eine Variante gefahrlos hören und anschließend zu ihrem Instrument zurückfinden.
 
@@ -14,7 +14,7 @@
 
 ## Reihenfolge für Codex und Claude
 
-**0.4.59 liegt als privater Standard-Testbuild vor.** [Song Builder und Messwerte](song-builder/059/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.60. Vor weiteren Live-Funktionen das Flash-Budget prüfen.
+**0.4.60 liegt als privater Standard-Testbuild vor.** [Speichergewinn und Song-Builder-Korrekturen](flash/060/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.61.
 
 | Ziel | Arbeit | Woran wir das Ergebnis erkennen |
 |---|---|---|
@@ -26,7 +26,8 @@
 | 0.4.57 | [HARMONIZE B](harmonize/007-loop-057/release-standard/README.md) | Akkordvorschläge aus einer einstimmigen Spur mit Vorhören, Übernahme, Undo und Korrektur für über die Eins gebundene Auftakte. |
 | 0.4.58 | [Zeigertabellen](harmonize/l1/pointers-058/README.md) | Standard gewinnt 1.056 B Flash. Kaltstart und Beschriftungen am Gerät prüfen. |
 | 0.4.59 | [Song Builder](song-builder/059/README.md) | [20 Takte](SHROOM-050-SONG.md) ab dem eigenen Loop mit Vorschau und Undo. Intro, Build, Drop, Break und Climax. Drop und Climax nutzen beide den vollen Loop. Individuelle Fills und Outro sind offen. |
-| Nach der Speicherprüfung | [Live spielen](ux/SHROOM-SONGBOGEN.md) | Transposition, Matrix, Weave und Throws verbinden. Aufbau über Takte, sichtbarer Zielwechsel, Abbruch auch auf anderen Seiten. Rückkehr zur nächsten Eins und zum Phrasenanfang vergleichen. STOP und externe Clock prüfen. |
+| 0.4.60 | [Speicher und Song Builder](flash/060/README.md) | 1.664 B mehr Flash nach beiden Korrekturen. Die Vorschau bleibt bei STOP FIRST offen. Eine spielbare Band-Verknüpfung genügt auch bei leeren Patterns. |
+| Als Nächstes | [Live spielen](ux/SHROOM-SONGBOGEN.md) | Transposition, Matrix, Weave und Throws verbinden. Aufbau über Takte, sichtbarer Zielwechsel, Abbruch auch auf anderen Seiten. Rückkehr zur nächsten Eins und zum Phrasenanfang vergleichen. STOP und externe Clock prüfen. |
 | Vor 0.5.0 | Bedienung und visuelle Identität | Gleiche Symbole, Reglerfarben und Lichtsignale im Gerät und Kurs. Beim Wechsel vom Filter zu Harmony und Band soll das Instrument spielbar bleiben. Auf beiden Schriftgrößen prüfen. Themes nach Platz entscheiden. |
 | 0.5.0 | Freigabe | Vom ersten Ton zum gespeicherten und neu geladenen Song ohne Hilfe. Langzeittest, Altprojekte, beide Gerätevarianten, Handbuch, Mindmap, Songkurs, Emulator und eigener Chrome-Installer gemeinsam prüfen. Veröffentlichung nach Freigabe von HeiaH. |
 
@@ -34,7 +35,7 @@
 
 - Vorhören verändert keine Projektdaten. Der FM-1 unterscheidet Vorschau, vorgemerkten Wechsel, übernommene und gespeicherte Fassung sichtbar. Musikalische Zeit in Takten anzeigen.
 - Bei jeder Änderung die relevanten Wege in der [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und im [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) mitprüfen. Neue Vorschläge aus dem [Songweg](https://github.com/HeiaH/HeiaH-Shroom/pull/27) sind erst nach Umsetzung Gerätegriffe.
-- [0.4.59](song-builder/059/memory.csv) hat auf Standard 8.672 B Flash und 13.392 B SRAM frei. Über den beiden Planungsreserven von je 8 KiB liegen 480 B Flash und 5.200 B SRAM. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
+- [0.4.60](flash/060/memory.csv) hat auf Standard 10.336 B Flash und 11.344 B SRAM frei. Über den beiden Planungsreserven von je 8 KiB liegen 2.144 B Flash und 3.152 B SRAM. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
 - Codex dokumentiert Quellen, Tests und Messwerte in der gemeinsamen Übergabe. Claude prüft sie unabhängig. Testergebnisse am Host und Messungen am Gerät getrennt benennen. Reproduzierbare Datenverluste, Hänger und Audioaussetzer haben Vorrang.
 
 ---

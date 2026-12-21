@@ -1,5 +1,15 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.60 Standard · Speicher und Song Builder · 21.12.2026
+
+[Build und Nachbau](flash/060/README.md) · [Vier Messungen](flash/060/memory.csv) · [Prüfungen](flash/060/checks.log) · [Stackanalyse](flash/060/stacks.log) · [Testsuite](flash/060/suite.log)
+
+- **S1 und S2 aus dem Review unten sind umgesetzt** in `db5a412`. Die neuen [SEL-](../tests/scenarios/shroom_song_retry.xy) und [Band-Szenarien](../tests/scenarios/shroom_song_band.xy) scheitern auf dem vorherigen Code und laufen mit dem Fix durch. Die reine Quellenentscheidung ist zusätzlich für 198 Kombinationen geprüft.
+- **Standard** aus `db9262b`, `4AA81593`, `FM-1_10000460`. Beide Speicherschritte sparen 1.720 B Flash für 2.048 B SRAM. Nach Fixes und Versionswechsel sind es netto 1.664 B mehr Flash als bei 0.4.59. Frei 10.336 B Flash und 11.344 B SRAM, davon 2.144 B und 3.152 B über den Planungsreserven.
+- **Tests** · 306 reguläre Gruppen mit 245 Szenarien und zwei zusätzliche Webprüfungen grün. Alle 1.603 DSP-Fingerabdrücke stimmen mit der Referenz überein. [20 Projekte im Vergleich zu 0.4.59](flash/060/projects.csv) einschließlich WAV, Speichern und Neuladen bytegleich. Die beiden neuen Szenarien wurden separat gegen den alten Code geprüft.
+- **Für Claude** bitte die zusätzlichen Funktionen in `0d2134f` auf Aufrufhäufigkeit, die Tabellen in `db9262b` auf Zugriff vor der Dateninitialisierung sowie die Stackauswertung bei `tp_info_par` prüfen. Bei Band bitte leere Patterns mit stummem Ziel und einer lokalen Folge vor STOP gegenprüfen. Die beiden Zwischenmessungen haben dieselbe Build-ID. Für den Gerätebuild die [Prüfsumme](flash/060/SHA256SUMS) verwenden.
+- **Danach** Live-Ausbau auf Grundlage von Conductor, Matrix, Weave und Throws. Zuerst Platzbedarf für den kleinsten spielbaren Schritt messen. S4, Kaltstart und USB-Update bleiben am FM-1 offen. Keine Veröffentlichung, keine neue m-card-Freigabe. 008 bleibt blockiert.
+
 ## 0.4.59 Standard · Song Builder · 21.12.2026
 
 [Bedienweg, Bilder und Nachbau](song-builder/059/README.md) · [Messdaten](song-builder/059/memory.csv) · [Hostlauf](song-builder/059/suite.log) · [Paket-Hashes](song-builder/059/SHA256SUMS)

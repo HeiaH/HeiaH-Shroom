@@ -6,13 +6,13 @@
 
 Zähle **1 und 2 und 3 und 4 und**. Die Kick markiert die Zahlen. Die Hi-Hat spielt auf jedem „und“. In Takt 9 spielt T3 die ersten drei „und“ mit. Auf dem letzten hörst du die Hi-Hat allein im Vordergrund. Wechsle im Player zwischen 92, 120 und 148 BPM. Deine Position im Takt bleibt erhalten.
 
-## Direkt aus einem Loop mit 0.4.59 Standard
+## Direkt aus einem Loop mit 0.4.60 Standard
 
-Für den [Song Builder](song-builder/059/README.md) brauchst du einen fertigen Loop in einer Scene, fünf freie Scenes und eine leere Songliste. Stell REC aus und wähle den Loop im Stopp.
+Für den [Song Builder](flash/060/README.md) brauchst du einen fertigen Loop in einer Scene, fünf freie Scenes und eine leere Songliste. Stell REC aus und wähle den Loop im Stopp. Auch eine gespeicherte Folge über Band LINK oder eine belegte CHAIN reicht aus, wenn Smart Bass oder der Akkordausgang hörbar sind. Dafür dürfen die Patterns leer sein.
 
 1. **HOME** kurz bis **Arrange** erscheint, **SEL** tippen und **SELECT** auf **SONG BUILDER** direkt unter **PLAY SONG** drehen.
 2. **PLAY** und mit **ALGO** durch Intro, Build, Drop, Break und Climax hören. **HOME** bricht die Vorschau ab. Es entstehen noch keine Scenes.
-3. Auf der Zeile bleiben und mit **PLAY** stoppen. **SEL** setzt alle fünf Teile zu je vier Takten. Mit **PLAY** hörst du den Song ab dem Intro.
+3. Wenn du zu früh **SEL** drückst, erscheint **STOP FIRST**. Die Auswahl bleibt stehen. Stoppe mit **PLAY**. Einmal **SEL** setzt alle fünf Teile zu je vier Takten. Mit **PLAY** hörst du den Song ab dem Intro.
 4. Zum Rückgängigmachen stoppen und **HOME + REC** drücken. **HOME + PLAY** stellt ihn wieder her. Zum Behalten das Projekt mit **SAVE** sichern.
 
 Die Kick kommt beim vollen Groove in Takt 9. Für Takt 17 kannst du den Höhepunkt mit einem Throw selbst gestalten. Der Builder verwendet die vorhandenen Patterns und setzt Mutes. Für die eigenen Noten und Fills des folgenden manuellen Beispiels brauchst du getrennte Patterns.

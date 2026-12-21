@@ -7,6 +7,14 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.60 · Speicher und Song Builder · 4AA81593
+
+[Quellstand db9262b und Messung](docs/flash/060/README.md) · Standard `FM-1_10000460` · privater Testbuild, am Gerät offen. Kein m-card-Build.
+
+- **STOP FIRST** lässt die Vorschau, die Zeile und den ausgewählten Teil offen. PLAY stoppt, einmal SEL baut den Song.
+- Eine verknüpfte Harmony-Folge oder CHAIN kann allein über Smart Bass oder den Akkordausgang einen Loop liefern. Bei leeren Patterns entfällt so das falsche **NO NOTES**.
+- Die Größenoptimierung und sieben komprimierte Steuertabellen gewinnen 1.720 B Flash. Beide Korrekturen kosten 68 B. Der Wechsel der Versionskennung bringt 12 B. Freier Flash / freier SRAM in Byte auf Standard 8.672 / 13.392 → 10.336 / 11.344.
+
 ## 0.4.59 · Song Builder · BC5A60ED
 
 [Quellstand ab56378 und Messung](docs/song-builder/059/README.md) · Standard `FM-1_10000459` · privater Testbuild, am Gerät offen. Kein m-card-Build.
