@@ -12,6 +12,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 [Quellstand ab56378 und Messung](docs/song-builder/059/README.md) · Standard `FM-1_10000459` · privater Testbuild, am Gerät offen. Kein m-card-Build.
 
 - Aus einer Scene fünf Songteile mit jeweils vier Takten bauen. Die Vorschau schaltet Rollen und Kit-Sounds im laufenden Loop stumm. SEL legt im Stopp fünf freie Scenes mit gemeinsamen Patterns an. Undo und Redo umfassen den gesamten Vorgang.
+- In großer Schrift zeigt die Zeile **SWITCH SCENES AT** für den nächsten Takt „bar“. In normaler Schrift bleibt „next bar“ stehen.
 - Freier Flash / freier SRAM in Byte auf Standard 10.700 / 13.424 → 8.672 / 13.392.
 
 ## 0.4.58 · Zeigertabellen · 732A4B6F

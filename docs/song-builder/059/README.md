@@ -12,6 +12,13 @@ Ein Loop wird zu **fünf Scenes mit je vier Takten**. Der Ausgangsloop bleibt an
 4. Zum Übernehmen in der Zeile bleiben, mit **PLAY** stoppen und **SEL** drücken. Auch wenn du gerade Break hörst, übernimmt SEL alle fünf Teile. Auf **20 BARS** folgt die Songseite. Drücke **PLAY** für den Durchlauf ab Slot 1.
 5. Im Stopp nimmt **HOME + REC** die Anlage in einem Schritt zurück. **HOME + PLAY** stellt sie wieder her. Wie überall gilt die letzte rückgängig machbare Aktion. **SAVE** sichert dein Projekt.
 
+### Zwei Stolperstellen in 0.4.59
+
+- **STOP FIRST** erscheint, wenn du während der laufenden Vorschau SEL drückst. Die Liste schließt sich. Stoppe mit PLAY, öffne die Liste erneut mit SEL, wähle SONG BUILDER und bestätige mit SEL. Einfacher ist es, direkt in der Vorschau zuerst PLAY zum Stoppen und dann SEL zu drücken.
+- **NO NOTES** kann trotz hörbarer Band-Begleitung erscheinen, wenn nur die verknüpfte Harmony-Folge die Töne liefert. Zum Testen eignet sich eine Scene mit eigenen Pattern-Noten oder einer lokalen Akkordfolge auf einer hörbaren Spur.
+
+Bei langen Pads können bereits angeschlagene Töne und Hall nach dem Teilwechsel ausklingen. Ist ein externer Synth angeschlossen, hörst du auf den stummgeschalteten Spuren während der Vorschau keine neuen Sequencer-Noten über MIDI.
+
 ![Die Auswahl auf Arrange](parts.png) ![Song mit großer Schrift](intro-large.png)
 
 | Takte | Teil | Was vom Loop übrig bleibt |
