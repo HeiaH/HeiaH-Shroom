@@ -26,24 +26,24 @@ static void throw_route_view(const int8_t *r, int next)
     e = s_cat(s_cat(t, src), "  >  ");
     e = s_cat(e, dest);
     num_i(r[2], s_cat(e, r[2] > 0 ? "  +" : "  "));
-    page_text(120, LY(28, 21), t, TX_FB | INK_TEXT | TX_CENTER);
+    page_label(120, 28, 21, t, TX_FB | INK_TEXT | TX_CENTER);
 
     if (r[3]) num_s(r[3], s_cat(t, "Hold Key "));
     else s_cat(t, "No gate");
     e = s_cat(t + s_len(t), "   /   ");
     s_cat(e, !r[0] ? "Route off" : only ? "Only: no throw" :
              r[0] > 4 ? "Key + throw" : r[0] == 1 && r[1] == 15 ? "Above 50%" : "Macro");
-    page_text(120, LY(53, 42), t, TX_FS | INK_DIM | TX_CENTER);
+    page_label(120, 53, 42, t, TX_FS | INK_DIM | TX_CENTER);
     if (r[1] >= 2 && r[1] < 10) {
         int track = r[1] - 2;
-        e = num_s(track + 1, s_cat(t, "T"));
+        e = num_s(track + 1, s_chr(t, 'T'));
         s_cat(e, !wv_from(track) ? "  WEAVE: set FROM" : "  WEAVE: on 60 / off <50");
     } else if (r[0] > 4) {
         int key = (r[0] - 5) % 24;
         e = num_s(key + 1, s_cat(t, key < 12 ? "Drum " : "Melody "));
         s_cat(s_cat(e, only ? "  skips " : "  "), PUNCH_NAME[punch_of_key(key) & 15]);
     } else s_cat(t, "Tap key to assign");
-    page_text(120, LY(77, 61), t, TX_FS | INK_NOW | TX_CENTER);
+    page_label(120, 77, 61, t, TX_FS | INK_NOW | TX_CENTER);
     if (!LARGE) page_text(120, 100, "Tap again: Key / Only", TX_FXS | INK_DIM | TX_CENTER);
 }
 
@@ -105,7 +105,7 @@ static void throws_view(uint32_t h)
         if (++count > 2) continue;
         if (count > 1) e = s_cat(e, "   ");
         e = num_s(i+1, e);
-        e = s_cat(s_cat(e, " "), (live.native & (1u << i)) ? PUNCH_NAME[punch_of_key(i)&15] : "Only");
+        e = s_cat(s_chr(e, ' '), (live.native & (1u << i)) ? PUNCH_NAME[punch_of_key(i)&15] : "Only");
     }
     if (count > 2) num_s(count-2, s_cat(e, "  +"));
     if (!count && beats) {
@@ -116,7 +116,7 @@ static void throws_view(uint32_t h)
     if (seq.wv_macro) {
         e = s_cat(t, "WV gate");
         for (int i = 0; i < NTRK; ++i)
-            if (seq.wv_macro & (1u << i)) e = num_s(i+1, s_cat(e, " "));
+            if (seq.wv_macro & (1u << i)) e = num_s(i+1, s_chr(e, ' '));
         if (LARGE) page_text(6, 70, t, TX_FXS | INK_NOW);
         else page_text(120, 95, t, TX_FS | INK_NOW | TX_CENTER);
     } else if (targets) {

@@ -54,7 +54,7 @@ changed:
 static void quick_range(char *p,int step,int single)
 {
     p=num_s(step+1,s_cat(p,single ? " STEP " : " "));
-    if(!single) num_s(step+16,s_cat(p,"-"));
+    if(!single) num_s(step+16,s_chr(p, '-'));
 }
 static void quick_edit(int op)
 {
@@ -110,7 +110,7 @@ static void quick_edit(int op)
         quick.after=quick_scene_mask(&c->data.scene);
     } else {
         end=num_s(quick.pt+1,s_cat(s_cat(end,TRACK_NAME[t])," P"));
-        if (scope==QE_ROW) end=s_cat(s_cat(end," "),DL_SOUND_NAME[quick.snd]);
+        if (scope==QE_ROW) end=s_cat(s_chr(end, ' '),DL_SOUND_NAME[quick.snd]);
         quick_range(end,dest,scope==QE_STEP);
         for (int i=0;i<n;i++) {
             unsigned bit=1u<<(scope==QE_STEP ? dest%16 : i);
@@ -130,10 +130,10 @@ static void quick_edit(int op)
     }
     char *source=s_cat(quick.source,op==QE_CLEAR ? "REMOVE " : "FROM ");
     if (op==QE_CLEAR) s_cat(source,scope==QE_ROW ? "HITS ONLY" : scope==QE_STEP && c->kit ? "ALL HITS" : "NOTES");
-    else if (scope==QE_SCENE) num_s(c->pos+1,s_cat(source,"S"));
+    else if (scope==QE_SCENE) num_s(c->pos+1,s_chr(source, 'S'));
     else {
         source=num_s(c->pt+1,s_cat(s_cat(source,TRACK_NAME[c->tr])," P"));
-        if (scope==QE_ROW) source=s_cat(s_cat(source," "),DL_SOUND_NAME[c->snd]);
+        if (scope==QE_ROW) source=s_cat(s_chr(source, ' '),DL_SOUND_NAME[c->snd]);
         quick_range(source,c->pos,scope==QE_STEP);
     }
     char q[48];

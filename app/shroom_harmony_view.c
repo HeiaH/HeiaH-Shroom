@@ -7,7 +7,7 @@ static void draw_live(void)
 {
     hm_block_t b=live_key();
     unsigned active=seq.hm.live, cue=seq.hm.cue, held=seq.hm.held_chord;
-    if (!begin_main(hash_u(hash_tag(0x4c4800u),b.move | b.root<<6 | active<<10 | cue<<14 | held<<18))) return;
+    if (!begin_main(hash_pair(0x4c4800u,b.move | b.root<<6 | active<<10 | cue<<14 | held<<18))) return;
     char t[32];
     s_cat(s_cat(s_cat(t,"LIVE   "),NOTE_NAME[b.root]),hm_moves[b.move].minor?"m":"");
     text_fit(4,0,&FONT_B,t,95,cap_ink[0]);
@@ -36,7 +36,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     const hm_move_t *m = &hm_moves[b.move];
     unsigned playing_slot = h->slot, pos = h->pos, mode = h->active, request = h->request;
     unsigned voice = h->out, chord = h->chord;
-    uint32_t hash = hash_u(hash_tag(0x48434d31u),b.move | b.root<<8 | b.time<<12 | b.color<<16);
+    uint32_t hash = hash_pair(0x48434d31u,b.move | b.root<<8 | b.time<<12 | b.color<<16);
     hash = hash_u(hash,proj.harmony.count | harmony.selected<<4 | voice<<8 | playing_slot<<12 | pos<<16);
     hash = hash_u(hash,mode | request<<4 | chord<<8 | harmony.audition<<16);
     for (int i=0;i<proj.harmony.count;i++)
@@ -47,7 +47,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     if (!begin_main(hash)) return;
     char t[40];
     if (harmony.build) {
-        char *end=num_s(harmony.owner+1,s_cat(t,"S"));
+        char *end=num_s(harmony.owner+1,s_chr(t, 'S'));
         end=s_cat(end," BUILD ");
         end=s_cat(end,NOTE_NAME[b.root]);
         end=s_cat(end,m->minor ? "m  " : "  ");
@@ -59,14 +59,14 @@ static __attribute__((noinline)) void draw_harmony(void)
             temp.degrees=d;
             end=s_cat(end,ui_label(m->minor ? "i\0ii\0III\0iv\0v\0VI\0VII\0i+" :
                 "I\0ii\0iii\0IV\0V\0vi\0vii\0I+",d-1));
-            harmony_name(s_cat(end," "),hm_chord(temp,0));
+            harmony_name(s_chr(end, ' '),hm_chord(temp,0));
         }
         text_fit(4,0,&FONT_B,t,229,cap_ink[3]);
         for(int i=0;i<8;i++) {
             int x=60*(i%4), y=22+(LARGE?20:27)*(i/4);
             int hot=mode==HM_MOVE && pos==(unsigned)i && h->run.block[0].degrees;
             cv_round(x+1,y,58,LARGE?19:25,3,hot?cap_ink[2]:K_PANEL);
-            num_s(9+i,s_cat(t,"W"));
+            num_s(9+i,s_chr(t, 'W'));
             if (build_at(i)) harmony_name(t,hm_chord(b,i));
             text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
             if(i==harmony.target) cv_rect(x+6,y+(LARGE?16:21),48,2,cap_ink[3]);
@@ -79,7 +79,7 @@ static __attribute__((noinline)) void draw_harmony(void)
     const char *status = request == HM_CHAIN ? "Cue chain" : request == HM_MOVE ? "Cue move" :
         mode == HM_CHAIN ? "Chain" : mode == HM_MOVE ? "Loop" : mode == HM_PREVIEW ? "Hear" : "EDIT";
     char *end=s_cat(s_cat(s_cat(t,NOTE_NAME[b.root]),m->minor?"m  ":"  "),status);
-    if (mode==HM_CHAIN && !request) num_s(playing_slot+1,s_cat(end," "));
+    if (mode==HM_CHAIN && !request) num_s(playing_slot+1,s_chr(end, ' '));
     if (mode && !request) {
         char n[16];
         harmony_name(n,(uint8_t)chord);
@@ -133,7 +133,7 @@ static void draw_band(void)
         chord=hm_chord(harmony.edit,0);
         notes=hm_voicing((uint8_t)chord,0,proj.band.voice);
     }
-    uint32_t hash=hash_u(hash_tag(0x424e4431u),notes);
+    uint32_t hash=hash_pair(0x424e4431u,notes);
     hash=hash_u(hash,scene | link<<6 | proj.hm_out<<12 | proj.band.bass<<16 | cur_scene()<<20);
     hash=hash_u(hash,active | chord<<4 | bass<<12 | pats.scene[scene].used<<20);
     if (!begin_main(hash)) return;
@@ -154,7 +154,7 @@ static void draw_band(void)
             if (on || black) cv_rect(8+56*(i/12)+dx,24,black?6:7,black?height*3/5:height,on?cap_ink[1]:CAP_BLACK);
         }
     }
-    char *end=num_s(scene+1,s_cat(t,"S"));
+    char *end=num_s(scene+1,s_chr(t, 'S'));
     s_cat(s_cat(s_cat(end,pats.scene[scene].used?"  >  ":" new  >  "),ui_label(band_links, link)),scene==cur_scene()?"  *":"");
     text_fit(5,LARGE?56:75,&FONT_XS,t,160,cap_ink[3]);
     if (bass) {

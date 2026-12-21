@@ -444,9 +444,9 @@ static const char *preset_name(int i, char *t)
         return factory_name(&PRESETS[i]);
     {
         int u = i - NPRESETS;
-        char *e = num_s((uint32_t)u + 1u, s_cat(t, "U"));
+        char *e = num_s((uint32_t)u + 1u, s_chr(t, 'U'));
         if (user_name[u][0]) {
-            e = s_cat(e, " ");
+            e = s_chr(e, ' ');
             for (int k = 0; k < NAME_LEN && user_name[u][k]; k++)
                 *e++ = user_name[u][k];
             *e = 0;
@@ -896,7 +896,7 @@ static void do_undo(int redo)
         build_write(undo.n,undo.u.a.local[0]);
         undo.u.a.local[0]=was;
         if (harmony.build) build_scene();
-        num_s(undo.n+1,s_cat(t,"S"));
+        num_s(undo.n+1,s_chr(t, 'S'));
         break;
     }
     case U_QUICK_SCENE: {
@@ -2168,7 +2168,7 @@ static void scene_go(int n, int when)
         pats.scene[n].used = 1;
         pats.scene_mod[n] = 0;                   /* (a new scene's MOD: none, "-") */
         mark_dirty();
-        num_s((uint32_t)n + 1u, s_cat(t, "S"));
+        num_s((uint32_t)n + 1u, s_chr(t, 'S'));
         say("NEW SCENE", t);
     }
     engine_scene(n, playing() ? when : SCENE_NOW);
@@ -2200,7 +2200,7 @@ static void scene_key(int k, int w, int when)    /* a white key on Arrange; agai
     if (playing() && seq.cue == w && w != cur_scene())
         when = SCENE_NOW;
     else if (playing() && w != cur_scene()) {
-        num_s((uint32_t)w + 1u, s_cat(t, "S"));
+        num_s((uint32_t)w + 1u, s_chr(t, 'S'));
         sp_msg(t, GRID_TEXT[when - SCENE_BAR], 0);
     }
     scene_go(w, when);
@@ -2221,7 +2221,7 @@ static int scene_hold(int w)
     }
     pats.scene[w].used = 0;
     proj.local[w]=(hm_block_t){0};
-    num_s((uint32_t)w + 1u, s_cat(t, "S"));
+    num_s((uint32_t)w + 1u, s_chr(t, 'S'));
     say("EMPTY", t);
     return 1;
 }
@@ -2597,7 +2597,7 @@ static void key_down(int k)
                 mark_dirty();
                 {
                     char t[16];
-                    num_s((uint32_t)sg->slot[at].scene + 1u, s_cat(t, "S"));
+                    num_s((uint32_t)sg->slot[at].scene + 1u, s_chr(t, 'S'));
                     say("INSERTED", t);
                 }
                 return;
@@ -3312,7 +3312,7 @@ static void holds(void)
                 continue;
             ui.ask_arg = ui.knote[k];
             num_s((uint32_t)ui.ask_arg + 1u, s_cat(q, "CLEAR SCENE "));
-            s_cat(q + s_len(q), "?");
+            s_chr(q + s_len(q), '?');
             {
                 uint32_t i;
                 for (i = 0; i < sizeof ui.ask_q - 1u && q[i]; i++)
@@ -5480,7 +5480,7 @@ static void act_keep_weave(void)
     pattern_woven(&pats, &pats.pat[trk][to], tpat(trk), wv_kind(trk), &pats.pat[f - 1][wv_pat(trk)], wv_kind(f - 1),
                   wv_rule(trk));   /* (straight into the empty pattern: neither of the two it weaves) */
     mark_dirty();
-    num_s((uint32_t)to + 1u, s_cat(t, "P"));
+    num_s((uint32_t)to + 1u, s_chr(t, 'P'));
     say("KEPT AS", t);
 }
 /* COPY TO EMPTY: the pattern shown, with its locks, motion and loop, into the track's first empty pattern, which the
@@ -5509,7 +5509,7 @@ static void act_copy_empty(void)
                 full = 1;
         }
     pattern_pick(trk, to);
-    num_s((uint32_t)to + 1u, s_cat(t, "P"));
+    num_s((uint32_t)to + 1u, s_chr(t, 'P'));
     if (full)
         say_no("COPIED, LOCKS FULL", "some locks left out");
     else
@@ -5574,7 +5574,7 @@ static void act_paste_sound(void)
         undo.nl = 1;
     }
     engine_cuts_set(trk, &c);
-    num_s((uint32_t)src + 1u, s_cat(t, "T"));
+    num_s((uint32_t)src + 1u, s_chr(t, 'T'));
     say("PASTED", t);
 }
 /* PASTE DRUM: a kit key's sound (its model, knobs, envelope, filter, sends) onto the key shown */
@@ -5607,7 +5607,7 @@ static void act_paste_scene(void)
     pats.scene_mod[n] = pats.scene_mod[src];
     engine_scene(n, playing() ? SCENE_BAR : SCENE_NOW);
     mark_dirty();
-    num_s((uint32_t)src + 1u, s_cat(t, "S"));
+    num_s((uint32_t)src + 1u, s_chr(t, 'S'));
     say("PASTED", t);
 }
 static void act_dup_bar(void)
@@ -5777,7 +5777,7 @@ static void save_user_preset(int slot)
 #if LOOM_CARD
     lcard_keep(slot, trk);
 #endif
-    num_s((uint32_t)slot + 1u, s_cat(t, "U"));
+    num_s((uint32_t)slot + 1u, s_chr(t, 'U'));
     say("PRESET SAVED", t);
 }
 static void act_save_preset(int slot)
@@ -5786,7 +5786,7 @@ static void act_save_preset(int slot)
     if (user_name[slot][0]) {
         char q[32];
         num_s((uint32_t)slot + 1u, s_cat(q, "REPLACE USER PRESET "));
-        s_cat(q + s_len(q), "?");
+        s_chr(q + s_len(q), '?');
         ask(q, do_save_preset);
     } else
         do_save_preset();
@@ -5897,7 +5897,7 @@ static void do_save_kit(void)
 #if LOOM_CARD
     lcard_keep(NUSER_PRESETS + slot, trk);
 #endif
-    num_s((uint32_t)slot + 1u, s_cat(t, "K"));
+    num_s((uint32_t)slot + 1u, s_chr(t, 'K'));
     say("KIT SAVED", t);
 }
 static void act_save_kit(int slot)
@@ -5908,7 +5908,7 @@ static void act_save_kit(int slot)
     if (user_kit_name[slot][0]) {
         char q[32];
         num_s((uint32_t)slot + 1u, s_cat(q, "REPLACE KIT K"));
-        s_cat(q + s_len(q), "?");
+        s_chr(q + s_len(q), '?');
         ask(q, do_save_kit);
     } else {
         lst.open = 0;
@@ -5962,7 +5962,7 @@ static void act_clear_scene(void)
         pats.scene_mod[n] = 0;
     }
     mark_dirty();
-    num_s((uint32_t)n + 1u, s_cat(t, "S"));
+    num_s((uint32_t)n + 1u, s_chr(t, 'S'));
     say("CLEARED", t);
 }
 static void act_clear_scene_ask(void)
@@ -5971,7 +5971,7 @@ static void act_clear_scene_ask(void)
     ui.ask_arg = (uint8_t)cur_scene();
     ui.scene_from = 0xFF;
     num_s((uint32_t)cur_scene() + 1u, s_cat(q, "CLEAR SCENE "));
-    s_cat(q + s_len(q), "?");
+    s_chr(q + s_len(q), '?');
     ask(q, act_clear_scene);
 }
 static int save_project(int slot)
@@ -6013,7 +6013,7 @@ static void act_save_slot(int slot)
     if (project_exists(slot) && slot != proj_slot) {
         char q[32];
         num_s((uint32_t)slot + 1u, s_cat(q, "REPLACE PROJECT "));
-        s_cat(q + s_len(q), "?");
+        s_chr(q + s_len(q), '?');
         ask(q, do_save_slot);
     } else
         do_save_slot();
@@ -6394,7 +6394,7 @@ static void action_run(int a)
     case A_COPY_SCENE: {
         char t[8];
         scene_clip = (uint8_t)(cur_scene() + 1);
-        num_s((uint32_t)scene_clip, s_cat(t, "S"));
+        num_s((uint32_t)scene_clip, s_chr(t, 'S'));
         say("COPIED", t);
         break;
     }
@@ -8028,7 +8028,7 @@ static void speak_dump(void)
     for (uint32_t i = 0; i < sizeof MSG / sizeof MSG[0]; i++) {
         char *e = s_cat(t, MSG[i][0]);
         if (MSG[i][1])
-            s_cat(s_cat(e, " "), MSG[i][1]);
+            s_cat(s_chr(e, ' '), MSG[i][1]);
         sp_n = 0;
         sp_text(t);
         sp_print("MSG", sp_buf);

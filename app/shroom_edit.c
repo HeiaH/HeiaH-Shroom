@@ -73,7 +73,7 @@ static unsigned quick_lights(void)
 }
 static void quick_draw(void)
 {
-    uint32_t h=hash_u(hash_tag(0x51454454),quick.before | quick.after<<16);
+    uint32_t h=hash_pair(0x51454454,quick.before | quick.after<<16);
     if (!begin_main(hash_s(hash_s(h,ui.ask_q),quick.source))) return;
     int notes=quick.src.kind!=QE_SCENE && !quick.src.kit && quick.op!=QE_CLEAR;
     text_fit(8,3,&LFONT_XS,quick.source,notes ? 139 : 222,K_TEXT);

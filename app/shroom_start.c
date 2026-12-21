@@ -28,7 +28,7 @@ static void start_icon(int i,int x,int y,uint16_t ink,int scale)
 static void draw_start(void)
 {
     const int chosen=home.start-START_BEAT;
-    uint32_t h=hash_u(hash_tag(0x53544152u),home.start | home.armed<<4);
+    uint32_t h=hash_pair(0x53544152u,home.start | home.armed<<4);
     h=hash_u(h,preview.keys);
     if(ui.sig[1]==h) return;
     ui.sig[1]=h;

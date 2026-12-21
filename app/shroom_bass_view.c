@@ -45,7 +45,7 @@ static void draw_bass(void)
     memcpy(original,proj.trk[t].name,NAME_LEN);
     original[NAME_LEN]=0;
     num_s(bass_count(),s_cat(num_s(bass.pos+1,number),"/"));
-    uint32_t h=hash_u(hash_tag(0x42415353u),bass.pos | bass.role<<20 | bass.shape<<8 | bass.preview<<12 | bass.confirm<<16);
+    uint32_t h=hash_pair(0x42415353u,bass.pos | bass.role<<20 | bass.shape<<8 | bass.preview<<12 | bass.confirm<<16);
     h=hash_u(hash_u(h,bass.keys),bass.engine);
     if (ui.sig[1]==h) return;
     ui.sig[1]=h;

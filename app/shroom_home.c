@@ -134,7 +134,7 @@ static void draw_home_map(void)
     unsigned upper=home_tracks(), edits=home.edits, blocked=0;
     for (int i=0; i<=HOME_BASS; ++i)
         if (home_blocked(i,t)) blocked |= 1u<<i;
-    uint32_t body=hash_u(hash_tag(0x484f4d45u+height),blocked | (unsigned)active<<16 |
+    uint32_t body=hash_pair(0x484f4d45u+height,blocked | (unsigned)active<<16 |
                      (unsigned)home.depth<<27 | (unsigned)home.pinned<<30 | (unsigned)!!upper<<31);
     unsigned last=home_current(upper), mid=home.filled;
     unsigned choice=home_candidates(upper);
