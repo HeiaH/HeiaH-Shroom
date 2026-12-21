@@ -4808,7 +4808,15 @@ static void presets(int32_t e)
         break;
     case P_THROWS:
         if (routing()) live.row = (live.row + d + 16) % 16;
-        else if (!live.armed)
+        else if (live.armed) {
+            uint32_t f=plat_lock();
+            if (live.armed && seq.cue==live.target) {
+                int g=drop_grid();
+                seq.cue_end=(uint8_t)((d>0 ? (g==1 ? SCENE_TWO : SCENE_FOUR)
+                                           : (g==4 ? SCENE_TWO : SCENE_BAR))-1);
+            }
+            plat_unlock(f);
+        } else
             for (int i = 0; i < NSCENE; ++i) {
                 live.target = (live.target + d + NSCENE) % NSCENE;
                 if (pats.scene[live.target].used) break;
@@ -7172,6 +7180,14 @@ static void leds(void)
                 else if (st == MIX_ON)
                     mid |= 1u << BLACK_K[i];
             }
+        }
+        if (!glo_mutes() && ui.page==P_THROWS && !lst.open && proj.lights) {
+            if (live.armed) {
+                if (pulse) k|=1u<<WHITE_K[15];
+                else dim|=1u<<WHITE_K[15];
+            }
+            if (live.armed || seq.hm.resolve) k|=1u<<BLACK_K[10];
+            if (live.entered) k|=1u<<WHITE_K[14];
         }
         if (!glo_mutes() && (ui.page == P_THROWS || sel_trk() == AUX_PUNCH)) {   /* the throws in effect */
             for (i = 0; i < 24; i++) {

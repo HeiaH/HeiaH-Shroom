@@ -169,6 +169,10 @@ static void harmony_key(int w,int black)
     }
     if (w<0) return;
     if (harmony.build && ui.page==P_PLAY2) { build_key(w); return; }
+    if (live.armed && (w<HM_SLOTS || w==12 || w==13)) {
+        say_no("DROP","HOME + W14 first");
+        return;
+    }
     if (w<HM_SLOTS) {
         if (w>=c->count) {say_no("EMPTY","W9 adds a move");return;}
         if (playing()) {

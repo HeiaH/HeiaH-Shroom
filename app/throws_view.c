@@ -54,6 +54,7 @@ static void throws_view(uint32_t h)
     int map = routing();
     const int8_t *r = proj.routes[live.row];
     h = hash_u(h, live.target + live.row*32 + live.armed*512 + live.back*1024 + map*2048);
+    if (beats) h=hash_u(h,drop_grid());
     h = hash_u(hash_u(h, live.keys), live.native);
     h = hash_u(h, seq.wv_macro | (beats << 16));
     int next = map ? next_route(r[0]) : 0;
@@ -107,7 +108,10 @@ static void throws_view(uint32_t h)
         e = s_cat(s_cat(e, " "), (live.native & (1u << i)) ? PUNCH_NAME[punch_of_key(i)&15] : "Only");
     }
     if (count > 2) num_s(count-2, s_cat(e, "  +"));
-    if (!count) s_cat(t, "W15 Back  B11 Cancel  W16 Drop");
+    if (!count && beats) {
+        char *end=num_s(drop_grid(),s_cat(t,"PRESETS   Grid   "));
+        s_cat(end,drop_grid()==1 ? " bar" : " bars");
+    } else if (!count) s_cat(t, "W15 Back  B11 Cancel  W16 Drop");
     text_c(120, LY(70, 55), &LFONT_S, t, count ? K_NOW : K_TEXT);
     if (seq.wv_macro) {
         e = s_cat(t, "WV gate");

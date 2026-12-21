@@ -41,7 +41,7 @@ static void live_audio(int reset)
 {
     if (reset) {
         live.done=1;
-        if (live.armed) seq.cue=0xff;
+        if (live.armed && seq.cue==live.target) seq.cue=0xff;
         live.armed=seq.hm.resolve=0;
         for (int i=0; i<24; ++i)
             if ((live.native>>i)&1u) seq.punch_keys &= ~(1u<<punch_of_key(i));
@@ -79,14 +79,20 @@ static void live_command(int k)
 {
     uint32_t f=plat_lock();
     if (k == 26) {
+        int superseded=0;
         if (!live.armed && playing() && !seq.req_stop && !live.done && !live.back &&
             live.target!=seq.scene && !(seq.song_on && pats.song.len)) {
             live.stop_id=seq.stop_id;
-            seq_cue_scene(&seq,live.target,0);
+            if (seq.hm.request==HM_CHAIN || seq.hm.request==HM_MOVE) {
+                seq.hm.request=0;
+                superseded=1;
+            }
+            seq_cue_scene(&seq,live.target,SCENE_BAR-1);
             live.armed=1;
         }
         plat_unlock(f);
-        if (!live.armed) ui_say("DROP", "play a different scene");
+        if (superseded) ui_say("DROP","Harmony cue off");
+        else if (!live.armed) ui_say("DROP", "play a different scene");
         return;
     }
     if (live.armed && seq.cue==live.target) seq.cue=0xff;

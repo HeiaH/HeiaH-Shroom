@@ -1,0 +1,27 @@
+# Under USB clocks the external beat wins over a 60 BPM project.
+wait 380
+projnew
+bpm 60
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+tap FX
+turn SELECT 3
+turn PRESET 1
+turn K1 90
+midi FA
+clock 12 20
+expect playing 1
+expect drybass 0
+tapkey w15
+tap SEQ
+clock 60 20
+expect tempo >100
+expect dropready 1
+expect scene 1
+clock 30 20
+expect dropready 0
+expect scene 2
+expect droplanded 1
+expect drybass 1
+expect buildlevel 0
+midi FC

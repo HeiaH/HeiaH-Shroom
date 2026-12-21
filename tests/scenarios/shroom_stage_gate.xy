@@ -1,0 +1,32 @@
+# Let go of held effects on navigation. Keep knob-controlled Weave until BACK.
+wait 380
+projnew
+tap FX
+turn SELECT 3
+key 25 down
+turn K2 1
+turn K2 1
+turn K2 1
+turn K3 60
+wait 100
+key 25 up
+turn K1 75
+tap PLAY
+wait 100
+expect macro_weave 2
+key 7 down
+wait 110
+expect punch_drum 16
+tap GLO
+wait 150
+expect macro_weave 2
+expect punch_drum 0
+key 7 up
+wait 120
+expect punch_drum 0
+press HOME
+tapkey w14
+release HOME
+wait 700
+expect macro_weave 0
+expect buildlevel 0

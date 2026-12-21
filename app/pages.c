@@ -1475,6 +1475,12 @@ static void hdr_cut_(const felucca_font_t *f, const char *s, int32_t room)   /* 
     msg_too_wide++;
 }
 #endif
+/* While DROP owns the cue, PRESETS selects the existing transport grid.
+ * No preference is written back to Arrange or to the project. */
+static int drop_grid(void)
+{
+    return seq.cue_end==SCENE_FOUR-1 ? 4 : seq.cue_end==SCENE_TWO-1 ? 2 : 1;
+}
 static int drop_beats(void)
 {
     int left=live.armed ? seq_cue_left(&seq) : -1;
@@ -1489,6 +1495,7 @@ static void draw_header(void)
     uint32_t h = hash_u(2166136261u + (uint32_t)(pk + 1) + ((uint32_t)lst.bt << 24) + ((uint32_t)(lst.open ? lst.sub : 0) << 16), ui.page | (uint32_t)msg << 8 | (uint32_t)ui.dirty << 9 | (uint32_t)rec << 11 |
                                          (uint32_t)ext << 12 | (uint32_t)ask << 14 | (uint32_t)proj.tempo_x10 << 16);
     int drop=drop_beats();
+    if (drop && ui.msg_kind==AL_DONE && !ui.msg_no) msg=0;
     h=hash_u(h,drop ? drop*256+live.target : live.entered);
     h = hash_u(h, (uint32_t)(plat_battery() + 1));
     h = hash_u(h, (uint32_t)cnt | (uint32_t)playing() << 8 | (uint32_t)is_drum(sel_trk()) << 9 |
@@ -3530,7 +3537,7 @@ static const char *page_footer_str(int trk)
                : mod_lane_now() < 0 ? "SEL add a lane|SEL then turn a knob to learn"
                : ui.held ? "KNOB 4 set step value|SEL clear it"
                : "WHITE add a value|hold to set it|PRESET shape|OCT bar";
-    case P_THROWS: return routing() ? "PRESETS row|release CANCEL to exit" : "PRESETS target|hold CANCEL to map";
+    case P_THROWS: return routing() ? "PRESETS row|release CANCEL to exit" : live.armed ? "PRESETS grid|W15 Back   B11 Cancel" : "PRESETS target|hold CANCEL to map";
     case P_WEAVE: return "BLACK source|WHITE pattern";
     case P_MASTER3: return "SEL set pump and level|KEYS play";
     case P_GLFO: return "BLACK choose tracks|WHITE kit sound, 12 for all";

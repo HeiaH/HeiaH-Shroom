@@ -1,0 +1,27 @@
+# A newer Arrange cue supersedes DROP. Cancelling later must not erase it.
+wait 380
+projnew
+bpm 60
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+scenedef 3 3 1 1 1 1 1 1 1
+tap FX
+turn SELECT 3
+turn PRESET 1
+turn K1 80
+tap PLAY
+tapkey w15
+expect dropready 1
+tap HOME
+expect page Arrange
+tapkey w2
+wait 80
+expect dropready 0
+press HOME
+tapkey w13
+release HOME
+wait 4200
+expect scene 3
+expect buildlevel 80
+tap PLAY
+expect buildlevel 0
