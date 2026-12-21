@@ -6342,7 +6342,10 @@ static void action_run(int a)
         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
         return;
     case A_RHYTHM: rhythm_make(0); break;
-    case A_SONG_BUILD: sb_build(); break;
+    case A_SONG_BUILD:
+        if (!sb_stopped()) return;               /* keep this row and audition for PLAY, then SEL */
+        sb_build();
+        break;
     case A_HARMONIZE: hz_offer(sel_trk(),1); break;
     case A_MELODY: case A_GROOVE: groove_copy(a==A_MELODY); break;
     case A_ROTATE: {                             /* (its steps one undo) */

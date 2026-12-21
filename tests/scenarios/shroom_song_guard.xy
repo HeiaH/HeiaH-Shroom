@@ -30,10 +30,9 @@ tap SEL
 said STOP FIRST
 expect songlen 0
 expect used 3
+expect listopen 1
 tap PLAY
 wait 450
-tap SEL
-row SONG BUILDER
 tap SEL
 expect songlen 5
 expect slotsc1 4

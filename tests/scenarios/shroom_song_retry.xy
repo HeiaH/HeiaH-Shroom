@@ -1,0 +1,41 @@
+# Pressing SEL early keeps the transport running on the same part.
+wait 450
+projnew
+notes 2 1 1 8 100 C2
+notes 4 1 1 8 100 E4
+projsave 1
+tap HOME
+tap SEL
+row SONG BUILDER
+turn ALGO 1
+rowval SONG BUILDER = Build
+tap PLAY
+wait 140
+expect songpreview 2
+listen
+tap SEL
+said STOP FIRST
+expect listopen 1
+expect playing 1
+expect songlen 0
+expect used 1
+expect dirty 0
+expect songpreview 2
+rowval SONG BUILDER = Build
+tap HOME
+expect listopen 0
+expect songpreview 0
+expect dirty 0
+tap SEL
+row SONG BUILDER
+turn ALGO 1
+tap SEL
+expect listopen 1
+expect playing 1
+tap PLAY
+wait 450
+tap SEL
+expect songlen 5
+expect used 63
+expect listopen 0
+expect dirty 1

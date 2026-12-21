@@ -7,13 +7,22 @@ static int sb_row(void)
            lst.row[lst.sel].id==A_SONG_BUILD && !ui.ask && !home_show();
 }
 
+/* The same priority as hm_advance on a scene launch. STOP is nonzero
+ * but silent. KEEP cannot guarantee any notes after a cold start. */
+static int sb_harmony(int n)
+{
+    int link=proj.band.link[n], count=proj.harmony.count;
+    return proj.local[n].degrees || (count && (link==HL_CHAIN ||
+           (link>=HL_FIRST && link<=count)));
+}
+
 /* Three sets of playable tracks in bits 0..7, 8..15, 16..23: full kit,
  * without kick, without kick and snare. Like GROOVE these are kit keys
  * 1 and 2, not a guess based on a sample's filename. Scan outside audio. */
 static unsigned sb_sources(void)
 {
     unsigned notes=0;
-    int n=cur_scene();
+    int n=cur_scene(), hm=sb_harmony(n);
     for (int t=0;t<NTRK;t++) {
         if (pat_none(t) || (pats.scene[n].mute>>t&1) || eng_amix[t]==AMIX_MUTE) continue;
         tpat_t *p=&pats.pat[t][pats.scene[n].pat[t]%NPATT];
@@ -25,7 +34,8 @@ static unsigned sb_sources(void)
             else if (!step_empty(s)) {hits=4;break;}
         }
         if (k>=0) hits&=~pats.scene[n].kmute[k];
-        else if (proj.local[n].degrees && (proj.hm_out==t+1 || proj.band.bass==t+1))
+        else if (hm && (proj.hm_out==t+1 || proj.band.bass==t+1) &&
+                 !is_drum(t) && !is_midi(t) && proj.trk[t].par[TP_ENGINE]!=EG_SLICE)
             hits=4;
         if (hits) notes|=1u<<t;
         if (hits&~1u) notes|=1u<<(8+t);
@@ -42,7 +52,7 @@ static unsigned sb_mask(int part,unsigned notes)
         [ROLE_KEYS]=31, [ROLE_PLUCK]=22, [ROLE_FX]=31, [ROLE_KIT]=23
     };
     unsigned mute=0;
-    int hm=proj.local[cur_scene()].degrees || proj.band.link[cur_scene()];
+    int hm=sb_harmony(cur_scene());
     for (int t=0;t<NTRK;t++) {
         int role=role_at(t);
         if (hm && role!=ROLE_KIT) {
@@ -108,7 +118,6 @@ static void sb_swap(void)
 }
 static void sb_build(void)
 {
-    if (!sb_stopped()) return;
     if (pats.song.len) {say_no("SONG EXISTS","use empty song");return;}
     uint8_t ids[SB_COUNT];
     int src=cur_scene(), count=0;

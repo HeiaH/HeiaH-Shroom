@@ -1,0 +1,127 @@
+# No pattern notes. A linked harmony slot is the only chord source.
+wait 450
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+expect page Harmony
+tapkey w8
+expect hslots 1
+expect hout 4
+turn SELECT -1
+expect page Band
+expect hbtrack 0
+turn K4 1
+expect hlink 1
+tap HOME
+expect page Arrange
+tap SEL
+row SONG BUILDER
+tap PLAY
+wait 150
+expect hnotes 1
+tap PLAY
+wait 450
+tap SEL
+expect songlen 5
+expect used 63
+expect scmute2 82
+tap PLAY
+wait 180
+expect hnotes 1
+tap PLAY
+wait 450
+# Entire chain, smart bass alone. Do not lose a sparse sketch in Intro.
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+expect page Harmony
+tapkey w8
+tapkey b3
+expect hout 0
+turn SELECT -1
+expect page Band
+turn K1 1
+expect hbtrack 2
+turn K4 1
+turn K4 1
+expect hlink 9
+tap HOME
+expect page Arrange
+tap SEL
+row SONG BUILDER
+tap SEL
+expect songlen 5
+expect scmute2 0
+tap PLAY
+wait 180
+expect hnotes 0
+expect hbass 38
+tap PLAY
+wait 450
+# STOP is nonzero but does not play the saved slot.
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+tapkey w8
+turn SELECT -1
+turn K4 1
+turn K4 1
+turn K4 1
+expect hlink 10
+tap HOME
+tap SEL
+row SONG BUILDER
+listen
+tap SEL
+said NO NOTES
+expect songlen 0
+expect used 1
+# Link exists, but both destinations are off.
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+tapkey w8
+tapkey b3
+expect hout 0
+turn SELECT -1
+turn K4 1
+expect hlink 1
+expect hbtrack 0
+tap HOME
+tap SEL
+row SONG BUILDER
+listen
+tap SEL
+said NO NOTES
+expect songlen 0
+expect used 1
+# A link does not override existing scene mutes.
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+tapkey w8
+turn SELECT -1
+turn K4 1
+expect hlink 1
+tap HOME
+scenemute 1 ...x
+scene 1
+wait 120
+expect mute 8
+tap SEL
+row SONG BUILDER
+listen
+tap SEL
+said NO NOTES
+expect songlen 0
+expect used 1
