@@ -1,0 +1,34 @@
+# A counted beat here is an eighth. Both the global countdown and BACK
+# use this meter. One eighth is 250 ms at 120 quarter notes per minute.
+wait 380
+projnew
+listen
+bpm 120
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+tap HOME
+tap SEL
+row TIME SIGNATURE
+turn ALGO 5
+wait 200
+said 6/8
+tap HOME
+press HOME
+tap FX
+release HOME
+turn PRESET 1
+turn K1 80
+tap PLAY
+tapkey w15
+expect dropready 1
+expect dropbeats >4
+wait 490
+expect dropbeats <5
+tapkey w14
+wait 290
+expect dropready 0
+expect drybass 1
+expect buildlevel 0
+wait 800
+expect scene 1
+expect playing 1

@@ -89,7 +89,7 @@ static void home_jump(int b)
 {
     int t=home_instrument();
     if (!home_ready()) {
-        say_no("HOME LOCKED",recording() ? "stop REC first" : live.armed ? "B11 CANCEL" :
+        say_no("HOME LOCKED",recording() ? "stop REC first" :
                ui.chordmode ? "SEQ exits chord" : "close editor");
         return;
     }
@@ -367,6 +367,10 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (!other && fresh) {
+        if (fresh==(1u<<WHITE_K[13]) || fresh==(1u<<WHITE_K[14])) {
+            if (live.entered || seq.hm.resolve) live_command(fresh==(1u<<WHITE_K[13]) ? 25 : 24);
+            return 1;
+        }
         if (fresh==(1u<<WHITE_K[4]) && harmony_page() && harmony.build) {
             if (!recording()) build_put(harmony.target,0);
             return 1;

@@ -1,0 +1,46 @@
+# The build stays audible while editing another page and hands the bass
+# back to the latest dry value at the scene boundary, not the next UI tick.
+wait 380
+projnew
+bpm 60
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+step 2 1 1 50 100
+press HOME
+tap FX
+release HOME
+expect page Throws
+turn PRESET 1
+turn K1 90
+tap PLAY
+wait 100
+wait 80
+expect drybass 0
+tapkey w15
+expect dropready 1
+press HOME
+tapkey b2
+release HOME
+expect trk 3
+expect dropready 1
+expect buildlevel >50
+expect dropbeats >0
+param 2 level 78
+wait 100
+expect drybass 0
+wait 1300
+expect dropready 1
+shot live.png
+press HOME
+wait 450
+shot live-home.png
+release HOME
+bars 1
+wait 360
+expect scene 2
+expect playing 1
+expect buildlevel 0
+expect drybass 1
+expect droplanded 1
+expect dropready 0
+tap PLAY

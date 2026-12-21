@@ -3296,7 +3296,7 @@ static void holds(void)
     if (home_held() && !home.used && now-ui.btn_t[B_HOME]>=HOME_OPEN_MS) {
         if (!home_ready()) {
             home.used=1;
-            say_no("HOME LOCKED",recording() ? "stop REC first" : live.armed ? "B11 CANCEL" : "close editor");
+            say_no("HOME LOCKED",recording() ? "stop REC first" : "close editor");
         }
         ui.btn_used |= HOME_BIT;
     }
@@ -7250,6 +7250,8 @@ static void leds(void)
         unsigned editing=home.edits;
         dim=upper | editing;
         k=home_current(upper);
+        if (live.armed || seq.hm.resolve) k|=1u<<WHITE_K[13];
+        if (live.entered || seq.hm.resolve) k|=1u<<WHITE_K[14];
         mid=home.filled & ~choices;
         if(bright) k|=choices;
         else if(medium) mid|=choices;

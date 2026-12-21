@@ -1475,6 +1475,11 @@ static void hdr_cut_(const felucca_font_t *f, const char *s, int32_t room)   /* 
     msg_too_wide++;
 }
 #endif
+static int drop_beats(void)
+{
+    int left=live.armed ? seq_cue_left(&seq) : -1;
+    return left<0 ? 0 : 1+left/meter_beat(meter_of(pats.song.meter));
+}
 static void draw_header(void)
 {
     char t[40];
@@ -1483,6 +1488,8 @@ static void draw_header(void)
     int pk = BT_PASSKEY();                     /* a pairing's code, waiting to be typed on the phone */
     uint32_t h = hash_u(2166136261u + (uint32_t)(pk + 1) + ((uint32_t)lst.bt << 24) + ((uint32_t)(lst.open ? lst.sub : 0) << 16), ui.page | (uint32_t)msg << 8 | (uint32_t)ui.dirty << 9 | (uint32_t)rec << 11 |
                                          (uint32_t)ext << 12 | (uint32_t)ask << 14 | (uint32_t)proj.tempo_x10 << 16);
+    int drop=drop_beats();
+    h=hash_u(h,drop ? drop*256+live.target : live.entered);
     h = hash_u(h, (uint32_t)(plat_battery() + 1));
     h = hash_u(h, (uint32_t)cnt | (uint32_t)playing() << 8 | (uint32_t)is_drum(sel_trk()) << 9 |
                       (uint32_t)page_trk(ui.page) << 10 | (uint32_t)trk_ink(page_trk(ui.page)) << 16);
@@ -1593,7 +1600,10 @@ static void draw_header(void)
             x += tw + 5;
         }
         int32_t end;                                 /* (where the tempo starts, 8 px before it) */
-        if (ext)
+        if (drop) {
+            char *e=num_s(live.target+1,s_cat(t,">S"));
+            num_s(drop,s_cat(e," /"));
+        } else if (ext)
             s_cat(t, "ext");
         else
             tempo_text(t);
@@ -1633,7 +1643,7 @@ static void draw_header(void)
             r -= 5;
         }
         r -= text_w(&FONT_S, t);
-        page_text(r, cap_y(0, HDR_H, &FONT_S), t, TX_S | INK_TEXT);
+        page_text(r, cap_y(0, HDR_H, &FONT_S), t, TX_S | (live.entered ? INK_NOW : INK_TEXT));
         r -= 6;
         if (rec) {                                   /* (before the scene: the scene gives way) */
             r -= 10;
@@ -3349,7 +3359,7 @@ static void draw_tag(void)
         if (cue != 0xFF && cue != sc) {              /* a scene cued: to which, when (beats left; the pattern's end) */
             e = num_s((uint32_t)cue + 1u, s_cat(e, " > "));
             if (left >= 0)
-                s_cat(num_s((uint32_t)(left + 4) / 4, s_cat(e, " in ")), "");
+                s_cat(num_s(1+left/meter_beat(meter_of(pats.song.meter)), s_cat(e, " in ")), "");
             else if (seq.cue_end == 1)
                 s_cat(e, " at end");
         }

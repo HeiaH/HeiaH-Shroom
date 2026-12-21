@@ -19,7 +19,7 @@ static void quick_apply(void);
 static int quick_scope(void)
 {
     int t=sel_trk();
-    if (lst.open || !home_ready() || ui.lockpg || ui.trickpg || (ui.held_multi && ui.held)) return 0;
+    if (live.armed || lst.open || !home_ready() || ui.lockpg || ui.trickpg || (ui.held_multi && ui.held)) return 0;
     if (ui.page==P_ARRANGE) return ui.keys ? 0 : QE_SCENE;
     if (!steps_page(ui.page) || mod_sel() || t>=NTRK || pat_none(t)) return 0;
     if (ui.held) return QE_STEP;

@@ -523,10 +523,9 @@ static void aux_changed(int trk, int param)
 }
 static void midi_knob_cc(int trk, int param, int val);
 static void midi_cc_forget(int trk);
-static void apply_param(int trk, int param, int val)       /* ISR: C_PARAM */
+static void apply_param(int trk, int param, int val)       /* ISR: effective value, also under a macro */
 {
     int locked = (lock_on[trk][param >> 3] >> (param & 7)) & 1;
-    seq_mod_hand(&seq, trk, param);                         /* (a MOD lane on it lets go: the hand's now) */
     if (!locked)
         epar[trk][param] = (uint8_t)val;
     if (trk < NTRK && epar[trk][TP_ENGINE] == EG_MIDI && synth_lock_value(SY, trk, param) < 0)
@@ -831,9 +830,21 @@ static void s_step(void *x, int trk, int step)
     if (trk >= 0 && trk < NSEQT)
         eng_step[trk] = (uint8_t)step;
 }
+static struct {
+    int16_t sent[LIVE_DESTS];
+    int row, target, back, entered;
+    volatile uint8_t armed, done, dirty, writing;
+    uint8_t stop_id, applied, weave;
+    int16_t prev[LIVE_TENSION];
+    uint32_t keys, native, start;
+    uint8_t level[4], from[4];
+} live;
+static void live_audio(int reset);
+static void live_land(int scene);
 static void s_scene(void *x, int scene)
 {
     (void)x;
+    live_land(scene);
     eng_scene_now = (uint8_t)scene;
 }
 static void s_metro(void *x, int accent)
@@ -976,6 +987,7 @@ static void r_step(void *x, int trk, int step)
 }
 static void r_scene(void *x, int scene)
 {
+    live_land(scene);
     la_ev_t *e = la_put(LA_SCENE, 0);
     if (!e) { SINK.scene(x, scene); return; }
     e->a = (int16_t)scene;
@@ -1125,7 +1137,7 @@ static void midi_in(uint32_t pkt, uint32_t src)   /* src: the port it came from 
         seq_start(&seq, 1);
         return;
     case 0xFB: seq_continue(&seq); return;
-    case 0xFC: seq_stop(&seq); return;
+    case 0xFC: seq_stop(&seq); if (live.entered) live_audio(1); return;
     default: break;
     }
     if (ty == 0x90 && d2 == 0)
@@ -1173,8 +1185,14 @@ static void drain(void)
     while (r != cq_w) {
         uint32_t c = cq[r % CQ], type = c >> 28, a = (c >> 20) & 0xFFu, b = (c >> 12) & 0xFFu, v = c & 0xFFFu;
         r++;
+        if (live.applied && (type==C_PARAM || type==C_ALL || type==C_MASTER)) live.dirty=2;
         switch (type) {
-        case C_PARAM: apply_param((int)a, (int)(b | (v >> 8 & 1u) << 8), (int)(v & 0xFFu)); break;
+        case C_PARAM: {
+            int p=(int)(b | (v >> 8 & 1u) << 8);
+            seq_mod_hand(&seq,(int)a,p);  /* Only a real knob edit takes over a MOD lane. */
+            apply_param((int)a,p,(int)(v & 0xFFu));
+            break;
+        }
         case C_ALL: apply_all((int)a); break;
         case C_KEY: seq_key(&seq, (int)a, (int)b, (int)((v >> 7) & 1u), (int)(v & 0x7Fu)); break;
         case C_KEYS_OFF: seq_keys_let_go(&seq, (int)a); break;   /* (the keys let go: a held arp plays on) */
@@ -1187,6 +1205,7 @@ static void drain(void)
         case C_PANIC: {                          /* every voice gone in ~8 ms, whatever its release (a long card
                                                   * sample's too), the kits' choked, MIDI's notes off */
             int t;
+            if (live.entered) live_audio(1);
             synth_choke_all(SY);
             for (t = 0; t < NTRK; t++) {
                 seq_key_all_off(&seq, t);
@@ -1203,6 +1222,10 @@ static void drain(void)
         case C_TEMPO: seq.bpm = (float)v * 0.1f; break;
         case C_GROOVE: seq.groove_type = (uint8_t)a; break;
         case C_SCENE:
+            if (!b || v==seq.stop_id) {
+                if (live.armed) seq.cue=0xff;
+                live.armed=0;
+            }
             if (!b)
                 seq_set_scene(&seq, (int)a);    /* immediate choices, including project load */
             else if (v == seq.stop_id)
@@ -1212,6 +1235,8 @@ static void drain(void)
         }
     }
     cq_r = r;
+    if (live.entered && live.stop_id!=seq.stop_id) live_audio(1);
+    else if (live.dirty && !live.writing) live_audio(0);
 }
 /* MIDI in on time (miditime.h): USB's and the jack's messages wait for their frame, a block after they came in;
  * Bluetooth's play now (no time of their own: the radio bunches them), and the CCs (the main loop's, whenever it looks), but

@@ -5,13 +5,6 @@ static int live_track(int d) { return d < 50 ? (d-10)/5 : (d-50)/8; }
 static int live_control(int d) { return d < 50 ? d%5 : 5 + (d-50)%8; }
 /* Short labels for the four knob fields. */
 static const char live_dest[] = "Vol\0FX1\0FX2\0Cut\0Res\0Atk\0Dec\0Sus\0Rel\0Env\0LFO\0Mx1\0Mx2";
-static struct {
-    int16_t sent[LIVE_DESTS];
-    int row, target, back, entered;
-    uint8_t armed, stop_id;
-    uint32_t keys, native, start;
-    uint8_t level[4], from[4];
-} live;
 static int routing(void) { return (ui.keys >> 25) & 1u; }
 static void live_mod(int dest, int offset)
 {
@@ -23,14 +16,57 @@ static void live_mod(int dest, int offset)
     }
     if (dest==LIVE_RESOLVE) return;
     if (!dest) {
-        engine_master(MS_DFILT, clampi(proj.master[MS_DFILT] + offset, 0, 127));
+        int v=clampi(proj.master[MS_DFILT] + offset, 0, 127);
+        if (mst_pend) {
+            mst_modv[MS_DFILT]=(uint8_t)v;
+            mst_modm |= 1u << MS_DFILT;
+        } else master_set(MST,MS_DFILT,v);
         return;
     }
     int t = dest == 1 ? 0 : live_track(dest);
     int p = dest == 1 ? TP_DRUM(1, DP_SEND2) : param[live_control(dest)];
     int v = proj.trk[t].par[p];
     if (p == TP_LEVEL) offset = offset * v / 100;
-    engine_set(t, p, clampi(v + offset, 0, 127));
+    v=clampi(v+offset,0,127);
+    ppar[t][p]=(uint8_t)v;
+    apply_param(t,p,v);
+}
+/* Audio owns the applied offsets. The project keeps the dry knob values.
+ * Restore them at the sequencer boundary, before the next note, including
+ * look-ahead. A stale UI frame must never reapply the previous build. */
+#ifdef PLAT_HOST
+static int live_landed;
+#endif
+static void live_audio(int reset)
+{
+    if (reset) {
+        live.done=1;
+        if (live.armed) seq.cue=0xff;
+        live.armed=seq.hm.resolve=0;
+        for (int i=0; i<24; ++i)
+            if ((live.native>>i)&1u) seq.punch_keys &= ~(1u<<punch_of_key(i));
+    }
+    int refresh=live.dirty==2;
+    live.dirty=live.applied=0;
+    for (int i=0; i<LIVE_TENSION; ++i) {
+        if (i>=2 && i<10) continue;
+        int v=live.done ? 0 : live.sent[i];
+        if (v!=live.prev[i] || (refresh && v)) live_mod(i,v);
+        live.prev[i]=v;
+        live.applied |= v!=0;
+    }
+    seq.wv_macro=live.done ? 0 : live.weave;
+    live_mod(LIVE_TENSION,live.done ? 0 : live.sent[LIVE_TENSION]);
+}
+static void live_land(int scene)
+{
+    if (live.armed && scene==live.target) {
+        live_audio(1);
+#ifdef PLAT_HOST
+        live_landed=ppar[1][TP_LEVEL]==proj.trk[1].par[TP_LEVEL] &&
+                    epar[1][TP_LEVEL]==ppar[1][TP_LEVEL] && !seq.wv_macro && !seq.hm.tension;
+#endif
+    }
 }
 static void live_release(void)
 {
@@ -41,22 +77,21 @@ static void live_release(void)
 }
 static void live_command(int k)
 {
+    uint32_t f=plat_lock();
     if (k == 26) {
-        if (live.armed) return;
-        /* MIDI STOP can arrive between checking playback and enqueuing the DROP. */
-        live.stop_id = seq.stop_id;
-        if (!playing() || seq.req_stop || live.back || live.target == cur_scene() || (seq.song_on && pats.song.len)) {
-            ui_say("DROP", "play a different scene");
-            return;
+        if (!live.armed && playing() && !seq.req_stop && !live.done && !live.back &&
+            live.target!=seq.scene && !(seq.song_on && pats.song.len)) {
+            live.stop_id=seq.stop_id;
+            seq_cue_scene(&seq,live.target,0);
+            live.armed=1;
         }
-        live.armed = 1;
-        engine_scene_at_stop_id(live.target, SCENE_BAR, live.stop_id);
+        plat_unlock(f);
+        if (!live.armed) ui_say("DROP", "play a different scene");
         return;
     }
-    if (live.armed && playing())
-        engine_scene_at_stop_id(cur_scene(), SCENE_BAR, live.stop_id);
-    live.armed = 0;
-    seq.hm.resolve=0;
+    if (live.armed && seq.cue==live.target) seq.cue=0xff;
+    live.armed=seq.hm.resolve=0;
+    plat_unlock(f);
     if (k == 24) {
         live_release();
         live.back = 1;
@@ -66,27 +101,26 @@ static void live_command(int k)
 }
 static void live_tick(void)
 {
-    int32_t sum[LIVE_DESTS] = {0};
     int active = ui.page == P_THROWS;
-    if (!active && !live.entered) return;
-    live.entered = active;
-    if (!active) seq.hm.resolve=0;
-    /* MIDI Stop + Start can both arrive between UI frames. The old DROP
-     * is over even if playback is already running on the next frame. */
-    int stopped = live.stop_id != seq.stop_id;
-    if (!active || (live.armed && (stopped || !playing() || cur_scene() == live.target))) {
-        if (live.armed && !stopped && playing() && cur_scene() != live.target)
-            engine_scene_at_stop_id(cur_scene(), SCENE_BAR, live.stop_id);
-        live.armed = live.back = 0;
-        live_release();
-        memset(live.level, 0, 4);
+    if (!active && !live.entered && !live.done) return;
+    int32_t sum[LIVE_DESTS] = {0};
+    int landed=live.done;
+    int reset=landed || live.stop_id!=seq.stop_id || (!active && !playing());
+    if (!active || reset) live_release();
+    if (reset) {
+        live.stop_id=seq.stop_id;
+        live.back=live.armed=seq.hm.resolve=0;
+        memset(live.level,0,4);
     }
     if (live.back) {
-        int left = 600000 - (int)(plat_ms() - live.start) * proj.tempo_x10;
-        if (left <= 0) left = live.back = 0;
-        for (int i = 0; i < 4; ++i) live.level[i] = live.from[i] * left / 600000;
+        int beat=150000*meter_beat(meter_of(pats.song.meter));
+        int left=beat-(int)(plat_ms()-live.start)*(int)(seq_tempo(&seq)*10);
+        if (!playing() || left<=0) left=live.back=0;
+        for (int i=0; i<4; ++i) live.level[i]=live.from[i]*left/beat;
     }
-    if (active) {
+    live.entered=live.keys || live.armed || live.back || seq.hm.resolve ||
+                 live.level[0] || live.level[1] || live.level[2] || live.level[3];
+    if (active || live.entered) {
         if (!pats.scene[live.target].used) live.target = cur_scene();
         for (int i = 0; i < 16; ++i) {
             const int8_t *r = proj.routes[i];
@@ -96,19 +130,31 @@ static void live_tick(void)
             sum[r[1]] += x * r[2];
         }
     }
-    unsigned weave = 0;
+    /* The audio tick may interrupt this frame. Defer a normal refresh
+     * during publication, but always let STOP and a landing cut through. */
+    live.writing=1;
+    unsigned weave=0, changed=0, resolve=0;
     for (int i = 0; i < LIVE_DESTS; ++i) {
         int v = sum[i] / 100;
-        if (i==LIVE_RESOLVE && v>=50 && live.sent[i]<50) {
-            if (playing() && (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN)) {
-                seq.hm.resolve=1;
-                ui_say("RESOLVE","next bar");
-            } else ui_say("RESOLVE","start Harmony");
-        }
+        if (i==LIVE_RESOLVE && v>=50 && live.sent[i]<50) resolve=1;
         if (i >= 2 && i < 10) {
             unsigned bit = 1u << (i-2);
             if (v >= ((seq.wv_macro & bit) ? 50 : 60)) weave |= bit;
-        } else if (v != live.sent[i]) live_mod(i, live.sent[i] = v);
+        } else if (v!=live.sent[i]) {
+            live.sent[i]=v;
+            changed=1;
+        }
     }
-    seq.wv_macro = weave;
+    if (changed || weave!=live.weave) {
+        live.weave=(uint8_t)weave;
+        if (!live.dirty) live.dirty=1;
+    }
+    if (landed) live.done=0;
+    live.writing=0;
+    if (resolve && !live.done) {
+        if (playing() && (seq.hm.active==HM_MOVE || seq.hm.active==HM_CHAIN)) {
+            seq.hm.resolve=1;
+            ui_say("RESOLVE","next bar");
+        } else ui_say("RESOLVE","start Harmony");
+    }
 }

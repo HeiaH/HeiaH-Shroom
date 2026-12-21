@@ -50,8 +50,7 @@ static void throw_route_view(const int8_t *r, int next)
 static void throws_view(uint32_t h)
 {
     char t[64], *e;
-    int left = live.armed ? seq_cue_left(&seq) : -1;
-    int beats = left < 0 ? 0 : (left + 4) / 4;
+    int beats = drop_beats();
     int map = routing();
     const int8_t *r = proj.routes[live.row];
     h = hash_u(h, live.target + live.row*32 + live.armed*512 + live.back*1024 + map*2048);
@@ -108,7 +107,7 @@ static void throws_view(uint32_t h)
         e = s_cat(s_cat(e, " "), (live.native & (1u << i)) ? PUNCH_NAME[punch_of_key(i)&15] : "Only");
     }
     if (count > 2) num_s(count-2, s_cat(e, "  +"));
-    if (!count) s_cat(t, "25 Back    26 Cancel    27 Drop");
+    if (!count) s_cat(t, "W15 Back  B11 Cancel  W16 Drop");
     text_c(120, LY(70, 55), &LFONT_S, t, count ? K_NOW : K_TEXT);
     if (seq.wv_macro) {
         e = s_cat(t, "WV gate");
@@ -130,7 +129,7 @@ static void throws_view(uint32_t h)
         if (LARGE) cv_text(6, 70, F_CAP, t, K_NOW);
         else text_c(120, 95, &LFONT_S, t, K_NOW);
     } else if (!LARGE) {
-        text_c(120, 95, F_CAP, count ? "25 Back    26 Cancel    27 Drop" : "Hold a key to throw", K_DIM);
+        text_c(120, 95, F_CAP, count ? "W15 Back  B11 Cancel  W16 Drop" : "Hold a key to throw", K_DIM);
     }
     main_blit();
 }

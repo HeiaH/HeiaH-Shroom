@@ -26,7 +26,7 @@ static int home_ready(void)
 #if LOOM_CARD
     if (cfb.on) return 0;
 #endif
-    return !ui.ask && !(lst.open && lst.bt) && !ui.chordmode && !recording() && !learn.track && !live.armed;
+    return !ui.ask && !(lst.open && lst.bt) && !ui.chordmode && !recording() && !learn.track;
 }
 static int home_show(void)
 {
@@ -139,6 +139,8 @@ static void draw_home_map(void)
     unsigned last=home_current(upper), mid=home.filled;
     unsigned choice=home_candidates(upper);
     /* A changing candidate frame touches the bottom strip too. */
+    int cancel=live.armed || seq.hm.resolve;
+    body=hash_u(body,cancel | live.entered<<1);
     if(choice) body=hash_u(body,home.beat);
     body=hash_u(hash_u(hash_u(hash_u(body,edits),mid),last),choice | home.choose<<24);
     for(int i=0;i<NTRK;i++) body=hash_u(body,role_at(i));
@@ -162,7 +164,7 @@ static void draw_home_map(void)
             text_c(211,2,&FONT_S,ui_label(home_label, active),mint);
             }
         } else {
-            text_c(120,1,&FONT_S,fill==116 ? "Release HOME" : "Hold HOME",gold);
+            text_c(120,1,&FONT_S,cancel ? "W14 Cancel   W15 Back" : live.entered ? "W15 Back" : fill==116 ? "Release HOME" : "Hold HOME",gold);
         }
         cv_rect(4,26,232,3,K_LINE);
         if (home.pinned) {

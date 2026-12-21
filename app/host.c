@@ -546,6 +546,9 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!strcmp(what, "buildlevel")) { *got = live.level[0]; return 1; }
+    if (!strcmp(what,"dropbeats")) { *got=drop_beats(); return 1; }
+    if (!strcmp(what,"droplanded")) { *got=live_landed; return 1; }
+    if (!strcmp(what,"drybass")) { *got=ppar[1][TP_LEVEL]==proj.trk[1].par[TP_LEVEL] && epar[1][TP_LEVEL]==ppar[1][TP_LEVEL]; return 1; }
     if (!strcmp(what, "dropready")) { *got = live.armed; return 1; }
     if (!strcmp(what, "macro_weave")) { *got = seq.wv_macro; return 1; }
     if (!strcmp(what, "live_offset")) { *got = live.sent[proj.routes[live.row][1]]; return 1; }
