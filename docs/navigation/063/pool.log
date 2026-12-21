@@ -1,0 +1,67 @@
+### old 0
+ok large == 0
+  ok trk == 2
+  ok par2.player == 4
+  ok page "Players"
+  ok page "Weave"
+  ok page "Players 2"
+  ok page "Players 3"
+  ok par2.rup == 2
+  ok gridplay == 0
+LAYOUT CUT TO FIT: "notes: C4 C#4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 F4 F#4 G4 Ab4 A4 Bb4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 F4 F#4 G4 Ab4 A4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 F4 F#4 G4 Ab4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 F4 F#4 G4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 F#4 G4 Ab4" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 G4 Ab4 A4 B" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 Ab4 A4 Bb4 " at 12,24 (Steps, track 2)
+LAYOUT: 7 findings
+host: 7535 ms simulated, 214 blits, render 0.8% of real time (host CPU), EXPECTATIONS FAILED
+
+### new 0
+ok large == 0
+  ok trk == 2
+  ok par2.player == 4
+  ok page "Players"
+  ok page "Weave"
+  ok page "Players 2"
+  ok page "Players 3"
+  ok par2.rup == 2
+  ok gridplay == 0
+host: 7535 ms simulated, 214 blits, render 0.7% of real time (host CPU)
+
+### old 1
+ok large == 1
+  ok trk == 2
+  ok par2.player == 4
+  ok page "Players"
+  ok page "Weave"
+  ok page "Players 2"
+  ok page "Players 3"
+  ok par2.rup == 2
+  ok gridplay == 0
+LAYOUT CUT TO FIT: "notes: F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: F4 F#4 G4 Ab4 A4 Bb4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 F4 F#4 G4 Ab4 A4 B" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 F4 F#4 G4 Ab4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 F4 F#4 G4 A" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 F4 F#4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 F4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 F4 F" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 F#4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 F#4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 G4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 G4 A" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 Ab4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 Ab4 " at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 A4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 A4 B" at 12,24 (Steps, track 2)
+LAYOUT CUT TO FIT: "notes: C4 C#4 D4 Eb4 E4 Bb4 B4" / "notes: C4 C#4 D4 Eb4 E4 Bb4 " at 12,24 (Steps, track 2)
+LAYOUT: 11 findings
+host: 7535 ms simulated, 232 blits, render 0.6% of real time (host CPU), EXPECTATIONS FAILED
+
+### new 1
+ok large == 1
+  ok trk == 2
+  ok par2.player == 4
+  ok page "Players"
+  ok page "Weave"
+  ok page "Players 2"
+  ok page "Players 3"
+  ok par2.rup == 2
+  ok gridplay == 0
+host: 7535 ms simulated, 232 blits, render 0.5% of real time (host CPU)

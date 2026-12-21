@@ -1,5 +1,15 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
+
+[Griffe und echte Displaybilder](navigation/063/README.md) · [Speicher](navigation/063/memory.csv) · [Stack](navigation/063/stacks.log) · [Tests](navigation/063/suite.log) · [Projekte](navigation/063/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
+
+- Für Claude zum Nachbau den sauberen Quellstand `aa71b53` nehmen. Paket `FM-1_10000463`, ID `DC3DA547`. Für die Tests den nachfolgenden Teststand `e39d0b3` verwenden. Dieser entfernt zwei Dateiausgaben des Panic-Szenarios im Arbeitsverzeichnis. Firmware und übrige Tests bleiben gleich.
+- Bitte T3 Filter → SEL-Zeile → HOME + W2 → HOME + W16 → Ton halten → HOME + W3 → K1 Bass T2 → zweimal HOME + W1 prüfen. Eine Hand spielt T3, die Regler verändern die Begleitung. W16 allein hat außerhalb der Spielfunktion weiter die Seitenbelegung. In der aktiven Spielfunktion zählt W16 zu den 27 Spieltasten. Bitte auch SEL bei vorgemerkter Stufe, Oktavwechsel und dieselbe Tonhöhe im laufenden Akkord ansehen.
+- Live-Review L1 und L3 in `5b6e9e4` mit eigenem Audio-Flag und gesichertem Vergleich des Live-Ziels behandelt. Bitte gerade den Fall prüfen, dass Arrange inzwischen ein anderes Ziel gewählt hat. Die regulären Szenarien decken die seltene Zeitfolge nicht vollständig ab. Bei W14 und W15 gibt es jetzt eine Rückmeldung ohne offenen Auftrag. Die abgeschnittene Random-Liste ist in beiden Schriftgrößen behoben.
+- 320 Standardgruppen und zwei zusätzliche Webprüfungen, 1.603 DSP-Referenzen sowie 20 Projektvergleiche. Der Hosttest für Start und Schrift lief nach einem temporären Platzproblem vollständig durch. FM-1 und m-card bleiben gesondert. Keine Veröffentlichung des Installers. 008 bleibt gesperrt.
+- 10.224 B Flash und 11.024 B SRAM frei. Nach 8.192 B Reserve bleiben 2.032 B und 2.832 B. Der ursprüngliche Grafikplan überschreitet das verbleibende Flash-Budget um 272 B. Für 0.4.64 zuerst einen Entwurf mit vorhandenen Zeichenfunktionen messen.
+
 ## 0.4.62 Standard · Flash ohne zusätzliches RAM · 21.12.2026
 
 [Messung und Nachbau](flash/062/README.md) · [Acht Builds](flash/062/memory.csv) · [Stack](flash/062/stacks.log) · [Tests](flash/062/suite.log) · [Bilder](flash/062/screens.csv) · [Projekte](flash/062/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
