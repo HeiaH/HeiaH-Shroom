@@ -85,6 +85,8 @@ static void say_no(const char *a, const char *b)
     ui.msg_no = 1;
     ui.msg_until = plat_ms() + 2000u;
 }
+static __attribute__((noinline)) void say_lanes_full(void) { say_no("NO LANE LEFT", "clear locks first"); }
+static __attribute__((noinline)) void say_song_full(void) { say_no("SONG FULL", "64 slots at most"); }
 static void say_not_saved(void)                 /* "flash error 7": the number says why (project.c store_err) */
 {
     char t[24];
@@ -792,7 +794,7 @@ static int sl_edit(int what, int d)
         say_no(smp_get(smp_index(proj.trk[trk].par)) ? "SAMPLE TOO SHORT" : "NO SAMPLE", 0);   /* (smp_missing's words,
                                                   * too long for the header, are in the picture) */
         break;
-    case CE_LANES: say_no("NO LANE LEFT", "clear locks first"); break;
+    case CE_LANES: say_lanes_full(); break;
     default: say_no("CAN'T RESET", why == CE_COUNT ? "count changed" : "slices in the way"); break;
     }
     return 0;
@@ -1302,7 +1304,7 @@ static int jump_turn(int v, int d, int len)
 static void hit_said(int r)                      /* hit_put's refusal, said */
 {
     if (r == HIT_NO_LANE)
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
     else if (r == HIT_NO_ROOM)
         say_no("NO ROOM", "too many different hits");
 }
@@ -1378,7 +1380,7 @@ static void kit_pitch(int trk, int s, int e)
         return;
     if (alone ? ln < 0 && v != TUNE_0 && (ln = lane_alloc(pats.lane, trk, pt, LANE_TUNE, s)) < 0 :
                 on < 0 && (on = lane_alloc(pats.lane, trk, pt, (int)(LANE_TUNE0 + (unsigned)snd), s)) < 0) {
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
         return;
     }
     if (alone && ln >= 0)
@@ -1424,7 +1426,7 @@ static void kit_vel(int trk, int s, int e)
     if (ln < 0)
         ln = lane_alloc(pats.lane, trk, pt, (int)(LANE_VEL0 + (unsigned)snd), s);
     if (ln < 0) {
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
         return;
     }
     pats.lane[ln].val[LV(s)] = (uint8_t)v;
@@ -1605,7 +1607,7 @@ static int step_add(int trk, int pt, int s, const step_t *a, const lane_t *L, in
 static void drum_len_put(int n)                      /* the drum shown's own length (0: the pattern's) */
 {
     if (!step_val_put(sel_trk(), sel_pat(), LANE_DLEN, sel_dsound(), n > 0 && n <= DLEN_MAX ? n : LOCK_NONE))
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
 }
 static void drum_len_turn(int e)                     /* 1 .. the pattern's length, then PAT */
 {
@@ -1756,7 +1758,7 @@ static void lock_knob(int k, int32_t e)
     if (ln < 0)
         ln = lane_alloc(pats.lane, trk, pt, p, step_shown(0));
     if (ln < 0) {
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
         return;
     }
     for (int i = 0; i < 16; i++)
@@ -1983,7 +1985,7 @@ static void pool_toggle(int trk, int pat, int pc)
     m = lane_pool_get(pats.lane, trk, pat) ^ (uint16_t)(1u << pc);
     undo_pat(trk, pat, UNDO_RUN_MS);
     if (lane_pool_set(pats.lane, trk, pat, m) < 0)
-        say_no("NO LANE LEFT", "clear locks first");
+        say_lanes_full();
     else
         mark_dirty();
 }
@@ -2581,7 +2583,7 @@ static void key_down(int k)
                 song_t *sg = &pats.song;
                 int at = ui.name_slot < sg->len ? ui.name_slot + 1 : sg->len;   /* after the slot picked (or at the end) */
                 if (sg->len >= NSONG) {
-                    say_no("SONG FULL", "64 slots at most");
+                    say_song_full();
                     return;
                 }
                 undo_arr();
@@ -3864,7 +3866,7 @@ static void mod_knob(int k, int32_t e)
                 const int st = step_shown(i), j = mod_lane_pgw(pats.lane, l, st);   /* (its page's lane) */
                 int v;
                 if (j < 0) {
-                    say_no("NO LANE LEFT", "clear locks first");
+                    say_lanes_full();
                     break;
                 }
                 v = pats.lane[j].val[LV(st)] == LOCK_NONE ? mod_val(tg, p) : pats.lane[j].val[LV(st)];
@@ -3915,7 +3917,7 @@ static void mod_knob(int k, int32_t e)
             }
             const int j = mod_lane_pgw(pats.lane, l, st);
             if (j < 0) {
-                say_no("NO LANE LEFT", "clear locks first");
+                say_lanes_full();
                 return;
             }
             n = pats.lane[j].val[LV(st)] == LOCK_NONE ? mod_val(tg, p) : pats.lane[j].val[LV(st)];
@@ -3963,7 +3965,7 @@ static void mod_step_tap(int w)
         knob_t kv0;
         const int j = mod_lane_pgw(pats.lane, l, st);
         if (j < 0) {
-            say_no("NO LANE LEFT", "clear locks first");
+            say_lanes_full();
             return;
         }
         memset(&kv0, 0, sizeof kv0);
@@ -6405,7 +6407,7 @@ static void action_run(int a)
             return;
         }
         if (sg->len >= NSONG) {
-            say_no("SONG FULL", "64 slots at most");
+            say_song_full();
             return;
         }
         undo_arr();
@@ -6482,7 +6484,7 @@ static void action_run(int a)
     case A_REMOVE_NOTE: act_remove_note(lst.sel); break;
     case A_INSERT_SLOT:
         if (sg->len >= NSONG) {
-            say_no("SONG FULL", "64 slots at most");
+            say_song_full();
             return;
         }
         undo_arr();

@@ -8451,7 +8451,13 @@ static void draw_lfo(void)
         page_text(x0, y0 + hh + 3, tp_name(tp_info_par(TP_LTYPE, p), lt), TX_XS | INK_DIM);
     main_blit();
 }
-#define BLACK_KEY(n) ((0x54Au >> ((n) % 12)) & 1)          /* C# D# F# G# A#: a black key's semitones */
+/* F3 .. G5 transposes by whole octaves. Draw the 16 naturals first, then
+ * the 11 accidentals. Before black key i, k-i white keys have been drawn.
+ * Share the physical key maps instead of building three x[27] arrays. */
+static int key_row_x(int black, int i, int k)
+{
+    return black ? 4 + 13 * (k - i) : 8 + 13 * i;
+}
 static void draw_players(void)
 {
     int trk = sel_trk(), pl = pl_type(trk);
@@ -8505,16 +8511,13 @@ static void draw_players(void)
     text_fit(12, LY(48, ty), LY(&FONT_S, &FONT_XS), t, 216, K_TEXT);
     {   /* the keys as they are under the hands (F3 .. G5 at this octave): down (held, or latched by hold) in the track's
          * ink, the notes the player sounds now bright, the strum's chord marked under its keys (large type: shorter) */
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = LY(64, ty + 21), wh = LY(44, MAIN_H - ty - 29), bh = LY(27, (MAIN_H - ty - 29) * 3 / 5), ww = 13;
+        int base = KEY_BASE + ui.oct * 12;
+        int32_t y0 = LY(64, ty + 21), wh = LY(44, MAIN_H - ty - 29), bh = LY(27, (MAIN_H - ty - 29) * 3 / 5);
         uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)                 /* the white keys first, then the black on top */
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), down = 0, snd = 0, ch = 0;
-                if (blk != pass)
-                    continue;
+        for (int blk = 0; blk < 2; blk++)
+            for (int j = 0; j < (blk ? 11 : 16); j++) {
+                int k = blk ? BLACK_K[j] : WHITE_K[j], x = key_row_x(blk, j, k);
+                int n = base + k, down = 0, snd = 0, ch = 0;
                 for (int i = 0; i < pr->nheld && i < 16; i++)
                     down |= pr->held[i] == n;
                 down |= n < 128 && (pr->phys[n >> 5] >> (n & 31) & 1u);
@@ -8524,13 +8527,13 @@ static void draw_players(void)
                 for (int i=0;i<count;i++) ch |= shown[i]==n;
                 uint16_t c = snd ? K_TEXT : down ? ink : blk ? K_BG : K_PANEL2;
                 if (blk) {
-                    cv_round(wx[k], y0, 9, bh, 2, c);
+                    cv_round(x, y0, 9, bh, 2, c);
                     if (!snd && !down)
-                        cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
+                        cv_frame(x, y0, 9, bh, 2, K_LINE, c);
                 } else
-                    cv_round(wx[k], y0, ww - 1, wh, 2, c);
+                    cv_round(x, y0, 12, wh, 2, c);
                 if (ch && pl == PL_STRUM)            /* the chord a key strums: a dot under each of its notes */
-                    cv_round(wx[k] + (blk ? 2 : 3), blk ? y0 + bh + 3 : y0 + wh + 3, 5, 4, 2, ink);
+                    cv_round(x + (blk ? 2 : 3), blk ? y0 + bh + 3 : y0 + wh + 3, 5, 4, 2, ink);
             }
         for (int i = 0; i < pr->nheld && i < 16; i++)    /* a held note off these keys (another octave): an arrow */
             if (pr->held[i] < base || pr->held[i] >= base + 27)
@@ -8554,6 +8557,45 @@ static int rand_in_scale(int t, int pc)
     }
     return (BRAIN_SCALE[seq.brain_scale % NBS] >> (((pc - seq.brain_key) % 12 + 12) % 12)) & 1u;
 }
+static uint32_t picker_hash(uint32_t h)
+{
+    for (int i = 0; i < NKEYS; i++)
+        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    return h;
+}
+static void picker_title(const char *t)
+{
+    page_text(12, 4, t, TX_B | INK_REC);
+    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
+}
+/* A chord selects exact notes. The random pool selects pitch classes and
+ * keeps a black outline even on selected keys. Both show physical presses. */
+static void picker_keys(int trk, const step_t *chord, uint16_t pool)
+{
+    int base = KEY_BASE + ui.oct * 12;
+    uint16_t ink = trk_ink(trk);
+    for (int blk = 0; blk < 2; blk++)
+        for (int j = 0; j < (blk ? 11 : 16); j++) {
+            int k = blk ? BLACK_K[j] : WHITE_K[j], x = key_row_x(blk, j, k);
+            int n = base + k, down = 0, on = 0;
+            if (chord) {
+                for (int i = 0; i < SN; i++)
+                    on |= chord->note[i] == n;
+            } else
+                on = (pool >> (n % 12)) & 1u;
+            for (int i = 0; i < NKEYS; i++)
+                down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
+            uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
+            if (blk) {
+                cv_round(x, 48, 9, 27, 2, c);
+                if (!down && (!chord || !on))
+                    cv_frame(x, 48, 9, 27, 2, K_LINE, c);
+            } else
+                cv_round(x, 48, 12, 44, 2, c);
+            if (!chord && rand_in_scale(trk, n % 12))
+                rect_fixed(x + (blk ? 2 : 3), 95, BOX_WH(5, 3), K_NOW);
+        }
+}
 /* the random pool picker (chord mode on a PL_RAND track): the keys toggle pitch classes of the current
  * pattern's pool; a dot under a key marks the notes the track's follow mode allows */
 static void draw_step_pool(void)
@@ -8563,15 +8605,13 @@ static void draw_step_pool(void)
     uint32_t h = hash_u(hash_pair(0xC4u,
                                (uint32_t)trk | (uint32_t)pat << 4 | (uint32_t)ui.oct << 12), pool);
     char t[48], *e;
-    for (int i = 0; i < NKEYS; i++)
-        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    h = picker_hash(h);
     h = hash_u(hash_u(h, seq_chord(&seq)), (uint32_t)seq.brain_key | (uint32_t)seq.brain_scale << 8 |
                                                   (uint32_t)seq.brain_route << 16);
     if (!begin_main(h))
         return;
     num_s((uint32_t)pat + 1u, s_cat(t, "POOL P"));
-    page_text(12, 4, t, TX_B | INK_REC);
-    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
+    picker_title(t);
     e = s_cat(t, "notes: ");
     if (!pool)
         e = s_cat(e, "all");
@@ -8586,33 +8626,7 @@ static void draw_step_pool(void)
             }
     }
     page_fit(12, 24, t, 216, TX_S | INK_TEXT);
-    {
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = 48, wh = 44, bh = 27, ww = 13;
-        uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), on = 0, down = 0, sc = rand_in_scale(trk, n % 12);
-                if (blk != pass)
-                    continue;
-                on = (pool >> (n % 12)) & 1u;
-                for (int i = 0; i < NKEYS; i++)
-                    down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
-                {
-                    uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
-                    if (blk) {
-                        cv_round(wx[k], y0, 9, bh, 2, c);
-                        if (!down)
-                            cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
-                    } else
-                        cv_round(wx[k], y0, ww - 1, wh, 2, c);
-                    if (sc)                           /* a note the follow mode allows: a dot under its key */
-                        rect_fixed(wx[k] + (blk ? 2 : 3), y0 + wh + 3, BOX_WH(5, 3), K_NOW);
-                }
-            }
-    }
+    picker_keys(trk, 0, pool);
     main_blit();
 }
 /* chord mode (a step held, SEQ tapped), on Steps: the keys are a keyboard (Players') writing the held step's chord
@@ -8637,13 +8651,11 @@ static void draw_step_chord(void)
     int any = 0;
     for (int i = 0; i < SN; i++)
         h = hash_u(h, st->note[i]);
-    for (int i = 0; i < NKEYS; i++)
-        h = hash_u(h, ui.kmode[i] == KM_STEPCHORD ? (uint32_t)ui.knote[i] + 1u : 0u);
+    h = picker_hash(h);
     if (!begin_main(h))
         return;
     num_s((uint32_t)s + 1u, s_cat(t, "STEP "));
-    page_text(12, 4, t, TX_B | INK_REC);
-    page_text(12 + text_w(&FONT_B, t) + 8, 4, "SEQ to exit", TX_XS | INK_DIM);
+    picker_title(t);
     for (int i = 0; i < SN; i++)
         if (st->note[i])
             nt[any++] = st->note[i];
@@ -8659,32 +8671,7 @@ static void draw_step_chord(void)
     if (!any)
         e = s_chr(e, '-');
     page_fit(12, 24, t, 216, TX_S | INK_TEXT);
-    {
-        int base = KEY_BASE + ui.oct * 12, wi = 0;
-        int32_t wx[27], y0 = 48, wh = 44, bh = 27, ww = 13;
-        uint16_t ink = trk_ink(trk);
-        for (int k = 0; k < 27; k++)
-            wx[k] = BLACK_KEY(base + k) ? 6 + wi * ww + 2 - 4 : 6 + (wi++) * ww + 2;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < 27; k++) {
-                int n = base + k, blk = BLACK_KEY(n), on = 0, down = 0;
-                if (blk != pass)
-                    continue;
-                for (int i = 0; i < SN; i++)
-                    on |= st->note[i] == n;
-                for (int i = 0; i < NKEYS; i++)
-                    down |= ui.kmode[i] == KM_STEPCHORD && ui.knote[i] == n;
-                {
-                    uint16_t c = down ? K_TEXT : on ? ink : blk ? K_BG : K_PANEL2;
-                    if (blk) {
-                        cv_round(wx[k], y0, 9, bh, 2, c);
-                        if (!on && !down)
-                            cv_frame(wx[k], y0, 9, bh, 2, K_LINE, c);
-                    } else
-                        cv_round(wx[k], y0, ww - 1, wh, 2, c);
-                }
-            }
-    }
+    picker_keys(trk, st, 0);
     main_blit();
 }
 /* the Mix page: a strip a track, its meter (after the fader, eng_peak) and its fader on one scale in dB, +6 at the
