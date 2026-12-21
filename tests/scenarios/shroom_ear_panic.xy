@@ -9,7 +9,6 @@ press HOME
 tapkey w15
 release HOME
 expect eartrack 3
-projdump before
 key b10 down
 key w1 down
 key w6 down
@@ -32,4 +31,3 @@ expect wireons 0
 expect hslots 0
 expect hdraft 0
 expect tkmiss 0
-projdump after
