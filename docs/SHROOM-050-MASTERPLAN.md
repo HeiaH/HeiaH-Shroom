@@ -28,9 +28,29 @@
 | 0.4.59 | [Song Builder](song-builder/059/README.md) | [20 Takte](SHROOM-050-SONG.md) ab dem eigenen Loop mit Vorschau und Undo. Intro, Build, Drop, Break und Climax. Drop und Climax nutzen beide den vollen Loop. Individuelle Fills und Outro sind offen. |
 | 0.4.60 | [Speicher und Song Builder](flash/060/README.md) | 1.664 B mehr Flash nach beiden Korrekturen. Die Vorschau bleibt bei STOP FIRST offen. Eine spielbare Band-Verknüpfung genügt auch bei leeren Patterns. |
 | 0.4.61 | [Live-Aufbau und DROP](live/061/README.md) | Makros über Seiten hinweg, Szenenwechsel zur nächsten Eins oder im Zwei- und Viertaktraster. HOME + W14 bricht ab, HOME + W15 fährt die Makros zurück. |
-| Als Nächstes | [Live spielen](SHROOM-050-LIVE.md) | Externe Clock, Ausklang und erste Bassnote auf dem FM-1 prüfen. Rückkehr zur Eins mit Neustart der Zielphrase vergleichen. Dann den Weg vom Song zur Live-Steuerung und das Spielen über andere Seiten mit festem Instrument und Aufnahmeziel erproben. Vor weiterer Integration beide Speicher messen. |
-| Vor 0.5.0 | Bedienung und visuelle Identität | Gleiche Symbole, Reglerfarben und Lichtsignale im Gerät und Kurs. Beim Wechsel vom Filter zu Harmony und Band soll das Instrument spielbar bleiben. Auf beiden Schriftgrößen prüfen. Themes nach Platz entscheiden. |
-| 0.5.0 | Freigabe | Vom ersten Ton zum gespeicherten und neu geladenen Song ohne Hilfe. Langzeittest, Altprojekte, beide Gerätevarianten, Handbuch, Mindmap, Songkurs, Emulator und eigener Chrome-Installer gemeinsam prüfen. Veröffentlichung nach Freigabe von HeiaH. |
+| 0.4.61 am Gerät | [Live spielen](SHROOM-050-LIVE.md) | Kaltstart, Speichern und Neustart, externe Clock, ausklingende Pads und erste Bassnote auf der Eins beim DROP. Vor neuen UI-Funktionen mit dem FM-1 prüfen. |
+| 0.4.62 | Speicher | Flash ohne Funktionsverlust und ohne zusätzlichen RAM gewinnen. Ziel rund 2.500 B. Näheres zum Budget unten. |
+| 0.4.63 | Orientierung | HOME, Rückweg und Shortcuts auch aus Listen prüfen. Beim Wechsel vom Filter zu Harmony und Band bleibt das gewählte Instrument erkennbar und spielbar. |
+| 0.4.64 | Visuelle Identität | K1–K4 in Blau, Grün, Gelb und Orange. Eindeutige Symbole, verfügbare, aktive und vorgemerkte Ziele über Licht unterscheiden. Beide Schriftgrößen prüfen. Themes nur im gemessenen Budget. |
+| 0.4.65 | 20 Minuten am FM-1 | Eine mit SHROOM unvertraute Person baut ohne Handbuch und Hilfe einen Beat mit Bass, Akkord und Melodie, spielt einen Übergang und speichert. Zeit, Fehlgriffe und Hänger beobachten, Bedienung korrigieren, mit einer weiteren Person wiederholen. |
+| 0.4.66 | Anleitung und Einstieg | Handbuch, Mindmap, Songkurs, Emulator und Chrome-Installer mit den tatsächlichen Wegen der Firmware abgleichen. |
+| 0.5.0 | Freigabe | Ohne Hilfe zum gespeicherten und neu geladenen Song. Langzeittest, Altprojekte, beide Gerätevarianten und Update prüfen. Veröffentlichung nach Freigabe von HeiaH. |
+
+## Speicherziel vor der neuen Oberfläche
+
+Vorschlag für 0.4.63 und 0.4.64 zusammen, noch keine Messung. Je 8.192 B Flash und SRAM bleiben als Reserve. Auf Basis von 0.4.61 fehlen für den vollen Ansatz 2.484 B Flash. 0.4.62 darf dafür weder RAM noch Stack-Spielraum verbrauchen. Bei Unterschreitung die Gestaltung priorisieren und das Restbudget ausweisen.
+
+| Zweck | Flash in B | SRAM in B |
+|---|---:|---:|
+| Symbole | 1.024 | 64 |
+| Licht und Bewegung | 768 | 128 |
+| Reglerfarben und Paletten | 512 | 128 |
+| Orientierung und Feedback | 768 | 192 |
+| Gesamt | 3.072 | 512 |
+
+## Nach 0.5.0
+
+Live-Feinschliff mit festem Spiel- und Aufnahmeziel, automatischer Rampe, Songübergängen und Rückkehr zum Phrasenanfang. Eigene Fills, Climax und Outro im Song Builder, weitere Groove-Stile und gemeinsame Harmonieanalyse von Bass und Melodie. 008 bleibt wegen der Datenverluste beim Downgrade gesperrt.
 
 ## Regeln für jeden Schritt
 

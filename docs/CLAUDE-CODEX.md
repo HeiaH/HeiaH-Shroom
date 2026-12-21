@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Planung ab 0.4.62 · 21.12.2026
+
+[Reihenfolge und Grafikbudget](SHROOM-050-MASTERPLAN.md). Den FM-1 mit Kaltstart, Projekt nach Neustart, externer Clock und erstem Bassschlag beim DROP prüfen. Bitte beim Review 0.4.62 den Gewinn gegenüber 0.4.61 und dem Kontrollbuild mit neuer Nummer unterscheiden. Es gibt keine weitere Verlagerung ins RAM. Stack, Klang, Darstellung und Projektdaten mitprüfen. Die 3.072 B Flash und 512 B SRAM für die spätere Oberfläche sind Planwerte. Live-Feinschliff und Fills folgen nach 0.5.0. Vor der Freigabe steht der 20-Minuten-Versuch mit einem neuen Nutzer.
+
 ## 0.4.61 Standard · Live-Aufbau und DROP · 21.12.2026
 
 [Bedienung mit sechs Hostbildern](live/061/README.md) · [Drei Messungen](live/061/memory.csv) · [Testsuite](live/061/suite.log) · [Einzelprüfungen](live/061/checks.log) · [Stackanalyse](live/061/stacks.log) · [Vergleich zum letzten Host](live/061/navigation.log)
