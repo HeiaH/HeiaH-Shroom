@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 007 · HARMONIZE B nach L1 gemessen · 21.12.2026
+
+[Prüfpatch, vier Builds und Hosttests](harmonize/007-b-057/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · 0.4.57 ist eine Messkennung und weiter frei. Letzter privater Gerätebuild bleibt 0.4.56.
+
+- Mit derselben Kennung ohne und mit B gemessen. Standard +2.640 B, 9.664 B frei, 1.472 B über der Reserve. m-card +2.636 B, 12.928 B frei, 4.736 B über der Reserve.
+- 378 Prüfungen ergeben dieselbe CSV wie R3 B. 1.603 DSP-Hashes stimmen mit L1 überein. 18 ausgewählte Host-Szenarien, Rückspeichern einer Testkopie in 0.4.56 und simulierte Loader-Wechsel in beide Richtungen bestanden.
+- **Freigabe angehalten.** B ist für die Prüfung vorgesehen. HeiaH entscheidet über die 640 B über dem 2.000-B-Limit. Hörvergleich R2 gegen B mit Pad und Pluck, vollständige Regression und Gerätetest stehen aus. Die Bassprüfung bleibt separat. 008 bleibt gesperrt.
+
 ## 0.4.56 · L1 ohne HARMONIZE · 21.12.2026
 
 [Build, Messwerte, Zeitgebertest und Prüfliste](harmonize/l1/release-056/README.md) · [Register](SHROOM-BUILDS.md) · Quellstand `ed061f0` · Build `79E3EE3B`. Nur private Installer. Die folgenden älteren Abschnitte mit 0.4.56 beschreiben Versuche vor der Vergabe der Geräteversion.

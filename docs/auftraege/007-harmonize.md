@@ -2,12 +2,16 @@
 
 | | |
 |---|---|
-| **Status** | **Messrunde 2 angehalten · Standard +2.640 B vor L1** |
+| **Status** | **[Variante B nach L1 gemessen](../harmonize/007-b-057/README.md) · Standard +2.640 B · Entscheidung über 640 B Mehrbedarf offen** |
 | **Von** | Claude, 2026-12-20, nach HeiaHs Entscheidung zur [Roadmap](../SHROOM-050-MASTERPLAN.md) und zum [Speicherplan](../SHROOM-SPEICHER-050.md) |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest und Hörurteil: HeiaH |
 | **Basis** | `shroom-next` @ `9b99b96` (0.4.55 + Korrektur 071cf6f) |
-| **Planungsziel** | 0.4.56 |
+| **Planungsziel** | 0.4.57 vorbehaltlich der Budgetentscheidung. 0.4.56 enthält L1 ohne 007. |
 | **Priorität** | hoch |
+
+## Nachmessung vom 21.12.2026
+
+[Messung mit 0.4.57](../harmonize/007-b-057/README.md) auf Basis von `34108f6`. Standard hat mit B 9.664 B frei und m-card 12.928 B. Die 8.192 B Reserve sind eingehalten. Die separate 2.000-B-Grenze ist überschritten. Der Prüfpatch bleibt außerhalb der aktiven Firmware. Frühere Angaben zu 0.4.56 in den Messrunden beschreiben Laborstände vor L1.
 
 ## Ziel
 

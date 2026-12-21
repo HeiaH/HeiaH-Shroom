@@ -1,0 +1,5 @@
+target,variant,build,app,added,free_flash,above8192,free_sram,delta_free_sram,sram_above8192,hz_solve,hz_offer,ui_frame,hm_advance
+standard,baseline,F6568020,585644,0,12304,4112,15344,0,7152,0,0,20356,814
+standard,B,38E40F1D,588284,2640,9664,1472,15376,32,7184,1366,622,20422,944
+card,baseline,F6568020,676592,0,15564,7372,14840,0,6648,0,0,21766,814
+card,B,38E40F1D,679228,2636,12928,4736,14840,0,6648,1366,622,21858,944

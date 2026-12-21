@@ -1,0 +1,107 @@
+B 378 host checks 0 failed 7d2b8fd8eef7f9e8b5d08f6ebdc0091930d28e8683d5d5a779d3773787a85438
+cancel 24
+commit 352
+withdraw 2
+state hashes 352
+audio hashes 352
+midi hashes 378
+37705ee3ee5a540d5a042ca01659529c855cb3dd68f8204277527271370a1aae  tests/B-host.csv (identical to R3 B)
+c7aeeeb67e81ab85fb665db9c549b73c9ccc821582b44563b3fc16d6ed6992cb  dsp_hash.txt (identical to L1 reference)
+
+== dsp ==
+dsp_hash: 1603 cases, all the same
+
+== regression ==
+PASS tests/scenarios/arpchords.xy
+PASS tests/scenarios/brain.xy
+PASS tests/scenarios/shroom_band.xy
+PASS tests/scenarios/shroom_bass.xy
+PASS tests/scenarios/shroom_conductorstatus.xy
+PASS tests/scenarios/shroom_conductortranspose.xy
+PASS tests/scenarios/shroom_grip.xy
+PASS tests/scenarios/shroom_grip_arp_release.xy
+PASS tests/scenarios/shroom_grip_range.xy
+PASS tests/scenarios/shroom_groove.xy
+PASS tests/scenarios/shroom_harmonize.xy
+PASS tests/scenarios/shroom_harmony.xy
+PASS tests/scenarios/shroom_live.xy
+PASS tests/scenarios/shroom_live_harmony.xy
+PASS tests/scenarios/shroom_live_keys.xy
+PASS tests/scenarios/shroom_live_scene.xy
+PASS tests/scenarios/shroom_melody.xy
+PASS tests/scenarios/shroom_melody_keys.xy
+
+== scenario ==
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+  ok rowval HARMONIZE: "SIMPLE"
+  ok rowval HARMONIZE: "TURN"
+  ok playing == 1
+  ok hmode == 1
+  ok hnotes == 1
+  ok hroot == 0
+  ok hshape == 2
+  ok dirty == 0
+  ok hroot == 9
+  ok hshape == 3
+  ok hroot == 2
+  ok hshape == 3
+  ok hroot == 2
+  ok hroot == 7
+  ok hshape == 10
+  ok dirty == 1
+  ok spat1.2 == 1
+  ok hroot == 0
+  ok hshape == 10
+  ok hnotes == 0
+  ok hmode == 0
+  ok hshape == 10
+  ok wireon == 0
+projsave: slot 1 "NEW", 8 % of the slot
+  ok hdraft == 21601
+  ok note 9 1 1 == 69
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+  ok hnotes == 1
+  ok hnotes == 0
+  ok wireon == 0
+  ok dirty == 0
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+host: 21436 ms simulated, 679 blits, render 1.1% of real time (host CPU)
+
+== roundtrip ==
+old-loaded.raw loaded.raw identical 82632 3a161453a379c6442903da9fa22312504a09291a17bc9008f6e993c6a9d3a9b7
+0.4.56 fresh versus first reload, changed bytes 152
+old.raw fresh-b.raw identical 82632 48e00aa4c884ff2c839cce0bfe2dd23bafcc06dac9d6f32a091de1fe18e107b7
+old-loaded.raw fresh-b-reload.raw identical 82632 3a161453a379c6442903da9fa22312504a09291a17bc9008f6e993c6a9d3a9b7
+before.raw cancel.raw identical 82632 48e00aa4c884ff2c839cce0bfe2dd23bafcc06dac9d6f32a091de1fe18e107b7
+new-loaded.raw 56-direct-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 57-direct-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+56-direct-reopen.raw 57-direct-reopen.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 56-after-keys-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 57-after-keys-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+56-after-keys-reopen.raw 57-after-keys-reopen.raw identical 82632 00e5e013f2e6d425bfce2457759421f461d6c51d1934dc3cc9ee4a15309d0378
+new-loaded.raw 56-direct-reopen.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+Direct save versus HOME W1 then save, offset/old/new [(71971, 1, 8)]
+
+== offset ==
+patterns_t 71940, trk_sel 31, absolute 71971
+
+== packages ==
+standard, resources equal
+ramtext 8216 15628 0xbaa4
+data 5979 14260 0x957
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+adc653b7903647c72ffc119a63dd4e3b0301a4e74bf80375a787fda136a83213  loom-0.4.57.fwsc
+card, resources equal
+ramtext 8291 15772 0xab45
+data 6138 15920 0xe829
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+ad8105beae39f7fc5b820768390b0c4ef6026e02c49e517ca8853a11295b7ad7  loom-card-0.4.57.fwsc
