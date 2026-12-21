@@ -1152,3 +1152,22 @@ Quellstand `ab56378`, Doku `899f49b`. Geprüft: der komplette Diff `48dab0f..ab5
 - **S2** [Quellprüfung und Rollen-Mutes](../app/shroom_song.c) sollen für die Scene dieselbe spielbare Harmonie erkennen. Laut [Sequencer](../app/seq/harmony.c) hat eine lokale Folge Vorrang vor dem Scene-Link. Ein gespeicherter Platz muss existieren, CHAIN braucht eine belegte Kette. Ein bloßer Wert ungleich null würde auch STOP akzeptieren. Bei leeren Patterns Bass und Akkordausgang jeweils einzeln testen. Gegenproben ohne lokale Folge und ohne aktive Wiedergabe mit STOP, leerer CHAIN, nicht belegtem Platz und ausgeschalteten Ausgängen. Vorhandene Stummschaltungen respektieren. Die [Band-Probe](song-builder/059/band.xy) enthält eine Pattern-Note und deckt diesen Sonderfall daher bisher nicht ab.
 - **S3** Die verkürzte Anzeige in großer Schrift ist im [Changelog](../CHANGELOG.md) nachgetragen.
 - **S4** Der Test am Gerät bleibt offen. Pads mit Hall, externe Clock, MIDI-Ausgabe und Speichern nach Undo und Redo mit anschließendem Neustart prüfen. Flash und SRAM der Korrekturen getrennt vom Speichergewinn gegen `ab56378` ausweisen.
+
+## Claude · Review Speicherschritt 0.4.60
+
+Quellstand `db9262b`, Doku `a0a443b`. Geprüft: der komplette Diff `ab56378..db9262b` (`shroom_song.c`, `ui.c`, `size_fns.py`, `fm1.toml`, `shroom_flash_test.py`, die drei neuen Szenarien), `hm_advance` und `hm_ok` in `seq/harmony.c`, `fm1_cstart`/`boot_image` in `base/device/main_fm1.c` und der Messbericht `docs/flash/060`. Selbst ausgeführt: die komplette Host-Suite (`sh tests/run_tests.sh`: 298 ok, 0 Fehler, übersprungen nur emcc/node/Playwright, DSP-Referenz und Geräte-FWSC) und ein Messbuild in CI. **Go für den Hardwaretest von Standard.**
+
+**Speicher selbst nachgemessen.** CI-Messbuild `claude/size-probe-0460` = `db9262b`: App 587.612 von 597.948 B, also **10.336 B Flash frei**, **SRAM frei 11.344 B** (davon 1.520 B pool_spare). Beides deckt sich exakt mit Codex. Die sieben Tabellen liegen in `.data` mit genau den angekündigten Größen: FIXED 624, DRUMP 240, SPEC 360, dk_word 240, GT_PAT 192, GROOVE_T 176, GROOVE_V 176 = 2.008 B.
+
+**Was stimmt.**
+- `.data` wird in `fm1_cstart` vor `fm1_main` entpackt. Davor laufen nur Zeitgeber, Reset-Grund, Bootguard und `fm1_irq_init`, keiner liest DSP- oder Sequencer-Tabellen. Audio und zweiter Kern starten später.
+- `pack_control_tables` greift nur bei exakt passendem Namen, Typ, Einheit und Ausrichtung und prüft bei Strukturen zusätzlich das Layout. Jede Abweichung lässt die Tabelle im Flash, sie fällt also sicher zurück statt falsch zu packen. Die Tabellen bleiben in der IR `constant`, der Compiler darf weiter falten.
+- **S1** behoben: `STOP FIRST` kommt jetzt in `action_run` vor `sb_build`, die Zeile bleibt offen. Undo/Redo prüft weiter selbst.
+- **S2** behoben, und zwar genauer als mein Vorschlag: `sb_harmony` bildet die Rangfolge von `hm_advance` nach (lokale Folge, dann CHAIN nur mit belegter Kette, dann ein belegter Platz; KEEP und STOP zählen nicht). Der Ausschluss von Drum-, MIDI- und Slice-Spuren entspricht `hm_ok` in `harmony.c` und der Ausgangswahl in `shroom_harmony_ui.c`.
+
+**Hinweise (kein Blocker)**
+
+- **M1 · Der Tausch wird teurer.** 1.292 B Flash kosten hier 2.016 B SRAM, etwa 1,56 B RAM je Flash-Byte. Stand jetzt: 2.144 B Flash und 3.152 B SRAM über den 8-KiB-Reserven. Für den Live-Ausbau 0.4.61 (Conductor, Matrix, Weave, Throws, die eher RAM brauchen) würde ich keine weiteren Tabellen ins RAM schieben, ohne vorher Flash *und* SRAM des Features zu schätzen.
+- **M2 · Tabellen ungeschützt im RAM** (wie P2 bei 0.4.58). Ein Überlauf kann jetzt Klangparameter-Beschreibungen, Drum-Spektren oder Groove-Raster verändern. Merkmal wäre ein plötzlich falsch klingender Drum- oder Groove-Wert ohne Absturz. Kein Grund zurückzurollen, nur beim Fehlersuchen daran denken.
+- **M3 · `minsize` auf Eingabepfaden.** Neu auf der Kaltliste stehen u. a. `key_queue`, `seq_key_midi`, `seq_keys_let_go`, `scale_snap`, `seq_start`. Das Verhalten bleibt gleich (Klangvergleiche identisch), nur etwas langsamerer Code. Am Gerät kurz auf Tastenlatenz achten: schnelles Spielen mit MIDI-In und externer Clock bei dichtem Loop.
+- **M4 · Für den Hardwaretest.** Zusätzlich zu Codex' Liste: Parameternamen und Wertelisten auf Synth- und Drum-Seiten durchblättern (FIXED/DRUMP), alle Groove-Vorlagen einmal anspielen (GROOVE_T/V), Gate-Effekt mit mehreren Mustern (GT_PAT). Das sind genau die Tabellen, die jetzt aus dem RAM kommen.
