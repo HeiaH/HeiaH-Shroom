@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · Symbole statt Text · 21.12.2026
+
+[Analyse SHROOM-SYMBOLE.md](SHROOM-SYMBOLE.md) · [Auftrag 009](auftraege/009-symbole-und-speicher.md) · [Textinventur 0.4.61](flash/061-symbole/texte.tsv)
+
+- Gemessen auf 0.4.61 (`e38e59d`, Probe `claude/size-probe-0461v`): ~28 KB sichtbare Texte, davon ~14 KB im SRAM. Schriften 8.211 B. Bitmaps nur ~490 B in vier Formaten mit vier Zeichenroutinen. Die Ringflug-Animation ist seit 0.4.34 weg.
+- Eine Bildsprache spart über die ersetzten Texte, nicht über Grafik. Ohne Inhaltsverlust geschätzt −1,4 … −2,9 KB Flash und −2,8 … −3,9 KB SRAM. Keine Tabellen ins RAM.
+- **Für Codex, nach HeiaHs Freigabe:** 009 Teil A in 0.4.62 bildgleich (ein Symbolsatz `ico()`, Tastennamen als 1-Byte-Token, Meldungsart als Code). Danach Browserprobe der Symbole für HeiaH. Achtung: `UI_TEXT_LIMIT` füllt frei gewordenes SRAM automatisch mit Flash-Texten auf, deshalb jeden Schritt mit zwei Limits messen.
+
 ## 0.4.61 Standard · Live-Aufbau und DROP · 21.12.2026
 
 [Bedienung mit sechs Hostbildern](live/061/README.md) · [Drei Messungen](live/061/memory.csv) · [Testsuite](live/061/suite.log) · [Einzelprüfungen](live/061/checks.log) · [Stackanalyse](live/061/stacks.log) · [Vergleich zum letzten Host](live/061/navigation.log)

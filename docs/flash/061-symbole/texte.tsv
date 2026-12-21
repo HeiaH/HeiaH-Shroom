@@ -1,0 +1,3010 @@
+abschnitt	art	bytes	symbol	text	quelle
+.data	binary?	17	cc_ksend	@@@@@@@@@@@@@@@@	
+.data	binary?	4	remote_frame.ack	}LC	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	L=	
+.data	binary?	3	SPEC	u=	
+.data	binary?	3	dk_word	&*	
+.data	hint	64	-	OCT move|WHITE length|ARP tricks|EDIT ENV FX LFO lock|SEQ notes	pages.c:=
+.data	hint	58	-	WHITE add steps|ARP tricks|EDIT ENV FX LFO lock|SEQ notes	pages.c:=
+.data	hint	57	-	OCT move|BLACK add sound|ARP tricks|EDIT ENV FX LFO lock	pages.c:=
+.data	hint	54	-	WHITE add a value|hold to set it|PRESET shape|OCT bar	pages.c:=
+.data	hint	53	-	WHITE cue scene at T1 end|BLACK mute|ALGO track|OCT 	pages.c:s_cat
+.data	hint	49	-	WHITE cue, twice jump|BLACK mute|ALGO track|OCT 	pages.c:=
+.data	hint	48	-	BLACK choose tracks|WHITE kit sound, 12 for all	pages.c:=
+.data	hint	45	-	SEL add a lane|SEL then turn a knob to learn	pages.c:=
+.data	hint	44	-	KEY strum the chord|KEYS together set chord	pages.c:=
+.data	hint	44	-	SELECT tempo|PRESET scene|KNOB 1 fine tempo	pages.c:s_cat
+.data	hint	43	-	BLACK mute|SEL+BLACK wet only|hold to solo	pages.c:=
+.data	hint	43	-	KEYS write|OCT move|REC+OCT clear|REC done	pages.c:=
+.data	hint	43	-	KNOBS set locks|SEL hold and turn to clear	pages.c:=
+.data	hint	42	-	WHITE add scene|PLAY song|OCT 1-16, 17-32	pages.c:=
+.data	hint	42	-	WHITE mute a sound|let go to mute the kit	pages.c:=
+.data	hint	39	-	BLACK 1-10 choose tracks|WHITE set end	pages.c:=
+.data	hint	39	-	BLACK choose sound|WHITE set its steps	pages.c:=
+.data	hint	39	-	WHITE steps|BLACK sound|SEQ twice pads	pages.c:=
+.data	hint	38	-	KNOBS lock|SELECT page|SEL+turn clear	pages.c:=
+.data	hint	38	-	SELECT tempo|PRESET scene|KNOBS reset	pages.c:=
+.data	hint	38	-	let go to set length|KNOBS both steps	pages.c:=
+.data	hint	37	-	REC undo|PLAY redo|KNOB 1 fine tempo	pages.c:=
+.data	hint	36	-	WHITE 1-10 weave a track|REC record	pages.c:=
+.data	hint	36	-	WHITE mute a sound|let go when done	pages.c:=,pages.c:s_cat
+.data	hint	36	-	turn any knob to learn it|SEL lanes	pages.c:=
+.data	hint	35	-	KEYS choose notes|OCT shift octave	pages.c:=
+.data	hint	35	-	KNOB 4 set step value|SEL clear it	pages.c:=
+.data	hint	35	-	KNOBS set up recording|PLAY record	pages.c:=
+.data	hint	35	-	PRESETS grid|W15 Back   B11 Cancel	pages.c:=
+.data	hint	35	-	PRESETS row|release CANCEL to exit	pages.c:=
+.data	hint	35	-	WHITE steps|SEQ twice keys|OCT bar	pages.c:=
+.data	hint	34	-	KNOBS motion|KEYS notes|PLAY keep	pages.c:=
+.data	hint	34	-	KNOBS setup|KEYS record|PLAY keep	pages.c:=
+.data	hint	34	-	PRESETS target|hold CANCEL to map	pages.c:=
+.data	hint	33	-	PLAY hear|SEL copy all|HOME back	pages.c:=
+.data	hint	33	-	PLAY hear|SEL kit+band|HOME back	pages.c:=
+.data	hint	33	-	SEL set pump and level|KEYS play	pages.c:=
+.data	hint	32	-	ALGO part|PLAY hear|SEL 20 bars	pages.c:=
+.data	hint	32	-	Kick+bass|ALGO styles|HOME back	pages.c:=
+.data	hint	32	-	NEXT BAR|SEL copy all|HOME back	pages.c:=
+.data	hint	32	-	NEXT BAR|SEL kit+band|HOME back	pages.c:=
+.data	hint	32	-	PRESET turn on or off|KEYS play	pages.c:=
+.data	hint	31	-	ALGO set|SEL confirm|HOME back	pages.c:=
+.data	hint	31	-	PRESET role|EDIT+PRESET engine	pages.c:=
+.data	hint	31	-	PRESET type|BLACK choose sound	pages.c:=
+.data	hint	31	-	PRESETS key|BLACK out|1-8 slot	pages.c:=
+.data	hint	31	-	REC undo|PLAY redo|KNOBS reset	pages.c:=
+.data	hint	31	-	SELECT page|ALGO change engine	pages.c:s_cat
+.data	hint	31	-	WHITE steps|PLAY play|HOME map	pages.c:=
+.data	hint	30	-	KNOB 1 3 trick|KNOB 2 4 value	pages.c:=
+.data	hint	30	-	LIVE KEYS|OCT pitch|SEQ steps	pages.c:=
+.data	hint	30	-	SELECT shape|K1 apply|K4 exit	pages.c:=
+.data	hint	29	-	BLACK choose sound|KEYS play	pages.c:=
+.data	hint	29	-	KEY play chord|SEQ+ARP learn	pages.c:=
+.data	hint	29	-	KEYS play|REC hold to record	pages.c:=
+.data	hint	29	-	LIVE PADS|OCT bars|SEQ steps	pages.c:=
+.data	hint	29	-	PLAY hear|SEL copy|HOME back	pages.c:=
+.data	hint	29	-	PRESET filter type|KEYS play	pages.c:=
+.data	hint	29	-	WHITE hold + place|BLACK out	pages.c:=
+.data	hint	28	-	KEYS play throws|REC record	pages.c:=
+.data	hint	28	-	NEXT BAR|SEL copy|HOME back	pages.c:=
+.data	hint	27	-	BLACK out|1-8 slot|16 Hear	pages.c:=
+.data	hint	27	-	BLACK source|WHITE pattern	pages.c:=
+.data	hint	27	-	Follow off below|HOME back	pages.c:=
+.data	hint	27	-	KEYS choose notes|SEQ exit	pages.c:=
+.data	hint	26	-	SEL choose lane|HOME back	pages.c:=
+.data	hint	26	-	step+SEQ pool|WHITE steps	pages.c:=
+.data	hint	24	-	CHORD|chromatic|SEQ+ARP	pages.c:=
+.data	hint	23	-	CHORD|diatonic|SEQ+ARP	pages.c:=
+.data	hint	23	-	PLAY|SEQ write|2x roll	pages.c:=
+.data	hint	23	-	WRITE|SEQ play|2x roll	pages.c:=
+.data	hint	22	-	1 bar notes|HOME back	pages.c:=
+.data	hint	22	-	SEL connect|HOME back	pages.c:=
+.data	hint	22	-	Song exists|HOME back	pages.c:=
+.data	hint	22	-	Unavailable|HOME back	pages.c:=
+.data	hint	21	-	ALGO change|SEL back	pages.c:=
+.data	hint	21	-	KEYS record|REC stop	pages.c:=
+.data	hint	20	-	ALGO part|PLAY stop	pages.c:=
+.data	hint	19	-	SEL open|HOME back	pages.c:=
+.data	hint	17	-	CHORD|SOURCE|ARP	pages.c:=
+.data	hint	17	-	T1 kit|HOME back	pages.c:=
+.data	hint	16	-	SEL yes|HOME no	pages.c:s_cat,ui.c:sp_parts
+.data	hint	12	-	|SEL filter	pages.c:s_cat
+.data	label	20	-	: closes the filter	pages.c:=
+.data	label	20	-	BLACK choose source	pages.c:=
+.data	label	20	-	Conductor shortcuts	pages.c:cv_text
+.data	label	20	-	Hold a key to throw	throws_view.c:=
+.data	label	20	-	No MOD pattern here	pages.c:=
+.data	label	20	-	Nothing woven into 	pages.c:s_cat
+.data	label	20	-	SEL set   HOME back	shroom_bass_view.c:=
+.data	label	20	-	reset slice 1 first	ui.c:=
+.data	label	20	-	send II, keys play 	pages.c:s_cat
+.data	label	20	.L.str.477	USE SAMPLE'S SLICES	pages.c:=
+.data	label	19	-	: opens the filter	pages.c:=
+.data	label	19	-	K2 try   HOME back	shroom_bass_view.c:=
+.data	label	19	-	NO MOD PATTERN YET	pages.c:list_add
+.data	label	19	-	PICK PULSING TRACK	shroom_home.c:text_c
+.data	label	19	-	keys play normally	pages.c:=
+.data	label	19	-	looping into slot 	pages.c:s_cat
+.data	label	19	-	removed from steps	ui.c:=
+.data	label	19	-	send I, keys play 	pages.c:s_cat
+.data	label	19	-	tracks that follow	pages.c:=,pages.c:page_text
+.data	label	19	.L.str.468	RANDOMIZE T2 TO T8	pages.c:=
+.data	label	19	.L.str.470	PROGRAM CHANGE OUT	pages.c:=
+.data	label	18	-	  WEAVE: set FROM	throws_view.c:=
+.data	label	18	-	BLACK route track	pages.c:=
+.data	label	18	-	Edited! SEL again	shroom_bass_view.c:=
+.data	label	18	-	First note = root	pages.c:page_text
+.data	label	18	-	KEYS choose sound	pages.c:=
+.data	label	18	-	PRESETS   Grid   	throws_view.c:s_cat
+.data	label	18	-	Tap key to assign	throws_view.c:s_cat
+.data	label	18	-	none on that knob	pages.c:list_act
+.data	label	18	.L.str.465	FOLLOWS CONDUCTOR	pages.c:=
+.data	label	17	-	 sixteenths each	pages.c:=
+.data	label	17	-	1e&a2e&a3e&a4e&a	pages.c:=
+.data	label	17	-	REPLACE PROJECT 	ui.c:s_cat
+.data	label	17	-	VERSION 0.0.0-PR	
+.data	label	17	-	a sixteenth each	pages.c:s_cat
+.data	label	17	-	copied from here	pages.c:=,pages.c:list_act
+.data	label	17	-	ducks the volume	pages.c:s_cat
+.data	label	17	-	on the whole mix	pages.c:s_cat
+.data	label	17	-	ops 1 and 2 only	pages.c:s_cat
+.data	label	17	-	voices sounding 	pages.c:s_cat
+.data	label	17	.L.str.468	SWITCH SCENES AT	pages.c:=
+.data	label	17	.L.str.469	PASTE LOCKS ONLY	pages.c:=
+.data	label	16	-	, env shifts it	pages.c:=
+.data	label	16	-	Both OCT follow	pages.c:page_text
+.data	label	16	-	SEQ exits chord	shroom_nav.c:=
+.data	label	16	-	SEQ twice: keys	pages.c:=
+.data	label	16	-	SEQ twice: pads	pages.c:=
+.data	label	16	-	a kit's pattern	ui.c:=
+.data	label	16	-	filter envelope	pages.c:s_cat
+.data	label	16	-	key tracking on	pages.c:=
+.data	label	16	-	osc 2 in unison	pages.c:s_cat
+.data	label	16	-	record settings	pages.c:s_cat
+.data	label	16	-	song and scenes	ui.c:s_cat
+.data	label	16	.L.str.465	RANDOMIZE SOUND	pages.c:=
+.data	label	16	.L.str.467	KEEP AS PATTERN	pages.c:=
+.data	label	16	.L.str.473	SHOW MODULATION	pages.c:=
+.data	label	15	-	: amp envelope	pages.c:=
+.data	label	15	-	Drum shortcuts	pages.c:=
+.data	label	15	-	Keys shortcuts	pages.c:=
+.data	label	15	-	Only: no throw	throws_view.c:s_cat
+.data	label	15	-	added to steps	ui.c:=
+.data	label	15	-	all eight used	pages.c:t_act
+.data	label	15	-	an eighth each	pages.c:=
+.data	label	15	-	for this scene	pages.c:=
+.data	label	15	-	nothing copied	pages.c:=,pages.c:list_act
+.data	label	15	-	on (reinstall)	pages.c:=
+.data	label	15	.L.str.465	SAVE AS PRESET	pages.c:=
+.data	label	15	.L.str.469	DOUBLE PATTERN	pages.c:=
+.data	label	15	.L.str.472	DUPLICATE SLOT	pages.c:=
+.data	label	15	.L.str.473	OTHER CHANNELS	pages.c:=
+.data	label	15	.L.str.478	TIME SIGNATURE	pages.c:=
+.data	label	14	-	HOME+REC Undo	pages.c:=
+.data	label	14	-	No lanes on P	pages.c:s_cat
+.data	label	14	-	PATTERN LINKS	shroom_edit.c:text_c
+.data	label	14	-	PRESET effect	pages.c:s_cat
+.data	label	14	-	RANDOMIZE KIT	pages.c:list_add
+.data	label	14	-	REPLACE KIT K	ui.c:s_cat
+.data	label	14	-	SEL role only	shroom_bass_view.c:=
+.data	label	14	-	SEND TO FX II	pages.c:=,pages.c:kn
+.data	label	14	-	a kit's steps	ui.c:=
+.data	label	14	-	add one below	pages.c:list_add
+.data	label	14	-	connecting...	pages.c:=,ui.c:=
+.data	label	14	-	not following	ui.c:=
+.data	label	14	-	on this track	ui.c:=
+.data	label	14	-	play selected	pages.c:st_pick
+.data	label	14	-	where it left	pages.c:list_pick
+.data	label	14	.L.str.464	DUPLICATE BAR	pages.c:=
+.data	label	14	.L.str.464	PASTE PATTERN	pages.c:=
+.data	label	14	.L.str.467	SEND TO FX II	pages.c:=,pages.c:kn
+.data	label	14	.L.str.471	COPY TO EMPTY	pages.c:=
+.data	label	13	-	 bars into S	ui.c:=
+.data	label	13	-	 plays woven	pages.c:=
+.data	label	13	-	CLEAR SCENE 	ui.c:s_cat
+.data	label	13	-	NO LANES YET	pages.c:list_add
+.data	label	13	-	PARTIAL GRID	shroom_edit.c:=
+.data	label	13	-	PRESETS  row	throws_view.c:text_r
+.data	label	13	-	Release HOME	shroom_home.c:=
+.data	label	13	-	Release keys	shroom_bass_view.c:text_c
+.data	label	13	-	SELECT sends	pages.c:t
+.data	label	13	-	SELECT shape	pages.c:page_text
+.data	label	13	-	SOUND FILTER	pages.c:list_add
+.data	label	13	-	back in time	pages.c:ck
+.data	label	13	-	chords from 	pages.c:s_cat
+.data	label	13	-	close editor	shroom_nav.c:=,ui.c:=
+.data	label	13	-	flash error 	ui.c:s_cat
+.data	label	13	-	osc 2 is off	pages.c:s_cat
+.data	label	13	.L.str.464	COPY PATTERN	pages.c:=
+.data	label	13	.L.str.468	MASTER LEVEL	pages.c:=
+.data	label	13	.L.str.475	LEARN TARGET	pages.c:=
+.data	label	13	.L.str.475	TARGET TRACK	pages.c:=
+.data	label	13	.L.str.477	LOOP LEAD-IN	pages.c:=
+.data	label	13	.L.str.477	MIDI CHANNEL	pages.c:=
+.data	label	13	.L.str.479	SONG BUILDER	pages.c:=
+.data	label	12	-	's insert 1	pages.c:=
+.data	label	12	-	's rhythm, 	pages.c:=
+.data	label	12	-	BT MIDI off	pages.c:bt_dev_text
+.data	label	12	-	CHORD LEARN	pages.c:text_c
+.data	label	12	-	Key + throw	throws_view.c:=
+.data	label	12	-	Play a note	pages.c:page_text
+.data	label	12	-	RETURN ON 1	shroom_harmony_view.c:text_c
+.data	label	12	-	SEQ to exit	pages.c:=
+.data	label	12	-	a beat each	pages.c:=
+.data	label	12	-	osc 1 width	pages.c:list_pick
+.data	label	12	-	osc 2 pitch	pages.c:list_pick
+.data	label	12	-	song>slots 	pages.c:s_cat
+.data	label	12	-	turn a knob	pages.c:list_act
+.data	label	12	-	weaving now	pages.c:s_cat
+.data	label	12	.L.str.464	CLEAR LOCKS	pages.c:=
+.data	label	12	.L.str.464	CLEAR NOTES	pages.c:=
+.data	label	12	.L.str.465	DELETE SLOT	pages.c:=
+.data	label	12	.L.str.465	INSERT SLOT	pages.c:=
+.data	label	12	.L.str.465	RESET SOUND	pages.c:=
+.data	label	12	.L.str.466	CLEAR SCENE	pages.c:=
+.data	label	12	.L.str.467	FILTER TYPE	pages.c:=
+.data	label	12	.L.str.467	PUMP SOURCE	pages.c:=
+.data	label	12	.L.str.468	LOOP THROWS	pages.c:=
+.data	label	12	.L.str.469	CLEAR LOCKS	pages.c:=
+.data	label	12	.L.str.470	MIDI DEVICE	pages.c:=
+.data	label	12	.L.str.471	PASTE SOUND	pages.c:=
+.data	label	12	.L.str.472	PASTE SCENE	pages.c:=
+.data	label	12	.L.str.472	SHIFT NOTES	pages.c:=
+.data	label	12	.L.str.474	REMOVE LANE	pages.c:=
+.data	label	12	.L.str.475	OSC 1 LEVEL	pages.c:=
+.data	label	12	.L.str.475	TARGET KNOB	pages.c:=
+.data	label	12	.L.str.475	TARGET PAGE	pages.c:=
+.data	label	12	.L.str.477	EVEN SLICES	pages.c:=
+.data	label	12	.L.str.477	MERGE SLICE	pages.c:=
+.data	label	12	.L.str.477	SPLIT SLICE	pages.c:=
+.data	label	12	.L.str.478	CLEAR SOUND	pages.c:=
+.data	label	11	-	 (melodic)	pages.c:=
+.data	label	11	-	 sixteenth	pages.c:=
+.data	label	11	-	BLACK drum	pages.c:=
+.data	label	11	-	CAPPED AT 	ui.c:s_cat
+.data	label	11	-	KEYS chord	pages.c:=
+.data	label	11	-	KEYS notes	pages.c:=
+.data	label	11	-	KEYS play 	pages.c:s_cat
+.data	label	11	-	KEYS roots	pages.c:=
+.data	label	11	-	NOTES ONLY	shroom_edit.c:text_c
+.data	label	11	-	No pattern	pages.c:=
+.data	label	11	-	PICK TRACK	shroom_home.c:text_c
+.data	label	11	-	SEQ: steps	pages.c:cv_text
+.data	label	11	-	a bar each	pages.c:=
+.data	label	11	-	a step of 	pages.c:s_cat
+.data	label	11	-	all sounds	pages.c:=
+.data	label	11	-	all tracks	pages.c:s_cat
+.data	label	11	-	locks only	pages.c:=
+.data	label	11	-	modulation	pages.c:s_eq
+.data	label	11	-	more knobs	pages.c:list_head
+.data	label	11	-	on all of 	pages.c:s_cat
+.data	label	11	-	while held	pages.c:ext
+.data	label	11	.L.str.465	CLEAR SONG	pages.c:=
+.data	label	11	.L.str.469	PASTE STEP	pages.c:=
+.data	label	11	.L.str.471	COPY SOUND	pages.c:=
+.data	label	11	.L.str.471	DISCONNECT	pages.c:=
+.data	label	11	.L.str.472	COPY SCENE	pages.c:=
+.data	label	11	.L.str.472	LARGE TYPE	pages.c:=
+.data	label	11	.L.str.474	CLEAR LANE	pages.c:=
+.data	label	11	.L.str.478	CLEAR STEP	pages.c:=
+.data	label	11	.L.str.478	DELETE BAR	pages.c:=
+.data	label	11	.L.str.478	RISER TAIL	pages.c:=
+.data	label	10	-	 new  >  	shroom_harmony_view.c:s_cat
+.data	label	10	-	 sends to	pages.c:=
+.data	label	10	-	% reverse	pages.c:=
+.data	label	10	-	's filter	pages.c:=
+.data	label	10	-	, sweep +	pages.c:s_cat
+.data	label	10	-	Above 50%	throws_view.c:=
+.data	label	10	-	Also row 	throws_view.c:s_cat
+.data	label	10	-	Cue chain	shroom_harmony_view.c:=
+.data	label	10	-	HITS ONLY	shroom_edit_ops.c:s_cat
+.data	label	10	-	Hold HOME	shroom_home.c:=
+.data	label	10	-	Hold Key 	throws_view.c:s_cat
+.data	label	10	-	LIVE KEYS	ui.c:=
+.data	label	10	-	LIVE PADS	ui.c:=
+.data	label	10	-	NO SAMPLE	ui.c:=
+.data	label	10	-	NOTES OUT	pages.c:kname
+.data	label	10	-	PASTE TO 	shroom_edit_ops.c:s_cat
+.data	label	10	-	Players 3	pages.c:=
+.data	label	10	-	Route off	throws_view.c:s_cat
+.data	label	10	-	STEP KEYS	ui.c:=
+.data	label	10	-	TARGET  S	throws_view.c:s_cat
+.data	label	10	-	a bar of 	pages.c:s_cat
+.data	label	10	-	chromatic	ui.c:=
+.data	label	10	-	drive off	pages.c:page_text,pages.c:s_cat
+.data	label	10	-	frequency	pages.c:s_eq
+.data	label	10	-	metronome	host.c:ieq,pages.c:=
+.data	label	10	-	no memory	pages.c:=
+.data	label	10	-	no player	pages.c:page_text
+.data	label	10	-	not saved	pages.c:s_cat
+.data	label	10	-	plucked, 	pages.c:s_cat
+.data	label	10	.L.str.465	PLAY SONG	pages.c:=
+.data	label	10	.L.str.466	PLAY MODE	pages.c:=
+.data	label	10	.L.str.466	USB AUDIO	pages.c:=
+.data	label	10	.L.str.467	HIGH-PASS	pages.c:=
+.data	label	10	.L.str.469	COPY STEP	pages.c:=
+.data	label	10	.L.str.469	PASTE BAR	pages.c:=
+.data	label	10	.L.str.471	CLEAR BAR	pages.c:=
+.data	label	10	.L.str.472	PASTE KIT	pages.c:=
+.data	label	9	-	  skips 	throws_view.c:s_cat
+.data	label	9	-	 (drums)	pages.c:=
+.data	label	9	-	 (empty)	pages.c:s_cat
+.data	label	9	-	 FOLLOWS	pages.c:=
+.data	label	9	-	 steps, 	pages.c:s_cat
+.data	label	9	-	's pitch	pages.c:=
+.data	label	9	-	, cross 	pages.c:s_cat
+.data	label	9	-	, driven	pages.c:s_cat
+.data	label	9	-	, edited	pages.c:s_cat,ui.c:sp_cat
+.data	label	9	-	ALL HITS	shroom_edit_ops.c:=
+.data	label	9	-	Count-in	pages.c:page_text
+.data	label	9	-	Cue move	shroom_harmony_view.c:=
+.data	label	9	-	Engine 2	pages.c:=
+.data	label	9	-	Envelope	pages.c:=
+.data	label	9	-	HIGH CUT	pages.c:kn
+.data	label	9	-	MATRIX  	throws_view.c:s_cat
+.data	label	9	-	MOD>none	pages.c:s_cat
+.data	label	9	-	NEXT BAR	shroom_harmony_view.c:text_c
+.data	label	9	-	NOT FILL	pages.c:s_cat
+.data	label	9	-	Original	shroom_bass.c:=,shroom_bass_view.c:=
+.data	label	9	-	Project 	pages.c:s_cat
+.data	label	9	-	STEP LEN	pages.c:kn
+.data	label	9	-	VELOCITY	pages.c:kn
+.data	label	9	-	WET ONLY	ui.c:=
+.data	label	9	-	absolute	pages.c:st_pick
+.data	label	9	-	all full	pages.c:s_cat
+.data	label	9	-	channel 	pages.c:s_cat
+.data	label	9	-	degree +	pages.c:s_cat
+.data	label	9	-	feedback	drumline.c:X,efx.c:=,pages.c:=,pages.c:s_eq,synth.c:=
+.data	label	9	-	keytrack	pages.c:=,pages.c:s_eq,synth.c:=
+.data	label	9	-	latch on	pages.c:page_text
+.data	label	9	-	new lane	pages.c:list_head
+.data	label	9	-	no weave	pages.c:list_act
+.data	label	9	-	on a kit	ui.c:=
+.data	label	9	-	relative	pages.c:list_pick
+.data	label	9	-	smooth, 	pages.c:s_cat
+.data	label	9	.L.str.467	LOW-PASS	pages.c:=
+.data	label	9	.L.str.468	AUTOSAVE	pages.c:=
+.data	label	9	.L.str.468	MIDI OUT	pages.c:=
+.data	label	9	.L.str.469	COPY BAR	pages.c:=
+.data	label	9	.L.str.470	SAVE KIT	pages.c:=
+.data	label	9	.L.str.470	USB PORT	pages.c:=
+.data	label	9	.L.str.472	COPY KIT	pages.c:=
+.data	label	9	.L.str.474	ADD LANE	pages.c:=
+.data	label	9	.L.str.475	SWEEP TO	pages.c:=
+.data	label	9	.L.str.478	AUDITION	pages.c:=
+.data	label	9	.L.str.478	KEY GLOW	pages.c:=
+.data	label	8	-	 (open)	pages.c:s_cat
+.data	label	8	-	 BUILD 	shroom_harmony_view.c:s_cat
+.data	label	8	-	 SILENT	ui.c:=
+.data	label	8	-	 SLICES	ui.c:=
+.data	label	8	-	 at end	pages.c:s_cat
+.data	label	8	-	 capped	pages.c:s_cat
+.data	label	8	-	 step, 	pages.c:s_cat
+.data	label	8	-	's keys	pages.c:=
+.data	label	8	-	, root 	pages.c:s_cat
+.data	label	8	-	, then 	pages.c:s_cat
+.data	label	8	-	1st of 	pages.c:s_cat
+.data	label	8	-	>next P	pages.c:s_cat
+.data	label	8	-	>next S	pages.c:s_cat
+.data	label	8	-	>woven 	pages.c:s_cat
+.data	label	8	-	DRM LEN	pages.c:kv
+.data	label	8	-	DROP  S	throws_view.c:s_cat
+.data	label	8	-	DUP TO 	shroom_edit_ops.c:s_cat
+.data	label	8	-	Exciter	pages.c:=
+.data	label	8	-	HOLD   	shroom_harmony_view.c:s_cat
+.data	label	8	-	LFO off	pages.c:page_text
+.data	label	8	-	LIVE   	shroom_harmony_view.c:s_cat
+.data	label	8	-	LOW CUT	pages.c:kn
+.data	label	8	-	MOD PAT	pages.c:kv
+.data	label	8	-	Melody 	throws_view.c:s_cat
+.data	label	8	-	No gate	throws_view.c:s_cat
+.data	label	8	-	PAT LEN	pages.c:kn,shroom_knobs.c:s_eq
+.data	label	8	-	REMOVE 	pages.c:s_cat,shroom_edit_ops.c:s_cat
+.data	label	8	-	Resolve	pages.c:s_cat
+.data	label	8	-	Routing	pages.c:=
+.data	label	8	-	TRICK 1	pages.c:kv
+.data	label	8	-	TRICK 2	pages.c:kv
+.data	label	8	-	Tension	pages.c:s_cat
+.data	label	8	-	W1 - W8	shroom_harmony_view.c:=
+.data	label	8	-	WEAVE P	pages.c:s_cat
+.data	label	8	-	WV gate	throws_view.c:s_cat
+.data	label	8	-	chord: 	pages.c:s_cat
+.data	label	8	-	degree 	pages.c:s_cat
+.data	label	8	-	master 	pages.c:s_len
+.data	label	8	-	no copy	pages.c:list_act
+.data	label	8	-	notes: 	pages.c:s_cat
+.data	label	8	-	osc 2 +	pages.c:s_cat
+.data	label	8	-	sharp, 	pages.c:s_cat
+.data	label	8	-	unsaved	pages.c:=,pages.c:text_w,ui.c:=
+.data	label	8	.L.str.467	RELEASE	pages.c:=
+.data	label	8	.L.str.468	SAVE TO	pages.c:=
+.data	label	8	.L.str.470	KNOB CC	pages.c:=
+.data	label	8	.L.str.476	EXTRA 1	pages.c:=
+.data	label	8	.L.str.476	EXTRA 2	pages.c:=
+.data	label	8	.L.str.476	EXTRA 3	pages.c:=
+.data	label	8	.L.str.476	EXTRA 4	pages.c:=
+.data	label	8	.L.str.476	RELEASE	pages.c:=
+.data	label	8	.L.str.477	RELEASE	pages.c:=
+.data	label	7	.L.str.466	REMOVE	pages.c:=
+.data	label	7	.L.str.468	ACCENT	pages.c:=
+.data	label	7	.L.str.469	CC OUT	pages.c:=
+.data	label	7	.L.str.470	DEVICE	pages.c:=
+.data	label	7	.L.str.471	ROTATE	pages.c:=,pages.c:kv
+.data	label	7	.L.str.473	PROJ 1	pages.c:=
+.data	label	7	.L.str.473	PROJ 2	pages.c:=
+.data	label	7	.L.str.473	PROJ 3	pages.c:=
+.data	label	6	.L.str.467	THEME	pages.c:=,pages.c:kv
+.data	label	6	.L.str.471	CLEAR	pages.c:=
+.data	label	6	.L.str.471	PASTE	pages.c:=
+.data	label	6	.L.str.473	CC IN	pages.c:=
+.data	label	6	.L.str.474	SHAPE	pages.c:=,pages.c:kname
+.data	label	6	.L.str.474	TRACK	pages.c:=
+.data	label	6	.L.str.475	FX II	pages.c:=,pages.c:page_text
+.data	label	6	.L.str.478	RISER	pages.c:=
+.data	label	5	.L.str.473	LANE	pages.c:=
+.data	label	5	.L.str.474	KNOB	pages.c:=,ui.c:sp_print
+.data	label	5	.L.str.474	PAGE	pages.c:=
+.data	label	5	.L.str.475	FX I	pages.c:=,pages.c:page_text
+.data	label	5	.L.str.476	LOOP	pages.c:=
+.data	label	5	.L.str.477	LOOP	pages.c:=
+.data	label	4	.L.str.473	CPU	pages.c:=
+.data	label	4	.L.str.944	III	pages.c:=,shroom_harmony_view.c:ui_label
+.data	label	4	.L.str.944	VII	pages.c:=,shroom_harmony_view.c:ui_label
+.data	label	4	.L.str.945	iii	shroom_harmony_view.c:=
+.data	label	4	.L.str.945	vii	shroom_harmony_view.c:=
+.data	label	3	.L.str.944	VI	pages.c:=,shroom_harmony_view.c:ui_label
+.data	label	3	.L.str.944	i+	shroom_harmony_view.c:ui_label
+.data	label	3	.L.str.944	ii	shroom_harmony_view.c:=,shroom_harmony_view.c:ui_label
+.data	label	3	.L.str.944	iv	shroom_harmony_view.c:ui_label
+.data	label	3	.L.str.945	I+	shroom_harmony_view.c:=
+.data	label	3	.L.str.945	IV	harmony.c:X,pages.c:=,shroom_harmony_view.c:=
+.data	label	3	.L.str.945	ii	shroom_harmony_view.c:=,shroom_harmony_view.c:ui_label
+.data	label	3	.L.str.945	vi	shroom_harmony_view.c:=
+.data	sentence	50	-	 is stopped in this scene. Turn KNOB 1 to choose.	pages.c:=,ui.c:sp_cat
+.data	sentence	48	-	kit filter: low cut, compression, drive, hi cut	pages.c:page_text
+.data	sentence	43	-	filter bright, accent dim, level as a line	pages.c:page_text
+.data	sentence	42	-	no weaves yet. Add one from a track's ARP	pages.c:=
+.data	sentence	41	-	kit keys play sounds, so no arp or strum	pages.c:page_text
+.data	sentence	40	-	from the note's start, over two seconds	pages.c:page_text
+.data	sentence	40	-	press black keys 1 to 8 to route tracks	pages.c:page_text
+.data	sentence	40	-	tracks that follow; the source in color	pages.c:cv_text
+.data	sentence	39	-	No kit filter. Press PRESET to add one	pages.c:page_text
+.data	sentence	37	-	: no filter. Press PRESET to add one	pages.c:=
+.data	sentence	37	-	Press a white key to add scene 17-32	pages.c:=
+.data	sentence	37	-	hold a key, OCT+ splits, OCT- merges	pages.c:=
+.data	sentence	37	-	with fm decay at 0, brightness stays	pages.c:xt
+.data	sentence	36	-	Press a white key to add scene 1-16	pages.c:=
+.data	sentence	36	-	plays notes from the pool at random	pages.c:=
+.data	sentence	35	-	13 Move  14 Chain  15 Off  16 Hear	shroom_harmony_view.c:text_c
+.data	sentence	35	-	add the breaks on the samples page	pages.c:=
+.data	sentence	35	-	chords or bass; it follows nothing	pages.c:cv_text
+.data	sentence	35	-	own keys and steps set the chords.	pages.c:page_text
+.data	sentence	34	-	: no filter. Choose one on Filter	pages.c:=
+.data	sentence	34	-	held notes play one after another	pages.c:=
+.data	sentence	34	-	load a sample on the samples page	pages.c:=
+.data	sentence	34	-	one voice, each note from silence	pages.c:=
+.data	sentence	34	-	tap a key to weave, again to stop	pages.c:=
+.data	sentence	33	-	9 Add   10 Set   11 Del   12 Key	shroom_harmony_view.c:text_c
+.data	sentence	33	-	WHITE KEYS: CHORDS    SEQ > BACK	shroom_start.c:=
+.data	sentence	33	-	WHITE tap to add, again to clear	pages.c:=
+.data	sentence	33	-	With follow off, the conductor's	pages.c:page_text
+.data	sentence	33	-	one chord at a time, with a tail	pages.c:=
+.data	sentence	33	-	one voice, every key restarts it	pages.c:=
+.data	sentence	32	-	each key adds its chord's notes	pages.c:=
+.data	sentence	31	-	1-8 Slot   16 Hear   > Harmony	shroom_harmony_view.c:text_c
+.data	sentence	31	-	: turn env up or down to sweep	pages.c:=
+.data	sentence	31	-	Turn the knob you want to move	pages.c:=
+.data	sentence	31	-	W15 Back  B11 Cancel  W16 Drop	throws_view.c:s_cat,throws_view.c:text_c
+.data	sentence	31	-	each note holds until the next	pages.c:=
+.data	sentence	31	-	this sound's level, before Mix	pages.c:title_sub
+.data	sentence	30	-	 is a kit, so it has no notes	pages.c:=
+.data	sentence	30	-	13 Play 14 All 15 Off 16 Hear	shroom_harmony_view.c:text_c
+.data	sentence	30	-	KEYS hold notes to arpeggiate	pages.c:=
+.data	sentence	30	-	hold a key to throw an effect	pages.c:s_cat
+.data	sentence	30	-	hold a key to weave its track	pages.c:=
+.data	sentence	30	-	one key plays, more set chord	pages.c:=
+.data	sentence	30	-	turn KNOB 1 to choose a shape	pages.c:=
+.data	sentence	30	draw_slot.ABOUT	echoes in time with the tempo	pages.c:=
+.data	sentence	30	draw_slot.ABOUT	fewer bits, lower sample rate	pages.c:=
+.data	sentence	29	-	No MOD pattern in this scene	pages.c:=
+.data	sentence	29	-	Set up FX I and FX II on GLO	pages.c:page_text
+.data	sentence	29	-	has no steps. Turn ALGORITHM	pages.c:page_text
+.data	sentence	29	-	press SEL to choose a target	pages.c:s_cat
+.data	sentence	29	draw_slot.ABOUT	the level rising and falling	pages.c:=
+.data	sentence	28	-	KNOB 1 choose a MOD pattern	pages.c:=
+.data	sentence	28	-	looking for MIDI devices...	pages.c:=,ui.c:=
+.data	sentence	28	-	memory full, so it's silent	pages.c:page_text,pages.c:s_cat
+.data	sentence	28	-	one voice, held notes slide	pages.c:=
+.data	sentence	28	-	press SELECT to reach WEAVE	pages.c:=
+.data	sentence	28	draw_slot.ABOUT	a filter your playing opens	pages.c:=
+.data	sentence	28	draw_slot.ABOUT	a low, dark tail that ducks	pages.c:=
+.data	sentence	27	-	9 Add 10 Set 11 Del 12 Key	pages.c:=
+.data	sentence	27	-	: turn decay down to sweep	pages.c:=
+.data	sentence	27	-	one voice, held keys glide	pages.c:=
+.data	sentence	27	-	pump: the last few seconds	pages.c:page_text
+.data	sentence	27	-	shaper sharpens the square	pages.c:=
+.data	sentence	27	draw_slot.ABOUT	worn tape's warmth and wow	pages.c:=
+.data	sentence	26	-	13 Move  14 Chain  15 Off	pages.c:s_cat
+.data	sentence	26	-	3 and 4 modulate the pair	pages.c:t
+.data	sentence	26	-	: amp env, its own length	pages.c:=
+.data	sentence	26	-	ALGO choose another track	pages.c:=
+.data	sentence	26	-	No scenes in the song yet	pages.c:=
+.data	sentence	26	-	Turn KNOB 1 to choose one	pages.c:=
+.data	sentence	26	-	none found yet. Is it on?	pages.c:=,ui.c:=
+.data	sentence	26	-	turn KNOB 1 for a pattern	ui.c:=
+.data	sentence	26	draw_slot.ABOUT	a throbbing vintage phase	pages.c:=
+.data	sentence	25	-	, its envelope closes it	pages.c:=
+.data	sentence	25	-	choose one and press SEL	pages.c:s_cat,ui.c:=
+.data	sentence	25	-	or learn one from a knob	pages.c:=
+.data	sentence	25	-	play a key on EDIT first	pages.c:s_cat
+.data	sentence	25	-	press WEAVE's white key 	pages.c:s_cat
+.data	sentence	25	draw_slot.ABOUT	two voices swaying apart	pages.c:=
+.data	sentence	24	-	's notes set the chord.	pages.c:=
+.data	sentence	24	-	, its envelope opens it	pages.c:=
+.data	sentence	24	-	HOME+W5 Del   +REC Undo	pages.c:=
+.data	sentence	24	-	K1 - K4      SEQ > SKIP	shroom_start.c:text_c
+.data	sentence	24	-	PLAY KEYS    SEQ > BACK	shroom_start.c:=
+.data	sentence	24	-	Press SEL to disconnect	pages.c:=,ui.c:=
+.data	sentence	23	-	32 slices is the limit	ui.c:=
+.data	sentence	23	-	Tap held key to return	shroom_harmony_view.c:text_c
+.data	sentence	23	-	W1 = I    EDIT > Chain	shroom_harmony_view.c:text_c
+.data	sentence	23	-	W1-8 + W9-16   SEL Add	shroom_harmony_view.c:text_c
+.data	sentence	23	-	two pairs side by side	pages.c:=
+.data	sentence	23	-	up to 10 notes at once	pages.c:=
+.data	sentence	23	draw_slot.ABOUT	an old sampler's grain	pages.c:=
+.data	sentence	22	-	13 Play 14 All 15 Off	pages.c:s_cat
+.data	sentence	22	-	W14 Cancel   W15 Back	shroom_home.c:text_c
+.data	sentence	22	-	one key plays a chord	pages.c:=
+.data	sentence	22	-	the shared LFO is off	pages.c:page_text
+.data	sentence	22	-	up to 6 notes at once	pages.c:=
+.data	sentence	22	.L.str.464	CLEAR NOTES AND LOCKS	pages.c:=
+.data	sentence	22	draw_slot.ABOUT	a lofi sampler's grit	pages.c:=
+.data	sentence	22	draw_slot.ABOUT	steps cut out in time	pages.c:=
+.data	sentence	21	-	64 keeps a band flat	pages.c:page_text
+.data	sentence	21	-	NEW PROJECT IN PROJ 	ui.c:s_cat
+.data	sentence	21	-	Press SEL to add one	pages.c:=
+.data	sentence	21	-	REPLACE USER PRESET 	ui.c:s_cat
+.data	sentence	21	-	SEQ + OCT: transpose	pages.c:=
+.data	sentence	21	-	Tap root, then notes	pages.c:t
+.data	sentence	21	-	the brightness falls	pages.c:page_text
+.data	sentence	21	-	the brightness holds	pages.c:page_text
+.data	system	33	-	install sounds: bit.ly/fm1-loom8	
+.data	system	29	-	tap +/- notes|4 max|SEQ exit	pages.c:=
+.data	system	28	-	SEQ play / write    2x roll	pages.c:=
+.data	system	25	-	  WEAVE: on 60 / off <50	throws_view.c:=
+.data	system	22	-	Tap again: Key / Only	throws_view.c:text_c
+.data	system	20	-	SELECT Steps / Feel	pages.c:page_text
+.data	system	20	-	check Follow / Band	shroom_harmonize.c:say_no
+.data	system	20	-	check pattern / REC	shroom_rhythm.c:say_no
+.data	system	20	-	use notes / ARP off	shroom_rhythm.c:say_no
+.data	system	19	-	PLAY off / REC off	shroom_song.c:say_no
+.data	system	19	-	release keys / REC	shroom_bass.c:say_no
+.data	system	18	-	check scene / REC	shroom_rhythm.c:say_no
+.data	system	16	-	4/4 x1 1-2 bars	shroom_rhythm.c:say_no
+.data	system	16	-	one note / step	shroom_rhythm.c:say_no
+.data	system	13	-	1 bar 4/4 x1	shroom_rhythm.c:say_no
+.data	system	12	-	 grains/s, 	pages.c:=
+.data	system	8	-	   /   	throws_view.c:=
+.data	table	19	draw_slot.ABOUT	a distortion pedal	pages.c:=
+.data	table	18	draw_slot.ABOUT	a sine wavefolder	pages.c:=
+.data	table	18	draw_slot.ABOUT	a soft saturation	pages.c:=
+.data	table	18	draw_slot.ABOUT	the Juno's chorus	pages.c:=
+.data	table	17	draw_slot.ABOUT	a ring modulator	pages.c:=
+.data	table	17	draw_slot.ABOUT	sweeping notches	pages.c:=
+.data	table	14	PAGE_NAME	Master filter	pages.c:=
+.data	table	12	COMP_NAME	cycle trick	pages.c:=
+.data	table	11	COMP_NAME	cycle lock	pages.c:=
+.data	table	11	COMP_NAME	cycle step	pages.c:=
+.data	table	11	PAGE_NAME	Filter env	pages.c:=
+.data	table	11	PAGE_NAME	Kit filter	pages.c:=
+.data	table	11	PAGE_NAME	Master out	pages.c:=
+.data	table	10	COMP_NAME	ramp down	pages.c:=
+.data	table	10	PAGE_NAME	Master EQ	pages.c:=
+.data	table	10	PAGE_NAME	Master FX	pages.c:=
+.data	table	10	PAGE_NAME	Mod env 1	pages.c:=
+.data	table	10	PAGE_NAME	Mod env 2	pages.c:=
+.data	table	10	PAGE_NAME	Players 2	pages.c:=
+.data	table	10	draw_slot.ABOUT	a tilt EQ	pages.c:=
+.data	table	10	draw_slot.ABOUT	no effect	pages.c:=
+.data	table	9	COMP_NAME	tonality	host.c:=,pages.c:=
+.data	table	9	COMP_NAME	velocity	host.c:=,pages.c:=
+.data	table	9	PAGE_NAME	Insert 1	pages.c:=
+.data	table	9	PAGE_NAME	Insert 2	pages.c:=
+.data	table	8	COMP_NAME	ramp up	pages.c:=
+.data	table	8	COMP_NAME	ratchet	pages.c:=
+.data	table	8	PAGE_NAME	Amp env	pages.c:=
+.data	table	8	PAGE_NAME	Arrange	pages.c:=
+.data	table	8	PAGE_NAME	Players	pages.c:=
+.data	table	7	COMP_NAME	random	host.c:=,pages.c:=,synth.c:=
+.data	table	7	PAGE_NAME	Engine	pages.c:=
+.data	table	7	PAGE_NAME	Filter	pages.c:=
+.data	table	7	PAGE_NAME	Output	pages.c:=
+.data	table	7	PAGE_NAME	Throws	pages.c:=,shroom_home.c:=
+.data	table	7	PAGE_NAME	Voices	pages.c:=
+.data	table	6	COMP_NAME	glide	host.c:strcmp,pages.c:=,synth.c:=
+.data	table	6	COMP_NAME	pulse	bench.c:=,host.c:=,pages.c:=,synth.c:=
+.data	table	6	PAGE_NAME	Debug	pages.c:=
+.data	table	6	PAGE_NAME	FX II	pages.c:=,pages.c:page_text
+.data	table	6	PAGE_NAME	LFO 2	pages.c:=
+.data	table	6	PAGE_NAME	Lanes	pages.c:=
+.data	table	6	PAGE_NAME	Notes	pages.c:=
+.data	table	6	PAGE_NAME	Osc 2	pages.c:=
+.data	table	6	PAGE_NAME	Sends	pages.c:=
+.data	table	6	PAGE_NAME	Setup	pages.c:=
+.data	table	6	PAGE_NAME	Steps	pages.c:=
+.data	table	6	PAGE_NAME	Weave	pages.c:=
+.data	table	5	COMP_NAME	bend	host.c:=,pages.c:=,synth.c:=
+.data	table	5	COMP_NAME	flam	host.c:=,pages.c:=
+.data	table	5	COMP_NAME	hold	host.c:=,pages.c:=,pages.c:kv,synth.c:=
+.data	table	5	COMP_NAME	jump	host.c:=,pages.c:=
+.data	table	5	PAGE_NAME	FX I	pages.c:=,pages.c:page_text
+.data	table	5	PAGE_NAME	Feel	pages.c:=,shroom_home.c:=
+.data	table	5	PAGE_NAME	Hold	pages.c:=
+.data	table	5	PAGE_NAME	Song	pages.c:=
+.data	table	4	PAGE_NAME	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.data	table	4	PAGE_NAME	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.data	table	4	PAGE_NAME	Mix	pages.c:=
+.data	table	4	PAGE_NAME	Mod	pages.c:=
+.data	table	4	PAGE_NAME	Sub	pages.c:=
+.data	toast	28	-	only on the first four kits	ui.c:say_no
+.data	toast	27	-	96 locks and lanes at most	ui.c:say_no
+.data	toast	26	-	set Weave on the ARP page	ui.c:say_no
+.data	toast	25	-	choose a page and a knob	ui.c:say_no
+.data	toast	25	-	choose one on EDIT first	ui.c:=,ui.c:say_no
+.data	toast	24	-	NEW SOUNDS ON T2 TO T8?	ui.c:=,ui.c:ask
+.data	toast	24	-	too many different hits	ui.c:say_no
+.data	toast	24	-	turn a knob on any page	ui.c:say
+.data	toast	23	-	past the pattern's end	ui.c:say_no
+.data	toast	22	-	LOSE UNSAVED CHANGES?	ui.c:=,ui.c:ask
+.data	toast	22	-	the patterns are full	ui.c:say_no
+.data	toast	22	-	use off, arp or strum	ui.c:say_no
+.data	toast	22	-	use white keys 1 to 3	ui.c:=,ui.c:say_no
+.data	toast	21	-	play a note to start	ui.c:=,ui.c:say
+.data	toast	21	-	press SEL to add one	ui.c:=,ui.c:say_no
+.data	toast	21	-	set EVEN SLICES to 4	ui.c:say_no
+.data	toast	21	-	the most per pattern	ui.c:say_no
+.data	toast	21	-	use unlocked pattern	shroom_rhythm.c:say_no
+.data	toast	20	-	some locks left out	ui.c:=,ui.c:say_no
+.data	toast	19	-	COPIED, LOCKS FULL	ui.c:say_no
+.data	toast	19	-	PASTED, LOCKS FULL	ui.c:say_no
+.data	toast	19	-	SLICE 1 CAN'T MOVE	ui.c:say_no
+.data	toast	19	-	a note is too high	ui.c:say_no
+.data	toast	19	-	to switch projects	ui.c:=,ui.c:say_no
+.data	toast	18	-	256 steps at most	ui.c:say_no
+.data	toast	18	-	SEL > CLEAR SCENE	shroom_edit_ops.c:say_no
+.data	toast	18	-	SPORE: NEW SOUND?	shroom_nav.c:ask
+.data	toast	18	-	a note is too low	ui.c:say_no
+.data	toast	18	-	choose one target	shroom_nav.c:say_no
+.data	toast	18	-	clear locks first	ui.c:=,ui.c:say_no
+.data	toast	18	-	edit single steps	shroom_edit_ops.c:say_no
+.data	toast	18	-	follows conductor	ui.c:=,ui.c:say
+.data	toast	18	-	leave scene first	ui.c:say_no
+.data	toast	18	-	pause, turn again	ui.c:say_no
+.data	toast	18	-	play to add notes	ui.c:=,ui.c:say
+.data	toast	18	-	press REC to stop	ui.c:=,ui.c:say
+.data	toast	18	-	press a white key	ui.c:=,ui.c:say_no
+.data	toast	18	-	removed from step	ui.c:=,ui.c:say
+.data	toast	18	-	slices in the way	ui.c:say_no
+.data	toast	17	-	64 slots at most	ui.c:=,ui.c:say_no
+.data	toast	17	-	HOME + W14 first	shroom_harmony_ui.c:say_no
+.data	toast	17	-	NO EMPTY PATTERN	ui.c:say_no
+.data	toast	17	-	NOT ON THIS STEP	ui.c:=,ui.c:say_no
+.data	toast	17	-	NOTHING TO CLEAR	ui.c:say
+.data	toast	17	-	NOTHING TO RESET	ui.c:say_no
+.data	toast	17	-	SAMPLE TOO SHORT	ui.c:=,ui.c:say_no
+.data	toast	17	-	Steps or Arrange	shroom_edit_ops.c:say_no
+.data	toast	17	-	black key: track	shroom_harmony_ui.c:say_no
+.data	toast	17	-	only 3 kits play	pages.c:=,ui.c:say_no
+.data	toast	17	-	or tap one first	ui.c:say_no
+.data	toast	17	-	then turn SELECT	ui.c:say_no
+.data	toast	17	-	turn it on first	ui.c:=,ui.c:say_no
+.data	toast	16	-	16 bars at most	ui.c:say_no
+.data	toast	16	-	4 notes at most	ui.c:=,ui.c:say_no
+.data	toast	16	-	CLEAR THE SONG?	ui.c:=,ui.c:ask
+.data	toast	16	-	HOME + W1  BACK	shroom_nav.c:=,shroom_nav.c:say
+.data	toast	16	-	NO FREE PATTERN	shroom_rhythm.c:say_no
+.data	toast	16	-	NOTHING TO MOVE	ui.c:=,ui.c:say_no
+.data	toast	16	-	NOTHING TO REDO	ui.c:=,ui.c:say_no
+.data	toast	16	-	NOTHING TO UNDO	ui.c:=,ui.c:say_no
+.data	toast	16	-	SLICE TOO SHORT	ui.c:say_no
+.data	toast	16	-	add notes first	shroom_rhythm.c:say_no
+.data	toast	16	-	clear one first	ui.c:say_no
+.data	toast	16	-	defaults loaded	ui.c:=,ui.c:say_no
+.data	toast	16	-	for this engine	ui.c:say_no
+.data	toast	16	-	need bass notes	shroom_rhythm.c:say_no
+.data	toast	16	-	no free pattern	shroom_rhythm.c:say_no
+.data	toast	16	-	on a MIDI track	ui.c:say_no
+.data	toast	16	-	return to scene	ui.c:say_no
+.data	toast	16	-	use plain steps	shroom_rhythm.c:say_no
+.data	toast	16	-	use synth track	shroom_nav.c:say_no
+.data	toast	16	-	use tonal track	shroom_nav.c:say_no
+.data	toast	15	-	1 or even bars	shroom_rhythm.c:say_no
+.data	toast	15	-	ALREADY A LANE	ui.c:say_no
+.data	toast	15	-	DRAFT REPLACED	shroom_harmony_ui.c:say
+.data	toast	15	-	K1 set K4 exit	shroom_nav.c:say_no
+.data	toast	15	-	NO SOUND MUTES	ui.c:say_no
+.data	toast	15	-	STOP RECORDING	ui.c:say_no
+.data	toast	15	-	TARGET CHANGED	shroom_edit_ops.c:say_no
+.data	toast	15	-	THREE PROJECTS	ui.c:=,ui.c:say_no
+.data	toast	15	-	W9 adds a move	shroom_harmony_ui.c:say_no
+.data	toast	15	-	edit cancelled	shroom_edit_ops.c:say_no
+.data	toast	15	-	no notes moved	shroom_rhythm.c:say_no
+.data	toast	15	-	no sounds here	shroom_nav.c:say_no
+.data	toast	15	-	stop REC first	shroom_nav.c:=,ui.c:=,ui.c:say_no
+.data	toast	15	-	then recording	ui.c:=,ui.c:say
+.data	toast	15	-	use empty song	shroom_song.c:say_no
+.data	toast	14	-	ALL NOTES OFF	pages.c:=,ui.c:=,ui.c:say
+.data	toast	14	-	HOME+REC UNDO	shroom_harmony_ui.c:say
+.data	toast	14	-	HOME+REC undo	pages.c:=,shroom_rhythm.c:say
+.data	toast	14	-	LOCKS CLEARED	ui.c:=,ui.c:say
+.data	toast	14	-	NEED 5 SCENES	shroom_song.c:say_no
+.data	toast	14	-	NO AUTOMATION	ui.c:say_no
+.data	toast	14	-	NO EFFECT YET	ui.c:=,ui.c:say_no
+.data	toast	14	-	NO FREE SCENE	shroom_edit_ops.c:say_no
+.data	toast	14	-	NO UNDO SPACE	shroom_edit_ops.c:say_no
+.data	toast	14	-	PLAY FROM BAR	ui.c:=,ui.c:say
+.data	toast	14	-	STEPS CLEARED	ui.c:=,ui.c:say
+.data	toast	14	-	added to step	ui.c:=,ui.c:say
+.data	toast	14	-	check sources	shroom_rhythm.c:say_no
+.data	toast	14	-	choose 2 to 8	ui.c:say_no
+.data	toast	14	-	choose a loop	shroom_song.c:say_no
+.data	toast	14	-	count changed	ui.c:say_no
+.data	toast	14	-	need 2 slices	ui.c:say_no
+.data	toast	14	-	tap W11 again	shroom_harmony_ui.c:say_no
+.data	toast	14	-	tap to remove	ui.c:say_no
+.data	toast	14	-	too many hits	shroom_rhythm.c:say_no
+.data	toast	14	-	value cleared	ui.c:say
+.data	toast	14	.L.str.466	ALL NOTES OFF	pages.c:=,ui.c:=,ui.c:say
+.data	toast	13	-	NEW PROJECT?	ui.c:=,ui.c:ask
+.data	toast	13	-	NO LANE LEFT	ui.c:=,ui.c:say_no
+.data	toast	13	-	NO SLOT HERE	ui.c:=,ui.c:say_no
+.data	toast	13	-	NO TRANSPOSE	ui.c:say_no
+.data	toast	13	-	OUT OF RANGE	ui.c:say_no
+.data	toast	13	-	PRESET SAVED	ui.c:=,ui.c:say
+.data	toast	13	-	RELEASE KEYS	ui.c:say_no
+.data	toast	13	-	REMOVE AN FX	ui.c:say_no
+.data	toast	13	-	SCENE IN USE	ui.c:=,ui.c:say_no
+.data	toast	13	-	SELECT right	ui.c:say_no
+.data	toast	13	-	STEP CLEARED	ui.c:=,ui.c:say
+.data	toast	13	-	W10 replaces	shroom_harmony_ui.c:say_no
+.data	toast	13	-	at 32 slices	ui.c:say_no
+.data	toast	13	-	choose other	shroom_harmony_ui.c:say_no
+.data	toast	13	-	choose synth	shroom_harmony_ui.c:say_no
+.data	toast	13	-	no free slot	ui.c:say
+.data	toast	13	-	nothing here	ui.c:=,ui.c:say_no
+.data	toast	13	-	page changed	shroom_nav.c:say_no
+.data	toast	13	-	release keys	shroom_bass.c:say_no,shroom_nav.c:say_no,ui.c:say_no
+.data	toast	13	-	remove locks	shroom_rhythm.c:say_no
+.data	toast	13	-	search again	ui.c:=,ui.c:say_no
+.data	toast	12	-	BT MIDI OFF	ui.c:=,ui.c:say_no
+.data	toast	12	-	CAN'T MERGE	ui.c:say_no
+.data	toast	12	-	CAN'T PASTE	ui.c:say_no
+.data	toast	12	-	CAN'T RESET	ui.c:say_no
+.data	toast	12	-	EDIT LOCKED	shroom_edit_ops.c:say_no
+.data	toast	12	-	EIGHT LANES	ui.c:say_no
+.data	toast	12	-	HOLD A STEP	ui.c:say_no
+.data	toast	12	-	HOME LOCKED	shroom_nav.c:say_no,ui.c:say_no
+.data	toast	12	-	K1 to apply	ui.c:say_no
+.data	toast	12	-	NEED T1 KIT	shroom_rhythm.c:say_no
+.data	toast	12	-	NEW PROJECT	pages.c:=,ui.c:=,ui.c:say
+.data	toast	12	-	NO BAR HERE	ui.c:say_no
+.data	toast	12	-	NO ENVELOPE	ui.c:say_no
+.data	toast	12	-	OCTAVE DOWN	ui.c:say
+.data	toast	12	-	RAISE TEMPO	host.c:strcmp,ui.c:say_no
+.data	toast	12	-	SONG EXISTS	shroom_song.c:say_no
+.data	toast	12	-	STEP RECORD	ui.c:=,ui.c:say
+.data	toast	12	-	W14 reloads	shroom_harmony_ui.c:say
+.data	toast	12	-	finish edit	shroom_nav.c:say_no
+.data	toast	12	-	need T1 kit	shroom_rhythm.c:say_no
+.data	toast	12	-	pattern end	shroom_edit_ops.c:say_no
+.data	toast	12	-	select bass	shroom_rhythm.c:say_no
+.data	toast	12	-	step values	ui.c:say
+.data	toast	12	-	try C E E G	shroom_rhythm.c:say_no
+.data	toast	12	-	turn KNOB 1	pages.c:list_add,ui.c:say_no
+.data	toast	12	.L.str.466	NEW PROJECT	pages.c:=,ui.c:=,ui.c:say
+.data	toast	11	-	CHAIN FULL	shroom_harmony_ui.c:say_no
+.data	toast	11	-	COPY FIRST	shroom_edit_ops.c:say_no
+.data	toast	11	-	DUPLICATED	shroom_edit_ops.c:say,ui.c:=,ui.c:say
+.data	toast	11	-	EMPTY SLOT	ui.c:=,ui.c:say_no
+.data	toast	11	-	KIT FILTER	pages.c:=,ui.c:say
+.data	toast	11	-	LANE ADDED	ui.c:say
+.data	toast	11	-	LANES FULL	ui.c:say_no
+.data	toast	11	-	NO OCTAVES	ui.c:say_no
+.data	toast	11	-	NO PATTERN	ui.c:say_no
+.data	toast	11	-	NO PRESETS	ui.c:say_no
+.data	toast	11	-	NO SAMPLES	ui.c:say_no
+.data	toast	11	-	OLD FORMAT	ui.c:=,ui.c:say_no
+.data	toast	11	-	RANDOMIZED	ui.c:=,ui.c:say
+.data	toast	11	-	RECORD OFF	ui.c:=,ui.c:say
+.data	toast	11	-	SMART BASS	shroom_harmony_ui.c:say_no
+.data	toast	11	-	check kick	shroom_rhythm.c:say_no
+.data	toast	11	-	check loop	shroom_rhythm.c:say_no
+.data	toast	11	-	lower root	ui.c:say_no
+.data	toast	11	-	not copied	shroom_rhythm.c:say_no
+.data	toast	11	-	stop first	shroom_harmony_ui.c:say_no
+.data	toast	11	-	use melody	shroom_rhythm.c:say_no
+.data	toast	11	.L.str.472	KIT FILTER	pages.c:=,ui.c:say
+.data	toast	10	-	ADD NOTES	ui.c:say_no
+.data	toast	10	-	CHORD OUT	shroom_harmony_ui.c:say
+.data	toast	10	-	COPIED TO	ui.c:say
+.data	toast	10	-	EMPTY ROW	shroom_edit_ops.c:say_no
+.data	toast	10	-	HARMONIZE	pages.c:=,shroom_harmonize.c:say_no
+.data	toast	10	-	KIT SAVED	ui.c:say
+.data	toast	10	-	KIT SOUND	ui.c:say
+.data	toast	10	-	NEW SCENE	ui.c:=,ui.c:say
+.data	toast	10	-	NO FIGURE	shroom_rhythm.c:say_no
+.data	toast	10	-	NO MEMORY	ui.c:say_no
+.data	toast	10	-	NOT SAVED	ui.c:=,ui.c:say_no
+.data	toast	10	-	OCTAVE UP	ui.c:say
+.data	toast	10	-	PLAY song	shroom_song.c:say
+.data	toast	10	-	SCRAMBLED	ui.c:=,ui.c:say
+.data	toast	10	-	SONG FULL	ui.c:=,ui.c:say_no
+.data	toast	10	-	STEP FULL	ui.c:=,ui.c:say_no
+.data	toast	10	-	T1 LENGTH	shroom_rhythm.c:say_no
+.data	toast	10	-	WEAVE OFF	ui.c:say
+.data	toast	10	-	same type	shroom_edit_ops.c:say_no
+.data	toast	10	.L.str.479	HARMONIZE	pages.c:=,shroom_harmonize.c:say_no
+.data	toast	9	-	17 to 32	ui.c:say
+.data	toast	9	-	COUNT-IN	pages.c:=,ui.c:=,ui.c:say
+.data	toast	9	-	INSERTED	ui.c:=,ui.c:say
+.data	toast	9	-	NO MATCH	shroom_rhythm.c:say_no
+.data	toast	9	-	NO NOTES	shroom_song.c:say_no
+.data	toast	9	-	NO SPACE	shroom_rhythm.c:say_no
+.data	toast	9	-	SOLO OFF	ui.c:=,ui.c:say
+.data	toast	9	-	T2 to T8	ui.c:=,ui.c:say
+.data	toast	9	-	TAP ROOT	ui.c:say_no
+.data	toast	9	-	TOO HIGH	ui.c:say_no
+.data	toast	9	-	WOVEN IN	ui.c:say
+.data	toast	9	-	at start	shroom_nav.c:say_no
+.data	toast	9	-	no space	shroom_song.c:say_no
+.data	toast	9	-	to split	ui.c:say_no
+.data	toast	9	.L.str.466	COUNT-IN	pages.c:=,ui.c:=,ui.c:say
+.data	toast	8	-	1 to 16	ui.c:say
+.data	toast	8	-	20 BARS	shroom_song.c:say
+.data	toast	8	-	4 NOTES	ui.c:say_no
+.data	toast	8	-	8 NOTES	ui.c:say_no
+.data	toast	8	-	BT MIDI	pages.c:=,ui.c:=,ui.c:say
+.data	toast	8	-	DELETED	ui.c:=,ui.c:say
+.data	toast	8	-	DOUBLED	ui.c:=,ui.c:say
+.data	toast	8	-	KEPT AS	ui.c:say
+.data	toast	8	-	LFO OFF	ui.c:say
+.data	toast	8	-	LOOPING	ui.c:say
+.data	toast	8	-	NEW KEY	shroom_harmony_ui.c:say
+.data	toast	8	-	NO GRIP	ui.c:say_no
+.data	toast	8	-	NO KNOB	ui.c:say_no
+.data	toast	8	-	NO LANE	ui.c:say_no
+.data	toast	8	-	NO ROOM	shroom_edit.c:=,shroom_rhythm.c:say_no,ui.c:=,ui.c:say_no
+.data	toast	8	-	NO SONG	ui.c:=,ui.c:say_no
+.data	toast	8	-	OUT OFF	shroom_harmony_ui.c:say_no
+.data	toast	8	-	REMOVE?	shroom_harmony_ui.c:say_no
+.data	toast	8	-	REMOVED	shroom_harmony_ui.c:say,ui.c:=,ui.c:say
+.data	toast	8	-	ROTATED	ui.c:=,ui.c:say
+.data	toast	8	-	SHIFTED	ui.c:=,ui.c:say
+.data	toast	8	-	slice 1	ui.c:say_no
+.data	toast	8	-	to save	ui.c:say_no
+.data	toast	8	.L.str.470	BT MIDI	pages.c:=,ui.c:=,ui.c:say
+.data	toast	7	.L.str.464	ENGINE	pages.c:=,shroom_bass_view.c:cv_text,ui.c:=,ui.c:say
+.data	toast	7	.L.str.464	PRESET	pages.c:=,pages.c:s_eq,ui.c:=,ui.c:s_cat,ui.c:s_eq,ui.c:say
+.data	toast	7	.L.str.466	EFFECT	pages.c:=,ui.c:=,ui.c:say
+.data	toast	7	.L.str.476	TARGET	pages.c:=,pages.c:kname,ui.c:say
+.data	toast	7	.L.str.476	TARGET	pages.c:=,pages.c:kname,ui.c:say
+.data	toast	7	.L.str.479	GROOVE	pages.c:=,pages.c:kn,pages.c:kname,shroom_knobs.c:s_eq,shroom_rhythm.c:say,shroo
+.data	toast	7	.L.str.479	MELODY	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say,shroom_rhythm.c:say_no,shroom_star
+.data	toast	7	.L.str.479	RHYTHM	pages.c:=,pages.c:kv,shroom_rhythm.c:say_no,ui.c:say,ui.c:say_no
+.data	toast	6	.L.str.474	LEARN	pages.c:=,ui.c:say
+.data	toast	5	COMP_NAME	none	host.c:=,pages.c:=,ui.c:say,ui.c:sp_cat
+.data	toast	4	.L.str.470	KIT	pages.c:=,ui.c:say
+.text	binary?	21	hm_data	@@EE@G@G000055007500	
+.text	binary?	20	hm_data	G4I@@@@EE@@GE@G@E@@	
+.text	binary?	17	log_frame.H.1405	0123456789ABCDEF	
+.text	binary?	15	DM_DEFAULT	@@eP"H8$FFdm.@	
+.text	binary?	14	ota_reply_identity.ID	FM-1_10000000	
+.text	binary?	12	render_clap.AMP	?LOADER.BIN	
+.text	binary?	9	PRESET_DATA	dBPZv`@P	
+.text	binary?	9	home_glyph.transport	@`t|t`@|	
+.text	binary?	8	EFX_GATE_N	3-3-3-4	
+.text	binary?	7	EFX_GATE_N	2 on 2	
+.text	binary?	7	PRESET_DATA	$HPZv`	
+.text	binary?	7	PRESET_DATA	@`|\FN	
+.text	binary?	7	PRESET_DATA	J<((d(	
+.text	binary?	7	PRESET_DATA	JFZ`@R	
+.text	binary?	7	PRESET_DATA	dQUZ`@	
+.text	binary?	7	PRESET_DATA	iFxZ\(	
+.text	binary?	7	PRESET_DATA	vZ(2PF	
+.text	binary?	7	PRESET_TPL_DIFF	#@$d%P	
+.text	binary?	7	RING_N	0.75:1	
+.text	binary?	7	RING_N	1.25:1	
+.text	binary?	7	RING_N	1.41:1	
+.text	binary?	7	RING_N	1.75:1	
+.text	binary?	7	RING_N	2.76:1	
+.text	binary?	7	TON_VAL	3rd up	
+.text	binary?	7	TON_VAL	5th up	
+.text	binary?	7	VO_GAIN	`@333@	
+.text	binary?	6	ARPSPD_N	1/16D	
+.text	binary?	6	ARPSPD_N	1/16T	
+.text	binary?	6	ARPSPD_N	1/32T	
+.text	binary?	6	EFX_GATE_N	3-3-2	
+.text	binary?	6	ORGAN_SET	?333?	
+.text	binary?	6	PRESET_DATA	(Rh`x	
+.text	binary?	6	RING_N	0.5:1	
+.text	binary?	6	RING_N	1.5:1	
+.text	binary?	6	RING_N	2.5:1	
+.text	binary?	6	RING_N	3.5:1	
+.text	binary?	6	SMP_FACT	`;n\<	
+.text	binary?	6	SPU_GAIN	?ff&?	
+.text	binary?	6	draw_band.offset	 $(,0	
+.text	binary?	6	home_glyph.icon	(/IIA	
+.text	binary?	6	tp_page_param.M	10Vol	
+.text	binary?	5	ARPSPD_N	1/32	
+.text	binary?	5	ARPSPD_N	1/4D	
+.text	binary?	5	ARPSPD_N	1/4T	
+.text	binary?	5	ARPSPD_N	1/64	
+.text	binary?	5	ARPSPD_N	1/8D	
+.text	binary?	5	ARPSPD_N	1/8T	
+.text	binary?	5	DL_DEFAULT_KIT	$FFd	
+.text	binary?	5	DL_DEFAULT_KIT	F.&@	
+.text	binary?	5	DL_DEFAULT_KIT	O(T@	
+.text	binary?	5	DL_DEFAULT_KIT	R*@@	
+.text	binary?	5	DL_DEFAULT_KIT	]X@X	
+.text	binary?	5	DL_DEFAULT_KIT	d.&@	
+.text	binary?	5	DL_DEFAULT_KIT	d@@&	
+.text	binary?	5	EG_DEF	@@@@	
+.text	binary?	5	FMT_SINE	"(1:	
+.text	binary?	5	FMT_SINE	"(1:	
+.text	binary?	5	FMT_SINE	$,5?	
+.text	binary?	5	GKIT_DATA	(+Ba	
+.text	binary?	5	GKIT_DATA	-7(<	
+.text	binary?	5	GKIT_DATA	-C+=	
+.text	binary?	5	GKIT_DATA	0!@ 	
+.text	binary?	5	GKIT_DATA	41(<	
+.text	binary?	5	GKIT_DATA	4:BL	
+.text	binary?	5	LFONT_B_DATA	4^},	
+.text	binary?	5	LFONT_XS_DATA	m7y:	
+.text	binary?	5	PRESET_DATA	 xZ<	
+.text	binary?	5	PRESET_DATA	2t2d	
+.text	binary?	5	PRESET_DATA	Fn2n	
+.text	binary?	5	PRESET_DATA	P(4Z	
+.text	binary?	5	PRESET_DATA	P,nb	
+.text	binary?	5	PRESET_DATA	P<t(	
+.text	binary?	5	PRESET_DATA	PTFt	
+.text	binary?	5	PRESET_DATA	T(G2	
+.text	binary?	5	PRESET_DATA	X-&r	
+.text	binary?	5	SYNC_N	1/32	
+.text	binary?	5	SYNC_N	1/64	
+.text	binary?	5	TT_CHORD_N	10th	
+.text	binary?	5	ds_clip_table	TTU1	
+.text	binary?	5	hm_data	 92G	
+.text	binary?	5	smp_frame.ours	}FLK	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACIDFT_N	303	
+.text	binary?	4	ACID_PAR	"#$	
+.text	binary?	4	DL_DEFAULT_KIT	@@e	
+.text	binary?	4	DL_DEFAULT_KIT	m.@	
+.text	binary?	4	EFX	2Z2	
+.text	binary?	4	EFX	@@8	
+.text	binary?	4	EFX	F2P	
+.text	binary?	4	EFX	PF2	
+.text	binary?	4	EFX	PP@	
+.text	binary?	4	GKIT_DATA	rLL	
+.text	binary?	4	JET_TYPE	p}?	
+.text	binary?	4	KNIT_COEF	Oz?	
+.text	binary?	4	LC_LRATIO	pe@	
+.text	binary?	4	LFONT_B_DATA	#%)	
+.text	binary?	4	LFONT_B_DATA	^nx	
+.text	binary?	4	LFONT_B_DATA	k}@	
+.text	binary?	4	LFONT_S_DATA	s`9	
+.text	binary?	4	MS_DEF	@@@	
+.text	binary?	4	MS_DEF	@@@	
+.text	binary?	4	PORTA_VAL	10%	
+.text	binary?	4	PORTA_VAL	20%	
+.text	binary?	4	PORTA_VAL	30%	
+.text	binary?	4	PORTA_VAL	40%	
+.text	binary?	4	PORTA_VAL	50%	
+.text	binary?	4	PORTA_VAL	60%	
+.text	binary?	4	PORTA_VAL	70%	
+.text	binary?	4	PRESET_DATA	(lB	
+.text	binary?	4	PRESET_DATA	2P2	
+.text	binary?	4	PRESET_DATA	<G<	
+.text	binary?	4	PRESET_DATA	F(|	
+.text	binary?	4	PRESET_DATA	FR@	
+.text	binary?	4	PRESET_DATA	HP(	
+.text	binary?	4	PRESET_DATA	T((	
+.text	binary?	4	PRESET_DATA	Z(<	
+.text	binary?	4	PRESET_DATA	Zd(	
+.text	binary?	4	PRESET_DATA	dDF	
+.text	binary?	4	PRESET_DATA	dEH	
+.text	binary?	4	PRESET_DATA	|ZZ	
+.text	binary?	4	PRESET_TPL_DIFF	h$(	
+.text	binary?	4	RING_N	2:1	
+.text	binary?	4	RING_N	3:1	
+.text	binary?	4	RING_N	4:1	
+.text	binary?	4	RING_N	5:1	
+.text	binary?	4	RING_N	7:1	
+.text	binary?	4	SMP_FACT	aKH	
+.text	binary?	4	SYNC_N	2/1	
+.text	binary?	4	TT_CHORD_N	6/9	
+.text	binary?	4	TT_CHORD_N	7b9	
+.text	binary?	4	VEL_VAL	100	
+.text	binary?	4	VEL_VAL	112	
+.text	binary?	4	VEL_VAL	127	
+.text	binary?	4	ble_rf_prog	@"*	
+.text	binary?	4	ble_rf_prog	@"j	
+.text	binary?	4	ble_rf_prog	J6J	
+.text	binary?	4	ble_rf_prog	_bY	
+.text	binary?	4	ble_rf_prog	j?j	
+.text	binary?	4	draw_slot.UV	(L@	
+.text	binary?	4	harmony_knobs.color	7th	
+.text	binary?	4	harmony_knobs.time	Bar	
+.text	binary?	4	hm_data	IBG	
+.text	binary?	4	hm_suffix	7b9	
+.text	binary?	4	ins_one.JD0	Q`@	
+.text	binary?	4	master_init.DEF	@@@	
+.text	binary?	4	master_init.DEF	@@@	
+.text	binary?	4	rp_start.head	}FL	
+.text	binary?	4	set_tp.SD	@  	
+.text	binary?	3	ATT_UUID_MIDI_IO	rw	
+.text	binary?	3	CN_GAIN	L?	
+.text	binary?	3	DL_DEFAULT_KIT	,L	
+.text	binary?	3	DL_DEFAULT_KIT	2L	
+.text	binary?	3	DL_DEFAULT_KIT	6L	
+.text	binary?	3	DL_DEFAULT_KIT	6L	
+.text	binary?	3	DL_DEFAULT_KIT	@L	
+.text	binary?	3	DL_DEFAULT_KIT	@L	
+.text	binary?	3	DL_DEFAULT_KIT	@L	
+.text	binary?	3	DL_DEFAULT_KIT	@X	
+.text	binary?	3	DL_DEFAULT_KIT	PL	
+.text	binary?	3	DL_DEFAULT_KIT	TL	
+.text	binary?	3	DL_DIV	*?	
+.text	binary?	3	DL_DIV	*@	
+.text	binary?	3	DL_DIV	@?	
+.text	binary?	3	DL_DIV	@@	
+.text	binary?	3	DM_DEFAULT	@T	
+.text	binary?	3	DM_DEFAULT	@a	
+.text	binary?	3	DM_DEFAULT	@l	
+.text	binary?	3	DM_DEFAULT	@l	
+.text	binary?	3	DM_DEFAULT2	@(	
+.text	binary?	3	DM_DEFAULT2	R&	
+.text	binary?	3	EFX	$%	
+.text	binary?	3	EFX	7P	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	@@	
+.text	binary?	3	EFX	FZ	
+.text	binary?	3	EG_DEF	@@	
+.text	binary?	3	FMT_SINE	%-	
+.text	binary?	3	FMT_SINE	%-	
+.text	binary?	3	FX_DL_MARK	TD	
+.text	binary?	3	FX_DL_MARK	TD	
+.text	binary?	3	FX_DL_MARK	TD	
+.text	binary?	3	GC_UUID_MIDI_IO	rw	
+.text	binary?	3	GKIT_DATA	7,	
+.text	binary?	3	GKIT_DATA	7.	
+.text	binary?	3	GKIT_DATA	L&	
+.text	binary?	3	GKIT_DATA	Y 	
+.text	binary?	3	GKIT_DATA	Y3	
+.text	binary?	3	GKIT_DATA	f&	
+.text	binary?	3	JET_TYPE	^>	
+.text	binary?	3	KAN_W	L>	
+.text	binary?	3	LC_LRATIO	3@	
+.text	binary?	3	LFONT_B_DATA	.>	
+.text	binary?	3	LFONT_B_DATA	9j	
+.text	binary?	3	LFONT_B_DATA	>f	
+.text	binary?	3	LFONT_B_DATA	_9	
+.text	binary?	3	LFONT_B_DATA	~q	
+.text	binary?	3	LFONT_S_DATA	9*	
+.text	binary?	3	LFONT_S_DATA	9*	
+.text	binary?	3	LFONT_S_DATA	U~	
+.text	binary?	3	LFONT_S_DATA	W,	
+.text	binary?	3	LFONT_XS_DATA	@B	
+.text	binary?	3	LFONT_XS_DATA	@B	
+.text	binary?	3	LFONT_XS_DATA	Rp	
+.text	binary?	3	LU_LEN	&E	
+.text	binary?	3	LU_LEN	(D	
+.text	binary?	3	LU_LEN	cD	
+.text	binary?	3	LU_LEN	hE	
+.text	binary?	3	LU_OFF	nN	
+.text	binary?	3	LU_OFF_S	"*	
+.text	binary?	3	LU_OFF_S	{$	
+.text	binary?	3	METAL_HZ	HD	
+.text	binary?	3	MIDI_CC_P	wG	
+.text	binary?	3	MIDI_CC_P	wH	
+.text	binary?	3	MIDI_CC_P	wI	
+.text	binary?	3	MIDI_CC_P	wJ	
+.text	binary?	3	MIDI_CC_P	wK	
+.text	binary?	3	MIDI_CC_P	w[	
+.text	binary?	3	MIDI_CC_P	w]	
+.text	binary?	3	ORGAN_RATIO	@@	
+.text	binary?	3	ORGAN_SET	L=	
+.text	binary?	3	ORGAN_SET	L>	
+.text	binary?	3	PRESET_BASE	(F	
+.text	binary?	3	PRESET_BASE	@@	
+.text	binary?	3	PRESET_BASE	@@	
+.text	binary?	3	PRESET_DATA	(2	
+.text	binary?	3	PRESET_DATA	(<	
+.text	binary?	3	PRESET_DATA	(Q	
+.text	binary?	3	PRESET_DATA	3\	
+.text	binary?	3	PRESET_DATA	<@	
+.text	binary?	3	PRESET_DATA	V:	
+.text	binary?	3	PRESET_DATA	VB	
+.text	binary?	3	PRESET_DATA	Z(	
+.text	binary?	3	PRESET_DATA	Z(	
+.text	binary?	3	PRESET_DATA	Z-	
+.text	binary?	3	PRESET_DATA	ZP	
+.text	binary?	3	PRESET_DATA	\(	
+.text	binary?	3	PRESET_DATA	dd	
+.text	binary?	3	PRESET_DATA	hB	
+.text	binary?	3	PRESET_DATA	pH	
+.text	binary?	3	PRESET_TPL_DIFF	"@	
+.text	binary?	3	RAYON_RATIO	 @	
+.text	binary?	3	RAYON_RATIO	*?	
+.text	binary?	3	RAYON_RATIO	@?	
+.text	binary?	3	RAYON_RATIO	@@	
+.text	binary?	3	RAYON_RATIO	`@	
+.text	binary?	3	RING_R	0@	
+.text	binary?	3	RING_R	@?	
+.text	binary?	3	RING_R	@@	
+.text	binary?	3	RING_R	`@	
+.text	binary?	3	RO_RATIO	 @	
+.text	binary?	3	RO_RATIO	0A	
+.text	binary?	3	RO_RATIO	@@	
+.text	binary?	3	RO_RATIO	@A	
+.text	binary?	3	RO_RATIO	`@	
+.text	binary?	3	RO_RATIO	`A	
+.text	binary?	3	SMP_FACT	+<	
+.text	binary?	3	SMP_FACT	L>	
+.text	binary?	3	SMP_FACT	[<	
+.text	binary?	3	SPU_HB	&=	
+.text	binary?	3	VEL_VAL	64	
+.text	binary?	3	XFIX	@A	
+.text	binary?	3	XFIX	pB	
+.text	binary?	3	XHAT_R	G@	
+.text	binary?	3	ble_rf_agc	q 	
+.text	binary?	3	ble_rf_prog	$*	
+.text	binary?	3	ble_rf_prog	$j	
+.text	binary?	3	ble_rf_prog	@"	
+.text	binary?	3	ble_rf_prog	@"	
+.text	binary?	3	ble_rf_prog	@"	
+.text	binary?	3	ble_rf_prog	A&	
+.text	binary?	3	ble_rf_prog	A&	
+.text	binary?	3	ble_rf_prog	f@	
+.text	binary?	3	ble_rf_prog	p 	
+.text	binary?	3	ble_rf_prog	p 	
+.text	binary?	3	comp_coefs.R	@@	
+.text	binary?	3	d909_start.DECAY	"E	
+.text	binary?	3	d909_start.DECAY	pB	
+.text	binary?	3	d909_start.DECAY.1	;E	
+.text	binary?	3	d909_start.DECAY.1	pA	
+.text	binary?	3	d909_start.LEVEL	(B	
+.text	binary?	3	d909_start.SWEEP	4C	
+.text	binary?	3	d909_start.SWEEP	HC	
+.text	binary?	3	d909_start.TUNE	*C	
+.text	binary?	3	d909_start.TUNE	HB	
+.text	binary?	3	d9s_step	58	
+.text	binary?	3	d9s_step	59	
+.text	binary?	3	d9s_step	5:	
+.text	binary?	3	d9s_step	5;	
+.text	binary?	3	d9s_step	5<	
+.text	binary?	3	d9s_step	5=	
+.text	binary?	3	d9s_step	5>	
+.text	binary?	3	d9s_step	5?	
+.text	binary?	3	hm_suffix	13	
+.text	binary?	3	ins_one.JR	\?	
+.text	binary?	3	master_init.DEF	dd	
+.text	binary?	3	rv_defaults.RVD	@@	
+.text	hint	18	-	|ALGO lane, track	pages.c:s_cat
+.text	hint	12	-	|ALGO track	pages.c:s_cat
+.text	hint	9	-	|PRESET 	pages.c:s_cat
+.text	hint	6	-	|SEL 	pages.c:s_cat
+.text	label	25	-	8B9955165920374B4FAFF705	
+.text	label	20	-	BT irqs off max us 	
+.text	label	19	-	ALGO change engine	pages.c:s_cat
+.text	label	19	-	REINSTALL FROM THE	
+.text	label	19	-	STARTING LOOM-8...	
+.text	label	19	-	device: connecting	
+.text	label	18	-	RESTORE FROM USB?	
+.text	label	18	-	SEL yes   HOME no	pages.c:page_text
+.text	label	18	-	SELECT more knobs	pages.c:=
+.text	label	18	-	UPDATE MODE (REC)	
+.text	label	18	-	computer: MIDI on	
+.text	label	18	-	no crash recorded	
+.text	label	18	-	sound back: ready	
+.text	label	17	-	FELUCCA-LOADER-1	
+.text	label	17	-	IT CRASHED TWICE	
+.text	label	17	-	LOOM-8 SAFE MODE	
+.text	label	17	-	REC: UPDATE MODE	
+.text	label	17	-	RESTORE FROM USB	
+.text	label	17	-	bonded: key kept	
+.text	label	17	-	device connected	
+.text	label	17	-	store: not saved	
+.text	label	16	-	, not available	ui.c:sp_cat
+.text	label	16	-	LOOM-8 0.0.0-PR	
+.text	label	16	-	NOTHING CHANGED	
+.text	label	16	-	PLAY: TRY AGAIN	
+.text	label	16	-	SELECT insert 2	pages.c:s_cat
+.text	label	16	-	WHILE STARTING.	
+.text	label	16	-	cache ram ways 	
+.text	label	16	-	clock boot sys 	
+.text	label	16	-	device: MIDI on	
+.text	label	15	-	Play, count-in	ui.c:=
+.text	label	15	-	WEB INSTALLER.	
+.text	label	15	-	back and forth	pages.c:=
+.text	label	15	-	follows volume	pages.c:=
+.text	label	15	-	the app's loop	
+.text	label	15	-	two octaves up	pages.c:=
+.text	label	14	-	 keys muted: 	ui.c:sp_cat
+.text	label	14	-	, step record	ui.c:sp_cat
+.text	label	14	-	, values on: 	ui.c:sp_cat
+.text	label	14	-	COMPUTER GONE	
+.text	label	14	-	NOT INSTALLED	
+.text	label	14	-	PROJ 1 (OPEN)	pages.c:=
+.text	label	14	-	PROJ 2 (OPEN)	pages.c:=
+.text	label	14	-	PROJ 3 (OPEN)	pages.c:=
+.text	label	14	-	SELECT filter	pages.c:=
+.text	label	14	-	SELECT throws	pages.c:=
+.text	label	13	-	LOOM-8 CRASH	
+.text	label	13	-	MIDI devices	pages.c:=
+.text	label	13	-	NOT RESTORED	
+.text	label	13	-	No pattern. 	ui.c:sp_cat
+.text	label	13	-	an octave up	pages.c:=
+.text	label	13	-	clear failed	
+.text	label	13	-	ota-FM-1_015	
+.text	label	13	-	switched off	
+.text	label	13	-	then restore	
+.text	label	13	-	when stopped	pages.c:=
+.text	label	12	-	, recording	ui.c:sp_cat
+.text	label	12	-	DEVICE LOST	
+.text	label	12	-	LOOM-8 FM-1	
+.text	label	12	-	SELECT page	pages.c:=
+.text	label	12	-	UBOOT (USB)	
+.text	label	12	-	cache dway 	
+.text	label	12	-	clock pll0 	
+.text	label	12	-	clock pll1 	
+.text	label	12	-	power boot 	
+.text	label	12	-	rails boot 	
+.text	label	11	-	CHECK HEAD	
+.text	label	11	-	DRY RUN OK	
+.text	label	11	-	TURN RIGHT	
+.text	label	11	-	black keys	ui.c:=
+.text	label	11	-	full level	pages.c:=
+.text	label	11	-	loop start	synth.c:=
+.text	label	11	-	saved none	
+.text	label	11	-	steps on: 	ui.c:sp_cat
+.text	label	11	-	wet only: 	ui.c:=
+.text	label	11	-	white keys	ui.c:=
+.text	label	10	-	ALGORITHM	
+.text	label	10	-	Bluetooth	pages.c:=
+.text	label	10	-	KNOB 1 CC	pages.c:=
+.text	label	10	-	KNOB 2 CC	pages.c:=
+.text	label	10	-	KNOB 3 CC	pages.c:=
+.text	label	10	-	KNOB 4 CC	pages.c:=
+.text	label	10	-	KNOB 5 CC	pages.c:=
+.text	label	10	-	KNOB 6 CC	pages.c:=
+.text	label	10	-	KNOB 7 CC	pages.c:=
+.text	label	10	-	KNOB 8 CC	pages.c:=
+.text	label	10	-	NO ANSWER	ui.c:=
+.text	label	10	-	Optimist 	
+.text	label	10	-	RESOURCES	
+.text	label	10	-	as played	pages.c:=
+.text	label	10	-	cache at 	
+.text	label	10	-	conductor	project.c:set_name,synth.c:=
+.text	label	10	-	mod decay	drumline.c:X
+.text	label	10	-	reset p3 	
+.text	label	10	-	searching	
+.text	label	10	-	transpose	pages.c:=,sfz.c:sz_eq
+.text	label	9	-	, action	ui.c:sp_cat
+.text	label	9	-	, scene 	ui.c:sp_cat
+.text	label	9	-	, tempo 	ui.c:sp_cat
+.text	label	9	-	AC79BLID	
+.text	label	9	-	Advanced	pages.c:=
+.text	label	9	-	COMPUTER	
+.text	label	9	-	Projects	pages.c:=
+.text	label	9	-	RECORDED	ui.c:=
+.text	label	9	-	Settings	pages.c:=
+.text	label	9	-	crash n 	
+.text	label	9	-	drums HP	pages.c:=
+.text	label	9	-	drums LP	pages.c:=
+.text	label	9	-	envelope	pages.c:s_eq,synth.c:=
+.text	label	9	-	feedback	drumline.c:X,efx.c:=,pages.c:=,pages.c:s_eq,synth.c:=
+.text	label	9	-	fm decay	synth.c:=
+.text	label	9	-	hardness	synth.c:=
+.text	label	9	-	high cut	synth.c:=
+.text	label	9	-	interval	synth.c:=
+.text	label	9	-	keyscale	synth.c:=
+.text	label	9	-	keytrack	pages.c:=,pages.c:s_eq,synth.c:=
+.text	label	9	-	loop len	synth.c:=
+.text	label	9	-	material	synth.c:=
+.text	label	9	-	midi out	synth.c:=
+.text	label	9	-	movement	efx.c:=
+.text	label	9	-	new beat	synth.c:=
+.text	label	9	-	new note	synth.c:=
+.text	label	9	-	no lanes	ui.c:=
+.text	label	9	-	oct down	synth.c:=
+.text	label	9	-	one-shot	drumline.c:=,pages.c:=,synth.c:=
+.text	label	9	-	orch hit	
+.text	label	9	-	position	synth.c:=
+.text	label	9	-	regs n  	
+.text	label	9	-	scanning	
+.text	label	8	-	 build 	efx.c:=,seq.c:=
+.text	label	8	-	 list. 	ui.c:sp_cat
+.text	label	8	-	 minus 	ui.c:sp_cat
+.text	label	8	-	, page 	ui.c:sp_cat
+.text	label	8	-	16 bars	pages.c:=
+.text	label	8	-	BT clk 	
+.text	label	8	-	CONFIRM	
+.text	label	8	-	PACKAGE	
+.text	label	8	-	PRESETS	throws_view.c:s_cat,ui.c:=
+.text	label	8	-	Playing	pages.c:=
+.text	label	8	-	RESTART	
+.text	label	8	-	RESTORE	
+.text	label	8	-	SoftAtk	bass303.c:=
+.text	label	8	-	a frame	
+.text	label	8	-	acc dec	synth.c:=
+.text	label	8	-	autowah	efx.c:=
+.text	label	8	-	cal us 	
+.text	label	8	-	classic	
+.text	label	8	-	cleared	
+.text	label	8	-	control	sfz.c:sz_eq,synth.c:=
+.text	label	8	-	density	synth.c:=
+.text	label	8	-	distort	efx.c:=
+.text	label	8	-	ecstasy	
+.text	label	8	-	engine 	ui.c:sp_cat
+.text	label	8	-	env mod	synth.c:=
+.text	label	8	-	exciter	synth.c:=
+.text	label	8	-	extra 1	fx.c:=
+.text	label	8	-	extra 2	fx.c:=
+.text	label	8	-	extra 3	fx.c:=
+.text	label	8	-	extra 4	fx.c:=
+.text	label	8	-	fm hold	seq.c:=,synth.c:=
+.text	label	8	-	harmony	pages.c:=,synth.c:=
+.text	label	8	-	keys to	pages.c:=,pages.c:page_text,pages.c:text_w
+.text	label	8	-	low cut	synth.c:=
+.text	label	8	-	playing	host.c:strcmp,ui.c:=
+.text	label	8	-	pump by	fx.c:=
+.text	label	8	-	release	fx.c:=,host.c:=,sfz.c:sz_eq,synth.c:=
+.text	label	8	-	repeats	efx.c:=
+.text	label	8	-	reverse	drumline.c:X,pages.c:=,synth.c:=
+.text	label	8	-	sampler	efx.c:=
+.text	label	8	-	shimmer	efx.c:=
+.text	label	8	-	stretch	pattern.c:=,synth.c:=
+.text	label	8	-	strings	synth.c:=
+.text	label	8	-	stutter	efx.c:=,seq.c:=
+.text	label	8	-	success	
+.text	label	8	-	sustain	synth.c:=
+.text	label	8	-	tremolo	efx.c:=
+.text	label	8	-	univibe	efx.c:=
+.text	label	8	-	upright	
+.text	label	8	-	vibrato	efx.c:=,synth.c:=
+.text	label	7	-	 STEP 	shroom_edit_ops.c:s_cat
+.text	label	7	-	 beats	pages.c:=,throws_view.c:=
+.text	label	7	-	 free 	pages.c:s_cat
+.text	label	7	-	 from 	
+.text	label	7	-	 iway 	
+.text	label	7	-	 late 	
+.text	label	7	-	 main 	
+.text	label	7	-	 rets 	
+.text	label	7	-	 sharp	ui.c:sp_cat
+.text	label	7	-	 sound	ui.c:=
+.text	label	7	-	 steps	pages.c:=,ui.c:=
+.text	label	7	-	 tick 	
+.text	label	7	-	, loop	pages.c:s_cat
+.text	label	7	-	, menu	ui.c:sp_cat
+.text	label	7	-	1 beat	pages.c:=
+.text	label	7	-	2 bars	pages.c:=,pages.c:list_pick
+.text	label	7	-	4 bars	pages.c:=
+.text	label	7	-	8 bars	pages.c:=,pages.c:k,synth.c:=
+.text	label	7	-	>sends	pages.c:=
+.text	label	7	-	>step 	pages.c:s_cat
+.text	label	7	-	ACTIVE	pages.c:kv
+.text	label	7	-	AMOUNT	pages.c:kn
+.text	label	7	-	AT END	pages.c:kv
+.text	label	7	-	AccDec	bass303.c:=
+.text	label	7	-	Accent	bass303.c:=
+.text	label	7	-	AmpDec	bass303.c:=
+.text	label	7	-	CHANCE	pages.c:kv
+.text	label	7	-	CLEAR 	pages.c:s_cat,shroom_edit_ops.c:s_cat
+.text	label	7	-	Cancel	pages.c:kv
+.text	label	7	-	Cutoff	bass303.c:=
+.text	label	7	-	DrFilt	pages.c:s_cat
+.text	label	7	-	DrvTyp	bass303.c:=
+.text	label	7	-	EnvMod	bass303.c:=
+.text	label	7	-	FAILED	
+.text	label	7	-	Follow	pages.c:=
+.text	label	7	-	KEYS  	pages.c:s_cat
+.text	label	7	-	KNOB 1	
+.text	label	7	-	KNOB 2	
+.text	label	7	-	KNOB 3	
+.text	label	7	-	KNOB 4	
+.text	label	7	-	LIGHTS	pages.c:kname
+.text	label	7	-	LOADER	
+.text	label	7	-	LOOM-8	
+.text	label	7	-	Lagune	pages.c:=
+.text	label	7	-	Levels	pages.c:=
+.text	label	7	-	NOTES 	pages.c:s_cat
+.text	label	7	-	POOL P	pages.c:s_cat
+.text	label	7	-	PROJ 1	pages.c:=
+.text	label	7	-	PROJ 2	pages.c:=
+.text	label	7	-	PROJ 3	pages.c:=
+.text	label	7	-	ROTATE	pages.c:=,pages.c:kv
+.text	label	7	-	SCENE 	shroom_edit_ops.c:s_cat
+.text	label	7	-	SELECT	pages.c:=,pages.c:s_eq
+.text	label	7	-	SILENT	pages.c:=
+.text	label	7	-	SOURCE	pages.c:kv
+.text	label	7	-	STEP -	pages.c:s_cat
+.text	label	7	-	Scene 	ui.c:sp_cat
+.text	label	7	-	Screen	pages.c:=
+.text	label	7	-	Shaper	bass303.c:=
+.text	label	7	-	Slices	pages.c:=
+.text	label	7	-	Sn FX2	pages.c:s_cat
+.text	label	7	-	Source	pages.c:kn
+.text	label	7	-	T1 end	pages.c:=
+.text	label	7	-	Target	pages.c:kn
+.text	label	7	-	Tempo 	ui.c:sp_cat
+.text	label	7	-	UPDATE	
+.text	label	7	-	Voices	pages.c:=
+.text	label	7	-	Volume	bass303.c:=
+.text	label	7	-	accent	efx.c:=,fx.c:=,host.c:=,pattern.c:=,synth.c:=
+.text	label	7	-	after 	pages.c:s_cat
+.text	label	7	-	always	pages.c:=,pages.c:s_cat
+.text	label	7	-	amount	efx.c:=,synth.c:=
+.text	label	7	-	analog	synth.c:=
+.text	label	7	-	as amp	synth.c:put_s
+.text	label	7	-	attack	drumline.c:X,host.c:=,synth.c:=
+.text	label	7	-	breath	synth.c:=
+.text	label	7	-	bright	drumline.c:X,pages.c:=,synth.c:=
+.text	label	7	-	center	ui.c:sp_cat
+.text	label	7	-	choose	pages.c:bt_dev_text
+.text	label	7	-	chorus	bench.c:=,efx.c:=,host.c:=
+.text	label	7	-	crash 	
+.text	label	7	-	cutoff	pages.c:=,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	label	7	-	degree	host.c:strcmp,pages.c:=,synth.c:=
+.text	label	7	-	detune	synth.c:=
+.text	label	7	-	drive 	pages.c:s_cat
+.text	label	7	-	effect	fx.c:=,pages.c:=,synth.c:=
+.text	label	7	-	follow	pages.c:list_head,synth.c:=
+.text	label	7	-	from S	pages.c:s_cat
+.text	label	7	-	from T	pages.c:s_cat
+.text	label	7	-	gate %	synth.c:=
+.text	label	7	-	groove	host.c:strcmp,ui.c:s_cat
+.text	label	7	-	held: 	pages.c:s_cat
+.text	label	7	-	ignore	pages.c:=,pages.c:list_pick
+.text	label	7	-	in use	pages.c:list_add
+.text	label	7	-	jingle	drumline.c:X
+.text	label	7	-	jumble	seq.c:=
+.text	label	7	-	kits: 	pages.c:s_cat
+.text	label	7	-	knob 1	fx.c:=,synth.c:=
+.text	label	7	-	knob 2	fx.c:=,synth.c:=
+.text	label	7	-	knob 3	fx.c:=,synth.c:=
+.text	label	7	-	knob 4	synth.c:=
+.text	label	7	-	knob 5	synth.c:=
+.text	label	7	-	knob 6	synth.c:=
+.text	label	7	-	knob 7	synth.c:=
+.text	label	7	-	knob 8	synth.c:=
+.text	label	7	-	late %	synth.c:=
+.text	label	7	-	length	drumline.c:X,efx.c:=,synth.c:=
+.text	label	7	-	master	pages.c:s_cat,sfz.c:sz_eq,ui.c:s_cat
+.text	label	7	-	mel HP	pages.c:=
+.text	label	7	-	mel LP	pages.c:=
+.text	label	7	-	melody	ui.c:s_cat
+.text	label	7	-	mix HP	pages.c:=
+.text	label	7	-	mix LP	pages.c:=
+.text	label	7	-	motion	efx.c:=
+.text	label	7	-	moves 	pages.c:s_cat
+.text	label	7	-	normal	pages.c:=
+.text	label	7	-	oct up	synth.c:=
+.text	label	7	-	octave	pages.c:page_text,seq.c:=,synth.c:=
+.text	label	7	-	osc 2 	pages.c:s_cat
+.text	label	7	-	phaser	efx.c:=,host.c:=,synth.c:=
+.text	label	7	-	player	host.c:=,synth.c:=
+.text	label	7	-	random	host.c:=,pages.c:=,synth.c:=
+.text	label	7	-	repeat	seq.c:=
+.text	label	7	-	return	drumline.c:X,pages.c:=
+.text	label	7	-	reverb	efx.c:=,host.c:=,project.c:set_name
+.text	label	7	-	rhythm	host.c:=,host.c:strcmp,pages.c:=,ui.c:s_cat
+.text	label	7	-	right 	ui.c:s_cat,ui.c:sp_cat
+.text	label	7	-	ripple	synth.c:=
+.text	label	7	-	rotate	synth.c:=
+.text	label	7	-	rumble	efx.c:=
+.text	label	7	-	scan: 	
+.text	label	7	-	scenes	pages.c:list_head
+.text	label	7	-	shaker	drumline.c:=
+.text	label	7	-	shaper	synth.c:=
+.text	label	7	-	slice 	pages.c:s_cat
+.text	label	7	-	slices	synth.c:=
+.text	label	7	-	slots 	pages.c:s_cat
+.text	label	7	-	smooth	efx.c:=,host.c:=,pages.c:=
+.text	label	7	-	snappy	drumline.c:X
+.text	label	7	-	solo: 	ui.c:=
+.text	label	7	-	source	pages.c:s_cat,synth.c:=
+.text	label	7	-	spread	drumline.c:X,synth.c:=
+.text	label	7	-	stereo	pages.c:=,synth.c:=
+.text	label	7	-	string	drumline.c:=,synth.c:=
+.text	label	7	-	struck	pages.c:=
+.text	label	7	-	synced	pages.c:s_cat
+.text	label	7	-	target	synth.c:=
+.text	label	7	-	timbre	synth.c:=
+.text	label	7	-	voices	host.c:strcmp,pages.c:=,pages.c:page_text,pages.c:title_sub,synth.c:=
+.text	label	7	-	warble	seq.c:=
+.text	label	7	-	wobble	efx.c:=,synth.c:=
+.text	label	6	-	  >  	shroom_harmony_view.c:s_cat,throws_view.c:=
+.text	label	6	-	 and 	ui.c:sp_cat
+.text	label	6	-	 auto	pages.c:=
+.text	label	6	-	 bad 	
+.text	label	6	-	 dbg 	
+.text	label	6	-	 emu 	
+.text	label	6	-	 fix 	
+.text	label	6	-	 flat	ui.c:sp_cat
+.text	label	6	-	 gap 	
+.text	label	6	-	 irq 	
+.text	label	6	-	 mux 	
+.text	label	6	-	 open	pages.c:=
+.text	label	6	-	 psr 	
+.text	label	6	-	 r10 	
+.text	label	6	-	 r11 	
+.text	label	6	-	 r12 	
+.text	label	6	-	 r13 	
+.text	label	6	-	 r14 	
+.text	label	6	-	 r15 	
+.text	label	6	-	 seq 	
+.text	label	6	-	 src 	
+.text	label	6	-	 ssp 	
+.text	label	6	-	 usp 	
+.text	label	6	-	 vec 	
+.text	label	6	-	 wdt 	
+.text	label	6	-	1 bar	pages.c:=
+.text	label	6	-	17-32	pages.c:=
+.text	label	6	-	7sus4	pages.c:=
+.text	label	6	-	AMBER	
+.text	label	6	-	Apply	pages.c:kv
+.text	label	6	-	BLACK	pages.c:=,ui.c:s_eq
+.text	label	6	-	Build	pages.c:=
+.text	label	6	-	CLICK	pages.c:kname
+.text	label	6	-	CLOCK	pages.c:kname
+.text	label	6	-	COLOR	shroom_harmony.c:kname
+.text	label	6	-	CORES	pages.c:kv
+.text	label	6	-	COUNT	pages.c:kname
+.text	label	6	-	Chain	shroom_harmony.c:=,shroom_harmony_view.c:=
+.text	label	6	-	Chrom	pages.c:kv
+.text	label	6	-	Decay	bass303.c:=
+.text	label	6	-	Depth	pages.c:kn
+.text	label	6	-	Drive	bass303.c:=
+.text	label	6	-	Drum 	throws_view.c:s_cat
+.text	label	6	-	FIXED	pages.c:=
+.text	label	6	-	FROM 	shroom_edit_ops.c:s_cat
+.text	label	6	-	FX II	pages.c:=,pages.c:page_text
+.text	label	6	-	FbHpf	bass303.c:=
+.text	label	6	-	GREEN	
+.text	label	6	-	Grain	pages.c:=
+.text	label	6	-	KNOBS	pages.c:=,pages.c:s_eq,ui.c:s_eq
+.text	label	6	-	LANE 	ui.c:s_cat
+.text	label	6	-	LIVE 	pages.c:s_cat,shroom_harmony_view.c:s_cat
+.text	label	6	-	Latch	pages.c:kv,shroom_knobs.c:s_eq
+.text	label	6	-	MIDI 	pages.c:s_cat
+.text	label	6	-	MOD>P	pages.c:s_cat
+.text	label	6	-	MOVED	ui.c:=,ui.c:mv_said
+.text	label	6	-	Macro	throws_view.c:=
+.text	label	6	-	Major	shroom_harmony.c:kv
+.text	label	6	-	Minor	shroom_harmony.c:kv
+.text	label	6	-	Morph	pages.c:=
+.text	label	6	-	NOTES	shroom_edit_ops.c:=
+.text	label	6	-	NUDGE	pages.c:kv
+.text	label	6	-	Now  	shroom_harmony_view.c:s_cat
+.text	label	6	-	PITCH	pages.c:kv
+.text	label	6	-	PLAYS	pages.c:kname
+.text	label	6	-	PRESS	
+.text	label	6	-	Pluck	
+.text	label	6	-	QUANT	pages.c:kn
+.text	label	6	-	SCALE	pages.c:=,pages.c:kname,pages.c:kv,shroom_harmony.c:kv,shroom_knobs.c:s_eq,ui.c:
+.text	label	6	-	SHAPE	pages.c:=,pages.c:kname
+.text	label	6	-	STEPS	pages.c:page_text
+.text	label	6	-	STYLE	shroom_harmony.c:kv
+.text	label	6	-	Sends	pages.c:=
+.text	label	6	-	Slide	bass303.c:=,shroom_bass_view.c:=
+.text	label	6	-	Sound	pages.c:=,shroom_home.c:=
+.text	label	6	-	Space	pages.c:=
+.text	label	6	-	Spore	pages.c:=,shroom_home.c:=
+.text	label	6	-	Step 	pages.c:s_cat
+.text	label	6	-	TEMPO	pages.c:kv
+.text	label	6	-	THEME	pages.c:=,pages.c:kv
+.text	label	6	-	THROW	pages.c:=
+.text	label	6	-	Try  	shroom_harmony_view.c:s_cat
+.text	label	6	-	VALUE	pages.c:kv
+.text	label	6	-	VOICE	shroom_harmony.c:kname
+.text	label	6	-	WEAVE	pages.c:=
+.text	label	6	-	WHITE	pages.c:=,ui.c:s_eq
+.text	label	6	-	WOVEN	ui.c:=
+.text	label	6	-	WRITE	pages.c:s_cat,pages.c:text_c,ui.c:=
+.text	label	6	-	Weave	pages.c:=
+.text	label	6	-	blown	pages.c:=
+.text	label	6	-	bowed	pages.c:=
+.text	label	6	-	brass	synth.c:=
+.text	label	6	-	build	efx.c:=,seq.c:=
+.text	label	6	-	choke	
+.text	label	6	-	chord	efx.c:=,host.c:strcmp,synth.c:=
+.text	label	6	-	click	drumline.c:X
+.text	label	6	-	color	drumline.c:X,efx.c:=,host.c:=,synth.c:=
+.text	label	6	-	conga	drumline.c:=
+.text	label	6	-	cross	synth.c:=
+.text	label	6	-	crush	drumline.c:=,drumline.c:X,efx.c:=
+.text	label	6	-	delay	bench.c:=,efx.c:=,host.c:=,project.c:set_name,synth.c:=,ui.c:=
+.text	label	6	-	depth	drumline.c:X,efx.c:=,synth.c:=
+.text	label	6	-	drive	drumline.c:X,efx.c:=,fx.c:=,host.c:=,host.c:strcmp,pages.c:page_text,synth.c:=
+.text	label	6	-	empty	host.c:=,pages.c:s_cat
+.text	label	6	-	fixed	pages.c:kv
+.text	label	6	-	flute	synth.c:=
+.text	label	6	-	focus	drumline.c:X
+.text	label	6	-	found	pages.c:list_add
+.text	label	6	-	fx II	pages.c:=,synth.c:=
+.text	label	6	-	glide	host.c:strcmp,pages.c:=,synth.c:=
+.text	label	6	-	index	drumline.c:X
+.text	label	6	-	input	
+.text	label	6	-	lane 	pages.c:s_cat
+.text	label	6	-	latch	pages.c:kname
+.text	label	6	-	left 	ui.c:s_cat,ui.c:sp_cat
+.text	label	6	-	mMaj7	pages.c:=
+.text	label	6	-	madd9	pages.c:=
+.text	label	6	-	metal	drumline.c:X
+.text	label	6	-	model	drumline.c:X,host.c:=,synth.c:=
+.text	label	6	-	morph	synth.c:=
+.text	label	6	-	noise	bench.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	label	6	-	osc 1	pages.c:s_cat
+.text	label	6	-	osc 2	pages.c:=,synth.c:=
+.text	label	6	-	other	pages.c:list_head
+.text	label	6	-	pedal	synth.c:=
+.text	label	6	-	piano	
+.text	label	6	-	pitch	drumline.c:X,host.c:=,pages.c:=,sfz.c:sz_eq,synth.c:=
+.text	label	6	-	pivot	efx.c:=
+.text	label	6	-	plays	pages.c:=
+.text	label	6	-	pluck	drumline.c:X,synth.c:=
+.text	label	6	-	porta	host.c:=,synth.c:=
+.text	label	6	-	punch	drumline.c:X,host.c:strcmp
+.text	label	6	-	range	synth.c:=
+.text	label	6	-	ratio	drumline.c:X,efx.c:=,synth.c:=
+.text	label	6	-	regs 	
+.text	label	6	-	rotor	pages.c:page_text,synth.c:=
+.text	label	6	-	sense	efx.c:=
+.text	label	6	-	shape	drumline.c:X,synth.c:=
+.text	label	6	-	slide	drumline.c:X,synth.c:=
+.text	label	6	-	slot 	ui.c:s_cat
+.text	label	6	-	smear	efx.c:=
+.text	label	6	-	snare	drumline.c:=,pages.c:=,ui.c:=
+.text	label	6	-	space	efx.c:=
+.text	label	6	-	spray	synth.c:=
+.text	label	6	-	stops	synth.c:=
+.text	label	6	-	style	efx.c:=,synth.c:=
+.text	label	6	-	sweep	drumline.c:X,synth.c:=
+.text	label	6	-	swell	drumline.c:X,pattern.c:=
+.text	label	6	-	swing	efx.c:=,pattern.c:=
+.text	label	6	-	table	synth.c:=
+.text	label	6	-	user 	sample.c:=
+.text	label	6	-	vel %	synth.c:=
+.text	label	6	-	vinyl	
+.text	label	6	-	voice	bench.c:=,synth.c:=
+.text	label	6	-	waves	synth.c:=
+.text	label	6	-	width	efx.c:=,synth.c:=
+.text	label	6	-	wires	drumline.c:X
+.text	label	6	.L.str.1295	slice	pages.c:=,synth.c:=
+.text	label	6	.L.str.36	FM-1 	
+.text	label	5	-	    	throws_view.c:s_cat
+.text	label	5	-	 8va	shroom_harmony_view.c:=
+.text	label	5	-	 PAT	pages.c:=
+.text	label	5	-	 bpm	pages.c:s_cat
+.text	label	5	-	 c1 	
+.text	label	5	-	 kHz	pages.c:=
+.text	label	5	-	 ms 	synth.c:put_s
+.text	label	5	-	 of 	pages.c:=,pages.c:s_cat,ui.c:sp_cat
+.text	label	5	-	 pc 	
+.text	label	5	-	 r0 	
+.text	label	5	-	 r1 	
+.text	label	5	-	 r2 	
+.text	label	5	-	 r3 	
+.text	label	5	-	 r4 	
+.text	label	5	-	 r5 	
+.text	label	5	-	 r6 	
+.text	label	5	-	 r7 	
+.text	label	5	-	 r8 	
+.text	label	5	-	 r9 	
+.text	label	5	-	 sp 	
+.text	label	5	-	 st 	synth.c:put_s
+.text	label	5	-	 to 	pages.c:=,ui.c:=
+.text	label	5	-	 yet	pages.c:=
+.text	label	5	-	1-16	pages.c:=
+.text	label	5	-	ALGO	pages.c:=,pages.c:s_eq
+.text	label	5	-	AUTO	pages.c:=
+.text	label	5	-	Acid	
+.text	label	5	-	Auto	shroom_bass_view.c:=,shroom_harmony.c:=
+.text	label	5	-	BARS	pages.c:kn,pages.c:kv
+.text	label	5	-	BASS	shroom_harmony.c:kname,shroom_home.c:=,shroom_start.c:=
+.text	label	5	-	BEAT	shroom_home.c:=,shroom_start.c:=
+.text	label	5	-	Band	pages.c:=,shroom_home.c:=
+.text	label	5	-	COND	pages.c:=
+.text	label	5	-	CYAN	
+.text	label	5	-	Deep	
+.text	label	5	-	Diat	pages.c:kv
+.text	label	5	-	EDIT	pages.c:=,shroom_harmony_view.c:=,shroom_home.c:=
+.text	label	5	-	EXIT	pages.c:kv
+.text	label	5	-	FILL	host.c:strncmp,pages.c:s_cat
+.text	label	5	-	FM1-	
+.text	label	5	-	FROM	pages.c:kv
+.text	label	5	-	FX I	pages.c:=,pages.c:page_text
+.text	label	5	-	Fast	shroom_bass_view.c:=
+.text	label	5	-	Fill	pages.c:=
+.text	label	5	-	GATE	pages.c:kv
+.text	label	5	-	GRIP	pages.c:kv
+.text	label	5	-	Gate	pages.c:kn
+.text	label	5	-	Glut	pages.c:=
+.text	label	5	-	Hear	shroom_harmony_view.c:=
+.text	label	5	-	I+II	efx.c:=,synth.c:=
+.text	label	5	-	KEEP	pages.c:kname
+.text	label	5	-	Keys	
+.text	label	5	-	LAST	host.c:strncmp,pages.c:s_cat
+.text	label	5	-	LINK	shroom_harmony.c:kname
+.text	label	5	-	Loom	pages.c:=
+.text	label	5	-	Loop	harmony.c:X,pages.c:=,shroom_harmony_view.c:=
+.text	label	5	-	MONO	
+.text	label	5	-	MOVE	shroom_harmony.c:kv
+.text	label	5	-	Mode	pages.c:=
+.text	label	5	-	Mono	shroom_bass_view.c:=
+.text	label	5	-	Move	pages.c:=
+.text	label	5	-	NEXT	pages.c:kv
+.text	label	5	-	OCT+	pages.c:=
+.text	label	5	-	OCT-	pages.c:=
+.text	label	5	-	Only	pages.c:s_cat,throws_view.c:=
+.text	label	5	-	Out 	shroom_harmony_view.c:s_cat
+.text	label	5	-	PADS	pages.c:page_text
+.text	label	5	-	PLAY	pages.c:=,pages.c:s_cat,pages.c:text_c,shroom_home.c:=,ui.c:=
+.text	label	5	-	Play	ui.c:=
+.text	label	5	-	Poly	shroom_bass_view.c:=
+.text	label	5	-	RAMP	pages.c:kn
+.text	label	5	-	RATE	pages.c:kv
+.text	label	5	-	Reso	bass303.c:=
+.text	label	5	-	SLOT	pages.c:kn
+.text	label	5	-	Slow	harmony.c:X,shroom_bass_view.c:=
+.text	label	5	-	Snap	shroom_bass_view.c:=
+.text	label	5	-	Stop	shroom_harmony.c:=,ui.c:=
+.text	label	5	-	TIME	shroom_harmony.c:kname
+.text	label	5	-	Tune	bass303.c:=
+.text	label	5	-	Wave	bass303.c:=
+.text	label	5	-	Wide	harmony.c:X
+.text	label	5	-	bar 	pages.c:s_cat,ui.c:s_cat
+.text	label	5	-	bass	synth.c:=
+.text	label	5	-	bell	synth.c:=
+.text	label	5	-	bend	host.c:=,pages.c:=,synth.c:=
+.text	label	5	-	bias	efx.c:=
+.text	label	5	-	bits	efx.c:=
+.text	label	5	-	body	drumline.c:X
+.text	label	5	-	bowl	synth.c:=
+.text	label	5	-	cal 	
+.text	label	5	-	chop	seq.c:=
+.text	label	5	-	clap	drumline.c:=,pages.c:=
+.text	label	5	-	comp	fx.c:=,host.c:=,host.c:strcmp,pages.c:=,synth.c:=
+.text	label	5	-	damp	efx.c:=,synth.c:=
+.text	label	5	-	dim7	pages.c:=
+.text	label	5	-	dirt	efx.c:=
+.text	label	5	-	drum	synth.c:=
+.text	label	5	-	echo	seq.c:=
+.text	label	5	-	edge	synth.c:=
+.text	label	5	-	edit	pages.c:list_head
+.text	label	5	-	end 	
+.text	label	5	-	fine	efx.c:=,host.c:=,host.c:ieq,pages.c:=,synth.c:=
+.text	label	5	-	fold	drumline.c:=,drumline.c:X,efx.c:=,synth.c:=
+.text	label	5	-	free	pages.c:s_cat
+.text	label	5	-	freq	efx.c:=,pages.c:=
+.text	label	5	-	fx I	pages.c:=,synth.c:=
+.text	label	5	-	fx: 	pages.c:s_cat
+.text	label	5	-	gate	efx.c:=,synth.c:=
+.text	label	5	-	harm	drumline.c:X
+.text	label	5	-	heat	
+.text	label	5	-	high	drumline.c:=,fx.c:=,synth.c:=
+.text	label	5	-	hiss	drumline.c:X
+.text	label	5	-	htom	drumline.c:=
+.text	label	5	-	inst	synth.c:=
+.text	label	5	-	juno	efx.c:=
+.text	label	5	-	kick	drumline.c:=,host.c:ieq,pages.c:=
+.text	label	5	-	kit 	ui.c:s_cat
+.text	label	5	-	lead	synth.c:=
+.text	label	5	-	lofi	efx.c:=,host.c:=
+.text	label	5	-	ltom	drumline.c:=
+.text	label	5	-	m7b5	pages.c:=
+.text	label	5	-	main	
+.text	label	5	-	maj7	harmony.c:=,pages.c:=,synth.c:=
+.text	label	5	-	mute	host.c:strcmp,pages.c:page_text,seq.c:=
+.text	label	5	-	not 	pages.c:s_cat
+.text	label	5	-	now 	
+.text	label	5	-	out 	synth.c:put_s
+.text	label	5	-	pump	efx.c:=,fx.c:=,host.c:=,host.c:strcmp,pages.c:=,synth.c:=
+.text	label	5	-	reso	efx.c:=,pages.c:=,synth.c:=
+.text	label	5	-	roll	synth.c:=
+.text	label	5	-	scan	synth.c:=
+.text	label	5	-	send	pages.c:=,pages.c:list_head
+.text	label	5	-	size	drumline.c:X,efx.c:=,synth.c:=
+.text	label	5	-	snap	drumline.c:X,pages.c:=
+.text	label	5	-	soft	pages.c:=,synth.c:=
+.text	label	5	-	solo	host.c:strcmp,pages.c:text_r
+.text	label	5	-	stab	synth.c:=
+.text	label	5	-	step	host.c:=,host.c:strcmp,pages.c:=,ui.c:=
+.text	label	5	-	stk 	
+.text	label	5	-	stop	pages.c:kv,pages.c:page_text
+.text	label	5	-	sus2	pages.c:=
+.text	label	5	-	sway	pattern.c:=,synth.c:=
+.text	label	5	-	sync	efx.c:=,synth.c:=
+.text	label	5	-	tail	drumline.c:X
+.text	label	5	-	tape	efx.c:=
+.text	label	5	-	tilt	efx.c:=
+.text	label	5	-	time	efx.c:=
+.text	label	5	-	tine	synth.c:=
+.text	label	5	-	tone	drumline.c:X,efx.c:=,synth.c:=
+.text	label	5	-	type	efx.c:=,synth.c:=
+.text	label	5	-	vary	efx.c:=
+.text	label	5	-	wave	pages.c:=,synth.c:=
+.text	label	5	-	wire	drumline.c:X
+.text	label	5	-	zoom	host.c:strcmp,pages.c:=
+.text	label	4	-	  *	shroom_harmony_view.c:=
+.text	label	4	-	  +	throws_view.c:s_cat
+.text	label	4	-	 + 	shroom_harmony_view.c:=
+.text	label	4	-	 - 	pages.c:s_cat
+.text	label	4	-	 > 	pages.c:s_cat
+.text	label	4	-	 Hz	pages.c:=,pages.c:s_cat
+.text	label	4	-	 Wv	pages.c:s_cat
+.text	label	4	-	 ct	pages.c:=
+.text	label	4	-	 dB	pages.c:s_cat
+.text	label	4	-	 ms	pages.c:=,pages.c:s_cat
+.text	label	4	-	 st	pages.c:=
+.text	label	4	-	, +	pages.c:s_cat
+.text	label	4	-	-12	pages.c:=
+.text	label	4	-	-24	pages.c:=
+.text	label	4	-	1:1	synth.c:put_s
+.text	label	4	-	7s4	pages.c:=
+.text	label	4	-	ARP	pages.c:=,shroom_home.c:=
+.text	label	4	-	DRM	throws_view.c:cv_text
+.text	label	4	-	ENV	pages.c:=,shroom_home.c:=
+.text	label	4	-	GLO	pages.c:=,shroom_home.c:=
+.text	label	4	-	HP 	pages.c:s_cat
+.text	label	4	-	Key	pages.c:s_cat
+.text	label	4	-	LP 	pages.c:s_cat
+.text	label	4	-	MEL	throws_view.c:cv_text
+.text	label	4	-	NEW	shroom_edit.c:text_c
+.text	label	4	-	OLD	shroom_edit.c:text_c
+.text	label	4	-	Off	pages.c:=,pages.c:kv
+.text	label	4	-	Ops	pages.c:=
+.text	label	4	-	REC	pages.c:=,shroom_home.c:=
+.text	label	4	-	SEL	pages.c:=,shroom_home.c:=
+.text	label	4	-	SEQ	pages.c:=,shroom_home.c:=
+.text	label	4	-	aug	pages.c:=
+.text	label	4	-	by 	pages.c:s_cat
+.text	label	4	-	dim	harmony.c:=,pages.c:=
+.text	label	4	-	drm	pages.c:=
+.text	label	4	-	env	pages.c:=,synth.c:=
+.text	label	4	-	ext	pages.c:s_cat
+.text	label	4	-	fm1	
+.text	label	4	-	hat	drumline.c:=,pages.c:=
+.text	label	4	-	key	pages.c:=,sfz.c:sz_eq
+.text	label	4	-	kit	pages.c:list_head,project.c:set_name,synth.c:=,ui.c:=
+.text	label	4	-	m  	shroom_harmony_view.c:=,shroom_harmony_view.c:s_cat
+.text	label	4	-	mM7	pages.c:=
+.text	label	4	-	mel	host.c:=,host.c:strcmp,pages.c:=
+.text	label	4	-	mid	drumline.c:=,fx.c:=,host.c:=
+.text	label	4	-	mix	fx.c:=,host.c:strncmp,pages.c:=,synth.c:=
+.text	label	4	-	on 	pages.c:s_cat
+.text	label	4	-	pad	host.c:strncmp,synth.c:=
+.text	label	4	-	pan	efx.c:=,host.c:=,pages.c:=,seq.c:=,sfz.c:SZ_FLOAT,synth.c:=,ui.c:s_eq
+.text	label	4	-	rat	efx.c:=,pages.c:=,synth.c:=
+.text	label	4	-	sub	pages.c:=,project.c:preset_named,synth.c:=
+.text	label	4	-	two	host.c:=,pages.c:kv
+.text	label	3	-	 s	pages.c:s_cat
+.text	label	3	-	%`	
+.text	label	3	-	+1	pages.c:=,synth.c:=,ui.c:=
+.text	label	3	-	+2	pages.c:=,synth.c:=
+.text	label	3	-	+P	pages.c:s_cat
+.text	label	3	-	, 	host.c:=,host.c:fprintf,host.c:strtok,pages.c:=,pages.c:s_cat,ui.c:sp_cat
+.text	label	3	-	-2	pages.c:=,synth.c:=
+.text	label	3	-	0%	
+.text	label	3	-	>S	pages.c:s_cat
+.text	label	3	-	Ab	pages.c:=
+.text	label	3	-	Bb	pages.c:=
+.text	label	3	-	C#	pages.c:=
+.text	label	3	-	CO	pages.c:=,pages.c:s_cat
+.text	label	3	-	Eb	pages.c:=
+.text	label	3	-	F#	pages.c:=
+.text	label	3	-	FM	pages.c:=
+.text	label	3	-	FX	pages.c:=,shroom_home.c:=,synth.c:=
+.text	label	3	-	K1	shroom_home.c:=
+.text	label	3	-	K2	shroom_home.c:=
+.text	label	3	-	K3	shroom_home.c:=
+.text	label	3	-	K4	shroom_home.c:=
+.text	label	3	-	MD	pages.c:text_r
+.text	label	3	-	On	pages.c:kv
+.text	label	3	-	T2	pages.c:=,shroom_home.c:=,ui.c:=
+.text	label	3	-	T3	pages.c:=,shroom_home.c:=,ui.c:=
+.text	label	3	-	T4	pages.c:=,shroom_home.c:=
+.text	label	3	-	T5	pages.c:=,shroom_home.c:=
+.text	label	3	-	T6	pages.c:=,shroom_home.c:=
+.text	label	3	-	T7	pages.c:=,shroom_home.c:=
+.text	label	3	-	T8	pages.c:=,shroom_home.c:=
+.text	label	3	-	W5	shroom_home.c:text_c
+.text	label	3	-	cc	synth.c:=
+.text	label	3	-	fm	drumline.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	label	3	-	fx	pages.c:=,synth.c:=
+.text	label	3	-	m6	pages.c:=
+.text	label	3	-	o7	pages.c:=
+.text	sentence	69	-	Restore from USB? It replaces projects, presets. SEL: yes. HOME: no.	
+.text	sentence	47	-	no MOD pattern in this scene, knob 1 picks one	ui.c:=
+.text	sentence	34	-	saved in flash, the oldest first:	
+.text	sentence	29	-	reset by the watchdog: task 	
+.text	sentence	27	-	TEACH EACH BUTTON AND KNOB	
+.text	sentence	27	-	replaces projects, presets	
+.text	sentence	25	-	BT: starting (own stack)	
+.text	sentence	24	-	ALGO next lane or track	pages.c:s_cat
+.text	sentence	24	-	RESTARTED AFTER A CRASH	
+.text	sentence	24	-	last watchdog reset in 	
+.text	sentence	23	-	two octaves down (sub)	pages.c:=
+.text	sentence	22	-	an octave down (bass)	pages.c:=
+.text	sentence	22	PRESET_DATA	d<<F<P5nUd#(garage sq	
+.text	sentence	21	-	HARDWARE CALIBRATION	
+.text	sentence	21	-	NO SOUND. USB IS ON:	
+.text	sentence	21	-	muted at the mixer: 	ui.c:=
+.text	sentence	21	-	no link: advertising	
+.text	system	63	-	https://charlesvestal.github.io/fm1-loom/words/a4a59fbf6a.json	
+.text	system	13	groove_labels	5/5 Neo Soul	
+.text	system	11	groove_labels	3/5 Answer	
+.text	system	10	-	 passkey 	host.c:strcmp
+.text	system	10	-	bits/rate	efx.c:=
+.text	system	10	groove_labels	2/5 Space	
+.text	system	10	groove_labels	4/5 House	
+.text	system	9	-	 samples	samples.c:for
+.text	system	9	groove_labels	1/5 Kick	
+.text	system	8	-	 guard 	host.c:strcmp
+.text	system	8	-	 sample	samples.c:for
+.text	system	7	-	 SAVED	samples.c:=
+.text	system	7	-	4/4 x1	shroom_rhythm.c:say_no
+.text	system	6	-	 / 16	throws_view.c:=
+.text	system	6	-	1 1/3	pages.c:=
+.text	system	6	-	2 2/3	pages.c:=
+.text	system	6	-	A / B	shroom_bass_view.c:=
+.text	system	6	-	lock 	host.c:strcmp
+.text	system	6	PRESET_DATA	riser	host.c:strcmp
+.text	system	5	-	1/16	pages.c:=
+.text	system	5	ARPSPD_N	1/16	pages.c:=
+.text	system	5	METER_NAME	12/8	pages.c:=
+.text	system	5	SYNC_N	1/16	pages.c:=
+.text	system	5	harmony_knobs.color	9/13	shroom_harmony.c:=
+.text	system	4	-	 / 	pages.c:=,pages.c:s_cat
+.text	system	4	-	1/2	pages.c:=,ui.c:=
+.text	system	4	-	1/4	pages.c:=
+.text	system	4	-	1/8	pages.c:=
+.text	system	4	-	3/4	pages.c:=
+.text	system	4	ARPSPD_N	1/4	pages.c:=
+.text	system	4	ARPSPD_N	1/8	pages.c:=
+.text	system	4	METER_NAME	3/4	pages.c:=
+.text	system	4	METER_NAME	4/4	pages.c:=
+.text	system	4	METER_NAME	5/4	pages.c:=
+.text	system	4	METER_NAME	6/4	pages.c:=
+.text	system	4	METER_NAME	6/8	pages.c:=
+.text	system	4	METER_NAME	7/4	pages.c:=
+.text	system	4	METER_NAME	7/8	pages.c:=
+.text	system	4	SYNC_N	1/2	pages.c:=,ui.c:=
+.text	system	4	SYNC_N	1/4	pages.c:=
+.text	system	4	SYNC_N	1/8	pages.c:=
+.text	system	4	TS_NAME	1/2	pages.c:=,ui.c:=
+.text	system	4	harmony_knobs.time	1/2	pages.c:=,ui.c:=
+.text	system	4	harmony_knobs.time	1/4	pages.c:=
+.text	system	3	-	 /	pages.c:s_cat
+.text	system	3	-	1/	pages.c:s_cat,synth.c:put_s
+.text	system	3	SLICES_N	32	host.c:=
+.text	system	3	VEL_VAL	32	host.c:=
+.text	table	17	PRESET_DATA	2v(Z(rubbed bowl	
+.text	table	17	PRESET_DATA	@Y@@3fpulse stab	
+.text	table	16	PRESET_DATA	#n<nthick cloud	
+.text	table	16	PRESET_DATA	2Z(<noise burst	
+.text	table	16	PRESET_DATA	<FZZ-brass haze	
+.text	table	16	PRESET_DATA	Z(PZfrozen keys	
+.text	table	16	PRESET_DATA	hn(PZglass harp	
+.text	table	16	PRESET_DATA	tPBFFbowed wire	
+.text	table	16	fm1_enter_uboot.k	usb_update_mode	
+.text	table	16	smp_own_irk.K	Optimist IRK v1	
+.text	table	15	PRESET_DATA	(Fnxwood block	
+.text	table	15	PRESET_DATA	2P#2liquid pad	
+.text	table	15	PRESET_DATA	9@& Llofi stab	
+.text	table	15	PRESET_DATA	FP`7flute stop	
+.text	table	15	PRESET_DATA	dZ(dirty reese	
+.text	table	15	RV_NAME	PSX chaos echo	efx.c:=
+.text	table	15	RV_NAME	PSX space echo	efx.c:=
+.text	table	14	ORGAN_SET	?fff?333?333?	
+.text	table	14	PRESET_DATA	 &3filter run	
+.text	table	14	PRESET_DATA	#Zold strings	
+.text	table	14	PRESET_DATA	(<brass swell	
+.text	table	14	PRESET_DATA	(`church bell	
+.text	table	14	PRESET_DATA	2dnnbowl rain	
+.text	table	14	PRESET_DATA	Z`-nasal lead	
+.text	table	14	PRESET_DATA	hh``hand drum	
+.text	table	14	PRESET_DATA	n2prayer bowl	
+.text	table	14	RV_NAME	PSX half echo	efx.c:=
+.text	table	13	PRESET_DATA	#FP#2dx bass	
+.text	table	13	PRESET_DATA	&plucky lead	
+.text	table	13	PRESET_DATA	(<spiral pad	
+.text	table	13	PRESET_DATA	(steel plate	
+.text	table	13	PRESET_DATA	)glass chime	
+.text	table	13	PRESET_DATA	33@@ffm bell	
+.text	table	13	PRESET_DATA	<2fifth lead	
+.text	table	13	PRESET_DATA	<hit stutter	
+.text	table	13	PRESET_DATA	@2Z@rosewood	
+.text	table	13	PRESET_DATA	F(grit brass	
+.text	table	13	PRESET_DATA	F(piano stab	
+.text	table	13	PRESET_DATA	FPjuno brass	
+.text	table	13	PRESET_DATA	Fhouse organ	
+.text	table	13	PRESET_DATA	P2nmorph pad	
+.text	table	13	PRESET_DATA	Tnorgan bass	
+.text	table	13	PRESET_DATA	ZPNooh choir	
+.text	table	13	PRESET_DATA	d2bell layer	
+.text	table	13	RV_NAME	PSX one echo	efx.c:=
+.text	table	13	RV_NAME	PSX studio L	efx.c:=
+.text	table	13	RV_NAME	PSX studio M	efx.c:=
+.text	table	13	RV_NAME	PSX studio S	efx.c:=
+.text	table	13	melody_labels	2 bars Reply	
+.text	table	13	melody_labels	4 bars Reply	
+.text	table	13	melody_labels	8 bars Reply	pages.c:=
+.text	table	12	JUMP_MOVE	fwd or back	pages.c:=
+.text	table	12	LDEST_N	filter free	synth.c:=
+.text	table	12	PRESET_DATA	&3music box	
+.text	table	12	PRESET_DATA	&@wave glow	
+.text	table	12	PRESET_DATA	&poly brass	
+.text	table	12	PRESET_DATA	(<Ftoy keys	
+.text	table	12	PRESET_DATA	(<air flute	
+.text	table	12	PRESET_DATA	(dacid line	
+.text	table	12	PRESET_DATA	2@layer pad	
+.text	table	12	PRESET_DATA	2Fdub chord	
+.text	table	12	PRESET_DATA	3chord keys	
+.text	table	12	PRESET_DATA	<<_hypnotic	
+.text	table	12	PRESET_DATA	<Prave stab	
+.text	table	12	PRESET_DATA	F2rotor pad	
+.text	table	12	PRESET_DATA	F<glass pad	
+.text	table	12	PRESET_DATA	Fdusty keys	
+.text	table	12	PRESET_DATA	L(dusty pad	
+.text	table	12	PRESET_DATA	Lacid chord	
+.text	table	12	PRESET_DATA	P(half time	
+.text	table	12	PRESET_DATA	PFjuno bass	
+.text	table	12	PRESET_DATA	Porgan stab	
+.text	table	12	PRESET_DATA	Pvinyl dust	
+.text	table	12	PRESET_DATA	Yunderwater	
+.text	table	12	PRESET_DATA	Z<air glass	
+.text	table	12	PRESET_DATA	ZFTjacquard	
+.text	table	12	PRESET_DATA	ZXloop scan	
+.text	table	12	PRESET_DATA	breath lead	
+.text	table	12	PRESET_DATA	cross growl	
+.text	table	12	PRESET_DATA	dddeep bass	
+.text	table	12	PRESET_DATA	dflute glow	
+.text	table	12	PRESET_DATA	finger bass	
+.text	table	12	PRESET_DATA	rubber bass	
+.text	table	12	PRESET_DATA	step bleeps	
+.text	table	12	PRESET_DATA	temple bell	
+.text	table	12	PRESET_DATA	whisper pad	
+.text	table	12	melody_labels	2 bars Echo	
+.text	table	12	melody_labels	2 bars Lift	
+.text	table	12	melody_labels	4 bars Echo	
+.text	table	12	melody_labels	4 bars Lift	
+.text	table	12	melody_labels	8 bars Echo	pages.c:=
+.text	table	12	melody_labels	8 bars Lift	pages.c:=
+.text	table	11	BEND_VAL	spring out	pages.c:=
+.text	table	11	DM_NAME	tambourine	drumline.c:=
+.text	table	11	KSUB_N	low square	synth.c:=
+.text	table	11	LANE_SHAPE_NAME	slow start	pages.c:=
+.text	table	11	LDEST_N	synth free	synth.c:=
+.text	table	11	LDEST_N	voice free	synth.c:=
+.text	table	11	PRESET_DATA	(djuno pad	
+.text	table	11	PRESET_DATA	(metal hit	
+.text	table	11	PRESET_DATA	(nrat acid	
+.text	table	11	PRESET_DATA	2mellow ep	
+.text	table	11	PRESET_DATA	3sd(rubber	
+.text	table	11	PRESET_DATA	<(juno str	
+.text	table	11	PRESET_DATA	<horn stab	
+.text	table	11	PRESET_DATA	@chip lead	
+.text	table	11	PRESET_DATA	Floop bell	
+.text	table	11	PRESET_DATA	Psub glide	
+.text	table	11	PRESET_DATA	`PP`^(cane	
+.text	table	11	PRESET_DATA	`sync lead	
+.text	table	11	PRESET_DATA	chime keys	
+.text	table	11	PRESET_DATA	digi pluck	
+.text	table	11	PRESET_DATA	dusty bass	
+.text	table	11	PRESET_DATA	dusty loop	
+.text	table	11	PRESET_DATA	glass bell	
+.text	table	11	PRESET_DATA	glass keys	
+.text	table	11	PRESET_DATA	growl bass	
+.text	table	11	PRESET_DATA	house stab	
+.text	table	11	PRESET_DATA	j`Lsoprano	
+.text	table	11	PRESET_DATA	knit pluck	
+.text	table	11	PRESET_DATA	ndeep stab	
+.text	table	11	PRESET_DATA	octave pad	
+.text	table	11	PRESET_DATA	pulse bass	
+.text	table	11	PRESET_DATA	scan pluck	
+.text	table	11	PRESET_DATA	storm bell	
+.text	table	11	PRESET_DATA	vocal chop	
+.text	table	11	PRESET_DATA	vocal lead	
+.text	table	11	PRESET_DATA	vosim bass	
+.text	table	11	RAMP_VAL	2 in 1 oct	
+.text	table	11	RAMP_VAL	2 in 3 oct	
+.text	table	11	RAMP_VAL	3 in 1 oct	
+.text	table	11	RAMP_VAL	3 in 3 oct	
+.text	table	11	RAMP_VAL	4 in 1 oct	
+.text	table	11	RAMP_VAL	4 in 3 oct	
+.text	table	11	RAMP_VAL	5 in 1 oct	
+.text	table	11	RAMP_VAL	5 in 3 oct	
+.text	table	11	RAMP_VAL	6 in 1 oct	
+.text	table	11	page_knobs.CIN	first note	pages.c:=
+.text	table	10	BEND_VAL	bump down	pages.c:=
+.text	table	10	BEND_VAL	fade down	pages.c:=
+.text	table	10	BEND_VAL	spring in	pages.c:=
+.text	table	10	BS_NAME	penta min	seq.c:=
+.text	table	10	DM_NAME	909 crash	drumline.c:=
+.text	table	10	DM_NAME	909 snare	drumline.c:=
+.text	table	10	DUCK_N	conductor	project.c:set_name,synth.c:=
+.text	table	10	GR_NAME	push pull	pattern.c:=
+.text	table	10	KSUB_N	low pulse	synth.c:=
+.text	table	10	PRESET_DATA	(<upright	
+.text	table	10	PRESET_DATA	2@kalimba	
+.text	table	10	PRESET_DATA	<2ecstasy	
+.text	table	10	PRESET_DATA	Ftwo step	
+.text	table	10	PRESET_DATA	P`digital	
+.text	table	10	PRESET_DATA	acid lead	
+.text	table	10	PRESET_DATA	backwards	
+.text	table	10	PRESET_DATA	devilfish	
+.text	table	10	PRESET_DATA	drat stab	
+.text	table	10	PRESET_DATA	harmonium	
+.text	table	10	PRESET_DATA	poly sync	
+.text	table	10	PRESET_DATA	reed lead	
+.text	table	10	PRESET_DATA	rev piano	
+.text	table	10	PRESET_DATA	round sub	
+.text	table	10	PRESET_DATA	soft lead	
+.text	table	10	PRESET_DATA	sync loop	
+.text	table	10	PRESET_DATA	vowel pad	
+.text	table	10	PRESET_DATA	warm poly	
+.text	table	10	PRESET_DATA	xold lead	
+.text	table	10	SMODE_N	ping-pong	synth.c:=
+.text	table	10	TON_VAL	semi down	pages.c:=
+.text	table	10	TON_VAL	snap 100%	pages.c:=
+.text	table	10	TON_VAL	transpose	pages.c:=,sfz.c:sz_eq
+.text	table	10	TT_CHORD_N	conductor	project.c:set_name,synth.c:=
+.text	table	9	AMPP_N	insert 1	pages.c:=,synth.c:=
+.text	table	9	BEND_VAL	random 1	pages.c:=
+.text	table	9	BEND_VAL	random 2	pages.c:=
+.text	table	9	BS_NAME	harm min	seq.c:=
+.text	table	9	BS_NAME	phrygian	seq.c:=
+.text	table	9	CLOCK_NAME	internal	pages.c:=
+.text	table	9	DM_NAME	909 clap	drumline.c:=
+.text	table	9	DM_NAME	909 kick	drumline.c:=
+.text	table	9	DM_NAME	909 open	drumline.c:=
+.text	table	9	DM_NAME	909 ride	drumline.c:=
+.text	table	9	EFX_GATE_N	gallop 2	efx.c:=
+.text	table	9	EG_NAME	jacquard	synth.c:=,ui.c:=
+.text	table	9	FLTP_N	keytrack	pages.c:=,pages.c:s_eq,synth.c:=
+.text	table	9	GKIT_NAME	Elastane	
+.text	table	9	GLFO_DEST	insert 1	pages.c:=,synth.c:=
+.text	table	9	GLFO_SHAPE	saw down	pages.c:=
+.text	table	9	GLFO_SHAPE	triangle	pages.c:=,synth.c:=
+.text	table	9	LANE_SHAPE_NAME	slow end	pages.c:=
+.text	table	9	LDEST_N	env free	synth.c:=
+.text	table	9	LDEST_N	envelope	pages.c:s_eq,synth.c:=
+.text	table	9	METRO_NAME	rec only	pages.c:=
+.text	table	9	O2WAVE_N	triangle	pages.c:=,synth.c:=
+.text	table	9	PM_NAME	one-shot	drumline.c:=,pages.c:=,synth.c:=
+.text	table	9	PRESET_DATA	(Proller	
+.text	table	9	PRESET_DATA	<dhoover	
+.text	table	9	PRESET_DATA	<marimba	
+.text	table	9	PRESET_DATA	Lbellows	
+.text	table	9	PRESET_DATA	Yglacial	
+.text	table	9	PRESET_DATA	Z(Fneuro	
+.text	table	9	PRESET_DATA	dark hit	
+.text	table	9	PRESET_DATA	dub acid	
+.text	table	9	PRESET_DATA	fm brass	
+.text	table	9	PRESET_DATA	orch hit	
+.text	table	9	PRESET_DATA	reed pad	
+.text	table	9	PRESET_DATA	str stab	
+.text	table	9	PRESET_DATA	zap bass	
+.text	table	9	RV_NAME	PSX hall	efx.c:=
+.text	table	9	RV_NAME	PSX room	efx.c:=
+.text	table	9	SMODE_N	one-shot	drumline.c:=,pages.c:=,synth.c:=
+.text	table	9	TON_VAL	snap 33%	pages.c:=
+.text	table	9	TON_VAL	snap 66%	pages.c:=
+.text	table	9	TT_CHORD_N	half-dim	synth.c:=
+.text	table	9	TT_WAVES_N	harmonic	synth.c:=
+.text	table	9	TT_WAVES_N	pls sine	synth.c:=
+.text	table	9	TT_WAVES_N	saw sine	synth.c:=
+.text	table	9	TT_WAVES_N	sine pls	synth.c:=
+.text	table	9	hm_titles	Minor 12	harmony.c:X
+.text	table	9	hm_titles	Standard	harmony.c:X
+.text	table	9	mod_set_shape.SAY	EASE OUT	ui.c:=
+.text	table	9	page_knobs.PLAYS	on WEAVE	pages.c:=
+.text	table	8	ACIDE_N	acc dec	synth.c:=
+.text	table	8	ACIDF_N	env mod	synth.c:=
+.text	table	8	ACIDF_N	low cut	synth.c:=
+.text	table	8	ARPPAT_N	bounce+	synth.c:=
+.text	table	8	BEND_VAL	bump up	pages.c:=
+.text	table	8	BEND_VAL	down-up	pages.c:=
+.text	table	8	BEND_VAL	fade up	pages.c:=
+.text	table	8	BEND_VAL	up-down	pages.c:=
+.text	table	8	BRAIN_N	harmony	pages.c:=,synth.c:=
+.text	table	8	BS_NAME	mixolyd	seq.c:=
+.text	table	8	CLOCK_NAME	receive	pages.c:=
+.text	table	8	DM_NAME	909 hat	drumline.c:=
+.text	table	8	DM_NAME	909 rim	drumline.c:=
+.text	table	8	DM_NAME	909 tom	drumline.c:=
+.text	table	8	DM_NAME	x noise	drumline.c:=
+.text	table	8	DM_NAME	x snare	drumline.c:=
+.text	table	8	DUCK_N	track 1	synth.c:=
+.text	table	8	DUCK_N	track 2	synth.c:=
+.text	table	8	DUCK_N	track 3	synth.c:=
+.text	table	8	DUCK_N	track 4	synth.c:=
+.text	table	8	DUCK_N	track 5	synth.c:=
+.text	table	8	DUCK_N	track 6	synth.c:=
+.text	table	8	DUCK_N	track 7	synth.c:=
+.text	table	8	DUCK_N	track 8	synth.c:=
+.text	table	8	EFX_GATE_N	odd 16s	
+.text	table	8	EFX_GATE_N	offbeat	efx.c:=
+.text	table	8	EFX_GATE_N	quarter	efx.c:=
+.text	table	8	EFX_GATE_N	stutter	efx.c:=,seq.c:=
+.text	table	8	EG_NAME	bellows	synth.c:=
+.text	table	8	ENVP_N	release	fx.c:=,host.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	8	ENVP_N	sustain	synth.c:=
+.text	table	8	FLTP_N	low cut	synth.c:=
+.text	table	8	GR_NAME	stretch	pattern.c:=,synth.c:=
+.text	table	8	JUMP_MOVE	forward	pages.c:=,ui.c:=
+.text	table	8	LACE_N	marimba	synth.c:=
+.text	table	8	PM_NAME	choke 1	drumline.c:=
+.text	table	8	PM_NAME	choke 2	drumline.c:=
+.text	table	8	PM_NAME	choke 3	drumline.c:=
+.text	table	8	PRESET_DATA	(<piano	
+.text	table	8	PRESET_DATA	0ghosts	
+.text	table	8	PRESET_DATA	2tartan	
+.text	table	8	PRESET_DATA	Lribbon	
+.text	table	8	PRESET_DATA	fm blip	
+.text	table	8	PRESET_DATA	shimmer	efx.c:=
+.text	table	8	PRESET_DATA	squelch	
+.text	table	8	PRESET_DATA	strings	synth.c:=
+.text	table	8	PRESET_DATA	tubular	
+.text	table	8	PRESET_DATA	vjungle	
+.text	table	8	RV_NAME	shimmer	efx.c:=
+.text	table	8	SMODE_N	reverse	drumline.c:X,pages.c:=,synth.c:=
+.text	table	8	TON_VAL	semi up	pages.c:=
+.text	table	8	TT_CHORD_N	octaves	synth.c:=
+.text	table	8	TT_WAVES_N	pls saw	synth.c:=
+.text	table	8	TT_WAVES_N	saw duo	synth.c:=
+.text	table	8	TT_WAVES_N	squares	synth.c:=
+.text	table	8	VOILE_N	whisper	synth.c:=
+.text	table	8	WTNAME_N	octaves	synth.c:=
+.text	table	8	hm_titles	Blues 8	harmony.c:X
+.text	table	8	hm_titles	Doo Wop	harmony.c:X
+.text	table	8	home_name	Harmony	pages.c:=,shroom_home.c:=
+.text	table	8	mod_set_shape.SAY	EASE IN	ui.c:=
+.text	table	8	page_knobs.MODE	overdub	pages.c:=
+.text	table	8	page_knobs.MODE	replace	pages.c:=
+.text	table	8	rh_names	Offbeat	pages.c:=
+.text	table	8	rh_names	Pull 23	pages.c:=
+.text	table	8	rh_names	Pull 32	pages.c:=
+.text	table	7	ACIDE_N	attack	drumline.c:X,host.c:=,synth.c:=
+.text	table	7	ACIDE_N	length	drumline.c:X,efx.c:=,synth.c:=
+.text	table	7	ACIDF_N	cutoff	pages.c:=,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	table	7	ACIDVM_N	legato	sfz.c:sz_eq,synth.c:=
+.text	table	7	ACIDVM_N	legato	sfz.c:sz_eq,synth.c:=
+.text	table	7	ACIDVM_N	legato	sfz.c:sz_eq,synth.c:=
+.text	table	7	ACIDW_N	square	pages.c:=,synth.c:=
+.text	table	7	AMPP_N	volume	host.c:=,pages.c:=,pages.c:title_sub,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	table	7	ARPPAT_N	bounce	synth.c:=
+.text	table	7	ARPPAT_N	played	synth.c:=
+.text	table	7	ARPPAT_N	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	ARPSTE_N	narrow	synth.c:=
+.text	table	7	ARPSTY_N	double	synth.c:=
+.text	table	7	ARPSTY_N	thirds	synth.c:=
+.text	table	7	BEND_N	octave	pages.c:page_text,seq.c:=,synth.c:=
+.text	table	7	BRAIN_N	degree	host.c:strcmp,pages.c:=,synth.c:=
+.text	table	7	BRAIN_N	transp	synth.c:=
+.text	table	7	BS_NAME	dorian	seq.c:=
+.text	table	7	BS_NAME	lydian	seq.c:=
+.text	table	7	CTL_WORD	SELECT	pages.c:=,pages.c:s_eq
+.text	table	7	DM_NAME	sample	drumline.c:=,drumline.c:X,host.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	7	DM_NAME	shaker	drumline.c:=
+.text	table	7	DM_NAME	sophie	drumline.c:=
+.text	table	7	DM_NAME	string	drumline.c:=,synth.c:=
+.text	table	7	DM_NAME	x clap	drumline.c:=
+.text	table	7	DM_NAME	x kick	drumline.c:=
+.text	table	7	DUCK_N	throws	project.c:set_name,synth.c:=
+.text	table	7	EFX_GATE_N	accent	efx.c:=,fx.c:=,host.c:=,pattern.c:=,synth.c:=
+.text	table	7	EFX_GATE_N	dotted	efx.c:=
+.text	table	7	EFX_GATE_N	gallop	efx.c:=
+.text	table	7	EFX_GATE_N	ghosts	efx.c:=
+.text	table	7	EFX_GATE_N	trance	efx.c:=
+.text	table	7	EG_NAME	sample	drumline.c:=,drumline.c:X,host.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	7	EG_NAME	tartan	synth.c:=
+.text	table	7	ENVP_N	attack	drumline.c:X,host.c:=,synth.c:=
+.text	table	7	FLTP_N	cutoff	pages.c:=,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	table	7	FTYPE_N	ladder	bench.c:=,synth.c:=
+.text	table	7	GKIT_NAME	Burlap	
+.text	table	7	GKIT_NAME	Frayed	
+.text	table	7	GKIT_NAME	Sequin	
+.text	table	7	GKIT_NAME	Velvet	
+.text	table	7	GLFO_DEST	cutoff	pages.c:=,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	table	7	GLFO_DEST	volume	host.c:=,pages.c:=,pages.c:title_sub,sfz.c:SZ_FLOAT,sfz.c:sz_eq,synth.c:=
+.text	table	7	GLFO_SHAPE	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	GLFO_SHAPE	saw up	pages.c:=
+.text	table	7	GLFO_SHAPE	square	pages.c:=,synth.c:=
+.text	table	7	GR_NAME	accent	efx.c:=,fx.c:=,host.c:=,pattern.c:=,synth.c:=
+.text	table	7	GR_NAME	jitter	pattern.c:=
+.text	table	7	JUMP_MOVE	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	KSUB_N	square	pages.c:=,synth.c:=
+.text	table	7	LACEX_N	mallet	synth.c:=
+.text	table	7	LACE_N	church	synth.c:=
+.text	table	7	LACE_N	string	drumline.c:=,synth.c:=
+.text	table	7	LANE_SHAPE_NAME	smooth	efx.c:=,host.c:=,pages.c:=
+.text	table	7	LDEST_N	filter	efx.c:=,synth.c:=
+.text	table	7	LTYPE_N	wobble	efx.c:=,synth.c:=
+.text	table	7	MOD_ROW	LANE 1	pages.c:=
+.text	table	7	MOD_ROW	LANE 2	pages.c:=
+.text	table	7	MOD_ROW	LANE 3	pages.c:=
+.text	table	7	MOD_ROW	LANE 4	pages.c:=
+.text	table	7	MOD_ROW	LANE 5	pages.c:=
+.text	table	7	MOD_ROW	LANE 6	pages.c:=
+.text	table	7	MOD_ROW	LANE 7	pages.c:=
+.text	table	7	MOD_ROW	LANE 8	pages.c:=
+.text	table	7	MPAT_N	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	MPAT_N	updown	synth.c:=
+.text	table	7	O2WAVE_N	square	pages.c:=,synth.c:=
+.text	table	7	PH_STYLE_N	phaser	efx.c:=,host.c:=,synth.c:=
+.text	table	7	PH_SYNC_N	2 bars	pages.c:=,pages.c:list_pick
+.text	table	7	PH_SYNC_N	4 bars	pages.c:=
+.text	table	7	PH_SYNC_N	8 bars	pages.c:=,pages.c:k,synth.c:=
+.text	table	7	PLAYER_N	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	PORTA_VAL	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	PRESET_DATA	(<hits	
+.text	table	7	PRESET_DATA	L2acid	
+.text	table	7	PRESET_DATA	Ldrone	
+.text	table	7	PRESET_DATA	breaks	
+.text	table	7	PRESET_DATA	church	synth.c:=
+.text	table	7	PRESET_DATA	gospel	
+.text	table	7	PRESET_DATA	rumble	efx.c:=
+.text	table	7	PRESET_DATA	vchoke	
+.text	table	7	PRESET_DATA	wobble	efx.c:=,synth.c:=
+.text	table	7	RAMP_VAL	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	RING_N	0.25:1	synth.c:=
+.text	table	7	RING_R	@plate	
+.text	table	7	RV_NAME	lush S	efx.c:=
+.text	table	7	SLICES_N	custom	synth.c:=
+.text	table	7	TON_VAL	ignore	pages.c:=,pages.c:list_pick
+.text	table	7	TON_VAL	oct up	synth.c:=
+.text	table	7	TSHAPE_N	square	pages.c:=,synth.c:=
+.text	table	7	TT_CHORD_N	in key	synth.c:=
+.text	table	7	TT_WAVES_N	pulses	synth.c:=
+.text	table	7	VEL_VAL	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	VMODE_N	legato	sfz.c:sz_eq,synth.c:=
+.text	table	7	VMODE_N	retrig	synth.c:=
+.text	table	7	VSHAPE_N	random	host.c:=,pages.c:=,synth.c:=
+.text	table	7	VSHAPE_N	square	pages.c:=,synth.c:=
+.text	table	7	WEAVE_NAME	rhythm	host.c:=,host.c:strcmp,pages.c:=,ui.c:s_cat
+.text	table	7	WTNAME_N	shapes	synth.c:=
+.text	table	7	WTNAME_N	spiral	synth.c:=
+.text	table	7	hm_style	Bridge	harmony.c:=
+.text	table	7	hm_style	Gospel	harmony.c:=
+.text	table	7	hm_titles	Ballad	harmony.c:X
+.text	table	7	hm_titles	Lydian	harmony.c:X
+.text	table	7	hm_titles	ii V I	harmony.c:X
+.text	table	7	hm_titles	ii V I	harmony.c:X
+.text	table	7	hm_titles	ii V i	harmony.c:X
+.text	table	7	hm_titles	ii V i	harmony.c:X
+.text	table	7	home_name	Throws	pages.c:=,shroom_home.c:=
+.text	table	7	hz_names	SIMPLE	pages.c:=
+.text	table	7	mod_set_shape.SAY	LINEAR	ui.c:=
+.text	table	7	mod_set_shape.SAY	SMOOTH	ui.c:=
+.text	table	7	page_knobs.CIN	2 bars	pages.c:=,pages.c:list_pick
+.text	table	7	page_knobs.MODE	extend	pages.c:=
+.text	table	7	page_knobs.PLAYS	always	pages.c:=,pages.c:s_cat
+.text	table	7	rh_names	Answer	pages.c:=
+.text	table	7	rh_names	Figure	pages.c:=
+.text	table	7	rh_names	Son 23	pages.c:=
+.text	table	7	rh_names	Son 32	pages.c:=
+.text	table	7	role_title	Chords	
+.text	table	7	sb_names	Climax	pages.c:=
+.text	table	6	ACIDE_N	decay	drumline.c:X,efx.c:=,host.c:=,synth.c:=
+.text	table	6	AMPP_N	pitch	drumline.c:X,host.c:=,pages.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	6	ARPSTY_N	pedal	synth.c:=
+.text	table	6	BS_NAME	chrom	seq.c:=
+.text	table	6	BS_NAME	major	seq.c:=,synth.c:=
+.text	table	6	BS_NAME	minor	seq.c:=,synth.c:=
+.text	table	6	BS_NAME	penta	seq.c:=
+.text	table	6	CANE_N	flute	synth.c:=
+.text	table	6	CANE_N	pluck	drumline.c:X,synth.c:=
+.text	table	6	CLANG_MODEL_N	shard	drumline.c:=
+.text	table	6	CTL_WORD	BLACK	pages.c:=,ui.c:s_eq
+.text	table	6	CTL_WORD	KNOBS	pages.c:=,pages.c:s_eq,ui.c:s_eq
+.text	table	6	CTL_WORD	WHITE	pages.c:=,ui.c:s_eq
+.text	table	6	DM9_SHAPE_N	crush	drumline.c:=,drumline.c:X,efx.c:=
+.text	table	6	DM9_SHAPE_N	diode	drumline.c:=
+.text	table	6	DM9_SHAPE_N	pdist	drumline.c:=
+.text	table	6	DM_NAME	clang	drumline.c:=,pages.c:=
+.text	table	6	DM_NAME	conga	drumline.c:=
+.text	table	6	DM_NAME	snare	drumline.c:=,pages.c:=,ui.c:=
+.text	table	6	DM_NAME	x hat	drumline.c:=
+.text	table	6	DM_NAME	x rim	drumline.c:=
+.text	table	6	DM_NAME	x tom	drumline.c:=
+.text	table	6	DUCK_N	kicks	synth.c:=
+.text	table	6	DUCK_N	metro	host.c:ieq,synth.c:=
+.text	table	6	EFX_GATE_N	build	efx.c:=,seq.c:=
+.text	table	6	EFX_GATE_N	chord	efx.c:=,host.c:strcmp,synth.c:=
+.text	table	6	EG_NAME	multi	synth.c:=
+.text	table	6	EG_NAME	rayon	synth.c:=
+.text	table	6	EG_NAME	slice	pages.c:=,synth.c:=
+.text	table	6	EG_NAME	tulle	synth.c:=
+.text	table	6	EG_NAME	voile	synth.c:=
+.text	table	6	ENVP_N	decay	drumline.c:X,efx.c:=,host.c:=,synth.c:=
+.text	table	6	GKIT_NAME	Denim	
+.text	table	6	GKIT_NAME	Linen	
+.text	table	6	GKIT_NAME	Nylon	
+.text	table	6	GKIT_NAME	Twill	
+.text	table	6	GLFO_DEST	FX II	pages.c:=,pages.c:page_text
+.text	table	6	GLFO_DEST	pitch	drumline.c:X,host.c:=,pages.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	6	GR_NAME	drunk	pattern.c:=
+.text	table	6	GR_NAME	swell	drumline.c:X,pattern.c:=
+.text	table	6	GR_NAME	swing	efx.c:=,pattern.c:=
+.text	table	6	GR_NAME	weave	host.c:strcmp,pattern.c:=
+.text	table	6	JUMP_MOVE	align	pages.c:=
+.text	table	6	LACEX_N	noise	bench.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	table	6	LACE_N	glass	synth.c:=
+.text	table	6	LACE_N	plate	bench.c:=,efx.c:=,synth.c:=
+.text	table	6	LDEST_N	synth	synth.c:=
+.text	table	6	LDEST_N	voice	bench.c:=,synth.c:=
+.text	table	6	LTYPE_N	drift	synth.c:=
+.text	table	6	O2WAVE_N	pulse	bench.c:=,host.c:=,pages.c:=,synth.c:=
+.text	table	6	PH_SYNC_N	1 bar	pages.c:=
+.text	table	6	PLAYER_N	strum	synth.c:=
+.text	table	6	PM_NAME	gated	drumline.c:=
+.text	table	6	PRESET_DATA	(harp	
+.text	table	6	PRESET_DATA	2clav	
+.text	table	6	PRESET_DATA	Pheat	
+.text	table	6	PRESET_DATA	bloom	
+.text	table	6	PRESET_DATA	bowed	pages.c:=
+.text	table	6	PRESET_DATA	brass	synth.c:=
+.text	table	6	PRESET_DATA	combo	
+.text	table	6	PRESET_DATA	dkoto	
+.text	table	6	PRESET_DATA	flute	synth.c:=
+.text	table	6	PRESET_DATA	growl	
+.text	table	6	PRESET_DATA	nylon	
+.text	table	6	PRESET_DATA	rayon	synth.c:=
+.text	table	6	PRESET_DATA	reese	
+.text	table	6	PRESET_DATA	swell	drumline.c:X,pattern.c:=
+.text	table	6	PRESET_DATA	tulle	synth.c:=
+.text	table	6	PRESET_DATA	vinyl	
+.text	table	6	PRESET_DATA	voile	synth.c:=
+.text	table	6	RO_N	layer	synth.c:=
+.text	table	6	RO_N	stack	drumline.c:=,synth.c:=
+.text	table	6	SPH_MODEL_N	shard	drumline.c:=
+.text	table	6	SPH_MODEL_N	split	drumline.c:=
+.text	table	6	SPH_MODEL_N	stack	drumline.c:=,synth.c:=
+.text	table	6	TT_CHORD_N	fifth	synth.c:=
+.text	table	6	TT_CHORD_N	major	seq.c:=,synth.c:=
+.text	table	6	TT_CHORD_N	min11	synth.c:=
+.text	table	6	TT_CHORD_N	minor	seq.c:=,synth.c:=
+.text	table	6	TT_WAVES_N	glass	synth.c:=
+.text	table	6	TT_WAVES_N	mixed	synth.c:=
+.text	table	6	TT_WAVES_N	sines	synth.c:=
+.text	table	6	VOILE_N	choir	synth.c:=
+.text	table	6	VOILE_N	vosim	synth.c:=
+.text	table	6	VOILE_N	vowel	synth.c:=
+.text	table	6	WEAVE_NAME	pitch	drumline.c:X,host.c:=,pages.c:=,sfz.c:sz_eq,synth.c:=
+.text	table	6	WEAVE_NAME	steps	host.c:=,host.c:strcmp,pages.c:=
+.text	table	6	WTNAME_N	chirp	synth.c:=
+.text	table	6	WTNAME_N	glass	synth.c:=
+.text	table	6	WTNAME_N	nasal	synth.c:=
+.text	table	6	WTNAME_N	vocal	synth.c:=
+.text	table	6	band_links	Chain	shroom_harmony.c:=,shroom_harmony_view.c:=
+.text	table	6	band_links	Slot1	shroom_harmony.c:=
+.text	table	6	band_links	Slot2	shroom_harmony.c:=
+.text	table	6	band_links	Slot3	shroom_harmony.c:=
+.text	table	6	band_links	Slot4	shroom_harmony.c:=
+.text	table	6	band_links	Slot5	shroom_harmony.c:=
+.text	table	6	band_links	Slot6	shroom_harmony.c:=
+.text	table	6	band_links	Slot7	shroom_harmony.c:=
+.text	table	6	band_links	Slot8	shroom_harmony.c:=
+.text	table	6	band_voice	Close	shroom_harmony.c:=,shroom_home.c:=
+.text	table	6	band_voice	Drop2	shroom_harmony.c:=
+.text	table	6	band_voice	Inv 1	shroom_harmony.c:=
+.text	table	6	band_voice	Inv 2	shroom_harmony.c:=
+.text	table	6	harmony_knobs.color	Triad	
+.text	table	6	harmony_knobs.time	2 bar	
+.text	table	6	hm_style	Blues	harmony.c:=
+.text	table	6	hm_style	Forms	harmony.c:=
+.text	table	6	hm_titles	Power	harmony.c:X
+.text	table	6	hm_titles	sub I	harmony.c:X
+.text	table	6	hm_titles	sub i	harmony.c:X
+.text	table	6	home_name	Chord	shroom_home.c:=
+.text	table	6	home_name	Close	shroom_harmony.c:=,shroom_home.c:=
+.text	table	6	home_name	Pitch	shroom_home.c:=
+.text	table	6	home_name	Route	shroom_home.c:=
+.text	table	6	home_name	Sound	pages.c:=,shroom_home.c:=
+.text	table	6	home_name	Spore	pages.c:=,shroom_home.c:=
+.text	table	6	home_name	Voice	shroom_home.c:=
+.text	table	6	page_knobs.CIN	1 bar	pages.c:=
+.text	table	6	pic_drumline.PAD	9clap	pages.c:=
+.text	table	6	pic_drumline.PAD	9crsh	pages.c:=
+.text	table	6	pic_drumline.PAD	9kick	pages.c:=
+.text	table	6	pic_drumline.PAD	9open	pages.c:=
+.text	table	6	pic_drumline.PAD	9ride	lcard.c:=,pages.c:=
+.text	table	6	pic_drumline.PAD	clang	drumline.c:=,pages.c:=
+.text	table	6	pic_drumline.PAD	shakr	pages.c:=
+.text	table	6	pic_drumline.PAD	snare	drumline.c:=,pages.c:=,ui.c:=
+.text	table	6	pic_drumline.PAD	sophi	pages.c:=
+.text	table	6	pic_drumline.PAD	strng	pages.c:=
+.text	table	6	pic_drumline.PAD	xclap	pages.c:=
+.text	table	6	pic_drumline.PAD	xkick	pages.c:=
+.text	table	6	pic_drumline.PAD	xnois	pages.c:=
+.text	table	6	rh_names	Bossa	pages.c:=
+.text	table	6	rh_names	Reply	pages.c:=
+.text	table	6	rh_names	Space	pages.c:=
+.text	table	6	rh_names	Stops	pages.c:=
+.text	table	6	role_title	Drums	
+.text	table	6	role_title	Pluck	
+.text	table	6	sb_names	Break	pages.c:=
+.text	table	6	sb_names	Build	pages.c:=
+.text	table	6	sb_names	Intro	pages.c:=
+.text	table	5	ACIDD_N	soft	pages.c:=,synth.c:=
+.text	table	5	ACIDF_N	reso	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	ARPGLD_N	high	drumline.c:=,fx.c:=,synth.c:=
+.text	table	5	ARPPAT_N	down	synth.c:=
+.text	table	5	ARPSTE_N	mono	synth.c:=
+.text	table	5	ARPSTE_N	wide	synth.c:=
+.text	table	5	ARPSTY_N	skip	efx.c:=,host.c:=,synth.c:=
+.text	table	5	ARPSTY_N	swap	synth.c:=
+.text	table	5	CANE_N	bell	synth.c:=
+.text	table	5	CANE_N	drum	synth.c:=
+.text	table	5	CANE_N	reed	synth.c:=
+.text	table	5	CLANG_MODEL_N	boom	drumline.c:=
+.text	table	5	CLANG_MODEL_N	fuse	drumline.c:=
+.text	table	5	CLANG_MODEL_N	pipe	drumline.c:=
+.text	table	5	CLOCK_NAME	send	pages.c:=,pages.c:list_head
+.text	table	5	CTL_WORD	ALGO	pages.c:=,pages.c:s_eq
+.text	table	5	CTL_WORD	EDIT	pages.c:=,shroom_harmony_view.c:=,shroom_home.c:=
+.text	table	5	CTL_WORD	PLAY	pages.c:=,pages.c:s_cat,pages.c:text_c,shroom_home.c:=,ui.c:=
+.text	table	5	DL_DIV	@all	
+.text	table	5	DM9_SHAPE_N	clip	drumline.c:=,host.c:=,host.c:strcmp
+.text	table	5	DM9_SHAPE_N	fold	drumline.c:=,drumline.c:X,efx.c:=,synth.c:=
+.text	table	5	DM9_SHAPE_N	fuzz	drumline.c:=
+.text	table	5	DM9_SIZE_N	high	drumline.c:=,fx.c:=,synth.c:=
+.text	table	5	DM_NAME	clap	drumline.c:=,pages.c:=
+.text	table	5	DM_NAME	kick	drumline.c:=,host.c:ieq,pages.c:=
+.text	table	5	DM_NAME	x fm	drumline.c:=
+.text	table	5	EFX_GATE_N	back	efx.c:=,pages.c:=
+.text	table	5	EFX_GATE_N	fall	efx.c:=
+.text	table	5	EFX_GATE_N	half	efx.c:=
+.text	table	5	EFX_GATE_N	hard	efx.c:=
+.text	table	5	EFX_GATE_N	pump	efx.c:=,fx.c:=,host.c:=,host.c:strcmp,pages.c:=,synth.c:=
+.text	table	5	EFX_GATE_N	ramp	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	EFX_GATE_N	skip	efx.c:=,host.c:=,synth.c:=
+.text	table	5	EFX_GATE_N	sync	efx.c:=,synth.c:=
+.text	table	5	EG_NAME	acid	synth.c:=
+.text	table	5	EG_NAME	cane	synth.c:=
+.text	table	5	EG_NAME	knit	synth.c:=,ui.c:=
+.text	table	5	EG_NAME	lace	synth.c:=
+.text	table	5	EG_NAME	midi	synth.c:=
+.text	table	5	FLTP_N	reso	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	FTYPE_N	bp12	synth.c:=
+.text	table	5	FTYPE_N	hp12	synth.c:=
+.text	table	5	FTYPE_N	lp12	synth.c:=
+.text	table	5	FTYPE_N	lp24	synth.c:=
+.text	table	5	GKIT_NAME	Wire	
+.text	table	5	GLFO_DEST	FX I	pages.c:=,pages.c:page_text
+.text	table	5	GLFO_DEST	reso	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	GLFO_SHAPE	pump	efx.c:=,fx.c:=,host.c:=,host.c:strcmp,pages.c:=,synth.c:=
+.text	table	5	GLFO_SHAPE	sine	bench.c:=,pages.c:=,synth.c:=
+.text	table	5	GR_NAME	lazy	pattern.c:=
+.text	table	5	GR_NAME	lilt	pattern.c:=
+.text	table	5	GR_NAME	sway	pattern.c:=,synth.c:=
+.text	table	5	JUMP_MOVE	back	efx.c:=,pages.c:=
+.text	table	5	JUMP_MOVE	stay	pages.c:=
+.text	table	5	JUNO_N	I+II	efx.c:=,synth.c:=
+.text	table	5	KSUB_N	sine	bench.c:=,pages.c:=,synth.c:=
+.text	table	5	LACE_N	bowl	synth.c:=
+.text	table	5	LACE_N	gong	synth.c:=
+.text	table	5	LACE_N	wood	synth.c:=
+.text	table	5	LANE_SHAPE_NAME	ramp	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	LANE_SHAPE_NAME	step	host.c:=,host.c:strcmp,pages.c:=,ui.c:=
+.text	table	5	LIGHTS_NAME	keys	pages.c:=,synth.c:=,ui.c:=
+.text	table	5	LTYPE_N	pump	efx.c:=,fx.c:=,host.c:=,host.c:strcmp,pages.c:=,synth.c:=
+.text	table	5	LTYPE_N	wave	pages.c:=,synth.c:=
+.text	table	5	MPAT_N	down	synth.c:=
+.text	table	5	O2WAVE_N	same	host.c:=,synth.c:=
+.text	table	5	O2WAVE_N	sine	bench.c:=,pages.c:=,synth.c:=
+.text	table	5	PLAYER_N	hold	host.c:=,pages.c:=,pages.c:kv,synth.c:=
+.text	table	5	PM_NAME	loop	drumline.c:=,host.c:=,host.c:strcmp,pages.c:=,pages.c:kv,pages.c:page_text,synth
+.text	table	5	PRESET_DATA	boom	drumline.c:=
+.text	table	5	PRESET_DATA	gong	synth.c:=
+.text	table	5	PRESET_DATA	knit	synth.c:=,ui.c:=
+.text	table	5	PRESET_DATA	lace	synth.c:=
+.text	table	5	PRESET_DATA	slap	
+.text	table	5	RV_NAME	lush	efx.c:=
+.text	table	5	SMODE_N	loop	drumline.c:=,host.c:=,host.c:strcmp,pages.c:=,pages.c:kv,pages.c:page_text,synth
+.text	table	5	SPH_MODEL_N	boom	drumline.c:=
+.text	table	5	SPH_MODEL_N	fuse	drumline.c:=
+.text	table	5	SPH_MODEL_N	kick	drumline.c:=,host.c:ieq,pages.c:=
+.text	table	5	SPH_MODEL_N	pipe	drumline.c:=
+.text	table	5	TSHAPE_N	blip	synth.c:=
+.text	table	5	TSHAPE_N	expo	synth.c:=
+.text	table	5	TSHAPE_N	sine	bench.c:=,pages.c:=,synth.c:=
+.text	table	5	TT_CHORD_N	dom7	
+.text	table	5	TT_CHORD_N	maj7	harmony.c:=,pages.c:=,synth.c:=
+.text	table	5	TT_CHORD_N	maj9	harmony.c:=,synth.c:=
+.text	table	5	TT_CHORD_N	min6	
+.text	table	5	TT_CHORD_N	min7	synth.c:=
+.text	table	5	TT_CHORD_N	min9	synth.c:=
+.text	table	5	TT_CHORD_N	sus4	pages.c:=
+.text	table	5	TT_WAVES_N	saws	synth.c:=
+.text	table	5	VMODE_N	mono	synth.c:=
+.text	table	5	VMODE_N	poly	synth.c:=
+.text	table	5	VSHAPE_N	ramp	efx.c:=,pages.c:=,synth.c:=
+.text	table	5	VSHAPE_N	sine	bench.c:=,pages.c:=,synth.c:=
+.text	table	5	WEAVE_NAME	bars	host.c:=,host.c:strcmp,pages.c:=
+.text	table	5	WTNAME_N	fold	drumline.c:=,drumline.c:X,efx.c:=,synth.c:=
+.text	table	5	WTNAME_N	grit	synth.c:=
+.text	table	5	band_links	Keep	shroom_harmony.c:=
+.text	table	5	band_links	Stop	shroom_harmony.c:=,ui.c:=
+.text	table	5	band_voice	Auto	shroom_bass_view.c:=,shroom_harmony.c:=
+.text	table	5	band_voice	Open	shroom_harmony.c:=
+.text	table	5	brain_steps_head.roman	VIII	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	CLAP	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	CONG	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	HTOM	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	KICK	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	LTOM	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	OPEN	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	SHKR	pages.c:=
+.text	table	5	draw_drum_grid.compact_name	SNRE	pages.c:=
+.text	table	5	harmony_knobs.color	Orig	shroom_harmony.c:=
+.text	table	5	harmony_knobs.color	Sus4	shroom_harmony.c:=
+.text	table	5	hm_style	Film	harmony.c:=
+.text	table	5	hm_style	Jazz	harmony.c:=
+.text	table	5	hm_style	Rock	harmony.c:=
+.text	table	5	hm_style	Soul	harmony.c:=
+.text	table	5	hm_suffix	m7b5	pages.c:=
+.text	table	5	hm_suffix	maj7	harmony.c:=,pages.c:=,synth.c:=
+.text	table	5	hm_suffix	maj9	harmony.c:=,synth.c:=
+.text	table	5	hm_suffix	sus4	pages.c:=
+.text	table	5	hm_titles	Amen	harmony.c:X
+.text	table	5	hm_titles	Axis	harmony.c:X
+.text	table	5	hm_titles	Back	harmony.c:X,pages.c:=,shroom_home.c:=
+.text	table	5	hm_titles	Dark	harmony.c:X
+.text	table	5	hm_titles	Down	harmony.c:X
+.text	table	5	hm_titles	Fest	harmony.c:X
+.text	table	5	hm_titles	Four	harmony.c:X
+.text	table	5	hm_titles	Lift	harmony.c:X
+.text	table	5	hm_titles	Loop	harmony.c:X,pages.c:=,shroom_harmony_view.c:=
+.text	table	5	hm_titles	Mixo	harmony.c:X
+.text	table	5	hm_titles	Pass	harmony.c:X
+.text	table	5	hm_titles	Slow	harmony.c:X,shroom_bass_view.c:=
+.text	table	5	hm_titles	Turn	harmony.c:X
+.text	table	5	hm_titles	Vamp	harmony.c:X
+.text	table	5	hm_titles	Wide	harmony.c:X
+.text	table	5	home_label	EDIT	pages.c:=,shroom_harmony_view.c:=,shroom_home.c:=
+.text	table	5	home_label	PLAY	pages.c:=,pages.c:s_cat,pages.c:text_c,shroom_home.c:=,ui.c:=
+.text	table	5	home_name	Back	harmony.c:X,pages.c:=,shroom_home.c:=
+.text	table	5	home_name	Band	pages.c:=,shroom_home.c:=
+.text	table	5	home_name	Feel	pages.c:=,shroom_home.c:=
+.text	table	5	home_name	Redo	shroom_home.c:=
+.text	table	5	home_name	Role	shroom_home.c:=
+.text	table	5	home_name	Undo	shroom_home.c:=
+.text	table	5	home_role_name	BASS	shroom_harmony.c:kname,shroom_home.c:=,shroom_start.c:=
+.text	table	5	home_role_name	BEAT	shroom_home.c:=,shroom_start.c:=
+.text	table	5	hz_names	OPEN	pages.c:=
+.text	table	5	hz_names	SOUL	pages.c:=
+.text	table	5	hz_names	TURN	pages.c:=
+.text	table	5	mod_set_shape.SAY	STEP	ui.c:=
+.text	table	5	page_knobs.MODE	auto	pages.c:=,synth.c:put_s
+.text	table	5	pic_drumline.PAD	9hat	pages.c:=
+.text	table	5	pic_drumline.PAD	9rim	pages.c:=
+.text	table	5	pic_drumline.PAD	9snr	pages.c:=
+.text	table	5	pic_drumline.PAD	9tom	pages.c:=
+.text	table	5	pic_drumline.PAD	clap	drumline.c:=,pages.c:=
+.text	table	5	pic_drumline.PAD	cong	pages.c:=
+.text	table	5	pic_drumline.PAD	kick	drumline.c:=,host.c:ieq,pages.c:=
+.text	table	5	pic_drumline.PAD	smpl	pages.c:=
+.text	table	5	pic_drumline.PAD	tamb	pages.c:=
+.text	table	5	pic_drumline.PAD	xhat	pages.c:=
+.text	table	5	pic_drumline.PAD	xrim	pages.c:=
+.text	table	5	pic_drumline.PAD	xsnr	pages.c:=
+.text	table	5	pic_drumline.PAD	xtom	pages.c:=
+.text	table	5	pic_drumline.PAD4	9clp	pages.c:=
+.text	table	5	pic_drumline.PAD4	9crs	pages.c:=
+.text	table	5	pic_drumline.PAD4	9hat	pages.c:=
+.text	table	5	pic_drumline.PAD4	9kck	pages.c:=
+.text	table	5	pic_drumline.PAD4	9opn	pages.c:=
+.text	table	5	pic_drumline.PAD4	9rid	pages.c:=
+.text	table	5	pic_drumline.PAD4	9rim	pages.c:=
+.text	table	5	pic_drumline.PAD4	9snr	pages.c:=
+.text	table	5	pic_drumline.PAD4	9tom	pages.c:=
+.text	table	5	pic_drumline.PAD4	clap	drumline.c:=,pages.c:=
+.text	table	5	pic_drumline.PAD4	clng	pages.c:=
+.text	table	5	pic_drumline.PAD4	kick	drumline.c:=,host.c:ieq,pages.c:=
+.text	table	5	pic_drumline.PAD4	soph	pages.c:=
+.text	table	5	pic_drumline.PAD4	strg	pages.c:=
+.text	table	5	pic_drumline.PAD4	xclp	pages.c:=
+.text	table	5	pic_drumline.PAD4	xhat	pages.c:=
+.text	table	5	pic_drumline.PAD4	xkck	pages.c:=
+.text	table	5	pic_drumline.PAD4	xnoi	pages.c:=
+.text	table	5	pic_drumline.PAD4	xrim	pages.c:=
+.text	table	5	pic_drumline.PAD4	xsnr	pages.c:=
+.text	table	5	pic_drumline.PAD4	xtom	pages.c:=
+.text	table	5	rh_names	Back	harmony.c:X,pages.c:=,shroom_home.c:=
+.text	table	5	rh_names	Beat	pages.c:=
+.text	table	5	rh_names	Hook	pages.c:=
+.text	table	5	rh_names	Kick	pages.c:=
+.text	table	5	rh_names	Skip	pages.c:=
+.text	table	5	rh_names	Tres	pages.c:=
+.text	table	5	role_title	Bass	
+.text	table	5	role_title	Keys	
+.text	table	5	role_title	Lead	
+.text	table	5	role_title	Pads	
+.text	table	5	sb_names	Drop	pages.c:=
+.text	table	4	ACIDD_N	rat	efx.c:=,pages.c:=,synth.c:=
+.text	table	4	ACIDW_N	saw	bench.c:=,synth.c:=
+.text	table	4	AMPP_N	pan	efx.c:=,host.c:=,pages.c:=,seq.c:=,sfz.c:SZ_FLOAT,synth.c:=,ui.c:s_eq
+.text	table	4	ARPGLD_N	low	drumline.c:=,fx.c:=,synth.c:=
+.text	table	4	CANE_N	bow	synth.c:=
+.text	table	4	CTL_WORD	ARP	pages.c:=,shroom_home.c:=
+.text	table	4	CTL_WORD	ENV	pages.c:=,shroom_home.c:=
+.text	table	4	CTL_WORD	GLO	pages.c:=,shroom_home.c:=
+.text	table	4	CTL_WORD	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.text	table	4	CTL_WORD	OCT	pages.c:=
+.text	table	4	CTL_WORD	REC	pages.c:=,shroom_home.c:=
+.text	table	4	CTL_WORD	SEL	pages.c:=,shroom_home.c:=
+.text	table	4	CTL_WORD	SEQ	pages.c:=,shroom_home.c:=
+.text	table	4	DM9_SHAPE_N	sat	drumline.c:=
+.text	table	4	DM9_SIZE_N	low	drumline.c:=,fx.c:=,synth.c:=
+.text	table	4	DM9_SIZE_N	mid	drumline.c:=,fx.c:=,host.c:=
+.text	table	4	DM_NAME	hat	drumline.c:=,pages.c:=
+.text	table	4	DM_NAME	tom	drumline.c:=,pages.c:=
+.text	table	4	EG_NAME	kit	pages.c:list_head,project.c:set_name,synth.c:=,ui.c:=
+.text	table	4	FLTP_N	env	pages.c:=,synth.c:=
+.text	table	4	GLFO_DEST	pan	efx.c:=,host.c:=,pages.c:=,seq.c:=,sfz.c:SZ_FLOAT,synth.c:=,ui.c:s_eq
+.text	table	4	LACEX_N	bow	synth.c:=
+.text	table	4	O2WAVE_N	saw	bench.c:=,synth.c:=
+.text	table	4	PLAYER_N	arp	host.c:strncmp,synth.c:=
+.text	table	4	PORTA_VAL	80%	pages.c:=
+.text	table	4	RING_N	1:1	synth.c:put_s
+.text	table	4	TSHAPE_N	saw	bench.c:=,synth.c:=
+.text	table	4	VSHAPE_N	saw	bench.c:=,synth.c:=
+.text	table	4	WTNAME_N	U10	synth.c:=
+.text	table	4	WTNAME_N	U11	synth.c:=
+.text	table	4	WTNAME_N	U12	synth.c:=
+.text	table	4	WTNAME_N	U13	synth.c:=
+.text	table	4	WTNAME_N	U14	synth.c:=
+.text	table	4	WTNAME_N	U15	synth.c:=
+.text	table	4	WTNAME_N	U16	synth.c:=
+.text	table	4	brain_steps_head.roman	III	pages.c:=,shroom_harmony_view.c:ui_label
+.text	table	4	brain_steps_head.roman	VII	pages.c:=,shroom_harmony_view.c:ui_label
+.text	table	4	brain_steps_head.roman	XII	pages.c:=
+.text	table	4	draw_drum_grid.compact_name	HAT	pages.c:=
+.text	table	4	draw_drum_grid.compact_name	STR	pages.c:=
+.text	table	4	draw_home_map.labels	B10	shroom_home.c:=
+.text	table	4	draw_home_map.labels	B11	shroom_home.c:=
+.text	table	4	draw_steps_as.PX_CELL	BLD	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	CHP	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	ECH	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	FLR	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	JMB	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	MUT	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	OCT	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	PAN	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	REP	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	RNG	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	STU	pages.c:=
+.text	table	4	draw_steps_as.PX_CELL	WBL	pages.c:=
+.text	table	4	harmony_knobs.color	9th	shroom_harmony.c:=
+.text	table	4	hm_style	EDM	harmony.c:=
+.text	table	4	hm_style	Pop	harmony.c:=
+.text	table	4	hm_style	R&B	harmony.c:=
+.text	table	4	hm_suffix	dim	harmony.c:=,pages.c:=
+.text	table	4	hm_titles	Rag	harmony.c:X
+.text	table	4	hm_titles	V I	harmony.c:X
+.text	table	4	hm_titles	V i	harmony.c:X
+.text	table	4	home_label	ARP	pages.c:=,shroom_home.c:=
+.text	table	4	home_label	ENV	pages.c:=,shroom_home.c:=
+.text	table	4	home_label	GLO	pages.c:=,shroom_home.c:=
+.text	table	4	home_label	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.text	table	4	home_label	REC	pages.c:=,shroom_home.c:=
+.text	table	4	home_label	SEL	pages.c:=,shroom_home.c:=
+.text	table	4	home_label	SEQ	pages.c:=,shroom_home.c:=
+.text	table	4	home_name	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.text	table	4	lfo_labels	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.text	table	4	live_dest	Atk	performance.c:=
+.text	table	4	live_dest	Cut	performance.c:=
+.text	table	4	live_dest	Dec	performance.c:=
+.text	table	4	live_dest	Env	performance.c:=
+.text	table	4	live_dest	FX1	performance.c:=
+.text	table	4	live_dest	FX2	performance.c:=
+.text	table	4	live_dest	LFO	pages.c:=,performance.c:=,shroom_home.c:=,synth.c:=
+.text	table	4	live_dest	Mx1	performance.c:=
+.text	table	4	live_dest	Mx2	performance.c:=
+.text	table	4	live_dest	Rel	performance.c:=
+.text	table	4	live_dest	Res	performance.c:=
+.text	table	4	live_dest	Sus	performance.c:=
+.text	table	4	pic_drumline.PAD	hat	drumline.c:=,pages.c:=
+.text	table	4	pic_drumline.PAD	tom	drumline.c:=,pages.c:=
+.text	table	4	pic_drumline.PAD	xfm	pages.c:=
+.text	table	4	pic_drumline.PAD4	cga	pages.c:=
+.text	table	4	pic_drumline.PAD4	hat	drumline.c:=,pages.c:=
+.text	table	4	pic_drumline.PAD4	shk	pages.c:=
+.text	table	4	pic_drumline.PAD4	smp	host.c:strncmp,pages.c:=
+.text	table	4	pic_drumline.PAD4	snr	pages.c:=
+.text	table	4	pic_drumline.PAD4	tmb	pages.c:=
+.text	table	4	pic_drumline.PAD4	tom	drumline.c:=,pages.c:=
+.text	table	4	pic_drumline.PAD4	xfm	pages.c:=
+.text	table	4	rh_names	Off	pages.c:=,pages.c:kv
+.text	table	4	rh_names	Run	pages.c:=
+.text	table	3	ARPPAT_N	up	synth.c:=
+.text	table	3	BRAIN_N	no	pages.c:=,synth.c:=
+.text	table	3	CTL_WORD	FX	pages.c:=,shroom_home.c:=,synth.c:=
+.text	table	3	DFTYPE_N	bp	synth.c:=
+.text	table	3	DFTYPE_N	hp	synth.c:=
+.text	table	3	DFTYPE_N	lp	synth.c:=
+.text	table	3	DM_NAME	fm	drumline.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	table	3	FM1_KEYMAP	 !	pages.c:=
+.text	table	3	JUNO_N	II	efx.c:=,pages.c:=,synth.c:=
+.text	table	3	LINK_NAME	T2	pages.c:=,shroom_home.c:=,ui.c:=
+.text	table	3	LINK_NAME	T3	pages.c:=,shroom_home.c:=,ui.c:=
+.text	table	3	LINK_NAME	T4	pages.c:=,shroom_home.c:=
+.text	table	3	LINK_NAME	T5	pages.c:=,shroom_home.c:=
+.text	table	3	LINK_NAME	T6	pages.c:=,shroom_home.c:=
+.text	table	3	LINK_NAME	T7	pages.c:=,shroom_home.c:=
+.text	table	3	LINK_NAME	T8	pages.c:=,shroom_home.c:=
+.text	table	3	MPAT_N	up	synth.c:=
+.text	table	3	OCT_N	+1	pages.c:=,synth.c:=,ui.c:=
+.text	table	3	OCT_N	+2	pages.c:=,synth.c:=
+.text	table	3	OCT_N	-1	pages.c:=,synth.c:=
+.text	table	3	OCT_N	-2	pages.c:=,synth.c:=
+.text	table	3	RO_RATIO	 A	pages.c:=,shroom_bass_view.c:=,shroom_bass_view.c:cv_text
+.text	table	3	SLICES_N	16	host.c:=,pages.c:=
+.text	table	3	TS_NAME	16	host.c:=,pages.c:=
+.text	table	3	VEL_VAL	16	host.c:=,pages.c:=
+.text	table	3	WTNAME_N	U1	synth.c:=
+.text	table	3	WTNAME_N	U2	synth.c:=,ui.c:=
+.text	table	3	WTNAME_N	U3	synth.c:=
+.text	table	3	WTNAME_N	U4	synth.c:=
+.text	table	3	WTNAME_N	U5	synth.c:=
+.text	table	3	WTNAME_N	U6	synth.c:=
+.text	table	3	WTNAME_N	U7	synth.c:=
+.text	table	3	WTNAME_N	U8	synth.c:=
+.text	table	3	WTNAME_N	U9	synth.c:=
+.text	table	3	brain_steps_head.roman	II	efx.c:=,pages.c:=,synth.c:=
+.text	table	3	brain_steps_head.roman	IV	harmony.c:X,pages.c:=,shroom_harmony_view.c:=
+.text	table	3	brain_steps_head.roman	IX	pages.c:=
+.text	table	3	brain_steps_head.roman	VI	pages.c:=,shroom_harmony_view.c:ui_label
+.text	table	3	brain_steps_head.roman	XI	pages.c:=
+.text	table	3	d909_start.SWEEP	 C	pages.c:=
+.text	table	3	draw_drum_grid.compact_name	FM	pages.c:=
+.text	table	3	draw_home_map.labels	B9	shroom_home.c:=
+.text	table	3	draw_home_map.labels	T2	pages.c:=,shroom_home.c:=,ui.c:=
+.text	table	3	draw_home_map.labels	T3	pages.c:=,shroom_home.c:=,ui.c:=
+.text	table	3	draw_home_map.labels	T4	pages.c:=,shroom_home.c:=
+.text	table	3	draw_home_map.labels	T5	pages.c:=,shroom_home.c:=
+.text	table	3	draw_home_map.labels	T6	pages.c:=,shroom_home.c:=
+.text	table	3	draw_home_map.labels	T7	pages.c:=,shroom_home.c:=
+.text	table	3	draw_home_map.labels	T8	pages.c:=,shroom_home.c:=
+.text	table	3	draw_mix.SHORT_NM	CO	pages.c:=,pages.c:s_cat
+.text	table	3	draw_mix.SHORT_NM	F1	pages.c:=
+.text	table	3	draw_mix.SHORT_NM	F2	pages.c:=
+.text	table	3	draw_mix.SHORT_NM	TH	pages.c:=,pages.c:s_cat
+.text	table	3	draw_mix.SHORT_NM	WV	pages.c:=
+.text	table	3	effect_labels	FX	pages.c:=,shroom_home.c:=,synth.c:=
+.text	table	3	hm_suffix	m7	pages.c:=
+.text	table	3	hm_suffix	m9	harmony.c:=
+.text	table	3	hm_titles	12	harmony.c:X
+.text	table	3	hm_titles	IV	harmony.c:X,pages.c:=,shroom_harmony_view.c:=
+.text	table	3	home_label	FX	pages.c:=,shroom_home.c:=,synth.c:=
+.text	table	3	home_label	W1	shroom_home.c:=
+.text	table	3	home_label	W2	shroom_home.c:=
+.text	table	3	home_label	W3	shroom_home.c:=
+.text	table	3	home_label	W4	shroom_home.c:=
+.text	table	3	pic_drumline.PAD	fm	drumline.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	table	3	pic_drumline.PAD4	fm	drumline.c:=,drumline.c:X,pages.c:=,synth.c:=
+.text	table	3	role_title	FX	pages.c:=,shroom_home.c:=,synth.c:=
+.text	toast	23	-	play a different scene	performance.c:ui_say
+.text	toast	19	-	computer connected	bt.c:=,ui.c:=,ui.c:say_no
+.text	toast	17	-	user bank erased	samples.c:ui_say
+.text	toast	16	-	Harmony cue off	performance.c:ui_say
+.text	toast	16	-	notes and locks	pages.c:=,ui.c:say
+.text	toast	14	-	start Harmony	performance.c:ui_say
+.text	toast	13	-	DISCONNECTED	ui.c:=,ui.c:say
+.text	toast	11	-	CONNECTING	ui.c:say
+.text	toast	11	-	STOP FIRST	shroom_song.c:say_no,ui.c:=,ui.c:say_no
+.text	toast	10	-	NO DEVICE	ui.c:=,ui.c:say_no
+.text	toast	9	-	diatonic	pages.c:=,synth.c:=,ui.c:say
+.text	toast	9	-	next bar	pages.c:=,performance.c:ui_say,throws_view.c:s_cat
+.text	toast	9	BRAIN_N	diatonic	pages.c:=,synth.c:=,ui.c:say
+.text	toast	8	-	HARMONY	shroom_home.c:=,shroom_start.c:=,ui.c:say_no
+.text	toast	8	-	RESOLVE	performance.c:ui_say
+.text	toast	8	-	SAMPLES	samples.c:ui_say
+.text	toast	8	-	UNMUTED	midicc.c:say,ui.c:=,ui.c:say
+.text	toast	8	-	melodic	fx.c:=,pages.c:=,pages.c:page_text,ui.c:say
+.text	toast	8	-	pattern	efx.c:=,pages.c:=,pages.c:list_head,pages.c:list_paste,synth.c:=,ui.c:=,ui.c:say
+.text	toast	8	home_role_name	HARMONY	shroom_home.c:=,shroom_start.c:=,ui.c:say_no
+.text	toast	7	-	COPIED	shroom_edit_ops.c:say,ui.c:=,ui.c:say
+.text	toast	7	-	EDITED	ui.c:say_no
+.text	toast	7	-	EFFECT	pages.c:=,ui.c:=,ui.c:say
+.text	toast	7	-	ENGINE	pages.c:=,shroom_bass_view.c:cv_text,ui.c:=,ui.c:say
+.text	toast	7	-	FIGURE	shroom_rhythm.c:say_no
+.text	toast	7	-	FILTER	ui.c:say
+.text	toast	7	-	FOLLOW	pages.c:kname,ui.c:say
+.text	toast	7	-	GROOVE	pages.c:=,pages.c:kn,pages.c:kname,shroom_knobs.c:s_eq,shroom_rhythm.c:say,shroo
+.text	toast	7	-	LENGTH	pages.c:kv,ui.c:=,ui.c:say
+.text	toast	7	-	LFO ON	ui.c:say
+.text	toast	7	-	LOADED	samples.c:ui_say,ui.c:=,ui.c:say
+.text	toast	7	-	MELODY	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say,shroom_rhythm.c:say_no,shroom_star
+.text	toast	7	-	NO KIT	ui.c:say_no
+.text	toast	7	-	NO LFO	ui.c:say_no
+.text	toast	7	-	OCTAVE	ui.c:=,ui.c:say
+.text	toast	7	-	OUTPUT	shroom_harmony_ui.c:say_no
+.text	toast	7	-	PAGE 1	ui.c:say
+.text	toast	7	-	PASTED	shroom_edit_ops.c:say,ui.c:=,ui.c:say
+.text	toast	7	-	PLAYER	ui.c:say_no
+.text	toast	7	-	PRESET	pages.c:=,pages.c:s_eq,ui.c:=,ui.c:s_cat,ui.c:s_eq,ui.c:say
+.text	toast	7	-	RHYTHM	pages.c:=,pages.c:kv,shroom_rhythm.c:say_no,ui.c:say,ui.c:say_no
+.text	toast	7	-	SCENES	ui.c:say
+.text	toast	7	-	TARGET	pages.c:=,pages.c:kname,ui.c:say
+.text	toast	7	-	chords	pages.c:=,ui.c:say
+.text	toast	7	-	weaves	ui.c:say
+.text	toast	7	CTL_WORD	PRESET	pages.c:=,pages.c:s_eq,ui.c:=,ui.c:s_cat,ui.c:s_eq,ui.c:say
+.text	toast	7	home_role_name	MELODY	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say,shroom_rhythm.c:say_no,shroom_star
+.text	toast	6	-	ADDED	shroom_harmony_ui.c:say
+.text	toast	6	-	CHORD	shroom_nav.c:say_no,ui.c:say
+.text	toast	6	-	EMPTY	shroom_edit.c:=,shroom_harmony_ui.c:say_no,ui.c:say
+.text	toast	6	-	GROUP	pages.c:kv,ui.c:say
+.text	toast	6	-	LEARN	pages.c:=,ui.c:say
+.text	toast	6	-	SCENE	pages.c:kn,pages.c:kv,shroom_edit_ops.c:say_no,shroom_harmonize.c:say,shroom_har
+.text	toast	6	-	SOUND	shroom_bass.c:say_no,shroom_bass.c:sp_msg,shroom_bass_view.c:=,ui.c:=,ui.c:say
+.text	toast	6	-	SPORE	shroom_nav.c:say_no
+.text	toast	6	-	W9-16	shroom_harmony_ui.c:say_no
+.text	toast	6	-	drums	fx.c:=,pages.c:=,pages.c:page_text,ui.c:say
+.text	toast	6	-	notes	host.c:strcmp,pages.c:=,ui.c:=,ui.c:say
+.text	toast	5	-	BACK	shroom_bass.c:say,shroom_nav.c:say,shroom_nav.c:say_no,throws_view.c:s_cat,ui.c:
+.text	toast	5	-	DROP	performance.c:ui_say,shroom_harmony_ui.c:say_no
+.text	toast	5	-	FULL	shroom_harmony_ui.c:say_no
+.text	toast	5	-	HEAR	shroom_harmony_ui.c:say_no
+.text	toast	5	-	HOME	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no,shroom_nav.c:sp_msg,shroom_start.c
+.text	toast	5	-	KEYS	pages.c:=,pages.c:kv,ui.c:s_eq,ui.c:say
+.text	toast	5	-	LIST	ui.c:=,ui.c:say_no
+.text	toast	5	-	MIDI	pages.c:=,pages.c:list_head,shroom_nav.c:say_no
+.text	toast	5	-	POOL	ui.c:say
+.text	toast	5	-	REDO	ui.c:=,ui.c:say
+.text	toast	5	-	ROLE	shroom_bass_view.c:=,shroom_bass_view.c:cv_text,shroom_nav.c:say_no
+.text	toast	5	-	SAVE	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no
+.text	toast	5	-	SKIP	ui.c:say
+.text	toast	5	-	SOLO	pages.c:text_r,ui.c:=,ui.c:say
+.text	toast	5	-	UNDO	ui.c:=,ui.c:say,ui.c:say_no
+.text	toast	5	-	deep	synth.c:=,ui.c:say_no
+.text	toast	5	-	slot	host.c:strcmp,pages.c:=,pages.c:s_cat,ui.c:=,ui.c:say
+.text	toast	5	-	song	host.c:strcmp,pages.c:list_head,ui.c:say
+.text	toast	5	CTL_WORD	HOME	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no,shroom_nav.c:sp_msg,shroom_start.c
+.text	toast	5	CTL_WORD	KEYS	pages.c:=,pages.c:kv,ui.c:s_eq,ui.c:say
+.text	toast	5	CTL_WORD	SAVE	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no
+.text	toast	5	PH_STYLE_N	deep	synth.c:=,ui.c:say_no
+.text	toast	5	home_label	HOME	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no,shroom_nav.c:sp_msg,shroom_start.c
+.text	toast	5	home_label	SAVE	pages.c:=,shroom_home.c:=,shroom_nav.c:say_no
+.text	toast	4	-	BAR	ui.c:=,ui.c:say
+.text	toast	4	-	KEY	shroom_harmony.c:kv,ui.c:=,ui.c:say
+.text	toast	4	-	MOD	pages.c:=,ui.c:say,ui.c:sp_cat
+.text	toast	4	-	PIN	pages.c:page_text,ui.c:=,ui.c:sp_msg
+.text	toast	4	-	all	efx.c:=,pages.c:s_cat,ui.c:say
+.text	toast	4	-	jet	synth.c:=,ui.c:say_no
+.text	toast	4	ACIDD_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	ARPGLD_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	ARPSTY_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	BEND_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	DFTYPE_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	FTYPE_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	GLFO_SHAPE	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	LACE_N	bar	host.c:=,host.c:strcmp,pages.c:=,pages.c:list_paste,synth.c:=,ui.c:=,ui.c:say,ui
+.text	toast	4	LIGHTS_NAME	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	LINK_NAME	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	LTYPE_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	METRO_NAME	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	ONOFF	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	PH_STYLE_N	jet	synth.c:=,ui.c:say_no
+.text	toast	4	PH_SYNC_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	PLAYER_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	PORTA_VAL	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	RO_N	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	4	page_knobs.CIN	off	efx.c:=,host.c:=,host.c:ieq,pages.c:=,pages.c:kv,pages.c:list_pick,pages.c:s_cat
+.text	toast	3	-	T1	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say_no,ui.c:=
+.text	toast	3	LIGHTS_NAME	on	host.c:=,host.c:ieq,host.c:strcmp,pages.c:=,pages.c:k,pages.c:kv,pages.c:list_pi
+.text	toast	3	LINK_NAME	T1	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say_no,ui.c:=
+.text	toast	3	METRO_NAME	on	host.c:=,host.c:ieq,host.c:strcmp,pages.c:=,pages.c:k,pages.c:kv,pages.c:list_pi
+.text	toast	3	ONOFF	on	host.c:=,host.c:ieq,host.c:strcmp,pages.c:=,pages.c:k,pages.c:kv,pages.c:list_pi
+.text	toast	3	draw_home_map.labels	T1	pages.c:=,shroom_home.c:=,shroom_rhythm.c:say_no,ui.c:=
