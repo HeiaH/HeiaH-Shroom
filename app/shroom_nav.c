@@ -116,7 +116,8 @@ static void home_jump(int b)
     int page=b==B_SEL ? P_ENGINE : b==B_GLO ? P_PLAY : b==HOME_HARMONY ? P_PLAY2 :
              b==HOME_BAND ? P_OSC2 : b==B_FX ? P_THROWS : b==B_ENV ? P_PLAY : b==B_SEQ ? P_BAR :
              b==B_EDIT ? P_ENGINE : b==B_LFO ? P_LFO : -1;
-    int same=proj.trk_sel==target && page==ui.page && !lst.open;
+    /* Repeat a visit to go back, even through the target's SEL list. */
+    int same=proj.trk_sel==target && page==ui.page;
     if (b==HOME_BACK || (same && home.depth && home.trail[home.depth-1].dest==b)) {
         home_leave();
         home_return();
@@ -128,7 +129,7 @@ static void home_jump(int b)
         harmony.build=1;
         build_scene();
     }
-    if (same) { say(ui_label(home_name, b),0); return; }
+    if (same && !lst.open) { say(ui_label(home_name, b),0); return; }
     home_save(b);
     home_leave();
     proj.trk_sel=(uint8_t)target;
@@ -268,8 +269,8 @@ static int start_input(uint32_t btn,uint32_t keys)
 static void ear_update(void)
 {
     if (!ear.track && !ear.keys) return;
-    if (!band_or_harmony() || lst.open || ui.ask || recording() || bass.on ||
-        seq.stop_id!=ear.stop || ear.track!=home_instrument()+1)
+    if (!ear_available() || ui.ask || recording() || bass.on ||
+        seq.stop_id!=ear.stop || ear.track!=inst_trk()+1)
         ear.track=0;
     unsigned keep=ear.track ? ear.keys & home.keys : 0;
     unsigned up=ear.keys ^ keep;
@@ -401,16 +402,12 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (!other && fresh) {
         if (fresh==(1u<<WHITE_K[15])) {
-            int t=home_instrument();
-            if (ear.track) { ear.track=0; say("KEYS","off"); }
-            else if (!band_or_harmony() || lst.open) say_no("KEYS","Harmony / Band");
-            else if (!home_ready() || ui.keys || bass.on) say_no("KEYS","finish edit");
-            else if (!grp_knob(t) || ui_engine(t)==EG_SLICE) say_no("KEYS","use synth track");
-            else {
-                ear.track=(uint8_t)(t+1);
+            if (ear.track) ear.track=0;
+            else if (ui.keys || !home_ready()) say_no("PLAY","finish edit");
+            else if (ear_available()) {
+                ear.track=(uint8_t)(inst_trk()+1);
                 ear.stop=seq.stop_id;
-                say("PLAY",TRACK_NAME[t]);
-            }
+            } else say_no("PLAY",band_or_harmony() ? "use synth track" : "Harmony / Band");
             return 1;
         }
         if (fresh==(1u<<WHITE_K[13]) || fresh==(1u<<WHITE_K[14])) {

@@ -151,7 +151,7 @@ static void harmony_key(int w,int black)
     if (black>=0) {
         if (harmony.build && black>=NTRK) return;
         if (black<NTRK) {
-            if (is_drum(black) || is_midi(black) || proj.trk[black].par[TP_ENGINE]==EG_SLICE) {
+            if (!harmony_voice(black)) {
                 say_no("OUTPUT","choose synth");return;
             }
             if (black+1==proj.band.bass) {say_no("SMART BASS","choose other");return;}
@@ -245,7 +245,7 @@ static void band_turn(int k,int d)
         do {
             n+=d;
             if (n<0 || n>NTRK) return;
-        } while (n && (n==proj.hm_out || is_drum(n-1) || is_midi(n-1) || proj.trk[n-1].par[TP_ENGINE]==EG_SLICE));
+        } while (n && (n==proj.hm_out || !harmony_voice(n-1)));
         b->bass=(uint8_t)n;
     } else if (k==1) {
         b->voice=(uint8_t)clampi(b->voice+d,0,HV_COUNT-1);

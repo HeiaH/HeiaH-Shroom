@@ -1,0 +1,38 @@
+# Back from an open list at the destination by repeating the shortcut.
+wait 380
+projnew
+turn ALGO 2
+tap ENV
+turn SELECT 1
+expect page Filter
+press HOME
+tap LFO
+release HOME
+expect page LFO
+tap SEL
+expect listopen 1
+press HOME
+tap LFO
+release HOME
+expect listopen 0
+expect homedepth 0
+expect trk 3
+expect page Filter
+# A repeated Harmony shortcut must not reset a chain draft on exit.
+press HOME
+tapkey w1
+release HOME
+tap EDIT
+expect hbuild 0
+turn K2 1
+expect hmove 1
+press HOME
+tapkey w1
+release HOME
+expect hmove 1
+expect hbuild 0
+expect page Filter
+expect homedepth 0
+expect wireons 0
+expect keysheld 0
+expect tkmiss 0

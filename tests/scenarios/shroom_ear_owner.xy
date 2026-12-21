@@ -1,0 +1,32 @@
+# The played C and the existing C in a chord must have separate owners.
+wait 380
+projnew
+turn ALGO 3
+press HOME
+tapkey w1
+release HOME
+expect hout 4
+key w0 down
+tapkey w8
+key w0 up
+wait 100
+tap PLAY
+wait 150
+expect hnotes 1
+expect held4 3
+press HOME
+tapkey w15
+release HOME
+expect eartrack 4
+key w4 down
+wait 90
+expect held4 4
+key w4 up
+wait 90
+expect held4 3
+expect hnotes 1
+tap PLAY
+wait 180
+expect held4 0
+expect keysheld 0
+expect wireon 0

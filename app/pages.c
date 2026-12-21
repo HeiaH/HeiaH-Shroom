@@ -3229,18 +3229,21 @@ static void track_crumb(char *t)
     }
     num_s((uint32_t)cur_scene() + 1u, s_cat(e, ">S"));
 }
+/* Band links, chord outputs and local monitoring use the same set of
+ * playable pitched tracks. A slice key addresses a region, not a pitch. */
+static int harmony_voice(int t) { return grp_knob(t) && ui_engine(t)!=EG_SLICE; }
 static int band_or_harmony(void)
 {
     return sel_trk()==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2);
+}
+static int ear_available(void)
+{
+    return band_or_harmony() && !lst.open && harmony_voice(inst_trk());
 }
 static void page_tag(char *t)
 {
     char *e;
     *t = 0;
-    if (ear.track) {
-        s_cat(s_cat(t,TRACK_NAME[ear.track-1]), " PLAY   HOME+W16 OFF");
-        return;
-    }
     if (rec_settings()) {                            /* (REC held: not the page's knobs) */
         s_cat(t, "record settings");
         return;
@@ -3280,6 +3283,10 @@ static void page_tag(char *t)
         break;
     case P_ENGINE: case P_PLAY: case P_PLAY2: case P_SUB: case P_OSC2: case P_KMOD: case P_ENV: case P_FILTER: case P_ENV2:
     case P_KITF: case P_MENV1: case P_MENV2: case P_LFO: case P_LFO2:
+        if (ear.track) {
+            s_cat(s_cat(t,TRACK_NAME[ear.track-1]),"  PLAY");
+            break;
+        }
         if (ui.page==P_OSC2 && sel_trk()==AUX_BRAIN) {
             s_cat(t,LARGE?"13 Play 14 All 15 Off":"13 Move  14 Chain  15 Off");
             break;
@@ -3673,7 +3680,7 @@ static void page_footer(char *t)
             s_cat(t, "SEL yes|HOME no");
         return;
     }
-    s = ear.track ? "KEYS play|HOME+W1 back" : page_footer_str(trk);
+    s = ear.track ? "HOME+W16 off|HOME+W1 back" : page_footer_str(trk);
     if (s) {
         s_cat(t, s);
         return;
@@ -3702,6 +3709,10 @@ static void enc_line(char *t)
         return;
     if (home_held()) {
         s_cat(t, ui.page == P_ARRANGE ? "SELECT tempo|PRESET scene|KNOB 1 fine tempo" : "SELECT tempo|PRESET scene|KNOBS reset");
+        return;
+    }
+    if (!ear.track && ear_available()) {
+        s_cat(s_cat(t,TRACK_NAME[inst_trk()]),"  HOME+W16 play");
         return;
     }
     if ((ui.btn >> B_EDIT & 1u) && PAGE_BTN[g].btn == B_EDIT && !is_aux(trk)) {   /* EDIT held: ALGORITHM turns the

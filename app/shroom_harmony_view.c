@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
+/* The held note uses its octave at key-down. The Band keyboard above
+ * remains the actual band voicing. */
+static const char *ear_note(char *s)
+{
+    if (!ear.keys) return "KEYS play";
+    note_name(ear.want[__builtin_ctz(ear.keys)]&127,s);
+    return s;
+}
 static void harmony_name(char *text, uint8_t v)
 {
     s_cat(s_cat(text,NOTE_NAME[v & 15]),ui_label(hm_suffix, v >> 4));
@@ -43,6 +51,7 @@ static __attribute__((noinline)) void draw_harmony(void)
         hash = hash_u(hash,proj.harmony.block[i].root | proj.harmony.block[i].move<<8);
     hash=hash_u(hash,b.degrees);
     hash=hash_u(hash,harmony.owner | h->live<<8 | h->held_chord<<12);
+    hash=hash_u(hash,ear.keys);
     hash=hash_u(hash,ear.track<<20 | harmony.build | harmony.target<<4 | harmony.key<<8 | harmony.degree<<16);
     if (!begin_main(hash)) return;
     char t[40];
@@ -71,8 +80,8 @@ static __attribute__((noinline)) void draw_harmony(void)
             text_fit(x+4,y+(LARGE?0:4),&FONT_XS,t,51,hot?CAP_BLACK:build_at(i)?K_TEXT:K_DIM);
             if(i==harmony.target) rect_fixed(x+6, y+(LARGE?16:21), BOX_WH(48, 2), cap_ink[3]);
         }
-        page_text(120, LARGE?63:80, ear.track ? "KEYS play" : "W1-8 + W9-16   SEL Add", TX_XS | INK_TEXT | TX_CENTER);
-        if (!LARGE) page_text(120, 98, ear.track ? "HOME+W16 > Build" : "W1 = I    EDIT > Chain", TX_XS | INK_DIM | TX_CENTER);
+        page_text(120, LARGE?63:80, ear.track ? ear_note(t) : "W1-8 + W9-16   SEL Add", TX_XS | INK_TEXT | TX_CENTER);
+        if (!LARGE && !ear.track) page_text(120, 98, "W1 = I    EDIT > Chain", TX_XS | INK_DIM | TX_CENTER);
         main_blit();
         return;
     }
@@ -112,7 +121,7 @@ static __attribute__((noinline)) void draw_harmony(void)
         text_center_xs(x+13, y+2, t, hot?CAP_BLACK:used?cap_ink[0]:K_DIM);
         if (used && i==harmony.selected) rect_fixed(x+3, y+17, BOX_WH(21, 2), cap_ink[3]);
     }
-    if (ear.track) page_text(120, LARGE?63:80, "KEYS play", TX_XS | INK_TEXT | TX_CENTER);
+    if (ear.track) page_text(120, LARGE?63:80, ear_note(t), TX_XS | INK_TEXT | TX_CENTER);
     else if (!LARGE) {
         page_text(120, 76, "9 Add   10 Set   11 Del   12 Key", TX_XS | INK_DIM | TX_CENTER);
         page_text(120, 96, "13 Move  14 Chain  15 Off  16 Hear", TX_XS | INK_TEXT | TX_CENTER);
@@ -135,6 +144,7 @@ static void draw_band(void)
         notes=hm_voicing((uint8_t)chord,0,proj.band.voice);
     }
     uint32_t hash=hash_pair(0x424e4431u,notes);
+    hash=hash_u(hash,ear.keys);
     hash=hash_u(hash,ear.track<<25 | scene | link<<6 | proj.hm_out<<12 | proj.band.bass<<16 | cur_scene()<<20);
     hash=hash_u(hash,active | chord<<4 | bass<<12 | pats.scene[scene].used<<20);
     if (!begin_main(hash)) return;
@@ -162,6 +172,6 @@ static void draw_band(void)
         s_cat(s_cat(t,NOTE_NAME[bass%12]),"2");
         text_fit(190,LARGE?56:75,&FONT_XS,t,45,cap_ink[0]);
     }
-    if (!LARGE) page_text(120, 96, ear.track ? "KEYS play" : "1-8 Slot   16 Hear   > Harmony", TX_XS | INK_DIM | TX_CENTER);
+    if (!LARGE) page_text(120, 96, ear.track ? ear_note(t) : "1-8 Slot   16 Hear   > Harmony", TX_XS | INK_DIM | TX_CENTER);
     main_blit();
 }

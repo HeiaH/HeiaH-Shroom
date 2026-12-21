@@ -35,7 +35,7 @@ static unsigned sb_sources(void)
         }
         if (k>=0) hits&=~pats.scene[n].kmute[k];
         else if (hm && (proj.hm_out==t+1 || proj.band.bass==t+1) &&
-                 !is_drum(t) && !is_midi(t) && ui_engine(t)!=EG_SLICE)
+                 harmony_voice(t))
             hits=4;
         if (hits) notes|=1u<<t;
         if (hits&~1u) notes|=1u<<(8+t);

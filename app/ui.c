@@ -3155,6 +3155,7 @@ static void button_up(int b)
             return;
         }
         if (harmony.build && b==B_SEL) {
+            if (ear.track) { say_no("PLAY","HOME+W16 OFF"); return; }
             int i=0;
             while(i<8 && build_at(i)) i++;
             if (harmony.degree) build_put(i,harmony.degree);
@@ -7274,8 +7275,10 @@ static void leds(void)
         unsigned editing=home.edits;
         dim=upper | editing;
         k=home_current(upper);
-        if (band_or_harmony() && !lst.open && grp_knob(home_instrument()) && ui_engine(home_instrument())!=EG_SLICE)
-            k|=1u<<WHITE_K[15];
+        if (ear_available()) {
+            if (ear.track) k|=1u<<WHITE_K[15];
+            else dim|=1u<<WHITE_K[15];
+        }
         if (live.armed || seq.hm.resolve) k|=1u<<WHITE_K[13];
         if (live.entered || seq.hm.resolve) k|=1u<<WHITE_K[14];
         mid=home.filled & ~choices;

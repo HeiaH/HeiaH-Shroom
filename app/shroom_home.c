@@ -140,7 +140,7 @@ static void draw_home_map(void)
     unsigned choice=home_candidates(upper);
     /* A changing candidate frame touches the bottom strip too. */
     int cancel=live.armed || seq.hm.resolve;
-    body=hash_u(body,cancel | live.entered<<1 | band_or_harmony()<<2);
+    body=hash_u(body,cancel | live.entered<<1 | ear_available()<<2);
     if(choice) body=hash_u(body,home.beat);
     body=hash_u(hash_u(hash_u(hash_u(body,edits),mid),last),choice | home.choose<<24);
     for(int i=0;i<NTRK;i++) body=hash_u(body,role_at(i));
@@ -164,7 +164,7 @@ static void draw_home_map(void)
             text_center_s(211, 2, ui_label(home_label, active), mint);
             }
         } else {
-            text_center_s(120, 1, cancel ? "W14 Cancel   W15 Back" : live.entered ? "W15 Back" : band_or_harmony() && !lst.open ? "W16  Play" : fill==116 ? "Release HOME" : "Hold HOME", gold);
+            text_center_s(120, 1, cancel ? "W14 Cancel   W15 Back" : live.entered ? "W15 Back" : ear_available() ? "W16  Play" : fill==116 ? "Release HOME" : "Hold HOME", gold);
         }
         rect_fixed(4, 26, BOX_WH(232, 3), K_LINE);
         if (home.pinned) {
