@@ -1222,3 +1222,23 @@ Quellstand `e38e59d`, Doku `84f152b`. Geprüft: der komplette Diff `dd67ad1..e38
 - **L6 · Zwei Abbruchtasten.** Auf Throws bricht B11 ab, auf allen anderen Seiten HOME + W14, HOME + B11 bleibt Duplizieren. Gut dokumentiert, aber zwei Tasten für eine Bedeutung. Beim nächsten UX-Schritt prüfen, ob W14 auch auf Throws abbrechen kann.
 - **L7 · Budget.** Noch etwa 600 B Flash über der Reserve. Jede weitere Live-Funktion (feste Spielspur, Build-Verlauf, Live über der Songkette) braucht vorher einen Speicherschritt, und RAM-Tausch kostet inzwischen ~1,56 B RAM je Flash-Byte (M1 bei 0.4.60).
 - **L8 · Für den Hardwaretest** zusätzlich zu Codex' Liste: Regler auf einer Makroziel-Spur während des Aufbaus drehen (L1), DROP mit 4-Takt-Raster und langem Filter-Riser (L5), externe Clock mit STOP und sofortigem START innerhalb eines Frames, Arrange-Wahl während wartendem DROP (L4).
+
+## Claude · Review Speicherschritt 0.4.62
+
+Quellstand `d4724d0`, Doku `cd9dde0`. Geprüft: die sieben Quellcommits `d389b26..d4724d0` (`pages.c`, `ui.c`, `shroom_*_view.c`, `shroom_home.c`, `shroom_knobs.c`, `shroom_start.c`, `throws_view.c` u. a.). Selbst ausgeführt: komplette Host-Suite (`sh tests/run_tests.sh`: 306 ok, 0 Fehler, übersprungen nur emcc/node/Playwright, DSP-Referenz und Geräte-FWSC), DSP-Vergleich gegen einen eigenen 0.4.61-Host aus `e38e59d` (1.603 Fälle, alle gleich), Tastatur-Bildvergleich `screens.py … keys` gegen denselben Host (alle 6 Läufe mit je 54 Bildern identisch, Hashes decken sich mit `screens.csv`) und ein Messbuild in CI. **Go für den Hardwaretest von Standard.**
+
+**Speicher selbst nachgemessen.** CI-Messbuild `claude/size-probe-0462` = `d4724d0`: Image 586.436 B, **11.512 B Flash frei** (Codex 11.504 B, die 8 B liegen wie bei 0.4.61 im Paketnamen/Startblock), **SRAM frei 11.120 B** (exakt wie Codex, unverändert zu 0.4.61). Der Gewinn von rund 2,7 KB Flash ohne RAM-Kosten ist bestätigt.
+
+**Was stimmt.**
+- Klaviatur (`key_row_x`, `picker_keys`): Mit `KEY_BASE` 53 (F) und Oktavsprüngen um 12 entsprechen `WHITE_K`/`BLACK_K` genau dem alten `BLACK_KEY(base+k)`. Schwarz `4+13·(k−j)` = alte Formel mit `wi` = Zahl der weißen Tasten vor `k`. Zeichenreihenfolge (erst weiß, dann schwarz, jeweils aufsteigend), Breiten 12/9, Höhen 44/27 und Punktlage `y0+wh+3 = 95` unverändert. Rahmenregel: Pool `!down`, Akkord `!down && !on`, Players `!snd && !down`, alles wie vorher.
+- Aufnahme: `seq_writing()` ersetzt nur `seq.rec || seq.rec_wait`. `ui.rec_armed` bleibt an allen Stellen getrennt (`key_down` Steps „NO PATTERN“, Drum-Sound-Wahl mit SEQ). Kein Verhalten geändert.
+- `step_shown(0)` ersetzt `ui.bar * 16`, `held_step_index()` ersetzt `step_shown(ui.held_first)`. Beide lesen live, kein Zwischenspeicher. Gleiches gilt für `sel_pat`, `sel_tpat`, `sel_drum`, `sel_dsound`, `ui_engine`, `current_pattern_len`.
+- Feste Boxmaße: `cv_round` packt nur bei Compile-Zeit-Konstanten 0–255 (`__builtin_constant_p`, negative fallen durch den `unsigned`-Vergleich heraus), sonst wie vorher `round_box`. Alle `rect_fixed`-Aufrufe nutzen konstante `BOX_WH` unter 256. `hash_pair(tag, v)` ist exakt `hash_u(hash_tag(tag), v)`, die Neuzeichen-Signaturen bleiben also gleich.
+
+**Hinweise (kein Blocker)**
+
+- **K1 · `TX_HINT`/`TX_TWO_ROWS` folgen jetzt `large_on` statt `lt_on`.** In `draw_steps` und `draw_footer` ist `lt_on` kurz 0, `large_on` aber 1. Heute betrifft das nur „No pattern“ in `draw_steps_as`, und dort war es vorher `LY(40, 6)`, also ebenfalls `large_on`. Bildgleich. Wer später einen Hinweis in diese beiden Wrapper setzt, bekommt aber die große Platzierung mit der kleinen Schrift. Ein Kommentar an `page_text` reicht.
+- **K2 · Viele neue `noinline`-Helfer auf dem Eingabepfad** (`seq_writing`, `seq_button`, `sel_*`). Nur UI-Kontext, ein paar Takte pro Aufruf, unkritisch. Beim HW-Test nichts Besonderes zu tun.
+- **K3 · Random-Pool-Kürzung** (dense.log) bestätige ich als Altlast, nicht durch 0.4.62 verursacht. Gehört in die UX-Runde 0.4.63.
+- **K4 · Für den Hardwaretest** zusätzlich zu Codex' Liste: auf Players, im Step-Akkord und im Pool in beiden Schriftgrößen je eine Oktave hoch und runter schalten und eine schwarze Taste halten (Rahmen muss verschwinden). Auf einer Drum-Spur mit gehaltenem Step die Sounds per PRESETS durchschalten.
+- Die offenen Punkte L1, L3 (Parallelität, verwaister Cue) aus 0.4.61 sind weiter offen. Mit 3.312 B über der Reserve wären die beiden kleinen Absicherungen (je unter 50 B) jetzt bezahlbar, am besten vor der Navigation in 0.4.63.
