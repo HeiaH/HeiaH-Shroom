@@ -78,5 +78,58 @@ class UiText(unittest.TestCase):
             self.assertEqual(pack(ir), ir)
 
 
+class NamePointers(unittest.TestCase):
+    table = "@TRACK_NAME = internal constant [3 x ptr] [ptr @.str.1, ptr null, ptr @.str.2], align 4\n"
+    ir = (literal(1) + "@.str.2 = private unnamed_addr constant [1 x i8] zeroinitializer, align 1\n" + table)
+    marker = ', section ".data.shroom_nameptr"'
+    start = ("define void @fm1_cstart() #0 {\n"
+             "  %1 = call ptr @boot_image(ptr @_rt_load, ptr @_rt_start, ptr @_rt_end)\n"
+             "  %2 = call ptr @boot_image(ptr %1, ptr @_data_start, ptr @_data_end)\n"
+             "  call void @fm1_main()\n}\n")
+
+    def move(self, ir, unit=None, start=None):
+        funcs, glob = size.ir_bodies(ir + (self.start if start is None else start))
+        funcs["boot_upkr"] = ("", "")
+        return size.pack_label_pointers(ir, unit, funcs, glob, size.reachable(funcs, glob))
+
+    def test_only_section_changes(self):
+        ir = self.ir + body("fm1_main", "TRACK_NAME")
+        moved = self.move(ir)
+        self.assertEqual(moved.count(self.marker), 1)
+        self.assertEqual(moved.replace(self.marker, ""), ir)
+        self.assertEqual(self.move(moved), moved)
+
+    def test_early_and_interrupt_paths(self):
+        ir = self.ir + body("before", "TRACK_NAME")
+        start = self.start.replace("  %1 =", "  call void @before()\n  %1 =")
+        self.assertEqual(self.move(ir, start=start), ir)
+        irq = ir + body("audio_irq", "before")
+        self.assertEqual(self.move(irq), irq)
+        with self.assertRaises(SystemExit):
+            self.move(ir, start="")
+        self.assertEqual(size.pack_label_pointers(ir, None, {}, {}, set()), ir)
+        with self.assertRaises(SystemExit):
+            self.move(ir + body("audio_irq", "EG_KNOB"))
+
+    def test_closed_selection(self):
+        for old, new in (("TRACK_NAME", "other"), ("ptr null", "ptr @fn"),
+                         ("ptr null", "ptr getelementptr (i8, ptr @.str.1, i32 1)"),
+                         ("internal constant", "internal global"), ("align 4", "align 8"),
+                         ("align 4", 'section ".explicit", align 4'),
+                         ("[1 x i8] zeroinitializer", "[16 x i8] zeroinitializer")):
+            ir = self.ir.replace(old, new)
+            self.assertEqual(self.move(ir), ir)
+        with patch.dict(size.LABEL_POINTERS, {None: (8, "TRACK_NAME")}):
+            self.assertEqual(self.move(self.ir), self.ir)
+
+    def test_nested_knobs_only_in_synth(self):
+        ir = (literal(1) + "@EG_KNOB = dso_local constant [2 x [2 x ptr]] "
+              "[[2 x ptr] [ptr @.str.1, ptr null], [2 x ptr] [ptr null, ptr @.str.1]], align 4\n")
+        self.assertIn(self.marker, self.move(ir, "dsp/synth.c"))
+        self.assertEqual(self.move(ir, "dsp/fx.c"), ir)
+        self.assertEqual(self.move(ir, "dsp/sample.c"), ir)
+        self.assertEqual(self.move(ir), ir)
+
+
 if __name__ == "__main__":
     unittest.main()

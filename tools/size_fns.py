@@ -223,11 +223,11 @@ def ir_bodies(ir):
     return funcs, glob
 
 
-def reachable(funcs, glob):
+def reachable(funcs, glob, extra_roots=()):
     """everything the interrupt roots name, transitively (functions and globals)"""
     refs = {n: set(re.findall(r"@\"?([\w.]+)", b)) for n, (_, b) in funcs.items()}
     refs.update({n: set(re.findall(r"@\"?([\w.]+)", v)) for n, v in glob.items()})
-    todo = [n for n in funcs if ROOTS.match(n)]
+    todo = [n for n in funcs if ROOTS.match(n)] + list(extra_roots)
     seen = set(todo)
     while todo:
         for r in refs.get(todo.pop(), ()):
@@ -449,6 +449,76 @@ def pack_ui_text(ir, funcs, glob, ui):
     return labels.sub(place, ir) if remaining >= 8 else ir
 
 
+# Upper bounds before dead stripping. Keep BTN_LABEL and B_NAME together in
+# flash: the linker already shares them there. Only reviewed display strings,
+# never indirect calls, fonts, addresses into blobs or tables of other tables.
+LABEL_POINTERS = {
+    None: (1344, """
+        say_as.DONE say_as.UNDOABLE TRACK_NAME macro_names page_knobs.names sl_knobs.NM
+        NOTE_NAME mfilt_knob.NM glfo_rate_text.SYNC PROJ_ROW GLOW_TEXT ACTION_ROWS
+        FOLLOW_NAME RISE_NAME TAIL_NAME GRID_TEXT MIDI_CC_ROW start_name draw_bass.label
+        draw_home_map.kl pic_organ.FT pic_sample.MODE_ARROW draw_play2.WHAT draw_play2.LAB
+        draw_knit_x.NM draw_master.NM E_NAME log_frame.L log_frame.ST cl_print.LC cl_print.LR
+        dev_frame.ST drive_poll.MSG SM_NAME quarters_text.Q USBA_NAME AUDITION_TEXT
+        CLEAR_WHAT draw_engine.EX draw_mix.MARK_NM draw_mfilt.NM sp_main.H cl_stk_line.L
+    """),
+    "dsp/drumline.c": (228, "dk_text DL_SOUND_NAME"),
+    "dsp/efx.c": (184, "WORD EFG_NAME efx_list_name.JUNO_MODE"),
+    "dsp/fx.c": (100, "MS_NAME"),
+    "dsp/synth.c": (296, "RL_NAME EG_KNOB"),
+    "seq/seq.c": (48, "PUNCH_NAME"),
+}
+
+
+def pack_label_pointers(ir, unit, funcs, glob, hot):
+    """Move the pointer arrays only. UPKR restores .data before fm1_main."""
+    if unit not in LABEL_POINTERS:
+        return ir
+    budget, names = LABEL_POINTERS[unit]
+    allowed = set(names.split())
+    if not unit:
+        if "boot_upkr" not in funcs:
+            return ir
+        # The second boot_image restores .data. Follow references made
+        # before it, including calls via globals, with the usual IRQ roots.
+        start = funcs.get("fm1_cstart", ("", ""))[1]
+        cut = re.search(r"call ptr @boot_image\(.*@_data_start.*@_data_end\)", start)
+        if not cut:
+            raise SystemExit("size_fns: review .data startup before moving labels")
+        early = dict(funcs, fm1_cstart=("", start[:cut.end()]))
+        hot = hot | reachable(early, glob, ("fm1_cstart",))
+        # Declarations of the externally visible O2 tables also live here.
+        for key, (_, others) in LABEL_POINTERS.items():
+            if key and hot.intersection(others.split()):
+                raise SystemExit("size_fns: an O2 name table is reachable before startup or from an IRQ")
+
+    string = re.compile(r'(?:private unnamed_addr|internal) constant '
+                        r'(?:\[\d+ x i8\] c".*\\00"|\[1 x i8\] zeroinitializer)'
+                        r'(?:, section "\.data\.shroom_text")?, align 1')
+    labels = {"@" + name for name, value in glob.items() if string.fullmatch(value)}
+    table = re.compile(r'^@([.\w]+) = (?:internal|dso_local) constant '
+                       r'\[(\d+) x (?:\[(\d+) x ptr\]|ptr)\] \[(.*)\](?=, align 4$)', re.M)
+
+    def place(m):
+        nonlocal budget
+        name, rows, cols, values = m.groups()
+        if name not in allowed or name in hot:
+            return m[0]
+        if cols:
+            values = re.sub(r'\[' + cols + r' x ptr\] \[([^][]+)\]', r'\1', values)
+        entries = values.split(", ")
+        count = int(rows) * int(cols or 1)
+        if count < 3 or count * 4 > budget or len(entries) != count:
+            return m[0]
+        if any(v != "ptr null" and not (v.startswith("ptr ") and v[4:] in labels) for v in entries):
+            return m[0]
+        if all(v == "ptr null" for v in entries):
+            return m[0]
+        budget -= count * 4
+        return m[0] + ', section ".data.shroom_nameptr"'
+    return table.sub(place, ir)
+
+
 def main(src, dst, unit=None):
     ir = Path(src).read_text()
     if os.environ.get("XY_SIZE") == "0":
@@ -470,6 +540,7 @@ def main(src, dst, unit=None):
 
     if not unit:
         ir = pack_ui_text(ir, funcs, glob, pick & ui)
+    ir = pack_label_pointers(ir, unit, funcs, glob, hot)
 
     # each picked definition gets its own attribute group: the old one plus minsize
     groups = dict(re.findall(r"^attributes #(\d+) = \{ (.*) \}$", ir, re.M))
