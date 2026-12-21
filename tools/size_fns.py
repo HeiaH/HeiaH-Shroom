@@ -45,9 +45,10 @@ SRC = Path(__file__).resolve().parents[1]
 UI_FILES = ["app/ui.c", "app/pages.c", "app/throws_view.c", "app/shroom_bass.c",
             "app/shroom_bass_view.c", "app/shroom_drums.c", "app/shroom_edit.c",
             "app/shroom_edit_ops.c", "app/shroom_harmony.c", "app/shroom_harmony_ui.c",
-            "app/shroom_harmony_view.c", "app/shroom_home.c", "app/shroom_knobs.c",
+            "app/shroom_harmonize.c", "app/shroom_harmony_view.c", "app/shroom_home.c", "app/shroom_knobs.c",
             "app/shroom_nav.c", "app/shroom_rhythm.c", "app/shroom_song.c", "app/shroom_start.c"]
-SIZE_FILES = UI_FILES + ["app/project.c", "app/lz.c", "app/samples.c", "app/gfx_loom.c", "app/app.c",
+SIZE_FILES = UI_FILES + ["app/midicc.c", "app/bt.c",
+              "app/project.c", "app/lz.c", "app/samples.c", "app/gfx_loom.c", "app/app.c",
               "app/plat_loom.c", "base/device/panel.c", "base/device/main_fm1.c", "base/device/gfx.c",
               "base/device/storage.c", "base/bsp/chip/ota.c", "base/device/announce.c", "base/device/backup.c",
               "app/engine.c", "app/cuts.c", "base/lib/cards/card.c", "base/lib/cards/cstore.c",
@@ -64,6 +65,8 @@ COLD = {
     "dsp/fx.c": ["fx_derive", "eq_coefs", "fx_filter", "master_set", "master_init", "comp_coefs",
                  "fx_set", "fx_init", "fx_delay_halves", "slot_set", "master_room", "biq_shelf",
                  "fx_clear", "master_clear", "coef_ms", "master_pump_ms", "fx_pick_slot",
+                 "master_pool_need", "master_key", "fx_fading", "master_tempo", "fx_tempo",
+                 "fx_regrow", "master_regrow", "fx_room", "fx_memory",
                  "master_memory", "fx_lags", "master_filter_hz", "master_filter_db",
                  "biq_peak", "fx_pool_need",   # (2026-12-13: an EQ band's numbers, as a knob moves; the memory an effect needs, once a block)
                  "mf_plan", "mf_coefs", "master_filters_block"],
@@ -122,7 +125,12 @@ COLD = {
                       # (2026-12-04: the step pages: taken, freed, copied, counted; a write, never a read)
                       "pat_stw", "pat_page_new", "pat_free", "pat_copy", "pat_pages_free", "pages_used",
                       "mod_lane_drop", "mod_lane_retarget"],   # (the pages', a pool's)   # (the UI's edits, a recording's lanes, a step's weave)
-    "seq/seq.c": ["fire_notes", "key_in", "seq_init", "bar_end", "do_start", "emit_drum", "rec_key_off",
+    "seq/seq.c": ["hm_chord", "hm_voicing", "seq_grip_notes", "chord_word",
+                  "seq_song_position", "seq_song_six", "seq_rec_knob", "seq_key_midi",
+                  "seq_cue_scene", "seq_set_scene", "seq_start", "seq_loop_change",
+                  "seq_key_all_off", "seq_midi_notes_off", "seq_keys_let_go",
+                  "scale_step", "scale_mask", "scale_snap", "key_queue",
+                  "fire_notes", "key_in", "seq_init", "bar_end", "do_start", "emit_drum", "rec_key_off",
                   "rec_key_on", "restart", "track_reset", "seq_rec_pos", "deg_to_note", "seq_cue_pattern",
                   "arp_stop", "keys_all_off", "seq_bar_go", "scene_read", "jump_set", "arp_fire", "kit_group",
                   "apply_locks", "kit_emit", "step_note", "brain_note", "next_pos", "roll_fire", "step_roll_fire",
