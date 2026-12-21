@@ -527,6 +527,33 @@ def pack_label_pointers(ir, unit, funcs, glob, hot):
     return table.sub(place, ir)
 
 
+# Internal, immutable tables in the separately compiled app units. These
+# are read after .data restore. The dimensions are also the RAM budget
+# (2008 bytes on pi32v2). No code, waveforms or boot/USB/radio tables.
+CONTROL_TABLES = {
+    "dsp/synth.c": {"FIXED": ("[52 x %struct.tp_info_t]", 4),
+                    "DRUMP": ("[20 x %struct.tp_info_t]", 4)},
+    "dsp/drumline.c": {"dk_word": ("[30 x [8 x i8]]", 1),
+                       "SPEC": ("[30 x %struct.dm_spec_t]", 4)},
+    "dsp/efx.c": {"GT_PAT": ("[24 x [8 x i8]]", 1)},
+    "seq/seq.c": {"GROOVE_T": ("[11 x [16 x i8]]", 1),
+                  "GROOVE_V": ("[11 x [16 x i8]]", 1)},
+}
+
+
+def pack_control_tables(ir, unit):
+    """Keep the original initializer and alignment, including relocations."""
+    for name, (shape, align) in CONTROL_TABLES.get(unit, {}).items():
+        if "%struct.tp_info_t" in shape and "%struct.tp_info_t = type { ptr, i8, i8, i8, i8, ptr }\n" not in ir:
+            continue
+        if "%struct.dm_spec_t" in shape and "%struct.dm_spec_t = type { float, float, float }\n" not in ir:
+            continue
+        prefix = f"@{name} = internal constant {shape} "
+        ir = re.sub("^" + re.escape(prefix) + r"\[.*\](?=, align " + str(align) + "$)",
+                    lambda m: m[0] + ', section ".data.shroom_control"', ir, flags=re.M)
+    return ir
+
+
 def main(src, dst, unit=None):
     ir = Path(src).read_text()
     if os.environ.get("XY_SIZE") == "0":
@@ -549,6 +576,7 @@ def main(src, dst, unit=None):
     if not unit:
         ir = pack_ui_text(ir, funcs, glob, pick & ui)
     ir = pack_label_pointers(ir, unit, funcs, glob, hot)
+    ir = pack_control_tables(ir, unit)
 
     # each picked definition gets its own attribute group: the old one plus minsize
     groups = dict(re.findall(r"^attributes #(\d+) = \{ (.*) \}$", ir, re.M))

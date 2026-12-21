@@ -54,7 +54,7 @@ o2 = ["dsp/synth.c", "dsp/drumline.c", "dsp/digisophie.c", "dsp/sample.c", "dsp/
 os = ["seq/pattern.c", "seq/seq.c", "dsp/sample.c", "dsp/digisophie.c", "dsp/drumline.c", "dsp/efx.c"]
 unity_opt = "z"                                   # the UI and the platform at -Oz (11 KB; the DSP and the sequencer stay -O2)
 # the code that never runs per sample built for size (LLVM's minsize: Melodee's idea; tools/size_fns.py)
-# Read-only name pointer tables selected by size_fns.py share the UPKR .data stream.
+# Read-only labels and control tables selected by size_fns.py share the UPKR .data stream.
 ir_pass = "../tools/size_fns.py"
 # the generated headers: LOOM-8's fonts, the wavetables, the factory samples, this build's number, the presets
 gen = ["../tools/gen_font.py {gen}/loom_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",

@@ -131,5 +131,35 @@ class NamePointers(unittest.TestCase):
         self.assertEqual(self.move(ir), ir)
 
 
+class ControlTables(unittest.TestCase):
+    marker = ', section ".data.shroom_control"'
+    table = '@GROOVE_T = internal constant [11 x [16 x i8]] [' + ', '.join(
+        ['[16 x i8] zeroinitializer'] * 11) + '], align 1\n'
+
+    def test_exact_unit_type_and_placement(self):
+        pack = size.pack_control_tables
+        src = self.table
+        out = pack(src, "seq/seq.c")
+        self.assertEqual(out.count(self.marker), 1)
+        self.assertEqual(out.replace(self.marker, ""), src)
+        self.assertEqual(pack(out, "seq/seq.c"), out)
+        for unit in (None, "dsp/synth.c", "seq/pattern.c"):
+            self.assertEqual(pack(src, unit), src)
+        for old, new in (("GROOVE_T", "OTHER"), ("internal", "dso_local"),
+                         ("constant", "global"), ("11 x", "12 x"), ("align 1", "align 4"),
+                         ("align 1", 'section ".own", align 1')):
+            ir = src.replace(old, new)
+            self.assertEqual(pack(ir, "seq/seq.c"), ir)
+
+    def test_struct_layout(self):
+        spec = "%struct.dm_spec_t = type { float, float, float }\n"
+        src = "@SPEC = internal constant [30 x %struct.dm_spec_t] [" + ", ".join(
+            ["%struct.dm_spec_t zeroinitializer"] * 30) + "], align 4\n"
+        pack = size.pack_control_tables
+        self.assertIn(self.marker, pack(spec + src, "dsp/drumline.c"))
+        for layout in ("", spec.replace("float", "double"), spec.replace("float", "ptr")):
+            self.assertEqual(pack(layout + src, "dsp/drumline.c"), layout + src)
+
+
 if __name__ == "__main__":
     unittest.main()
