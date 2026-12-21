@@ -3229,10 +3229,18 @@ static void track_crumb(char *t)
     }
     num_s((uint32_t)cur_scene() + 1u, s_cat(e, ">S"));
 }
+static int band_or_harmony(void)
+{
+    return sel_trk()==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2);
+}
 static void page_tag(char *t)
 {
     char *e;
     *t = 0;
+    if (ear.track) {
+        s_cat(s_cat(t,TRACK_NAME[ear.track-1]), " PLAY   HOME+W16 OFF");
+        return;
+    }
     if (rec_settings()) {                            /* (REC held: not the page's knobs) */
         s_cat(t, "record settings");
         return;
@@ -3665,7 +3673,7 @@ static void page_footer(char *t)
             s_cat(t, "SEL yes|HOME no");
         return;
     }
-    s = page_footer_str(trk);
+    s = ear.track ? "KEYS play|HOME+W1 back" : page_footer_str(trk);
     if (s) {
         s_cat(t, s);
         return;

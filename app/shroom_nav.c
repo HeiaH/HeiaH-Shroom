@@ -105,11 +105,6 @@ static void home_jump(int b)
         return;
     }
     if (b==HOME_BASS) { bass_open(t); return; }
-    if (b==HOME_HARMONY) {
-        harmony_init();
-        harmony.build=1;
-        build_scene();
-    }
     if (b==B_SAVE) {
         track_select(t);
         latch_end();
@@ -126,6 +121,12 @@ static void home_jump(int b)
         home_leave();
         home_return();
         return;
+    }
+    /* Back must never initialise a fresh scene over an existing draft. */
+    if (b==HOME_HARMONY) {
+        harmony_init();
+        harmony.build=1;
+        build_scene();
     }
     if (same) { say(ui_label(home_name, b),0); return; }
     home_save(b);
@@ -262,6 +263,24 @@ static int start_input(uint32_t btn,uint32_t keys)
     return 1;
 }
 
+/* Keep octave-at-press and the original synth, even when Band changes its
+ * bass/output. The owning keys stay masked until physical release. */
+static void ear_update(void)
+{
+    if (!ear.track && !ear.keys) return;
+    if (!band_or_harmony() || lst.open || ui.ask || recording() || bass.on ||
+        seq.stop_id!=ear.stop || ear.track!=home_instrument()+1)
+        ear.track=0;
+    unsigned keep=ear.track ? ear.keys & home.keys : 0;
+    unsigned up=ear.keys ^ keep;
+    ear.keys=keep;
+    while (up) {
+        ear.want[__builtin_ctz(up)]=0;
+        ear.change=1;
+        up&=up-1;
+    }
+}
+
 /* Remove navigation presses before local handlers see them. Their releases
  * are consumed too, including when HOME is released first. Keys already
  * sounding keep their original release path. */
@@ -333,7 +352,21 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         }
     }
     int pinned=home.pinned;
-    if (!pinned && !(btn & HOME_BIT)) return 0;
+    if (!pinned && !(btn & HOME_BIT)) {
+        if (ear.track && fresh && !btn) {
+            home.keys|=fresh;
+            *notes &= ~fresh;
+            ear.keys|=fresh;
+            while (fresh) {
+                int k=__builtin_ctz(fresh);
+                ear.want[k]=(uint16_t)(ear.track<<8 | key_note(k));
+                fresh &= fresh-1;
+            }
+            ear.change=1;
+            ui.act_t=sp_in_t=plat_ms();
+        }
+        return 0;
+    }
     uint32_t other=pinned ? down : down & ~HOME_BIT;
     if (!(other || fresh)) {
         if (start && (ui.ask || (ui.btn & ~HOME_BIT))) home.used=1;
@@ -367,8 +400,23 @@ static int home_input(uint32_t *buttons, uint32_t *notes)
         for (int i=0;i<4;i++)
             if (fresh==(1u<<WHITE_K[i])) b=HOME_BACK+i;
     if (!other && fresh) {
+        if (fresh==(1u<<WHITE_K[15])) {
+            int t=home_instrument();
+            if (ear.track) { ear.track=0; say("KEYS","off"); }
+            else if (!band_or_harmony() || lst.open) say_no("KEYS","Harmony / Band");
+            else if (!home_ready() || ui.keys || bass.on) say_no("KEYS","finish edit");
+            else if (!grp_knob(t) || ui_engine(t)==EG_SLICE) say_no("KEYS","use synth track");
+            else {
+                ear.track=(uint8_t)(t+1);
+                ear.stop=seq.stop_id;
+                say("PLAY",TRACK_NAME[t]);
+            }
+            return 1;
+        }
         if (fresh==(1u<<WHITE_K[13]) || fresh==(1u<<WHITE_K[14])) {
-            if (live.entered || seq.hm.resolve) live_command(fresh==(1u<<WHITE_K[13]) ? 25 : 24);
+            int cancel=fresh==(1u<<WHITE_K[13]);
+            if (live.armed || seq.hm.resolve || (!cancel && live.entered)) live_command(cancel ? 25 : 24);
+            else say_no("LIVE",cancel ? "no cue" : "no build");
             return 1;
         }
         if (fresh==(1u<<WHITE_K[4]) && harmony_page() && harmony.build) {

@@ -566,6 +566,8 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what,"startguide")) { *got=home.start; return 1; }
     if (!strcmp(what,"startarmed")) { *got=home.armed; return 1; }
     if (!strcmp(what,"midleds")) { *got=mid_keys; return 1; }
+    if (!strcmp(what,"eartrack")) { *got=ear.track; return 1; }
+    if (!strcmp(what,"earkeys")) { *got=__builtin_popcount(ear.keys); return 1; }
     if (!strcmp(what,"homemap")) { *got=home.pinned; return 1; }
     if (!strcmp(what,"homedepth")) { *got=home.depth; return 1; }
     if (!strcmp(what,"homefocus")) { *got=home.focus; return 1; }

@@ -2558,7 +2558,7 @@ static void key_down(int k)
     }
     if (home_held())                             /* (HOME shifts the knobs and buttons, not the keys) */
         return;
-    if (trk==AUX_BRAIN && (p==P_PLAY2 || p==P_OSC2) && !ui.btn) {
+    if (band_or_harmony() && !ui.btn) {
         ui.kmode[k]=KM_ROUTE;
         if (recording()) {say_no("HARMONY","stop REC first");return;}
         if (p==P_OSC2 && ((w>=8 && w<12) || b>=8)) {say_no("HARMONY","SELECT right");return;}
@@ -6035,6 +6035,7 @@ static void after_load(void)
 {
     reset_chord_input(0);
     bass.on=0;
+    ear.track=0;
     home.depth=home.pinned=0;
     build_off();
     memset(&harmony,0,sizeof harmony);
@@ -6677,6 +6678,7 @@ static void input(void)
             }
             if (i == B_PLAY && (ui.btn >> B_SEL & 1u) && !ui.ask) {   /* SEL held + PLAY: every sound stops at once
                                                   * (the song plays on) */
+                ear.track=0;
                 engine_panic();
                 say("ALL NOTES OFF", 0);
                 ui.btn_used |= m | 1u << B_SEL;
@@ -7231,7 +7233,11 @@ static void leds(void)
         if ((proj.rsv[9] >> 6) == 1) mid |= dim;
         if ((proj.rsv[9] >> 6) == 2) dim = mid = 0;
     }
-    if (proj.lights && trk==AUX_BRAIN && (ui.page==P_PLAY2 || ui.page==P_OSC2) && !ui.btn && !ui.ask && !lst.open && !recording()) {
+    if (proj.lights && ear.track && !ui.btn) {
+        dim=(1u<<NKEYS)-1u;
+        mid=0;
+        k=ear.keys;
+    } else if (proj.lights && band_or_harmony() && !ui.btn && !ui.ask && !lst.open && !recording()) {
         dim=mid=0;
         k=ui.keys;
         if (seq.hm.out && seq.hm.out<=8) k |= 1u<<BLACK_K[seq.hm.out-1];
@@ -7268,6 +7274,8 @@ static void leds(void)
         unsigned editing=home.edits;
         dim=upper | editing;
         k=home_current(upper);
+        if (band_or_harmony() && !lst.open && grp_knob(home_instrument()) && ui_engine(home_instrument())!=EG_SLICE)
+            k|=1u<<WHITE_K[15];
         if (live.armed || seq.hm.resolve) k|=1u<<WHITE_K[13];
         if (live.entered || seq.hm.resolve) k|=1u<<WHITE_K[14];
         mid=home.filled & ~choices;
@@ -8140,6 +8148,7 @@ static void autosave(void)
 static __attribute__((noinline)) void input_modes(void)
 {
     input();
+    ear_update();
     if (latch_track && (!latch_available(sel_trk()) || lst.open || ui.ask)) latch_end();
     live_tick();
     if (!on_steps() || (is_aux(sel_trk()) && sel_trk() != AUX_BRAIN)) {
