@@ -21,7 +21,7 @@ static int quick_scope(void)
     int t=sel_trk();
     if (live.armed || lst.open || !home_ready() || ui.lockpg || ui.trickpg || (ui.held_multi && ui.held)) return 0;
     if (ui.page==P_ARRANGE) return ui.keys ? 0 : QE_SCENE;
-    if (!steps_page(ui.page) || mod_sel() || t>=NTRK || pat_none(t)) return 0;
+    if (!on_steps() || mod_sel() || t>=NTRK || pat_none(t)) return 0;
     if (ui.held) return QE_STEP;
     if (ui.keys) return 0;
     return is_drum(t) ? QE_ROW : QE_BAR;
@@ -29,7 +29,7 @@ static int quick_scope(void)
 static int quick_can_paste(int scope)
 {
     return scope && scope==quick_clip.kind &&
-        (scope==QE_SCENE || quick_clip.kit==!!is_drum(sel_trk()));
+        (scope==QE_SCENE || quick_clip.kit==!!sel_drum());
 }
 /* Share boundary checks with DUP, also for the last allocated page. */
 static const char *quick_limit(int scope,int op,int at,int len)
@@ -59,7 +59,7 @@ static unsigned quick_lights(void)
         } else {
             if(action==QE_CLEAR && (ui.keys & (1u<<WHITE_K[4]))) continue;
             int at=step_shown(scope==QE_STEP ? ui.held_first : 0);
-            tpat_t *tp=tpat(sel_trk());
+            tpat_t *tp=sel_tpat();
             if(quick_limit(scope,action,at,tp_len(tp))) continue;
             if(scope==QE_ROW && action!=QE_PASTE) {
                 int i=0;

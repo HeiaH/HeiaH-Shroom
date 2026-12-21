@@ -26,7 +26,7 @@ static void quick_apply(void)
         pats.scene_mod[dest]=c->mod;
         if (op==QE_PASTE) engine_scene(dest,playing()?SCENE_BAR:SCENE_NOW);
     } else {
-        if (t>=NTRK || pat_none(t) || cur_pat(t)!=quick.pt || c->kit!=!!is_drum(t) || !steps_page(ui.page)) goto changed;
+        if (t>=NTRK || pat_none(t) || cur_pat(t)!=quick.pt || c->kit!=!!is_drum(t) || !on_steps()) goto changed;
         int n=quick_size(c->kind);
         tpat_t *tp=tpat(t);
         undo_pat(t,quick.pt,0);
