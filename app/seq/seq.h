@@ -281,6 +281,7 @@ typedef struct {
     volatile uint8_t cue_end;         /* 0 bar, 1 T1 end, 2 beat, 3 two bars, 4 four bars */
     volatile uint8_t song_on;         /* the song decides the scenes */
     volatile uint8_t song_pos, song_rep;
+    volatile uint8_t sb_mute;         /* Song Builder audition only, never persisted */
     volatile uint8_t ppat[NSEQT];     /* each track's pattern (the scene's, or cued per track) */
     volatile uint16_t mute;           /* bit t */
     volatile uint8_t ext, clock, send_notes;   /* clock: SEQ_CLK_* */

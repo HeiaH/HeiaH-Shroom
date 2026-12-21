@@ -821,7 +821,13 @@ int app_expect(const char *what, int *got)
         if (k == NMS)
             return 0;
         *got = host_mst_live[k];
-    } else if (!strcmp(what, "songlen"))            /* the song's slots */
+    } else if (!strcmp(what, "songpreview"))
+        *got = seq.sb_mute;
+    else if (!strncmp(what, "slotbars", 8) && isnum(what + 8))
+        *got = pats.song.slot[(atoi(what + 8) - 1) & (NSONG - 1)].rep;
+    else if (!strncmp(what, "scmute", 6) && isnum(what + 6))
+        *got = pats.scene[(atoi(what + 6) - 1) & (NSCENE - 1)].mute;
+    else if (!strcmp(what, "songlen"))            /* the song's slots */
         *got = pats.song.len;
     else if (!strncmp(what, "slotsc", 6))          /* slotscN: song slot N's scene, both from 1 */
         *got = pats.song.slot[(atoi(what + 6) - 1) & (NSONG - 1)].scene + 1;

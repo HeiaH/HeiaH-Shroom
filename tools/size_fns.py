@@ -46,7 +46,7 @@ UI_FILES = ["app/ui.c", "app/pages.c", "app/throws_view.c", "app/shroom_bass.c",
             "app/shroom_bass_view.c", "app/shroom_drums.c", "app/shroom_edit.c",
             "app/shroom_edit_ops.c", "app/shroom_harmony.c", "app/shroom_harmony_ui.c",
             "app/shroom_harmony_view.c", "app/shroom_home.c", "app/shroom_knobs.c",
-            "app/shroom_nav.c", "app/shroom_rhythm.c", "app/shroom_start.c"]
+            "app/shroom_nav.c", "app/shroom_rhythm.c", "app/shroom_song.c", "app/shroom_start.c"]
 SIZE_FILES = UI_FILES + ["app/project.c", "app/lz.c", "app/samples.c", "app/gfx_loom.c", "app/app.c",
               "app/plat_loom.c", "base/device/panel.c", "base/device/main_fm1.c", "base/device/gfx.c",
               "base/device/storage.c", "base/bsp/chip/ota.c", "base/device/announce.c", "base/device/backup.c",

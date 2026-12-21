@@ -874,6 +874,7 @@ static void build_write(int n,hm_block_t phrase)
         seq.hm.request=HM_PATCH;
     plat_unlock(f);
 }
+#include "shroom_song.c"
 static void do_undo(int redo)
 {
     char t[24];
@@ -882,6 +883,14 @@ static void do_undo(int redo)
         return;
     }
     switch (undo.kind) {
+    case U_SONG_BUILD:
+        if (!sb_stopped()) return;
+        if (redo)
+            for (int i=0;i<SB_COUNT;i++)
+                if (!sb_free(undo.u.sb.id[i])) {say_no("SCENE IN USE",0);return;}
+        sb_swap();
+        s_cat(t,"20 bars");
+        break;
     case U_BUILD: {
         hm_block_t was=proj.local[undo.n];
         build_write(undo.n,undo.u.a.local[0]);
@@ -1088,7 +1097,10 @@ static void play_press(void)
         say("LOOPING", t);
         return;
     }
-    if (ui.page == P_SONG) {
+    if (sb_row() && !pats.song.len) {
+        sb_preview();
+        seq.song_on=0;
+    } else if (ui.page == P_SONG) {
         if (!pats.song.len) {
             say_no("NO SONG", "press a white key");
             return;
@@ -5018,6 +5030,10 @@ static void list_change_do(int32_t e)
         switch (lst.row[lst.sel].id) {
         case A_ENGINE: ui.pick_engine = (uint8_t)eg_step(ui.pick_engine, d); break;
         case A_CLEAR: ui.pick_clear = (uint8_t)clampi(ui.pick_clear % 3u + d, 0, 2); break;
+        case A_SONG_BUILD:
+            sb.part=(uint8_t)(((sb.part+d)%SB_COUNT+SB_COUNT)%SB_COUNT);
+            sb_preview();
+            break;
         case A_HARMONIZE: ui.pick_hz=(ui.pick_hz+d)&3; break;
         case A_MELODY: ui.pick_melody = (uint8_t)(((ui.pick_melody+d)%MELODY_OPTIONS+MELODY_OPTIONS)%MELODY_OPTIONS); break;
         case A_GROOVE: ui.pick_groove = (uint8_t)(((ui.pick_groove+d)%GV_OPTIONS+GV_OPTIONS)%GV_OPTIONS); break;
@@ -6326,6 +6342,7 @@ static void action_run(int a)
         action_run(ui.pick_clear % 3u == 0 ? A_CLEAR_NOTES : ui.pick_clear % 3u == 1 ? A_CLEAR_LOCKS : A_CLEAR_BOTH);
         return;
     case A_RHYTHM: rhythm_make(0); break;
+    case A_SONG_BUILD: sb_build(); break;
     case A_HARMONIZE: hz_offer(sel_trk(),1); break;
     case A_MELODY: case A_GROOVE: groove_copy(a==A_MELODY); break;
     case A_ROTATE: {                             /* (its steps one undo) */
@@ -8117,6 +8134,7 @@ void ui_frame(void)
 #endif
 #endif
     input_modes();
+    sb_tick();
     rh_listen();
     hear_tick();
     sl_tick();

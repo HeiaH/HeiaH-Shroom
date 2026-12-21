@@ -372,7 +372,7 @@ enum { A_CLEAR_NOTES, A_CLEAR_LOCKS, A_CLEAR_BOTH, A_COPY_PAT, A_PASTE_PAT, A_DU
        A_MOD_KIND, A_MOD_TTRK, A_MOD_TPG, A_MOD_TKNOB, A_MOD_TLEARN, A_GO_FX1, A_GO_FX2, A_K1LEVEL, A_KSWTO, A_SLOT_X1, A_SLOT_X2, A_SLOT_X3, A_SLOT_X4,
        A_ME_TGT1, A_ME_SUS1, A_ME_LOOP1, A_ME_TGT2, A_ME_SUS2, A_ME_LOOP2,
        A_SL_ADD, A_SL_REMOVE, A_SL_START, A_SL_SAMPLE, A_MIDI_CH, A_LOOP_LEAD, A_RISE, A_TAIL, A_DEL_BAR, A_CLEAR_STEP,
-       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY, A_HARMONIZE,
+       A_AUDITION, A_METER, A_CLEAR_SOUND, A_GLOW, A_RHYTHM, A_GROOVE, A_MELODY, A_HARMONIZE, A_SONG_BUILD,
 #if FM1B_USB_DRIVE
        A_CARD,                                      /* (LOOM-8 SD: CARD, with USB PORT host) */
 #endif
@@ -397,9 +397,9 @@ static const char *const ACTION_ROWS[] = {
     "RELEASE\0LOOP\0SPLIT SLICE\0MERGE SLICE\0EVEN SLICES\0USE SAMPLE'S SLICES\0MIDI CHANNEL\0LOOP LEAD-IN",
     "RISER\0RISER TAIL\0DELETE BAR\0CLEAR STEP\0AUDITION\0TIME SIGNATURE\0CLEAR SOUND\0KEY GLOW",
 #if FM1B_USB_DRIVE
-    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE\0CARD"
+    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE\0SONG BUILDER\0CARD"
 #else
-    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE"
+    "RHYTHM\0GROOVE\0MELODY\0HARMONIZE\0SONG BUILDER"
 #endif
 };
 _Static_assert(A_RHYTHM == 120 && (NACTIONS + 7) / 8 == sizeof ACTION_ROWS / sizeof *ACTION_ROWS,
@@ -499,7 +499,9 @@ static const char *list_title(void);                /* (below: the list's name, 
 /* the undo: one stage, whatever was changed last (HOME + REC swaps it back, HOME + PLAY swaps again: redo): a
  * pattern with its locks, a track's sound (or T2-T8 at once), the master, the arrangement (song, scenes, weave), or a
  * track's slice points */
-enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD, U_GROOVE };
+enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD, U_GROOVE, U_SONG_BUILD };
+enum { SB_COUNT=5 };
+static struct { uint8_t part, source; } sb;
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -513,6 +515,12 @@ static struct {
                                                       * U_SOUND (nl 1): its sound and them */
         uint8_t master[NMS];
         uint8_t groove[NTRK];
+        struct {
+            song_t song;
+            scene_t scene[SB_COUNT];
+            hm_block_t local[SB_COUNT];
+            uint8_t id[SB_COUNT], mod[SB_COUNT], link[SB_COUNT];
+        } sb;
         struct { song_t song; scene_t scene[NSCENE]; wvpat_t weave[NPATT]; hm_block_t local[NSCENE]; } a;
     } u;
 } undo LOOM_CR;
@@ -3427,6 +3435,8 @@ static const char *page_footer_str(int trk)
             return "SEL connect|HOME back";
         if (k == LK_NOTE || lst.row[lst.sel].off)
             return "HOME back";
+        if (k==LK_PICK && lst.row[lst.sel].id==A_SONG_BUILD)
+            return pats.song.len ? "Song exists|HOME back" : playing() ? "ALGO part|PLAY stop" : "ALGO part|PLAY hear|SEL 20 bars";
         if (k==LK_PICK && lst.row[lst.sel].id==A_HARMONIZE) {
             if (!seq.hm.try_scene) return trk<NTRK && proj.trk[trk].par[TP_BRAIN] ? "Follow off below|HOME back" : "Unavailable|HOME back";
             return seq.hm.request==HM_TRY ? "NEXT BAR|SEL copy|HOME back" : "PLAY hear|SEL copy|HOME back";
@@ -4166,6 +4176,7 @@ static void list_home(int keep)
         if ((i == 0) == (keep == P_SONG)) {
             list_head("song");
             list_act0(A_PLAY_SONG);
+            list_pick(A_SONG_BUILD,ui_label("Intro\0Build\0Drop\0Break\0Climax",sb.part));
             list_pick(A_LOOP_LEAD, loop_lead == 2 ? "2 bars" : loop_lead == 8 ? "8 bars" : "4 bars");
             {                                        /* the slot picked: a riser into it, its tail after (none:
                                                       * "-", the rows in their places) */

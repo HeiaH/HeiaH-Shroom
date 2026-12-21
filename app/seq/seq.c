@@ -420,7 +420,7 @@ uint32_t seq_punch_mask(const seq_t *s, int trk)
     return m;
 }
 
-static int punch_muted(const seq_t *s, int t) { return fx_on(s, t, PX_MUTE); }
+static int punch_muted(const seq_t *s, int t) { return (s->sb_mute >> t & 1u) || fx_on(s, t, PX_MUTE); }
 
 /* the sixteenth of the bar a step of track t falls on (its scale), or -1 between sixteenths */
 static int step_six(const tpat_t *p, int step)
