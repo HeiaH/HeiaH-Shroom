@@ -1,0 +1,7 @@
+target,case,app_B,delta_007_B,free_flash_B,flash_over_8192_B,free_sram_B
+standard,baseline,585644,0,12304,4112,15344
+standard,B,588284,2640,9664,1472,15376
+standard,tie,588304,2660,9644,1452,15376
+card,baseline,676592,0,15564,7372,14840
+card,B,679228,2636,12928,4736,14840
+card,tie,679244,2652,12912,4720,14840

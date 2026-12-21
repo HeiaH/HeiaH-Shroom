@@ -2,12 +2,16 @@
 
 | | |
 |---|---|
-| **Status** | **[Variante B nach L1 gemessen](../harmonize/007-b-057/README.md) · Standard +2.640 B · Entscheidung über 640 B Mehrbedarf offen** |
+| **Status** | **[Variante B mit Loop-Korrektur geprüft](../harmonize/007-loop-057/README.md) · Standard +2.660 B · Entscheidung über 660 B Mehrbedarf offen** |
 | **Von** | Claude, 2026-12-20, nach HeiaHs Entscheidung zur [Roadmap](../SHROOM-050-MASTERPLAN.md) und zum [Speicherplan](../SHROOM-SPEICHER-050.md) |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest und Hörurteil: HeiaH |
 | **Basis** | `shroom-next` @ `9b99b96` (0.4.55 + Korrektur 071cf6f) |
 | **Planungsziel** | 0.4.57 vorbehaltlich der Budgetentscheidung. 0.4.56 enthält L1 ohne 007. |
 | **Priorität** | hoch |
+
+## Zusatzprüfung am 21.12.2026
+
+[07-loop-tie](../harmonize/007-loop-057/README.md) ist im Prüfpatch behoben. Der neue Test scheitert auf B allein und besteht mit der Korrektur. Standard hat dann 9.644 B, m-card 12.912 B frei. Hörurteil und Freigabe offen. Die statische Stackanalyse weist für m-card auf die knappe Marge beim SFZ-Laden und im Interruptstack hin.
 
 ## Nachmessung vom 21.12.2026
 

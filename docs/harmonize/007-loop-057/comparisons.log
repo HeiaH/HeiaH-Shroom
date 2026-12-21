@@ -1,0 +1,93 @@
+== red.log ==
+  ok note 5 1 31 == 76
+  ok trk == 5
+projsave: slot 1 "NEW", 8 % of the slot
+  ok rowval HARMONIZE: "SIMPLE"
+FAIL expect hnotes == 1, got 0
+  ok hroot == 0
+  ok dirty == 0
+  ok wireon == 0
+FAIL expect dirty == 1, got 0
+  ok note 5 1 31 == 76
+projsave: slot 1 "NEW", 8 % of the slot
+FAIL expect hdraft == 49, got 0
+host: 2501 ms simulated, 75 blits, render 0.4% of real time (host CPU), EXPECTATIONS FAILED
+
+== green.log ==
+  ok note 5 1 31 == 76
+  ok trk == 5
+projsave: slot 1 "NEW", 8 % of the slot
+  ok rowval HARMONIZE: "SIMPLE"
+  ok hnotes == 1
+  ok hroot == 0
+  ok dirty == 0
+  ok wireon == 0
+  ok dirty == 1
+  ok note 5 1 31 == 76
+projsave: slot 1 "NEW", 8 % of the slot
+  ok hdraft == 49
+host: 2501 ms simulated, 75 blits, render 0.9% of real time (host CPU)
+
+== details.log ==
+C-2bar-07-loop-tie [0, 0, 0, 0] -> [49, 33, 81, 99]
+C-1bar-07-loop-tie [0, 0, 0, 0] -> [49, 33, 81, 99]
+Am-2bar-07-loop-tie [0, 0, 0, 0] -> [97, 52, 65, 99]
+Am-1bar-07-loop-tie [0, 0, 0, 0] -> [97, 52, 65, 99]
+84 unaffected cases x four styles identical including trace, four cases now assigned to window 1
+448 mono inputs x 4 styles, 16..128 steps, C major and A minor, melody and bass
+ends at or before beat one 96
+tied over beat one 352
+All edge weights agree. Non-crossing inputs unchanged.
+48 quarter-step boundaries, 4 styles: ending one quarter-step before, on and after the downbeat passed
+
+== tie-check.log ==
+tie 378 host checks 0 failed 7475b4c437911c50a88b60914f08361d4ccecf72944e991e74705d16ab3d747e
+
+== changes.log ==
+378 cases 378
+result unchanged 378 / 378 changed 0 of which cancel 0
+state unchanged 336 / 352 changed 16 of which cancel 0
+audio unchanged 336 / 352 changed 16 of which cancel 0
+midi unchanged 358 / 378 changed 20 of which cancel 4
+B vs. B + Loop: same hashes in all cases outside 07-loop-tie
+SHA256 51d884d37235fd306d6d2b46ee26c35eecee44a0ff18831728b75fa05b98530e
+
+== project.log ==
+old-loaded.raw loaded.raw identical 82632 3a161453a379c6442903da9fa22312504a09291a17bc9008f6e993c6a9d3a9b7
+0.4.56 fresh versus first reload, changed bytes 152
+old.raw fresh-b.raw identical 82632 48e00aa4c884ff2c839cce0bfe2dd23bafcc06dac9d6f32a091de1fe18e107b7
+old-loaded.raw fresh-b-reload.raw identical 82632 3a161453a379c6442903da9fa22312504a09291a17bc9008f6e993c6a9d3a9b7
+before.raw cancel.raw identical 82632 48e00aa4c884ff2c839cce0bfe2dd23bafcc06dac9d6f32a091de1fe18e107b7
+new-loaded.raw 56-direct-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 57-direct-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+56-direct-reopen.raw 57-direct-reopen.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 56-after-keys-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+new-loaded.raw 57-after-keys-load.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+56-after-keys-reopen.raw 57-after-keys-reopen.raw identical 82632 00e5e013f2e6d425bfce2457759421f461d6c51d1934dc3cc9ee4a15309d0378
+new-loaded.raw 56-direct-reopen.raw identical 82632 02e67319b0e8ac5537fc2b404e2b17d08f50206fc83f1131ee6b3e2f39b78821
+Direct save versus HOME W1 then save, offset/old/new [(71971, 1, 8)]
+
+== audio.log ==
+host c29000355d5e37a02e49bbce784eb462c77f18ac7aa9fe9da7c1ae497c9f1a35
+host 7d2b8fd8eef7f9e8b5d08f6ebdc0091930d28e8683d5d5a779d3773787a85438
+host 7475b4c437911c50a88b60914f08361d4ccecf72944e991e74705d16ab3d747e
+0 dusty_pad 20 65 65 PCM peak 1364.0
+0 knit_pluck 20 65 65 PCM peak 2240.0
+1 dusty_pad 69 65 65 PCM peak 1517.0
+1 knit_pluck 69 65 65 PCM peak 2050.0
+2 dusty_pad 20 20 20 PCM peak 1169.0
+2 knit_pluck 20 20 20 PCM peak 1879.0
+3 dusty_pad 81 81 20 PCM peak 1332.0
+3 knit_pluck 81 81 20 PCM peak 2268.0
+4 dusty_pad 0 0 99 PCM peak 1120.0
+4 knit_pluck 0 0 99 PCM peak 1712.0
+20 MP3s, 176400 stereo frames each. Same gain within each group. All host results validated.
+
+== player.log ==
+0 [ [ 4, 4, 4, 4 ], 'Läuft · B · Knit Pluck' ]
+1 [ [ 4, 4, 4, 4 ], 'Läuft · B · Knit Pluck' ]
+2 [ [ 4, 4, 4, 4 ], 'Läuft · B · Knit Pluck' ]
+3 [ [ 4, 4, 4, 4 ], 'Läuft · B + Loop · Knit Pluck' ]
+4 [ [ 4, 4, 4, 4 ], 'Läuft · B + Loop · Knit Pluck' ]
+SHROOM-OPEN-057.html null
+OK, 20 tracks, switching, offline bytes, 4 viewport widths

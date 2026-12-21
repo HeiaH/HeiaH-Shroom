@@ -1,0 +1,64 @@
+diff --git a/app/shroom_harmonize.c b/app/shroom_harmonize.c
+index 2b3979b..613d3c4 100644
+--- a/app/shroom_harmonize.c
++++ b/app/shroom_harmonize.c
+@@ -49,8 +49,10 @@ static uint32_t hz_solve(const tpat_t *src, hm_block_t key, int bass, int style)
+         uint16_t w[12]={0};
+         uint8_t peak[12]={0};
+         int total=0, end=left+span;
+-        for (int j=0;j<end;j++) {
+-            const step_t *s=ui_step(src,j);
++        /* Read the last two onsets in the previous cycle as well.
++         * Only gates crossing the downbeat survive the stop test. */
++        for (int j=-2;j<end;j++) {
++            const step_t *s=ui_step(src,j<0?len+j:j);
+             if (!s->note[0]) continue;
+             if (s->note[1] || s->note[2] || s->note[3] || s->cond || s->comp || s->comp2) return 0;
+             int stop=j+(s->len ? (step_len_q(s->len)+3)/4 : 1);
+diff --git a/tests/scenarios/shroom_harmonize_loop.xy b/tests/scenarios/shroom_harmonize_loop.xy
+new file mode 100644
+index 0000000..2975f1b
+--- /dev/null
++++ b/tests/scenarios/shroom_harmonize_loop.xy
+@@ -0,0 +1,41 @@
++# The only note begins two steps before the loop and holds over beat one.
++# It must be heard in the first window without changing the source.
++wait 450
++projnew
++bpm 120
++track 5
++preset 5 glass_bell rayon
++knob 5 brain 0
++pat 5 1 32
++notes 5 1 31 5 96 E5
++expect note 5 1 31 76
++preset 4 dusty_pad knit
++knob 4 vmode poly
++knob 4 brain 0
++tap SEQ
++wait 450
++expect trk 5
++projsave 1
++tap SEL
++row HARMONIZE
++expect rowval HARMONIZE SIMPLE
++tap PLAY
++wait 200
++expect hnotes 1
++expect hroot 0
++expect dirty 0
++tap SEL
++wait 200
++tap PLAY
++wait 300
++expect wireon 0
++expect dirty 1
++expect note 5 1 31 76
++projsave 1
++projnew
++projload 1
++wait 320
++press HOME
++tapkey w1
++release HOME
++expect hdraft 49

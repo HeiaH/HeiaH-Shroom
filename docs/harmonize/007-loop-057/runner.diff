@@ -1,0 +1,41 @@
+--- tests/run_tests.sh
++++ tests/run_all_057.sh
+@@ -27,6 +27,20 @@
+         tail -15 "$OUT/$name.log" | sed 's/^/       /'
+         FAIL=1
+     fi
++
++    case "$name" in
++      cuts|live|synth|braids|drumline|fx|seq|miditime|factory|slew|mixmute|res|sfz|cuts-stress)
++         find build/host/ -maxdepth 1 -type f ! -name dsp_hash.ref -delete;;
++      scenario-*)
++         case "$n" in
++            audition|customslice|usbtracks|export_fixture|export_len|export_slices|export_midi|shroom_arp_stuck|shroom_midi_retrigger) ;;
++            shroom_drumgrid|shroom_drumgridpoly|shroom_pianoroll|shroom_throws|shroom_targets|shroom_matrix|shroom_caps|shroom_kit|shroom_gridplay|shroom_grip)
++              find "$B/scenarios/$n" -type f ! -name '*.png' -delete;;
++            *) find "$B/scenarios/$n" -type f -delete;;
++         esac;;
++      custom-slice-picture|slices-keys|slices-picture|kit-slots|layout-*|*-large)
++         find "$B/scenarios/" -type f -delete;;
++    esac
+ }
+ # the factory samples as WAVs, and a user bank from two of them (one at 16 kHz), as tools/loom_samples.py would
+ # upload it: its image (tests/scenarios/samples.xy and slice.xy load it) and its SysEx frames (upload.xy plays them
+@@ -62,7 +76,7 @@
+     run "$t" sh "tests/host/${t}_test.sh"
+ done
+ # a track's slice points edited while two threads render them, under sanitizers
+-run cuts-stress sh tests/host/cuts_stress.sh
++run cuts-stress env CC="cc -pipe" sh tests/host/cuts_stress.sh
+ grep -q 'SKIPPED' "$OUT/cuts-stress.log" && echo "  skip cuts-stress's ThreadSanitizer half (none here: no race check, see $OUT/cuts-stress.log)"
+ if command -v node >/dev/null 2>&1; then           # the samples page's bank against loom_samples.py's
+     run samples-web node tests/host/samples_web.mjs "$PY"
+@@ -114,6 +128,8 @@
+     run emu sh -c "sh build.sh --web >/dev/null && node tests/host/emu_test.mjs $B/emu/app.wasm"
+     # fm1-base's page with LOOM-8's bits, its worklet with the part resample (in time at 48 kHz)
+     run emu-page node tests/host/emu_page_test.mjs $B/emu
++    run convert-web-webassembly node tests/host/convert_web.mjs "$PY"
++    run presets-web-post node tests/host/presets_web.mjs "$PY"
+ else
+     echo "  skip emu (no emcc or node)"
+ fi

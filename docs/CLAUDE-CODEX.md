@@ -1,5 +1,14 @@
 # SHROOM Next · Übergabe an Claude
 
+## 007 · B mit Korrektur für den Loopanfang · 21.12.2026
+
+[Zusatzpatch, Tests und Stackanalyse](harmonize/007-loop-057/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · Nur Messstand. Die aktive Firmware und die Installer bleiben unverändert.
+
+- B allein braucht auf Standard 2.640 B. Die Korrektur für über die Eins gebundene Auftakte braucht weitere 20 B. Zusammen 2.660 B, 9.644 B frei, 1.452 B über Reserve. Auf m-card zusammen 2.652 B, 12.912 B frei.
+- Alle 304 Testgruppen, 378 Host-Prüfungen und 1.603 DSP-Vergleiche bestanden. Nur die vier Fälle zu 07-loop-tie liefern geänderte Ergebnisse. Pad und Pluck sind zum Vergleich vorbereitet, das Hörurteil ist offen.
+- Der längste HARMONIZE-Pfad liegt bei 5.024 B auf Standard und 5.872 B auf m-card. Der Hauptstack beim SFZ-Laden und der Interruptstack liegen auf m-card unter der empfohlenen Sicherheitsmarge. Tatsächliche Stackmarken am FM-1 fehlen. Die Prüfung der RAM-Sektion und des indirekten Synth-Aufrufs ist im Bericht reproduzierbar.
+- HeiaH entscheidet über das 007-Budget einschließlich Loop-Korrektur. Keine Vergabe von 0.4.57. Vor dem Song Builder die Zeigertabellen auf beiden Zielen neu messen. Bassprüfung getrennt, 008 weiter gesperrt.
+
 ## 007 · HARMONIZE B nach L1 gemessen · 21.12.2026
 
 [Prüfpatch, vier Builds und Hosttests](harmonize/007-b-057/README.md) · [Auftrag 007](auftraege/007-harmonize.md) · 0.4.57 ist eine Messkennung und weiter frei. Letzter privater Gerätebuild bleibt 0.4.56.
