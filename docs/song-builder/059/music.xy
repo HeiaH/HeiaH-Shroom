@@ -1,0 +1,87 @@
+wait 450
+projnew
+bpm 120
+track 2
+preset 2 round_sub knit
+knob 2 brain 0
+pat 2 1 64
+notes 2 1 1 13 105 C2
+notes 2 1 17 13 105 A1
+notes 2 1 33 13 105 F1
+notes 2 1 49 13 105 G1
+preset 4 dusty_pad knit
+knob 4 vmode poly
+knob 4 brain 0
+notes 9 1 1 1 90 69 72 76
+tap SEQ
+wait 600
+projsave 1
+expect dirty 0
+tap SEL
+row HARMONIZE
+expect rowval HARMONIZE SIMPLE
+turn ALGO 1
+turn ALGO 1
+expect rowval HARMONIZE TURN
+wait 600
+tap PLAY
+wait 140
+expect playing 1
+expect hmode 1
+expect hnotes 1
+expect hroot 0
+expect hshape 2
+expect dirty 0
+wait 2000
+expect hroot 9
+expect hshape 3
+wait 2000
+expect hroot 2
+expect hshape 3
+turn ALGO 1
+wait 200
+expect hroot 2
+wait 1800
+expect hroot 7
+expect hshape 10
+tap SEL
+wait 300
+tap PLAY
+wait 550
+tap HOME
+expect page Arrange
+tap SEL
+row SONG BUILDER
+tap SEL
+expect songlen 5
+projsave 1
+projnew
+projload 1
+wait 650
+tap HOME
+tap SEL
+row PLAY SONG
+tap SEL
+wait 240
+expect scene 2
+expect hnotes 1
+expect hroot 0
+expect hshape 10
+wait 8000
+expect scene 3
+expect hroot 0
+expect hnotes 1
+wait 8000
+expect scene 4
+expect hroot 0
+expect hnotes 1
+wait 8000
+expect scene 5
+expect hroot 0
+expect hnotes 1
+wait 8000
+expect scene 6
+expect hroot 0
+expect hnotes 1
+wait 8000
+expect playing 0

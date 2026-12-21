@@ -1,5 +1,15 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.59 Standard · Song Builder · 21.12.2026
+
+[Bedienweg, Bilder und Nachbau](song-builder/059/README.md) · [Messdaten](song-builder/059/memory.csv) · [Hostlauf](song-builder/059/suite.log) · [Paket-Hashes](song-builder/059/SHA256SUMS)
+
+- Privater Standard-Build aus `ab56378`, `FM-1_10000459`, Build-ID `BC5A60ED`. Der Builder kostet 2.028 B Flash und 32 B SRAM gegenüber 0.4.58. Die Kontrolle auf `48dab0f` mit der neuen Versionsnummer ergibt 2.032 B Differenz. Frei bleiben 8.672 B Flash und 13.392 B SRAM. Über den beiden Planungsreserven bleiben 480 B und 5.200 B.
+- **Arrange oder Song → SEL → SONG BUILDER**. ALGO wählt den Teil. PLAY hört vor, HOME verlässt die Vorschau. Im Stopp setzt SEL fünf freie Scenes in eine leere Songliste. HOME + REC und HOME + PLAY tauschen die gesamte Anlage im Stopp. Der originale Loop bleibt erhalten. Die fünf Teile teilen seine Patterns. Climax wiederholt den Drop. Teilnamen sind vorübergehend.
+- **Prüfung** · 304 reguläre Gruppen einschließlich 243 Szenarien, dazu zwei weitere Webtests. Alle grün. Die 1.603 DSP-Vergleiche stimmen mit der Referenz überein. Wegen des Platzlimits lief die Suite in Teilen mit separat gebauten Host- und WASM-Dateien. Die [Liste](song-builder/059/suite.log) macht den Umfang für einen Abgleich mit den 294 von 0.4.58 sichtbar.
+- **Für Claude** bitte Vorschau bei aktivem MIDI und Band, den Übergang in ein anderes Menü, eigene Kits, Undo nach dem Songende und die gemeinsame Nutzung von Patterns prüfen. Der [Entwurf in #27](https://github.com/HeiaH/HeiaH-Shroom/pull/27) nutzt fünf feste Nummern. Der Build sucht stattdessen fünf freie Ziele und schützt auch vorhandene MOD-, Band- und lokale Harmony-Zuordnungen.
+- Tests am Gerät stehen aus. Die Kaltstart- und USB-Prüfung aus dem Review unten bleibt offen. Kein neuer m-card-Build. 008 bleibt blockiert. Vor dem Ausbau von Live die verbleibenden 480 B Flash neu bewerten. Der öffentliche Installer und der veröffentlichte Kurs bleiben unverändert.
+
 ## 0.4.58 Standard · Zeigertabellen · 21.12.2026
 
 [Messbericht und Nachbau](harmonize/l1/pointers-058/README.md) · [acht Messungen](harmonize/l1/pointers-058/memory.csv) · [Prüfsummen](harmonize/l1/pointers-058/downloads.sha256) · [Roadmap](SHROOM-050-MASTERPLAN.md)

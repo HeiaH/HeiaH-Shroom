@@ -1,0 +1,25 @@
+wait 380
+projnew
+track 2
+preset 2 acid_line
+tap EDIT
+turn PRESET -1
+expect bassopen 1
+expect role 0
+turn K1 1
+expect role 1
+tap SEL
+expect trackrole 1
+notes 2 1 1 8 100 C3
+notes 5 1 1 8 100 E4
+tap HOME
+expect page Arrange
+tap SEL
+row SONG BUILDER
+tap SEL
+expect songlen 5
+expect scmute2 80
+expect scmute3 0
+expect scmute4 0
+expect scmute5 65
+expect scmute6 0

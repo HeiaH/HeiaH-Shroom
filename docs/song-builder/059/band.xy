@@ -1,0 +1,70 @@
+# Link the first two scenes to a major and a minor move.
+wait 380
+projnew
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+expect page Harmony
+turn K4 -1
+tapkey w8
+tapkey b9
+tapkey b9
+turn PRESET -1
+turn PRESET -1
+turn PRESET -1
+tapkey w8
+expect hslots 2
+tapkey w0
+turn SELECT -1
+expect page Band
+expect hlink 0
+expect hbtrack 0
+expect hvoice 0
+turn K1 1
+expect hbtrack 2
+turn K2 1
+turn K2 1
+turn K2 1
+expect hvoice 3
+turn K4 1
+expect hlink 1
+wait 1400
+tapkey w15
+wait 80
+expect hbass 38
+expect hnotes 1
+wait 1080
+expect hbass 0
+turn K3 1
+expect scene 1
+expect hlink 0
+turn K4 1
+turn K4 1
+expect hlink 2
+tap HOME
+expect page Arrange
+notes 3 1 1 10 101 C4
+tap SEL
+row SONG BUILDER
+tap SEL
+expect slotsc1 3
+expect slotsc5 7
+expect songlen 5
+projsave 1
+projnew
+projload 1
+wait 400
+press HOME
+tap SEL
+release HOME
+turn SELECT -1
+turn SELECT -1
+expect page Band
+expect hlink 1
+turn K3 1
+expect hlink 2
+turn K3 1
+expect hlink 1
+turn K3 4
+expect hlink 1

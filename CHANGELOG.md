@@ -7,6 +7,25 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.59 · Song Builder · BC5A60ED
+
+[Quellstand ab56378 und Messung](docs/song-builder/059/README.md) · Standard `FM-1_10000459` · privater Testbuild, am Gerät offen. Kein m-card-Build.
+
+- Aus einer Scene fünf Songteile mit jeweils vier Takten bauen. Die Vorschau schaltet Rollen und Kit-Sounds im laufenden Loop stumm. SEL legt im Stopp fünf freie Scenes mit gemeinsamen Patterns an. Undo und Redo umfassen den gesamten Vorgang.
+- Freier Flash / freier SRAM in Byte auf Standard 10.700 / 13.424 → 8.672 / 13.392.
+
+## 0.4.58 · Zeigertabellen · 732A4B6F
+
+[Quellstand 55495f5](docs/harmonize/l1/pointers-058/README.md) · Standard `FM-1_10000458` · privater Testbuild, Hardwarestatus siehe Übergabe. Ausgewählte Tabellen werden beim Start im SRAM aufgebaut. Standard 9.644 / 15.376 → 10.700 / 13.424. m-card nur vermessen.
+
+## 0.4.57 · HARMONIZE B · 2B956E86
+
+[Quellstand 2426875](docs/harmonize/007-loop-057/release-standard/README.md) · Standard `FM-1_10000457` · privater Testbuild, Hörtest laut Register offen. Akkordvorschläge aus einer Spur und Korrektur übergebundener Auftakte. Standard 12.300 / 15.344 → 9.644 / 15.376. Keine m-card-Ausgabe.
+
+## 0.4.56 · Namenstabellen L1 · 79E3EE3B
+
+[Quellstand ed061f0](docs/harmonize/l1/release-056/README.md) · Standard `FM-1_10000456` · m-card `FM-1_16000456` · private Testbuilds, Hardwaretest laut Register offen. Kompakte Namenstabellen sparen gegenüber der jeweiligen Messbasis 1.080 B Flash. Standard 11.220 / 15.344 → 12.300 / 15.344, m-card 14.484 / 14.840 → 15.564 / 14.840.
+
 ## 0.4.55 · Melodie-Builder · 724FF50C
 
 [Quellstand 3619152](https://github.com/HeiaH/HeiaH-Shroom/commit/36191520437d96036cc67a9915e76d95f38b4be5) · Standard `FM-1_10000455` · m-card `FM-1_16000455`. Privater Testbuild. Gerätetest beider Varianten offen.

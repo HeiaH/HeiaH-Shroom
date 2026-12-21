@@ -1,0 +1,334 @@
+### flash
+test_closed_selection (__main__.NamePointers.test_closed_selection) ... ok
+test_early_and_interrupt_paths (__main__.NamePointers.test_early_and_interrupt_paths) ... ok
+test_nested_knobs_only_in_synth (__main__.NamePointers.test_nested_knobs_only_in_synth) ... ok
+test_only_section_changes (__main__.NamePointers.test_only_section_changes) ... ok
+test_action_labels (__main__.UiText.test_action_labels) ... ok
+test_alignment_and_budget (__main__.UiText.test_alignment_and_budget) ... ok
+test_menu_tables_only_use_remaining_space (__main__.UiText.test_menu_tables_only_use_remaining_space) ... ok
+test_non_ui_and_irq (__main__.UiText.test_non_ui_and_irq) ... ok
+test_round_trip (__main__.UiText.test_round_trip) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK
+
+### dsp
+dsp_hash: 1603 cases, all the same
+
+### check
+standard (comparison to loom-0.4.58.fwsc)
+base resources identical
+ramtext 8215 15628 0xff34
+data 6895 16208 0xc3c6
+boot pack tests passed
+safe resources identical
+ramtext 8215 15628 0x58ad
+data 6923 16208 0xe80d
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+
+### pack
+FM-1_10000459 pkg 723220 a081eb0a35ebd2030151d03ba22367072f4ba32fb70ea02fd2c780b1882a213b
+FM-1_10000459 res 88896 9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908
+
+### bundle
+shroom package, resources, bootloader and factory sounds OK
+Embedded emulator OK
+
+### browser
+Install SHROOM Next 0.4.59 [
+  '日本語\n' +
+    'Install SHROOM Next 0.4.59\n' +
+    '\n' +
+    'FM-1 · Standard · LOOM-8 fork · Preview. Back up your projects before installing.\n' +
+    '\n' +
+    'Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.\n' +
+    '\n' +
+    'Do not unplug ',
+  'function',
+  false
+]
+SHROOM Next SHROOM Next in the browser canvas count 1
+
+### builder
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+  ok rowval SONG BUILDER: "Intro"
+  ok playing == 1
+  ok drumhits == 0
+  ok drumhits == 1
+  ok songpreview == 82
+  ok kitpreview == 3
+  ok mute == 0
+  ok scmute1 == 0
+  ok songpreview == 2
+  ok kitpreview == 1
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok songpreview == 67
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok songpreview == 82
+  ok kitpreview == 3
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok playing == 1
+  ok songlen == 0
+  ok dirty == 0
+  ok songlen == 5
+  ok dirty == 1
+  ok used == 63
+  ok page "Song"
+  ok slotsc1 == 2
+  ok slotsc2 == 3
+  ok slotsc3 == 4
+  ok slotsc4 == 5
+  ok slotsc5 == 6
+  ok slotbars1 == 4
+  ok slotbars5 == 4
+  ok scmute1 == 0
+  ok scmute2 == 82
+  ok scmute3 == 2
+  ok scmute4 == 0
+  ok scmute5 == 67
+  ok scmute6 == 0
+  ok spat2.2 == 1
+  ok spat6.2 == 1
+  ok playing == 1
+  ok scene == 2
+  ok mute == 82
+  ok kmute == 3
+  ok drumhits == 2
+  ok scene == 3
+  ok mute == 2
+  ok kmute == 1
+  ok scene == 4
+  ok mute == 0
+  ok scene == 5
+  ok mute == 67
+  ok kmute == 0
+  ok scene == 6
+  ok mute == 0
+  ok playing == 0
+  ok songlen == 0
+  ok used == 1
+  ok scene == 1
+  ok mute == 0
+  ok songlen == 5
+  ok used == 63
+  ok scmute2 == 82
+  ok scmute6 == 0
+projsave: slot 1 "NEW", 9 % of the slot
+  ok songlen == 5
+  ok used == 63
+  ok scmute2 == 82
+  ok scmute6 == 0
+  ok songlen == 5
+  ok used == 63
+  ok dirty == 0
+host: 44479 ms simulated, 595 blits, render 1.0% of real time (host CPU)
+
+### big
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+  ok rowval SONG BUILDER: "Intro"
+  ok playing == 1
+  ok drumhits == 0
+  ok drumhits == 1
+  ok songpreview == 82
+  ok kitpreview == 3
+  ok mute == 0
+  ok scmute1 == 0
+  ok songpreview == 2
+  ok kitpreview == 1
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok songpreview == 67
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok songpreview == 82
+  ok kitpreview == 3
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok playing == 1
+  ok songlen == 0
+  ok dirty == 0
+  ok songlen == 5
+  ok dirty == 1
+  ok used == 63
+  ok page "Song"
+  ok slotsc1 == 2
+  ok slotsc2 == 3
+  ok slotsc3 == 4
+  ok slotsc4 == 5
+  ok slotsc5 == 6
+  ok slotbars1 == 4
+  ok slotbars5 == 4
+  ok scmute1 == 0
+  ok scmute2 == 82
+  ok scmute3 == 2
+  ok scmute4 == 0
+  ok scmute5 == 67
+  ok scmute6 == 0
+  ok spat2.2 == 1
+  ok spat6.2 == 1
+  ok playing == 1
+  ok scene == 2
+  ok mute == 82
+  ok kmute == 3
+  ok drumhits == 2
+  ok scene == 3
+  ok mute == 2
+  ok kmute == 1
+  ok scene == 4
+  ok mute == 0
+  ok scene == 5
+  ok mute == 67
+  ok kmute == 0
+  ok scene == 6
+  ok mute == 0
+  ok playing == 0
+  ok songlen == 0
+  ok used == 1
+  ok scene == 1
+  ok mute == 0
+  ok songlen == 5
+  ok used == 63
+  ok scmute2 == 82
+  ok scmute6 == 0
+projsave: slot 1 "NEW", 9 % of the slot
+  ok songlen == 5
+  ok used == 63
+  ok scmute2 == 82
+  ok scmute6 == 0
+  ok songlen == 5
+  ok used == 63
+  ok dirty == 0
+host: 45119 ms simulated, 605 blits, render 1.0% of real time (host CPU)
+
+### guard
+said!: Arrange list. song. SONG BUILDER Intro, 7 of 18
+said: ALGO: part. PLAY: hear. SEL: 20 bars.
+said!: NO NOTES choose a loop
+  ok said "NO NOTES"
+  ok songlen == 0
+  ok used == 1
+said!: Play
+  ok songpreview == 0
+  ok kitpreview == 0
+  ok drumhits == 1
+said!: STOP FIRST PLAY off / REC off
+  ok said "STOP FIRST"
+  ok songlen == 0
+  ok used == 3
+said!: Stop
+said!: 20 BARS PLAY song
+  ok songlen == 5
+  ok slotsc1 == 4
+  ok slotsc5 == 8
+  ok smod3 == 2
+  ok smod4 == 3
+  ok smod8 == 3
+  ok scmute4 == 2
+  ok scmute8 == 2
+  ok spat2.2 == 2
+said!: UNDO 20 bars
+  ok songlen == 0
+  ok used == 3
+  ok smod3 == 2
+  ok smod4 == 0
+  ok scmute4 == 0
+projsave: slot 1 "NEW", 8 % of the slot
+said!: NEED 5 SCENES no space
+  ok said "NEED 5 SCENES"
+  ok songlen == 0
+  ok used == 268435455
+  ok spat28.2 == 2
+  ok dirty == 0
+host: 2954 ms simulated, 83 blits, render 0.4% of real time (host CPU)
+
+### music
+projsave: slot 1 "NEW", 8 % of the slot
+  ok dirty == 0
+  ok rowval HARMONIZE: "SIMPLE"
+  ok rowval HARMONIZE: "TURN"
+  ok playing == 1
+  ok hmode == 1
+  ok hnotes == 1
+  ok hroot == 0
+  ok hshape == 2
+  ok dirty == 0
+  ok hroot == 9
+  ok hshape == 3
+  ok hroot == 2
+  ok hshape == 3
+  ok hroot == 2
+  ok hroot == 7
+  ok hshape == 10
+  ok page "Arrange"
+  ok songlen == 5
+projsave: slot 1 "NEW", 9 % of the slot
+  ok scene == 2
+  ok hnotes == 1
+  ok hroot == 0
+  ok hshape == 10
+  ok scene == 3
+  ok hroot == 0
+  ok hnotes == 1
+  ok scene == 4
+  ok hroot == 0
+  ok hnotes == 1
+  ok scene == 5
+  ok hroot == 0
+  ok hnotes == 1
+  ok scene == 6
+  ok hroot == 0
+  ok hnotes == 1
+  ok playing == 0
+host: 50897 ms simulated, 772 blits, render 1.5% of real time (host CPU)
+
+### roles
+ok bassopen == 1
+  ok role == 0
+  ok role == 1
+  ok trackrole == 1
+  ok page "Arrange"
+  ok songlen == 5
+  ok scmute2 == 80
+  ok scmute3 == 0
+  ok scmute4 == 0
+  ok scmute5 == 65
+  ok scmute6 == 0
+host: 1022 ms simulated, 58 blits, render 0.4% of real time (host CPU)
+
+### band
+ok page "Harmony"
+  ok hslots == 2
+  ok page "Band"
+  ok hlink == 0
+  ok hbtrack == 0
+  ok hvoice == 0
+  ok hbtrack == 2
+  ok hvoice == 3
+  ok hlink == 1
+  ok hbass == 38
+  ok hnotes == 1
+  ok hbass == 0
+  ok scene == 1
+  ok hlink == 0
+  ok hlink == 2
+  ok page "Arrange"
+  ok slotsc1 == 3
+  ok slotsc5 == 7
+  ok songlen == 5
+projsave: slot 1 "NEW", 8 % of the slot
+  ok page "Band"
+  ok hlink == 1
+  ok hlink == 2
+  ok hlink == 1
+  ok hlink == 1
+host: 6129 ms simulated, 141 blits, render 1.6% of real time (host CPU)
