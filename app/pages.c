@@ -733,6 +733,8 @@ static int32_t page_text(int x,int y,const char *s,unsigned style)
     case TX_FXS: f=&LFONT_XS; break;
     case TX_FS: f=&LFONT_S; break;
     case TX_FB: f=&LFONT_B; break;
+    /* TX_HINT and TX_TWO_ROWS follow the display setting, even while
+     * the footer or Steps temporarily selects the small drawing font. */
     case TX_HINT: f=large_on ? &LFONT_XS : &FONT_S; break;
     default: f=&LFONT_L;
     }
@@ -8617,20 +8619,14 @@ static void draw_step_pool(void)
         return;
     num_s((uint32_t)pat + 1u, s_cat(t, "POOL P"));
     picker_title(t);
-    e = s_cat(t, "notes: ");
-    if (!pool)
-        e = s_cat(e, "all");
-    else {
-        int any = 0;
-        for (int i = 0; i < 12; i++)
-            if (pool >> i & 1u) {
-                if (any)
-                    e = s_chr(e, ' ');
-                e = note_name(60 + i, e);
-                any = 1;
-            }
-    }
-    page_fit(12, 24, t, 216, TX_S | INK_TEXT);
+    /* Pool entries are pitch classes. A repeated octave number would
+     * push the last pitches off-screen when all twelve are selected. */
+    e=t;
+    if (!pool) s_cat(t,"notes: all");
+    for (int i=0;i<12;i++)
+        if (pool >> i & 1u)
+            e=s_cat(e==t ? e : s_chr(e,' '), NOTE_NAME[i]);
+    page_fit(12, 24, t, 216, TX_FXS | INK_TEXT);
     picker_keys(trk, 0, pool);
     main_blit();
 }

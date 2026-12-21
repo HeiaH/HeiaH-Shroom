@@ -46,7 +46,8 @@ static void live_audio(int reset)
         for (int i=0; i<24; ++i)
             if ((live.native>>i)&1u) seq.punch_keys &= ~(1u<<punch_of_key(i));
     }
-    int refresh=live.dirty==2;
+    int refresh=live.refresh;
+    live.refresh=0;
     live.dirty=live.applied=0;
     for (int i=0; i<LIVE_TENSION; ++i) {
         if (i>=2 && i<10) continue;
@@ -124,6 +125,16 @@ static void live_tick(void)
         if (!playing() || left<=0) left=live.back=0;
         for (int i=0; i<4; ++i) live.level[i]=live.from[i]*left/beat;
     }
+    /* A deleted target must not keep the shortcut layer locked. Never
+     * cancel a newer cue selected in Arrange or reset its macro levels. */
+    if (live.armed) {
+        uint32_t f=plat_lock();
+        if (seq.cue!=live.target || !pats.scene[live.target].used) {
+            if (seq.cue==live.target) seq.cue=0xff;
+            live.armed=0;
+        }
+        plat_unlock(f);
+    }
     live.entered=live.keys || live.armed || live.back || seq.hm.resolve ||
                  live.level[0] || live.level[1] || live.level[2] || live.level[3];
     if (active || live.entered) {
@@ -153,7 +164,7 @@ static void live_tick(void)
     }
     if (changed || weave!=live.weave) {
         live.weave=(uint8_t)weave;
-        if (!live.dirty) live.dirty=1;
+        live.dirty=1;
     }
     if (landed) live.done=0;
     live.writing=0;
