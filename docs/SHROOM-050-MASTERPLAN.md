@@ -1,6 +1,6 @@
 # SHROOM NEXT · Roadmap bis 0.5.0
 
-**Testbuild 0.4.61 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
+**Testbuild 0.4.62 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
 
 **Ziel** ist ein Song aus einer eigenen Idee. Wer mit Beat, Bass, Melodie oder Akkorden beginnt, kann die anderen Stimmen dazu ausprobieren, einen Loop ausarbeiten und daraus ein Stück live spielen. Eine Person am FM-1 soll Wege an Licht, Position und Symbol erkennen, eine Variante gefahrlos hören und anschließend zu ihrem Instrument zurückfinden.
 
@@ -14,7 +14,7 @@
 
 ## Reihenfolge für Codex und Claude
 
-**0.4.61 liegt als privater Standard-Testbuild vor.** [Live-Aufbau und DROP](live/061/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.62.
+**0.4.62 liegt als privater Standard-Testbuild vor.** [Speichergewinn ohne zusätzliches RAM](flash/062/README.md). Der aktuelle Build enthält auch [Live-Aufbau und DROP](live/061/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.63.
 
 | Ziel | Arbeit | Woran wir das Ergebnis erkennen |
 |---|---|---|
@@ -28,17 +28,17 @@
 | 0.4.59 | [Song Builder](song-builder/059/README.md) | [20 Takte](SHROOM-050-SONG.md) ab dem eigenen Loop mit Vorschau und Undo. Intro, Build, Drop, Break und Climax. Drop und Climax nutzen beide den vollen Loop. Individuelle Fills und Outro sind offen. |
 | 0.4.60 | [Speicher und Song Builder](flash/060/README.md) | 1.664 B mehr Flash nach beiden Korrekturen. Die Vorschau bleibt bei STOP FIRST offen. Eine spielbare Band-Verknüpfung genügt auch bei leeren Patterns. |
 | 0.4.61 | [Live-Aufbau und DROP](live/061/README.md) | Makros über Seiten hinweg, Szenenwechsel zur nächsten Eins oder im Zwei- und Viertaktraster. HOME + W14 bricht ab, HOME + W15 fährt die Makros zurück. |
-| 0.4.61 am Gerät | [Live spielen](SHROOM-050-LIVE.md) | Kaltstart, Speichern und Neustart, externe Clock, ausklingende Pads und erste Bassnote auf der Eins beim DROP. Vor neuen UI-Funktionen mit dem FM-1 prüfen. |
-| 0.4.62 | Speicher | Flash ohne Funktionsverlust und ohne zusätzlichen RAM gewinnen. Ziel rund 2.500 B. Näheres zum Budget unten. |
+| 0.4.61 und 0.4.62 am Gerät | [Live spielen](SHROOM-050-LIVE.md) | Kaltstart, Speichern und Neustart, externe Clock, ausklingende Pads und erste Bassnote auf der Eins beim DROP. Vor neuen UI-Funktionen mit dem FM-1 prüfen. |
+| 0.4.62 | [Speicher](flash/062/README.md) | 2.724 B Flash gewonnen, davon 2.716 B durch die Änderungen. SRAM unverändert. Hostvergleich abgeschlossen, Gerätetest offen. |
 | 0.4.63 | Orientierung | HOME, Rückweg und Shortcuts auch aus Listen prüfen. Beim Wechsel vom Filter zu Harmony und Band bleibt das gewählte Instrument erkennbar und spielbar. |
-| 0.4.64 | Visuelle Identität | K1–K4 in Blau, Grün, Gelb und Orange. Eindeutige Symbole, verfügbare, aktive und vorgemerkte Ziele über Licht unterscheiden. Beide Schriftgrößen prüfen. Themes nur im gemessenen Budget. |
+| 0.4.64 | Visuelle Identität | K1–K4 in Blau, Grün, Gelb und Orange. Eindeutige Symbole, verfügbare, aktive und vorgemerkte Ziele über Licht unterscheiden. Die [Kürzung im Random-Pool](flash/062/dense.log) in beiden Schriftgrößen lösen. Themes nur im gemessenen Budget. |
 | 0.4.65 | 20 Minuten am FM-1 | Eine mit SHROOM unvertraute Person baut ohne Handbuch und Hilfe einen Beat mit Bass, Akkord und Melodie, spielt einen Übergang und speichert. Zeit, Fehlgriffe und Hänger beobachten, Bedienung korrigieren, mit einer weiteren Person wiederholen. |
 | 0.4.66 | Anleitung und Einstieg | Handbuch, Mindmap, Songkurs, Emulator und Chrome-Installer mit den tatsächlichen Wegen der Firmware abgleichen. |
 | 0.5.0 | Freigabe | Ohne Hilfe zum gespeicherten und neu geladenen Song. Langzeittest, Altprojekte, beide Gerätevarianten und Update prüfen. Veröffentlichung nach Freigabe von HeiaH. |
 
 ## Speicherziel vor der neuen Oberfläche
 
-Vorschlag für 0.4.63 und 0.4.64 zusammen, noch keine Messung. Je 8.192 B Flash und SRAM bleiben als Reserve. Auf Basis von 0.4.61 fehlen für den vollen Ansatz 2.484 B Flash. 0.4.62 darf dafür weder RAM noch Stack-Spielraum verbrauchen. Bei Unterschreitung die Gestaltung priorisieren und das Restbudget ausweisen.
+Planwerte für 0.4.63 und 0.4.64 zusammen. 0.4.62 erreicht das Ziel. Bei je 8.192 B Reserve bleiben 3.312 B Flash und 2.928 B SRAM für Änderungen. Nach dem vollständigen Plan wären es noch 240 B und 2.416 B. Vor jeder Integration den tatsächlichen Verbrauch messen.
 
 | Zweck | Flash in B | SRAM in B |
 |---|---:|---:|
@@ -56,7 +56,7 @@ Live-Feinschliff mit festem Spiel- und Aufnahmeziel, automatischer Rampe, Songü
 
 - Vorhören verändert keine Projektdaten. Der FM-1 unterscheidet Vorschau, vorgemerkten Wechsel, übernommene und gespeicherte Fassung sichtbar. Musikalische Zeit in Takten anzeigen.
 - Bei jeder Änderung die relevanten Wege in der [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und im [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) mitprüfen. Neue Vorschläge aus dem [Songweg](https://github.com/HeiaH/HeiaH-Shroom/pull/27) sind erst nach Umsetzung Gerätegriffe.
-- [0.4.61](live/061/memory.csv) hat auf Standard 8.780 B Flash und 11.120 B SRAM frei. Über den beiden Planungsreserven von je 8 KiB liegen 588 B Flash und 2.928 B SRAM. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
+- [0.4.62](flash/062/memory.csv) hat auf Standard 11.504 B Flash und 11.120 B SRAM frei. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
 - Codex dokumentiert Quellen, Tests und Messwerte in der gemeinsamen Übergabe. Claude prüft sie unabhängig. Testergebnisse am Host und Messungen am Gerät getrennt benennen. Reproduzierbare Datenverluste, Hänger und Audioaussetzer haben Vorrang.
 
 ---

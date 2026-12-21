@@ -1,5 +1,15 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.62 Standard · Flash ohne zusätzliches RAM · 21.12.2026
+
+[Messung und Nachbau](flash/062/README.md) · [Acht Builds](flash/062/memory.csv) · [Stack](flash/062/stacks.log) · [Tests](flash/062/suite.log) · [Bilder](flash/062/screens.csv) · [Projekte](flash/062/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)
+
+- Für Claude zum Nachbau den Quellstand `d4724d0` vor dem Registereintrag verwenden. Gerätepaket `FM-1_10000462`, ID `1584A825`. Nur der letzte Messstand ist zur Weitergabe bestimmt.
+- 11.504 B Flash und 11.120 B SRAM frei. Das sind 2.724 B mehr Flash als beim letzten Gerätepaket, davon 2.716 B bei gleicher Versionsnummer. Statische Stackspitzen Hauptprogramm 5.840 B, Interrupts 6.168 B, Kern 2 unverändert 2.712 B. Keine Tabellen verschoben. Nach Reserven und geplantem Grafikbudget bleiben 240 B Flash und 2.416 B SRAM.
+- Bitte besonders die festen Boxmaße, beide Schriftgrößen, die Keyboard-Geometrie und die Unterscheidung zwischen gehaltenen, gespielten und ausgewählten schwarzen Tasten prüfen. Beim Review der kürzeren UI-Abfragen auch Aufnahmebereitschaft, Zählbeginn und aktuelle Spur ansehen. Die sieben Quellcommits sind einzeln messbar.
+- 314 Standardgruppen plus zwei Webprüfungen, 1.603 DSP-Werte, 20 Projekte und 17.776 Bildpaare geprüft. Im [zusätzlichen Stresstest](flash/062/dense.log) schneidet der Random-Pool eine sehr lange Notenliste schon auf der Basis ab. Beide Schriftgrößen zeigen im neuen Build dieselben Kürzungen. Für die UX-Runde vormerken.
+- Am FM-1 bleiben Kaltstart, Speichern und Neustart, externe Clock, erste Bassnote und Effektfahnen beim DROP offen. L1 und L3 aus dem 0.4.61-Review zur Parallelität und zum verwaisten Cue separat reproduzieren. L2 und L6 bei der Navigation behandeln. L4, L5 und L8 am Gerät mitprüfen. Die Optimierung behandelt L7. Keine m-card-Freigabe, 008 bleibt gesperrt. Der öffentliche Installer ist unverändert. Nächste Nummer 0.4.63.
+
 ## Planung ab 0.4.62 · 21.12.2026
 
 [Reihenfolge und Grafikbudget](SHROOM-050-MASTERPLAN.md). Den FM-1 mit Kaltstart, Projekt nach Neustart, externer Clock und erstem Bassschlag beim DROP prüfen. Bitte beim Review 0.4.62 den Gewinn gegenüber 0.4.61 und dem Kontrollbuild mit neuer Nummer unterscheiden. Es gibt keine weitere Verlagerung ins RAM. Stack, Klang, Darstellung und Projektdaten mitprüfen. Die 3.072 B Flash und 512 B SRAM für die spätere Oberfläche sind Planwerte. Live-Feinschliff und Fills folgen nach 0.5.0. Vor der Freigabe steht der 20-Minuten-Versuch mit einem neuen Nutzer.

@@ -1,0 +1,24 @@
+backup page: the samples section
+  ok   1. a backup: the bank's image byte for byte
+  ok      ... the points of smp1 in it, read back
+  ok      ... its summary: 3 samples
+  ok      ... the image loom_samples.py checks
+  ok      an empty bank: a header alone, 0 samples
+  ok      ... the restored bank has the points
+  ok   2. a restore: the FM-1's bank equals the backup
+  ok      an empty bank's restore: erased
+  ok   3. a read's answer lost: asked again, the same bytes
+  ok      a write's answer lost, another's late: the same bank
+  ok   4. a damaged section: refused, nothing sent
+  ok      ... and said when the file is chosen
+  ok      an older LOOM-8's larger bank: not damaged, left out with a note (These samples take 204 KB, and this LOOM-8's sample bank holds 198 KB, so the samples on the FM-1 stay as they are. To choose which of them to bring back, open the Samples page and add this backup file there.)
+  ok      ... and never sent
+  ok      the FM-1 refuses a write: said
+  ok   5. the page's .loom8: its own split gives the backup and the samples
+  ok      the samples page's backupBank finds the same bank in it
+  ok      ... none in a backup without samples
+  ok      ... a damaged one said
+  ok      fm1_backup.py splits it, loom_samples.py restores from it (True LSMP 3)
+  ok   6. LOOM-8 SD's mark: said, with a note on its samples and multi tracks
+  ok      LOOM-8 SD's page writes it (one byte, unnamed)
+backup web test passed

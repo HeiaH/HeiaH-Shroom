@@ -139,3 +139,4 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.59 | FM-1_10000459 | BC5A60ED | ab56378f065f3eb0c249fc02a3729ebbc964c823 | Standard | Song Builder · privat · Gerätetest offen |
 | 0.4.60 | FM-1_10000460 | 4AA81593 | db9262b986aaf0032d997b6fe916e4d2e30710c2 | Standard | Speicher und Song Builder S1/S2 · privat · Gerätetest offen |
 | 0.4.61 | FM-1_10000461 | 5C484E75 | e38e59d3ec30839b08d201871b49c456b2748841 | Standard | Live-Aufbau und DROP · privat · Gerätetest offen |
+| 0.4.62 | FM-1_10000462 | 1584A825 | d4724d05ac081e5b671a5698ca1a5318eb98cb72 | Standard | Speicher ohne SRAM-Zuwachs · privat · Gerätetest offen |
