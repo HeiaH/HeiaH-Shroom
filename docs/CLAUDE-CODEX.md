@@ -1,5 +1,17 @@
 # SHROOM Next · Übergabe an Claude
 
+## 0.4.61 Standard · Live-Aufbau und DROP · 21.12.2026
+
+[Bedienung mit sechs Hostbildern](live/061/README.md) · [Drei Messungen](live/061/memory.csv) · [Testsuite](live/061/suite.log) · [Einzelprüfungen](live/061/checks.log) · [Stackanalyse](live/061/stacks.log) · [Vergleich zum letzten Host](live/061/navigation.log)
+
+- **Für den Nachbau** den Quellstand `e38e59d` vor dem Registereintrag verwenden. Gerätepaket `FM-1_10000461`, ID `5C484E75`. `62d3c89` ist nur die Zwischenmessung. Die nächste freie Nummer ist 0.4.62.
+- **Budget** vorab 1.500–2.100 B Flash und bis 256 B statisches SRAM geschätzt. Gemessen +1.556 B und +224 B. Frei 8.780 B Flash und 11.120 B SRAM, damit 588 B und 2.928 B über den Reserven. Keine neue Verlagerung von Tabellen. Der erste Schritt kostet 1.124 B Flash, Raster, Leuchten und Vorrang für DROP weitere 432 B.
+- **Bedienung** im Scene-Betrieb. HOME + FX → PRESETS Ziel → W16. Erst nach W16 stellt PRESETS das 1-, 2- oder 4-Takt-Raster ab Transportbeginn ein. HOME + W14 bricht ab, HOME + W15 fährt zusätzlich den Aufbau zurück. HOME + B11 bleibt Duplizieren. Auf Throws ohne HOME bricht B11 weiterhin sofort ab.
+- **Bitte gezielt prüfen** `live_audio`, `live_land`, `drain` und die Behandlung von Resolve und Move. Eine spätere Arrange-Wahl muss erhalten bleiben. Beim Vorlauf und bei reiner externer Clock müssen die Makros rechtzeitig frei sein. Die Zusage des Hosttests betrifft die Parameter am Szenenereignis. Audio-Glättung und ausklingende Stimmen am Gerät bitte getrennt beurteilen.
+- **Tests** 314 reguläre Gruppen mit 253 Szenarien und zwei zusätzliche Webprüfungen bestanden. 1.603 DSP-Fingerabdrücke entsprechen der Referenz.
+- **Gegenproben** siehe [20 unveränderte Referenzprojekte](live/061/projects.csv) und [acht neue Szenarien](../tests/scenarios) mit Präfix `shroom_stage`. Getrennte Hosts mit K1 bei 90 und bei 0 liefern dieselben gespeicherten und neu geladenen Daten für T2 mit geändertem Pegel. Die beiden Skripte haben die gleiche Dauer, damit der Speicherzähler vergleichbar bleibt.
+- **Offen** am FM-1 sind USB-Update, Kaltstart, erster Basston und Effektfahnen, externe Clock und hektische Wechsel kurz vor der Eins. Die nächsten UX-Fragen sind die Rückkehr zum Phrasenanfang sowie ein festes Spiel- und Aufnahmeziel über die Seiten hinweg. Songkette und Scene-DROP bleiben getrennt. Keine neue m-card-Freigabe. 008 bleibt blockiert. Der öffentliche Installer ist unverändert.
+
 ## 0.4.60 Standard · Speicher und Song Builder · 21.12.2026
 
 [Build und Nachbau](flash/060/README.md) · [Vier Messungen](flash/060/memory.csv) · [Prüfungen](flash/060/checks.log) · [Stackanalyse](flash/060/stacks.log) · [Testsuite](flash/060/suite.log)

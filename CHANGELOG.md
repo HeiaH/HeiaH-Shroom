@@ -7,6 +7,12 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.61 · Live-Aufbau und DROP · 5C484E75
+
+- Standard `FM-1_10000461`, [e38e59d](https://github.com/HeiaH/HeiaH-Shroom/commit/e38e59d). [Anleitung und Messwerte](docs/live/061/README.md). Privater Testbuild, FM-1-Test offen. Keine m-card-Freigabe.
+- Makros bleiben beim Wechsel der Seite während der Wiedergabe erhalten. W16 merkt den DROP vor. PRESETS wählt danach das 1-, 2- oder 4-Takt-Raster. HOME + W14 bricht ab. HOME + W15 fährt den Aufbau zurück. Bereits belegte Griffe auf Throws bleiben erhalten.
+- Standard frei vor → nach dem Ausbau in Byte. Flash 10.336 → 8.780, SRAM 11.344 → 11.120. Keine weiteren Namenstabellen ins RAM verschoben. Projektformat und Ressourcen unverändert.
+
 ## 0.4.60 · Speicher und Song Builder · 4AA81593
 
 [Quellstand db9262b und Messung](docs/flash/060/README.md) · Standard `FM-1_10000460` · privater Testbuild, am Gerät offen. Kein m-card-Build.

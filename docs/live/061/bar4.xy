@@ -1,0 +1,33 @@
+# The same target stays armed. Grids count from the transport origin.
+wait 380
+projnew
+bpm 120
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+tap FX
+turn SELECT 3
+turn PRESET 1
+turn K1 90
+tap PLAY
+tapkey w15
+expect dropgrid 1
+turn PRESET 1
+expect dropgrid 2
+turn PRESET 1
+expect dropgrid 4
+wait 160
+expect dropbeats >12
+shot grid.png
+bars 1
+wait 220
+expect scene 1
+expect buildlevel 90
+bars 2
+wait 200
+expect scene 1
+expect dropready 1
+bars 1
+wait 200
+expect scene 2
+expect dropready 0
+expect buildlevel 0

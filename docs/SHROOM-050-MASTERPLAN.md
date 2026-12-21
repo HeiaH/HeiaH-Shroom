@@ -1,6 +1,6 @@
 # SHROOM NEXT · Roadmap bis 0.5.0
 
-**Testbuild 0.4.60 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
+**Testbuild 0.4.61 Standard · Stand 21.12.2026** · [Buildregister](SHROOM-BUILDS.md) · [Übergabe für Claude und Codex](CLAUDE-CODEX.md) · [Änderungen](../CHANGELOG.md) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/wegweiser.html)
 
 **Ziel** ist ein Song aus einer eigenen Idee. Wer mit Beat, Bass, Melodie oder Akkorden beginnt, kann die anderen Stimmen dazu ausprobieren, einen Loop ausarbeiten und daraus ein Stück live spielen. Eine Person am FM-1 soll Wege an Licht, Position und Symbol erkennen, eine Variante gefahrlos hören und anschließend zu ihrem Instrument zurückfinden.
 
@@ -14,7 +14,7 @@
 
 ## Reihenfolge für Codex und Claude
 
-**0.4.60 liegt als privater Standard-Testbuild vor.** [Speichergewinn und Song-Builder-Korrekturen](flash/060/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.61.
+**0.4.61 liegt als privater Standard-Testbuild vor.** [Live-Aufbau und DROP](live/061/README.md). Auf m-card steht die Stackmessung beim Laden großer SFZ-Instrumente und bei hoher Audiolast aus. Die nächste freie Nummer ist 0.4.62.
 
 | Ziel | Arbeit | Woran wir das Ergebnis erkennen |
 |---|---|---|
@@ -27,7 +27,8 @@
 | 0.4.58 | [Zeigertabellen](harmonize/l1/pointers-058/README.md) | Standard gewinnt 1.056 B Flash. Kaltstart und Beschriftungen am Gerät prüfen. |
 | 0.4.59 | [Song Builder](song-builder/059/README.md) | [20 Takte](SHROOM-050-SONG.md) ab dem eigenen Loop mit Vorschau und Undo. Intro, Build, Drop, Break und Climax. Drop und Climax nutzen beide den vollen Loop. Individuelle Fills und Outro sind offen. |
 | 0.4.60 | [Speicher und Song Builder](flash/060/README.md) | 1.664 B mehr Flash nach beiden Korrekturen. Die Vorschau bleibt bei STOP FIRST offen. Eine spielbare Band-Verknüpfung genügt auch bei leeren Patterns. |
-| Als Nächstes | [Live spielen](ux/SHROOM-SONGBOGEN.md) | Transposition, Matrix, Weave und Throws verbinden. Aufbau über Takte, sichtbarer Zielwechsel, Abbruch auch auf anderen Seiten. Rückkehr zur nächsten Eins und zum Phrasenanfang vergleichen. STOP und externe Clock prüfen. |
+| 0.4.61 | [Live-Aufbau und DROP](live/061/README.md) | Makros über Seiten hinweg, Szenenwechsel zur nächsten Eins oder im Zwei- und Viertaktraster. HOME + W14 bricht ab, HOME + W15 fährt die Makros zurück. |
+| Als Nächstes | [Live spielen](SHROOM-050-LIVE.md) | Externe Clock, Ausklang und erste Bassnote auf dem FM-1 prüfen. Rückkehr zur Eins mit Neustart der Zielphrase vergleichen. Dann den Weg vom Song zur Live-Steuerung und das Spielen über andere Seiten mit festem Instrument und Aufnahmeziel erproben. Vor weiterer Integration beide Speicher messen. |
 | Vor 0.5.0 | Bedienung und visuelle Identität | Gleiche Symbole, Reglerfarben und Lichtsignale im Gerät und Kurs. Beim Wechsel vom Filter zu Harmony und Band soll das Instrument spielbar bleiben. Auf beiden Schriftgrößen prüfen. Themes nach Platz entscheiden. |
 | 0.5.0 | Freigabe | Vom ersten Ton zum gespeicherten und neu geladenen Song ohne Hilfe. Langzeittest, Altprojekte, beide Gerätevarianten, Handbuch, Mindmap, Songkurs, Emulator und eigener Chrome-Installer gemeinsam prüfen. Veröffentlichung nach Freigabe von HeiaH. |
 
@@ -35,7 +36,7 @@
 
 - Vorhören verändert keine Projektdaten. Der FM-1 unterscheidet Vorschau, vorgemerkten Wechsel, übernommene und gespeicherte Fassung sichtbar. Musikalische Zeit in Takten anzeigen.
 - Bei jeder Änderung die relevanten Wege in der [Mindmap](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#10-0-0) und im [Songkurs](https://heiah.github.io/HeiaH-Shroom/wegweiser.html#6-0-0) mitprüfen. Neue Vorschläge aus dem [Songweg](https://github.com/HeiaH/HeiaH-Shroom/pull/27) sind erst nach Umsetzung Gerätegriffe.
-- [0.4.60](flash/060/memory.csv) hat auf Standard 10.336 B Flash und 11.344 B SRAM frei. Über den beiden Planungsreserven von je 8 KiB liegen 2.144 B Flash und 3.152 B SRAM. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
+- [0.4.61](live/061/memory.csv) hat auf Standard 8.780 B Flash und 11.120 B SRAM frei. Über den beiden Planungsreserven von je 8 KiB liegen 588 B Flash und 2.928 B SRAM. Die letzten m-card-Zahlen stammen aus dem [Messbuild 0.4.58](harmonize/l1/pointers-058/memory.csv). Stacks separat prüfen.
 - Codex dokumentiert Quellen, Tests und Messwerte in der gemeinsamen Übergabe. Claude prüft sie unabhängig. Testergebnisse am Host und Messungen am Gerät getrennt benennen. Reproduzierbare Datenverluste, Hänger und Audioaussetzer haben Vorrang.
 
 ---
@@ -85,7 +86,7 @@ Die Startpunkte sind Aufgaben. Sie bekommen keine sechs neuen Betriebsarten. HOM
 | Bass oder Hook | Auf T2 mit zwei Daumen eine Figur spielen, erst danach zwischen einer Aufnahme und WRITE wählen. | HOME + SEL zum Live Pitch. Mit dem Ohr die Lage ausprobieren. Ohne Ohr die Tonart bedienen. | Oktave, Rasterausschnitt und PLAY oder WRITE. Das Öffnen des Werkzeugs startet keinen Take. |
 | Akkord | Auf T3 C4, E4, G4 sammeln. | Für einen bestimmten Platz Latch verwenden. Für dieselben Intervalle auf jeder Taste HOME + ARP. Für eine einzelne Korrektur Step halten und SEQ. | Die Auswahl, der gelernte Griff oder der bereits bearbeitete Step. Drei verschiedene Zeichen zeigen, was geblieben ist. |
 | Kadenz | HOME + W2, W16 im Stopp dreimal für ii–V–I. | Eine Zwischendominante nach Am hören. Erst beim Wunsch nach Tonartwechsel W12. Über Band Bass und Scene verknüpfen. | Gleicher Slot, Grundton und Entwurf. Die Hände können weiter T3 spielen, während Out T4 und Bass T2 verwenden. |
-| Live-Set | S1 läuft. HOME + FX, mit K1 Build und K2 Space erhöhen. | PRESETS auf S2, W16 DROP. Während der Countdown läuft zum Klang zurück oder mit HOME + B11 abbrechen. | Genau ein Übergang auf der Eins oder S1 und der Aufbau. HOME + W15 fährt zusätzlich den Aufbau zurück. |
+| Live-Set | S1 läuft. HOME + FX, mit K1 Build und K2 Space erhöhen. | PRESETS auf S2, W16 DROP. Während der Countdown läuft zum Klang zurück oder mit HOME + W14 abbrechen. | Genau ein Übergang auf der Eins oder S1 und der Aufbau. HOME + W15 fährt zusätzlich den Aufbau zurück. |
 
 ```mermaid
 flowchart LR
@@ -96,7 +97,7 @@ flowchart LR
   H -->|"HOME + FX"| F["Throws · Build"]
   F -->|"HOME + W1"| H
   F -->|"W16 · Ohr aus"| D["DROP · S2 auf der Eins"]
-  D -->|"HOME + B11 vor der Eins"| C["S1 · Aufbau bleibt"]
+  D -->|"HOME + W14 vor der Eins"| C["S1 · Aufbau bleibt"]
   D -->|"Eins"| S["S2 · Band-Link startet"]
   H -.->|"HOME + W16"| O["Ohr · T3 an den Tasten"]
   B -.->|"HOME + W16"| O
@@ -122,8 +123,9 @@ Die gepunkteten Wege sind ein Schalter. Sie verlängern den Rückweg nicht. Nach
 | W2 · drei Akkordstriche | Harmony | Zweite weiße Spieltaste oder Aktion der Seite |
 | W3 · Akkordstriche mit Basslinie | Band | Dritte weiße Spieltaste oder Aktion der Seite |
 | W16 · Ohr | Die 27 Spieltasten auf das gewählte Instrument legen oder wieder freigeben. | Unter anderem Hear, DROP und Step 16 |
-| B11 · durchgestrichene Uhr | CANCEL für die eigene Live-Vormerkung, sofort beim Drücken | Auf Throws heute sofort CANCEL, gehalten Matrix. Auch als Bridge, Kit-Klang oder Ton belegt. |
-| W15 · sinkender Balken | Live-Eingriffe zurückfahren, auf dem Display RESET mit Makrosymbol | Auf Throws BACK, in Harmony Off. Kein Löschen von Projektdaten. |
+| B11 | Duplizieren im passenden Editierkontext, gesperrt bei DROP | Auf Throws sofort CANCEL, gehalten Matrix. |
+| W14 | CANCEL für den eigenen DROP und Resolve | Auf Throws eine Spieltaste |
+| W15 · sinkender Balken | BACK fährt die Live-Makros in einer Zählzeit zurück | Auf Throws BACK, in Harmony Off. Kein Löschen von Projektdaten. |
 
 **Warum HOME?** SEQ hat bereits den 500-ms-Wechsel, den Doppeltipp, die Reihenfolge mit gehaltenem Step und Kombinationen mit OCT, ARP und PLAY. GLO hält den Mixer erreichbar. SEL öffnet je nach gehaltenem Step eine andere Liste. Auf HOME ist die Richtung bereits gelernt. Die neu belegten Spieltasten brauchen trotzdem eine Entscheidung vor den lokalen Abfragen. Das [Inventar](SHROOM-050-TASTEN.md) zeigt die Kollisionen.
 

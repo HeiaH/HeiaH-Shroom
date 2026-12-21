@@ -2,7 +2,16 @@
 
 [Masterplan](SHROOM-050-MASTERPLAN.md) · [Vorhören und Noten](SHROOM-050-AUDIO.md) · [Bedienung der 0.4.26](SHROOM-HANDBUCH.md)
 
-**Entwurf.** Die zentrale Probe für die Bühne ist einfach. Auf S1 einen Aufbau beginnen, S2 vormerken, zu T3 wechseln, einen Ton prüfen, die Hand von den Tasten nehmen. Kommt der Drop einmal auf der angekündigten Eins? Kann ich ihn bis dahin von jeder Seite zurücknehmen?
+## 0.4.61 Standard · umgesetzt und im Host geprüft
+
+[Bedienung, Bilder und Messdaten](live/061/README.md) · [Acht neue Szenarien](live/061/checks.log)
+
+- HOME + FX → PRESETS wählt eine andere belegte Scene. W16 merkt den DROP für die nächste Eins vor. Danach wählt PRESETS das nächste 1-, 2- oder 4-Takt-Raster des laufenden Transports. Die Kopfzeile zeigt Ziel und verbleibende Zählzeiten.
+- Bei laufender Wiedergabe bleiben Reglerwerte und daraus abgeleitete Matrix-, WEAVE- und Tension-Werte beim Seitenwechsel erhalten. Momentane Throws und an die gehaltene Taste gebundene Routen enden. HOME + SEL führt zum vorhandenen Conductor, HOME + W1 zurück.
+- HOME + W14 bricht den eigenen DROP und Resolve ab. HOME + W15 nimmt zusätzlich die Makros zurück. Ohne HOME auf Throws bleiben B11, W15 und W16 belegt wie zuvor. HOME + B11 bleibt Duplizieren. Während ein DROP wartet, sind die Schnellbearbeitungen gesperrt.
+- Der lokale DROP läuft im Scene-Betrieb. Eine laufende Songkette, eine neue Tonhöhensteuerung, ein automatischer Build-Verlauf und die seitenübergreifende Ohr-Funktion bleiben eigene Themen. Der ältere Entwurf unten dient als Prüfliste. Die Tasten der 0.4.61 sind hier oben festgehalten.
+
+**Ziel für 0.5.0.** Die zentrale Probe für die Bühne ist einfach. Auf S1 einen Aufbau beginnen, S2 vormerken, zu T3 wechseln, einen Ton prüfen, die Hand von den Tasten nehmen. Kommt der Drop einmal auf der angekündigten Eins? Kann ich ihn bis dahin von jeder Seite zurücknehmen?
 
 ## Befund am Quellstand 0.4.26
 
@@ -31,13 +40,13 @@ Die vier Regler behalten ihre Farben und Funktionen. Die Performance-Matrix blei
 |---|---|---|---|
 | Zu den Makros | K1–K4 direkt | HOME + FX | Werte sichtbar, Drehen verändert nur den berührten Regler |
 | Scene vormerken | PRESETS, dann W16 DROP | Über Throws | Nächste Takteins. Kein versehentliches DROP beim Einschalten des Ohrs |
-| Vorgemerkten Übergang abbrechen | B11 CANCEL | HOME + B11 | Eigenen Drop und wartendes Resolve löschen. Makros und klingende Folge bleiben. |
-| Aufbau zurückfahren | W15 RESET, bisher BACK | HOME + W15 | Wie CANCEL, zusätzlich manuelle Throws lösen und Makros zurückfahren. Arrangement läuft weiter. |
+| Vorgemerkten Übergang abbrechen | B11 CANCEL | HOME + W14 | Eigenen Drop und wartendes Resolve löschen. Makros und klingende Folge bleiben. |
+| Aufbau zurückfahren | W15 BACK | HOME + W15 | Wie CANCEL, zusätzlich manuelle Throws lösen und Makros zurückfahren. Arrangement läuft weiter. |
 | Zum letzten Werkzeug | HOME + W1 | HOME + W1 | Nur Navigation. Keine Werte zurücksetzen. |
 
-CANCEL und RESET erscheinen in der HOME-Karte nur bei passendem Zustand hell. Ohne aktiven Eingriff bleibt die Kombination stumm und wird vollständig verbraucht. Im Ohr gehören W15, B11 und W16 ohne HOME zum Instrument. Die HOME-Kombinationen müssen auch durch eine geöffnete Liste hindurch genau einmal funktionieren.
+CANCEL und BACK erscheinen in der HOME-Karte nur bei passendem Zustand hell. Ohne aktiven Eingriff bleibt die Kombination stumm und wird vollständig verbraucht. Im Ohr gehören W15, B11 und W16 ohne HOME zum Instrument. Die HOME-Kombinationen müssen auch durch eine geöffnete Liste hindurch genau einmal funktionieren.
 
-**B11 bleibt ein Sofortabbruch.** Auf Throws bricht schon das Drücken ab. Unmittelbar vor der Eins wäre ein Abbruch erst beim Loslassen gefährlich. Die Matrix bei gehaltenem B11 bleibt zunächst wie heute belegt. Deshalb die Routen vor dem Vormerken einstellen. Als spätere Alternative einen separaten Zugang über die SEL-Liste prüfen. Der globale Abbruch HOME + B11 greift beim Drücken und öffnet keine Matrix.
+**B11 bleibt ein Sofortabbruch.** Auf Throws bricht schon das Drücken ab. Unmittelbar vor der Eins wäre ein Abbruch erst beim Loslassen gefährlich. Die Matrix bei gehaltenem B11 bleibt zunächst wie heute belegt. Deshalb die Routen vor dem Vormerken einstellen. Als spätere Alternative einen separaten Zugang über die SEL-Liste prüfen. Der globale Abbruch HOME + W14 greift beim Drücken und öffnet keine Matrix.
 
 ## Zwei musikalische Proben
 
@@ -47,7 +56,7 @@ CANCEL und RESET erscheinen in der HOME-Karte nur bei passendem Zustand hell. Oh
 
 - **Auflösen auf S1.** W1 tippen, K1 zurückdrehen. Bei der nächsten Eins einen Takt C-Dur hören. Bleibt K1 hoch, kommt die Dominantspannung beim nächsten Akkord zurück.
 - **Wechsel auf S2.** PRESETS auf S2, W16 drücken. Vor der Eins zur Klangseite wechseln. Auf der Eins beginnt Slot2 mit Bm7b5 und Bass B2. Die A-Moll-Tonika folgt erst nach E7b9. Für einen direkten Einstieg auf Am9 stattdessen einen einzelnen Bridge-i-Slot verknüpfen.
-- **Abbruch.** Vor der Eins HOME + B11. S1 und Aufbau bleiben. HOME + W15 fährt zusätzlich den Aufbau zurück. Ein aufgenommenes WEAVE-Muster und die Songdaten bleiben erhalten.
+- **Abbruch.** Vor der Eins HOME + W14. S1 und Aufbau bleiben. HOME + W15 fährt zusätzlich den Aufbau zurück. Ein aufgenommenes WEAVE-Muster und die Songdaten bleiben erhalten.
 
 ## Technische Regeln für 0.5.0
 

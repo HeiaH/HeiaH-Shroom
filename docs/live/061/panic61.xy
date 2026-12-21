@@ -1,0 +1,22 @@
+wait 380
+projnew
+bpm 60
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+tap FX
+turn SELECT 3
+turn PRESET 1
+turn K1 90
+tap PLAY
+tapkey w15
+expect dropready 1
+tap HOME
+tap SEL
+row ALL NOTES OFF
+tap SEL
+wait 160
+expect dropready 0
+expect drybass 1
+expect buildlevel 0
+wait 4100
+expect scene 1

@@ -1,0 +1,15 @@
+### 0.4.60 / expected refusal to switch
+ok page "Throws"
+  ok dropready == 1
+FAIL expect trk == 3, got 1
+  ok dropready == 1
+  ok buildlevel == 90 (>50)
+host: 8188 ms simulated, 238 blits, render 1.1% of real time (host CPU), EXPECTATIONS FAILED
+
+### 0.4.61 / same input
+ok page "Throws"
+  ok dropready == 1
+  ok trk == 3
+  ok dropready == 1
+  ok buildlevel == 90 (>50)
+host: 8188 ms simulated, 245 blits, render 2.3% of real time (host CPU)

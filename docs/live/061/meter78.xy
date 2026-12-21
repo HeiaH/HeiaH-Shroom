@@ -1,0 +1,30 @@
+wait 380
+projnew
+listen
+bpm 120
+scenedef 1 1 1 1 1 1 1 1 1
+scenedef 2 2 1 1 1 1 1 1 1
+tap HOME
+tap SEL
+row TIME SIGNATURE
+turn ALGO 6
+wait 200
+said 7/8
+tap HOME
+press HOME
+tap FX
+release HOME
+turn PRESET 1
+turn K1 80
+tap PLAY
+tapkey w15
+expect dropready 1
+expect dropbeats 7
+wait 1350
+expect scene 1
+expect dropready 1
+wait 540
+expect scene 2
+expect dropready 0
+expect drybass 1
+expect droplanded 1

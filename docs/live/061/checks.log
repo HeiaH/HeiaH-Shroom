@@ -1,0 +1,602 @@
+### dsp
+dsp_hash: 1603 cases, all the same
+
+### check
+standard (comparison to loom-0.4.60.fwsc)
+base resources identical
+ramtext 8214 15628 0x1014
+data 7666 18236 0x6bd8
+boot pack tests passed
+safe resources identical
+ramtext 8211 15628 0x1360
+data 7710 18256 0x9a3d
+boot pack tests passed
+ota test passed
+loader test passed
+loader test passed
+
+### pack
+FM-1_10000461 pkg 723220 1817c30a77c10fd72972597dc18a53ea6d35b5c0401c32fd1f3bb1c56568784e
+FM-1_10000461 res 88896 9b5d2acf28eb02dc0cb0879ada324188477a5c4e6f6e4e1895578968190e5908
+
+### bundle
+shroom package, resources, bootloader and factory sounds OK
+Embedded emulator OK
+
+### browser
+Install SHROOM Next 0.4.61 [
+  '日本語\n' +
+    'Install SHROOM Next 0.4.61\n' +
+    '\n' +
+    'FM-1 · Standard · LOOM-8 fork · Preview. Back up your projects before installing.\n' +
+    '\n' +
+    'Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.\n' +
+    '\n' +
+    'Do not unplug ',
+  'function',
+  false
+]
+SHROOM Next SHROOM Next in the browser canvas count 1
+
+### boot
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 2361 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 2885 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2965 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 0 B
+font set barlow: 8211 B
+380 glyph metrics, offsets and scaled M OK
+  ok splash_lit.0.239 == 0
+  ok bigface == 1
+  ok wavetables == 1
+  ok page "Steps"
+  ok bigface == 0
+  ok page "Steps"
+  ok padmode == 1
+  ok buffer == 3
+  ok bigface == 1
+  ok page "Steps"
+host: 72480 ms simulated, 260 blits, render 0.3% of real time (host CPU)
+  ok bigface == 1
+  ok wavetables == 1
+  ok large == 0
+  ok large == 1
+  ok bigface == 1
+  ok rowval LARGE_TYPE: "on"
+  ok bigface == 0
+  ok large == 1
+  ok rowval LARGE_TYPE: "on (reinstall)"
+  ok page "Engine"
+  ok large == 0
+  ok bigface == 0
+  ok wavetables == 0
+  ok peak -32.4 dBFS (min -40)
+  ok bigface == 1
+  ok wavetables == 1
+  ok peak -32.4 dBFS (min -40)
+host: 3952 ms simulated, 186 blits, render 0.4% of real time (host CPU)
+  ok keysmode == 1
+  ok gridplay == 0
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok gridplay == 0
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok gridplay == 0
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok gridplay == 0
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok keysmode == 1
+  ok seqlive == 0
+  ok page "Arrange"
+  ok scene == 1
+  ok mute == 23
+  ok scene == 2
+  ok mute == 22
+  ok scene == 3
+  ok mute == 18
+  ok scene == 4
+  ok mute == 16
+  ok scene == 5
+  ok mute == 7
+  ok scene == 6
+  ok mute == 0
+  ok scene == 2
+  ok scene == 3
+  ok scene == 4
+  ok scene == 5
+  ok scene == 6
+  ok scene == 1
+  ok page "Throws"
+  ok punch_drum == 16
+  ok scene == 4
+host: 145574 ms simulated, 4411 blits, render 2.1% of real time (host CPU)
+  ok keysmode == 1
+  ok latchtrack == 3
+  ok buffer == 3
+  ok noteleds == 2192
+  ok buffer == 2
+  ok noteleds == 2064
+  ok noteleds == 0
+  ok noteleds == 2192
+  ok latchtrack == 0
+  ok seqlive == 0
+  ok note 3 1 3 == 0
+  ok note 3 1 5 == 0
+  ok note 3 1 7 == 0
+  ok gridplay == 0
+  ok note 3 1 1 == 57
+  ok note 3 1 9 == 57
+  ok buffer == 3
+  ok latchtrack == 3
+  ok noteleds == 2192
+  ok buffer == 2
+  ok buffer == 3
+  ok latchtrack == 0
+  ok buffer == 0
+  ok latchtrack == 0
+  ok padmode == 1
+  ok seqlive == 0
+host: 5540 ms simulated, 272 blits, render 2.3% of real time (host CPU)
+  ok page "Mix"
+  ok trk == 2
+  ok page "Master EQ"
+  ok trk == 2
+  ok page "Master filter"
+  ok page "Master out"
+  ok page "Mix"
+  ok page "FX I"
+  ok playpulse == 1
+  ok playpulse == 0
+  ok scene == 1
+  ok scene == 2
+projsave: slot 1 "NEW", 8 % of the slot
+projsave: slot 2 "NEW", 8 % of the slot
+  ok ask == 1
+  ok ask == 0
+  ok ask == 0
+host: 6332 ms simulated, 146 blits, render 0.4% of real time (host CPU)
+Host checks passed. Hardware boot and USB resource transfer still require an FM-1.
+
+### shroom_stage
+ok page "Throws"
+  ok drybass == 0
+  ok dropready == 1
+  ok trk == 3
+  ok dropready == 1
+  ok buildlevel == 90 (>50)
+  ok dropbeats == 4 (>0)
+  ok drybass == 0
+  ok dropready == 1
+  ok scene == 2
+  ok playing == 1
+  ok buildlevel == 0
+  ok drybass == 1
+  ok droplanded == 1
+  ok dropready == 0
+host: 11929 ms simulated, 360 blits, render 0.6% of real time (host CPU)
+
+### shroom_stage68
+said!: Steps, page 1 of 2. T1 kit, P1, S1: PATTERN 1, PAT LEN 16, SCALE 1, GROOVE 0. stopped, tempo 120, scene 1. steps on: none.
+said: white keys: steps. PLAY: play. HOME: map. SELECT: page. ALGO: track. PRESETS: sound.
+said!: TIME SIGNATURE 7/4, 2 of 18
+said!: TIME SIGNATURE 6/8, 2 of 18
+  ok said "6/8"
+said!: Throws HOME + W1 BACK
+said!: Build 5
+said!: Build 12
+said!: Build 19
+said!: Build 26
+said!: Build 33
+said!: Build 40
+said!: Build 47
+said!: Build 54
+said!: Build 61
+said!: Build 68
+said!: Build 75
+said!: Play
+  ok dropready == 1
+  ok dropbeats == 6 (>4)
+  ok dropbeats == 4 (<5)
+  ok dropready == 0
+  ok drybass == 1
+  ok buildlevel == 0
+said!: Build 0
+  ok scene == 1
+  ok playing == 1
+host: 9744 ms simulated, 315 blits, render 0.6% of real time (host CPU)
+
+### shroom_stage_back
+ok dropready == 1
+  ok dropready == 0
+  ok buildlevel == 80 (>50)
+  ok drybass == 0
+  ok scene == 1
+  ok buildlevel == 59 (>0)
+  ok buildlevel == 59 (<80)
+  ok buildlevel == 0
+  ok drybass == 1
+  ok playing == 1
+  ok drybass == 0
+  ok buildlevel == 80 (>0)
+  ok playing == 1
+  ok buildlevel == 0
+  ok drybass == 1
+host: 15896 ms simulated, 443 blits, render 0.6% of real time (host CPU)
+
+### shroom_stage_clock
+ok playing == 1
+  ok drybass == 0
+  ok tempo == 125 (>100)
+  ok dropready == 1
+  ok scene == 1
+  ok dropready == 0
+  ok scene == 2
+  ok droplanded == 1
+  ok drybass == 1
+  ok buildlevel == 0
+host: 10194 ms simulated, 303 blits, render 0.6% of real time (host CPU)
+
+### shroom_stage_cue
+ok dropready == 1
+  ok page "Arrange"
+  ok dropready == 0
+  ok scene == 3
+  ok buildlevel == 80
+  ok buildlevel == 0
+host: 11974 ms simulated, 296 blits, render 0.4% of real time (host CPU)
+
+### shroom_stage_gate
+ok macro_weave == 2
+  ok punch_drum == 16
+  ok macro_weave == 2
+  ok punch_drum == 0
+  ok punch_drum == 0
+  ok macro_weave == 0
+  ok buildlevel == 0
+host: 13282 ms simulated, 369 blits, render 0.3% of real time (host CPU)
+
+### shroom_stage_grid
+ok dropgrid == 1
+  ok dropgrid == 2
+  ok dropgrid == 4
+  ok dropbeats == 16 (>12)
+  ok scene == 1
+  ok buildlevel == 90
+  ok dropgrid == 2
+  ok dropbeats == 4 (<5)
+  ok dropready == 1
+  ok scene == 2
+  ok drybass == 1
+  ok dropready == 0
+  ok buildlevel == 0
+  ok dropgrid == 1
+  ok dropready == 1
+  ok dropready == 0
+  ok scene == 2
+host: 14111 ms simulated, 318 blits, render 0.5% of real time (host CPU)
+
+### shroom_stage_harmony
+ok dropready == 1
+  ok hcue == 0
+  ok dropready == 1
+  ok dropready == 0
+  ok hcue == 1
+  ok hcue == 0
+  ok dropready == 1
+  ok scene == 2
+  ok hmode == 0
+host: 5962 ms simulated, 85 blits, render 0.7% of real time (host CPU)
+
+### wet61
+ok drybass == 0
+projsave: slot 1 "Live", 8 % of the slot
+  ok drybass == 1
+  ok buildlevel == 0
+projdump: pats 71940 B, proj 5752 B, proj_par 4940 B
+host: 8442 ms simulated, 254 blits, render 3.2% of real time (host CPU)
+
+### dry61
+ok drybass == 1
+projsave: slot 1 "Live", 8 % of the slot
+  ok drybass == 1
+  ok buildlevel == 0
+projdump: pats 71940 B, proj 5752 B, proj_par 4940 B
+host: 8442 ms simulated, 37 blits, render 0.3% of real time (host CPU)
+
+### panic61
+ok dropready == 1
+  ok dropready == 0
+  ok drybass == 1
+  ok buildlevel == 0
+  ok scene == 1
+host: 12730 ms simulated, 325 blits, render 1.5% of real time (host CPU)
+
+### large61
+ok page "Throws"
+  ok drybass == 0
+  ok dropready == 1
+  ok trk == 3
+  ok dropready == 1
+  ok buildlevel == 90 (>50)
+  ok dropbeats == 4 (>0)
+  ok drybass == 0
+  ok dropready == 1
+  ok scene == 2
+  ok playing == 1
+  ok buildlevel == 0
+  ok drybass == 1
+  ok droplanded == 1
+  ok dropready == 0
+host: 11969 ms simulated, 460 blits, render 0.7% of real time (host CPU)
+
+### biggrid61
+ok dropgrid == 1
+  ok dropgrid == 2
+  ok dropgrid == 4
+  ok dropbeats == 16 (>12)
+  ok scene == 1
+  ok buildlevel == 90
+  ok dropgrid == 2
+  ok dropbeats == 4 (<5)
+  ok dropready == 1
+  ok scene == 2
+  ok drybass == 1
+  ok dropready == 0
+  ok buildlevel == 0
+  ok dropgrid == 1
+  ok dropready == 1
+  ok dropready == 0
+  ok scene == 2
+host: 14152 ms simulated, 424 blits, render 0.5% of real time (host CPU)
+
+### bar4
+ok dropgrid == 1
+  ok dropgrid == 2
+  ok dropgrid == 4
+  ok dropbeats == 16 (>12)
+  ok scene == 1
+  ok buildlevel == 90
+  ok scene == 1
+  ok dropready == 1
+  ok scene == 2
+  ok dropready == 0
+  ok buildlevel == 0
+host: 16048 ms simulated, 316 blits, render 0.4% of real time (host CPU)
+
+### shroom_drop
+ok page "Throws"
+  ok buildlevel == 15 (>0)
+  ok snaremod == 0
+  ok snaremod == 14 (>0)
+  ok snaremod == 0
+  ok dropready == 1
+  ok route1 == 46 (>45)
+  ok dropready == 0
+  ok buildlevel == 15 (>0)
+  ok buildlevel == 0
+  ok scene == 1
+  ok scene == 2
+  ok dropready == 0
+  ok punch_drum == 0
+  ok buildlevel == 0
+  ok theme == 0
+  ok theme == 1
+  ok theme == 2
+host: 9642 ms simulated, 229 blits, render 0.6% of real time (host CPU)
+
+### shroom_drop_home
+ok page "Throws"
+  ok dropready == 1
+  ok dropready == 1
+  ok ask == 0
+  ok note 2 1 1 == 64
+  ok note 2 1 17 == 67
+  ok dropready == 1
+  ok ask == 0
+  ok note 2 1 1 == 64
+  ok note 2 1 17 == 67
+  ok dropready == 1
+  ok ask == 0
+  ok note 2 1 1 == 64
+  ok note 2 1 17 == 67
+  ok scene == 2
+  ok dropready == 0
+  ok playing == 1
+  ok trk == 2
+  ok bar == 1
+  ok note 2 1 1 == 64
+  ok ask == 1
+  ok ask == 0
+  ok note 2 1 1 == 60
+  ok note 2 1 17 == 67
+host: 7761 ms simulated, 121 blits, render 0.4% of real time (host CPU)
+
+### shroom_stop
+ok page "Throws"
+  ok buildlevel == 15 (>0)
+  ok dropready == 1
+  ok playing == 0
+  ok dropready == 0
+  ok scene == 1
+  ok buildlevel == 0
+  ok scene == 1
+  ok dropready == 1
+  ok playing == 1
+  ok scene == 1
+  ok dropready == 0
+  ok buildlevel == 0
+  ok dropready == 1
+  ok playing == 1
+  ok scene == 1
+  ok dropready == 0
+  ok dropready == 1
+  ok scene == 2
+  ok dropready == 0
+host: 15713 ms simulated, 142 blits, render 0.4% of real time (host CPU)
+
+### shroom_matrix
+ok page "Throws"
+  ok route1 == 100
+  ok macro_weave == 2
+  ok macro_weave == 2
+  ok macro_weave == 0
+projsave: slot 1 "NEW", 8 % of the slot
+  ok route1 == 45
+  ok route1 == 100
+  ok page "Throws"
+  ok macro_weave == 0
+  ok macro_weave == 2
+  ok macro_weave == 0
+  ok macro_weave == 0
+host: 20257 ms simulated, 514 blits, render 0.7% of real time (host CPU)
+
+### shroom_tension
+ok hmode == 1
+  ok page "Throws"
+  ok htension == 100
+  ok hroot == 7
+  ok hshape == 6
+  ok hresolve == 1
+  ok hresolve == 0
+  ok hroot == 0
+  ok hshape == 0
+  ok hmode == 0
+host: 28488 ms simulated, 993 blits, render 2.7% of real time (host CPU)
+Identical with K1 at 90 and 0 wet61/wet.bin 146ef77c54341ba96313254bf733bbd55ca79aace4a50c3417689ed49b863d72
+Identical with K1 at 90 and 0 wet61/loaded 4d092c6c1df439d8edb8ca4d08faef1a79646151a6dc45158d57247a3db99390
+
+### meter34
+said!: Steps, page 1 of 2. T1 kit, P1, S1: PATTERN 1, PAT LEN 16, SCALE 1, GROOVE 0. stopped, tempo 120, scene 1. steps on: none.
+said: white keys: steps. PLAY: play. HOME: map. SELECT: page. ALGO: track. PRESETS: sound.
+said!: TIME SIGNATURE 3/4, 2 of 18
+  ok said "3/4"
+said!: Throws HOME + W1 BACK
+said!: Build 5
+said!: Build 12
+said!: Build 19
+said!: Build 26
+said!: Build 33
+said!: Build 40
+said!: Build 47
+said!: Build 54
+said!: Build 61
+said!: Build 68
+said!: Build 75
+said!: Play
+  ok dropready == 1
+  ok dropbeats == 3
+  ok scene == 1
+  ok dropready == 1
+said: Scene 2
+  ok scene == 2
+  ok dropready == 0
+  ok drybass == 1
+  ok droplanded == 1
+host: 9394 ms simulated, 251 blits, render 0.3% of real time (host CPU)
+
+### meter68
+said!: Steps, page 1 of 2. T1 kit, P1, S1: PATTERN 1, PAT LEN 16, SCALE 1, GROOVE 0. stopped, tempo 120, scene 1. steps on: none.
+said: white keys: steps. PLAY: play. HOME: map. SELECT: page. ALGO: track. PRESETS: sound.
+said!: TIME SIGNATURE 7/4, 2 of 18
+said!: TIME SIGNATURE 6/8, 2 of 18
+  ok said "6/8"
+said!: Throws HOME + W1 BACK
+said!: Build 5
+said!: Build 12
+said!: Build 19
+said!: Build 26
+said!: Build 33
+said!: Build 40
+said!: Build 47
+said!: Build 54
+said!: Build 61
+said!: Build 68
+said!: Build 75
+said!: Play
+  ok dropready == 1
+  ok dropbeats == 6
+  ok scene == 1
+  ok dropready == 1
+said: Scene 2
+  ok scene == 2
+  ok dropready == 0
+  ok drybass == 1
+  ok droplanded == 1
+host: 9714 ms simulated, 280 blits, render 0.6% of real time (host CPU)
+
+### meter78
+said!: Steps, page 1 of 2. T1 kit, P1, S1: PATTERN 1, PAT LEN 16, SCALE 1, GROOVE 0. stopped, tempo 120, scene 1. steps on: none.
+said: white keys: steps. PLAY: play. HOME: map. SELECT: page. ALGO: track. PRESETS: sound.
+said!: TIME SIGNATURE 7/4, 2 of 18
+said!: TIME SIGNATURE 7/8, 2 of 18
+  ok said "7/8"
+said!: Throws HOME + W1 BACK
+said!: Build 5
+said!: Build 12
+said!: Build 19
+said!: Build 26
+said!: Build 33
+said!: Build 40
+said!: Build 47
+said!: Build 54
+said!: Build 61
+said!: Build 68
+said!: Build 75
+said!: Play
+  ok dropready == 1
+  ok dropbeats == 7
+  ok scene == 1
+  ok dropready == 1
+said: Scene 2
+  ok scene == 2
+  ok dropready == 0
+  ok drybass == 1
+  ok droplanded == 1
+host: 10044 ms simulated, 288 blits, render 0.5% of real time (host CPU)
+
+### meter128
+said!: Steps, page 1 of 2. T1 kit, P1, S1: PATTERN 1, PAT LEN 16, SCALE 1, GROOVE 0. stopped, tempo 120, scene 1. steps on: none.
+said: white keys: steps. PLAY: play. HOME: map. SELECT: page. ALGO: track. PRESETS: sound.
+said!: TIME SIGNATURE 7/4, 2 of 18
+said!: TIME SIGNATURE 12/8, 2 of 18
+  ok said "12/8"
+said!: Throws HOME + W1 BACK
+said!: Build 5
+said!: Build 12
+said!: Build 19
+said!: Build 26
+said!: Build 33
+said!: Build 40
+said!: Build 47
+said!: Build 54
+said!: Build 61
+said!: Build 68
+said!: Build 75
+said!: Play
+  ok dropready == 1
+  ok dropbeats == 12
+  ok scene == 1
+  ok dropready == 1
+said: Scene 2
+  ok scene == 2
+  ok dropready == 0
+  ok drybass == 1
+  ok droplanded == 1
+host: 11374 ms simulated, 308 blits, render 0.5% of real time (host CPU)
