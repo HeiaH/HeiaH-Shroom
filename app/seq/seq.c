@@ -1038,7 +1038,7 @@ static int kit_slot(const seq_t *s, int t)
 static int kit_muted(const seq_t *s, int t, int sound)
 {
     int k = kit_slot(s, t);
-    return k >= 0 && (s->kmute[k] >> sound & 1u);
+    return k >= 0 && ((s->kmute[k] | s->sb_kit) >> sound & 1u);
 }
 static void emit_drum(seq_t *s, int t, int sound, int vel, int semi, uint32_t tag, uint32_t len_q8, const seq_sink_t *o)
 {

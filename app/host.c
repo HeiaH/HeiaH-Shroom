@@ -823,6 +823,8 @@ int app_expect(const char *what, int *got)
         *got = host_mst_live[k];
     } else if (!strcmp(what, "songpreview"))
         *got = seq.sb_mute;
+    else if (!strcmp(what, "kitpreview"))
+        *got = seq.sb_kit;
     else if (!strncmp(what, "slotbars", 8) && isnum(what + 8))
         *got = pats.song.slot[(atoi(what + 8) - 1) & (NSONG - 1)].rep;
     else if (!strncmp(what, "scmute", 6) && isnum(what + 6))

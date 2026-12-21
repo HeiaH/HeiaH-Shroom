@@ -502,6 +502,7 @@ static const char *list_title(void);                /* (below: the list's name, 
 enum { U_PAT, U_SOUND, U_MASTER, U_ARR, U_CUTS, U_RHYTHM, U_QUICK_SCENE, U_BUILD, U_GROOVE, U_SONG_BUILD };
 enum { SB_COUNT=5 };
 static struct { uint8_t part, source; } sb;
+static const char sb_names[]="Intro\0Build\0Drop\0Break\0Climax";
 #define UNDO_LANES 25                     /* (a pattern's lanes, one a page of 64 steps: as many as fit beside the song's stage) */
 static struct {
     uint8_t valid, redo, kind, trk, n, pt, nl, rsv;
@@ -4176,7 +4177,7 @@ static void list_home(int keep)
         if ((i == 0) == (keep == P_SONG)) {
             list_head("song");
             list_act0(A_PLAY_SONG);
-            list_pick(A_SONG_BUILD,ui_label("Intro\0Build\0Drop\0Break\0Climax",sb.part));
+            list_pick(A_SONG_BUILD,ui_label(sb_names,sb.part));
             list_pick(A_LOOP_LEAD, loop_lead == 2 ? "2 bars" : loop_lead == 8 ? "8 bars" : "4 bars");
             {                                        /* the slot picked: a riser into it, its tail after (none:
                                                       * "-", the rows in their places) */
@@ -4194,7 +4195,7 @@ static void list_home(int keep)
             list_act0(A_CLEAR_SONG);
         } else {
             list_head("scenes");
-            list_pick(A_SCENE_AT, GRID_TEXT[scene_grid()]);
+            list_pick(A_SCENE_AT, LARGE && !scene_grid() ? "bar" : GRID_TEXT[scene_grid()]);
             list_pick(A_METER, METER_NAME[pats.song.meter % NMETER]);
             list_act0(A_COPY_SCENE);
             scl_t[0] = 0;
@@ -5193,6 +5194,11 @@ static void draw_song(void)
                 rect_now(x - 5 + c, y + 20 - (c * 2 + 2), 1, c * 2 + 2);
         num_s((uint32_t)sg->slot[i].rep, t);         /* its bars (the BARS knob names them) */
         text_r(x + 47, y + 4, &FONT_XS, t, on ? K_TEXT : K_DIM);
+    }
+    if (sg->len==SB_COUNT && undo.valid && undo.kind==U_SONG_BUILD && !undo.redo) {
+        int part=seq.song_on && playing() ? pp : cur;
+        if (part<SB_COUNT)
+            page_text(120, LY(74,55), ui_label(sb_names,part), TX_B | INK_TEXT | TX_CENTER);
     }
     if (sg->len >= 16) {
         num_s((uint32_t)sg->len, s_cat(num_s((uint32_t)top + 1u, s_cat(t, "slots ")), " to "));

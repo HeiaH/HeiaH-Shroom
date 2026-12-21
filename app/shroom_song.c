@@ -7,45 +7,68 @@ static int sb_row(void)
            lst.row[lst.sel].id==A_SONG_BUILD && !ui.ask && !home_show();
 }
 
-/* One bit per part, from Intro to Climax. Keep the two Harmony outputs in
- * their musical roles even if their track's browser category is different. */
+/* Three sets of playable tracks in bits 0..7, 8..15, 16..23: full kit,
+ * without kick, without kick and snare. Like GROOVE these are kit keys
+ * 1 and 2, not a guess based on a sample's filename. Scan outside audio. */
 static unsigned sb_sources(void)
 {
     unsigned notes=0;
+    int n=cur_scene();
     for (int t=0;t<NTRK;t++) {
-        if (pat_none(t) || (seq.mute>>t&1) || eng_amix[t]==AMIX_MUTE) continue;
-        tpat_t *p=tpat(t);
-        for (int i=0;i<tp_len(p);i++)
-            if (!step_empty(ui_step(p,i))) {notes|=1u<<t;break;}
-        if (proj.local[cur_scene()].degrees && (proj.hm_out==t+1 || proj.band.bass==t+1))
-            notes|=1u<<t;
+        if (pat_none(t) || (pats.scene[n].mute>>t&1) || eng_amix[t]==AMIX_MUTE) continue;
+        tpat_t *p=&pats.pat[t][pats.scene[n].pat[t]%NPATT];
+        int k=kit_slot(t);
+        unsigned hits=0;
+        for (int i=0;i<tp_len(p);i++) {
+            const step_t *s=ui_step(p,i);
+            if (k>=0) hits|=kit_mask(s);
+            else if (!step_empty(s)) {hits=4;break;}
+        }
+        if (k>=0) hits&=~pats.scene[n].kmute[k];
+        else if (proj.local[n].degrees && (proj.hm_out==t+1 || proj.band.bass==t+1))
+            hits=4;
+        if (hits) notes|=1u<<t;
+        if (hits&~1u) notes|=1u<<(8+t);
+        if (hits&~3u) notes|=1u<<(16+t);
     }
     return notes;
 }
-static uint8_t sb_mask(int part,unsigned notes)
+/* Bit i plays in part i. The upper byte of the result holds kit mutes,
+ * the lower byte holds track mutes. Never silence the last active part. */
+static unsigned sb_mask(int part,unsigned notes)
 {
-    /* Bass, chords, pad, lead, keys, pluck, FX, kit. */
-    static const uint8_t parts[NTRK]={22,31,31,28,31,22,16,22};
+    static const uint8_t parts[NTRK]={
+        [ROLE_BASS]=20, [ROLE_CHORD]=31, [ROLE_PAD]=31, [ROLE_LEAD]=30,
+        [ROLE_KEYS]=31, [ROLE_PLUCK]=22, [ROLE_FX]=31, [ROLE_KIT]=23
+    };
     unsigned mute=0;
+    int hm=proj.local[cur_scene()].degrees || proj.band.link[cur_scene()];
     for (int t=0;t<NTRK;t++) {
-        int role=proj.band.bass==t+1 ? ROLE_BASS : proj.hm_out==t+1 ? ROLE_CHORD : role_at(t);
+        int role=role_at(t);
+        if (hm && role!=ROLE_KIT) {
+            if (proj.band.bass==t+1) role=ROLE_BASS;
+            if (proj.hm_out==t+1) role=ROLE_CHORD;
+        }
         if (!(parts[role]>>part&1)) mute|=1u<<t;
     }
-    /* A sparse sketch should never lose its last playable track. */
-    return notes&~mute ? (uint8_t)mute : 0;
+    unsigned trim=part==0 ? 2 : part==1 ? 1 : 0;
+    if (!((notes>>(8*trim)) & ~mute & 255)) return 0;
+    return mute | (((1u<<trim)-1)<<8);
 }
 static void sb_preview(void)
 {
     if (!pats.song.len && !recording() && seq.cue>=NSCENE) {
         sb.source=(uint8_t)(cur_scene()+1);
-        seq.sb_mute=sb_mask(sb.part,sb_sources());
+        unsigned mask=sb_mask(sb.part,sb_sources());
+        seq.sb_mute=(uint8_t)mask;
+        seq.sb_kit=(uint8_t)(mask>>8);
     }
 }
 static void sb_tick(void)
 {
     if (sb.source && (!sb_row() || recording() || pats.song.len ||
                       seq.cue<NSCENE || sb.source!=cur_scene()+1)) {
-        seq.sb_mute=0;
+        seq.sb_mute=seq.sb_kit=0;
         sb.source=0;
     }
 }
@@ -100,7 +123,9 @@ static void sb_build(void)
     for (int i=0;i<SB_COUNT;i++) {
         undo.u.sb.id[i]=ids[i];
         undo.u.sb.scene[i]=pats.scene[src];
-        undo.u.sb.scene[i].mute|=sb_mask(i,notes);
+        unsigned mask=sb_mask(i,notes);
+        undo.u.sb.scene[i].mute|=(uint8_t)mask;
+        for (int k=0;k<NKITM;k++) undo.u.sb.scene[i].kmute[k]|=(uint16_t)(mask>>8);
         undo.u.sb.local[i]=proj.local[src];
         undo.u.sb.link[i]=proj.band.link[src];
         undo.u.sb.mod[i]=pats.scene_mod[src];
