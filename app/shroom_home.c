@@ -36,7 +36,7 @@ static int home_show(void)
 static int home_blocked(int i, int t)
 {
     if (i == HOME_BASS)
-        return t>=NTRK || is_midi(t) || proj.trk[t].par[TP_ENGINE]==EG_SLICE;
+        return t>=NTRK || is_midi(t) || ui_engine(t)==EG_SLICE;
     if (i == HOME_BACK) return !home.depth;
     if (i == B_ARP) return is_drum(t) || pl_type(t) > PL_STRUM;
     if (i==B_SAVE && (lst.open || ui.keys)) return 1;

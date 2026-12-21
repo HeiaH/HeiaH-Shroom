@@ -14,7 +14,7 @@ static void bass_open(int t)
     int total=bass_count();
     for (int j=0;j<total;j++) {
         const preset_t *p=is_drum(t) ? 0 : &PRESETS[role_index(j)];
-        if (p ? proj.trk[t].par[TP_ENGINE]==p->engine && name_is(proj.trk[t].name,factory_name(p))
+        if (p ? ui_engine(t)==p->engine && name_is(proj.trk[t].name,factory_name(p))
               : name_is(proj.trk[t].name,kit_name(j))) {
             bass.pos=(uint8_t)j;
             bass.matched=1;

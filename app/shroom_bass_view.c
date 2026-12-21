@@ -60,7 +60,7 @@ static void draw_bass(void)
         home_glyph(role_glyph[bass.role],6,5,3,accent);
         page_text(34, 2, bass.engine ? "ENGINE" : "ROLE", TX_S | INK_TEXT);
         cv_text(107,2,&FONT_S,TRACK_NAME[t],accent);
-        page_text(234, 3, ui_label(EG_NAME, bass.preview ? engine : proj.trk[t].par[TP_ENGINE]%NENGINE), TX_XS | INK_DIM | TX_RIGHT);
+        page_text(234, 3, ui_label(EG_NAME, bass.preview ? engine : ui_engine(t)%NENGINE), TX_XS | INK_DIM | TX_RIGHT);
         cv_round(4,32,232,42,6,K_PANEL);
         text_fit(12,36,&FONT_L,bass.preview ? candidate : original[0] ? original : "Original",213,accent);
         /* Show B even while listening to A. */
