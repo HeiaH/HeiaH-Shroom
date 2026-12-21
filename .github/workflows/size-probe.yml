@@ -97,8 +97,9 @@ jobs:
           echo "=== SCAN-BEGIN"
           python3 tools/probe/flash_scan.py app/build/loom.elf || true
           echo "=== SCAN-END"
+          python3 tools/probe/text_scan.py app/build/loom.elf || true
           echo "=== FUNCS-BEGIN"
-          nm -S --size-sort -t d app/build/loom.elf 2>/dev/null | tail -400 || "$HOME/.pi32v2-llvm/current/bin/llvm-nm" -S --size-sort -t d app/build/loom.elf | tail -400
+          nm -S --size-sort -t d app/build/loom.elf 2>/dev/null | tail -4000 || "$HOME/.pi32v2-llvm/current/bin/llvm-nm" -S --size-sort -t d app/build/loom.elf | tail -4000
           echo "=== FUNCS-END"
           echo "=== FILESYMS-BEGIN"
           "$HOME/.pi32v2-llvm/current/bin/llvm-nm" -S -t d -l app/build/loom.elf 2>/dev/null | awk 'NF>=5{print}' | head -4000
