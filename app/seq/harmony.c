@@ -225,8 +225,19 @@ static int hm_advance(seq_t *s, const seq_sink_t *o)
             else if (edit->degrees || h->from_scene) scene=s->scene+1;
         }
     }
+    /* The menu publishes at most one complete candidate. The original
+     * scene and any shared COND pattern stay in place until SEL. */
+    int align=0;
+    if (h->request==HM_TRY && (scene || !s->in_bar)) {
+        h->request=0;
+        if (!scene) {
+            scene=s->scene+1;
+            align=h->try_steps;
+        }
+    }
     int valid=scene && scene<=NSCENE;
     const hm_block_t *local=valid && h->local ? &h->local[scene-1] : 0;
+    if (scene && scene==h->try_scene) local=&h->trial;
     int link=valid ? h->band.link[scene-1] : HL_KEEP;
     /* A linked launch owns its downbeat, even when the UI has not yet
      * cleared the drop macros. Never transpose the incoming scene. */
@@ -249,7 +260,8 @@ static int hm_advance(seq_t *s, const seq_sink_t *o)
         h->run.block[0]=*local;
         h->run.count=h->from_scene=1;
         h->active=HM_MOVE;
-        h->slot=h->pos=0;
+        h->slot=0;
+        h->pos=align ? (s->step_tick % align) >> (local->time+2) : 0;
     } else if (link != HL_KEEP || (scene && h->from_scene)) {
         h->from_scene=0;
         h->request=0;

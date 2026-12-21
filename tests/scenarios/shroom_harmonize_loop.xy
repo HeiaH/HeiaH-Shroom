@@ -1,0 +1,41 @@
+# The only note begins two steps before the loop and holds over beat one.
+# It must be heard in the first window without changing the source.
+wait 450
+projnew
+bpm 120
+track 5
+preset 5 glass_bell rayon
+knob 5 brain 0
+pat 5 1 32
+notes 5 1 31 5 96 E5
+expect note 5 1 31 76
+preset 4 dusty_pad knit
+knob 4 vmode poly
+knob 4 brain 0
+tap SEQ
+wait 450
+expect trk 5
+projsave 1
+tap SEL
+row HARMONIZE
+expect rowval HARMONIZE SIMPLE
+tap PLAY
+wait 200
+expect hnotes 1
+expect hroot 0
+expect dirty 0
+tap SEL
+wait 200
+tap PLAY
+wait 300
+expect wireon 0
+expect dirty 1
+expect note 5 1 31 76
+projsave 1
+projnew
+projload 1
+wait 320
+press HOME
+tapkey w1
+release HOME
+expect hdraft 49
