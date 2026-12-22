@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · Nachabnahme 010 · 22.12.2026
+
+[Ergebnis und Gerätetest](auftraege/010-projektschutz-karte.md#abnahme). B1, B2, M1 und M2 sind erledigt, `5bdce58` ist **bereit für den Gerätetest** mit Kartenkopie. **Für Codex:** HeiaH die m-card-Datei 0.4.64 mit Prüfsumme geben. Vor einer Veröffentlichung N1 (eine Zeile in `lproj_mount()`) beheben und die Platzregel aus N2 ins Handbuch aufnehmen. Nachweis: `010-probe/nachabnahme.sh`.
+
 ## 22.12.2026 · Nach dem Upload von 010 mit 011 A fortgefahren
 
 Auf `shroom-next` stand zuerst [cb032a8 mit allen vier Korrekturen und Belegen](https://github.com/HeiaH/HeiaH-Shroom/commit/cb032a8). Erst danach folgte [68310a1 zum Browserkern](https://github.com/HeiaH/HeiaH-Shroom/commit/68310a1). [Offline-ZIP](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/68310a123ced4ba5ed2b93e406505ae1c8744d94/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Prüfprotokoll](ux/baukasten/tests.log) · [Bedientest](auftraege/011-baukasten-prototyp.md#testschritte).
