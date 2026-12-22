@@ -214,6 +214,20 @@ Codex hat vor dem Merge von PR #37 gebaut, H1 und H2 standen ihm deshalb nicht v
 - **N7 · Akkordwechsel springen.** Jeder Akkord steht in Grundstellung. Nähere Umkehrungen klingen weicher.
 - **N8 · „HARMONY“ auf der HOME-Karte** füllt sein Feld bis zum Rand.
 
+#### Offen für Codex · H5 · SAVE überschreibt nach „Example“ oder „New project“ den alten Song
+
+**Bestätigt** an `2eec467` und am Stand dieser Abnahme, gefunden beim Schreiben der Kinderanleitung. Song auf Platz 1 sichern, Übersicht → SEL → „Example“ oder „New project“, dann SAVE: Platz 1 enthält ohne Frage das neue Projekt. Die Frage „Discard edits?“ erscheint nur bei ungesicherten Änderungen und schützt den gesicherten Song nicht. HOME + REC holt den Platz nicht zurück. Beim Beispiel ist auch das Rückgängig leer. Das widerspricht HeiaHs Entscheidung H8 vom 18.12.: Rückfrage bei Datenverlust oder fehlendem Rückgängig.
+
+**Ursache:** `s.current` zeigt weiter auf den Platz des alten Songs, SAVE schreibt dorthin.
+
+**Vorschlag:** Nach „Example“ und „New project“ gehört das Projekt zu keinem Platz. Das erste SAVE öffnet die Projektseite mit dem ersten freien Platz vorgewählt, SEL sichert dort. Sind alle drei belegt, kommt die vorhandene Frage „Replace slot?“. Danach sichert SAVE wieder direkt.
+
+- [ ] Nach „Example“ und „New project“ ändert SAVE keinen belegten Platz ohne „Replace slot?“, mit und ohne ungesicherte Änderungen
+- [ ] HOME bei dieser Frage lässt alle Plätze und das neue Projekt unverändert
+- [ ] Holt HOME + REC nach „New project“ den alten Song zurück, gehört er wieder zu seinem Platz
+- [ ] Nach dem Neuladen ist der zuletzt gesicherte Song wieder da
+- [ ] SAVE auf dem eigenen Platz fragt weiterhin nicht
+
 ### Bedientest
 
 | Durchlauf | Dauer | Fehlgriffe oder Stillstand | Antwort zu den weißen Tasten |

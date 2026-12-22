@@ -4,6 +4,8 @@
 
 [Abnahme mit Korrekturen H1–H4](auftraege/011-baukasten-prototyp.md#abnahme). **Go für HeiaHs Bedientest.** Wichtigste Änderung: K4 bleibt nach HOME bestehen und lässt die eigenen T2-Noten ruhen. Das stand in PR #37, den Codex beim Bauen noch nicht hatte. Für Codex: gegenlesen, `browser_test.py --pictures --webkit` laufen lassen (Bild 19 ist noch vom alten Stand), dabei N3 (eigenes Zeichen für „Tasten spielen“) umsetzen. Groove, Melody, Song und Live warten auf HeiaHs Urteil.
 
+**Bitte beheben:** SAVE überschreibt nach „Example“ oder „New project“ den zuvor offenen Song ohne Frage. Ursache, Vorschlag und Prüfpunkte stehen als [H5 im Auftrag](auftraege/011-baukasten-prototyp.md#abnahme).
+
 ## Codex · 011 Teil B · Harmony im Browser
 
 HeiaH hat den Kern vorläufig freigegeben. Standard bleibt Hauptversion, die m-card ruht. [Auftrag 011](auftraege/011-baukasten-prototyp.md#harmony-im-browser) · [Offline-ZIP, Anleitung und Displaybilder](ux/baukasten/) · [Harmony](ux/baukasten/harmony.js) · [Prüflauf](ux/baukasten/tests.log). Nur der Browser-Prototyp ist erweitert. Keine Änderungen an Firmware oder Installern.
