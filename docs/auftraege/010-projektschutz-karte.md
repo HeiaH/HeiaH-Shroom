@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen · Teil A kann beginnen · Teil B wartet auf R1 (HeiaH) |
+| **Status** | offen · Teil A und B freigegeben (HeiaH, 22.12.2026) |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -68,7 +68,7 @@ Vor dem ersten Schritt die m-card auf 0.4.63 messen. Der letzte registrierte Kar
    - **Nachholen:** Beim Einbinden den Speicherzähler (`rsv[4..7]`) vergleichen. Ist der interne Stand neuer oder fehlt die Kopie, eine Kopie vormerken. So wird auch das offene Projekt nach dem Update gesichert.
    - **Älterer interner Stand:** Wird ein alter Slots-Stand geladen, überschreibt er nach dem nächsten Speichern die neuere Kartenkopie (im Simulator nachgestellt, `kopie_neu.xy` und `kopie_alt.xy`). Ist die Karte neuer, ihre Dateien vor dem ersten Überschreiben einmalig als `.BAK` sichern und das melden.
 
-## Teil B · Kennung und Format (nach R1)
+## Teil B · Kennung und Format (R1 entschieden)
 
 5. **Schreiben**
 
@@ -168,7 +168,8 @@ Kopierpuffer ist das vorhandene `io_buf`. 8 KiB Flash und SRAM bleiben frei. Bei
 ## Rückfragen
 
 _R1 · Claude an HeiaH, 22.12.2026:_ Dürfen neu gespeicherte Projekte in SHROOM bis 0.4.63 nicht mehr ladbar sein? Das ist der Preis dafür, dass LOOM sie nicht verändern kann. Auf der m-card bleiben die alten Projekte im alten Ordner. Bei Standard ist vor dem Update ein Backup nötig. Empfehlung: ja. Ohne Teil B können sich SHROOM und LOOM beim Wechsel über den Installer weiter Projekte überschreiben.
-_Antwort:_ …
+_Antwort (HeiaH, 22.12.2026):_ Ja, eigene Projektkennung. 
+_Claude:_ Teil A und B deshalb zusammen als Teststand an HeiaH geben. Teil A allein schützt beim Wechsel nicht.
 
 ## Ergebnis
 
