@@ -124,7 +124,9 @@ Zwölf Node-Testgruppen sind grün. Die Navigationstests kombinieren Zustandskla
 
 - **Ä3/Ä4.** Die Kombination „Schlagzeug → Steps“ und „SEL halten“ bleibt beim erneuten SEQ-Druck und bei der Rückkehr zur Schlagzeugspur erhalten. Beim Verlassen einer Bausteinseite mit gehaltenem SEL öffnet das Loslassen keine Liste mehr. Beim Abbrechen einer Platzwahl mit HOME wird die Klaviatur wieder spielbar, egal in welcher Reihenfolge HOME und SEL losgelassen werden.
 - **Ä6.** Der Test aller 27 Tasten auf den acht Spuren schließt die Projektseite in Spielbelegung ein. Im letzten Schritt des Bedientests kann die Aufzeichnung das Neuladen im selben Tab überdauern. Nur bei ausdrücklicher Aktivierung führt das Protokoll Eingaben auf. Vor dem Schließen exportieren. Bei gesperrtem Tab-Speicher vor dem Neuladen exportieren.
-- [Aktueller Lauf](../ux/baukasten/tests.log) mit 13 Gruppen und 1.704 Navigationsfällen sowie Chromium und WebKit über `file://`. Der Prüfstand bleibt ein reiner Browserkern. Die neue Testgruppe deckt die Reihenfolge der Griffe und das Zurückgeben der Tasten ab.
+- [Aktueller Lauf](../ux/baukasten/tests.log) mit 14 Gruppen und 1.704 Navigationsfällen sowie Chromium und WebKit über `file://`. Der Prüfstand bleibt ein reiner Browserkern. Zusätzliche Fälle decken die Reihenfolge der Griffe und das Zurückgeben der Tasten ab.
+
+**Überprüfung des GitHub-ZIPs [68310a1](https://github.com/HeiaH/HeiaH-Shroom/commit/68310a1).** Beim ersten erneuten WebKit-Lauf stimmte die erwartete Anzahl der Noten nicht. Die genaue Position aus diesem Lauf liegt nicht vor. In der Zustandsmaschine ließ sich eine Kollision reproduzieren. Spielt das Overdub B3 genau auf Schritt sechs, schaltet ein anschließendes W6 denselben Ton wieder aus. Der Test wählt jetzt vor W6 ausdrücklich W3 als andere Tonhöhe und prüft nach SAVE zusätzlich die tatsächlichen Tonhöhen und die geänderte Länge. Alle 16 möglichen Overdub-Positionen bestanden. Das identische heruntergeladene ZIP lief mit dem präzisierten Test zweimal in beiden Browsern durch.
 
 ## Abnahme
 

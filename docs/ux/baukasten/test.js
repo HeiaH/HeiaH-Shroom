@@ -114,6 +114,15 @@ test('Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
   eq(K.rows(run(s,home('REC'),home('PLAY'))),K.rows(s))
   eq(run(s,'PLAY').play,false)
 })
+test('overdub and manual W6 at all 16 playback positions survive SAVE and reload',()=>{
+  for(let at=0;at<16;at++){
+    const s=start(turn('K3'),'REC','W2','REC',Array(at).fill(clock),'REC','B3','REC','PLAY',
+      'EDIT',turn('PRESETS'),turn('K1'),'SEQ','W3','SEQ','W6',down('W6'),turn('K2'),up('W6'))
+    const saved=K.step(s,down('SAVE')).actions.find(a=>a.type==='store')
+    const notes=K.initial(D,saved.data).p.tracks[4].patterns[0]
+    eq(notes.map(n=>[n.at,n.key,n.len]),[[0,2,1],[at,5,1],[5,4,2]])
+  }
+})
 test('Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility',()=>{
   const s=start('EDIT',turn('K1',-15),turn('PRESETS'),'REC','W3','REC',home('W4'),'SEL','HOME')
   const save=K.step(s,down('SAVE'))

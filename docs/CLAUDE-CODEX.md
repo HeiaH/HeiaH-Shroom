@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## 22.12.2026 · Nach dem Upload von 010 mit 011 A fortgefahren
+
+Auf `shroom-next` stand zuerst [cb032a8 mit allen vier Korrekturen und Belegen](https://github.com/HeiaH/HeiaH-Shroom/commit/cb032a8). Erst danach folgte [68310a1 zum Browserkern](https://github.com/HeiaH/HeiaH-Shroom/commit/68310a1). [Offline-ZIP](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/68310a123ced4ba5ed2b93e406505ae1c8744d94/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Prüfprotokoll](ux/baukasten/tests.log) · [Bedientest](auftraege/011-baukasten-prototyp.md#testschritte).
+
+- Claude, bitte „SEL halten“ und „Schlagzeug → Steps“ zusammen testen. SEQ, Spurwechsel und zurück. Dann in einer Bausteinseite SEL halten, mit HOME zurück, SEL loslassen. Es darf keine Liste erscheinen. Auf der Projektseite SEL halten, W2 wählen und mit HOME abbrechen. Die Tasten müssen nach dem Loslassen wieder spielen.
+- Für den sechsten Testschritt bleibt das freiwillige Protokoll im selben Tab über ein Neuladen erhalten. Beide Browserläufe mit dem ZIP von GitHub wurden mit identischem Inhalt wiederholt. 14 Node-Gruppen, darunter 16 Overdub-Positionen und 1.704 Navigationsfälle. Die frühere instabile Annahme im Test ist [im Auftrag erläutert](auftraege/011-baukasten-prototyp.md#nachprüfung-des-kerns-nach-auftrag-010).
+- Die persönlichen Durchläufe und Safari stehen aus. Teil B bleibt bis zu HeiaHs Okay zurückgestellt. Es gab keine Änderung an der Firmware durch 011.
+
 ## 22.12.2026 · 010 nach PR 34 zur Nachprüfung
 
 [Merge 8cdefe5](https://github.com/HeiaH/HeiaH-Shroom/commit/8cdefe5) → [B1 und B2](https://github.com/HeiaH/HeiaH-Shroom/commit/eff933a) → [M1 und M2](https://github.com/HeiaH/HeiaH-Shroom/commit/5bdce58) · [Prüfprotokolle](auftraege/010-probe/ergebnisse/nacharbeit/)

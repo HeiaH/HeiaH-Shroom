@@ -47,7 +47,9 @@ def run(browser, name, pictures):
     key('EDIT');check('Sound');key('PRESETS');p.wait_for_timeout(950);key('K1')
     shot('03-sound')
     key('SEQ');check('Grid / play');shot('04-grid')
-    key('SEQ');check('steps');key('W6');shot('05-write')
+    # Overdub B3 may itself land on step six. Select a distinct pitch in
+    # play first, so entering W6 is always an addition, never a toggle.
+    key('W3');key('SEQ');check('steps');key('W6');shot('05-write')
     key('W6',True);key('K2');shot('05-held');key('W6',True)
     key('HOME');key('HOME');check('Home');shot('06-home')
     key('B1');key('SEQ');key('SEQ');key('B2');key('W5');key('W13');shot('07-drum')
@@ -62,7 +64,10 @@ def run(browser, name, pictures):
         data=p.evaluate("JSON.parse(localStorage.getItem('shroom.011.core.v1'))")
         assert data['current']==1
         tracks=data['slots'][1]['tracks']
-        assert tracks[3]['mute'] and len(tracks[4]['patterns'][0])==3 and len(tracks[0]['patterns'][0])==2
+        lead=tracks[4]['patterns'][0]
+        assert tracks[3]['mute'] and len(tracks[0]['patterns'][0])==2,tracks[0]['patterns'][0]
+        assert sorted(n['key'] for n in lead)==[2,4,5],lead
+        assert any(n['at']==5 and n['key']==4 and n['len']==2 for n in lead),lead
         assert tracks[4]['tone'][0]==74 and tracks[4]['preset']==1
     else: assert 'RAM' in p.locator('#memory').inner_text()
     key('EDIT');chord('W2');check('Add Harmony');shot('11-question');key('SEL');shot('12-door')

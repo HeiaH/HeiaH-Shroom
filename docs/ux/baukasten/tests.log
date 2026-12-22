@@ -4,16 +4,21 @@ ok 3 Ä2 W1..5 and four dark buttons open only doors. Cancel, add, hide and show
 ok 4 Ä3 + Ä4 SEQ changes ownership immediately, optional drum entry and SEL comparison
 ok 5 SEL hold releases without a stray list or loan, including mixed drum entry and track recall
 ok 6 Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
-ok 7 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
-ok 8 Ä7 example still sounds after hiding. No brightness pulse on free keys
-ok 9 Ä8 HOME + knob resets its own value even on the pinned map
-ok 10 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
-ok 11 27 playable keys on every core page and door, all tracks. Either release order and focus loss
-ok 12 held note still belongs to original track during a HOME shortcut, release and clock
+ok 7 overdub and manual W6 at all 16 playback positions survive SAVE and reload
+ok 8 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
+ok 9 Ä7 example still sounds after hiding. No brightness pulse on free keys
+ok 10 Ä8 HOME + knob resets its own value even on the pinned map
+ok 11 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
+ok 12 27 playable keys on every core page and door, all tracks. Either release order and focus loss
+ok 13 held note still belongs to original track during a HOME shortcut, release and clock
 1704 navigation checks
-ok 13 HOME bound for reachable navigation classes including questions and loans
-13 groups passed
+ok 14 HOME bound for reachable navigation classes including questions and loans
+14 groups passed
 OK SHROOM-Baukasten.zip 7 files 23346 bytes
 e44550c72157d67e05ef797fd071c1595417a3de0a7f75b8ca31c12fe6ee8c5a  SHROOM-Baukasten.zip
+GitHub 68310a1 / ZIP offline / published
+chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
+webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
+GitHub 68310a1 / ZIP offline / published2
 chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
 webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
