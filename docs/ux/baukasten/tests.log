@@ -2,17 +2,18 @@ ok 1 pure reducer, 27 keys F3 to G5, all start encoders and resume
 ok 2 Ä1 HOME dismisses one layer. Direct module changes retain the core page
 ok 3 Ä2 W1..5 and four dark buttons open only doors. Cancel, add, hide and show all
 ok 4 Ä3 + Ä4 SEQ changes ownership immediately, optional drum entry and SEL comparison
-ok 5 Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
-ok 6 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
-ok 7 Ä7 example still sounds after hiding. No brightness pulse on free keys
-ok 8 Ä8 HOME + knob resets its own value even on the pinned map
-ok 9 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
-ok 10 27 playable keys on every core page and door, all tracks. Either release order and focus loss
-ok 11 held note still belongs to original track during a HOME shortcut, release and clock
+ok 5 SEL hold releases without a stray list or loan, including mixed drum entry and track recall
+ok 6 Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
+ok 7 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
+ok 8 Ä7 example still sounds after hiding. No brightness pulse on free keys
+ok 9 Ä8 HOME + knob resets its own value even on the pinned map
+ok 10 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
+ok 11 27 playable keys on every core page and door, all tracks. Either release order and focus loss
+ok 12 held note still belongs to original track during a HOME shortcut, release and clock
 1704 navigation checks
-ok 12 HOME bound for reachable navigation classes including questions and loans
-12 groups passed
-OK SHROOM-Baukasten.zip 7 files 22362 bytes
-251afae607814efefe14c8353161f11b5adf8c7bed7aaf8ad55673237e66da44  SHROOM-Baukasten.zip
-chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, no network requests OK
-webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, no network requests OK
+ok 13 HOME bound for reachable navigation classes including questions and loans
+13 groups passed
+OK SHROOM-Baukasten.zip 7 files 23346 bytes
+e44550c72157d67e05ef797fd071c1595417a3de0a7f75b8ca31c12fe6ee8c5a  SHROOM-Baukasten.zip
+chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
+webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK

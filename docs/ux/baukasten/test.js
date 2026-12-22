@@ -75,6 +75,34 @@ test('Ä3 + Ä4 SEQ changes ownership immediately, optional drum entry and SEL c
   eq(start('GLO','GLO','B4').p.tracks[3].mute,true)
   eq(start('GLO',turn('ALGO',3),turn('K4',-9)).p.tracks[3].volume,65)
 })
+test('SEL hold releases without a stray list or loan, including mixed drum entry and track recall',()=>{
+  for(const old of [true,false]){
+    const grid=start(pref('selHold'),pref('drumSteps',old),'SEQ')
+    eq(run(grid,'SEQ').loan,old)
+    eq(run(grid,home('B2'),home('B1')).loan,old)
+    for(const button of ['SEQ','GLO']){
+      const page=run(grid,button)
+      for(const path of [[down('SEL'),button,up('SEL')],[down('SEL'),turn('K1'),up('SEL')]]){
+        const s=run(page,path)
+        eq(s.overlay,null);eq(K.owner(s),K.owner(page))
+      }
+      assert(run(page,'SEL').overlay)
+    }
+  }
+  for(const first of [true,false]){
+    const s=start(pref('selHold'),'EDIT',home('W1'),'SEL',down('SEL'),down('HOME'),
+      first?[up('HOME'),up('SEL')]:[up('SEL'),up('HOME')])
+    eq(s.overlay,null);eq(s.door,null);eq(s.page,3);eq(s.loan,false)
+  }
+  for(const key of ['W1','W2','W3'])for(const first of [true,false]){
+    const s=start(pref('selHold'),'SAVE','SAVE',down('SEL'),key,
+      first?['HOME',up('SEL')]:[up('SEL'),'HOME'])
+    eq(s.overlay,null);eq(K.owner(s),'play');eq(s.page,5)
+  }
+  const slots=start(pref('selHold'),'SAVE','SAVE',down('SEL'),'W2',up('SEL'))
+  eq(slots.overlay.title,'Slot 2')
+  eq(K.owner(run(slots,'HOME')),'play')
+})
 test('Ä5 REC waits for the first note and overdubs during playback, Undo + Redo',()=>{
   let s=start('SEL','REC')
   eq([s.rec,s.play],[true,false])
@@ -140,7 +168,7 @@ test('HOME track, copy, paste, double, list clear, per-track page, undo sound an
   }
 })
 test('27 playable keys on every core page and door, all tracks. Either release order and focus loss',()=>{
-  const paths=[[],['SEL'],['SEQ'],['EDIT'],['GLO'],['SAVE','SAVE','HOME'],['EDIT','SEL'],['EDIT',home('W2')],...D.map((d,i)=>[i<5?home(d.button):d.button,'SEL'])]
+  const paths=[[],['SEL'],['SEQ'],['EDIT'],['GLO'],[pref('selHold'),'SAVE','SAVE'],['EDIT','SEL'],['EDIT',home('W2')],...D.map((d,i)=>[i<5?home(d.button):d.button,'SEL'])]
   for(let t=0;t<8;t++)for(const path of paths){
     let s=t?start(home('B'+(t+1))):init()
     s=run(s,path)

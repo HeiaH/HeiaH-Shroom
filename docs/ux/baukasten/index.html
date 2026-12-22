@@ -13,7 +13,7 @@
  <div class="tools">
   <button id="aud" aria-label="Ton umschalten" title="Ton umschalten"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg><span>Ton</span></button>
   <button data-panel="options"><svg viewBox="0 0 24 24"><path d="M2 7h6m4 0h10M2 17h11m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Vergleich</button>
-  <button data-panel="log"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M2 5h2M2 12h2M2 19h2"/></svg>Protokoll</button>
+  <button data-panel="log" id="logButton"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M2 5h2M2 12h2M2 19h2"/></svg>Protokoll</button>
  </div>
 </header>
 <section class="pop" id="options" hidden>
@@ -23,9 +23,11 @@
 </section>
 <section class="pop" id="log" hidden>
  <label><input id="logging" type="checkbox"> Eingaben lokal protokollieren</label>
- <button id="export">Export .json</button><button class="x" aria-label="Schließen">×</button>
+ <button id="export">Export .json</button><button id="clearLog">Protokoll löschen</button><button class="x" aria-label="Schließen">×</button>
+ <span id="logStatus"></span>
  <ol id="events"></ol>
 </section>
+<div id="logWarning" role="status" hidden>Protokoll nur im RAM · vor dem Neuladen exportieren</div>
 <div class="caption"><div><strong>Baukasten</strong><span>FM-1 &nbsp; / &nbsp; KERN</span></div><div class="info"><span id="memory"></span><span id="transport"></span></div></div>
 <div class="unit" id="unit" lang="en">
  <div class="deck">

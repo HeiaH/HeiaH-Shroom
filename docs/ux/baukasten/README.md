@@ -6,7 +6,11 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 
 ![Bedienfeld des spielbaren Browser-Kerns](img/panel.jpg)
 
-**Für den ersten Versuch** kannst du oben im Prototyp unter „Protokoll“ die Aufzeichnung einschalten. Über „Export .json“ erhältst du Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Exportiere vor dem Neuladen. Das Protokoll liegt nur im laufenden Tab. Die drei Projektplätze bleiben nach SAVE im lokalen Browserspeicher. Verschieben der HTML-Datei oder ein anderer Browser kann zu anderen Speicherplätzen führen. Bei „Nur im RAM“ gehen die Plätze beim Schließen oder Neuladen verloren.
+**Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
+
+- Häkchen entfernen pausiert die Aufzeichnung. „Protokoll löschen“ beendet sie und leert nur das Protokoll. Die Projektplätze bleiben erhalten.
+- Exportiere vor dem Schließen des Tabs. Bei gesperrtem Tab-Speicher erscheint ein Hinweis, dann schon **vor dem Neuladen** exportieren.
+- SAVE sichert die drei Plätze separat im lokalen Browserspeicher. Verschieben der HTML-Datei oder ein anderer Browser kann zu anderen Speicherplätzen führen. Bei „Nur im RAM“ gehen die Plätze beim Schließen oder Neuladen verloren.
 
 <details>
 <summary>Erst nach dem freien Ausprobieren öffnen · Bedienung und Bilder</summary>
@@ -34,7 +38,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 - Mausrad oder Regler ziehen. Ein Klick dreht einen Schritt, mit Umschalt in die Gegenrichtung. Rechtsklick oder Umschalt-Klick hält eine Taste fest. Ein weiterer Klick löst sie. Auf einem Touchscreen gehen mehrere Finger. Die Computertastatur steht unten unter „Tastatur“.
 - REC wartet im Stopp auf den ersten gespielten Ton. Während der Wiedergabe nimmt REC sofort auf. Erneut REC beendet die Aufnahme. PLAY startet oder stoppt den Loop.
 - HOME + REC macht rückgängig, HOME + PLAY wiederholt. HOME + B9 kopiert einen Takt, B10 fügt ihn mit HOME ein, B11 verdoppelt mit HOME das Pattern. HOME + K1–K4 setzt den jeweiligen Regler zurück.
-- Über „Vergleich“ lassen sich zwei Fragen einzeln testen. Soll das Schlagzeug im Raster zuerst spielen oder Schritte setzen? Soll der zweite Druck die Tasten umschalten oder SEL nur für die Dauer des Haltens? Im zweiten Fall kehrt die Belegung beim Loslassen zurück.
+- Über „Vergleich“ lassen sich zwei Fragen einzeln testen. Soll das Schlagzeug im Raster zuerst spielen oder Schritte setzen? Soll der zweite Druck die Tasten umschalten oder SEL nur für die Dauer des Haltens? Im zweiten Fall kehrt die Belegung beim Loslassen zurück. Bei „Schlagzeug → Steps“ spielt SEL vorübergehend die Klänge. SEQ allein belässt die Belegung in dieser Variante bei Steps.
 - In der Übersicht führt SEL zu Modules. SELECT blättert, SEL ändert die Sichtbarkeit. Vier Detailtasten teilen den Schalter Depth. Das Beispiel enthält eine vorbereitete Akkordspur. Ein- und Ausblenden lässt die Musik unverändert. Alte Expertenziele außerhalb des Kerns zeigen nur den Einstieg.
 
 </details>
@@ -53,6 +57,6 @@ python3 package.py --check
 python3 browser_test.py --webkit
 ```
 
-`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 1.704 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Chromium prüft zusätzlich echte Zwei-Kontakt-Ereignisse, Protokollexport und blockierten Speicher. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
+`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 1.704 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
 
 Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist zurückgestellt.

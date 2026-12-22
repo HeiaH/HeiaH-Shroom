@@ -54,15 +54,8 @@
     const before=K.pageName(s)
     const out=K.step(s,e)
     s=out.state
-    if($('logging').checked&&!['clock','expire'].includes(e.type)){
-      const row={time:new Date().toISOString(),from:before,...e,to:K.pageName(s),track:s.t+1,keys:K.owner(s)}
-      log.push(row)
-      const line=document.createElement('li')
-      line.textContent=row.time.slice(11,23)+'  '+e.type+' '+(e.id||'')+' '+(e.delta||'')+'  '+before+' → '+row.to
-      $('events').prepend(line)
-      if($('events').children.length>6)$('events').lastChild.remove()
-    }
-    if(e.type==='down'&&e.id==='HOME')hold=setTimeout(()=>input({type:'hold'}),260)
+    record(e,before)
+    if(e.type==='down'&&e.id==='HOME')hold=setTimeout(()=>{if(s.home===1)input({type:'hold'})},260)
     if(e.type==='up'&&e.id==='HOME'||e.type==='blur')clearTimeout(hold)
     for(const a of out.actions){
       if(a.type==='store'){
@@ -177,7 +170,73 @@
   }
   document.querySelectorAll('[data-panel],.x').forEach(b=>b.onclick=()=>{panel(b.dataset.panel);b.blur()})
   document.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{input({type:'prefs',id:b.dataset.pref,value:Number(b.value)});b.blur()})
-  $('logging').onchange=()=>{$('logging').blur();panel(null)}
+  // Only an opted-in run spans a reload. Project SAVE never contains a log.
+  const logKey=storageKey+'.trial', logging=$('logging')
+  let volatile=false,flushTimer
+  function saveTrace(){
+    clearTimeout(flushTimer)
+    if(volatile)return
+    try{
+      if(log.length || logging.checked)
+        sessionStorage.setItem(logKey,JSON.stringify({rows:log,active:logging.checked,pref:s.pref}))
+      else sessionStorage.removeItem(logKey)
+    }catch{
+      volatile=true
+      try{sessionStorage.removeItem(logKey)}catch{}
+      traceStatus()
+    }
+  }
+  function traceStatus(){
+    const active=logging.checked
+    $('logButton').classList.toggle('recording',active)
+    $('logButton').setAttribute('aria-label',active?'Protokoll läuft':'Protokoll')
+    $('logStatus').textContent=volatile?'Nur im RAM · vor dem Neuladen exportieren':
+      'Nur in diesem Tab · bleibt beim Neuladen erhalten'
+    $('logWarning').hidden=!(volatile && (active||log.length))
+    $('clearLog').disabled=$('export').disabled=!log.length
+  }
+  function showRow(row){
+    const line=document.createElement('li')
+    line.textContent=row.time.slice(11,23)+'  '+row.type+' '+(row.id||'')+' '+(row.delta??row.value??'')+'  '+row.from+' → '+row.to
+    $('events').prepend(line)
+    if($('events').children.length>6)$('events').lastChild.remove()
+  }
+  function record(e,from){
+    if(!logging.checked || e.type==='clock'||e.type==='expire')return
+    const row={time:new Date().toISOString(),from,...e,to:K.pageName(s),track:s.t+1,keys:K.owner(s)}
+    log.push(row)
+    if(log.length===1)traceStatus()
+    showRow(row)
+    // Keep storage and serialization off the input/audio path during turns.
+    clearTimeout(flushTimer)
+    if(!volatile)flushTimer=setTimeout(saveTrace,450)
+  }
+  logging.checked=false
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(logKey))
+    if(saved && Array.isArray(saved.rows)){
+      for(const row of saved.rows)if(typeof row?.time==='string')log.push(row)
+      log.slice(-6).forEach(showRow)
+      logging.checked=saved.active===true
+      if(logging.checked){
+        for(const id of Object.keys(s.pref))s=K.step(s,{type:'prefs',id,value:!!saved.pref?.[id]}).state
+        record({type:'reload'},log.at(-1)?.to||K.pageName(s))
+      }
+    }
+  }catch{volatile=true}
+  traceStatus()
+  window.addEventListener('pagehide',()=>{if(logging.checked)saveTrace()})
+  logging.onchange=()=>{
+    logging.blur()
+    if(logging.checked)record({type:'start',...s.pref},K.pageName(s))
+    saveTrace();traceStatus();panel(null)
+  }
+  $('clearLog').onclick=()=>{
+    logging.checked=false
+    log.length=0
+    $('events').replaceChildren()
+    saveTrace();traceStatus()
+  }
   $('export').onclick=()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}))

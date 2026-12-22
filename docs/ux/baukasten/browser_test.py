@@ -99,20 +99,67 @@ def run(browser, name, pictures):
         p.get_by_text('SEL halten',exact=True).click()
         p.locator('#options .x').click()
         key('SEQ');key('SEL',True);check('steps');key('W7');key('SEL',True);check('play')
-        p.get_by_text('Protokoll',exact=True).click();p.locator('#logging').check()
-        key('W5');p.get_by_text('Protokoll',exact=True).click()
+    # Last observation task: save and reload in the same tab, then export.
+    # No recording unless explicitly selected. Reset only affects the trial.
+    p.reload()
+    assert p.locator('#logging').is_checked() is False
+    p.locator('#logButton').click()
+    assert p.locator('#export').is_disabled()
+    p.locator('#logging').check()
+    p.locator('[data-panel="options"]').click()
+    for option in ['drumSteps','selHold']:
+        p.locator(f'[data-pref="{option}"][value="1"]').click()
+    p.locator('#options .x').click()
+    key('K1');key('SEQ');key('SEQ');check('steps')
+    key('SEL',True);check('play');key('W5');key('SEL',True);check('steps')
+    key('EDIT');chord('W1')
+    if 'Add ' in label():key('SEL')
+    key('SEL',True);key('HOME');key('SEL',True)
+    check('Sound / play')
+    key('SAVE');key('SAVE');key('SEL',True);key('W2');check('Slot 2')
+    key('HOME');key('SEL',True);check('Project / play')
+    p.reload()
+    assert p.locator('#logging').is_checked()
+    assert p.locator('[data-pref="selHold"][value="1"]').get_attribute('aria-pressed')=='true'
+    key('SEL');check('Overview')
+    p.locator('#logButton').click()
+    if name=='chromium':
         with p.expect_download() as save:
             p.locator('#export').click()
         events=json.loads(Path(save.value.path()).read_text())
         assert [x['type'] for x in events if x.get('id')=='W5']==['down','up']
-        p.locator('#log .x').click()
-        p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}})")
-        p.reload();key('SAVE');assert 'RAM' in p.locator('#memory').inner_text()
+        assert events[0]['type']=='start'
+        reloaded=next(i for i,row in enumerate(events) if row['type']=='reload')
+        assert any(row.get('id')=='SAVE' for row in events[:reloaded])
+        assert events[-1]['to']=='Overview' and events[-1]['id']=='SEL'
+    assert 'reload' in p.locator('#events').inner_text()
+    p.locator('#logging').uncheck()
+    key('W6')
+    p.reload()
+    p.locator('#logButton').click()
+    assert not p.locator('#logging').is_checked()
+    assert 'W6' not in p.locator('#events').inner_text()
+    p.locator('#clearLog').click()
+    p.reload()
+    assert p.locator('#export').is_disabled()
+    assert p.locator('#events li').count()==0
+    if persistent:
+        assert not p.locator('#memory').inner_text()
+        assert p.evaluate("JSON.parse(localStorage.getItem('shroom.011.core.v1')).slots.some(Boolean)")
+    # Denied storage must leave the panel playable and visibly warn before reload.
+    p.add_init_script("""for (const k of ['localStorage','sessionStorage'])
+        Object.defineProperty(window,k,{get(){throw Error('disabled')}})""")
+    p.reload()
+    p.locator('#logButton').click();p.locator('#logging').check()
+    key('SAVE');assert 'RAM' in p.locator('#memory').inner_text()
+    assert p.locator('#logWarning').is_visible()
+    p.locator('#logButton').click()
+    assert p.locator('#export').is_enabled()
     for w in [360,390,760,820,1280]:
         p.set_viewport_size(dict(width=w,height=850))
         assert p.evaluate('document.body.scrollWidth <= innerWidth'),w
     assert not errors,errors
-    print(name,browser.version,'localStorage' if persistent else 'RAM', 'file:// panel, LCD, audio context, recording, slots, shortcuts, no network requests OK',flush=True)
+    print(name,browser.version,'localStorage' if persistent else 'RAM', 'file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK',flush=True)
     ctx.close()
 with sync_playwright() as pw:
     for name in ['chromium','webkit'] if '--webkit' in sys.argv else ['chromium']:

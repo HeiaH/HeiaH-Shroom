@@ -142,7 +142,7 @@ const Kern = (() => {
       s.pinned=false
       s.msg=s.flash=''
     }
-    function page(n,borrow=false){
+    function page(n,borrow=n===2&&!s.t&&s.pref.drumSteps){
       close()
       s.page=n
       s.door=null
@@ -159,8 +159,9 @@ const Kern = (() => {
     }
     function back(){
       if(s.pinned){s.pinned=false;return}
-      if(s.overlay){s.overlay=null;s.sel=0;return}
-      if(s.door!==null){s.door=null;s.loan=false;return}
+      // Closing a slot menu must let a still-held SEL give back the keys.
+      if(s.overlay){s.overlay=null;return}
+      if(s.door!==null){s.door=null;s.loan=false;s.sel=0;return}
       if(s.page!==1){page(1);return}
       s.pinned=true
     }
@@ -179,10 +180,10 @@ const Kern = (() => {
     function section(n){
       const same=s.page===n&&s.door===null&&!s.overlay
       if(same&&(n===2||n===4)){
-        s.loan=!s.pref.selHold&&!s.loan
+        if(!s.pref.selHold)s.loan=!s.loan
         return
       }
-      page(n,n===2&&!s.t&&s.pref.drumSteps)
+      page(n)
     }
     function store(i){
       s.slots[i]=copy(s.p)
@@ -442,12 +443,11 @@ const Kern = (() => {
       const again=s.lastSave
       s.lastSave=false
       s.msg=s.flash=''
+      // SEL is a tap only if nothing else used the held key.
+      if(s.sel)s.sel=2
       if(k==='HOME'){s.home=1;return}
       if(s.home||s.pinned)return shortcut(k)
-      if(keys.includes(k)){
-        if(s.sel)s.sel=2
-        return keydown(k)
-      }
+      if(keys.includes(k))return keydown(k)
       if(k==='SEL'){
         if(!s.overlay&&s.pref.selHold&&canLoan(s)){
           s.loan=!s.loan;s.sel=1;return
@@ -476,6 +476,7 @@ const Kern = (() => {
       case 'down':down(id);break
       case 'up':up(id);break
       case 'turn':
+        if(s.sel)s.sel=2
         s.lastSave=false;s.msg=s.flash=''
         if((s.home||s.pinned)&&/^K/.test(id))shortcut(id)
         else turn(id,e.delta,false)

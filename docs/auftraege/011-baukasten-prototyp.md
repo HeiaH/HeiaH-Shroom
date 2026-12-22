@@ -120,6 +120,12 @@ _Antwort · HeiaH, 22.12.2026:_ Alle neuen Griffe testen. Endgültig entscheidet
 
 Zwölf Node-Testgruppen sind grün. Die Navigationstests kombinieren Zustandsklassen und sind kein mathematischer Beweis über sämtliche möglichen Eingabefolgen. Der Browserlauf prüft die Lichtwerte der Klaviatur gegen die Pixel der Anzeige. Die aus GitHub zurückgelesenen sieben Dateien stimmen bytegenau mit den Quellen überein. Das entpackte ZIP lief über `file://` in Chromium 151 und WebKit 26.5 mit lokalem Speicher und ohne Netzaufruf.
 
+### Nachprüfung des Kerns nach Auftrag 010
+
+- **Ä3/Ä4.** Die Kombination „Schlagzeug → Steps“ und „SEL halten“ bleibt beim erneuten SEQ-Druck und bei der Rückkehr zur Schlagzeugspur erhalten. Beim Verlassen einer Bausteinseite mit gehaltenem SEL öffnet das Loslassen keine Liste mehr. Beim Abbrechen einer Platzwahl mit HOME wird die Klaviatur wieder spielbar, egal in welcher Reihenfolge HOME und SEL losgelassen werden.
+- **Ä6.** Der Test aller 27 Tasten auf den acht Spuren schließt die Projektseite in Spielbelegung ein. Im letzten Schritt des Bedientests kann die Aufzeichnung das Neuladen im selben Tab überdauern. Nur bei ausdrücklicher Aktivierung führt das Protokoll Eingaben auf. Vor dem Schließen exportieren. Bei gesperrtem Tab-Speicher vor dem Neuladen exportieren.
+- [Aktueller Lauf](../ux/baukasten/tests.log) mit 13 Gruppen und 1.704 Navigationsfällen sowie Chromium und WebKit über `file://`. Der Prüfstand bleibt ein reiner Browserkern. Die neue Testgruppe deckt die Reihenfolge der Griffe und das Zurückgeben der Tasten ab.
+
 ## Abnahme
 
 | Durchlauf | Dauer | Fehlgriffe oder Stillstand | Antwort zu den weißen Tasten |
