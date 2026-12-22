@@ -14,59 +14,68 @@
  * one whole), and a restore of it leaves those as they are. Included by project.c (its io_buf, its object caches). */
 #if LOOM_CARD
 #define LP_DIR CS_DIR "/PROJ"
-#define LP_NAME (sizeof LP_DIR + 10u)
+#define LP_OTHER CS_DIR "/FREMD"
+#define LP_NAME (sizeof LP_OTHER + 14u)
 static uint8_t lp_card;                               /* the card in and read (lproj_mount) */
+static char *s_cat(char *, const char *);
+static char *num_s(uint32_t, char *);
 
-static void lp_name(char *p, int slot, int k, int stg)    /* LP_DIR/S1K0, or LP_DIR/S1K0.NEW (staged) */
+static char *lp_path(char *p, const char *dir, int slot, int k)
 {
-    static const char d[] = LP_DIR "/S";
-    uint32_t i = 0;
-    for (; d[i]; i++)
-        p[i] = d[i];
-    p[i++] = (char)('1' + slot);
-    p[i++] = 'K';
-    p[i++] = (char)('0' + k);
-    if (stg) {
-        p[i++] = '.', p[i++] = 'N', p[i++] = 'E', p[i++] = 'W';
-    }
-    p[i] = 0;
+    char *t = s_cat(p, dir);
+    *t++ = '/';
+    *t++ = 'S';
+    *t++ = (char)('1' + slot);
+    *t++ = 'K';
+    *t++ = (char)('0' + k);
+    *t = 0;
+    return p;
 }
-static int lp_in_flash(int slot)                      /* the slot's settings in the flash (its other objects with them) */
+static char *lp_name(char *p, int slot, int k, int stg)
+{
+    lp_path(p, LP_DIR, slot, k);
+    if (stg)
+        s_cat(p + sizeof LP_DIR + 4, ".NEW");
+    return p;
+}
+/* A present but short or unknown header still occupies a flash slot.
+ * Never call it empty and never write it to our PROJ directory. */
+static int lp_owner(int slot)
 {
     uint8_t h[8];
-    return plat_store_head(OBJ_PROJ(slot, 0), h, sizeof h) == (int)sizeof h && project_header(h);
+    const int n = plat_store_load(OBJ_PROJ(slot, 0), h, sizeof h);
+    if (n == (int)sizeof h && project_header(h))
+        return 1;
+    return n > 0 ? -1 : 0;
 }
-/* object k of the slot's files: up to max bytes of its payload (all of it checked against its CRC), its length; -1 none */
-static int lp_file_load(int slot, int k, void *dst, uint32_t max, int stg)
+#define lp_in_flash(slot) (lp_owner(slot) > 0)
+/* Read a prefix or the full payload (with CRC). -1 missing, -2 damaged or unreadable. */
+static int lp_file_load(const char *p, void *dst, uint32_t max)
 {
-    char p[LP_NAME];
     FIL f;
     uint8_t c[4];
     UINT got;
-    int n = -1;
+    int n = -2;
     if (!lp_card)
         return -1;
-    lp_name(p, slot, k, stg);
-    if (f_open(&f, p, FA_READ) != FR_OK)
-        return -1;
+    FRESULT r = f_open(&f, p, FA_READ);
+    if (r)
+        return r == FR_NO_FILE || r == FR_NO_PATH ? -1 : -2;
     const uint32_t len = (uint32_t)f_size(&f);
     if (len >= 4u && len - 4u <= PLAT_STORE_MAX && f_read(&f, c, 4, &got) == FR_OK && got == 4u) {
         const uint32_t all = len - 4u, m = all < max ? all : max;
         if (f_read(&f, dst, m, &got) == FR_OK && got == m && (m < all || crc32_of(dst, m) == get32(c)))
             n = (int)m;
     }
-    f_close(&f);
-    return n;
+    return f_close(&f) ? -2 : n;
 }
 /* object k into its file (len 0: no file; staged: a 4-byte file, "none") */
-static int lp_file_save(int slot, int k, const uint8_t *src, uint32_t len, int stg)
+static int lp_file_save(const char *p, const uint8_t *src, uint32_t len, int stg)
 {
-    char p[LP_NAME];
     FIL f;
     uint8_t c[4];
     UINT put;
     int rc = -1;
-    lp_name(p, slot, k, stg);
     if (!len && !stg) {
         const FRESULT r = f_unlink(p);
         return r == FR_OK || r == FR_NO_FILE ? 0 : -1;
@@ -126,7 +135,8 @@ static int lp_transfer(const char *src, const char *dst)
 #endif
     return bad;
 }
-/* Read K0 without its leading CRC. Only a genuinely absent file counts as empty. */
+/* Read K0 without its leading CRC. A short legacy file cannot be
+ * imported, but a successful short read must not disable the entire card. */
 static int lp_header(const char *path, uint32_t *count, int legacy)
 {
     FIL f;
@@ -139,8 +149,11 @@ static int lp_header(const char *path, uint32_t *count, int legacy)
     const int bad = f_read(&f, io_buf, COUNT_AT + 8, &n);
     if (f_close(&f) || bad)
         return -1;
-    if (n < 12)   /* a torn commit in our own tree can be retried from flash */
-        return legacy ? -1 : 0;
+    if (n < 12) {
+        if (legacy)
+            lp_notice = 3;  /* one notice per import, IMPORT.OK prevents repeats */
+        return 0;
+    }
     if (!project_header(io_buf + 4) || (legacy && (get32(io_buf + 4) != 0x384D4F4Cu || get32(io_buf + 8) > 39)))
         return 0;
     *count = n >= COUNT_AT + 8 ? get32(io_buf + COUNT_AT + 4) : 0;
@@ -153,35 +166,26 @@ static int lp_files(int slot, int objects, int backup)
     char p[LP_NAME], q[LP_NAME + 4];
     for (int i = -2; i < (objects ? PROJ_NOBJ : 0); i++) {
         if (i < 0) {
-            const char *d = i == -2 ? CS_DIR "/TAB/" : CS_DIR "/INST/";
-            int n = 0;
-            while (*d)
-                p[n++] = *d++;
+            char *t = s_cat(p, i == -2 ? CS_DIR "/TAB/" : CS_DIR "/INST/");
             if (slot < 0)
-                memcpy(p + n, "CUR", 4);
-            else {
-                memcpy(p + n, "PROJ1", 6);
-                p[n + 4] += (char)slot;
-            }
+                s_cat(t, "CUR");
+            else
+                num_s((unsigned)slot + 1, s_cat(t, "PROJ"));
         } else
             lp_name(p, slot, (i + 1) % PROJ_NOBJ, 0);
-        if (backup) {
-            int k = 0;
-            for (; p[k]; k++)
-                q[k] = p[k];
-            memcpy(q + k, ".BAK", 5);
-            if (lp_transfer(p, q))
-                return -1;
-        } else {
-            memcpy(q, LP_OLD, sizeof LP_OLD - 1);
-            const char *tail = p + sizeof CS_DIR - 1;
-            char *t = q + sizeof LP_OLD - 1;
-            while ((*t++ = *tail++)) {}
-            if (lp_transfer(q, p))
-                return -1;
-        }
+        if (backup)
+            s_cat(s_cat(q, p), ".BAK");
+        else
+            s_cat(s_cat(q, LP_OLD), p + sizeof CS_DIR - 1);
+        if (backup ? lp_transfer(p, q) : lp_transfer(q, p))
+            return -1;
     }
     return 0;
+}
+static int lp_mkdir(const char *dir)
+{
+    const FRESULT r = f_mkdir(dir);
+    return r && r != FR_EXIST;
 }
 static int lp_import(void)
 {
@@ -189,16 +193,14 @@ static int lp_import(void)
     const FRESULT status = f_stat(LP_DONE, 0);
     if (status != FR_NO_FILE)
         return status != FR_OK;
-    const FRESULT tab = f_mkdir(CS_DIR "/TAB"), inst = f_mkdir(CS_DIR "/INST");
-    if ((tab && tab != FR_EXIST) || (inst && inst != FR_EXIST))
+    if (lp_mkdir(CS_DIR "/TAB") || lp_mkdir(CS_DIR "/INST"))
         return -1;
     if (lp_files(-1, 0, 0))
         return -1;
-    char path[] = LP_OLD "/PROJ/S1K0";
+    char path[LP_NAME];
     for (int s = 0; s < NPROJ; s++) {
         uint32_t count;
-        path[sizeof path - 4] = (char)('1' + s);
-        const int valid = lp_header(path, &count, 1);
+        const int valid = lp_header(lp_path(path, LP_OLD "/PROJ", s, 0), &count, 1);
         if (valid < 0 || ((valid || lp_in_flash(s)) && lp_files(s, valid, 0)))
             return -1;
     }
@@ -207,10 +209,11 @@ static int lp_import(void)
 
 /* the open project copied to the card too, after each save (2026-12-15: it lived in the flash alone, so an install of
  * the standard build and back, which erases the other build's data, lost it; the card kept an older copy). Not while a
- * card sample streams or the song plays (lproj_tick): the card's bus is theirs. The copy is checked as lp_out's */
+ * card sample streams or the song plays (lproj_tick): the card's bus is theirs. Verify before reclaiming flash */
 static uint8_t lp_due;                                /* slot + 1 saved and not yet copied; 0 none */
-static int lp_copy(int slot)
+static int lp_copy(int slot, const char *dir)
 {
+    char p[LP_NAME];
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     const int trace = getenv("SHROOM_COPY_TRACE") != NULL;
     const clock_t start = clock();
@@ -220,18 +223,24 @@ static int lp_copy(int slot)
     for (int i = 0; i < PROJ_NOBJ; i++) {
         const int k = (i + 1) % PROJ_NOBJ;   /* commit K0 last */
         int n = plat_store_load(OBJ_PROJ(slot, k), io_buf, PLAT_STORE_MAX);
-        if (n < 0)
+        if (n < 0) {
+            if (!k || plat_store_size(OBJ_PROJ(slot, k)) > 0)
+                return -1;
             n = 0;
+        }
         const uint32_t c = crc32_of(io_buf, (uint32_t)n);
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
         if (trace)
             printf("copy-object %d %d\n", k, n);
         if (getenv("SHROOM_COPY_FAIL"))
             return -1;
+        /* Valid disk CRC, wrong payload in the second slot's final object. */
+        if (slot == 1 && !k && n && getenv("SHROOM_VERIFY_FAIL"))
+            io_buf[0] ^= 1;
 #endif
-        if (lp_file_save(slot, k, io_buf, (uint32_t)n, 0))
+        if (lp_file_save(lp_path(p, dir, slot, k), io_buf, (uint32_t)n, 0))
             return -1;
-        if (n && (lp_file_load(slot, k, io_buf, PLAT_STORE_MAX, 0) != n || crc32_of(io_buf, (uint32_t)n) != c))
+        if (n && (lp_file_load(p, io_buf, PLAT_STORE_MAX) != n || crc32_of(io_buf, (uint32_t)n) != c))
             return -1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
@@ -240,13 +249,36 @@ static int lp_copy(int slot)
 #endif
     return 0;
 }
-static int lp_out(int slot)
+static int lp_drop(int slot)
 {
-    if (lp_copy(slot))
-        return -1;
     lp_forget(slot);
     for (int k = PROJ_NOBJ - 1; k >= 0; k--)          /* (the settings last: till then the slot is the flash's) */
         if (loom_store_save(OBJ_PROJ(slot, k), io_buf, 0))
+            return -1;
+    return 0;
+}
+/* A foreign project's internal slot may alias our next one. Reserve a fresh
+ * directory per switch, including after an interrupted backup. All slots
+ * must have a verified copy outside PROJ before dropping even the first one. */
+static int lp_foreign(int mask)
+{
+    char dir[LP_NAME];
+    if (lp_mkdir(LP_OTHER))
+        return -1;
+    char *number = s_cat(dir, LP_OTHER "/");
+    for (unsigned i = 1; ; i++) {
+        num_s(i, number);
+        FRESULT r = f_mkdir(dir);
+        if (!r)
+            break;
+        if (r != FR_EXIST || i == 9999)
+            return -1;
+    }
+    for (int s = 0; s < NPROJ; s++)
+        if ((mask >> s & 1) && lp_copy(s, dir))
+            return -1;
+    for (int s = 0; s < NPROJ; s++)
+        if ((mask >> s & 1) && lp_drop(s))
             return -1;
     return 0;
 }
@@ -260,12 +292,12 @@ static void lproj_saved(int slot)
 void lproj_tick(int busy)
 {
     if (lp_notice) {
-        ui_say("CARD", lp_notice == 1 ? "IMPORT FAILED" : "NEWER IN .BAK");
+        ui_say("CARD", lp_notice == 1 ? "IMPORT FAILED" : lp_notice == 3 ? "OLD SLOT SKIPPED" : "NEWER IN .BAK");
         lp_notice = 0;
     }
     if (!lp_due || busy || store_held || !lp_card || (lp_attempts && plat_ms() - lp_retry < 500u))
         return;
-    if (lp_in_flash(lp_due - 1) && lp_copy(lp_due - 1)) {
+    if (lp_in_flash(lp_due - 1) && lp_copy(lp_due - 1, LP_DIR)) {
         lp_retry = plat_ms();
         if (++lp_attempts < 3)
             return;
@@ -273,13 +305,16 @@ void lproj_tick(int busy)
     }
     lp_due = 0;
 }
-/* the slot from the card to the flash (its files stay: lp_out writes them all again) */
+/* the slot from the card to the flash (its files stay: lp_copy writes them all again) */
 static int lp_in(int slot)
 {
     lp_forget(slot);
     for (int i = 0; i < PROJ_NOBJ; i++) {             /* (the stream first, the settings last) */
         const int sk = (i + 1) % PROJ_NOBJ;
-        int n = lp_file_load(slot, sk, io_buf, PLAT_STORE_MAX, 0);
+        char p[LP_NAME];
+        int n = lp_file_load(lp_name(p, slot, sk, 0), io_buf, PLAT_STORE_MAX);
+        if (n == -2 || (sk <= 1 && n <= 0))
+            return -1;
         if (n < 0)
             n = 0;
         if (loom_store_save(OBJ_PROJ(slot, sk), io_buf, (uint32_t)n))
@@ -294,34 +329,40 @@ static int lp_settle(int keep)
     if (!lp_card)
         return -1;
     for (int r = 0; r < NPROJ; r++)
-        if (r != keep && lp_in_flash(r) && lp_out(r))
+        if (r != keep && lp_in_flash(r) && (lp_copy(r, LP_DIR) || lp_drop(r)))
             rc = -1;
     return rc;
 }
-/* project_load's: the slot into the flash, the others out; -1 the slot is not there to open */
+/* Only a missing slot is empty. Failed reads and incomplete transfers
+ * must leave project_load without an autosave target. */
 static int lproj_open(int slot)
 {
     if (!lp_card)
-        return lp_in_flash(slot) ? 0 : -1;
-    lp_settle(slot);
+        return 0;
+    if (lp_settle(slot))
+        return -1;
     if (lp_in_flash(slot))
         return 0;
-    if (lp_file_load(slot, 0, io_buf, 8, 0) != 8 || !project_header(io_buf))
-        return -1;                                    /* (an empty slot: the defaults) */
-    return lp_in(slot);
+    char p[LP_NAME];
+    int n = lp_file_load(lp_name(p, slot, 0, 0), io_buf, 8);
+    if (n == -1)
+        return 0;
+    return n == 8 && project_header(io_buf) ? lp_in(slot) : -1;
 }
 /* project_save's: the slot about to be saved, the others out first (room in the pool) */
-static void lproj_saving(int slot)
+static int lproj_saving(int slot)
 {
     if (lp_card)
-        lp_settle(slot);
+        return lp_settle(slot);
+    return lp_owner(slot) < 0;
 }
 /* the first bytes of slot's settings, wherever they are */
 static int lproj_head(int slot, void *dst, uint32_t n)
 {
     if (lp_in_flash(slot))
         return plat_store_load(OBJ_PROJ(slot, 0), dst, n);
-    return lp_file_load(slot, 0, dst, n, 0);
+    char p[LP_NAME];
+    return lp_file_load(lp_name(p, slot, 0, 0), dst, n);
 }
 int project_away(int slot)                            /* a project out of reach: the card out, the slot not in the flash */
 {
@@ -359,12 +400,18 @@ int lproj_mount(void)
     int any = 0, own = 0;
     lproj_gone();
     cs_mkdirs();
-    const FRESULT dir = f_mkdir(LP_DIR);
-    if ((dir && dir != FR_EXIST) || lp_import())
+    if (lp_mkdir(LP_DIR) || lp_import())
         goto failed;
     lp_card = 1;
-    for (int s = 0; s < NPROJ; s++)
-        any |= lp_in_flash(s);
+    int mask = 0;
+    for (int s = 0; s < NPROJ; s++) {
+        const int owner = lp_owner(s);
+        any |= owner > 0;
+        if (owner < 0)
+            mask |= 1 << s;
+    }
+    if (mask && lp_foreign(mask))
+        goto failed;
     lp_staged(!any);
     for (int s = 0; s < NPROJ; s++) {
         uint32_t disk = 0;
@@ -384,7 +431,8 @@ int lproj_mount(void)
         if (disk > flash) {
             if (lp_files(s, 1, 1))
                 goto failed;
-            lp_notice = 2;
+            if (!lp_notice)
+                lp_notice = 2;
         } else if (s == proj_slot && (!valid || flash > disk))
             lproj_saved(s);
     }
@@ -463,7 +511,8 @@ int app_backup_put(uint32_t obj, const void *src, uint32_t len)
     int s, k;
     if (!lp_card || !lp_obj(obj, &s, &k))
         return 0;
-    return lp_file_save(s, k, (const uint8_t *)src, len, 1) ? -1 : 1;
+    char p[LP_NAME];
+    return lp_file_save(lp_name(p, s, k, 1), (const uint8_t *)src, len, 1) ? -1 : 1;
 }
 #else
 int project_away(int slot)

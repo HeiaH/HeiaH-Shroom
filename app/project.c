@@ -1323,13 +1323,19 @@ int project_load(int slot)
     if (slot < 0 || slot >= NPROJ)
         slot = 0;
 #if LOOM_CARD
-    lproj_open(slot);                                 /* (in the flash, the other projects out; not there: defaults) */
-#endif
+    const int failed = lproj_open(slot);
+    proj_slot = failed ? NPROJ : (uint8_t)slot;
+#else
     proj_slot = (uint8_t)slot;
+#endif
     slot_objects(slot);
     project_defaults();
     packed_len = 0;
     load_format = PROJ_FORMAT;
+#if LOOM_CARD
+    if (failed)
+        return -1;
+#endif
     n = plat_store_load(OBJ_PROJ(slot, 0), io_buf, sizeof io_buf);
     if (n > 0)
         stored_hash[OBJ_PROJ(slot, 0)] = hash_of(io_buf, (uint32_t)n);
@@ -1481,7 +1487,8 @@ int project_save(int slot)
     if (slot < 0 || slot >= NPROJ)
         return -1;
 #if LOOM_CARD
-    lproj_saving(slot);                               /* (the other projects to the card first: the pool's room) */
+    if (lproj_saving(slot))
+        return -1;
 #endif
     if (slot != proj_slot) {                          /* a new slot: nothing known about its flash */
         for (i = 0; i < PROJ_NOBJ; i++)
