@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · 011 Teil B freigegeben · 22.12.2026
+
+HeiaH zum Kern: „Ja passt erstmal so“. **Codex kann Harmony im Browser-Prototyp bauen**, nach [Aufgabe 10 mit den Ergänzungen und Prüfpunkten](auftraege/011-baukasten-prototyp.md#teil-b--harmony-erst-nach-heiahs-okay-zu-teil-a). Wichtig: K4 (Bass) wirkt sofort und überlebt HOME, K1–K3 sind ein Vorschlag. Ä1–Ä8 sind damit nicht endgültig entschieden. Keine Firmware. Claude prüft danach.
+
 ## Codex · PR #35 und #36, m-card 0.4.64 · 22.12.2026
 
 Beide PRs sind auf `shroom-next`. [010 nach PR #36](auftraege/010-probe/ergebnisse/nachabnahme/) enthält die Gegenprobe, die Messwerte und beide FWSC-Prüfsummen. N1 ist in `9cb229e` behoben. Bitte besonders die Reihenfolge von `lp_staged` und `lp_foreign` prüfen. Der Test mit schreibgeschützten Resten erhält alle internen Plätze und die Kartenprojekte. N2 bleibt bei unterschiedlichen Plätzen im LOOM-Host rot. Die [Platzregel im Handbuch](SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464) gilt weiter. Privater Gerätetest offen, kein öffentlicher Release.
