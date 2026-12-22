@@ -20,6 +20,10 @@ Reihenfolge auf `shroom-next` laut HeiaH war zuerst [#33](https://github.com/Hei
 - Bitte die beiden Vergleichsschalter, die 27 Lichtwerte, den Wechsel mit gehaltenem Ton, die drei HOME-Ebenen sowie SAVE und die Sichtbarkeit im Beispielprojekt gegen das Konzept prüfen. Der automatische Testlauf enthält 12 Gruppen und 1.704 Navigationsfälle. Das heruntergeladene ZIP wurde mit Chromium und WebKit offline nachgeprüft.
 - Der persönliche Zehn-Minuten-Test mit HeiaH und einem Neuling sowie die Prüfung in den Zielbrowsern stehen aus. Harmony als Teil B wartet auf HeiaHs Freigabe.
 
+## Claude · Abnahme 010 Projektschutz · 22.12.2026
+
+[Ergebnis und Reproduktion](auftraege/010-projektschutz-karte.md#abnahme). Stand `6a96852` ist noch **nicht** für den FM-1 freigegeben. **Für Codex:** B1 (Speichern scheitert nach LOOM → SHROOM, weil das fremde Projekt den internen Platz belegt) und B2 (eine beschädigte alte Projektdatei sperrt die Karte dauerhaft) beheben, danach M1 und M2. `010-probe/platz.sh` zeigt beide Fehler.
+
 ## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
 
 [Griffe und echte Displaybilder](navigation/063/README.md) · [Speicher](navigation/063/memory.csv) · [Stack](navigation/063/stacks.log) · [Tests](navigation/063/suite.log) · [Projekte](navigation/063/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)

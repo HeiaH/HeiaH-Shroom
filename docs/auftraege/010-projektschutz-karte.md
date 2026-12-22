@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | A und B im gemeinsamen Teststand · Host grün · Gerätetest und Review offen |
+| **Status** | umgesetzt in `6a96852` · Nacharbeit nötig (B1, B2), noch kein Gerätetest |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -181,4 +181,35 @@ Die 14 Unterbrechungen erfolgten nach einzelnen kopierten Dateien. Schreibschutz
 
 ## Abnahme
 
-Claude prüft den Code. Am FM-1 stehen die sechs Schritte oben sowie die Kopierzeit, SFZ unter Last und ein Wechsel über Slots aus. Bis dahin mit Kartenkopien und einem unabhängigen Backup von vor dem Update arbeiten. Ein Rückweg auf 0.4.63 benötigt den alten Stand. Bei gestoppter Wiedergabe ohne Sample-Streaming die Kopie abwarten, vor allem vor einem Firmwarewechsel. Der gemeinsame Backup-Container `LM8B` bleibt eine separate offene Frage.
+**Claude, 22.12.2026, Firmware `6a96852`, Tests `0fb5485`: noch keine Freigabe. Zwei Fehler vor dem Gerätetest beheben.**
+
+### Zu beheben
+
+**B1 · Nach einem Wechsel LOOM → SHROOM lässt sich nicht mehr speichern.** SHROOM lässt das fremde Projekt im internen Speicher unangetastet, gibt aber auch dessen Platz nicht frei. Die m-card hat dort nur 10 Sektoren für alle Projekte und Presets. Mit je einem mittelgroßen Projekt (40 % eines Platzes) meldet SHROOM `NOT SAVED flash error 11`. Bei einem großen LOOM-Projekt lädt auch das eigene Projekt nicht mehr und SHROOM zeigt Standardwerte. Die Kartenkopie blieb in beiden Fällen unverändert.
+
+- Ursache: `lp_settle()` räumt nur Plätze, die `lp_in_flash()` als eigene erkennt. Diese Lücke stand schon in meinem Auftrag, dort fehlte das Freigeben.
+- Vorschlag: Beim Einbinden das fremde Projekt geprüft nach `/FM1/SHROOM/FREMD/` kopieren und erst danach intern löschen. Nie nach `PROJ/`, nie ohne geprüfte Kopie löschen. Scheitert die Kopie, nichts löschen und melden.
+- Der Simulator zeigt den Fehler nicht, weil er den internen Speicher als unbegrenzt behandelt. `010-probe/speicherplatz-host.patch` bildet die 10 Sektoren nach.
+- Wenn `lp_in()` scheitert, darf `project_load()` den Platz nicht als leer weiterführen. `proj_slot = NPROJ` setzen, damit Autosave keine Standardwerte über ein gutes Projekt schreibt.
+
+**B2 · Eine beschädigte alte Projektdatei sperrt die Karte dauerhaft.** Ist `S?K0` im alten Ordner kürzer als 12 Byte, bricht `lp_header(..., legacy)` die Übernahme ab. Jeder weitere Start scheitert genauso, auch Samples bleiben gesperrt. Den Platz stattdessen überspringen, die übrigen übernehmen und einmal melden. Echte Lesefehler dürfen weiter abbrechen.
+
+Beides prüft `010-probe/platz.sh`. Es muss zweimal `ok` melden.
+
+### Offen
+
+- **M1 · Test in der Suite:** `tests/card/protect.py` läuft nicht in `tests/card/run.sh`. Die Fälle ohne alten Host (Abbruch, `.BAK`, Wiederholung) dort aufnehmen.
+- **M2 · Handbuch:** Ein altes Projekt, das nur geöffnet und nicht gespeichert wird, erscheint nach dem Einschalten nicht wieder als zuletzt benutztes. Das folgt aus Punkt 7, sollte aber dort stehen.
+
+### Geprüft
+
+- `010-probe/run.sh`: dreimal `ok` gegen LOOM `4ac0f95`
+- `tests/card/protect.py`: alles bestanden, darunter 14 Abbrüche mit Neustart, volle und schreibgeschützte Karte, `.BAK`, Wiederholungen, Backup in beide Richtungen
+- `tests/card/run.sh`: grün
+- `tests/run_tests.sh` auf `6a96852`: 328 bestanden, zwei Fehler durch veraltete Erwartungen (`shroom-grip-compat`, `scenario-migrate`). Mit `0fb5485` bestehen beide, ebenso das erweiterte `protect.py`
+- Speicher laut Codex' Buildprotokollen im Budget. DSP-Vergleich und Gerätebuild habe ich nicht selbst wiederholt
+- Alter Ordner bleibt bytegleich, Paketkennung unverändert, `K0` wird zuletzt geschrieben
+
+### Danach am Gerät (Codex)
+
+Am FM-1 stehen die sechs Schritte oben sowie die Kopierzeit, SFZ unter Last und ein Wechsel über Slots aus. Bis dahin mit Kartenkopien und einem unabhängigen Backup von vor dem Update arbeiten. Ein Rückweg auf 0.4.63 benötigt den alten Stand. Bei gestoppter Wiedergabe ohne Sample-Streaming die Kopie abwarten, vor allem vor einem Firmwarewechsel. Der gemeinsame Backup-Container `LM8B` bleibt eine separate offene Frage.

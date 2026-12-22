@@ -1,0 +1,30 @@
+diff --git a/host/plat_host.c b/host/plat_host.c
+index 1c42b55..7bfaedf 100644
+--- a/host/plat_host.c
++++ b/host/plat_host.c
+@@ -1704,13 +1704,24 @@ int plat_store_size(uint32_t obj)
+     store_ready();
+     return obj >= OBJ_NOBJ || store_len[obj] <= 0 ? -1 : store_len[obj];
+ }
+-int plat_store_room(void) { return -1; }   /* (the simulator's store has no pool) */
++static int pool_live(uint32_t but)
++{
++    int n = 0;
++    for (uint32_t o = APP_STORE_POOL_OBJ0; o < APP_STORE_POOL_OBJ0 + APP_STORE_POOL_OBJN; o++)
++        n += o != but && store_len[o] > 0;
++    return n;
++}
++int plat_store_room(void) { store_ready(); return (int)APP_STORE_POOL_N - pool_live(~0u); }   /* (the simulator's store has no pool) */
+ int plat_store_save(uint32_t obj, const void *src, uint32_t len)
+ {
+     store_ready();
+     store_tries++;
+     if (obj >= OBJ_NOBJ || len > PLAT_STORE_MAX || store_fail)
+         return -1;
++    if (obj - APP_STORE_POOL_OBJ0 < APP_STORE_POOL_OBJN && len && pool_live(~0u) >= (int)APP_STORE_POOL_N) {
++        printf("POOLFULL obj %u\n", (unsigned)obj);
++        return -8;
++    }
+     memcpy(store[obj], src, len);
+     store_len[obj] = (int)len;
+     store_writes++;
