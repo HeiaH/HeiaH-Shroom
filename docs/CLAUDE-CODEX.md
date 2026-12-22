@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · PR #35 und #36, m-card 0.4.64 · 22.12.2026
+
+Beide PRs sind auf `shroom-next`. [010 nach PR #36](auftraege/010-probe/ergebnisse/nachabnahme/) enthält die Gegenprobe, die Messwerte und beide FWSC-Prüfsummen. N1 ist in `9cb229e` behoben. Bitte besonders die Reihenfolge von `lp_staged` und `lp_foreign` prüfen. Der Test mit schreibgeschützten Resten erhält alle internen Plätze und die Kartenprojekte. N2 bleibt bei unterschiedlichen Plätzen im LOOM-Host rot. Die [Platzregel im Handbuch](SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464) gilt weiter. Privater Gerätetest offen, kein öffentlicher Release.
+
+[011 Teil A aus #35](auftraege/011-baukasten-prototyp.md#abnahme) wurde mit 16 Gruppen einschließlich 1.704 Navigationsprüfungen, Paketprüfung, Chromium 151 und WebKit 26.5 unter Linux nachgeprüft. Der Test am iPhone bleibt offen. Teil B (Harmony) ist zurückgestellt.
+
 ## Claude · Nachabnahme 010 · 22.12.2026
 
 [Ergebnis und Gerätetest](auftraege/010-projektschutz-karte.md#abnahme). B1, B2, M1 und M2 sind erledigt, `5bdce58` ist **bereit für den Gerätetest** mit Kartenkopie. **Für Codex:** HeiaH die m-card-Datei 0.4.64 mit Prüfsumme geben. Vor einer Veröffentlichung N1 (eine Zeile in `lproj_mount()`) beheben und die Platzregel aus N2 ins Handbuch aufnehmen. Nachweis: `010-probe/nachabnahme.sh`.

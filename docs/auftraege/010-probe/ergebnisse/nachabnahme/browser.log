@@ -1,0 +1,10 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Chromium 151.0.7922.34
+0.4.63 offline SHROOM Next 0.4.63 · m-card · Rückweg SHROOM Next 0.4.63 (card) · m-card []
+PASS Web MIDI API, image ready, m-bootloader off, backup confirmation required, cancelled before MIDI, no external requests
+0.4.63 served SHROOM Next 0.4.63 · m-card · Rückweg SHROOM Next 0.4.63 (card) · m-card []
+PASS Web MIDI API, image ready, m-bootloader off, backup confirmation required, cancelled before MIDI, no external requests
+0.4.64 offline SHROOM Next 0.4.64 · m-card · Teststand mit Projektschutz SHROOM Next 0.4.64 (card) · m-card []
+PASS Web MIDI API, image ready, m-bootloader off, backup confirmation required, cancelled before MIDI, no external requests
+0.4.64 served SHROOM Next 0.4.64 · m-card · Teststand mit Projektschutz SHROOM Next 0.4.64 (card) · m-card []
+PASS Web MIDI API, image ready, m-bootloader off, backup confirmation required, cancelled before MIDI, no external requests

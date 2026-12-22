@@ -1,0 +1,158 @@
+In file included from app/app.c:11,
+                 from base/host/plat_host.c:2406:
+app/project.c: In function ‘settings_unpack’:
+app/project.c:1212:48: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1212 |                             if (l>HL_STOP || (l>count && l<HL_CHAIN)) proj.band.link[j]=HL_KEEP;
+      |                                                ^
+In file included from app/app.c:12:
+app/pages.c: In function ‘step_knobs’:
+app/pages.c:2414:13: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2414 |             step_tune_own(pats.lane, sel_trk(), sel_pat(), sh, sel_dsound()) : LOCK_NONE;
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+app/pages.c: In function ‘mod_knobs’:
+app/pages.c:2559:88: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2559 |         const int tg = lane_mod_tgt(L), st = mod_tap_step(l), v = st < 0 ? LOCK_NONE : mod_val_at(pats.lane, l, st);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+app/pages.c: In function ‘draw_voices’:
+app/pages.c:8978:92: warning: suggest parentheses around arithmetic in operand of ‘|’ [-Wparentheses]
+ 8978 |                                             (uint32_t)cch << 24), c0 | c1 << 11 | c2 << 22 ^ c3 << 5);
+      |                                                                                   ~~~~~~~~~^~~~~~~~~
+In file included from app/app.c:13:
+app/ui.c: In function ‘kit_pitch’:
+app/ui.c:1387:72: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1387 |         pats.lane[ln].val[LV(s)] = (uint8_t)(v == TUNE_0 ? LOCK_NONE : v);
+      |                                                                        ^
+app/ui.c: In function ‘step_add’:
+app/ui.c:1598:84: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1598 |             if (!step_val_put(trk, pt, LANE_VEL0 + k, s, v == b->vel ? LOCK_NONE : v) ||
+      |                                                                                    ^
+app/ui.c:1599:82: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1599 |                 !step_val_put(trk, pt, LANE_TUNE0 + k, s, tu == t0 ? LOCK_NONE : tu == LOCK_NONE ? TUNE_0 : tu) ||
+      |                                                                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+app/ui.c: In function ‘drum_len_put’:
+app/ui.c:1609:95: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1609 |     if (!step_val_put(sel_trk(), sel_pat(), LANE_DLEN, sel_dsound(), n > 0 && n <= DLEN_MAX ? n : LOCK_NONE))
+      |                                                                                               ^
+app/ui.c: In function ‘leds’:
+app/ui.c:7048:23: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+ 7048 |                 if (i == sel_dsound() ? !hit : hit)
+      |                       ^~
+app/ui.c:7138:12: warning: suggest explicit braces to avoid ambiguous ‘else’ [-Wdangling-else]
+ 7138 |         if (sel_trk() == AUX_WEAVE && !on_steps() && ui.page != P_WEAVE)   /* its tracks' keys, the glow; lit weaving */
+      |            ^
+app/app.c: In function ‘app_frame’:
+app/app.c:699:18: warning: unused variable ‘every’ [-Wunused-variable]
+  699 |         uint32_t every = CS_SCREEN_EVERY_MS;
+      |                  ^~~~~
+app/app.c:697:36: warning: variable ‘drawn’ set but not used [-Wunused-but-set-variable]
+  697 |         static uint32_t off_since, drawn;
+      |                                    ^~~~~
+base/host/plat_host.c: In function ‘serve’:
+base/host/plat_host.c:3512:27: warning: unused variable ‘pn’ [-Wunused-variable]
+ 3512 |             static size_t pn;
+      |                           ^~
+base/host/plat_host.c:3511:28: warning: unused variable ‘part’ [-Wunused-variable]
+ 3511 |             static uint8_t part[1 << 16];             /* a message cut at the end of a run: its start */
+      |                            ^~~~
+base/host/plat_host.c:3569:70: warning: unused variable ‘press’ [-Wunused-variable]
+ 3569 |             uint32_t k = (uint32_t)atoi(a), vel = (uint32_t)atoi(b), press = strchr(b, ',') ? (uint32_t)atoi(strchr(b, ',') + 1) : 0u;
+      |                                                                      ^~~~~
+In file included from app/app.c:9:
+app/engine.c: At top level:
+app/engine.c:42:17: warning: ‘pd_block0’ defined but not used [-Wunused-variable]
+   42 | static uint32_t pd_block0[ENG_PD_N] PLAT_SPARE;          /* (NOINIT's spare room: outside the SRAM budget) */
+      |                 ^~~~~~~~~
+base/host/plat_host.c:295:47: warning: ‘host_busy_left’ defined but not used [-Wunused-variable]
+  295 | static int host_busy_n = -1, host_bta_n = -1, host_busy_left;
+      |                                               ^~~~~~~~~~~~~~
+base/host/plat_host.c:295:12: warning: ‘host_busy_n’ defined but not used [-Wunused-variable]
+  295 | static int host_busy_n = -1, host_bta_n = -1, host_busy_left;
+      |            ^~~~~~~~~~~
+In function ‘trk_ink’,
+    inlined from ‘draw_weave’ at app/pages.c:9162:23,
+    inlined from ‘draw_main’ at app/pages.c:9549:19:
+app/pages.c:96:72: warning: array subscript 10 is above array bounds of ‘const uint16_t[8]’ {aka ‘const short unsigned int[8]’} [-Warray-bounds=]
+   96 | static uint16_t trk_ink(int t) { return t >= 0 && t < NTRK ? theme->ink[t] : theme->aux; }
+      |                                                              ~~~~~~~~~~^~~
+app/pages.c: In function ‘draw_main’:
+app/pages.c:16:14: note: while referencing ‘ink’
+   16 |     uint16_t ink[NTRK];
+      |              ^~~
+core 2: early, late, missed, empty, failed and single-core handoffs OK
+card.xy: 67 checks ok
+  ok build/card/card_pad.wav: 0.1 .. 2.9 s level -39.9 .. -38.6 dB, L 296.1 Hz R 441.4 Hz (ratio 1.491)
+  ok build/card/card_loop.wav: 0.1 .. 2.0 s level -39.7 .. -38.4 dB, L 296.1 Hz R 441.4 Hz (ratio 1.491)
+  ok build/card/card_dd4.wav: 0.1 .. 2.9 s level -39.8 .. -38.7 dB, L 296.1 Hz R 441.4 Hz (ratio 1.491)
+  ok build/card/card_rev.wav: start -35.5 dB (backwards)
+  ok build/card/card_rev.wav: 0.1 .. 1.9 s level -39.7 .. -38.7 dB, L 296.1 Hz R 441.4 Hz (ratio 1.491)
+  ok build/card/card_pp.wav: start -35.4 dB (backwards)
+  ok build/card/card_pp.wav: 0.1 .. 3.9 s level -39.8 .. -38.5 dB, L 296.1 Hz R 441.4 Hz (ratio 1.491)
+  ok build/card/card_kit.wav: start -33.4 dB, 0.1 .. 0.7 s -34.4 .. -33.2 dB (to its end)
+  ok build/card/card_kit16.wav: start -33.4 dB, 0.1 .. 0.7 s -34.4 .. -33.2 dB (to its end)
+  ok build/card/card_kit16b.wav: start -33.1 dB, 0.05 .. 0.35 s -34.4 .. -33.2 dB (from halfway in)
+  ok build/card/card_slices.wav: 0.02 .. 1.8 s level -43.2 .. -33.7 dB
+  ok build/card/card_tulle.wav: 0.15 .. 1.9 s level -43.0 .. -39.0 dB
+  ok build/card/card_half.wav: 0.1 .. 1.0 s level -39.5 .. -38.7 dB, L 1173.6 Hz R 1760.3 Hz (ratio 1.500)
+  ok build/card/card_half.wav: L 1173.6 Hz (want 1184.4)
+  ok build/card/card_quarter.wav: 0.1 .. 0.6 s level -39.8 .. -39.1 dB, L 1975.7 Hz R 2960.8 Hz (ratio 1.499)
+  ok build/card/card_quarter.wav: L 1975.7 Hz (want 1991.9)
+  ok build/card/card_shared.wav: 0.02 .. 1.2 s level -44.8 .. -35.1 dB
+  ok build/card/card_panic.wav: before -35.1 .. -33.0 dB, after -180.0 dB at most
+  ok build/card/card_outline.png: the wave 31 px tall on the left, 31 on the right (to its end)
+list.xy: 20 checks ok
+lib.xy: 41 checks ok
+proj.xy: 33 checks ok
+projback.xy: 6 checks ok
+PASS 10 interruptions after each verified file, retry, byte compare
+PASS format 40 skipped, first explicit save upgrades, second boot preserves new data
+PASS read-only destination and full FAT32 lock card slots
+PASS .BAK of newer slot and tables, flash ahead caught up
+PASS retry times (ms) [513, 1025, 1537, 3009, 3521, 4033] large copy bytes 10222 host CPU us 441
+PASS factory fallback
+PASS B2 0 and 11 byte legacy headers, one warning, other projects and card available on both boots
+PASS N1 read-only restore remnant blocks mount before any foreign slot is released
+PASS B1 archive failure keeps both foreign slots in flash, leaves PROJ intact
+PASS B1 read-back mismatch on second K0 keeps both slots, including verified first slot
+PASS N1 staged delete and replacement discarded, all live project files byte-identical across reboots
+PASS B1 separate verified archives across two switches, same-slot SHROOM project loaded
+PASS B1 failed lp_in leaves no autosave target, original reloads after retry
+PASS N1 empty flash retains the committed-restore path
+rhythm preview: 36 checks ok
+sendmem.xy: 17 checks ok
+factory.xy: 11 checks ok
+  ok build/card/card_factory.wav: 0.05 .. 1.4 s level -49.1 .. -34.8 dB
+migrate: 9 checks ok
+bg.xy: 25 checks ok
+fresh.xy: 12 checks ok
+blank.xy: /samples made
+drive.xy: 45 checks ok
+slices.xy: 24 checks ok
+browse.xy: 27 checks ok
+audition.xy: 44 checks ok
+  ok build/card/card_aud.wav: 0.5 .. 2.9 s level -39.6 .. -39.4 dB, L 441.4 Hz R 662.1 Hz (ratio 1.500)
+  ok build/card/card_aud.wav: from 0.16 to 3.16 s
+  ok build/card: a kit key's preview is the plain sample, whatever its settings (59098 frames, peak 899)
+csp: 6 packed and 6 decoded the same
+sfz.js: 5 of 5 files as the FM-1 reads them
+sf2.js: 4 checks ok
+pitched.xy: 2 checks ok
+cap.xy: 4 checks ok
+frag.xy: 11 checks ok
+multi.xy: 15 checks ok
+  ok card_ms_lo.wav: L 220.7 Hz R 220.7 Hz (want 220.0), level -53.1 .. -51.5 dB
+  ok card_ms_hi.wav: L 659.5 Hz R 659.5 Hz (want 659.3), level -52.2 .. -51.0 dB
+  ok card_ms_loud.wav: L 438.7 Hz R 659.5 Hz (want 440.0 / 660.0), level -41.1 .. -40.5 dB
+  ok card_ms_vel.wav: L 220.7 Hz R 331.1 Hz (want 220.0 / 330.0), level -51.6 .. -50.0 dB
+multi2.xy: 17 checks ok
+  ok card_ms_rr1.wav: 220.7 Hz (want 220.0)
+  ok card_ms_rr2.wav: 331.1 Hz (want 330.0)
+  ok card_ms_off.wav: 438.5 Hz (want 440.0)
+  ok card_ms_soft.wav: 199.2 Hz (want 200.0)
+  ok card_ms_top.wav: 1001.3 Hz (want 1000.0)
+  ok card_ms_off.wav: sounds 5 ms in (the offset skipped, its start in flash)
+  ok card_ms_rel.wav: 880.0 Hz after the key let go (want 880.0)
+  ok card_ms_sus.wav: 331.1 Hz held, 549.1 Hz a second after it is let go (want 330, 550)
+  ok card_ms_cont.wav: 331.1 Hz held, 331.1 Hz a second after it is let go (want 330, 330)
+card-samples-page: ok
+live-keys: 160 simultaneous ARP + key presses, both release orders, PLAY and WRITE ok
+card: ok

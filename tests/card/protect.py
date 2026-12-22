@@ -52,6 +52,12 @@ def flash(path):
     assert pos == len(data) and len(pieces) >= 23
     return pieces
 
+def stage_aborted_restore():
+    # The backup writer stages a delete as a CRC-only file. A second .NEW
+    # simulates a staged replacement. Neither may affect the live projects.
+    write("SHROOM/PROJ/S2K0.NEW", bytes(4))
+    write("SHROOM/PROJ/S1K1.NEW", struct.pack("<I",zlib.crc32(b"stale"))+b"stale")
+
 def foreign_and_failure():
     # A same-slot foreign project must survive a failed archive attempt.
     # A second successful visit must leave the preceding archive untouched.
@@ -67,9 +73,20 @@ def foreign_and_failure():
     # Two distinct slot numbers and headers; neither is an eligible SHROOM project.
     Path("other.bin").write_bytes(b''.join(struct.pack('<i',len(v))+v for v in raw))
     boot = "sd card.img\nstoreload other.bin\nlisten\nreboot\nwait 800\n"
+    assert "PROJ/S2K0" in slots
+    stage_aborted_restore()
+    path = "SHROOM/PROJ/S2K0.NEW"
+    m("mattrib","+r","::/FM1/"+path)
+    log = host(boot+"expect sd_present 0\nexpect projslot 0\nstoresave blocked.bin")
+    assert "IMPORT FAILED" in log and flash("blocked.bin")[2:23] == raw[2:23]
+    disk = tree("SHROOM")
+    assert all(disk.get(k)==v for k,v in slots.items())
+    assert not any(k.startswith("FREMD/") for k in disk)
+    print("PASS N1 read-only restore remnant blocks mount before any foreign slot is released")
+    m("mattrib","-r","::/FM1/"+path)
     log = host(boot+"expect sd_present 0\nexpect projslot 0\nstoresave failed.bin",SHROOM_COPY_FAIL="1")
     assert "IMPORT FAILED" in log and flash("failed.bin")[2:23] == raw[2:23],log[-500:]
-    assert all(tree("SHROOM").get(k)==v for k,v in slots.items())
+    assert {k:v for k,v in tree("SHROOM").items() if k.startswith("PROJ/")} == slots
     print("PASS B1 archive failure keeps both foreign slots in flash, leaves PROJ intact")
     log = host(boot+"expect sd_present 0\nexpect projslot 0\nstoresave mismatch.bin",SHROOM_VERIFY_FAIL="1")
     assert "IMPORT FAILED" in log and flash("mismatch.bin")[2:23] == raw[2:23],log[-500:]
@@ -78,6 +95,8 @@ def foreign_and_failure():
     assert all(disk.get(k)==v for k,v in slots.items())
     print("PASS B1 read-back mismatch on second K0 keeps both slots, including verified first slot")
     for generation in (3,4):
+        if generation == 3:
+            stage_aborted_restore()
         host(boot+"expect tempo 139\nexpect projslot 1\nstoresave live.bin")
         current = flash("live.bin")
         assert current[2].startswith(b'SHRM') and not any(current[9:16])
@@ -87,6 +106,7 @@ def foreign_and_failure():
                 if buf:
                     assert disk[f'FREMD/{g}/S{1+i//7}K{i%7}']==struct.pack('<I',zlib.crc32(buf))+buf
         assert {k:v for k,v in disk.items() if k.startswith("PROJ/")} == slots
+    print("PASS N1 staged delete and replacement discarded, all live project files byte-identical across reboots")
     print("PASS B1 separate verified archives across two switches, same-slot SHROOM project loaded")
     # Refuse the first flash write of lp_in. An edit followed by autosave
     # must not replace good data, even once the store is writable again.
@@ -95,6 +115,15 @@ def foreign_and_failure():
     assert {k:v for k,v in tree("SHROOM").items() if k.startswith("PROJ/")} == slots
     host(mount+"expect tempo 139")
     print("PASS B1 failed lp_in leaves no autosave target, original reloads after retry")
+    # Control: a committed restore has emptied flash. Its staged deletion
+    # must still take effect; merely ignoring every .NEW would break this.
+    write("SHROOM/PROJ/S2K0.NEW",bytes(4))
+    host(mount+"expect tempo 139\nexpect projat 2 0")
+    disk = tree("SHROOM")
+    assert "PROJ/S2K0" not in disk and "PROJ/S2K0.NEW" not in disk
+    assert disk["PROJ/S1K0"]==slots["PROJ/S1K0"]
+    print("PASS N1 empty flash retains the committed-restore path")
+
 
 def short_legacy(before):
     for length in (0,11):

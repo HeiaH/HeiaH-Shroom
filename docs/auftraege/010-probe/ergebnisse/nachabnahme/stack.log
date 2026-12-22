@@ -1,0 +1,28 @@
+tp_info_par, r0 & 3, 4 validated word targets at 0x205f97c ['0x205f98c', '0x205f9f8', '0x205fa06', '0x205f940']
+Without ordering, functions with no decoded instruction: 32
+After ordering, functions with no decoded instruction: 0
+s_note_on, verified indirect call target in ELF disassembly and IR
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29494160 <synth_mem : 1c20b90 >
+r1 = r5
+r3 = r4
+call r6
+Original targets ['r_note_on', 's_note_on', 'synth_note_on']
+notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} table overlaps []
+main 10508 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>do_load_proj>lcard_project>ms_project>ms_build>sfz_feed>sz_take>sz_emit>ms_on_region>app_blit_gap>cs_pump>plat_sd_read>ud_io>ud_result>ud_sense_read>ud_cmd>ud_csw>usb_msc_reset>usb_msc_clear>uh_ctl>uh_csr0>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+irq 6396
+BLE (2) 956 isr_ble_event>ble_wl82_event_irq>ble_ll_hw_event_end>ble_app_midi_pop>quick_apply>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_666>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+audio (3) 4028 isr_alnk0>fm1_alnk0_irq>app_render>engine_render>seq_advance>fire_step>kit_step>kit_group>kit_emit>emit_drum>add_off>fire_off>r_note_off>s_note_off>synth_note_off>r_note_on>s_note_on>eng_master_key>mst_finish>master_process>efx_slot_run>slot_moving>efx_insert>ins_one>big_run>do_spu>spu_tick_m>lu_rdm
+TIMER5 (4) 188 isr_timer5>fm1_timer5_irq>uac_service
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1224 fm1_fatal_stubs>fm1_fatal_common>fm1_fault_c>sys_box>cv_begin>app_blit_gap>cs_pump>plat_sd_read>ud_io>ud_result>ud_sense_read>ud_cmd>ud_csw>usb_msc_reset>usb_msc_clear>uh_ctl>uh_csr0>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+cpu1 dispatch frame 20
+core2_job plus fm1_cpu1_main frame 2668
+frame hz_offer 68
+via hz_offer 5864 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>say_no>say_as>sp_msg>ann_say>OUTLINED_FUNCTION_666>ann_send>ota_wire_send>fm1_wdt_feed>fm1_p33_or>fm1__p33_op
+frame hz_solve 448
+via hz_solve 5668 _start>fm1_cstart>fm1_main>app_frame>ui_frame>input_modes>input>list_sel>action_run>hz_offer>hz_solve>hm_voicing>chord_word

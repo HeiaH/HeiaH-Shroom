@@ -12,6 +12,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 - Standard speichert LOM8/200, m-card SHRM/200. Beide lesen auch Format 10–39 und die jeweils andere Kennung. Paket- und USB-Kennungen bleiben erhalten.
 - m-card übernimmt Altprojekte mit geprüfter Kopie nach `/FM1/SHROOM`. Die Kopie des offenen Projekts baut auf Charles Vestals `2b52469` auf. Sie schließt mit den Einstellungen ab, holt fehlende Kopien nach und sichert eine neuere Kartenfassung vor dem Überschreiben.
 - Nach PR #34 sichert SHROOM fremde interne Projekte unter `FREMD`, sperrt Autosave bei fehlgeschlagenem Kartentransfer und überspringt zu kurze alte Einstellungsdateien mit einem einmaligen Hinweis. Die Kartensuite prüft den Projektschutz auch ohne früheren Host.
+- Nach PR #36 verwirft m-card ab `9cb229e` (Build `16A312D7`) Reste abgebrochener Restores auch bei fremden internen Projekten. Bei nicht löschbaren Resten stoppt der Import. [Nachabnahme](docs/auftraege/010-probe/ergebnisse/nachabnahme/) mit 11.664 B Flash und 10.672 B SRAM frei. Beim Wechsel zu LOOM auf beiden Seiten denselben Projektplatz verwenden.
 - [Sicherung, Warnmeldungen und Rückweg vor dem Update lesen](docs/SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464). [Auftrag und Prüfstand](docs/auftraege/010-projektschutz-karte.md). Gerätetest offen. Kein öffentlicher Release.
 
 
@@ -19,7 +20,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 - [HOME + W16](docs/navigation/063/README.md) spielt das ausgewählte lokale Instrument in Harmony und Band. Spur und Ton sind sichtbar. In der Spielfunktion belegen die weißen und schwarzen Tasten weder Steps noch Akkordplätze. HOME + W1 führt bis in die ursprüngliche SEL-Zeile zurück.
 - Die Wiederholung eines Sprungs funktioniert auch bei offener Zielliste. Live trennt die Aktualisierung der Audio-Parameter vom UI und prüft das vorgemerkte Ziel. W14 und W15 geben unter HOME bei fehlender Aktion einen Hinweis. Im Random-Pool passen alle zwölf Tonklassen in die Anzeige.
-- Standard `aa71b53` · `FM-1_10000463` · Flash frei 11.504 → 10.224 B, SRAM frei 11.120 → 11.024 B. Host und Web geprüft. Privater Testbuild, FM-1 offen, m-card nicht gebaut.
+- Standard `aa71b53` · `FM-1_10000463` · Flash frei 11.504 → 10.224 B, SRAM frei 11.120 → 11.024 B. Host und Web geprüft. Privater Testbuild, FM-1 offen. Für den Rückweg von 0.4.64 wurde m-card `FM-1_16000463` aus `aa71b53` nachgebaut. Nur mit dem Backup und der Kartenkopie von vor dem Update verwenden.
 
 ## 0.4.62 · Platzsparender UI-Code · 1584A825
 

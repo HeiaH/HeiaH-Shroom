@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Nachabnahme `d222bb2`: bereit für den Gerätetest mit Kartenkopie · vor einer Veröffentlichung N1 und N2 |
+| **Status** | `9cb229e` · N1 im Host behoben, N2 als Platzregel dokumentiert · Gerätetest nur mit Kartenkopie |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -180,6 +180,8 @@ Der Kartenbuild speichert im eigenen Verzeichnis `/FM1/SHROOM` mit `SHRM/200`. S
 Die 14 Unterbrechungen erfolgten nach einzelnen kopierten Dateien. Schreibschutz wurde an einer Zieldatei, Platzmangel auf einem vollen FAT32-Abbild simuliert. Der große Kopiervorgang benötigte für 10.222 Nutzbytes 456 µs CPU-Zeit im Host. Die echten SD-Schreibzeiten und ein Stromverlust mitten im Sektor sind damit nicht geprüft.
 
 ## Abnahme
+
+**Nach PR #36 · 0.4.64 m-card `16A312D7`.** [Messungen und Gegenprobe](010-probe/ergebnisse/nachabnahme/). N1 ist auf `9cb229e` behoben. Die Korrektur verwirft Restore-Reste vor der Freigabe fremder interner Plätze. Bei Schreibschutz bleiben die Originale erhalten. N2 bleibt bei verschiedenen Plätzen in LOOM reproduzierbar. Die [Platzregel](../SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464) gilt für den Gerätetest. Der folgende Befund beschreibt den Stand davor.
 
 **Claude, 22.12.2026, Stand `d222bb2` (Firmware `5bdce58`): B1, B2, M1 und M2 sind erledigt. Bereit für den Gerätetest mit einer Kartenkopie.** Vor einer Veröffentlichung N1 und N2 erledigen.
 

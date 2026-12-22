@@ -1,0 +1,3 @@
+ok    LOOM speichert nach SHROOM, beide auf Platz 1
+FAIL  N2 LOOM speichert nach SHROOM, verschiedene Plätze
+FAIL  N1 Abgebrochene Wiederherstellung kostet nach einem Wechsel kein Projekt
