@@ -392,7 +392,7 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
   const tree = drive.tree().join();
   check(`11. no m-card, "Choose the drive": LOOM-8's sounds on the drive (${tree}), USB PORT to host said` + (err ? ` (${err.message})` : ""),
     !err && u.asked.length === 1 && u.asked[0].choices.join() === "drive,skip" && /no m-card/.test(u.asked[0].body) &&
-    tree === "FM1/FM-1_16/FACTORY/9hh.csp 700,FM1/FM-1_16/FACTORY/kick.wav 3000" && /set USB PORT to host/.test(u.said.at(-1)));
+    tree === "FM1/SHROOM/FACTORY/9hh.csp 700,FM1/SHROOM/FACTORY/kick.wav 3000" && /set USB PORT to host/.test(u.said.at(-1)));
   const u2 = ui("skip");
   err = null;
   try { await CARD.after(noCard(), u2, {}); } catch (e) { err = e; }
@@ -416,7 +416,7 @@ import make_pages; sys.stdout.write(make_pages.card_js("install_card.js"))`], { 
   const tree2 = drive2.tree().join();
   check(`12. a card in the m-card, "Choose a USB drive": asked once (${u3.asked.map((q) => q.choices.join()).join(" / ")}), the drive filled (${tree2})` + (err ? ` (${err.message})` : ""),
     !err && u3.asked.length === 1 && u3.asked[0].choices.join() === "mcard,drive" && /m-card/.test(u3.asked[0].body) &&
-    tree2 === "FM1/FM-1_16/FACTORY/9hh.csp 700,FM1/FM-1_16/FACTORY/kick.wav 3000" && /CARD to USB drive/.test(u3.said.at(-1)));
+    tree2 === "FM1/SHROOM/FACTORY/9hh.csp 700,FM1/SHROOM/FACTORY/kick.wav 3000" && /CARD to USB drive/.test(u3.said.at(-1)));
   delete globalThis.showDirectoryPicker;
   globalThis.fetch = was;
 }

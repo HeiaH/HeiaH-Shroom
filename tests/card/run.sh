@@ -25,6 +25,10 @@ grep -c "  ok" build/card/lib.txt | sed "s/^/lib.xy: /; s/$/ checks ok/"
 app/build/host/loom-card_host tests/card/proj.xy build/card > build/card/proj.txt 2>&1 || { cat build/card/proj.txt; exit 1; }
 if grep -q FAIL build/card/proj.txt; then grep FAIL build/card/proj.txt; exit 1; fi
 grep -c "  ok" build/card/proj.txt | sed "s/^/proj.xy: /; s/$/ checks ok/"
+"$PY" tests/card/make_image.py build/gen/card.img   # (a fresh card again)
+app/build/host/loom-card_host tests/card/projback.xy build/card > build/card/projback.txt 2>&1 || { cat build/card/projback.txt; exit 1; }
+if grep -q FAIL build/card/projback.txt; then grep FAIL build/card/projback.txt; exit 1; fi
+grep -c "  ok" build/card/projback.txt | sed "s/^/projback.xy: /; s/$/ checks ok/"
 app/build/host/loom-card_host tests/scenarios/shroom_rhythm_preview.xy build/card > build/card/preview.txt 2>&1 || { cat build/card/preview.txt; exit 1; }
 app/build/host/loom-card_host tests/scenarios/shroom_groove.xy build/card > build/card/groove.txt 2>&1 || { cat build/card/groove.txt; exit 1; }
 app/build/host/loom-card_host tests/scenarios/shroom_styles.xy build/card > build/card/styles.txt 2>&1 || { cat build/card/styles.txt; exit 1; }
@@ -110,11 +114,11 @@ if grep -q FAIL build/card/audition_kit.txt; then grep FAIL build/card/audition_
 "$PY" tests/card/make_image.py build/gen/card.img
 app/build/host/loom-card_host tests/card/pack.xy build/card > build/card/pack.txt 2>&1 || { cat build/card/pack.txt; exit 1; }
 rm -rf build/csp/pack build/csp/wav && mkdir -p build/csp/pack build/csp/wav
-mcopy -n -i build/gen/card.img "::/FM1/FM-1_16/PACK/*" build/csp/pack/
+mcopy -n -i build/gen/card.img "::/FM1/SHROOM/PACK/*" build/csp/pack/
 for f in pad tone24 float loop blip marked; do mcopy -n -i build/gen/card.img ::/samples/$f.wav build/csp/wav/; done
 # (and each packed file as the FM-1 decodes it, card.c cs_read: the page's decoder must give the same)
 mkdir -p build/csp/pcm && : > build/csp/pcm.xy && echo "sd build/gen/card.img" >> build/csp/pcm.xy && echo "cardcheck" >> build/csp/pcm.xy
-for f in build/csp/pack/*.CSP; do b=$(basename "$f"); echo "cardpcm /FM1/FM-1_16/PACK/$b build/csp/pcm/${b%_*}.raw" >> build/csp/pcm.xy; done
+for f in build/csp/pack/*.CSP; do b=$(basename "$f"); echo "cardpcm /FM1/SHROOM/PACK/$b build/csp/pcm/${b%_*}.raw" >> build/csp/pcm.xy; done
 app/build/host/loom-card_host build/csp/pcm.xy build/card > build/card/pcm.txt 2>&1 || { cat build/card/pcm.txt; exit 1; }
 if command -v node >/dev/null; then
     node tests/host/csp_test.mjs build/csp > build/card/csp.txt 2>&1 || { cat build/card/csp.txt; exit 1; }

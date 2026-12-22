@@ -4,7 +4,7 @@ The user's ask: drop WAV files in one folder on the card and they're there to pl
 no limit on how many files the card holds, and nothing kept in the FM-1's flash for a sample no project uses.
 
 Since 2026-12-07 the code is fm1-base's card samples (`base/lib/cards/`, base/docs/CARD-SAMPLES.md); LOOM-8 keeps
-its side in `app/lcard.c`. The folder is `/samples` (was `/LOOM`), LOOM-8's own files `/FM1/FM-1_16/` (were in
+its side in `app/lcard.c`. The folder is `/samples` (was `/LOOM`), LOOM-8's own files `/FM1/SHROOM/` (were in
 `/LOOM8`). Below, read `/LOOM` as `/samples`.
 
 ## What the user sees

@@ -2899,12 +2899,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         slot_known = 0;
         run_ms(1);
     } else if (!strcmp(cmd, "cardin")) {            /* cardin: started again with the card in (as at boot) */
-        if (plat_sd_start() == 0) {
-            lproj_mount();
-            cse_check();
-            clib_scan();
-            lcard_boot();
-        }
+        card_up();
         run_ms(1);
     } else if (!strcmp(cmd, "cardscan")) {          /* cardscan: the flash's entries read again (as at boot) */
         cse_scan();
@@ -3112,7 +3107,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         if (slot < 0 || slot >= NPROJ)
             host_die("upgrade9 SLOT", "");
         len = plat_store_load(OBJ_PROJ(slot, 0), old, sizeof old);
-        if (len != O_TRK + NALLTRK * OTRK || get32(old) != PROJ_MAGIC || get32(old + 4) != 9u)
+        if (len != O_TRK + NALLTRK * OTRK || get32(old) != 0x384D4F4Cu || get32(old + 4) != 9u)
             host_die("upgrade9: no format-9 project in slot", a);
         proj_slot = (uint8_t)slot;
         slot_objects(slot);
@@ -3132,6 +3127,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         patterns_clamp();
         memcpy(&proj, old, O_TRK);
+        proj.magic = PROJ_MAGIC;
         proj.format = PROJ_FORMAT;
         for (t = 0; t < NALLTRK; t++) {
             const uint8_t *o = old + O_TRK + t * OTRK;
@@ -3154,6 +3150,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             host_die("upgrade9: not saved", a);
         printf("upgrade9: slot %d made format %u (%d lanes)\n", slot + 1, PROJ_FORMAT, nl);
     }
+#if LOOM_CARD
+    else if (!strcmp(cmd, "projwipe")) {           /* projwipe: every project's objects gone from the flash, as an install
+                                                    * of the standard build and back leaves it (its data erased) */
+        for (int s = 0; s < NPROJ; s++)
+            for (int k = PROJ_NOBJ - 1; k >= 0; k--)
+                loom_store_save(OBJ_PROJ(s, k), io_buf, 0);
+    }
+#endif
     else if (!strcmp(cmd, "storesave") || !strcmp(cmd, "storeload")) {   /* storesave FILE / storeload FILE: the
                                                      * simulated flash's store objects to a file and back (an old
                                                      * build's projects, for the migrations' tests) */

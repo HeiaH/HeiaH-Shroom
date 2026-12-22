@@ -9,6 +9,10 @@
 #define AUD_ALWAYS 4u                            /* proj.rsv[9]: AUDITION on, 8: off; neither: when stopped (pages.c audition) */
 #define AUD_NEVER 8u
 #include "plat.h"
+#ifdef CS_DIR
+#undef CS_DIR
+#define CS_DIR "/FM1/SHROOM"
+#endif
 #include "diag.h"                             /* LOOM_DIAG: the diagnostics, development builds only */
 #include "seq/pattern.h"
 #include "seq/seq.h"
@@ -73,7 +77,8 @@ enum { OBJ_PANEL, OBJ_PRESETS, OBJ_PROJ0, OBJ_UP0 = OBJ_PROJ0 + NPROJ * PROJ_NOB
  * 0x97000..0x9EFFF is the card build's code (back up first: the installer asks) */
 #define LOOM_CARD 1
 #define APP_BACKUP_ELSEWHERE                     /* backup and restore: the projects not open are files on the card (lproj.c) */
-void lproj_mount(void);                          /* the card read: its projects (lproj.c) */
+int lproj_mount(void);                           /* -1: import failed, 1: no flash project, open newest on card */
+void lproj_tick(int busy);                       /* the main loop: the open project's copy to the card, when not busy */
 void lproj_gone(void);                           /* the card gone: its projects out of reach */
 #define DRIVE_USB 1u                             /* proj.rsv[9]: CARD is a USB drive (fm1.toml usb_drive: the FM-1's own
                                                   * setting, project.c DEV_BITS9; rsv[3] is full); the port a host */
@@ -255,8 +260,12 @@ void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, i
 #endif
 #define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
                      (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
+#if LOOM_CARD
+#define PROJ_MAGIC 0x4D524853u          /* "SHRM" */
+#else
 #define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */
-#define PROJ_FORMAT 39u                 /* (10, 0.5-beta's, to 12 load too: project.c migrate_old; older ones do not)
+#endif
+#define PROJ_FORMAT 200u                 /* (10, 0.5-beta's, to 12 load too: project.c migrate_old; older ones do not)
                                          * 39: each drum's filter envelope (synth.h TP_DFE0: 22 values a track; older: as
                                          *     its amp envelope);
                                          * 38: the arp's gate (TP_AP1 6..127, 5..100 % of its period; older: short /

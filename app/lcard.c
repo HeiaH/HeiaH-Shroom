@@ -276,7 +276,8 @@ const int8_t *lcard_outline(int j)
 }
 
 /* ---- the factory rows: their files loaded while the project uses them ---- */
-#define LC_FACT_DIR CS_DIR "/FACTORY/"
+#define LC_FACT_DIR LP_OLD "/FACTORY/"  /* longest path */
+static uint8_t lc_legacy;
 static uint32_t lc_seen;                          /* plat_ms() of the last look */
 static uint32_t lc_have = ~0u;                    /* the factory rows whose files the card has (lcard_boot's look; all
                                                    * until the card is read) */
@@ -285,7 +286,7 @@ static void lc_path(char *path, int i)            /* factory row i's file */
     static const char *const C909[LC_N909] = {"9hh", "9ride", "9crash"};
     const char *n = i < SMP_NFROWS ? smp_name(i) : C909[i - SMP_NFROWS];
     uint32_t k = 0;
-    for (const char *d = LC_FACT_DIR; *d; d++)
+    for (const char *d = lc_legacy ? LC_FACT_DIR : CS_DIR "/FACTORY/"; *d; d++)
         path[k++] = *d;
     for (; *n && k < sizeof LC_FACT_DIR + SMP_NAME - 1u; n++)
         path[k++] = *n;
@@ -299,6 +300,7 @@ static void lc_scan(void)
     FILINFO fi;
     if (plat_sd_state() != 1)
         return;
+    lc_legacy = (uint8_t)(f_stat(CS_DIR "/FACTORY", 0) == FR_NO_FILE);
     lc_have = 0;
     for (int i = 0; i < SMP_NFROWS + LC_N909; i++) {
         lc_path(path, i);

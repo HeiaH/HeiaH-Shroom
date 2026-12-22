@@ -4,6 +4,17 @@
 
 Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.
 
+## Projektschutz im Teststand 0.4.64
+
+**Vor dem Wechsel alle Projekte und Presets im Browser sichern, die ganze Karte am Rechner kopieren und nur mit der Kopie testen.** Bis zum erfolgreichen Gerätetest für jede Firmware eine eigene Karte benutzen. Die folgenden Änderungen gelten für den Teststand, die übrigen Kapitel haben den oben genannten Stand.
+
+- SHROOM verwendet auf der m-card `/FM1/SHROOM`. Beim ersten Einbinden kopiert es alte Projekte der Formate 10–39 aus `/FM1/FM-1_16` einschließlich ihrer Sample- und Instrumenttabellen. Das geht auch beim Start über Slots. Alte LOOM- und SHROOM-Projekte mit Format 39 lassen sich nicht unterscheiden. Der alte Ordner bleibt unverändert. Format 40 wird übersprungen.
+- Die Datei `IMPORT.OK` markiert die abgeschlossene Übernahme. Lass sie liegen. Bei **IMPORT FAILED** sind die Kartenplätze gesperrt. Prüfe freien Platz und Schreibschutz, sichere die Karte und starte erneut. Ohne Markierung beginnt die Übernahme von vorn.
+- Nach dem Speichern liegt das offene Projekt zuerst intern. **Wiedergabe stoppen, Samples ausklingen lassen und vor einem Firmwarewechsel die Kartenkopie prüfen.** Bei **COPY FAILED** nach Beheben der Ursache erneut speichern. Ohne Karte oder mit ausstehender Kopie kann beim Wechsel die letzte Fassung verloren gehen. Eine ältere interne Fassung kann aus einem Slot kommen. **NEWER IN .BAK** bedeutet, dass die neuere Kartenfassung separat in den jeweiligen Ordnern als Dateien mit Endung `.BAK` gesichert wurde. Sichere diese Dateien zusammen, bevor du weiterarbeitest.
+- SHROOM lädt die früheren Formate weiter. Erst Speichern einschließlich Autosave schreibt Format 200. Standard verwendet `LOM8`, m-card `SHRM`. Beide Varianten lesen beide Kennungen. **0.4.63 und älter können Format 200 nicht laden.** Für den Rückweg die Sicherung von vor dem Update und die alte Kartenkopie verwenden. Ein Browser-Restore ersetzt Projekte und Presets sowie gegebenenfalls Samples. Kein fremdes LOOM-Backup einspielen. Der Browser erkennt inkompatible Projekte im Backup noch nicht.
+- Werksklänge werden unter `/FM1/SHROOM/FACTORY` gesucht. Fehlt der Ordner, verwendet SHROOM den alten Werksordner. Die Samples und SFZ-Dateien auf der Karte gehören zur Sicherung dazu. Slots sichern die Kartenordner nicht.
+
+
 ## Rollen pro Projekt
 
 [Am Gerät mitmachen](wegweiser.html#2-5-0). Mit ALGO die Spur wählen, HOME halten und **W4**, die vierte weiße Taste von links, antippen. Beide loslassen. REC und Latch müssen aus sein. Oben steht die Spur. K1 wählt die Rolle, K2 den Klang, K3 die Spielweise, K4 vergleicht. Bei laufender Wiedergabe hörst du die Vorschau im Song. Bei STOP kannst du die Tasten frei spielen. Vor dem Drehen alle Spieltasten loslassen.

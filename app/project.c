@@ -59,9 +59,10 @@ typedef char songs_apart[(NSCENE10 * sizeof(scene10_t) + sizeof(song_t) <= NSCEN
                                                    * old song's bytes end before the new song's start) */
 static uint8_t load_format;                       /* the format of the project being loaded (10, 11: migrated) */
 static uint8_t migrated = 0xFF;                   /* the slot loaded from an older format and not saved since (0xFF
-                                                   * none): its next touch saves it whole, never its settings alone
+                                                   * none): do not touch its settings alone
                                                    * beside the old format's patterns */
-#define FORMAT_OK(f) ((f) >= 10u && (f) <= PROJ_FORMAT)   /* the formats a slot loads (migrate_old, before 13 glfo_defaults) */
+#define COUNT_AT (offsetof(settings_t, rsv) + 4u)
+#define FORMAT_OK(f) (((f) >= 10u && (f) <= 39u) || (f) == PROJ_FORMAT)   /* the formats a slot loads (migrate_old, before 13 glfo_defaults) */
 typedef char raw_fits[(RAW_LEN < 0x100000u) ? 1 : -1];
 typedef char mod_last[(RAW_LEN31 + sizeof pats.mod + sizeof pats.scene_mod == RAW_LEN &&
                        offsetof(patterns_t, hit) + sizeof pats.hit == RAW_LEN31) ? 1 : -1];   /* (the MOD track after the
@@ -577,8 +578,6 @@ static void keys_fix(uint8_t *p, int dev)
 static int settings_valid(settings_t *s)
 {
     int t, k;
-    if (s->magic != PROJ_MAGIC || !FORMAT_OK(s->format))
-        return 0;
     if (s->tempo_x10 < 400u || s->tempo_x10 > 3000u || s->scene >= NSCENE)
         return 0;
     if (s->trk_sel > AUX_MOD)                    /* (AUX_MOD: the MOD track picked when it was saved) */
@@ -792,6 +791,13 @@ static uint32_t crc32_of(const uint8_t *p, uint32_t n)       /* zlib CRC-32, 4 b
         c = (c >> 4) ^ T[c & 15u];
     }
     return ~c;
+}
+
+/* Both SHROOM builds can open each other's backups. Do not claim LOOM's 40..199. */
+static __attribute__((noinline)) int project_header(const uint8_t *p)
+{
+    const uint32_t m = get32(p), fmt = get32(p + 4);
+    return (m == 0x384D4F4Cu || m == 0x4D524853u) && FORMAT_OK(fmt);
 }
 
 /* the object is the n bytes of io_buf; written only if they changed. Not while a backup streams (app_backup_hold:
@@ -1150,10 +1156,10 @@ static int set_get(void *ctx)
 static int settings_unpack(int n)
 {
     uint32_t fmt, i;
-    if (n < (int)(SET_HDR + 4u) || get32(io_buf) != PROJ_MAGIC)
+    if (n < (int)(SET_HDR + 4u) || !project_header(io_buf))
         return -1;
     fmt = get32(io_buf + 4);
-    if (fmt >= 15u && fmt <= PROJ_FORMAT) {
+    if (fmt >= 15u) {
         const uint32_t hdr = fmt >= 31u ? SET_HDR : fmt >= 30u ? SET_HDR30 : SET_HDR29;   /* (before 31: the master
                                                   * filter's values not there, off; before 30: the master's slot's knob
                                                   * 3 and extras, at their defaults) */
@@ -1164,7 +1170,7 @@ static int settings_unpack(int n)
         for (i = 0; i < hdr; i++)
             ((uint8_t *)&proj)[i] = io_buf[i];
         uint32_t end = hdr + 4 + in.left;
-        if (fmt == 39 && end + 4 + sizeof proj.routes <= (uint32_t)n && get32(io_buf + end) == 0x3130584d) {
+        if (fmt >= 39 && end + 4 + sizeof proj.routes <= (uint32_t)n && get32(io_buf + end) == 0x3130584d) {
             const int8_t *r = (const int8_t *)io_buf + end + 4;
             for (int j = 0; j < 16; ++j, r += 4)
                 if ((unsigned)r[0] <= LIVE_SOURCES && (unsigned)r[1] < LIVE_DESTS &&
@@ -1267,7 +1273,7 @@ static int settings_unpack(int n)
         }
         return 0;
     }
-    if (n != (int)SET_OLD || !FORMAT_OK(fmt))
+    if (n != (int)SET_OLD)
         return -1;
     for (i = 0; i < SET_HDR29; i++)
         ((uint8_t *)&proj)[i] = io_buf[i];
@@ -1297,6 +1303,8 @@ static int settings_unpack(int n)
     return 0;
 }
 
+static uint32_t count_max;
+static uint32_t slot_count(int slot);
 #include "lproj.c"                                    /* the card build's projects on the card */
 
 /* ---- load, save ----------------------------------------------------------------------------- */
@@ -1391,12 +1399,12 @@ int project_load(int slot)
     } else {
         project_defaults();                           /* (an unpack may have left part of it) */
         bad = 1;
-        if (n >= 8 && get32(io_buf) == PROJ_MAGIC && !FORMAT_OK(get32(io_buf + 4)))
+        if (n >= 8 && !project_header(io_buf))
             proj_slot = NPROJ;            /* another format's project there: no slot, so nothing (autosave, SAVE)
                                            * writes over it unasked (it took a song once, 2026-10-19); SAVE TO
                                            * chooses a slot */
     }
-    n = plat_store_load(stream_obj[0], io_buf, sizeof io_buf);
+    n = bad ? -1 : plat_store_load(stream_obj[0], io_buf, sizeof io_buf);
     if (n >= 4 && get32(io_buf) == PROJ_STREAM) {
         if (load_stream(n, 0)) {                      /* torn (a power cut mid-save) or broken: the previous
                                                        * copies, fewest first (the newest save that checks out) */
@@ -1459,7 +1467,8 @@ int project_load(int slot)
         for (int t = 0; t < NTRK; t++)
             old_slots(proj.trk[t].par, bpm);
     }
-    migrated = !bad && load_format != PROJ_FORMAT ? (uint8_t)slot : 0xFF;
+    migrated = !bad && (load_format != PROJ_FORMAT || proj.magic != PROJ_MAGIC) ? (uint8_t)slot : 0xFF;
+    proj.magic = PROJ_MAGIC;
     return bad ? -1 : 0;
 }
 
@@ -1487,8 +1496,10 @@ int project_save(int slot)
     proj.scene = seq.scene;
 #if LOOM_CARD
     const int rc = project_write(slot);
-    if (rc == 0)
+    if (rc == 0) {
         lcard_saved(slot);                         /* (which files its samples are: a table on the card) */
+        lproj_saved(slot);                         /* (and a copy of it there, soon: lproj.c) */
+    }
     return rc;
 #else
     return project_write(slot);
@@ -1520,8 +1531,6 @@ static int project_write(int slot)
 
 /* the save count (settings rsv[4..7]): every save and every load takes the next, so the highest is the slot used
  * last; app_init opens it */
-#define COUNT_AT offsetof(settings_t, rsv) + 4u
-static uint32_t count_max;
 static uint32_t slot_count(int slot)
 {
 #if LOOM_CARD
@@ -1529,7 +1538,7 @@ static uint32_t slot_count(int slot)
 #else
     int n = plat_store_load(OBJ_PROJ(slot, 0), io_buf, (uint32_t)(COUNT_AT + 4u));
 #endif
-    if (n < (int)(COUNT_AT + 4u) || get32(io_buf) != PROJ_MAGIC || !FORMAT_OK(get32(io_buf + 4)))
+    if (n < (int)(COUNT_AT + 4u) || !project_header(io_buf))
         return 0;
     return get32(io_buf + COUNT_AT);
 }
@@ -1554,6 +1563,12 @@ int project_last_slot(void)
             best = s;
         }
     }
+#if LOOM_CARD
+    if (!count_max)
+        for (int s = 0; s < NPROJ; s++)
+            if (project_exists(s))
+                return s;
+#endif
     return best;
 }
 /* fm1-base's start (app.h APP_CPU_396), before anything of LOOM-8's: the CPU at 396 MHz when Setup's CPU says so in the
@@ -1567,8 +1582,7 @@ int app_cpu_396(void)                             /* a debug build's choice only
     if (!DEBUG_BUILD)
         return 0;
     for (int s = 0; s < NPROJ; s++)
-        if (plat_store_head(OBJ_PROJ(s, 0), h, sizeof h) == (int)sizeof h && get32(h) == PROJ_MAGIC &&
-            FORMAT_OK(get32(h + 4)) && (c = get32(h + COUNT_AT)) > best) {
+        if (plat_store_head(OBJ_PROJ(s, 0), h, sizeof h) == (int)sizeof h && project_header(h) && (c = get32(h + COUNT_AT)) > best) {
             best = c;
             on = (h[offsetof(settings_t, rsv) + 3u] & CPU_396) != 0;
         }
@@ -1579,11 +1593,16 @@ int project_touch(int slot)                       /* (only the settings change: 
     int n;
     if (slot < 0 || slot >= NPROJ)
         return -1;
-    if (migrated == slot)                         /* (an older format's patterns there: the whole project, now) */
-        return project_write(slot) == 0 ? 0 : -1;
+    if (migrated == slot)                         /* just opening a slot must not upgrade it */
+        return 0;
     count_next();
     n = settings_pack();
-    return n < 0 || save_buf(OBJ_PROJ(slot, 0), (uint32_t)n) < 0 ? -1 : 0;
+    if (n < 0 || save_buf(OBJ_PROJ(slot, 0), (uint32_t)n) < 0)
+        return -1;
+#if LOOM_CARD
+    lproj_saved(slot);
+#endif
+    return 0;
 }
 
 #ifdef PLAT_HOST
@@ -1607,7 +1626,7 @@ int project_exists(int slot)
 #else
     n = plat_store_load(OBJ_PROJ(slot, 0), io_buf, SLOT_HEAD);
 #endif
-    n = n >= (int)SLOT_HEAD && get32(io_buf) == PROJ_MAGIC && FORMAT_OK(get32(io_buf + 4));
+    n = n >= (int)SLOT_HEAD && project_header(io_buf);
     if (n) {                                      /* (the tempo and scenes for GLO's list, read with it) */
         const uint8_t *t = io_buf + offsetof(settings_t, tempo_x10);
         slot_tempo[slot] = (uint16_t)(t[0] | t[1] << 8);

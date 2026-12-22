@@ -14,7 +14,7 @@ the standard build's sample bank. In the card build the bank holds card starts, 
 - fm1-base: fixed numbers (`card_fixed = N` in fm1.toml). Numbers past `card_slots` belong to the app: the tables don't
   hold them and picking a file never gives one out. The app loads them with `cse_load` from its own paths; base frees
   their starts like any number's when nothing uses them.
-- LOOM-8: numbers 32..48 are factory rows 0..16, files `/FM1/FM-1_16/FACTORY/<name>.wav`. A factory row a project uses
+- LOOM-8: numbers 32..48 are factory rows 0..16, files `/FM1/SHROOM/FACTORY/<name>.wav`. A factory row a project uses
   is loaded when it is needed (a project opened, a sample knob turned), its start kept in flash; one nothing uses takes
   no flash.
 - `tools/factory_files.py DIR`: the factory set as WAV files (16-bit, at each sample's rate). The card test image
@@ -35,7 +35,7 @@ later, after the steps below.
   make folders on the card, over USB-MIDI SysEx in the update's framing (commands 0x70..0x76). `tools/fm1_files.py`
   (ls, get, put, sync, rm, mkdir) and `web/fm1files.js` write a file as NAME.part, check it, then rename it.
 - The card build's installer (`app/web/install_card.js`): after the install, LOOM-8's own sounds (the site's
-  `firmware/factory/`, from `tools/factory_files.py`, checked by CRC) go to `/FM1/FM-1_16/FACTORY`, only those
+  `firmware/factory/`, from `tools/factory_files.py`, checked by CRC) go to `/FM1/SHROOM/FACTORY`, only those
   missing or different. No card: it says so and asks to install again with the card in.
 
 ## 4. From the standard build to the card build (done, on the computer)
@@ -60,8 +60,8 @@ written through the simulator's card files, then a project on user slots 1 and 2
 
 ## 5. Projects by name, as many as the card holds
 
-- Projects as folders on the card (`/FM1/FM-1_16/PROJECTS/<name>/`), the open one also in flash; every save written
+- Projects as folders on the card (`/FM1/SHROOM/PROJECTS/<name>/`), the open one also in flash; every save written
   to the card too, so the card is always complete.
 - GLO's project list scrolls through them by name; NEW, SAVE AS and DELETE.
 - The user presets and kits as files too.
-- A backup is a copy of `/FM1/FM-1_16`. The backup page keeps working for the card build.
+- A backup is a copy of `/FM1/SHROOM`. The backup page keeps working for the card build.

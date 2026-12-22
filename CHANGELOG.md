@@ -7,6 +7,13 @@ Version stehen weiterhin in `docs/SHROOM-0xx.md` und bleiben unverändert. Aufba
 Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwarestatus pro Variante und den Speicher
 (App-Flash frei / SRAM frei) vor und nach der Änderung. „–“ heißt: nicht belegt.
 
+## 0.4.64 · Projektschutz, Teststand auf shroom-next
+
+- Standard speichert LOM8/200, m-card SHRM/200. Beide lesen auch Format 10–39 und die jeweils andere Kennung. Paket- und USB-Kennungen bleiben erhalten.
+- m-card übernimmt Altprojekte mit geprüfter Kopie nach `/FM1/SHROOM`. Die Kopie des offenen Projekts baut auf Charles Vestals `2b52469` auf. Sie schließt mit den Einstellungen ab, holt fehlende Kopien nach und sichert eine neuere Kartenfassung vor dem Überschreiben.
+- [Sicherung, Warnmeldungen und Rückweg vor dem Update lesen](docs/SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464). [Auftrag und Prüfstand](docs/auftraege/010-projektschutz-karte.md). Gerätetest offen. Kein öffentlicher Release.
+
+
 ## 0.4.63 · Navigation und Shortcuts · DC3DA547
 
 - [HOME + W16](docs/navigation/063/README.md) spielt das ausgewählte lokale Instrument in Harmony und Band. Spur und Ton sind sichtbar. In der Spielfunktion belegen die weißen und schwarzen Tasten weder Steps noch Akkordplätze. HOME + W1 führt bis in die ursprüngliche SEL-Zeile zurück.

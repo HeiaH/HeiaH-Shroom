@@ -1,14 +1,17 @@
 # The card build on a fresh install (checked 2026-12-07, in the simulator)
 
+SHROOM 0.4.64 tests first import legacy LOM8 projects (10–39) and matching tables from the read-only source `/FM1/FM-1_16`. A successful import leaves `/FM1/SHROOM/IMPORT.OK`. A missing FACTORY folder falls back to the old one. Keep the whole card and an independent pre-update backup for rollback. See [project protection](../SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464).
+
+
 What a new user's FM-1 and card go through, and what isn't right yet.
 
 ## What works
 
-- **A blank card (FAT32), a fresh flash.** The first boot makes `/FM1/FM-1_16` with `PROJ`, `TAB`, `PACK` and the
+- **A blank card (FAT32), a fresh flash.** The first boot makes `/FM1/SHROOM` with `PROJ`, `TAB`, `PACK` and the
   sample list (`LIST`, `ORDER`), and starts on an empty project. The kits play their drum models; nothing needs the
   card until a sample is picked.
 - **The web installer** (`app/web/install_card.js`): installs, waits for LOOM-8 to start, makes
-  `/FM1/FM-1_16/FACTORY` and copies LOOM-8's own sounds there (only the missing or changed ones), then the old sample
+  `/FM1/SHROOM/FACTORY` and copies LOOM-8's own sounds there (only the missing or changed ones), then the old sample
   bank to `/samples/LOOM-8 bank` if asked. It ends with "Turn the FM-1 off and on to load them".
 - **No card in the FM-1 during the install:** the installer says so and asks to install again with the card in.
 

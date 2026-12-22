@@ -27,9 +27,9 @@ Left out: `#define`, `#include`, keyswitches other than the default, crossfades,
 
 ## Where it is kept
 
-- **The list**: the second list of fm1-base `clib.c` (`SFZ_LIST`, `SFZ_ORDER` in `/FM1/FM-1_16/`), every `.sfz` under
+- **The list**: the second list of fm1-base `clib.c` (`SFZ_LIST`, `SFZ_ORDER` in `/FM1/SHROOM/`), every `.sfz` under
   `/samples`, sorted by path, any number. Made at start and when files change.
-- **Instruments**: a project holds 8 (`MS_NINST`); their paths are a table on the card, `/FM1/FM-1_16/INST/CUR`, saved
+- **Instruments**: a project holds 8 (`MS_NINST`); their paths are a table on the card, `/FM1/SHROOM/INST/CUR`, saved
   with the project as `INST/PROJ1..3`. Each instrument's regions are in `INST/R1..R8` (256 bytes each).
 - **Regions in flash**: 48 at once (`MS_NREG`), for all instruments, each a lean card number (fm1-base `card_lean`):
   its start in flash only, from its offset. A looped region whose whole sample fits in 4 sectors is kept whole, so its
