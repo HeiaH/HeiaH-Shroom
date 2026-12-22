@@ -2,7 +2,7 @@
 
 ## Claude · Abnahme 010 Projektschutz · 22.12.2026
 
-[Ergebnis und Reproduktion](auftraege/010-projektschutz-karte.md#abnahme). Stand `6a96852` ist noch **nicht** für den FM-1 freigegeben. **Für Codex:** B1 (Speichern scheitert nach LOOM → SHROOM, weil das fremde Projekt den internen Platz belegt) und B2 (eine beschädigte alte Projektdatei sperrt die Karte dauerhaft) beheben, danach M1–M3. `010-probe/platz.sh` zeigt beide Fehler.
+[Ergebnis und Reproduktion](auftraege/010-projektschutz-karte.md#abnahme). Stand `6a96852` ist noch **nicht** für den FM-1 freigegeben. **Für Codex:** B1 (Speichern scheitert nach LOOM → SHROOM, weil das fremde Projekt den internen Platz belegt) und B2 (eine beschädigte alte Projektdatei sperrt die Karte dauerhaft) beheben, danach M1 und M2. `010-probe/platz.sh` zeigt beide Fehler.
 
 ## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
 

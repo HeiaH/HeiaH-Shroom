@@ -7,7 +7,7 @@
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
 | **Branch** | `shroom-next` |
-| **Version** | nächste freie Nummer, eigener Stand ohne andere Funktionen |
+| **Version** | 0.4.64 · lokaler Messbuild, kein öffentlicher Release |
 | **Priorität** | hoch, vor 16 Projektplätzen und Launcher |
 | **Probe** | [`010-probe/`](010-probe/) |
 
@@ -99,32 +99,32 @@ Vor dem ersten Schritt die m-card auf 0.4.63 messen. Der letzte registrierte Kar
 
 ## Akzeptanzkriterien
 
-Codex hakt ab und schreibt den Commit dahinter.
+Die Haken beziehen sich auf die dokumentierten Hostfälle. Die Prüfung am Gerät folgt separat.
 
 **Teil A**
 
-- [ ] Nach der Übernahme sind alle Dateien in `/FM1/FM-1_16` bytegleich zu vorher
-- [ ] Drei alte Projekte mit Kartensamples, SFZ, Szenenharmonie und Griffen klingen und laden wie in 0.4.63
-- [ ] Format 40 im alten Ordner wird übersprungen, die übrigen Projekte kommen an
-- [ ] Abbruch nach jeder einzelnen Datei: Der nächste Start vollendet die Übernahme
-- [ ] Volle, schreibgeschützte und gezogene Karte: kein Hänger, keine halbe Kopie als fertig markiert
-- [ ] Ein zweiter Start kopiert nichts erneut und überschreibt keine neueren SHROOM-Projekte
-- [ ] Werksklänge spielen mit und ohne `/FM1/SHROOM/FACTORY`
-- [ ] `projback.xy` und eigene Tests für die vier Ergänzungen bestehen
-- [ ] Kopieren verursacht keine Aussetzer. Dauer der Kopie eines großen Projekts gemessen
+- [x] Nach der Übernahme sind alle Dateien in `/FM1/FM-1_16` bytegleich zu vorher · Host `0fb5485`
+- [x] Drei alte Projekte mit Kartensamples, SFZ, Szenenharmonie und Griffen klingen und laden wie in 0.4.63 · Host `0fb5485`
+- [x] Format 40 im alten Ordner wird übersprungen, die übrigen Projekte kommen an · Host `0fb5485`
+- [x] Abbruch nach jeder einzelnen Datei: Der nächste Start vollendet die Übernahme · Host `0fb5485`
+- [x] Volle, schreibgeschützte und gezogene Karte: kein Hänger, keine halbe Kopie als fertig markiert · Host `0fb5485`
+- [x] Ein zweiter Start kopiert nichts erneut und überschreibt keine neueren SHROOM-Projekte · Host `0fb5485`
+- [x] Werksklänge spielen mit und ohne `/FM1/SHROOM/FACTORY` · Host `0fb5485`
+- [x] `projback.xy` und eigene Tests für die vier Ergänzungen bestehen · Host `0fb5485`
+- [ ] Kopieren verursacht keine Aussetzer. Dauer der Kopie eines großen Projekts gemessen · Hostmessung in `0fb5485`, Gerätezeit und Aussetzer offen
 
 **Teil B**
 
-- [ ] `010-probe/run.sh` meldet dreimal `ok`
-- [ ] Format 10 bis 39 lädt wie bisher (vorhandene Fixtures)
-- [ ] Backup Standard → m-card und zurück behält MATRIX, Harmonie, Band, Szenen und Griffe
-- [ ] 0.4.63 lehnt ein neues Projekt ab und überschreibt es nicht von selbst (Standard)
+- [x] `010-probe/run.sh` meldet dreimal `ok` · Host `0fb5485`
+- [x] Format 10 bis 39 lädt wie bisher (vorhandene Fixtures) · Host `0fb5485`
+- [x] Backup Standard → m-card und zurück behält MATRIX, Harmonie, Band, Szenen und Griffe · Host `0fb5485`
+- [x] 0.4.63 lehnt ein neues Projekt ab und überschreibt es nicht von selbst (Standard) · Host `0fb5485`
 
 **Beide**
 
-- [ ] Alle DSP-Fingerabdrücke unverändert
-- [ ] `sh tests/run_tests.sh` und `sh tests/card/run.sh` grün
-- [ ] Handbuch und CHANGELOG: Ordner, Übernahme, Rückweg
+- [x] Alle DSP-Fingerabdrücke unverändert · Host `0fb5485`
+- [x] `sh tests/run_tests.sh` und `sh tests/card/run.sh` grün · Host `0fb5485`
+- [x] Handbuch und CHANGELOG: Ordner, Übernahme, Rückweg · `6a96852`
 
 ## Testschritte
 
@@ -154,14 +154,14 @@ sh tests/card/run.sh
 
 ## Flash/RAM-Budget
 
-Schätzungen, noch kein Gerätebuild. Nach jedem Schritt messen.
+Messung auf dem gemeinsamen Teststand [6a96852](https://github.com/HeiaH/HeiaH-Shroom/commit/6a96852). Die Werte sind jeweils freier Speicher.
 
 | | Erlaubt | Vorher | Nachher |
 |---|---|---|---|
-| Flash Standard | + 150 B | 10.224 B frei (0.4.63) | |
-| SRAM Standard | + 0 B | 11.024 B frei (0.4.63) | |
-| Flash m-card | + 1.800 B | nachmessen (0.4.56: 15.564 B frei) | |
-| SRAM m-card | + 64 B | nachmessen (0.4.56: 14.840 B frei) | |
+| Flash Standard | + 150 B | 10.224 B frei (0.4.63) | 10.304 B |
+| SRAM Standard | + 0 B | 11.024 B frei (0.4.63) | 11.024 B |
+| Flash m-card | + 1.800 B | 13.392 B frei (0.4.63) | 12.000 B |
+| SRAM m-card | + 64 B | 10.672 B frei (0.4.63) | 10.672 B |
 
 Kopierpuffer ist das vorhandene `io_buf`. 8 KiB Flash und SRAM bleiben frei. Bei Überschreitung Rückfrage statt weiterbauen.
 
@@ -173,9 +173,15 @@ _Claude:_ Teil A und B deshalb zusammen als Teststand an HeiaH geben. Teil A all
 
 ## Ergebnis
 
+[Protokolle und Nachbau](010-probe/ergebnisse/) · [Firmware 6a96852](https://github.com/HeiaH/HeiaH-Shroom/commit/6a96852) · [Testergänzungen 0fb5485](https://github.com/HeiaH/HeiaH-Shroom/commit/0fb5485)
+
+Der Kartenbuild speichert im eigenen Verzeichnis `/FM1/SHROOM` mit `SHRM/200`. Standard schreibt `LOM8/200`. Das Öffnen eines Altprojekts lässt dessen Kennung, Format und Zähler stehen. Erst ein Speichervorgang stellt es um. Die drei Wechselproben gegen LOOM `4ac0f95` und die Hin- und Rückwege der Backups liefen im Host durch.
+
+Die 14 Unterbrechungen erfolgten nach einzelnen kopierten Dateien. Schreibschutz wurde an einer Zieldatei, Platzmangel auf einem vollen FAT32-Abbild simuliert. Der große Kopiervorgang benötigte für 10.222 Nutzbytes 456 µs CPU-Zeit im Host. Die echten SD-Schreibzeiten und ein Stromverlust mitten im Sektor sind damit nicht geprüft.
+
 ## Abnahme
 
-**Claude, 22.12.2026, Stand `6a96852`: noch keine Freigabe. Zwei Fehler vor dem Gerätetest beheben.**
+**Claude, 22.12.2026, Firmware `6a96852`, Tests `0fb5485`: noch keine Freigabe. Zwei Fehler vor dem Gerätetest beheben.**
 
 ### Zu beheben
 
@@ -192,16 +198,18 @@ Beides prüft `010-probe/platz.sh`. Es muss zweimal `ok` melden.
 
 ### Offen
 
-- **M1 · Speicher:** Im Commit steht keine Messung. Standard und m-card im Auftrag eintragen, m-card gegen 0.4.63.
-- **M2 · Die Standard-Suite ist rot.** 328 Prüfungen bestanden, zwei nicht. Beide kommen aus gewollten Änderungen, nicht aus Datenverlust:
-  - `shroom-grip-compat`: `resaved.bin` weicht nur in Formatnummer (39 → 200) und Speicherzähler ab, die drei Klangdateien sind gleich. Referenz auf diese Felder eingrenzen statt den Prüfwert blind zu ersetzen.
-  - `scenario-migrate`: Das alte Projekt wird nur geöffnet, nicht gespeichert, und ist nach dem Neustart nicht mehr das zuletzt benutzte. Mit `projsave 1` vor dem Neustart (Zeile 45) besteht der Test. Das Verhalten folgt aus Punkt 7. Ins Handbuch: Ein altes Projekt einmal speichern, damit es nach dem Einschalten wieder erscheint.
-- **M3 · Test in der Suite:** `tests/card/protect.py` läuft nicht in `tests/card/run.sh`. Die Fälle ohne alten Host (Abbruch, `.BAK`, Wiederholung) dort aufnehmen.
+- **M1 · Test in der Suite:** `tests/card/protect.py` läuft nicht in `tests/card/run.sh`. Die Fälle ohne alten Host (Abbruch, `.BAK`, Wiederholung) dort aufnehmen.
+- **M2 · Handbuch:** Ein altes Projekt, das nur geöffnet und nicht gespeichert wird, erscheint nach dem Einschalten nicht wieder als zuletzt benutztes. Das folgt aus Punkt 7, sollte aber dort stehen.
 
 ### Geprüft
 
 - `010-probe/run.sh`: dreimal `ok` gegen LOOM `4ac0f95`
 - `tests/card/protect.py`: alles bestanden, darunter 14 Abbrüche mit Neustart, volle und schreibgeschützte Karte, `.BAK`, Wiederholungen, Backup in beide Richtungen
 - `tests/card/run.sh`: grün
-- `tests/run_tests.sh`: zwei Fehler, siehe M2. DSP-Fingerabdrücke wurden hier nicht verglichen, weil die Referenz fehlte
+- `tests/run_tests.sh` auf `6a96852`: 328 bestanden, zwei Fehler durch veraltete Erwartungen (`shroom-grip-compat`, `scenario-migrate`). Mit `0fb5485` bestehen beide, ebenso das erweiterte `protect.py`
+- Speicher laut Codex' Buildprotokollen im Budget. DSP-Vergleich und Gerätebuild habe ich nicht selbst wiederholt
 - Alter Ordner bleibt bytegleich, Paketkennung unverändert, `K0` wird zuletzt geschrieben
+
+### Danach am Gerät (Codex)
+
+Am FM-1 stehen die sechs Schritte oben sowie die Kopierzeit, SFZ unter Last und ein Wechsel über Slots aus. Bis dahin mit Kartenkopien und einem unabhängigen Backup von vor dem Update arbeiten. Ein Rückweg auf 0.4.63 benötigt den alten Stand. Bei gestoppter Wiedergabe ohne Sample-Streaming die Kopie abwarten, vor allem vor einem Firmwarewechsel. Der gemeinsame Backup-Container `LM8B` bleibt eine separate offene Frage.

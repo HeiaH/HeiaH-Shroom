@@ -33,20 +33,35 @@ def tree(name):
 def image():
     shutil.copyfile("seed.img","card.img")
 def sample(name):
-    return f'wait 2000\nexpect msregs 1 4\nexpect msloaded 1 4\nwav {name}.wav\nplay 3 57 on 40\nwait 600\nplay 3 57 off\nwait 500\nwavstop\n'
+    return f'wait 2000\nexpect msregs 1 4\nexpect msloaded 1 4\nwav {name}.wav\nplay 4 57 on 40\nwait 600\nplay 4 57 off\nwait 500\nwavstop\n'
 mount="sd card.img\ncardin\nwait 500\n"
 def main():
     run(sys.executable,root/"tests/card/make_image.py","card.img","--multi")
     m("mren","::/FM1/SHROOM","::/FM1/FM-1_16")
     # Real old K0s, not just a patched version number. Leave slot 3 in flash too.
     make=mount+"""projnew
-param 3 0 14
-param 3 2 0
-param 3 3 64
-param 3 4 0
-msload 3 Inst/tone.sfz 1
+param 4 0 14
+param 4 2 0
+param 4 3 64
+param 4 4 0
+msload 4 Inst/tone.sfz 1
 wait 3000
 expect msloaded 1 4
+"""
+    # Include a learned grip and a real Scene chord in all three old slots.
+    grip=(root/"tests/scenarios/shroom_grip.xy").read_text().split("projnew")[1].split("expect grip 1")[0]
+    make+=grip+"expect grip 1\ntap SEQ\nwait 300\npress HOME\ntapkey w1\nrelease HOME\nwait 300\nkey w1 down\ntapkey w8\nkey w1 up\nkey w4 down\ntapkey w9\nkey w4 up\ntapkey w0\ntap SEL\nexpect hdraft 338\n"
+    check="""press HOME
+tapkey w1
+release HOME
+wait 300
+expect hdraft 338
+press HOME
+tapkey b2
+release HOME
+wait 300
+expect trk 3
+expect grip 1
 """
     for s in (1,2,3):
         make+=f"bpm {110+s}\nwait 80\nprojsave {s}\n"
@@ -67,12 +82,12 @@ expect msloaded 1 4
         # and clock. The old firmware touches its native K0 on open: own copy.
         shutil.copyfile("seed.img","prev.img")
         boot="storeload seed.bin\nreboot\nwait 500\n"
-        host("sd prev.img\n"+boot+f"projload {s}\nexpect tempo {110+s}\n"+sample("original"),old)
-        host("sd card.img\n"+boot+f"projload {s}\nexpect tempo {110+s}\n"+sample("check"))
+        host("sd prev.img\n"+boot+f"projload {s}\nexpect tempo {110+s}\n"+sample("original")+check,old)
+        host("sd card.img\n"+boot+f"projload {s}\nexpect tempo {110+s}\n"+sample("check")+check)
         assert Path("check.wav").read_bytes()==Path("original.wav").read_bytes(),s
         assert read(f"SHROOM/PROJ/S{s}K0")==before[f"PROJ/S{s}K0"]
     assert before==tree("FM-1_16")
-    print("PASS 3 slots, SFZ audio, legacy K0 unchanged on load, source tree unchanged")
+    print("PASS 3 slots, grip, scene, SFZ audio, legacy K0 unchanged on load, source tree unchanged")
     host(mount+"projload 2\nbpm 135\nwait 60\nprojsave 2\nwait 400")
     assert read("SHROOM/PROJ/S2K0")[4:12]==b'SHRM'+struct.pack('<I',200)
     host(mount+"expect tempo 135")
@@ -129,7 +144,8 @@ expect msloaded 1 4
     print("PASS retry times (ms)",calls,"large copy bytes",sum(int(x[1]) for x in writes[-7:]),"host CPU us",re.findall('copy-cpu-us (\\d+)',log)[-1])
     image()
     script=(root/'tests/card/factory.xy').read_text().split('cardrm')[0].replace('build/gen/card.img','card.img').replace('cardcheck','cardin')
-    host(script)
+    # Old demo projects start on the harmony track, factory.xy assumes T1.
+    host(script.replace("cardin\n", "cardin\nprojnew\n"))
     print("PASS factory fallback")
     # Exercise both backup directions with actual persisted SHROOM extensions.
     for feature,stop,check in [('shroom_grip','expect grip 1','expect grip 1'),
