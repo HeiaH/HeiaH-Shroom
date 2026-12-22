@@ -16,7 +16,7 @@
 
 - HeiaH möchte die Bedienung neu aufbauen: ein kleiner Kern, dazu fünf Bausteine (Groove, Harmony, Melody, Song, Live). Engine, Klang und Projekte bleiben.
 - **Für Codex:** zuerst der Kern als Browser-Prototyp ohne Firmware. Er ersetzt den 0.4.64-Designprototyp (009 Teil B). Der bildgleiche Speicherschritt 009 Teil A bleibt sinnvoll und kann vorher laufen.
-- Das Konzept ändert acht frühere Entscheidungen (Abschnitt 7, Ä1–Ä8). HeiaH hat sie noch nicht bestätigt.
+- Das Konzept ändert acht frühere Entscheidungen (Abschnitt 7, Ä1–Ä8). HeiaH möchte alle im Prototyp testen und entscheidet danach endgültig. **Teil A von 011 kann beginnen.**
 
 ## 0.4.62 Standard · Flash ohne zusätzliches RAM · 21.12.2026
 

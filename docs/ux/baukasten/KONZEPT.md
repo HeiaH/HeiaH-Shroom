@@ -214,7 +214,7 @@ Reglerfarben für K1–K4 · Lichtstufen · HOME + B1–B8, B9–B11, REC und PL
 | **Ä7** | Blaues Ohr = hören, oranger Stift = ändern. Mögliche Spuren pulsieren | Umriss = hören, gefüllt = geändert. Mögliches leuchtet schwach | Blau und Orange sind K1 und K4, Pulsieren heißt vorgemerkt |
 | **Ä8** | Eingerastete HOME-Karte: K1–K4 springen zu Beat, Bass, Melody, Harmony (H1) | entfällt auf der Karte, bleibt auf dem Startbild | HOME + Regler heißt immer zurücksetzen |
 
-Der Prototyp ändert keine Firmware. HeiaH entscheidet nach dem Ausprobieren, welche Zeilen gelten. Wo es strittig ist, zeigt der Prototyp beide Varianten (Auftrag 011).
+**HeiaH, 22.12.2026: Alle neuen Griffe im Prototyp testen.** Der Prototyp ändert keine Firmware. HeiaH entscheidet nach dem Ausprobieren, welche Zeilen gelten. Wo es strittig ist, zeigt der Prototyp beide Varianten (Auftrag 011).
 
 ## 8 · Wie der Code umzieht
 

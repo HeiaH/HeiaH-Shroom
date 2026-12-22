@@ -100,7 +100,7 @@ Entfällt, keine Firmware.
 ## Rückfragen
 
 _R1 · Claude, 22.12.2026, **an HeiaH**:_ Der Prototyp probiert die neuen Griffe aus, obwohl sie frühere Entscheidungen ändern (Konzept, Ä1–Ä8). Einverstanden?
-_Antwort:_ …
+_Antwort · HeiaH, 22.12.2026:_ Alle neuen Griffe testen. Endgültig entscheidet HeiaH nach dem Ausprobieren.
 
 ## Ergebnis
 
