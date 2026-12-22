@@ -15,11 +15,11 @@ Am Start **K4** für T3 wählen, dann **EDIT**. Du bist jetzt auf **Sound**. Dre
 | 1 · HOME + W2 | 2 · K4 nach rechts | 3 · HOME |
 |---|---|---|
 | ![Vorschau der Folge mit C auf T3](img/16-chord.png) | ![Bass auf T2 zum C auf T3](img/17-bass.png) | ![Zurück auf T3 im Klangfilter](img/18-filter.png) |
-| Der erste Akkord klingt auf T3. Die Klaviatur bleibt spielbar. | Bei **Bass T2** hörst du den Grundton zusätzlich im Bass. | Du bist am selben Filter. Eine gehaltene Spieltaste klingt weiter. |
+| Der erste Akkord klingt auf T3. Die Klaviatur bleibt spielbar. | Bei **Bass T2** spielt T2 den Grundton dazu. Das gilt sofort. | Du bist am selben Filter. Eine gehaltene Spieltaste klingt weiter. |
 
 Auf der Computertastatur ab Sound **Leertaste + S** gemeinsam drücken und loslassen, **4** drücken, **Leertaste** antippen. Der Griff funktioniert auch bei laufendem PLAY. Im Stopp hörst du einen Akkord, mit PLAY läuft die Folge.
 
-**Zum Behalten** drück vor der Rückkehr zusätzlich **SEL**. Nur so übernimmst du die Folge samt Bass für den aktuellen Teil. Ohne SEL endet die Bassprobe beim Zurückgehen. Bereits übernommene Musik spielt weiter. **SAVE** sichert den Projektplatz im Browser.
+**Der Bass bleibt.** K4 nimmt die gezeigte Folge gleich mit, HOME + REC macht beides rückgängig. Solange Harmony den Bass spielt, ruhen deine eigenen Noten auf T2 und kommen mit K4 auf OFF zurück. Willst du nur die Akkorde ohne Bass, übernimm sie mit **SEL**. Entfernen: auf der Harmony-Seite SEL, dann „Remove“. **SAVE** sichert den Projektplatz im Browser.
 
 ### Eine eigene Folge bauen
 
@@ -31,8 +31,8 @@ Auf der Computertastatur ab Sound **Leertaste + S** gemeinsam drücken und losla
 | Halte W2 für Dm in C-Dur. | Tippe dabei W9 und lass beide Tasten los. Dm liegt im Vorschlag auf Platz 1. | SEL füllt die Felder. HOME + REC macht die Übernahme rückgängig, HOME + PLAY wiederholt sie. |
 
 - **W1–W8** spielen die sieben Stufen und die Tonika eine Oktave höher. **W9–W16** stehen für die acht festen Taktplätze. Jede Spalte dauert einen Takt. Lücken sind Pausen. Im Stopp spielt ein Druck auf einen belegten Platz dessen Akkord vor.
-- **K1 Key** wählt Dur oder natürliches Moll in zwölf Tonarten. **K2 Phrase** wechselt zwischen fünf Ausgangsfolgen. **K3 Color** wählt Dreiklang, Septakkord, eine zusätzliche leitereigene None oder offene Lage. **K4 Bass** schaltet die Begleitung auf T2 ein oder aus. [Beispiel mit Dm7](img/22-proposal.png).
-- Bei **PREVIEW** blättert ALGO durch Vorschläge. Nach einer Änderung an K1–K3 oder einem gesetzten Akkord verwirft der erste HOME-Tipp den Entwurf. Der zweite kehrt zur Ausgangsseite zurück. K4 allein ist zum unmittelbaren Mithören gedacht.
+- **K1 Key** wählt Dur oder natürliches Moll in zwölf Tonarten. **K2 Phrase** wechselt zwischen fünf Ausgangsfolgen. **K3 Color** wählt Dreiklang, Septakkord, eine zusätzliche leitereigene None oder offene Lage. Wo die None reiben würde, bleibt der Dreiklang. **K4 Bass** schaltet die Begleitung auf T2 ein oder aus. [Beispiel mit Dm7](img/22-proposal.png).
+- Bei **PREVIEW** blättert ALGO durch Vorschläge. Nach einer Änderung an K1–K3 oder einem gesetzten Akkord verwirft der erste HOME-Tipp den Entwurf. Der zweite kehrt zur Ausgangsseite zurück. K4 ist kein Vorschlag und bleibt bestehen.
 - Ein Browserprojekt enthält hier genau einen Songteil. Die Folge läuft gemeinsam mit vorhandenen Pattern. T3 und T2 nutzen ihre gewählten Klänge und Mixerwerte. Die Noten in beiden Pattern bleiben erhalten. Ausgeblendete, übernommene Folgen klingen weiter.
 
 ## Bedientest
@@ -89,6 +89,6 @@ python3 package.py --page /tmp/baukasten.html   # eine Datei, fürs Telefon
 python3 browser_test.py --webkit
 ```
 
-`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 2.016 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
+`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 2.048 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
 
-HeiaH hat den Kern vorläufig freigegeben. Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist bereit für Claudes Prüfung. Die integrierte Klangvorschau nutzt Browser-Oszillatoren. Das Projektformat des FM-1 bleibt unverändert.
+HeiaH hat den Kern vorläufig freigegeben. Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist von Claude geprüft. Die integrierte Klangvorschau nutzt Browser-Oszillatoren. Das Projektformat des FM-1 bleibt unverändert.

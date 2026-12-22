@@ -21,6 +21,7 @@ const Harmony = (() => {
     const pitch=i=>scale[i%7]+12*Math.floor(i/7)
     const d=degree-1, r=pitch(d)
     const root=wrap(q.key-5,12)+r
+    // A flat ninth on a minor or diminished degree only clashes. Keep the triad.
     const triad=[0,2,4].map(i=>pitch(d+i)-r)
     const seventh=pitch(d+6)-r
     const minor=triad[1]===3, dim=triad[2]===6
@@ -29,8 +30,8 @@ const Harmony = (() => {
     if(q.color===1){
       suffix=dim?'m7b5':minor?'m7':seventh===11?'maj7':'7'
       intervals=[...triad,seventh]
-    }else if(q.color===2){
-      suffix+=pitch(d+8)-r===14?'add9':'b9'
+    }else if(q.color===2&&pitch(d+8)-r===14){
+      suffix+='add9'
       intervals=[...triad,pitch(d+8)-r]
     }else if(q.color===3){
       intervals=[0,triad[2],triad[1]+12]
@@ -40,7 +41,7 @@ const Harmony = (() => {
       keys:intervals.map(i=>root+i),bass:wrap(root+5,12)-5}
   }
   const active=s=>s.door!==null&&s.doors[s.door].id===id
-  const bass=s=>s.part?.bass??saved(s)?.bass??0
+  const bass=s=>current(s).bass
   const at=(s,q)=>s.play?Math.floor(s.tick/16)%q.slots.length:s.part?.slot??0
   function knobs(s){
     const q=current(s)
@@ -73,14 +74,17 @@ const Harmony = (() => {
     if(q)voice(s,a,q,q.slots[at(s,q)],live?bass(s):q.bass)
   }
   function open(s,a){
-    s.part={slot:0,held:null,draft:null,bass:saved(s)?.bass||0}
+    s.part={slot:0,held:null,draft:null}
     listen(s,a)
   }
   function knob(s,a,i,v){
     const q=current(s)
     if(i===3){
-      // K4 alone is a monitor switch. A single HOME goes straight back.
-      s.part.bass=v
+      // K4 is a mixer-like switch, not a proposal: it stays after HOME and
+      // takes the phrase on display with it. Both are one undo step.
+      if(v===q.bass)return
+      a.write({...q,bass:v})
+      s.part.draft=null
     }else{
       const next={...q}
       if(i===0)next.key=v
@@ -126,7 +130,7 @@ const Harmony = (() => {
       listen(s,a)
     }else a.say('Hold W1-8')
   }
-  const proposed=s=>!!s.part.draft||!saved(s)||bass(s)!==saved(s).bass
+  const proposed=s=>!!s.part.draft||!saved(s)
   function leave(s,a){
     // Leaving a preview during playback brings back this bar's stored voicing.
     if(!s.play)return a.silence()
@@ -137,12 +141,13 @@ const Harmony = (() => {
   }
   function take(s,a){
     if(!proposed(s))return false
-    const q={...current(s),bass:bass(s)}
-    a.write(q)
+    a.write(current(s))
     s.part.draft=null
     a.say('Taken','SEL')
     return true
   }
+  // While Harmony plays the bass, the player's own T2 notes rest untouched.
+  const plays=s=>(active(s)?bass(s):saved(s)?.bass)?[1]:[]
   function discard(s,a){
     if(!s.part.draft)return false
     open(s,a)
@@ -183,6 +188,6 @@ const Harmony = (() => {
   }
   return {id,name:'Harmony',icon:'chord',button:'W2',group:1,initial:true,
     open,leave,draw,lights,key,knob,knobs,take,discard,pulse,in_use:p=>!!p.parts?.[id],
-    proposed,variant:(s,a,d)=>knob(s,a,1,wrap(current(s).shape+d,shapes.length))}
+    proposed,plays,variant:(s,a,d)=>knob(s,a,1,wrap(current(s).shape+d,shapes.length))}
 })()
 if(typeof module!=='undefined')module.exports=Harmony

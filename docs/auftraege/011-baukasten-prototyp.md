@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Kern vorläufig freigegeben · Teil B im Browser umgesetzt · Review und Bedientest offen |
+| **Status** | Teil A von HeiaH vorläufig angenommen · Teil B umgesetzt und geprüft · **HeiaHs Bedientest von Harmony offen** · Urteil zu Ä1–Ä8 und Safari offen |
 | **Von** | Claude, 2026-12-22, HeiaH hat das Konzept und den Prototyp beauftragt |
 | **Umsetzung** | Codex · Review: Claude · Bedienurteil: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) |
@@ -46,6 +46,29 @@ HeiaH und eine Person ohne SHROOM-Erfahrung können im Browser am nachgebildeten
 ### Teil B · Harmony
 
 10. Harmony nach Konzept Abschnitt 5 in eigener Datei `harmony.js`, angemeldet über dieselben Funktionen wie `module_t` in Abschnitt 8. Der Kern darf Harmony nicht beim Namen kennen. HeiaHs Beispiel gelingt in drei Griffen.
+
+**Genauer, weil Abschnitt 5 hier Lücken lässt (Claude, 22.12.2026)**
+
+- **Hören, nehmen, verwerfen.** K1–K3 ändern einen Vorschlag, den man sofort hört. SEL nimmt ihn, HOME verwirft ihn und bleibt auf der Seite. Das nächste HOME verlässt sie. Ohne offenen Vorschlag verlässt schon das erste HOME die Seite.
+- **K4 Bassspur ist kein Vorschlag.** Sonst würde HOME im Beispiel den Bass wieder verwerfen. K4 wirkt sofort und bleibt nach HOME bestehen. Hat der Songteil noch keine genommene Folge oder ist ein Vorschlag offen, nimmt K4 die gerade gezeigte Folge mit. Beides zusammen ist **ein** Schritt für Rückgängig.
+- **Eigene Noten auf T2 bleiben erhalten.** Solange der Bass folgt, erklingt die Folge statt dieser Noten. K4 auf OFF bringt sie unverändert zurück. Auf T2 selbst muss sichtbar sein, dass Harmony sie führt.
+- **Tasten.** Beim Öffnen spielen sie weiter die gewählte Spur. Zweites HOME + W2 leiht sie: W1–W8 Stufe hören, Stufe halten + W9–W16 setzt sie auf einen Platz. Der gesetzte Platz gehört zum Vorschlag. Schwarze Tasten sind dunkel und stumm.
+- **Folge gilt für den Songteil** und läuft mit dem Loop. Vier mitgelieferte Folgen und acht Stufen genügen. Sekundärdominanten (008) gehören nicht dazu.
+- **Transport steht:** Eine Stufe klingt trotzdem, damit man Akkorde ohne PLAY suchen kann.
+- **Ausblenden** ändert nichts am Klang. Harmony zeigt dann „wirkt mit“.
+- Der Kern behält alle Regeln aus Teil A. Die Korrekturen B1–B8 bleiben erhalten. `package.py` nimmt `harmony.js` in ZIP **und** Einzeldatei (`--page`) auf. Im Hochformat am Telefon muss die Seite bedienbar sein.
+- Hinweis N3 der Abnahme gleich miterledigen: ein eigenes Zeichen für „Tasten spielen“, das nicht zugleich Lead bedeutet.
+
+**Fertig, wenn als Test nachgewiesen:**
+
+- [x] HeiaHs Beispiel mit eingeblendetem Baustein in drei Griffen: HOME + W2, K4, HOME. Danach dieselbe Spur und Seite wie vorher, T2 spielt weiter
+- [x] Vorschlag verwerfen stellt Folge und Klang exakt wieder her. Nehmen ist ein Schritt für Rückgängig und Wiederholen
+- [x] T2-Noten sind nach Bass an, Bass OFF bytegleich
+- [x] Höchstens drei HOME-Tipps zur Übersicht, auch mit offenem Vorschlag und geliehenen Tasten
+- [x] Kein hängender Ton bei Seitenwechsel, Verwerfen, Nehmen, Stopp und jeder Reihenfolge des Loslassens
+- [x] SAVE und Neuladen erhalten Folge und Bass. Projekte aus Teil A lassen sich weiter öffnen
+- [x] Im Kern steht keine Sonderbehandlung für Harmony. Ohne `harmony.js` läuft er mit der bisherigen Tür
+- [ ] Neue Displaybilder: Seite, offener Vorschlag, geliehene Tasten, T2 geführt · vorhanden bis auf „T2 geführt“, Bild 19 erneuern
 
 ## Nicht Teil des Auftrags
 
@@ -91,7 +114,7 @@ Nur diese Aufgaben vorlesen, nichts zeigen. Protokoll einschalten.
 
 **Bestanden:** alle sechs zusammen in höchstens zehn Minuten, ohne Hilfe, nirgends länger als 30 Sekunden ohne Fortschritt. Danach eine Frage: „Was tun die weißen Tasten gerade?“ Die Antwort muss auf Raster und Klang stimmen.
 
-Zeiten, Fehlgriffe und Hänger unter **Ergebnis** eintragen. Nicht bestanden heißt: den Kern ändern und wiederholen. Für Harmony hat HeiaH den Kern inzwischen vorläufig freigegeben. Der Bedientest bleibt offen.
+Zeiten, Fehlgriffe und Hänger unter **Ergebnis** eintragen. Nicht bestanden heißt: den Kern ändern und wiederholen. HeiaH hat Teil B am 22.12.2026 ohne gemessenen Durchlauf freigegeben.
 
 ## Flash/RAM-Budget
 
@@ -113,7 +136,7 @@ Nach der Browserabnahme hat HeiaH ausdrücklich die Umsetzung von Kern und Harmo
 HeiaH hat den Kern vorläufig freigegeben. Standard hat Vorrang, die m-card ist zurückgestellt. Der Prototyp baut auf `598bee7` auf. Firmware, Installer und die übrigen Bausteine bleiben unverändert.
 
 - [Drei Griffe mit Displaybildern](../ux/baukasten/README.md#harmony-in-drei-griffen) ab T3 Sound. HOME + W2 spielt den Akkord, K4 schaltet den T2-Grundton dazu, HOME führt direkt zum identischen Filter zurück. Die 27 Tasten spielen weiter die gewählte Spur. Bei gespeicherter Ausblendung fragt der erste Einstieg einmal nach SEL.
-- Für die Probe ist Harmony auf einem frischen Gerät sichtbar. K4 allein ändert den Hörvergleich. SEL übernimmt die Folge samt Bass für den einen dargestellten Songteil. Änderungen an Tonart, Folge, Farbe oder Plätzen sind ein Entwurf, den HOME vor dem Verlassen verwirft. Die drei Griffe schreiben nichts ins Projekt.
+- Für die Probe ist Harmony auf einem frischen Gerät sichtbar. K4 wirkt seit der Abnahme (H1) sofort. SEL übernimmt eine Folge für den einen dargestellten Songteil. Änderungen an Tonart, Folge, Farbe oder Plätzen sind ein Entwurf, den HOME vor dem Verlassen verwirft.
 - [Modul](../ux/baukasten/harmony.js) mit Registrierung in [doors.js](../ux/baukasten/doors.js) nach Abschnitt 8. Eigene Stimmen für das Vorhören, gemeinsame Instrumente, Mixer und Transport. Die Folgen belegen keinen Patternplatz. SAVE speichert nur Übernommenes. Ausblenden lässt die Wiedergabe bestehen.
 - [Prüflauf](../ux/baukasten/tests.log) mit 22 Gruppen, 1.736 allgemeinen und 280 zusätzlichen Navigationsfällen, 64 Kombinationen von Stufe und Zielplatz, Wiedergabe, Abbruch, Undo/Redo, SAVE und Neuladen. Das entpackte ZIP lief offline unter Chromium und WebKit auf Linux. Geprüft wurden auch der Bass im Audiospektrum, die Pixel bei der Rückkehr und zwei gleichzeitige Kontakte in Chromium. Das Bedienurteil und Safari auf echter Hardware bleiben offen.
 
@@ -172,11 +195,48 @@ Dazu „Kopieren“ im Protokoll, weil die gehostete Seite keinen Export erlaubt
 - **N4 · HOME-Karte** zeigt unten weiter Werte, obwohl die Regler dort zurücksetzen. Ein Zurück-Pfeil wäre richtig.
 - **N5 · Ein Takt** als Startlänge ist für Melodien knapp. Beim Bedientest beobachten.
 
+### HeiaH · Teil A · 22.12.2026
+
+Auf die Frage, ob der Kern so passt und Codex Harmony einbauen kann: „Ja passt erstmal so“. **Teil B ist damit freigegeben.** Ein Protokoll und Urteile zu den einzelnen Griffen gibt es nicht. Ä1–Ä8 bleiben deshalb Versuch und sind noch keine Entscheidung für die Firmware. Der Durchlauf mit einer Person ohne SHROOM-Erfahrung steht aus und sollte vor der Firmware nachgeholt werden.
+
+### Claude · Teil B · 22.12.2026
+
+**Go für HeiaHs Bedientest, mit den Korrekturen unten.** Geprüft: Stand `2eec467`, Code gelesen, neue Bilder angesehen, Zufallstest nach den Korrekturen mit rund 48.000 Eingaben ohne hängenden Ton und mit höchstens drei HOME-Tipps, Einzeldatei in Chromium als Desktop und iPhone-Emulation mit Ton, SAVE und Neuladen. Die Trennung stimmt: Der Kern kennt Harmony nicht beim Namen, und die Seite ist ohne Erklärung lesbar.
+
+| # | Befund | Korrektur |
+|---|---|---|
+| H1 | Der mit K4 dazugeholte Bass verschwand bei HOME. Für HeiaHs Beispiel brauchte es damit einen vierten Griff (SEL) | K4 wirkt sofort und nimmt die gezeigte Folge mit, als ein Schritt für Rückgängig. K1–K3 und Plätze bleiben Vorschlag |
+| H2 | Eigene Noten auf T2 liefen gegen den Bass von Harmony | Sie ruhen, solange Harmony T2 spielt, und kommen mit K4 auf OFF zurück. Raster und Klang zeigen „HARMONY PLAYS“, die Übersicht das Akkordzeichen |
+| H3 | Eine genommene Folge ließ sich nach dem Neuladen nicht mehr entfernen | Menü der Seite: „Remove“ neben „Hide“, rückgängig machbar |
+| H4 | „Add9“ setzte auf Stufe 3 und 7 (in Moll 2 und 5) eine kleine None, die hart reibt | Dort bleibt der Dreiklang |
+
+Codex hat vor dem Merge von PR #37 gebaut, H1 und H2 standen ihm deshalb nicht vor. `browser_test.py` ist nach den Korrekturen noch nicht gelaufen (hier fehlt Playwright für Python).
+
+**Für später**
+
+- **N6 · Aufnehmen auf T2**, während Harmony sie spielt: Die Noten werden gespeichert, klingen aber erst nach K4 auf OFF. Beim Bedientest beobachten.
+- **N7 · Akkordwechsel springen.** Jeder Akkord steht in Grundstellung. Nähere Umkehrungen klingen weicher.
+- **N8 · „HARMONY“ auf der HOME-Karte** füllt sein Feld bis zum Rand.
+
+#### Offen für Codex · H5 · SAVE überschreibt nach „Example“ oder „New project“ den alten Song
+
+**Bestätigt** an `2eec467` und am Stand dieser Abnahme, gefunden beim Schreiben der Kinderanleitung. Song auf Platz 1 sichern, Übersicht → SEL → „Example“ oder „New project“, dann SAVE: Platz 1 enthält ohne Frage das neue Projekt. Die Frage „Discard edits?“ erscheint nur bei ungesicherten Änderungen und schützt den gesicherten Song nicht. HOME + REC holt den Platz nicht zurück. Beim Beispiel ist auch das Rückgängig leer. Das widerspricht HeiaHs Entscheidung H8 vom 18.12.: Rückfrage bei Datenverlust oder fehlendem Rückgängig.
+
+**Ursache:** `s.current` zeigt weiter auf den Platz des alten Songs, SAVE schreibt dorthin.
+
+**Vorschlag:** Nach „Example“ und „New project“ gehört das Projekt zu keinem Platz. Das erste SAVE öffnet die Projektseite mit dem ersten freien Platz vorgewählt, SEL sichert dort. Sind alle drei belegt, kommt die vorhandene Frage „Replace slot?“. Danach sichert SAVE wieder direkt.
+
+- [ ] Nach „Example“ und „New project“ ändert SAVE keinen belegten Platz ohne „Replace slot?“, mit und ohne ungesicherte Änderungen
+- [ ] HOME bei dieser Frage lässt alle Plätze und das neue Projekt unverändert
+- [ ] Holt HOME + REC nach „New project“ den alten Song zurück, gehört er wieder zu seinem Platz
+- [ ] Nach dem Neuladen ist der zuletzt gesicherte Song wieder da
+- [ ] SAVE auf dem eigenen Platz fragt weiterhin nicht
+
 ### Bedientest
 
 | Durchlauf | Dauer | Fehlgriffe oder Stillstand | Antwort zu den weißen Tasten |
 |---|---|---|---|
-| HeiaH | offen | offen | offen |
+| HeiaH | nicht gemessen | nicht notiert, „passt erstmal so“ | nicht gefragt |
 | Person ohne SHROOM-Erfahrung | offen | offen | offen |
 
-Die Ergebnisse aus Chrome und Safari auf den Zielgeräten bitte ergänzen. Erst danach die strittigen Griffe bewerten. HeiaHs vorläufiges Okay gilt für Teil B im Browser.
+Die Ergebnisse aus Chrome und Safari auf den Zielgeräten bitte ergänzen. Erst danach die strittigen Griffe bewerten.

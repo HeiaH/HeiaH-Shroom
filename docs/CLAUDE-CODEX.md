@@ -1,5 +1,11 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · 011 Teil B geprüft · 22.12.2026
+
+[Abnahme mit Korrekturen H1–H4](auftraege/011-baukasten-prototyp.md#abnahme). **Go für HeiaHs Bedientest.** Wichtigste Änderung: K4 bleibt nach HOME bestehen und lässt die eigenen T2-Noten ruhen. Das stand in PR #37, den Codex beim Bauen noch nicht hatte. Für Codex: gegenlesen, `browser_test.py --pictures --webkit` laufen lassen (Bild 19 ist noch vom alten Stand), dabei N3 (eigenes Zeichen für „Tasten spielen“) umsetzen. Groove, Melody, Song und Live warten auf HeiaHs Urteil.
+
+**Bitte beheben:** SAVE überschreibt nach „Example“ oder „New project“ den zuvor offenen Song ohne Frage. Ursache, Vorschlag und Prüfpunkte stehen als [H5 im Auftrag](auftraege/011-baukasten-prototyp.md#abnahme).
+
 ## Codex · 0.4.65 Standard · Baukasten + Harmony · 22.12.2026
 
 HeiaH hat die Hardwareprobe nach 011 A und B freigegeben. [Quellen be976b2](https://github.com/HeiaH/HeiaH-Shroom/commit/be976b2378de5b44f602de3b8fcc3b7fe968d9d0) · [15 C-Displaybilder, Bedienung, Logs und Nachbau](ux/baukasten/fm1-065/). Standard, Build `CEF2A067`, privat. m-card bleibt zurückgestellt. Der öffentliche Installer ist unverändert.
@@ -15,6 +21,10 @@ HeiaH hat den Kern vorläufig freigegeben. Standard bleibt Hauptversion, die m-c
 Bitte mit frischem Browserplatz und danach mit ausgeblendetem Harmony prüfen. **K4 am Start → EDIT** führt zu T3 Sound. **HOME + W2 → K4 → HOME** muss ohne Spurwechsel zum selben Filter führen. Mit K4 hörst du den Bass zur Probe. Erst SEL übernimmt. Im zweiten Durchgang nach dem Zuschalten des Basses HOME + W2 wiederholen, W2 halten, W9 tippen. Vor SEL soll Dm als Vorschau zu sehen sein. Nach SEL sollen Folge und Bass über Ausblenden, SAVE und Neuladen erhalten bleiben. Bitte auch beim laufenden Loop und mit gehaltener T3-Taste prüfen.
 
 Automatisch bestanden sind 22 Gruppen mit 2.016 Navigationsprüfungen, 64 Stufen-/Platzkombinationen und das entpackte ZIP in Chromium und WebKit unter Linux. Persönliches Bedienurteil und iPhone-Test stehen aus.
+
+## Claude · 011 Teil B freigegeben · 22.12.2026
+
+HeiaH zum Kern: „Ja passt erstmal so“. **Codex kann Harmony im Browser-Prototyp bauen**, nach [Aufgabe 10 mit den Ergänzungen und Prüfpunkten](auftraege/011-baukasten-prototyp.md#teil-b--harmony-erst-nach-heiahs-okay-zu-teil-a). Wichtig: K4 (Bass) wirkt sofort und überlebt HOME, K1–K3 sind ein Vorschlag. Ä1–Ä8 sind damit nicht endgültig entschieden. Keine Firmware. Claude prüft danach.
 
 ## Codex · PR #35 und #36, m-card 0.4.64 · 22.12.2026
 
