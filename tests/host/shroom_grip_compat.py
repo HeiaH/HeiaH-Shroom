@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
 """0.4.43 golden store and PCM. Regenerate only with that host, using
 shroom_grip_legacy.xy then shroom_grip_compare.xy with LOOM_LOAD=20.
-The second save changes the save counter, so compare to the old *second* save.
+Only the format word and save counter change in 0.4.64. Check both new
+values before mapping them to their exact historical values for comparison.
 """
 import base64
 import gzip
@@ -36,6 +37,17 @@ with tempfile.TemporaryDirectory() as work:
     run((here / "shroom_grip_compare.xy").read_text())
     for name, digest in golden.items():
         raw = (root / name).read_bytes()
+        if name == "resaved.bin":
+            # 010: opening an old slot no longer counts as a save. These are
+            # fixed offsets of the immutable 0.4.43 fixture, not a byte search.
+            out = bytearray(raw)
+            for slot, pos in enumerate((12, 3131, 6130), 1):
+                assert raw[pos:pos+4] == b"LOM8"
+                assert struct.unpack_from("<I", raw, pos+4)[0] == 200
+                assert struct.unpack_from("<I", raw, pos+36)[0] == slot
+                struct.pack_into("<I", out, pos+4, 39)
+                struct.pack_into("<I", out, pos+36, slot*2)
+            raw = bytes(out)
         assert hashlib.sha256(raw).hexdigest() == digest, name
         if name.endswith(".bin"):
             assert b"HG01" not in raw

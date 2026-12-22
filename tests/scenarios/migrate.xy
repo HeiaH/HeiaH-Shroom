@@ -1,5 +1,5 @@
 # a project saved by 0.5-beta (format 10: 16 scenes, no kit mutes; tests/fixtures/make_v10.xy) loads: its notes,
-# locks, tempo, scenes and song as they were, the other 16 scenes empty, MIDI OUT on for every track; it is this format's from its first touch, and
+# locks, tempo, scenes and song as they were, the other 16 scenes empty, MIDI OUT on for every track; it upgrades on the first explicit save, and
 # a kit sound muted in a scene is kept over a restart
 storeload tests/fixtures/store_v10.bin
 reboot
@@ -42,6 +42,8 @@ expect scene 3
 bars 1
 expect scene 2
 tap PLAY
+# Merely opening format 10 must not convert it. Explicitly save to choose the boot slot.
+projsave 1
 reboot
 wait 400
 expect tempo 97
