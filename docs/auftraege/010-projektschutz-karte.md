@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | offen · Teil A und B freigegeben (HeiaH, 22.12.2026) |
+| **Status** | umgesetzt in `6a96852` · Nacharbeit nötig (B1, B2), noch kein Gerätetest |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -174,3 +174,34 @@ _Claude:_ Teil A und B deshalb zusammen als Teststand an HeiaH geben. Teil A all
 ## Ergebnis
 
 ## Abnahme
+
+**Claude, 22.12.2026, Stand `6a96852`: noch keine Freigabe. Zwei Fehler vor dem Gerätetest beheben.**
+
+### Zu beheben
+
+**B1 · Nach einem Wechsel LOOM → SHROOM lässt sich nicht mehr speichern.** SHROOM lässt das fremde Projekt im internen Speicher unangetastet, gibt aber auch dessen Platz nicht frei. Die m-card hat dort nur 10 Sektoren für alle Projekte und Presets. Mit je einem mittelgroßen Projekt (40 % eines Platzes) meldet SHROOM `NOT SAVED flash error 11`. Bei einem großen LOOM-Projekt lädt auch das eigene Projekt nicht mehr und SHROOM zeigt Standardwerte. Die Kartenkopie blieb in beiden Fällen unverändert.
+
+- Ursache: `lp_settle()` räumt nur Plätze, die `lp_in_flash()` als eigene erkennt. Diese Lücke stand schon in meinem Auftrag, dort fehlte das Freigeben.
+- Vorschlag: Beim Einbinden das fremde Projekt geprüft nach `/FM1/SHROOM/FREMD/` kopieren und erst danach intern löschen. Nie nach `PROJ/`, nie ohne geprüfte Kopie löschen. Scheitert die Kopie, nichts löschen und melden.
+- Der Simulator zeigt den Fehler nicht, weil er den internen Speicher als unbegrenzt behandelt. `010-probe/speicherplatz-host.patch` bildet die 10 Sektoren nach.
+- Wenn `lp_in()` scheitert, darf `project_load()` den Platz nicht als leer weiterführen. `proj_slot = NPROJ` setzen, damit Autosave keine Standardwerte über ein gutes Projekt schreibt.
+
+**B2 · Eine beschädigte alte Projektdatei sperrt die Karte dauerhaft.** Ist `S?K0` im alten Ordner kürzer als 12 Byte, bricht `lp_header(..., legacy)` die Übernahme ab. Jeder weitere Start scheitert genauso, auch Samples bleiben gesperrt. Den Platz stattdessen überspringen, die übrigen übernehmen und einmal melden. Echte Lesefehler dürfen weiter abbrechen.
+
+Beides prüft `010-probe/platz.sh`. Es muss zweimal `ok` melden.
+
+### Offen
+
+- **M1 · Speicher:** Im Commit steht keine Messung. Standard und m-card im Auftrag eintragen, m-card gegen 0.4.63.
+- **M2 · Die Standard-Suite ist rot.** 328 Prüfungen bestanden, zwei nicht. Beide kommen aus gewollten Änderungen, nicht aus Datenverlust:
+  - `shroom-grip-compat`: `resaved.bin` weicht nur in Formatnummer (39 → 200) und Speicherzähler ab, die drei Klangdateien sind gleich. Referenz auf diese Felder eingrenzen statt den Prüfwert blind zu ersetzen.
+  - `scenario-migrate`: Das alte Projekt wird nur geöffnet, nicht gespeichert, und ist nach dem Neustart nicht mehr das zuletzt benutzte. Mit `projsave 1` vor dem Neustart (Zeile 45) besteht der Test. Das Verhalten folgt aus Punkt 7. Ins Handbuch: Ein altes Projekt einmal speichern, damit es nach dem Einschalten wieder erscheint.
+- **M3 · Test in der Suite:** `tests/card/protect.py` läuft nicht in `tests/card/run.sh`. Die Fälle ohne alten Host (Abbruch, `.BAK`, Wiederholung) dort aufnehmen.
+
+### Geprüft
+
+- `010-probe/run.sh`: dreimal `ok` gegen LOOM `4ac0f95`
+- `tests/card/protect.py`: alles bestanden, darunter 14 Abbrüche mit Neustart, volle und schreibgeschützte Karte, `.BAK`, Wiederholungen, Backup in beide Richtungen
+- `tests/card/run.sh`: grün
+- `tests/run_tests.sh`: zwei Fehler, siehe M2. DSP-Fingerabdrücke wurden hier nicht verglichen, weil die Referenz fehlte
+- Alter Ordner bleibt bytegleich, Paketkennung unverändert, `K0` wird zuletzt geschrieben
