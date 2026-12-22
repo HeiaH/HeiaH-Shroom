@@ -6,7 +6,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 
 ![Bedienfeld des spielbaren Browser-Kerns](img/panel.jpg)
 
-**Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
+**Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Kopieren“ legt sie in die Zwischenablage, praktisch am Telefon. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
 
 - Häkchen entfernen pausiert die Aufzeichnung. „Protokoll löschen“ beendet sie und leert nur das Protokoll. Die Projektplätze bleiben erhalten.
 - Exportiere vor dem Schließen des Tabs. Bei gesperrtem Tab-Speicher erscheint ein Hinweis, dann schon **vor dem Neuladen** exportieren.
