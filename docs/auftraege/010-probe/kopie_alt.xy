@@ -1,0 +1,9 @@
+sd card.img
+storeload alt.bin
+reboot
+wait 1500
+expect tempo 100
+bpm 101
+wait 50
+projsave 1
+wait 500

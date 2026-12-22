@@ -1,0 +1,5 @@
+storeload b.bin
+listen
+reboot
+wait 500
+expect tempo 107

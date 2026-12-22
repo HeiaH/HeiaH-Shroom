@@ -1,0 +1,8 @@
+sd card.img
+storeload l.bin
+listen
+reboot
+wait 6000
+projload 1
+wait 100
+expect tempo 107
