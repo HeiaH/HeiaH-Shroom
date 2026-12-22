@@ -11,6 +11,7 @@ Jeder Eintrag nennt, soweit bekannt: Commit, Build-ID, Paketkennung, Hardwaresta
 
 - Standard speichert LOM8/200, m-card SHRM/200. Beide lesen auch Format 10–39 und die jeweils andere Kennung. Paket- und USB-Kennungen bleiben erhalten.
 - m-card übernimmt Altprojekte mit geprüfter Kopie nach `/FM1/SHROOM`. Die Kopie des offenen Projekts baut auf Charles Vestals `2b52469` auf. Sie schließt mit den Einstellungen ab, holt fehlende Kopien nach und sichert eine neuere Kartenfassung vor dem Überschreiben.
+- Nach PR #34 sichert SHROOM fremde interne Projekte unter `FREMD`, sperrt Autosave bei fehlgeschlagenem Kartentransfer und überspringt zu kurze alte Einstellungsdateien mit einem einmaligen Hinweis. Die Kartensuite prüft den Projektschutz auch ohne früheren Host.
 - [Sicherung, Warnmeldungen und Rückweg vor dem Update lesen](docs/SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464). [Auftrag und Prüfstand](docs/auftraege/010-projektschutz-karte.md). Gerätetest offen. Kein öffentlicher Release.
 
 

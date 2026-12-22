@@ -29,6 +29,7 @@ grep -c "  ok" build/card/proj.txt | sed "s/^/proj.xy: /; s/$/ checks ok/"
 app/build/host/loom-card_host tests/card/projback.xy build/card > build/card/projback.txt 2>&1 || { cat build/card/projback.txt; exit 1; }
 if grep -q FAIL build/card/projback.txt; then grep FAIL build/card/projback.txt; exit 1; fi
 grep -c "  ok" build/card/projback.txt | sed "s/^/projback.xy: /; s/$/ checks ok/"
+"$PY" tests/card/protect.py app/build/host/loom-card_host
 app/build/host/loom-card_host tests/scenarios/shroom_rhythm_preview.xy build/card > build/card/preview.txt 2>&1 || { cat build/card/preview.txt; exit 1; }
 app/build/host/loom-card_host tests/scenarios/shroom_groove.xy build/card > build/card/groove.txt 2>&1 || { cat build/card/groove.txt; exit 1; }
 app/build/host/loom-card_host tests/scenarios/shroom_styles.xy build/card > build/card/styles.txt 2>&1 || { cat build/card/styles.txt; exit 1; }
