@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id)
   const K=Kern, lcd=LCD($('lcd'),K), sound=instrument(), storageKey='shroom.011.core.v1'
   const controls={},pins=new Set(),pointers=new Map(),keyboard=new Set(),log=[]
-  let s,hold,clock,toast,next=0,lastPaint=0,beatStart=0
+  let s,hold,clock,toast,next=0,stepMs=0,lastPaint=0,beatStart=0
   try{
     const saved=localStorage.getItem(storageKey)
     s=K.initial(Doors,saved?JSON.parse(saved):{})
@@ -67,6 +67,7 @@
         if(s.tick===0)beatStart=now
         if(s.tick===0||next<now-150)next=now
         next+=a.delay
+        stepMs=a.delay
         clock=setTimeout(()=>input({type:'clock',chance:Math.random()*100}),Math.max(1,next-now))
       }else{
         if(['stop','halt'].includes(a.type))clearTimeout(clock)
@@ -79,8 +80,24 @@
     }
     draw()
   }
-  const down=id=>input({type:'down',id}),up=id=>input({type:'up',id})
-  const turn=(id,delta)=>input({type:'turn',id,delta})
+  // Time inside the current step, so a recording rounds to the nearest one.
+  const phase=()=>s.play&&stepMs?Math.min(1,Math.max(0,1-(next-performance.now())/stepMs)):0
+  const down=id=>input({type:'down',id,phase:phase()}),up=id=>input({type:'up',id})
+  // One long turn on the start screen picks a track once. It must not run on into its tempo.
+  let picked={id:null,at:0}
+  function turn(id,delta){
+    const now=performance.now()
+    if(picked.id===id&&now-picked.at<400){picked.at=now;return}
+    const first=!s.page&&/^K[1-4]$/.test(id)
+    input({type:'turn',id,delta})
+    if(first&&s.page)picked={id,at:now}
+  }
+  // A list knob needs room between two entries, a value knob the full range in one stroke.
+  function travel(id){
+    if(['ALGO','SELECT','PRESETS'].includes(id)||!s.page)return 16
+    const k=/^K/.test(id)&&K.knobs(s)[+id[1]-1]
+    return k&&(k[5]==='pick'||k[3]-k[2]<=16)?16:2.5
+  }
   function release(id){
     if(!pins.has(id)&&!keyboard.has(id)&&![...pointers.values()].some(t=>t.id===id))up(id)
   }
@@ -111,7 +128,7 @@
     b.addEventListener('pointermove',e=>{
       const p=pointers.get(e.pointerId)
       if(!p||!dial)return
-      const delta=Math.trunc((p.y-e.clientY+e.clientX-p.x)/6)
+      const delta=Math.trunc((p.y-e.clientY+e.clientX-p.x)/travel(id))
       if(delta){p.turned=true;p.y=e.clientY;p.x=e.clientX;turn(id,delta)}
     })
     function end(e){
@@ -133,7 +150,9 @@
   for(const id of 'FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC'.split(' '))control('buttons',id,'pad',id==='PLAY'?'PLAY<br>STOP':id)
   for(const id of K.keys){
     const b=control('keyboard',id,'key'+(id[0]==='B'?' black':''),id)
-    if(id[0]==='B')b.style.left=K.gaps[+id.slice(1)-1]*100/16+'%'
+    const at=id[0]==='B'?K.gaps[+id.slice(1)-1]:+id.slice(1)
+    b.style.setProperty('--at',at)
+    if(at>8)b.classList.add('high')
   }
   const bind={Space:'HOME',Enter:'SEL',ArrowUp:'PLAY',ArrowDown:'REC',KeyQ:'SEQ',KeyT:'EDIT',KeyM:'GLO',KeyN:'SAVE',
     KeyX:'W12',KeyF:'W4',Backspace:'OCT-',Slash:'OCT+',Digit5:'FX',Digit6:'ENV',Digit7:'LFO',Digit8:'ARP'}
@@ -161,6 +180,8 @@
     const id=bind[e.code]
     if(id&&keyboard.delete(id))release(id)
   })
+  // Safari on iPhone unlocks sound at the end of a touch, not at its start.
+  for(const type of ['touchend','pointerup'])window.addEventListener(type,()=>sound.start(),true)
   window.addEventListener('blur',panic)
   window.addEventListener('pagehide',panic)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)panic()})
@@ -193,7 +214,7 @@
     $('logStatus').textContent=volatile?'Nur im RAM · vor dem Neuladen exportieren':
       'Nur in diesem Tab · bleibt beim Neuladen erhalten'
     $('logWarning').hidden=!(volatile && (active||log.length))
-    $('clearLog').disabled=$('export').disabled=!log.length
+    $('clearLog').disabled=$('export').disabled=$('copyLog').disabled=!log.length
   }
   function showRow(row){
     const line=document.createElement('li')
@@ -236,6 +257,10 @@
     log.length=0
     $('events').replaceChildren()
     saveTrace();traceStatus()
+  }
+  $('copyLog').onclick=async()=>{
+    try{await navigator.clipboard.writeText(JSON.stringify(log));$('logStatus').textContent=log.length+' Einträge kopiert'}
+    catch{$('logStatus').textContent='Kopieren ist hier gesperrt'}
   }
   $('export').onclick=()=>{
     const a=document.createElement('a')

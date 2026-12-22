@@ -6,7 +6,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 
 ![Bedienfeld des spielbaren Browser-Kerns](img/panel.jpg)
 
-**Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
+**Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Kopieren“ legt sie in die Zwischenablage, praktisch am Telefon. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
 
 - Häkchen entfernen pausiert die Aufzeichnung. „Protokoll löschen“ beendet sie und leert nur das Protokoll. Die Projektplätze bleiben erhalten.
 - Exportiere vor dem Schließen des Tabs. Bei gesperrtem Tab-Speicher erscheint ein Hinweis, dann schon **vor dem Neuladen** exportieren.
@@ -36,7 +36,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 | HOME + W1–W5 oder eine dunkle Sektionstaste. SEL nimmt an. | Die Bausteine haben je eine leere Zielseite. HOME führt zurück. | Übersicht → SEL → Example. Ein ausgeblendetes Harmony erscheint als Umriss und W2 leuchtet mittel. |
 
 - Mausrad oder Regler ziehen. Ein Klick dreht einen Schritt, mit Umschalt in die Gegenrichtung. Rechtsklick oder Umschalt-Klick hält eine Taste fest. Ein weiterer Klick löst sie. Auf einem Touchscreen gehen mehrere Finger. Die Computertastatur steht unten unter „Tastatur“.
-- REC wartet im Stopp auf den ersten gespielten Ton. Während der Wiedergabe nimmt REC sofort auf. Erneut REC beendet die Aufnahme. PLAY startet oder stoppt den Loop.
+- REC wartet im Stopp auf den ersten gespielten Ton. Während der Aufnahme läuft ein Klick mit. Während der Wiedergabe nimmt REC sofort auf. Erneut REC beendet die Aufnahme. PLAY startet oder stoppt den Loop.
 - HOME + REC macht rückgängig, HOME + PLAY wiederholt. HOME + B9 kopiert einen Takt, B10 fügt ihn mit HOME ein, B11 verdoppelt mit HOME das Pattern. HOME + K1–K4 setzt den jeweiligen Regler zurück.
 - Über „Vergleich“ lassen sich zwei Fragen einzeln testen. Soll das Schlagzeug im Raster zuerst spielen oder Schritte setzen? Soll der zweite Druck die Tasten umschalten oder SEL nur für die Dauer des Haltens? Im zweiten Fall kehrt die Belegung beim Loslassen zurück. Bei „Schlagzeug → Steps“ spielt SEL vorübergehend die Klänge. SEQ allein belässt die Belegung in dieser Variante bei Steps.
 - In der Übersicht führt SEL zu Modules. SELECT blättert, SEL ändert die Sichtbarkeit. Vier Detailtasten teilen den Schalter Depth. Das Beispiel enthält eine vorbereitete Akkordspur. Ein- und Ausblenden lässt die Musik unverändert. Alte Expertenziele außerhalb des Kerns zeigen nur den Einstieg.
@@ -53,6 +53,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 cd docs/ux/baukasten
 node test.js
 python3 package.py --check
+python3 package.py --page /tmp/baukasten.html   # eine Datei, fürs Telefon
 # Optional mit Playwright und den beiden Browsern
 python3 browser_test.py --webkit
 ```

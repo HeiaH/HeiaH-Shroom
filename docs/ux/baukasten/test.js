@@ -247,4 +247,31 @@ test('HOME bound for reachable navigation classes including questions and loans'
   }
   console.log(checked,'navigation checks')
 })
+test('recording rounds to the nearest step, plays an early stroke once and clicks only while REC is on',()=>{
+  const base=start('SEL',turn('ALGO'),'PLAY','REC',clock,clock,clock)
+  const hit=(s,phase)=>K.step(s,{...down('W1'),phase})
+  for(const [phase,at] of [[0,3],[.4,3],[.6,4],[.95,4]]){
+    const s=hit(base,phase).state
+    eq(K.rows(s).map(n=>n.at),[at])
+    const next=K.step(s,clock)
+    eq(next.actions.filter(a=>a.type==='hit').length,0)
+    let later=next.state, heard=0
+    for(let i=0;i<16;i++){const o=K.step(later,clock);later=o.state;heard+=o.actions.filter(a=>a.type==='hit').length}
+    eq(heard,1)
+  }
+  // The last half step wraps to the first step of the loop.
+  let end=base
+  for(let i=0;i<12;i++)end=run(end,clock)
+  eq(K.rows(hit(end,.8).state)[0].at,0)
+  eq(K.step(base,clock).actions.some(a=>a.type==='click'),true)
+  eq(K.step(run(base,'REC'),clock).actions.some(a=>a.type==='click'),false)
+})
+test('a knob browses tracks without leaving overview, grid or sound. Shared pages are not remembered',()=>{
+  let s=start('SEL',turn('ALGO'),'EDIT')
+  s=run(s,turn('ALGO'));eq([s.t,s.page],[2,3])
+  s=run(s,'HOME',turn('ALGO',-1));eq([s.t,s.page],[1,1])
+  eq(run(s,home('B3')).page,3)
+  s=run(s,home('B3'),'SAVE','SAVE',home('B2'),home('B3'));eq([s.t,s.page],[2,3])
+  eq(start('SEQ',turn('ALGO')).page,2)
+})
 console.log(count,'groups passed')
