@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Optional Playwright test. Pass --pictures to refresh the native LCD captures."""
+from pathlib import Path
+import base64, json, sys
+from playwright.sync_api import sync_playwright
+here = Path(__file__).resolve().parent
+def run(browser, name, pictures):
+    ctx = browser.new_context(viewport={'width':1360,'height':910},has_touch=True)
+    p=ctx.new_page()
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('request',lambda r: errors.append(r.url) if not r.url.startswith('file:') else None)
+    if name=='chromium':
+        ctx.set_offline(True)
+    p.goto((here/'index.html').as_uri())
+    p.set_default_timeout(5000)
+    def item(k): return p.locator('[data-id="'+k+'"]')
+    def key(k,right=False):
+        box=item(k).bounding_box()
+        p.mouse.click(box['x']+box['width']/2,box['y']+box['height']*.78,button='right' if right else 'left')
+    def chord(k):
+        key('HOME',True)
+        key(k)
+        key('HOME',True)
+    def label():return p.locator('canvas').get_attribute('aria-label')
+    def check(title):
+        assert title in label(),(title,label(),errors)
+    def shot(title):
+        # Pixel and button levels agree even with the modal selection overlay.
+        assert p.evaluate("""() => Kern.keys.every((k,j)=>{
+          let x=k[0]==='W'?48+(+k.slice(1)-1)*12:43+Kern.gaps[+k.slice(1)-1]*12
+          const v=+document.querySelector('[data-id="'+k+'"]').dataset.level
+          const r=document.querySelector('canvas').getContext('2d').getImageData(x,k[0]==='W'?170:154,1,1).data[0]
+          return r===[9,104,160,238][v]
+        })"""),title
+        if pictures:
+            dest=here/'img'
+            dest.mkdir(exist_ok=True)
+            data=p.locator('canvas').evaluate('c=>c.toDataURL()').split(',')[1]
+            (dest/(title+'.png')).write_bytes(base64.b64decode(data))
+    assert p.locator('.key').count()==27 and p.locator('.dial').count()==8 and p.locator('.pad').count()==14
+    shot('01-start')
+    if pictures:
+        p.screenshot(path=str(here/'img'/'panel.jpg'),type='jpeg',quality=84,full_page=True)
+    key('K3');check('T5 Overview');shot('02-overview')
+    key('REC');key('W2');key('REC');p.wait_for_timeout(270);key('REC');key('B3');key('REC');key('PLAY')
+    key('EDIT');check('Sound');key('PRESETS');p.wait_for_timeout(950);key('K1')
+    shot('03-sound')
+    key('SEQ');check('Grid / play');shot('04-grid')
+    key('SEQ');check('steps');key('W6');shot('05-write')
+    key('W6',True);key('K2');shot('05-held');key('W6',True)
+    key('HOME');key('HOME');check('Home');shot('06-home')
+    key('B1');key('SEQ');key('SEQ');key('B2');key('W5');key('W13');shot('07-drum')
+    key('GLO');key('GLO');key('B4');shot('08-mixer')
+    key('SAVE');key('SAVE');check('Project');shot('09-project')
+    key('W2');shot('10-slot');key('SEL')
+    key('W1');key('SELECT');key('SEL');check('Replace slot?');shot('10-confirm')
+    key('HOME');check('Project');p.reload()
+    key('SEL');check('Overview')
+    persistent=not p.locator('#memory').inner_text()
+    if persistent:
+        data=p.evaluate("JSON.parse(localStorage.getItem('shroom.011.core.v1'))")
+        assert data['current']==1
+        tracks=data['slots'][1]['tracks']
+        assert tracks[3]['mute'] and len(tracks[4]['patterns'][0])==3 and len(tracks[0]['patterns'][0])==2
+        assert tracks[4]['tone'][0]==74 and tracks[4]['preset']==1
+    else: assert 'RAM' in p.locator('#memory').inner_text()
+    key('EDIT');chord('W2');check('Add Harmony');shot('11-question');key('SEL');shot('12-door')
+    key('HOME');check('Sound');key('HOME');check('Overview')
+    for i,k in enumerate(['W1','W3','W4','W5','ENV','LFO','ARP','FX']):
+        chord(k) if k.startswith('W') else key(k)
+        if 'Add ' in label():key('SEL')
+        shot('door-'+k);key('HOME')
+    key('SEL');shot('13-menu');key('SEL');shot('14-modules')
+    key('SELECT');key('SEL') # Hide the second module, then open the example.
+    key('SEL');key('SELECT');key('SEL')
+    p.wait_for_timeout(900);key('HOME');shot('15-example')
+    assert item('W2').get_attribute('data-level')=='2',label()
+    key('HOME');key('SEQ');p.keyboard.down('a');key('EDIT');assert item('W1').get_attribute('aria-pressed')=='true'
+    p.keyboard.up('a');assert item('W1').get_attribute('aria-pressed')=='false'
+    p.keyboard.down('w');p.evaluate("window.dispatchEvent(new Event('blur'))")
+    assert item('B1').get_attribute('aria-pressed')=='false'
+    p.keyboard.up('w')
+    if name=='chromium':
+        session=ctx.new_cdp_session(p)
+        def finger(k,i):
+            box=item(k).bounding_box()
+            return dict(x=box['x']+box['width']/2,y=box['y']+box['height']*.8,id=i)
+        def touch(event,points):
+            session.send('Input.dispatchTouchEvent',dict(type='touch'+event,touchPoints=points))
+        first=finger('HOME',1);second=finger('B6',2)
+        touch('Start',[first]);touch('Start',[first,second]);touch('End',[])
+        p.wait_for_timeout(150);check('T6')
+        # A pinned mouse key and keyboard key refer to the same contact.
+        p.keyboard.down('a');key('W1',True);p.keyboard.up('a')
+        assert item('W1').get_attribute('aria-pressed')=='true'
+        key('W1');assert item('W1').get_attribute('aria-pressed')=='false'
+        p.get_by_text('Vergleich',exact=True).click()
+        p.get_by_text('SEL halten',exact=True).click()
+        p.locator('#options .x').click()
+        key('SEQ');key('SEL',True);check('steps');key('W7');key('SEL',True);check('play')
+        p.get_by_text('Protokoll',exact=True).click();p.locator('#logging').check()
+        key('W5');p.get_by_text('Protokoll',exact=True).click()
+        with p.expect_download() as save:
+            p.locator('#export').click()
+        events=json.loads(Path(save.value.path()).read_text())
+        assert [x['type'] for x in events if x.get('id')=='W5']==['down','up']
+        p.locator('#log .x').click()
+        p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}})")
+        p.reload();key('SAVE');assert 'RAM' in p.locator('#memory').inner_text()
+    for w in [360,390,760,820,1280]:
+        p.set_viewport_size(dict(width=w,height=850))
+        assert p.evaluate('document.body.scrollWidth <= innerWidth'),w
+    assert not errors,errors
+    print(name,browser.version,'localStorage' if persistent else 'RAM', 'file:// panel, LCD, audio context, recording, slots, shortcuts, no network requests OK',flush=True)
+    ctx.close()
+with sync_playwright() as pw:
+    for name in ['chromium','webkit'] if '--webkit' in sys.argv else ['chromium']:
+        b=getattr(pw,name).launch()
+        try:run(b,name,'--pictures' in sys.argv and name=='chromium')
+        finally:b.close()

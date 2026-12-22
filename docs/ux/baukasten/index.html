@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHROOM NEXT · Baukasten</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 22C1 11 10 2 21 2s20 9 20 20c0 3-5 5-13 5l2 6c1 5-19 5-18 0l2-6C6 27 1 25 1 22ZM11 15a3 3 0 1 0 0-.1M20 9a3 3 0 1 0 0-.1M30 14a2 2 0 1 0 0-.1M5 22q16 4 32 0-16-5-32 0Z"/></svg> SHROOM <small>NEXT</small></div>
+ <div class="tools">
+  <button id="aud" aria-label="Ton umschalten" title="Ton umschalten"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg><span>Ton</span></button>
+  <button data-panel="options"><svg viewBox="0 0 24 24"><path d="M2 7h6m4 0h10M2 17h11m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Vergleich</button>
+  <button data-panel="log"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M2 5h2M2 12h2M2 19h2"/></svg>Protokoll</button>
+ </div>
+</header>
+<section class="pop" id="options" hidden>
+ <div><b>Schlagzeug im Raster</b><div class="seg"><button data-pref="drumSteps" value="0">Spielen</button><button data-pref="drumSteps" value="1">Steps</button></div></div>
+ <div><b>Tasten ausleihen</b><div class="seg"><button data-pref="selHold" value="0">Zweiter Druck</button><button data-pref="selHold" value="1">SEL halten</button></div></div>
+ <button class="x" aria-label="Schließen">×</button>
+</section>
+<section class="pop" id="log" hidden>
+ <label><input id="logging" type="checkbox"> Eingaben lokal protokollieren</label>
+ <button id="export">Export .json</button><button class="x" aria-label="Schließen">×</button>
+ <ol id="events"></ol>
+</section>
+<div class="caption"><div><strong>Baukasten</strong><span>FM-1 &nbsp; / &nbsp; KERN</span></div><div class="info"><span id="memory"></span><span id="transport"></span></div></div>
+<div class="unit" id="unit" lang="en">
+ <div class="deck">
+  <div class="side" id="side"></div>
+  <div class="frame"><canvas width="240" height="240" id="lcd" aria-label="FM-1 display"></canvas></div>
+  <div class="bank"><div id="knobs"></div><div id="buttons"></div></div>
+ </div>
+ <div class="bridge"><strong>SHROOM</strong><div class="grill"></div><small>FM-1</small></div>
+ <div id="keyboard" aria-label="Keyboard"></div>
+</div>
+<footer><span><b>↕</b> Regler ziehen oder scrollen</span><span><kbd>⇧</kbd> + Klick oder Rechtsklick hält fest</span><button data-panel="help">⌨ &nbsp; Tastatur</button></footer>
+<section class="pop" id="help" hidden>
+ <p>Weiße Tasten <kbd>A S D F G H J K L ; ' Z X C V B</kbd> · Schwarze <kbd>W E R Y U I O P [ ] \</kbd> (US-Positionen).<br> HOME <kbd>Leertaste</kbd> · SEL <kbd>Enter</kbd> · PLAY <kbd>↑</kbd> · REC <kbd>↓</kbd> · SEQ <kbd>Q</kbd> · EDIT <kbd>T</kbd> · GLO <kbd>M</kbd> · SAVE <kbd>N</kbd> · ALGO <kbd>← →</kbd> · SELECT <kbd>, .</kbd> · PRESETS <kbd>- =</kbd> · K1–4 <kbd>1–4</kbd> mit ⇧ zurückdrehen. <kbd>Esc</kbd> beendet alle Töne.</p>
+ <button class="x" aria-label="Schließen">×</button>
+</section>
+<div id="notice" role="status"></div>
+</main>
+<script src="doors.js"></script>
+<script src="kern.js"></script>
+<script src="display.js"></script>
+<script src="audio.js"></script>
+<script src="panel.js"></script>
+</body></html>
