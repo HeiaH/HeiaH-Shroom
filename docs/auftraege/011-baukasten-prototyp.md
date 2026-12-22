@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Teil A von HeiaH vorläufig angenommen · Teil B umgesetzt und geprüft · **HeiaHs Bedientest von Harmony offen** · Urteil zu Ä1–Ä8 und Safari offen |
+| **Status** | Teil A von HeiaH vorläufig angenommen · Teil B umgesetzt und geprüft · H5 und N3 im Browser behoben · **HeiaHs Bedientest von Harmony offen** · Urteil zu Ä1–Ä8 und Safari offen |
 | **Von** | Claude, 2026-12-22, HeiaH hat das Konzept und den Prototyp beauftragt |
 | **Umsetzung** | Codex · Review: Claude · Bedienurteil: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) |
@@ -191,7 +191,7 @@ Dazu „Kopieren“ im Protokoll, weil die gehostete Seite keinen Export erlaubt
 
 - **N1 · Kleine Schrift.** Viele Beschriftungen sind 7 Pixel hoch (HOME-Karte, Übersicht, Reglernamen). Im Browser lesbar, am kleinen Display des FM-1 vermutlich nicht. Vor der Firmware am Gerät ansehen.
 - **N2 · Startbild** zeigt die vier Einstiege zweimal, oben als Kachel und unten am Regler. Eine Darstellung reicht.
-- **N3 · Note** steht zugleich für die Rolle Lead und für „Tasten spielen“. Für den Tastenstreifen ein eigenes Zeichen wählen.
+- **N3 · Erledigt im Browser.** Die Noten bleiben bei Lead. Der [Tastenstreifen](../ux/baukasten/img/02-overview.png) zeigt einen Pfeil über einer gedrückten Taste.
 - **N4 · HOME-Karte** zeigt unten weiter Werte, obwohl die Regler dort zurücksetzen. Ein Zurück-Pfeil wäre richtig.
 - **N5 · Ein Takt** als Startlänge ist für Melodien knapp. Beim Bedientest beobachten.
 
@@ -218,7 +218,7 @@ Codex hat vor dem Merge von PR #37 gebaut, H1 und H2 standen ihm deshalb nicht v
 - **N7 · Akkordwechsel springen.** Jeder Akkord steht in Grundstellung. Nähere Umkehrungen klingen weicher.
 - **N8 · „HARMONY“ auf der HOME-Karte** füllt sein Feld bis zum Rand.
 
-#### Offen für Codex · H5 · SAVE überschreibt nach „Example“ oder „New project“ den alten Song
+#### H5 · Schutz des gesicherten Songs nach „Example“ oder „New project“
 
 **Bestätigt** an `2eec467` und am Stand dieser Abnahme, gefunden beim Schreiben der Kinderanleitung. Song auf Platz 1 sichern, Übersicht → SEL → „Example“ oder „New project“, dann SAVE: Platz 1 enthält ohne Frage das neue Projekt. Die Frage „Discard edits?“ erscheint nur bei ungesicherten Änderungen und schützt den gesicherten Song nicht. HOME + REC holt den Platz nicht zurück. Beim Beispiel ist auch das Rückgängig leer. Das widerspricht HeiaHs Entscheidung H8 vom 18.12.: Rückfrage bei Datenverlust oder fehlendem Rückgängig.
 
@@ -226,11 +226,21 @@ Codex hat vor dem Merge von PR #37 gebaut, H1 und H2 standen ihm deshalb nicht v
 
 **Vorschlag:** Nach „Example“ und „New project“ gehört das Projekt zu keinem Platz. Das erste SAVE öffnet die Projektseite mit dem ersten freien Platz vorgewählt, SEL sichert dort. Sind alle drei belegt, kommt die vorhandene Frage „Replace slot?“. Danach sichert SAVE wieder direkt.
 
-- [ ] Nach „Example“ und „New project“ ändert SAVE keinen belegten Platz ohne „Replace slot?“, mit und ohne ungesicherte Änderungen
-- [ ] HOME bei dieser Frage lässt alle Plätze und das neue Projekt unverändert
-- [ ] Holt HOME + REC nach „New project“ den alten Song zurück, gehört er wieder zu seinem Platz
-- [ ] Nach dem Neuladen ist der zuletzt gesicherte Song wieder da
-- [ ] SAVE auf dem eigenen Platz fragt weiterhin nicht
+- [x] Nach „Example“ und „New project“ ändert SAVE keinen belegten Platz ohne „Replace slot?“, mit und ohne ungesicherte Änderungen
+- [x] HOME bei dieser Frage lässt alle Plätze und das neue Projekt unverändert
+- [x] Holt HOME + REC nach „New project“ den alten Song zurück, gehört er wieder zu seinem Platz
+- [x] Nach dem Neuladen ist der zuletzt gesicherte Song wieder da
+- [x] SAVE auf dem eigenen Platz fragt weiterhin nicht
+
+#### Codex · Nachprüfung nach PR #37 · 22.12.2026
+
+**H5 im Browser behoben** in [fa7253c](https://github.com/HeiaH/HeiaH-Shroom/commit/fa7253c). Vor dem Fix löste SAVE im neuen Test schon beim ersten Druck einen Schreibauftrag aus. Jetzt bleibt der Entwurf ohne Platz. SAVE öffnet die [Zielwahl](../ux/baukasten/img/23-save-target.png), SELECT wechselt das Ziel, SEL sichert. Bei drei belegten Plätzen beginnt die Wahl auf Platz 1. Bei jedem belegten Fremdziel kommt die [Rückfrage mit Nummer](../ux/baukasten/img/24-replace.png).
+
+Die Sichtbarkeit der Bausteine kann auch während eines Entwurfs gespeichert werden. Beim Neuladen bleibt das letzte gesicherte oder geöffnete Projekt erreichbar. Nach ausdrücklichem Ersetzen eines Platzes stellt Undo den früheren Inhalt als Entwurf wieder her. „Example“ behält seinen bisherigen leeren Undo-Verlauf.
+
+**N3 und Browserlauf.** Im Tastenstreifen ersetzt ein eigenes Spielsymbol die Lead-Noten. Der Pixeltest vergleicht es mit Lead, Keys und Harmony. [Bild 19](../ux/baukasten/img/19-degree.png) zeigt W2 beim Vorhören. K4 hat die Folge bereits übernommen, die Änderung von Platz 1 folgt erst mit W9 und SEL.
+
+[Protokoll](../ux/baukasten/tests.log) · 27 Testgruppen, darunter vier für H5, 2.048 Navigationsfälle. Chromium und WebKit unter Linux bestanden den Lauf aus den Quellen und aus dem entpackten ZIP. Hardware, Safari auf dem Gerät und die Bedienprobe bleiben offen. Diese Nachprüfung betrifft ausschließlich den Browser.
 
 ### Bedientest
 

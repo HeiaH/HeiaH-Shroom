@@ -1,3 +1,5 @@
+011 A+B · Linux · v24.22.3 · Python 3.12.14 · Playwright 1.62.0
+node test.js
 ok 1 pure reducer, 27 keys F3 to G5, all start encoders and resume
 ok 2 Ä1 HOME dismisses one layer. Direct module changes retain the core page
 ok 3 Ä2 W1..5 and four dark buttons. Cancel, add, hide and show all
@@ -6,35 +8,53 @@ ok 5 SEL hold releases without a stray list or loan, including mixed drum entry 
 ok 6 Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
 ok 7 overdub and manual W6 at all 16 playback positions survive SAVE and reload
 ok 8 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
-ok 9 Ä7 example still sounds after hiding. No brightness pulse on free keys
-ok 10 Ä8 HOME + knob resets its own value even on the pinned map
-ok 11 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
-ok 12 27 playable keys on every core page and door, all tracks. Either release order and focus loss
-ok 13 held note still belongs to original track during a HOME shortcut, release and clock
+ok 9 H5 Example/New: detach, preselect first free slot, SEL saves once, SAVE stays direct
+ok 10 H5 full slots: explicit target, HOME cancels, repeated SAVE never confirms, SEL replaces only that slot
+ok 11 H5 New: Undo/Redo crosses the project boundary only, storage remembers the last saved slot
+ok 12 H5 undo cannot silently reclaim a slot deliberately replaced by a different song
+ok 13 Ä7 example still sounds after hiding. No brightness pulse on free keys
+ok 14 Ä8 HOME + knob resets its own value even on the pinned map
+ok 15 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
+ok 16 27 playable keys on every core page and door, all tracks. Either release order and focus loss
+ok 17 held note still belongs to original track during a HOME shortcut, release and clock
 1768 navigation checks
-ok 14 HOME bound for reachable navigation classes including questions and loans
-ok 15 recording rounds to the nearest step, plays an early stroke once and clicks only while REC is on
-ok 16 a knob browses tracks without leaving overview, grid or sound. Shared pages are not remembered
-ok 17 Harmony: T3 filter, HOME + W2, K4 adds T2, HOME once. Held T3, idle and playing
-ok 18 Harmony: audition eight degrees, then hold any degree and place it in any of eight bars
-ok 19 Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE or REC
-ok 20 Harmony: accepted cycle keeps playing on return and when hidden, undo, redo, SAVE and reload
-ok 21 Harmony: audition never moves to a hole. Playback resumes on release and on leaving a bass preview
+ok 18 HOME bound for reachable navigation classes including questions and loans
+ok 19 recording rounds to the nearest step, plays an early stroke once and clicks only while REC is on
+ok 20 a knob browses tracks without leaving overview, grid or sound. Shared pages are not remembered
+ok 21 Harmony: T3 filter, HOME + W2, K4 adds T2, HOME once. Held T3, idle and playing
+ok 22 Harmony: audition eight degrees, then hold any degree and place it in any of eight bars
+ok 23 Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE or REC
+ok 24 Harmony: accepted cycle keeps playing on return and when hidden, undo, redo, SAVE and reload
+ok 25 Harmony: audition never moves to a hole. Playback resumes on release and on leaving a bass preview
 280 additional module navigation checks
-ok 22 Harmony: temporary loans, direct exits, panic and three-HOME limit including draft and menus
-ok 23 Harmony: K4 keeps a draft, rests the T2 pattern, off brings it back. Remove and clashing ninths
-23 groups passed
-OK SHROOM-Baukasten.zip 8 files 29069 bytes
-46156c084e86022b748c80708ff03ab8a564a00a7a875c7735ef3a2dde0b3c36  SHROOM-Baukasten.zip
+ok 26 Harmony: temporary loans, direct exits, panic and three-HOME limit including draft and menus
+ok 27 Harmony: K4 keeps a draft, rests the T2 pattern, off brings it back. Remove and clashing ninths
+27 groups passed
 
-Below: Codex, before Claude's corrections H1-H4. Repeat pending.
-OK SHROOM-Baukasten.zip 8 files 28781 bytes
-0dd080df96e6319ce6ce067d0f17dcc4e06f9abab06ed88767c8a9fed44fd57c  SHROOM-Baukasten.zip
+python3 package.py --check
+OK SHROOM-Baukasten.zip 8 files 29678 bytes
+8fec1b23ef5ae5ac8ade892c738c46e6270aed489c128ac50f15c7e38c93b93a  SHROOM-Baukasten.zip
 
-Extracted offline ZIP · Linux · Playwright
+Sources · python3 browser_test.py --pictures --webkit
 chromium T3 chord and T2 bass frequencies and audio signal, filter pixels, degree to bar, SEL and HOME OK
+chromium H5 Example/New, free/full, cancel, confirm, Undo, direct SAVE and reload OK
+chromium N3 play marker distinct from Lead, Keys and Harmony OK
 chromium fresh K4, EDIT, Space+S, 4, Space / C2 in output spectrum and identical filter OK
 chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
 webkit T3 chord and T2 bass frequencies and audio signal, filter pixels, degree to bar, SEL and HOME OK
+webkit H5 Example/New, free/full, cancel, confirm, Undo, direct SAVE and reload OK
+webkit N3 play marker distinct from Lead, Keys and Harmony OK
+webkit fresh K4, EDIT, Space+S, 4, Space / C2 in output spectrum and identical filter OK
+webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
+
+Extracted SHROOM-Baukasten.zip + browser_test.py · python3 browser_test.py --webkit
+chromium T3 chord and T2 bass frequencies and audio signal, filter pixels, degree to bar, SEL and HOME OK
+chromium H5 Example/New, free/full, cancel, confirm, Undo, direct SAVE and reload OK
+chromium N3 play marker distinct from Lead, Keys and Harmony OK
+chromium fresh K4, EDIT, Space+S, 4, Space / C2 in output spectrum and identical filter OK
+chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
+webkit T3 chord and T2 bass frequencies and audio signal, filter pixels, degree to bar, SEL and HOME OK
+webkit H5 Example/New, free/full, cancel, confirm, Undo, direct SAVE and reload OK
+webkit N3 play marker distinct from Lead, Keys and Harmony OK
 webkit fresh K4, EDIT, Space+S, 4, Space / C2 in output spectrum and identical filter OK
 webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK

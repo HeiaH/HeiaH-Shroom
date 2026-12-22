@@ -23,7 +23,7 @@ Auf der Computertastatur ab Sound **Leertaste + S** gemeinsam drücken und losla
 
 ### Eine eigene Folge bauen
 
-Öffne Harmony mit **HOME + W2**. Wiederhole den Griff, um der Seite die Tasten zu leihen. Der Tastenstreifen wechselt von der Spielspur zum Akkordsymbol. Ein dritter Griff gibt die Klaviatur zurück.
+Öffne Harmony mit **HOME + W2**. Wiederhole den Griff, um der Seite die Tasten zu leihen. Links im Tastenstreifen zeigt ein Pfeil auf eine gedrückte Taste, solange du die Spur spielst. Beim Ausleihen erscheint dort das Akkordsymbol. Die Noten oben bezeichnen die Rolle Lead. Ein dritter Griff gibt die Klaviatur zurück.
 
 | Stufe hören | Platz wählen | Übernehmen |
 |---|---|---|
@@ -59,7 +59,18 @@ Auf der Computertastatur ab Sound **Leertaste + S** gemeinsam drücken und losla
 | Beat | Mixer | Projekte |
 |---|---|---|
 | ![Drum Grid](img/07-drum.png) | ![Mixer](img/08-mixer.png) | ![Slots](img/09-project.png) |
-| Im Drum Grid mit geliehenen Tasten wählt Schwarz den Klang und Weiß den Schritt. | GLO, dann ALGO und K4. Erneut GLO und B1–B8 für Mute. | SAVE sichert. Der nächste SAVE öffnet die Plätze. W1–W3, SELECT drehen, SEL bestätigen. |
+| Im Drum Grid mit geliehenen Tasten wählt Schwarz den Klang und Weiß den Schritt. | GLO, dann ALGO und K4. Erneut GLO und B1–B8 für Mute. | Auf dem eigenen Platz sichert SAVE sofort. Der nächste Druck öffnet die Plätze. W1–W3, SELECT drehen, SEL bestätigen. |
+
+### Nach „Example“ oder „New project“ sichern
+
+| 1 · SAVE | 2 · Belegter Platz |
+|---|---|
+| ![Platz 3 ist frei und vorgewählt](img/23-save-target.png) | ![Rückfrage für Platz 2](img/24-replace.png) |
+| Der erste freie Platz leuchtet hell. Mit **SELECT** kannst du das Ziel wechseln. **SEL** sichert auf einem freien Platz. | Bei **Replace slot?** prüfe die Nummer. **HOME** lässt alle Songs und den Entwurf stehen. Erst ein zweites **SEL** ersetzt den gewählten Song. |
+
+Sind alle drei Plätze belegt, ist Platz 1 vorgewählt. Auch zweimal **SAVE** schreibt hier nichts. Nach dem Sichern genügt wieder ein Druck auf **SAVE**. Die Frage „Discard edits?“ beim Wechsel betrifft nur ungesicherte Änderungen am bisherigen Song.
+
+**HOME + REC** macht „New project“ rückgängig und holt den alten Song mit seinem Platz zurück. Wenn du den Platz inzwischen ausdrücklich ersetzt hast, kommt der alte Song als ungesicherter Entwurf zurück. „Example“ leert den Rückgängig-Verlauf.
 
 | Einblenden | Vorschau | Wirkt mit |
 |---|---|---|
@@ -89,6 +100,6 @@ python3 package.py --page /tmp/baukasten.html   # eine Datei, fürs Telefon
 python3 browser_test.py --webkit
 ```
 
-`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 2.048 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
+`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 2.048 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung vergleicht die Pixel der Tastenleiste mit den Lichtstufen und unterscheidet das Spielsymbol von Lead, Keys und Harmony. Sie vergleicht die gespeicherten Daten vor und nach abgebrochener und bestätigter Platzwahl. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
 
 HeiaH hat den Kern vorläufig freigegeben. Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist von Claude geprüft. Die integrierte Klangvorschau nutzt Browser-Oszillatoren. Das Projektformat des FM-1 bleibt unverändert.

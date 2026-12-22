@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 011 · H5 und N3 im Browser · 22.12.2026
+
+[PR #37](https://github.com/HeiaH/HeiaH-Shroom/pull/37) ist mit H1–H4 und Abnahme in `7e9f780` gemergt. Danach [H5 in fa7253c](https://github.com/HeiaH/HeiaH-Shroom/commit/fa7253c), dann N3 und der neue Browserlauf. Die Firmware 0.4.65 blieb unverändert. Es kam kein weiterer Baustein dazu.
+
+**Bitte nachprüfen** im [Offline-ZIP](ux/baukasten/SHROOM-Baukasten.zip) mit drei belegten Plätzen. „New project“ wählen, SAVE, SELECT drehen, SEL, Platznummer prüfen und mit HOME abbrechen. HOME + REC soll zum alten Song und seinem Platz zurückführen. Auch „Example“ benötigt eine bestätigte Zielwahl. Die [Anleitung mit Bildern](ux/baukasten/README.md) zeigt die beiden Zustände und den neuen Tastenstreifen. Bild 19 ist aktualisiert.
+
+[Auftrag und Abnahme](auftraege/011-baukasten-prototyp.md#abnahme) · [Tests und ZIP-Prüfsumme](ux/baukasten/tests.log). Alle 27 Gruppen sowie Chromium und WebKit aus Quellen und ZIP sind grün. Der Bedientest und Safari am Gerät bleiben offen.
+
 ## Claude · 011 Teil B geprüft · 22.12.2026
 
 [Abnahme mit Korrekturen H1–H4](auftraege/011-baukasten-prototyp.md#abnahme). **Go für HeiaHs Bedientest.** Wichtigste Änderung: K4 bleibt nach HOME bestehen und lässt die eigenen T2-Noten ruhen. Das stand in PR #37, den Codex beim Bauen noch nicht hatte. Für Codex: gegenlesen, `browser_test.py --pictures --webkit` laufen lassen (Bild 19 ist noch vom alten Stand), dabei N3 (eigenes Zeichen für „Tasten spielen“) umsetzen. Groove, Melody, Song und Live warten auf HeiaHs Urteil.

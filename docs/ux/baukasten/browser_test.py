@@ -43,6 +43,13 @@ def run(browser, name, pictures):
     def label():return p.locator('canvas').get_attribute('aria-label')
     def check(title):
         assert title in label(),(title,label(),errors)
+    def glyph(x,y):
+        # Foreground mask, independent of header/strip background shades.
+        return p.locator('canvas').evaluate("""(c,[x,y])=>Array.from(
+            c.getContext('2d').getImageData(x,y,11,11).data
+        ).filter((v,i)=>i%4===0).map(v=>Number(v>220)).join('')""",[x,y])
+    def storage():
+        return p.evaluate("JSON.parse(localStorage.getItem('shroom.011.core.v1'))")
     def shot(title):
         # Pixel and button levels agree even with the modal selection overlay.
         assert p.evaluate("""() => Kern.keys.every((k,j)=>{
@@ -61,6 +68,12 @@ def run(browser, name, pictures):
     if pictures:
         p.screenshot(path=str(here/'img'/'panel.jpg'),type='jpeg',quality=84,full_page=True)
     key('K3');check('T5 Overview');shot('02-overview')
+    play_mark=glyph(7,156)
+    lead_mark=glyph(34,8)
+    assert '1' in play_mark and '1' in lead_mark and play_mark!=lead_mark
+    key('ALGO');check('T6 Overview')
+    assert glyph(7,156)==play_mark and glyph(34,8) not in (play_mark,lead_mark)
+    chord('B5');check('T5 Overview')
     key('REC');key('W2');key('REC');p.wait_for_timeout(270);key('REC');key('B3');key('REC');key('PLAY')
     key('EDIT');check('Sound');key('PRESETS');p.wait_for_timeout(950);key('K1')
     shot('03-sound')
@@ -79,7 +92,7 @@ def run(browser, name, pictures):
     key('SEL');check('Overview')
     persistent=not p.locator('#memory').inner_text()
     if persistent:
-        data=p.evaluate("JSON.parse(localStorage.getItem('shroom.011.core.v1'))")
+        data=storage()
         assert data['current']==1
         tracks=data['slots'][1]['tracks']
         lead=tracks[4]['patterns'][0]
@@ -130,19 +143,25 @@ def run(browser, name, pictures):
     key('HOME');check('T3 Sound / play')
     assert lcd()==before
     p.keyboard.up('f');shot('18-filter')
-    chord('W2');key('K4');chord('W2');check('Harmony / door')
+    # H1: K4 already took the phrase on the previous visit.
+    chord('W2');chord('W2');check('Harmony / door')
+    assert glyph(7,156) not in (play_mark,lead_mark)
     p.evaluate('window.pitches.length=0')
     key('W2',True)
     soundcheck([294,349,440,73]);shot('19-degree')
     key('W9');key('W2',True);shot('20-placed')
     key('SEL');p.wait_for_timeout(920);shot('21-part')
-    key('HOME');key('SAVE')
+    # H5: this is still the Example. The first two slots belong to the old song.
+    key('HOME');key('SAVE');check('Project');shot('23-save-target')
     if persistent:
+        assert storage()['slots']==data['slots'] and storage()['current']==1
+        assert item('W3').get_attribute('data-level')=='3'
+    key('SEL')
+    if persistent:
+        assert storage()['current']==2 and storage()['slots'][:2]==data['slots'][:2]
         def part():
-            return p.evaluate("""() => {
-              const s=JSON.parse(localStorage.getItem('shroom.011.core.v1'))
-              return s.slots[s.current].parts?.harmony
-            }""")
+            state=storage()
+            return state['slots'][state['current']]['parts']['harmony']
         assert part()['slots']==[2,5,6,4] and part()['bass']==1
         p.reload();key('K4');key('EDIT');chord('W2');check('T3 Harmony / play')
         assert part()['slots'][0]==2
@@ -173,6 +192,35 @@ def run(browser, name, pictures):
         p.get_by_text('SEL halten',exact=True).click()
         p.locator('#options .x').click()
         key('SEQ');key('SEL',True);check('steps');key('W7');key('SEL',True);check('play')
+    if persistent:
+        # All slots are now occupied. Compare the complete saved data after
+        # cancellation and prove the working copy survived by saving it.
+        p.reload();key('SEL');check('Overview')
+        before=storage()
+        assert before['current']==2 and all(before['slots'])
+        key('K1');key('SEL');key('SELECT');key('SELECT');key('SEL')
+        check('Discard edits?');key('SEL');key('K1')
+        key('SAVE');key('SAVE');check('Project')
+        assert storage()==before
+        key('SELECT');key('SEL');check('Replace slot?');shot('24-replace')
+        key('HOME');check('Project')
+        assert storage()==before and 'Ungesichert' in p.locator('#memory').inner_text()
+        key('SEL');check('Replace slot?');key('SEL')
+        after=storage()
+        assert after['current']==1 and after['slots'][1]['tempo']==115
+        assert after['slots'][0::2]==before['slots'][0::2]
+        assert not any(t['patterns'][0] for t in after['slots'][1]['tracks'])
+        key('HOME');key('SEL');key('SELECT');key('SELECT');key('SEL')
+        chord('REC');key('K1');key('SAVE');check('Overview')
+        assert storage()['current']==1 and storage()['slots'][1]['tempo']==116
+        last=storage()
+        key('SEL');key('SELECT');key('SEL');key('SAVE');check('Project')
+        key('SEL');check('Replace slot?');key('HOME')
+        assert storage()==last
+        p.reload();key('SEL');check('Overview')
+        assert '116 BPM' in p.locator('#transport').inner_text() and storage()==last
+        print(name,'H5 Example/New, free/full, cancel, confirm, Undo, direct SAVE and reload OK',flush=True)
+    print(name,'N3 play marker distinct from Lead, Keys and Harmony OK',flush=True)
     # Last observation task: save and reload in the same tab, then export.
     # No recording unless explicitly selected. Reset only affects the trial.
     p.reload()

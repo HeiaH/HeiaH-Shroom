@@ -74,7 +74,8 @@ Mehr nicht. Fünf Tastengruppen, je eine Bedeutung. Heutige HOME-Kürzel für er
 | aufnehmen | REC tippen | Läuft die Musik, nimmt SHROOM sofort auf. Steht sie, beginnt es mit deinem ersten Ton. REC noch einmal beendet |
 | Schritte setzen | SEQ, noch einmal SEQ | Weiße Tasten sind Steps, beim Schlagzeug wählen die schwarzen den Klang |
 | Lautstärken | GLO, dann ALGO und K4 | Mixer. Zweites GLO leiht die Tasten: B1–B8 schalten stumm |
-| speichern | SAVE tippen | Projekt gesichert, Licht aus |
+| auf dem eigenen Platz sichern | SAVE tippen | Projekt gesichert, Licht aus |
+| nach Example oder New project sichern | SAVE, bei Bedarf SELECT drehen, SEL | Erster freier Platz vorgewählt. Bei belegtem Ziel fragt „Replace slot?“ mit Platznummer. HOME bricht ab, SEL bestätigt. |
 | ein anderes Projekt | SAVE zweimal | Weiße Tasten wählen einen Platz: öffnen oder hierhin sichern, SEL bestätigt |
 
 Im Kern leuchten acht Funktionstasten: HOME, SEQ, EDIT, GLO, SEL, SAVE, PLAY, REC. **ENV, LFO, ARP und FX sind dunkel**, bis du sie einblendest (Abschnitt 6).
@@ -119,13 +120,13 @@ Scenes, Song, Harmonie, Player, Weave, Throws, Matrix, MOD, Locks, Hüllkurven-D
 │        ein großes Bild     │  Bild (116)         Was passiert gerade
 │                            │
 ├────────────────────────────┤
-│ ♪ T3 ▯▮▯▮▯▯▮▯▮▯▮▯▯▮▯▮▯     │  Tastenstreifen (36) Was tun die Tasten
+│ ↓ T3 ▯▮▯▮▯▯▮▯▮▯▮▯▯▮▯▮▯     │  Tastenstreifen (36) Was tun die Tasten
 ├──────┬──────┬──────┬───────┤
 │ K1 ● │ K2 ●●│ K3   │ K4    │  Regler (60)        Was drehe ich
 └──────┴──────┴──────┴───────┘
 ```
 
-- **Der Tastenstreifen ersetzt die zwei Hinweiszeilen** („WHITE steps“, „SELECT page“). Links steht ein Symbol: Note = dein Instrument, sonst das Symbol der Seite. Darunter eine kleine Klaviatur mit denselben Helligkeiten wie die echten Tasten. Was auf dem Streifen hell ist, ist auch an der Taste hell.
+- **Der Tastenstreifen ersetzt die zwei Hinweiszeilen** („WHITE steps“, „SELECT page“). Ein Pfeil auf eine gedrückte Taste bedeutet, dass du dein Instrument spielst. Bei geliehenen Tasten steht dort das Symbol der Seite. Die Noten bleiben das Rollensymbol für Lead. Darunter eine kleine Klaviatur mit denselben Helligkeiten wie die echten Tasten. Was auf dem Streifen hell ist, ist auch an der Taste hell.
 - **Reglerdarstellung nach Charles:** Wert ohne Vorzeichen füllt von links, Wert mit Mitte wächst von der Mitte, Auswahl zeigt Positionsmarken, lange Liste einen Schieber.
 - **Farbe heißt Regler.** Hellblau, Mint, Gelb und Orange kommen nur bei K1–K4 vor, wie am 18.12. entschieden. Rot heißt Aufnahme. Alles andere ist hell oder dunkel, Spuren erkennt man an Nummer und Rollensymbol.
 - **Umriss heißt Vorschau, gefüllt heißt übernommen**, wie am 20.12. festgelegt.
