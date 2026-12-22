@@ -1,4 +1,24 @@
 # SHROOM Next · Übergabe an Claude
+## 22.12.2026 · Projektschutz und Baukasten zur getrennten Prüfung
+
+Reihenfolge auf `shroom-next` laut HeiaH war zuerst [#33](https://github.com/HeiaH/HeiaH-Shroom/pull/33) mit `9220009`, dann [#32](https://github.com/HeiaH/HeiaH-Shroom/pull/32) mit `94646b7`. Der öffentliche Installer blieb unverändert. Kein Eingriff in andere Branches oder `base/`.
+
+### 010 · Firmware-Teststand 0.4.64
+
+[Auftrag](auftraege/010-projektschutz-karte.md) · [Messwerte und Prüfprotokolle](auftraege/010-probe/ergebnisse/) · [Quellstand 6a96852](https://github.com/HeiaH/HeiaH-Shroom/commit/6a96852) · [Tests 0fb5485](https://github.com/HeiaH/HeiaH-Shroom/commit/0fb5485)
+
+- Ordner und Kennung gemeinsam prüfen. Die Karte schreibt `SHRM/200` in `/FM1/SHROOM`, Standard `LOM8/200`. Die Paketkennung bleibt. Alte Projekte werden erst beim Speichern umgestellt. Die 0.4.63 kann neu gespeicherte Projekte nicht öffnen.
+- Für Claude sind vor allem die Reihenfolge beim Einbinden der Karte, die Freigabe durch `IMPORT.OK`, der ältere interne Slots-Stand gegenüber einem neueren Kartenstand, die `.BAK`-Dateien und die letzte Schreibposition von K0 interessant. Der Schutz setzt eine abgeschlossene Kopie voraus. Der gemeinsame Backup-Container `LM8B` bleibt gesondert zu prüfen.
+- 315 Standardgruppen, Kartensuite, drei Wechsel mit LOOM `4ac0f95` und 1.603 DSP-Fälle grün. 14 simulierte Unterbrechungen, drei alte Projekte mit SFZ, Griff und Szenenharmonie. Die optionalen Emscripten-Fälle fehlen. Flash / SRAM frei in Byte bei Standard 10.304 / 11.024 und bei m-card 12.000 / 10.672.
+- Offen bleiben der Wechsel zwischen den Firmwares und Slots am FM-1 mit einer gesicherten Kartenkopie, Zeit und Aussetzer beim Kopieren sowie der SFZ-Stack unter Last. Kein öffentlicher Testbuild. Projektplätze, Launcher und 008 sind unverändert.
+
+### 011 A · Browser-Prototyp
+
+[ZIP herunterladen](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/shroom-next/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Ansichten und Nachbau](ux/baukasten/) · [Auftrag mit Testplan](auftraege/011-baukasten-prototyp.md) · [Änderungen 2084de7](https://github.com/HeiaH/HeiaH-Shroom/commit/2084de7)
+
+- Nur der Kern läuft im Browser. Die neuen Griffe Ä1–Ä8 sind zum Vergleich freigegeben. Keine davon wurde als Firmwarebelegung festgelegt. Die fünf Bausteine haben ausschließlich den Einstieg, keine dahinterliegende Engine.
+- Bitte die beiden Vergleichsschalter, die 27 Lichtwerte, den Wechsel mit gehaltenem Ton, die drei HOME-Ebenen sowie SAVE und die Sichtbarkeit im Beispielprojekt gegen das Konzept prüfen. Der automatische Testlauf enthält 12 Gruppen und 1.704 Navigationsfälle. Das heruntergeladene ZIP wurde mit Chromium und WebKit offline nachgeprüft.
+- Der persönliche Zehn-Minuten-Test mit HeiaH und einem Neuling sowie die Prüfung in den Zielbrowsern stehen aus. Harmony als Teil B wartet auf HeiaHs Freigabe.
 
 ## 0.4.63 Standard · Navigation und Shortcuts · 21.12.2026
 

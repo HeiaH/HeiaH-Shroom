@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | offen |
+| **Status** | Teil A umgesetzt · Bedienurteil und Safari offen · Teil B wartet |
 | **Von** | Claude, 2026-12-22, HeiaH hat das Konzept und den Prototyp beauftragt |
 | **Umsetzung** | Codex · Review: Claude · Bedienurteil: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) |
-| **Branch** | eigener Branch, Pull Request gegen `shroom-next` |
+| **Branch** | `shroom-next` direkt gemäß HeiaHs Auftrag nach dem Merge von #32 |
 | **Version** | keine Firmware |
 | **Priorität** | hoch |
 | **Konzept** | [KONZEPT.md](../ux/baukasten/KONZEPT.md), verbindlich für Regeln und Belegung |
@@ -57,18 +57,18 @@ HeiaH und eine Person ohne SHROOM-Erfahrung können im Browser am nachgebildeten
 
 ## Akzeptanzkriterien
 
-Codex hakt ab und schreibt den Commit dahinter.
+Die Haken beziehen sich auf die dokumentierten automatischen Prüfungen. Die persönliche Abnahme steht unten.
 
-- [ ] Öffnet offline per Doppelklick in Chrome und Safari, liegt auf GitHub (kein ChatGPT-Vorschaulink)
-- [ ] Von **jedem** erreichbaren Zustand führen höchstens drei HOME-Tipps zur Übersicht. Als Test über `kern.js` durchgespielt
-- [ ] Auf jeder Seite ohne geliehene Tasten spielt jede Spieltaste die gewählte Spur. Seitenwechsel ändert die Spur nie
-- [ ] Gehaltene Töne überleben den Seitenwechsel und enden beim Loslassen. Kein hängender Ton, auch bei jeder Reihenfolge des Loslassens und beim Verlassen des Browserfensters
-- [ ] Tastenlicht und Tastenstreifen stimmen in jedem Zustand überein (Test)
-- [ ] Pulsierende Spieltasten nur für Vorgemerktes. Reglerfarben nur bei K1–K4
-- [ ] Höchstens fünf Zeilen je SEL-Liste, höchstens ein Satz Text je Bildschirm
-- [ ] Ausblenden ändert den Ton des Beispielprojekts nicht
-- [ ] Neu laden nach SAVE stellt das Projekt vollständig wieder her
-- [ ] Bilder aller Bildschirme als PNG unter `docs/ux/baukasten/img/`
+- [ ] Öffnet offline per Doppelklick in Chrome und Safari, liegt auf GitHub (kein ChatGPT-Vorschaulink) · `2084de7` auf GitHub mit Chromium und WebKit unter Linux geprüft. Auslieferungsbrowser separat testen.
+- [x] Von **jedem** erreichbaren Zustand führen höchstens drei HOME-Tipps zur Übersicht. Als Test über `kern.js` durchgespielt · `2084de7`
+- [x] Auf jeder Seite ohne geliehene Tasten spielt jede Spieltaste die gewählte Spur. Seitenwechsel ändert die Spur nie · `2084de7`
+- [x] Gehaltene Töne überleben den Seitenwechsel und enden beim Loslassen. Kein hängender Ton, auch bei jeder Reihenfolge des Loslassens und beim Verlassen des Browserfensters · `2084de7`
+- [x] Tastenlicht und Tastenstreifen stimmen in jedem Zustand überein (Test) · `2084de7`
+- [x] Pulsierende Spieltasten nur für Vorgemerktes. Reglerfarben nur bei K1–K4 · `2084de7`
+- [x] Höchstens fünf Zeilen je SEL-Liste, höchstens ein Satz Text je Bildschirm · `2084de7`
+- [x] Ausblenden ändert den Ton des Beispielprojekts nicht · `2084de7`
+- [x] Neu laden nach SAVE stellt das Projekt vollständig wieder her · `2084de7`
+- [x] Bilder aller Bildschirme als PNG unter `docs/ux/baukasten/img/` · `2084de7`
 
 ## Testschritte
 
@@ -104,4 +104,27 @@ _Antwort · HeiaH, 22.12.2026:_ Alle neuen Griffe testen. Endgültig entscheidet
 
 ## Ergebnis
 
+[Prototyp und Bedienfeld](../ux/baukasten/) · [ZIP für den Offline-Test](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/shroom-next/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Testlauf](../ux/baukasten/tests.log) · [Displaybilder](../ux/baukasten/img/)
+
+`2084de7` enthält nur den Browser-Kern. Alle acht Vorschläge wurden durchgespielt. Zwei Schalter vergleichen die beiden Schlagzeug-Einstiege und die beiden Arten, Tasten auszuleihen. Die fünf Bausteine sowie die Detailseiten haben vorerst nur einen Einstieg. Die vorbereitete Akkordspur des Beispiels dient dem Sichtbarkeitstest.
+
+| Vorschlag | Automatisch überprüft |
+|---|---|
+| Ä1 | 1.704 Navigationsfälle, Rückfragen, Wechsel des Bausteins, Rückkehr zur vorherigen Seite und zur Übersicht |
+| Ä2 | HOME + W1–W5, dunkle Sektionstasten, Ein- und Ausblenden, Leeren mit Undo |
+| Ä3 und Ä4 | 27 Tasten auf den acht Spuren, zweiter Druck, SEL halten, Schlagzeug mit Spielen oder Steps, Mixer-Mutes |
+| Ä5 | REC im Stopp und während der Wiedergabe, Overdub, Undo und Redo |
+| Ä6 | Projekt und eigener Klang getrennt, drei lokale Plätze, Überschreiben abbrechen, Neuladen und RAM-Rückfall |
+| Ä7 | Lichter, Displaystreifen, Sichtbarkeit und identische Notenaktionen für die mitwirkende Beispielspur |
+| Ä8 | Vier Einstiege am Start, Regler zurücksetzen bei gehaltener und eingerasteter HOME-Karte |
+
+Zwölf Node-Testgruppen sind grün. Die Navigationstests kombinieren Zustandsklassen und sind kein mathematischer Beweis über sämtliche möglichen Eingabefolgen. Der Browserlauf prüft die Lichtwerte der Klaviatur gegen die Pixel der Anzeige. Die aus GitHub zurückgelesenen sieben Dateien stimmen bytegenau mit den Quellen überein. Das entpackte ZIP lief über `file://` in Chromium 151 und WebKit 26.5 mit lokalem Speicher und ohne Netzaufruf.
+
 ## Abnahme
+
+| Durchlauf | Dauer | Fehlgriffe oder Stillstand | Antwort zu den weißen Tasten |
+|---|---|---|---|
+| HeiaH | offen | offen | offen |
+| Person ohne SHROOM-Erfahrung | offen | offen | offen |
+
+Die Ergebnisse aus Chrome und Safari auf den Zielgeräten bitte ergänzen. Erst danach die strittigen Griffe bewerten. Teil B benötigt HeiaHs separates Okay.
