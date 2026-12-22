@@ -142,6 +142,89 @@ test('Ä6 SAVE restores full data, slot copy and overwrite cancel, independent v
   eq([K.track(mine).preset,K.track(mine).voice,K.tone(mine)[1]],[3,1,48])
   eq(K.track(run(mine,turn('PRESETS'))).voice,undefined)
 })
+const projectChoice=choice=>['SEL',turn('SELECT',choice),'SEL']
+const projectData=(slots,current)=>K.initial(D,{slots,current})
+const song=tempo=>({...init().p,tempo})
+test('H5 Example/New: detach, preselect first free slot, SEL saves once, SAVE stays direct',()=>{
+  for(const choice of [1,2])for(const dirty of [false,true])for(const hold of [false,true]){
+    const slots=[song(92),null,song(101)]
+    const old=run(projectData(slots,2),pref('selHold',hold),'SEL',dirty?turn('K1'):[])
+    let s=run(old,projectChoice(choice))
+    if(dirty){
+      eq(s.overlay.title,'Discard edits?')
+      eq(run(s,'HOME').p,old.p)
+      s=run(s,'SEL')
+    }
+    const first=K.step(s,down('SAVE'))
+    eq(first.actions.filter(a=>a.type==='store').length,0)
+    eq([s.current,s.dirty,first.state.page],[null,true,5])
+    eq(first.state.slots,slots)
+    const ready=run(first.state,up('SAVE'),'SAVE')
+    eq(ready.slots,slots)
+    if(!hold)eq(levels(ready)[K.keys.indexOf('W2')],3)
+    const saved=hold?K.step(run(ready,down('SEL')),up('SEL')):K.step(ready,down('SEL'))
+    const data=saved.actions.find(a=>a.type==='store').data
+    eq(data.current,1);eq(data.slots,[slots[0],s.p,slots[2]])
+    eq(K.initial(D,data).p,s.p)
+    const edit=run(saved.state,up('SEL'),'HOME',turn('K1'))
+    const direct=K.step(edit,down('SAVE'))
+    eq(direct.state.overlay,null);eq(direct.state.dirty,false)
+    eq(direct.actions.find(a=>a.type==='store').data.slots,[slots[0],edit.p,slots[2]])
+  }
+})
+test('H5 full slots: explicit target, HOME cancels, repeated SAVE never confirms, SEL replaces only that slot',()=>{
+  const slots=[song(90),song(100),song(110)]
+  for(const choice of [1,2])for(const dirty of [false,true]){
+    const s=run(projectData(slots,1),'SEL',dirty?turn('K1'):[],projectChoice(choice),dirty?'SEL':[])
+    const ready=run(s,'SAVE')
+    for(const path of [['SEL'],[turn('SELECT'),'SEL'],['W2',turn('SELECT'),'SEL']]){
+      const q=run(ready,path)
+      eq(q.overlay.title,'Replace slot?')
+      const dest=path.length===1?0:1
+      eq(q.overlay.slot,dest)
+      for(const key of ['HOME','SAVE']){
+        const cancel=run(q,key)
+        eq(cancel.p,s.p);eq(cancel.slots,slots);eq(cancel.current,null);eq(cancel.dirty,true)
+      }
+      const ok=K.step(q,down('SEL'))
+      const expected=slots.slice();expected[dest]=s.p
+      eq(ok.actions.find(a=>a.type==='store').data.slots,expected)
+      eq(ok.state.current,dest)
+    }
+  }
+})
+test('H5 New: Undo/Redo crosses the project boundary only, storage remembers the last saved slot',()=>{
+  for(const tempo of [114,138])for(const dirty of [false,true]){
+    const slots=[song(102),null,song(tempo)]
+    const old=run(projectData(slots,2),'SEL',dirty?turn('K1'):[])
+    const fresh=run(old,projectChoice(2),dirty?'SEL':[])
+    const change=run(fresh,'SEL','SEL',turn('SELECT'))
+    const data=K.step(change,down('SEL')).actions.find(a=>a.type==='store').data
+    eq(data.current,2);eq(K.initial(D,data).p,slots[2])
+    const undo=run(fresh,home('REC'))
+    eq(undo.p,old.p);eq([undo.current,undo.dirty],[2,dirty])
+    eq(run(undo,'SAVE').slots,[slots[0],null,old.p])
+    const redo=run(undo,home('PLAY'))
+    eq([redo.current,redo.dirty],[null,true]);eq(run(redo,'SAVE').slots,slots)
+    const saved=run(fresh,turn('K1'),'SAVE','SEL','HOME')
+    const editUndo=run(saved,home('REC'))
+    eq(editUndo.current,1)
+    const restored=run(editUndo,home('REC'))
+    eq(restored.p,old.p);eq(restored.current,2)
+    eq(run(restored,home('PLAY')).current,1)
+  }
+})
+test('H5 undo cannot silently reclaim a slot deliberately replaced by a different song',()=>{
+  const old=run(projectData([song(99),song(100),song(101)],0),'SEL')
+  const confirm=run(old,projectChoice(2),'SAVE','SEL')
+  eq(confirm.overlay.title,'Replace slot?')
+  const saved=run(confirm,'SEL','HOME')
+  const recovered=run(saved,home('REC'))
+  eq(recovered.p,old.p);eq(recovered.current,null)
+  eq(run(recovered,'SAVE').slots,saved.slots)
+  eq(run(recovered,'SAVE','SEL').overlay.title,'Replace slot?')
+  eq(run(recovered,home('PLAY')).current,0)
+})
 test('Ä7 example still sounds after hiding. No brightness pulse on free keys',()=>{
   let s=start('SEL','SEL',turn('SELECT'),'SEL')
   eq(K.status(s,1),2)

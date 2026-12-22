@@ -24,6 +24,7 @@
     else if(s.overlay||Doors[s.door]?.proposed?.(s))levels.SEL=3
     else if(s.door!==null)levels[Doors[s.door].button]=3
     else if(s.page>1)levels[['','','SEQ','EDIT','GLO','SAVE'][s.page]]=3
+    if(s.page===5&&s.current===null&&!s.overlay&&!K.desk(s)&&s.door===null)levels.SEL=3
     K.keys.forEach((k,i)=>levels[k]=model.levels[i])
     for(const [id,b] of Object.entries(controls)){
       b.classList.toggle('pin',pins.has(id))

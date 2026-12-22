@@ -42,7 +42,9 @@ const Kern = (() => {
   }
   function initial(doors,data={}){
     const slots=copy(data.slots||[null,null,null]), current=data.current||0
-    return {doors,slots,current,visible:copy(data.visible??doors.filter(d=>d.initial).map(d=>d.group)),user:copy(data.user||{}),
+    // A detached song has no current slot. The target only highlights a
+    // possible destination, and preference writes still resume the last song.
+    return {doors,slots,current,resume:current,target:current,visible:copy(data.visible??doors.filter(d=>d.initial).map(d=>d.group)),user:copy(data.user||{}),
       p:copy(slots[current]||blank()),t:0,mem:roles.map(()=>0),page:0,door:null,
       cursor:4,overlay:null,part:null,loan:false,home:0,pinned:false,sel:0,held:{},pressed:{},
       play:false,rec:false,tick:-1,oct:0,bar:0,key:7,drum:0,master:70,
@@ -88,7 +90,7 @@ const Kern = (() => {
         return at>=t.length?0:rows(s).some(n=>n.at===at&&(s.t||n.key===s.drum))?2:1
       }
       if(mode==='mute') return !w&&i<8?(s.p.tracks[i].mute?1:3):0
-      if(mode==='slots') return w&&i<3?(i===s.current?3:s.slots[i]?2:1):0
+      if(mode==='slots') return w&&i<3?(i===s.target?3:s.slots[i]?2:1):0
       if(mode==='door') return active(s).lights?.(s,id)??0
       const k=keys.indexOf(id)+(s.t?s.oct*12:0)
       return s.play&&!t.mute&&rows(s).some(n=>n.at===position(s,t)&&n.key===k)?3:1
@@ -117,12 +119,12 @@ const Kern = (() => {
     // Keep callbacks outside the JSON copy. Only project data goes into SAVE.
     const s=e.type==='clock'?{...input}:{...copy({...input,doors:undefined}),doors:input.doors}, actions=[], id=e.id
     const emit=(type,props={})=>actions.push({type,...props})
-    const saveState=()=>emit('store',{data:copy({current:s.current,slots:s.slots,user:s.user,visible:s.visible})})
+    const saveState=()=>emit('store',{data:copy({current:s.resume,slots:s.slots,user:s.user,visible:s.visible})})
     const say=(msg,key='')=>{s.msg=msg;s.flash=key}
     function edit(fn,record=false){
-      const before=copy(s.p)
+      const before={p:copy(s.p)}
       fn()
-      if(JSON.stringify(before)===JSON.stringify(s.p)) return
+      if(JSON.stringify(before.p)===JSON.stringify(s.p)) return
       if(!record||!s.take) {
         s.undo=[...s.undo.slice(-30),before]
         s.take=record
@@ -152,11 +154,20 @@ const Kern = (() => {
     function history(redo){
       const from=redo?s.redo:s.undo,to=redo?s.undo:s.redo
       if(!from.length) return say('Empty')
-      to.push(s.p)
-      s.p=from.pop()
+      const frame=from.pop(),inverse={p:s.p}
+      // Only crossing New project changes ownership. Undoing a normal edit
+      // after Save here must keep the new destination.
+      if('current' in frame){
+        inverse.current=s.current
+        s.current=frame.current
+        s.overlay=null
+        selectTarget()
+      }
+      to.push(inverse)
+      s.p=frame.p
       s.take=false
       s.bar=0
-      s.dirty=JSON.stringify(s.p)!==JSON.stringify(s.slots[s.current]||blank())
+      s.dirty=s.current===null||JSON.stringify(s.p)!==JSON.stringify(s.slots[s.current]||blank())
       for(const d of s.doors)if(d.id){
         if(d===active(s))d.open(s,bus(d))
         else bus(d).silence()
@@ -225,9 +236,32 @@ const Kern = (() => {
       }
       page(n)
     }
+    function selectTarget(){
+      s.target=s.current??Math.max(0,s.slots.indexOf(null))
+    }
+    function newProject(){
+      // Keep a boundary even when both projects happen to be blank.
+      s.undo=[...s.undo.slice(-30),{p:s.p,current:s.current}]
+      s.redo=[]
+      s.take=false
+      s.current=null
+      s.p=blank()
+      s.dirty=true
+      page(1)
+    }
+    function requestSave(i){
+      if(s.slots[i]&&i!==s.current)
+        return menu('Replace slot?',['Confirm'],'confirm',{slot:i,action:'Save here'})
+      store(i)
+    }
     function store(i){
+      // A replaced slot belongs to the new song. A prior undo frame can
+      // restore its music, but must not silently reclaim the destination.
+      if(i!==s.current)for(const frame of [...s.undo,...s.redo]){
+        if(frame.current===i)frame.current=null
+      }
       s.slots[i]=copy(s.p)
-      s.current=i
+      s.current=s.resume=s.target=i
       s.dirty=false
       s.take=false
       saveState()
@@ -239,7 +273,8 @@ const Kern = (() => {
       s.tick=-1
       s.undo=[];s.redo=[]
       s.held={}
-      if(!demo)s.current=i
+      s.current=demo?null:i
+      if(!demo)s.resume=s.target=i
       s.p=demo?example(s.doors[1].group):copy(s.slots[i]||blank())
       s.dirty=demo
       s.t=s.oct=s.drum=0
@@ -254,7 +289,7 @@ const Kern = (() => {
     function list(){
       if(s.door!==null)return menu('Module',active(s).in_use?.(s.p)?['Hide','Remove']:['Hide'])
       if(!s.page)return s.cursor===4?page(1):pick(entry[s.cursor])
-      if(s.page===5)return slot(s.current)
+      if(s.page===5)return s.current===null?requestSave(s.target):slot(s.current)
       menu(pages[s.page],[[],['Modules','Example','New project','Grid','Sound'],
         ['Clear','Double','Shift','Copy bar','Settings'],['Save sound','Reset sound','Grid'],
         ['Mute','Unmute all','Overview']][s.page])
@@ -290,15 +325,14 @@ const Kern = (() => {
       if(o.kind==='slots')return slot(o.i)
       if(o.kind==='confirm'){
         if(o.action==='Save here')store(o.slot)
-        else if(o.action==='New project'){edit(()=>s.p=blank());page(1)}
+        else if(o.action==='New project')newProject()
         else load(o.slot,o.action==='Example')
         return
       }
       if(o.kind==='slot'){
-        if(item==='Save here'&&s.slots[o.slot]&&o.slot!==s.current||item!=='Save here'&&s.dirty)
-          return menu(item==='Save here'?'Replace slot?':'Discard edits?',['Confirm'],'confirm',{slot:o.slot,action:item})
-        if(item==='Save here')store(o.slot)
-        else load(o.slot)
+        if(item==='Save here')return requestSave(o.slot)
+        if(s.dirty)return menu('Discard edits?',['Confirm'],'confirm',{slot:o.slot,action:item})
+        load(o.slot)
         return
       }
       if(o.kind==='parts'){
@@ -321,7 +355,7 @@ const Kern = (() => {
         case 'Example':case 'New project':
           if(s.dirty)return menu('Discard edits?',['Confirm'],'confirm',{slot:s.current,action:item})
           if(item==='Example')return load(s.current,true)
-          edit(()=>s.p=blank());page(1);return
+          return newProject()
         case 'Grid':return section(2)
         case 'Sound':return section(3)
         case 'Overview':return page(1)
@@ -348,6 +382,7 @@ const Kern = (() => {
         if(s.overlay)s.overlay.i=wrap(s.overlay.i+d,s.overlay.items.length)
         else if(!s.page)s.cursor=wrap(s.cursor+d,5)
         else if(s.door!==null)list()
+        else if(s.page===5&&s.current===null)s.target=wrap(s.target+d,3)
         else if(s.page===5)menu('Project',['Slot 1','Slot 2','Slot 3'],'slots',{i:wrap(s.current+d,3)})
         else if(s.page===2)s.bar=wrap(s.bar+d,Math.ceil(t.length/16))
         else if(s.page===3&&!s.t)s.drum=wrap(s.drum+d,27)
@@ -523,8 +558,12 @@ const Kern = (() => {
       if(k==='PLAY')return transport()
       if(k==='REC'){s.rec=!s.rec;s.take=false;return}
       if(k==='SAVE'){
-        if(again){page(5,!s.pref.selHold);return}
-        store(s.current);s.lastSave=true;return
+        if(s.current===null||again){
+          selectTarget()
+          page(5,!s.pref.selHold)
+          return
+        }
+        requestSave(s.current);s.lastSave=true;return
       }
       if(k==='SEQ')return section(2)
       if(k==='EDIT')return section(3)

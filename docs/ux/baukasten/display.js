@@ -93,6 +93,7 @@ const LCD = (canvas,K) => {
       const o=s.overlay
       if(['ask','confirm'].includes(o.kind)){
         icon(o.kind==='ask'?s.doors[o.target].icon:'slots',103,36,3)
+        if(o.action==='Save here')text('SLOT '+(o.slot+1),153,49)
         text(o.title,120,79,ink,2,true)
         text('HOME  /  NO',18,115,dim)
         rect(137,106,84,25,ink);text('SEL  YES',179,115,bg,1,true)
@@ -175,12 +176,12 @@ const LCD = (canvas,K) => {
       })
     }else{
       s.slots.forEach((slot,i)=>{
-        const x=6+77*i,on=i===s.current
+        const x=6+77*i,on=i===s.target
         box(x,40,73,90,on?ink:soft,on?ink:dark)
         const c=on?bg:ink
         text(i+1,x+37,51,c,4,true)
-        text(on?'OPEN':slot?'SAVED':'EMPTY',x+36,89,c,1,true)
-        text('W'+(i+1),x+36,111,c,1,true)
+        text(i===s.current?'OPEN':slot?'SAVED':'EMPTY',x+36,89,c,1,true)
+        text(on&&s.current===null?'SEL SAVE':'W'+(i+1),x+36,111,c,1,true)
       })
     }
     if(!home&&!s.overlay&&s.msg){
