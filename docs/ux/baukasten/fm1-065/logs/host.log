@@ -1,0 +1,16 @@
+audio: 5 checks OK
+core: 37 checks OK
+doors: 17 checks OK
+harmony: 47 checks OK
+live: 20 checks OK
+record: 15 checks OK
+Sound page before and after preview: identical PNG
+degree-slot-64: 199 checks OK
+play-8x4x27: 139 checks OK
+chord-labels-24x5x8: 4 checks OK
+make-classic: 1 checks OK
+load-classic: 6 checks OK
+read-back: 2 checks OK
+old-guard: 2 checks OK
+0.4.63 sees four hits but loses Band settings in RAM. Stored bytes unchanged after boot.
+Reloaded project: identical pattern, project and parameter bytes in both hosts

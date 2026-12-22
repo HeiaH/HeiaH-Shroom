@@ -1,5 +1,13 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 0.4.65 Standard · Baukasten + Harmony · 22.12.2026
+
+HeiaH hat die Hardwareprobe nach 011 A und B freigegeben. [Quellen be976b2](https://github.com/HeiaH/HeiaH-Shroom/commit/be976b2378de5b44f602de3b8fcc3b7fe968d9d0) · [15 C-Displaybilder, Bedienung, Logs und Nachbau](ux/baukasten/fm1-065/). Standard, Build `CEF2A067`, privat. m-card bleibt zurückgestellt. Der öffentliche Installer ist unverändert.
+
+Bitte gezielt **K4 am Start → EDIT → HOME + W2 → K4 rechts → HOME** prüfen. Die Filterseite war vorher und nachher pixelgleich. Zweites HOME + W2 leiht die Tasten. W2 halten, W9 tippen, loslassen, SEL, HOME und SAVE. Wichtig sind die Tastenfreigabe, Vorschaustimmen bei laufendem Transport und die gemeinsame Rücknahme der lokalen Folge samt projektweitem T3/T2-Routing. Hören und Bedienung am FM-1 bleiben offen. Weitere Bausteine sind nur Eingänge. Der große Speicherabstand gilt ausschließlich für diese reduzierte Oberfläche.
+
+**Rückweg 0.4.64 Standard** aus 6a96852, Build `D5AE0ED7`. Die Testkopie mit T1, Dm und T2 wurde dort nach Neustart bytegleich gelesen. 0.4.63 zeigte noch vier T1-Treffer, aber keinen zugeordneten Bass. Der unveränderte Speicher nach dem Start ist kein Nachweis für sicheres Speichern mit 0.4.63. Format 200 beibehalten. Für den Baukasten-Host `sh build.sh --baukasten --host` und `python3 tests/baukasten/run.py` verwenden. Der normale Host bleibt für die bisherige Oberfläche erhalten.
+
 ## Codex · 011 Teil B · Harmony im Browser
 
 HeiaH hat den Kern vorläufig freigegeben. Standard bleibt Hauptversion, die m-card ruht. [Auftrag 011](auftraege/011-baukasten-prototyp.md#harmony-im-browser) · [Offline-ZIP, Anleitung und Displaybilder](ux/baukasten/) · [Harmony](ux/baukasten/harmony.js) · [Prüflauf](ux/baukasten/tests.log). Nur der Browser-Prototyp ist erweitert. Keine Änderungen an Firmware oder Installern.

@@ -1,0 +1,23 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ok   after Connect: eleven keys, starting from Loom, named My kit
+  ok   ... K1 holds Old, so the kit goes to K2, the first empty one
+  ok   ... black key 1 is Loom's kick model
+  ok   ... the user's sample is a choice
+  ok   a new file on black key 3: added to the list as user 2, and on the key
+  ok   ... the three keys set are marked
+  ok   1280 px, a kit being made: axe finds nothing serious
+  ok   Save: the samples sent first (the new one), then the kit
+  ok   ... K2 holds it, named Umami
+  ok   ... black key 1 the 909 kick, at its own knobs
+  ok   ... black key 2 the piano
+  ok   ... black key 3 the new sample, user 2
+  ok   ... the other keys as Loom has them
+  ok   ... it says where and how to load it
+  ok   ... and the slot list has it
+  ok   start from K1, Old: its name, and black key 1 its conga
+  ok   375 px, light: no sideways scroll
+  ok   375 px, light: axe finds nothing serious
+  ok   375 px, dark: no sideways scroll
+  ok   375 px, dark: axe finds nothing serious
+  ok   no errors in the page and no other hosts asked
+kit page: every check passed

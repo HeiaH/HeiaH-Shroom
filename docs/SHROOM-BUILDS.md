@@ -141,3 +141,5 @@ Geräte-Releases über build.sh prüfen automatisch die App-Größe sowie den fr
 | 0.4.61 | FM-1_10000461 | 5C484E75 | e38e59d3ec30839b08d201871b49c456b2748841 | Standard | Live-Aufbau und DROP · privat · Gerätetest offen |
 | 0.4.62 | FM-1_10000462 | 1584A825 | d4724d05ac081e5b671a5698ca1a5318eb98cb72 | Standard | Speicher ohne SRAM-Zuwachs · privat · Gerätetest offen |
 | 0.4.63 | FM-1_10000463 | DC3DA547 | aa71b532f570317677d00c0b5b04e557a1c99ec9 | Standard | Navigation und HOME + W16 · privat · Gerätetest offen |
+| 0.4.64 | FM-1_10000464 | D5AE0ED7 | 6a96852bbb02f4f0b7ec68593744d2d46b1852c0 | Standard | Classic · Projektschutz 200 · privater Rückweg für Baukasten · Gerätetest offen |
+| 0.4.65 | FM-1_10000465 | CEF2A067 | be976b2378de5b44f602de3b8fcc3b7fe968d9d0 | Standard | Baukasten + Harmony · privat · Gerätetest offen |

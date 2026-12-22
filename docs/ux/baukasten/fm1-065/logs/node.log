@@ -1,0 +1,25 @@
+ok 1 pure reducer, 27 keys F3 to G5, all start encoders and resume
+ok 2 Ä1 HOME dismisses one layer. Direct module changes retain the core page
+ok 3 Ä2 W1..5 and four dark buttons. Cancel, add, hide and show all
+ok 4 Ä3 + Ä4 SEQ changes ownership immediately, optional drum entry and SEL comparison
+ok 5 SEL hold releases without a stray list or loan, including mixed drum entry and track recall
+ok 6 Ä5 REC waits for the first note and overdubs during playback, Undo + Redo
+ok 7 overdub and manual W6 at all 16 playback positions survive SAVE and reload
+ok 8 Ä6 SAVE restores full data, slot copy and overwrite cancel, independent visibility
+ok 9 Ä7 example still sounds after hiding. No brightness pulse on free keys
+ok 10 Ä8 HOME + knob resets its own value even on the pinned map
+ok 11 HOME track, copy, paste, double, list clear, per-track page, undo sound and knobs
+ok 12 27 playable keys on every core page and door, all tracks. Either release order and focus loss
+ok 13 held note still belongs to original track during a HOME shortcut, release and clock
+1736 navigation checks
+ok 14 HOME bound for reachable navigation classes including questions and loans
+ok 15 recording rounds to the nearest step, plays an early stroke once and clicks only while REC is on
+ok 16 a knob browses tracks without leaving overview, grid or sound. Shared pages are not remembered
+ok 17 Harmony: T3 filter, HOME + W2, K4 adds T2, HOME once. Held T3, idle and playing
+ok 18 Harmony: audition eight degrees, then hold any degree and place it in any of eight bars
+ok 19 Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE or REC
+ok 20 Harmony: accepted cycle keeps playing on return and when hidden, undo, redo, SAVE and reload
+ok 21 Harmony: audition never moves to a hole. Playback resumes on release and on leaving a bass preview
+280 additional module navigation checks
+ok 22 Harmony: temporary loans, direct exits, panic and three-HOME limit including draft and menus
+22 groups passed

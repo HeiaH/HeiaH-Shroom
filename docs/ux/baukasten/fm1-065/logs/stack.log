@@ -1,0 +1,9 @@
+main stack: 4,376 B  _start > fm1_cstart > fm1_main > app_frame > ui_frame > bk_input > bk_button > bk_select > quick_edit > say_no > say_as > sp_msg > ann_say > ann_send > ota_wire_send > fm1_wdt_feed > fm1_p33_or > fm1__p33_op
+  ssp BLE (2)                           688 B  isr_ble_rx > ble_wl82_rx_irq > hw_rx_service > ll_rx_ctrl > ble_host_encrypted > smp_init_keys_if_done > smp_own_irk > ble_aes128
+  ssp audio (3)                       3,360 B  isr_alnk0 > fm1_alnk0_irq > app_render > engine_render > c2_late > fx_done > fx_job_timed > fx_process_lag > efx_slot_run > slot_moving > efx_insert > ins_one > big_run > do_spu > spu_tick_m > lu_rdm
+  ssp TIMER5 (4)                        188 B  isr_timer5 > fm1_timer5_irq > uac_service
+  ssp Classic radio (2 / 5 / 1..6)        0 B
+  ssp fault (7)                       1,068 B  fm1_fatal_stubs > fm1_fatal_common > fm1_fault_c > sys_box > loom_text > loom_adv
+interrupt stack, nested: 5,304 B
+address-taken functions (an indirect call's targets): 471
+indirect calls in the IR: 80, to any taken function (not followed): 0

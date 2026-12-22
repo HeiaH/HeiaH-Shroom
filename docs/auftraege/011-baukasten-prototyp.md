@@ -104,6 +104,10 @@ _Antwort · HeiaH, 22.12.2026:_ Alle neuen Griffe testen. Endgültig entscheidet
 
 ## Ergebnis
 
+### Separater Folgeauftrag · 0.4.65 Standard
+
+Nach der Browserabnahme hat HeiaH ausdrücklich die Umsetzung von Kern und Harmony auf dem FM-1 beauftragt. [Gerätestand, Abweichungen zur Browserprobe, Rückweg und Hostnachweise](../ux/baukasten/fm1-065/). Der ursprüngliche Browserauftrag und seine Ergebnisse bleiben getrennt. Die m-card ruht.
+
 ### Harmony im Browser
 
 HeiaH hat den Kern vorläufig freigegeben. Standard hat Vorrang, die m-card ist zurückgestellt. Der Prototyp baut auf `598bee7` auf. Firmware, Installer und die übrigen Bausteine bleiben unverändert.

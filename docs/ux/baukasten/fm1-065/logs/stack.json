@@ -1,0 +1,104 @@
+{
+ "main": [
+  4376,
+  [
+   "_start",
+   "fm1_cstart",
+   "fm1_main",
+   "app_frame",
+   "ui_frame",
+   "bk_input",
+   "bk_button",
+   "bk_select",
+   "quick_edit",
+   "say_no",
+   "say_as",
+   "sp_msg",
+   "ann_say",
+   "ann_send",
+   "ota_wire_send",
+   "fm1_wdt_feed",
+   "fm1_p33_or",
+   "fm1__p33_op"
+  ]
+ ],
+ "irq": [
+  [
+   "BLE (2)",
+   688,
+   [
+    "isr_ble_rx",
+    "ble_wl82_rx_irq",
+    "hw_rx_service",
+    "ll_rx_ctrl",
+    "ble_host_encrypted",
+    "smp_init_keys_if_done",
+    "smp_own_irk",
+    "ble_aes128"
+   ]
+  ],
+  [
+   "audio (3)",
+   3360,
+   [
+    "isr_alnk0",
+    "fm1_alnk0_irq",
+    "app_render",
+    "engine_render",
+    "c2_late",
+    "fx_done",
+    "fx_job_timed",
+    "fx_process_lag",
+    "efx_slot_run",
+    "slot_moving",
+    "efx_insert",
+    "ins_one",
+    "big_run",
+    "do_spu",
+    "spu_tick_m",
+    "lu_rdm"
+   ]
+  ],
+  [
+   "TIMER5 (4)",
+   188,
+   [
+    "isr_timer5",
+    "fm1_timer5_irq",
+    "uac_service"
+   ]
+  ],
+  [
+   "Classic radio (2 / 5 / 1..6)",
+   0,
+   []
+  ],
+  [
+   "fault (7)",
+   1068,
+   [
+    "fm1_fatal_stubs",
+    "fm1_fatal_common",
+    "fm1_fault_c",
+    "sys_box",
+    "loom_text",
+    "loom_adv"
+   ]
+  ]
+ ],
+ "taken": 471,
+ "ir_calls": {
+  "calls": 80,
+  "any": 0,
+  "any_in": []
+ },
+ "irq_total": 5304,
+ "cycles": {},
+ "notes": {
+  "recursion": [],
+  "unknown": [],
+  "var": [],
+  "indirect, all taken": [],
+  "indirect, a jump table": []
+ }
+}

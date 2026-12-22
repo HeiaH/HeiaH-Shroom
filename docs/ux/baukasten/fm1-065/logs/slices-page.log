@@ -1,0 +1,279 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+the panel
+  ok   two Edit slices buttons, none for the wavetable
+  ok   they are closed at first, and no audio is made
+  ok   a press opens the first, keeps the focus and says so
+  ok   the second closes the first
+  ok   pressed again, it closes
+  ok   the name of each starts with the words on it
+the mouse
+  ok   a click at the middle adds a point there, with the focus
+  ok   Edit slices says how many at once
+  ok   a click on a point, or within 12 px of one, adds none
+  ok   ... the one at slice 1 selects it
+  ok   a press that moves by 2 px moves nothing
+  ok   a drag plans no bank until it ends
+  ok   a drag to 75 % moves the point there and adds none
+  ok   ... Send is enabled after it
+  ok   the planned bank has the points, and the stored audio is the same
+  ok   dragged past the end (and off the wave), it stops before it: no point more
+  ok   dragged past the start, it stops after it
+  ok   a press on an empty place, dragged and let go elsewhere, adds none
+  ok   nor does the right button
+  ok   clicks at the very edges leave valid points
+  ok   a press canceled: a click without one adds no point, and on a point it chooses that one, as any other
+  ok   a press let go outside the wave: a click without one adds no point, and on a point it chooses that one, as any other
+the keyboard
+  ok   Add point splits the slice in half and focuses the point
+  ok   the right arrow moves it by 1 ms
+  ok   Shift and the left arrow, by 10 ms
+  ok   the focus stays on it, and no message repeats
+  ok   a browser shortcut (Alt, Control or Command and an arrow) moves nothing
+  ok   a slider with its range, value and time
+  ok   at End its value is the slider's maximum
+  ok   End and Home move it to its neighbors, never past them
+  ok   ... and it stays there
+  ok   ... at Home its minimum
+  ok   ... at the start too
+  ok   Start from 8: eight even slices, the focus still there
+  ok   one point is in the Tab order, the slice selected
+  ok   the point with the keyboard's focus has a visible ring
+  ok   the up and down arrows choose a slice and move no point
+  ok   Tab goes on to Play, and the slice stays selected
+  ok   no audio until Play is pressed
+  ok   Play plays the selected slice alone, once
+  ok   ... its own samples
+  ok   Add point splits the slice chosen with the keyboard
+  ok   ... which stops the sound, and starts none
+  ok   Delete removes it: the focus on the one before
+  ok   so does Backspace
+  ok   Delete held down removes no more
+  ok   slice 1 neither moves nor goes
+  ok   Remove point: the focus on the one before
+  ok   Clear leaves none, the focus on slice 1
+  ok   removing the last movable point leaves none too
+  ok   as it was on the FM-1 again: nothing to send for this sample
+limits
+  ok   at 32 the page says there can be no more, and Add point is off
+  ok   a click adds none, and an alert says at most 32
+  ok   of two points a hair apart, a drag moves the one chosen (slice 2)
+  ok   of two points a hair apart, a drag moves the one chosen (slice 3)
+  ok   32 points at phone width: a press on a point's line chooses that one
+  ok   a short sample: only the even slices that fit are offered
+  ok   a click too close to a point adds none, and an alert says so
+  ok   ... the alert goes with the next change
+  ok   a sample too short for two slices: no Add point, no even slices
+  ok   a new sample's waveform isn't the color of the point chosen
+  ok   a new sample's slices fit at the lowest rate it could be stored at
+playing
+  ok   a new sample's slice: its own audio at its own rate
+  ok   closing the panel stops it
+  ok   4000 Hz (stored) plays at its own speed
+  ok   6000 Hz (new) plays at its own speed
+  ok   192000 Hz (new) plays at its own speed
+  ok   audio that can't start (new): the panel says so
+  ok   ... and nothing is left to sound later
+  ok   ... pressed again once it can, it plays and the message goes
+  ok   audio that can't start (start): the panel says so
+  ok   ... and nothing is left to sound later
+  ok   ... pressed again once it can, it plays and the message goes
+  ok   audio that can't start (resume): the panel says so
+  ok   ... and nothing is left to sound later
+  ok   ... pressed again once it can, it plays and the message goes
+  ok   audio that can't start (never): the panel says so
+  ok   ... and nothing is left to sound later
+  ok   ... pressed again once it can, it plays and the message goes
+  ok   ... with no script error
+  ok   a read or a send stops it
+the list
+  ok   a new name keeps the points and the panel
+  ok   a press on the wave with a name half typed: the name is kept, the points valid
+  ok   ... a drag too
+  ok   moved down twice: the points and the open panel go along
+  ok   so do a new root, loop and quality
+  ok   the list drawn again under it: the focus stays on the point
+  ok   ... or on the button
+  ok   a new file in its place clears them, and the panel is on the new sample
+  ok   a backup's sample brings its points
+  ok   the sample removed: its panel is gone
+busy
+  ok   every control of the panel is off, and the points say so
+  ok   neither the mouse, the keys nor a late press changes or plays anything
+  ok   busy in the middle of a drag: the point stays where it was then
+  ok   ... and letting go, after it, neither moves it nor adds one
+  ok   ... and the next drag works
+  ok   in a drag, keys and buttons change nothing
+Send and Discard
+  ok   nothing changed: Send is off
+  ok   opening the panel is no change
+  ok   points alone are a change: Send is on, Discard shown
+  ok   (the last edit moved a point)
+  ok   Send within the delay writes the newest points and the stored audio as it was
+  ok   ... read back, they are the page's, and there's nothing to send
+  ok   Discard within the delay: the FM-1's points, nothing to send, and no plan comes after it
+  ok   points that can't be sent, Send pressed before the page has noticed: nothing is sent or erased
+  ok   the page names the sample and says what to do, not that it's too much
+  ok   ... the points are still there, as they were
+       "beat has a slice that is too short. Pick a higher quality, or open Edit slices and remove a point next to the short slice."
+  ok   ... the short slice removed: Send is on again
+LOOM-8's sounds
+  ok   samples made smaller: the points stay, the panel is open on the same sample and slice
+  ok   ... one whose slice would be too short is as it was
+  ok   ... and it's edited and played at its new rate
+quality and size (issue 66)
+  ok   each sample says its size in KB
+  ok   a kept sample's quality: as it is or lower
+  ok   ... lower only while its slices stay long enough
+  ok   a new sample's quality: auto or any rate
+  ok   a kept sample lowered: the same item (kits keep it), at 16 kHz, its points kept
+  ok   ... the row says it
+  ok   ... lower again from the stored sample, not from 16 kHz
+  ok   ... and back as it is: unchanged, nothing to send
+  ok   a new sample at its own rate while the bank's is auto
+  ok   Send writes both at their rates
+speed
+       an 18 s new sample, planned: 16, 15, 18, 17, 18, 16 ms
+  ok   an 18 s new sample is planned again in under 150 ms
+  ok   no long task while one of its points is dragged
+touch, 375 px
+  ok   a tap adds a point
+  ok   a finger drags it, and the page doesn't scroll
+  ok   a second finger during a drag adds and moves nothing
+  ok   a finger on the wave scrolls the page, and adds no point
+  ok   no sideways scroll
+  ok   each point can be pressed across 24 px
+  ok   every button of the panel is at least 24 px
+the layout, the checker and the screenshots
+  ok   1280 px, light: (the alert shows)
+  ok   1280 px, light: (the message about the sound shows)
+  ok   1280 px, light: nothing moves while the points change
+  ok   1280 px, light: no sideways scroll
+  ok   1280 px, light, 5 slices: axe finds nothing serious
+  ok   1280 px, light, 32 slices: axe finds nothing serious
+  ok   1280 px, light, no points: axe finds nothing serious
+  ok   1280 px, dark: (the alert shows)
+  ok   1280 px, dark: (the message about the sound shows)
+  ok   1280 px, dark: nothing moves while the points change
+  ok   1280 px, dark: no sideways scroll
+  ok   1280 px, dark, 5 slices: axe finds nothing serious
+  ok   1280 px, dark, 32 slices: axe finds nothing serious
+  ok   1280 px, dark, no points: axe finds nothing serious
+  ok   375 px, light: (the alert shows)
+  ok   375 px, light: (the message about the sound shows)
+  ok   375 px, light: nothing moves while the points change
+  ok   375 px, light: no sideways scroll
+  ok   375 px, light, 5 slices: axe finds nothing serious
+  ok   375 px, light, 32 slices: axe finds nothing serious
+  ok   375 px, light, no points: axe finds nothing serious
+  ok   375 px, dark: (the alert shows)
+  ok   375 px, dark: (the message about the sound shows)
+  ok   375 px, dark: nothing moves while the points change
+  ok   375 px, dark: no sideways scroll
+  ok   375 px, dark, 5 slices: axe finds nothing serious
+  ok   375 px, dark, 32 slices: axe finds nothing serious
+  ok   375 px, dark, no points: axe finds nothing serious
+  ok   320 px, light: (the alert shows)
+  ok   320 px, light: (the message about the sound shows)
+  ok   320 px, light: nothing moves while the points change
+  ok   320 px, light: no sideways scroll
+  ok   320 px, light, 5 slices: axe finds nothing serious
+  ok   320 px, light, 32 slices: axe finds nothing serious
+  ok   320 px, light, no points: axe finds nothing serious
+  ok   320 px, dark: (the alert shows)
+  ok   320 px, dark: (the message about the sound shows)
+  ok   320 px, dark: nothing moves while the points change
+  ok   320 px, dark: no sideways scroll
+  ok   320 px, dark, 5 slices: axe finds nothing serious
+  ok   320 px, dark, 32 slices: axe finds nothing serious
+  ok   320 px, dark, no points: axe finds nothing serious
+reads and sends that fail
+  ok   ... and the message says why, once
+  ok   Send works, and the read back stops part way: the page says they were sent, couldn't be read back, and to press Read again
+  ok   the read back stops part way: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   the read back stops part way: the list says to press Read again, not that it's empty
+  ok   the read back stops part way: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   the read back stops part way: the next good read brings every sample back, with its points, ready to edit
+  ok   ... and the message says why, once
+  ok   Send works, and the read back has bad data: the page says they were sent, couldn't be read back, and to press Read again
+  ok   the read back has bad data: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   the read back has bad data: the list says to press Read again, not that it's empty
+  ok   the read back has bad data: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   the read back has bad data: the next good read brings every sample back, with its points, ready to edit
+  ok   ... and the message says why, once
+  ok   Send works, and the read back isn't answered: the page says they were sent, couldn't be read back, and to press Read again
+  ok   the read back isn't answered: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   the read back isn't answered: the list says to press Read again, not that it's empty
+  ok   the read back isn't answered: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   the read back isn't answered: the next good read brings every sample back, with its points, ready to edit
+  ok   the first Connect's read stops: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   the first Connect's read stops: the list says to press Connect, not that it's empty
+  ok   the first Connect's read stops: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   the first Connect's read stops: the next good read brings every sample back, with its points, ready to edit
+  ok   Discard's read stops: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   Discard's read stops: the list says to press Read again, not that it's empty
+  ok   Discard's read stops: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   Discard's read stops: the next good read brings every sample back, with its points, ready to edit
+  ok   Read again's read stops: nothing is shown as if it were on the FM-1, and Add, wavetables, LOOM-8's sounds, the breaks, Send and Discard are off
+  ok   Read again's read stops: the list says to press Read again, not that it's empty
+  ok   Read again's read stops: files, a drop, wavetables, LOOM-8's sounds, the breaks and Send change nothing and send nothing
+  ok   Read again's read stops: the next good read brings every sample back, with its points, ready to edit
+  ok   a file (#files) still being read when the read fails isn't added, and the message stays
+  ok   a file (#wtfiles) still being read when the read fails isn't added, and the message stays
+  ok   Send stops at its start: every sample and point is still on the page, and it says so and to press Send again
+  ok   ... Send is on even for what the FM-1 had before (it may not have it now)
+  ok   ... Discard and Read again, which would lose them, are off
+  ok   ... Send again with no FM-1: they are still there
+  ok   ... Send again with the FM-1 back: all of it is written and read back
+  ok   Send stops part way: every sample and point is still on the page, and it says so and to press Send again
+  ok   ... Send is on even for what the FM-1 had before (it may not have it now)
+  ok   ... Discard and Read again, which would lose them, are off
+  ok   ... Send again with no FM-1: they are still there
+  ok   ... Send again with the FM-1 back: all of it is written and read back
+  ok   Send stops in the header: every sample and point is still on the page, and it says so and to press Send again
+  ok   ... Send is on even for what the FM-1 had before (it may not have it now)
+  ok   ... Discard and Read again, which would lose them, are off
+  ok   ... Send again with no FM-1: they are still there
+  ok   ... Send again with the FM-1 back: all of it is written and read back
+  ok   Send stops at its end: every sample and point is still on the page, and it says so and to press Send again
+  ok   ... Send is on even for what the FM-1 had before (it may not have it now)
+  ok   ... Discard and Read again, which would lose them, are off
+  ok   ... Send again with no FM-1: they are still there
+  ok   ... Send again with the FM-1 back: all of it is written and read back
+  ok   the fake FM-1 has two samples and LOOM-8's sounds
+  ok   every sample removed and LOOM-8's sounds left out, Send: the erase alone, once
+  ok   ... read back as empty: the list says so, samples can be added, and there's nothing to send
+  ok   an erase that stops: it says so, and both Send and Read again are on
+  ok   an erase that stopped, then Read again (the FM-1 still has them, and Send is off): the next good read brings every sample back, with its points, ready to edit
+  ok   ... and only the erase was ever sent
+work that ends late, or twice
+  ok   a file still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   a backup still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   a wavetable still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   LOOM-8's sounds still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   the breaks still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   a Replace still being read when Read again has brought another list: the list is as it was read, and it says nothing was added
+  ok   a Replace whose sample has moved meanwhile replaces that one
+  ok   a Replace whose sample was removed meanwhile replaces none, and says so
+  ok   the breaks pressed three times: added once
+  ok   LOOM-8's sounds pressed three times: added once
+  ok   more files while the first are still being read: it says to wait
+  ok   ... and the list never has more than 32
+  ok   ... and more can be added afterward
+connecting again, and leaving the page
+  ok   (connect) ordinary unsent edits: leaving the page asks nothing
+  ok   Read again that finds no FM-1 keeps the list, its points and the open editor, and Send stays on
+  ok   ... its old connection, whose answers may not arrive, isn't used again
+  ok   ... Send with still no FM-1 sends nothing, keeps it all and only says it found none
+  ok   ... and with the FM-1 back, Send connects and writes it all
+  ok   (discard) ordinary unsent edits: leaving the page asks nothing
+  ok   Discard that finds no FM-1 keeps the list, its points and the open editor, and Send stays on
+  ok   ... its old connection, whose answers may not arrive, isn't used again
+  ok   ... Send with still no FM-1 sends nothing, keeps it all and only says it found none
+  ok   ... and with the FM-1 back, Send connects and writes it all
+  ok   after a Send that fails, leaving the page asks first
+  ok   ... and no longer after one that works
+  ok   after another that fails it asks, until the list is empty
+  ok   after an erase that fails, with nothing on the page, it doesn't ask
+  ok   ... and asks once a sample is added
+  ok   no script error, no console error, no other host asked
+slices page: every check passed

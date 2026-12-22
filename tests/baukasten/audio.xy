@@ -1,0 +1,20 @@
+wait 350
+turn K4 1
+tap EDIT
+turn K1 -3
+wait 450
+wav preview.wav
+press HOME
+tapkey w1
+release HOME
+wait 1550
+turn K4 1
+wait 1400
+tap HOME
+wait 900
+wavstop
+expect keysheld 0
+expect nsteps 2 0
+expect nsteps 3 0
+expect bkband 0
+expect bkdegree 0
