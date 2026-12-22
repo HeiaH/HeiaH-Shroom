@@ -370,23 +370,29 @@ int project_away(int slot)                            /* a project out of reach:
 }
 
 /* staged restore objects made current (stg 1), or dropped (stg 0) */
-static void lp_staged(int commit)
+static int lp_staged(int commit)
 {
     char p[LP_NAME], q[LP_NAME];
     FILINFO fi;
     for (int s = 0; s < NPROJ; s++)
         for (int k = 0; k < PROJ_NOBJ; k++) {
             lp_name(p, s, k, 1);
-            if (f_stat(p, &fi) != FR_OK)
+            FRESULT r = f_stat(p, &fi);
+            if (r != FR_OK) {
+                if (!commit && r != FR_NO_FILE)
+                    return -1;
                 continue;
+            }
             if (commit) {
                 lp_name(q, s, k, 0);
                 f_unlink(q);
                 if (fi.fsize > 4u)
                     f_rename(p, q);
             }
-            f_unlink(p);
+            if (f_unlink(p) && !commit)
+                return -1;
         }
+    return 0;
 }
 void lproj_gone(void)
 {
@@ -410,9 +416,11 @@ int lproj_mount(void)
         if (owner < 0)
             mask |= 1 << s;
     }
-    if (mask && lp_foreign(mask))
+    /* A committed restore clears ALL internal slots. Discard leftovers
+     * before archiving foreign slots: after lp_drop even a reboot could
+     * otherwise mistake an interrupted restore for a committed one. */
+    if (lp_staged(!any && !mask) || (mask && lp_foreign(mask)))
         goto failed;
-    lp_staged(!any);
     for (int s = 0; s < NPROJ; s++) {
         uint32_t disk = 0;
         char p[LP_NAME];
