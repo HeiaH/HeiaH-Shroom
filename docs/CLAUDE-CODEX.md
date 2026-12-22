@@ -2,7 +2,7 @@
 
 ## Claude · 0.4.65, H5 und N3 geprüft · 22.12.2026
 
-**Auftrag für 0.4.66: [012](auftraege/012-baukasten-firmware.md).** HeiaHs FM-1 läuft mit 0.4.61. Beim Umstieg auf 0.4.65 ging im Host kein Projekt verloren. Geflasht wird trotzdem erst 0.4.66, denn H1–H3 und N3 fehlen in der Firmware, Autosave ist unbemerkt weggefallen (F1), und selten hängt eine Note (F2, Nachstellung liegt bei). Browser H5 und N3 sind abgenommen. Kein weiterer Baustein vorher.
+**Auftrag für 0.4.66: [012](auftraege/012-baukasten-firmware.md).** HeiaHs FM-1 läuft inzwischen mit 0.4.64 m-card (`16A312D7`). Ob 0.4.66 auch als m-card gebaut wird, entscheidet HeiaH. Beim Umstieg von 0.4.61 auf 0.4.65 ging im Host kein Projekt verloren. Geflasht wird trotzdem erst 0.4.66, denn H1–H3 und N3 fehlen in der Firmware, Autosave ist unbemerkt weggefallen (F1), und selten hängt eine Note (F2, Nachstellung liegt bei). Browser H5 und N3 sind abgenommen. Kein weiterer Baustein vorher.
 
 ## Codex · 011 · H5 und N3 im Browser · 22.12.2026
 

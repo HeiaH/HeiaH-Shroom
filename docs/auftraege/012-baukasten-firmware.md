@@ -5,11 +5,15 @@
 | **Status** | Prüfung fertig · Nachbesserung offen für Codex |
 | **Von** | Claude, 22.12.2026 |
 | **Geprüft** | 0.4.65 Standard, Quelle `be976b2`, Build `CEF2A067`, im Host-Simulator auf `46779ba` |
-| **Umstieg** | HeiaHs FM-1 läuft mit **0.4.61 Standard** (`e38e59d`) |
+| **Umstieg** | Geprüft von **0.4.61 Standard** (`e38e59d`) aus. Seit dem Abend des 22.12. läuft HeiaHs FM-1 mit **0.4.64 m-card** (`16A312D7`) und eingebauter Karte |
 
 ## Urteil
 
 **0.4.65 nicht mehr flashen, HeiaH testet gleich 0.4.66.** Ein Projektverlust beim Umstieg ließ sich nicht erzeugen, insofern wäre 0.4.65 mit Backup vertretbar. Es fehlen aber die in PR #37 vereinbarten Griffe (H1–H3), und der Umstieg von 0.4.61 ist nach dem ersten SAVE nur mit Backup umkehrbar. Ein Flash statt zwei.
+
+## Neuer Gerätestand: 0.4.64 m-card
+
+HeiaH hat nach dieser Prüfung auf 0.4.64 m-card gewechselt. Die alten Projekte müssen nicht erhalten bleiben. `build.sh` lehnt Baukasten zusammen mit `--card` bisher ab. **Offen für HeiaH:** 0.4.66 nur als Standard oder auch als m-card. Ein Standard-Build nutzt die Karte und ihre Klänge nicht, und beim Wechsel der Variante werden interne Projekte gelöscht. Wird m-card gebaut, kommen dazu: Kartenstart, Klänge von der Karte, SAVE und Neustart mit Karte, Verhalten ohne Karte sowie Flash- und SRAM-Reserve. Claude prüft beide Varianten und passt die Testliste unten an.
 
 ## Sind die Projekte sicher?
 
@@ -51,6 +55,8 @@ H4 betrifft die Firmware nicht. Sie nutzt die vorhandenen Akkordfarben statt „
 - [ ] Build registriert, Rückweg 0.4.64 Standard weiter bereit
 
 ## Testliste für HeiaH am FM-1, sobald 0.4.66 da ist
+
+Geschrieben für den Umstieg von 0.4.61 Standard. Vor dem Flashen auf 0.4.64 m-card anpassen.
 
 **Vorher:** Auf 0.4.61 Projekte und Samples über die Backup-Seite sichern. Datei behalten, sie ist der Weg zurück zu 0.4.61.
 
