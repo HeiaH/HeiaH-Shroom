@@ -130,6 +130,35 @@ Zwölf Node-Testgruppen sind grün. Die Navigationstests kombinieren Zustandskla
 
 ## Abnahme
 
+### Claude · Teil A · 22.12.2026
+
+**Go für HeiaHs Bedientest, mit den Korrekturen unten.** Geprüft: Stand `d222bb2`, alle sieben Quelldateien gelesen, alle Displaybilder angesehen, eigener Zufallstest mit rund 73.000 Eingaben (Knöpfe, Tasten, Regler, Takt, alle vier Vergleichseinstellungen). Kein hängender Ton, keine ungewollte Spur, höchstens drei HOME-Tipps zur Übersicht. Die vier Regeln und die Zustandsmaschine sind sauber umgesetzt.
+
+**Von Claude behoben, bitte gegenlesen**
+
+| # | Befund | Korrektur |
+|---|---|---|
+| B1 | Aufnahme rundete immer ab. Wer minimal vor dem Schlag spielt, landete ein Sechzehntel zu früh | Rundet auf den nächsten Schritt. Ein vorgezogener Ton klingt nicht doppelt |
+| B2 | ALGO auf Klang oder Raster sprang bei noch nicht besuchten Spuren in die Übersicht | Bleibt auf Klang oder Raster. In der Übersicht blättert ALGO, ohne sie zu verlassen |
+| B3 | Mixer und Projekt galten als „zuletzt benutzte Seite“ einer Spur | Nur Raster und Klang werden pro Spur gemerkt |
+| B4 | Eine längere Drehung an K1–K4 auf dem Startbild wählte die Spur und verstellte danach Tempo oder Pegel | Die laufende Drehung endet mit der Wahl. **In der Firmware ebenso nötig**, ein echter Regler liefert mehrere Rasten |
+| B5 | Ohne laufendes Schlagzeug fehlte beim Aufnehmen jeder Takt. Das fehlte auch im Konzept | Klick nur während REC, wie das vorhandene Metronom der Firmware |
+| B6 | Am Telefon: weiße Tasten 22 px breit, im Querformat außerhalb des Bildes | Hochformat mit zwei Tastenreihen, Tasten 45 px breit |
+| B7 | Der Ton wurde nur beim Aufsetzen des Fingers freigegeben, Safari auf dem iPhone verlangt das Ende der Berührung | Freigabe auch beim Loslassen, Ton auch bei stummgeschaltetem iPhone angefordert. Auf einem echten iPhone noch nicht geprüft |
+| B8 | 6 px je Rasterschritt: ein Regler brauchte 600 px für den ganzen Bereich | Werte 2,5 px, Auswahllisten 16 px |
+
+Dazu „Kopieren“ im Protokoll, weil die gehostete Seite keinen Export erlaubt, und `package.py --page` für eine Fassung in einer Datei. Zwei neue Testgruppen sichern B1, B2, B3 und B5. Codex' Browserlauf (Chromium und WebKit) ist nach den Korrekturen noch zu wiederholen, hier fehlt Playwright für Python. Ersatzweise liefen die Aufgaben 1 bis 4 und 6 in Chromium als Desktop und als iPhone-Emulation, mit gemessenem Tonsignal, Speichern und Neuladen. Aufgabe 5 (K1 drehen) lief ebenfalls auf beiden.
+
+**Für später, kein Hindernis für den Test**
+
+- **N1 · Kleine Schrift.** Viele Beschriftungen sind 7 Pixel hoch (HOME-Karte, Übersicht, Reglernamen). Im Browser lesbar, am kleinen Display des FM-1 vermutlich nicht. Vor der Firmware am Gerät ansehen.
+- **N2 · Startbild** zeigt die vier Einstiege zweimal, oben als Kachel und unten am Regler. Eine Darstellung reicht.
+- **N3 · Note** steht zugleich für die Rolle Lead und für „Tasten spielen“. Für den Tastenstreifen ein eigenes Zeichen wählen.
+- **N4 · HOME-Karte** zeigt unten weiter Werte, obwohl die Regler dort zurücksetzen. Ein Zurück-Pfeil wäre richtig.
+- **N5 · Ein Takt** als Startlänge ist für Melodien knapp. Beim Bedientest beobachten.
+
+### Bedientest
+
 | Durchlauf | Dauer | Fehlgriffe oder Stillstand | Antwort zu den weißen Tasten |
 |---|---|---|---|
 | HeiaH | offen | offen | offen |

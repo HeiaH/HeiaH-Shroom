@@ -13,9 +13,13 @@ ok 12 27 playable keys on every core page and door, all tracks. Either release o
 ok 13 held note still belongs to original track during a HOME shortcut, release and clock
 1704 navigation checks
 ok 14 HOME bound for reachable navigation classes including questions and loans
-14 groups passed
-OK SHROOM-Baukasten.zip 7 files 23346 bytes
-e44550c72157d67e05ef797fd071c1595417a3de0a7f75b8ca31c12fe6ee8c5a  SHROOM-Baukasten.zip
+ok 15 recording rounds to the nearest step, plays an early stroke once and clicks only while REC is on
+ok 16 a knob browses tracks without leaving overview, grid or sound. Shared pages are not remembered
+16 groups passed
+OK SHROOM-Baukasten.zip 7 files 24759 bytes
+e52bd1e42954192a426a788d3ddc817d6b92dc1f721d3600ec688a5f806c2300  SHROOM-Baukasten.zip
+
+Browser runs below: Codex, before Claude's corrections B1-B8. Repeat pending.
 GitHub 68310a1 / ZIP offline / published
 chromium 151.0.7922.34 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK
 webkit 26.5 localStorage file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK

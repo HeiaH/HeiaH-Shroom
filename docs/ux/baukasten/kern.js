@@ -43,7 +43,7 @@ const Kern = (() => {
   function initial(doors,data={}){
     const slots=copy(data.slots||[null,null,null]), current=data.current||0
     return {doors,slots,current,visible:copy(data.visible||[]),user:copy(data.user||{}),
-      p:copy(slots[current]||blank()),t:0,mem:roles.map(()=>1),page:0,door:null,
+      p:copy(slots[current]||blank()),t:0,mem:roles.map(()=>0),page:0,door:null,
       cursor:4,overlay:null,loan:false,home:0,pinned:false,sel:0,held:{},pressed:{},
       play:false,rec:false,tick:-1,oct:0,bar:0,key:7,drum:0,master:70,
       undo:[],redo:[],take:false,clip:null,lastSave:false,msg:'',flash:'',dirty:false,
@@ -146,16 +146,19 @@ const Kern = (() => {
       close()
       s.page=n
       s.door=null
-      if(n) s.mem[s.t]=n
+      // Only grid and sound belong to a track. Mixer and project are shared.
+      if(n===2||n===3) s.mem[s.t]=n
       s.loan=borrow
       s.bar=0
     }
-    function pick(n){
-      const wasMixer=s.page===4&&s.door===null
+    // Browsing with a knob never leaves the overview. A track not yet visited
+    // opens the page in use, so sounds compare without a detour.
+    function pick(n,browse=false){
+      const at=s.page, wasMixer=at===4&&s.door===null
       s.t=wrap(n,8)
       s.oct=0
       if(s.door!==null){s.overlay=null;s.loan=false;s.sel=0;return}
-      page(wasMixer?4:s.mem[s.t])
+      page(wasMixer?4:browse&&at===1?1:s.mem[s.t]||(at===2||at===3?at:1))
     }
     function back(){
       if(s.pinned){s.pinned=false;return}
@@ -203,7 +206,7 @@ const Kern = (() => {
       s.p=demo?example(s.doors[1].group):copy(s.slots[i]||blank())
       s.dirty=demo
       s.t=s.oct=s.drum=0
-      s.mem=roles.map(()=>1)
+      s.mem=roles.map(()=>0)
       page(1)
       if(!demo)saveState()
       say(demo?'Example':'Opened  '+(i+1))
@@ -304,11 +307,11 @@ const Kern = (() => {
         else if(s.page===2)s.bar=wrap(s.bar+d,Math.ceil(t.length/16))
         else if(s.door!==null)list()
         else if(s.page===3&&!s.t)s.drum=wrap(s.drum+d,27)
-        else if(s.page===1||s.page===4)pick(s.t+d)
+        else if(s.page===1||s.page===4)pick(s.t+d,true)
         else list()
         return
       }
-      if(k==='ALGO')return pick(s.t+d)
+      if(k==='ALGO')return pick(s.t+d,true)
       if(k==='PRESETS'){
         if(!s.page)page(1)
         edit(()=>{
@@ -349,12 +352,16 @@ const Kern = (() => {
     }
     function pulse(){
       s.tick++
+      const ahead=s.ahead;s.ahead=null
+      if(s.rec&&s.tick%4===0)emit('click',{accent:s.tick%16===0})
       s.p.tracks.forEach((tr,i)=>{
         const at=position(s,tr)
         if(tr.mute||(tr.div===0&&s.tick%2))return
         tr.patterns[tr.pattern].forEach((n,j)=>{
           if(n.at>=tr.length||!(n.at===at||tr.div===2&&n.at===(at+1)%tr.length))return
           if((e.chance??0)>=n.chance)return
+          // Recorded just before this step: the player's own stroke is still sounding.
+          if(ahead?.some(a=>a.t===i&&a.at===n.at&&a.key===n.key))return
           const unit=speed(s)/[0.5,1,2][tr.div]
           emit('hit',{id:'loop-'+s.tick+'-'+i+'-'+j,t:i,key:n.key,vel:n.vel,duration:unit*n.len,delay:n.at===at?0:unit})
         })
@@ -364,6 +371,7 @@ const Kern = (() => {
     function transport(){
       s.play=!s.play
       s.tick=-1
+      s.ahead=null
       if(s.play)pulse()
       else{s.rec=s.take=false;emit('halt')}
     }
@@ -389,9 +397,12 @@ const Kern = (() => {
       else s.drum=key
       emit('hit',{id:k,t:s.t,key,vel:93})
       if(s.rec){
+        // A stroke in the second half of a step belongs to the next one.
+        const early=s.play&&e.phase>0.5
         if(!s.play)transport()
-        const at=position(s)
-        h.record={at,key,tick:s.tick,pattern:track(s).pattern}
+        const tick=s.tick+Number(early), at=position({...s,tick})
+        if(early)s.ahead=[...(s.ahead||[]),{t:s.t,at,key}]
+        h.record={at,key,tick,pattern:track(s).pattern}
         edit(()=>{
           if(!rows(s).some(n=>n.at===at&&n.key===key))rows(s).push(note(at,key))
         },true)

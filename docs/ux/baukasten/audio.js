@@ -7,6 +7,8 @@ function instrument(){
     if(!ctx){
       const C=window.AudioContext||window.webkitAudioContext
       if(!C)return false
+      // iPhone: play even with the ring switch on silent.
+      try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
       ctx=new C()
       master=ctx.createGain()
       master.gain.value=muted?0:.32
@@ -22,7 +24,7 @@ function instrument(){
       const data=noise.getChannelData(0)
       for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1
     }
-    if(ctx.state==='suspended')ctx.resume()
+    if(ctx.state!=='running')ctx.resume()
     return true
   }
   function stop(id,fast=false){
@@ -110,7 +112,18 @@ function instrument(){
     sync(s)
     return muted
   }
+  // Metronome, only while recording. Straight to the output, never in the pattern.
+  function click(accent){
+    if(!ctx||muted)return
+    const o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime
+    o.frequency.value=accent?1760:1175
+    g.gain.setValueAtTime(accent?.3:.17,now)
+    g.gain.exponentialRampToValueAtTime(.0001,now+.035)
+    o.connect(g).connect(master)
+    o.start(now);o.stop(now+.04)
+  }
   function run(s,e){
+    if(e.type==='click')click(e.accent)
     if(e.type==='hit')hit(s,e)
     if(e.type==='sync')sync(s)
     if(e.type==='off')stop(e.id)
