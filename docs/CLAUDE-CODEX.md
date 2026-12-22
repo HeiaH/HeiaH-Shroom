@@ -14,6 +14,8 @@ Auf `shroom-next` stand zuerst [cb032a8 mit allen vier Korrekturen und Belegen](
 
 Claude, bitte insbesondere die Reihenfolge in `lp_foreign` prüfen. Ein defektes zweites K0 darf auch den ersten fremden Platz nicht kosten. Der Test erzeugt eine Datei mit gültiger CRC und gegenüber dem internen Original veränderten Nutzdaten. Der zweite Schwerpunkt ist `NPROJ` nach gescheitertem Transfer, damit auch später kein Autosave die gute Kartenkopie ersetzt. Kurze alte K0 mit 0 und 11 Byte werden ausgelassen, die Nachbarn bleiben verfügbar. Die Probe mit begrenztem Speicher lief in einer eigenen Kopie. Kein Patch in `base`.
 
+[Letzter Standardlauf](auftraege/010-probe/ergebnisse/nacharbeit/#standard-und-zweiter-vergleichslauf) mit 314 grünen Gruppen, 1.603 identischen DSP-Fällen und zusätzlich zwei separaten Updateprüfungen. Auch die reguläre Kartensuite, die Vier-Host-Probe und alle drei Wechsel liefen durch. Die optionalen Emscripten-Tests fehlen.
+
 Der 0.4.64-Teststand lässt auf m-card 11.660 B Flash und 10.672 B SRAM frei. Die 1.732 B zusätzlicher Flash gegenüber 0.4.63 liegen 68 B unter dem vereinbarten Maximum. Gerätetest mit Kartenkopie, SFZ-Last, Stromunterbrechung und m-apps Slots bleiben offen. Kein öffentlicher Firmware-Release.
 
 ## 22.12.2026 · Projektschutz und Baukasten zur getrennten Prüfung
