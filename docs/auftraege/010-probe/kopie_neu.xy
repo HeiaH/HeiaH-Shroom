@@ -1,0 +1,13 @@
+sd card.img
+cardin
+projnew
+bpm 100
+wait 50
+projsave 1 ALT
+wait 500
+storesave alt.bin
+bpm 140
+wait 50
+projsave 1 NEU
+wait 500
+expect projat 1 3

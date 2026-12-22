@@ -1,0 +1,9 @@
+storeload a.bin
+listen
+reboot
+wait 500
+tap SEQ
+turn K1 1
+tapkey w3
+wait 9000
+storesave b.bin

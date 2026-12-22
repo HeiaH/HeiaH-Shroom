@@ -1,0 +1,18 @@
+sd card.img
+cardin
+projnew
+bpm 107
+press HOME
+tapkey w1
+release HOME
+wait 300
+tapkey w1
+tapkey w8
+key w4 down
+tapkey w9
+key w4 up
+tapkey w0
+tap SEL
+expect hdraft 81
+projsave 1 MYSHROOM
+storesave a.bin

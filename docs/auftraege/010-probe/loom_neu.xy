@@ -1,0 +1,9 @@
+sd card.img
+cardin
+projnew
+bpm 90
+wait 50
+projsave 1 MYLOOM
+wait 500
+expect projat 1 3
+storesave l.bin

@@ -1,0 +1,5 @@
+projnew
+bpm 107
+wait 50
+projsave 1 MYSHROOM
+storesave a.bin
