@@ -1,0 +1,104 @@
+# FM-1 names are one based in the documentation, zero based here.
+wait 350
+expect bkpage 0
+shot 01-start.png
+turn K4 1
+expect trk 3
+expect bkpage 1
+shot 02-overview.png
+tap EDIT
+turn K1 -3
+expect bkpage 3
+wait 1400
+shot 03-sound.png
+key b5 down
+press HOME
+tapkey w1
+release HOME
+expect bkmodule 2
+expect trk 3
+expect bkmode 0
+expect bkchord 1
+expect bkbass 0
+shot 04-chord.png
+turn K4 1
+expect bkbass 36
+expect bkband 0
+expect bkdegree 0
+shot 05-bass.png
+tap HOME
+expect bkmodule 0
+expect bkpage 3
+expect trk 3
+expect bktrial 0
+expect bkdegree 0
+expect bkband 0
+key b5 up
+wait 350
+shot 06-back.png
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+expect bkmode 4
+key w1 down
+expect bkheld 2
+expect bkbass 38
+tapkey w8
+shot 07-hold.png
+key w1 up
+expect bkdegree 0
+expect bkchord 0
+tap SEL
+expect bkdegree 2
+expect bkband 2
+expect bkoutput 3
+wait 1400
+shot 08-part.png
+tap HOME
+press HOME
+tap REC
+release HOME
+expect bkdegree 0
+expect bkband 0
+press HOME
+tap PLAY
+release HOME
+expect bkdegree 2
+expect bkband 2
+tap PLAY
+wait 350
+expect bkroot 38
+expect bkvoices 1
+tap PLAY
+wait 300
+expect playing 0
+tap SAVE
+expect dirty 0
+tap SAVE
+tapkey w0
+tap SEL
+expect bkpage 1
+expect bkdegree 2
+expect bkband 2
+expect bkoutput 3
+expect bkcut 107
+press HOME
+tapkey w1
+release HOME
+turn K4 -1
+tap SEL
+expect ask 1
+tap HOME
+tap HOME
+expect bkband 2
+expect bktrial 0
+expect nsteps 3 0
+expect nsteps 2 0
+wait 1200
+expect tkmiss 0
+expect wireon 0
+expect keysheld 0

@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: MPL-2.0
+/* The draft and held keys are volatile. Only SEL updates HC02/HB01.
+ * Dedicated preview tags, distinct from pattern, manual and Band notes. */
+static const uint32_t bh_phrases[]={0x4651,0x6152,0x5261,0x5654,0x52465141};
+static const char *const bh_names[]={"Pop","Soul","Turn","Rise","Loop","Own"};
+static const char *const bh_colors[]={"Triad","Triad","7th","9th","Sus4","9/13"};
+static struct {
+    hm_block_t edit;
+    uint8_t scene, degree, held, slot, bass, phrase, draft, root;
+    uint32_t heard, until;
+} bh;
+static int bh_pending(void)
+{
+    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass ||
+           memcmp(&proj.local[bh.scene],&bh.edit,sizeof bh.edit);
+}
+static unsigned bh_at(int i) {return bh.edit.degrees>>(4*i)&15;}
+static uint8_t bh_chord(int d)
+{
+    hm_block_t b=bh.edit;
+    b.degrees=d;
+    return hm_chord(b,0);
+}
+static void bh_off(void)
+{
+    for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,0);
+    if(bh.root)seq_preview(&seq,1,bh.root,0);
+    bh.root=bh.heard=0;
+}
+static void bh_hear(void)
+{
+    bh_off();
+    unsigned slot=bh.slot;
+    if(playing() && seq.hm.active==HM_MOVE && seq.hm.pos<8 && bh_at(seq.hm.pos))slot=seq.hm.pos;
+    int d=bh.held ? bh.degree : bh_at(slot);
+    if(!d)return;
+    uint8_t c=bh_chord(d);
+    uint32_t notes=hm_voicing(c,0,proj.band.voice);
+    /* Do not stack an identical monitor chord over the running Band. */
+    int same=!bh.held && playing() && seq.hm.sounding && seq.hm.track==2 && seq.hm.chord==c;
+    bh.heard=same ? 0 : d==8 ? hm_upper(notes) : notes;
+    if(!(seq.mute&4))
+        for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,1);
+    if(bh.bass && !(seq.mute&2) && !(same && seq.hm.bass_note)){
+        bh.root=36+(c&15);
+        seq_preview(&seq,1,bh.root,1);
+    }
+    bh.until=plat_ms()+1350;
+}
+static void bh_publish(int trial)
+{
+    hm_state_t *h=&seq.hm;
+    uint32_t f=plat_lock();
+    h->trial=bh.edit;
+    h->try_scene=trial ? bh.scene+1 : 0;
+    h->try_steps=0;
+    h->out=trial ? 3 : proj.hm_out;
+    h->band.bass=trial ? bh.bass : proj.band.bass;
+    if(playing() && cur_scene()==bh.scene){
+        if(!trial && !proj.local[bh.scene].degrees && proj.band.link[bh.scene]==HL_KEEP && h->from_scene)
+            h->request=HM_OFF;
+        else h->request=HM_TRY;
+    }
+    plat_unlock(f);
+}
+static void bh_close(void)
+{
+    bh_off();
+    if(seq.hm.try_scene)bh_publish(0);
+    else seq.hm.band.bass=proj.band.bass;
+    bh.held=bh.draft=0;
+}
+static int bh_open(void)
+{
+    if(!harmony_voice(2)){say_no("T3 NEEDS SYNTH",0);return 0;}
+    memset(&bh,0,sizeof bh);
+    bh.scene=cur_scene();
+    bh.edit=scene_harmony(bh.scene);
+    if(!bh.edit.degrees)bh.edit.degrees=bh_phrases[0];
+    while(bh.slot<7 && !bh_at(bh.slot))bh.slot++;
+    while(bh.phrase<5 && bh.edit.degrees!=bh_phrases[bh.phrase])bh.phrase++;
+    bh.bass=proj.band.bass==2 && harmony_voice(1) ? 2 : 0;
+    if(bh_pending())bh_publish(1);
+    bh_hear();
+    return 1;
+}
+static void bh_change(int k,int delta,int reset)
+{
+    hm_block_t *b=&bh.edit;
+    int minor=hm_moves[b->move].minor;
+    if(k==0){
+        int key=reset ? 0 : clampi(b->root+12*minor+delta,0,23);
+        b->root=key%12;b->move=key<12?0:2;
+    }else if(k==1){
+        bh.phrase=reset?0:bh.phrase==5?(delta>0?0:4):(bh.phrase+5+(delta>0?1:-1))%5;
+        b->degrees=bh_phrases[bh.phrase];
+        b->time=2;
+        bh.slot=0;
+    }else if(k==2){
+        b->color=reset ? 1 : clampi((b->color?b->color:1)+delta,1,HM_COLORS-1);
+    }else{
+        if(delta>0&&!harmony_voice(1)){say_no("T2 NEEDS SYNTH",0);return;}
+        bh.bass=!reset && delta>0 ? 2 : 0;
+    }
+    if(k!=3)bh.draft=1;
+    if(k==3){
+        /* A monitor switch does not restart the current phrase. */
+        seq.hm.band.bass=bh.bass;
+    }else bh_publish(1);
+    bh_hear();
+}
+static void bh_key(int w,int on)
+{
+    if(w<0)return;
+    if(!on){
+        if(bh.held==w+1){bh.held=0;bh_off();}
+        return;
+    }
+    if(w<8){
+        bh.held=bh.degree=w+1;
+        bh_hear();
+    }else if(bh.held && bh.held<=8){
+        unsigned shift=(w-8)*4;
+        bh.edit.degrees=(bh.edit.degrees & ~(15u<<shift)) | (uint32_t)bh.degree<<shift;
+        bh.slot=w-8;
+        bh.draft=1;bh.phrase=5;
+        bh_publish(1);
+    }else if(!playing() && bh_at(w-8)){
+        bh.slot=w-8;
+        bh_hear();
+    }else say("HOLD W1-8",0);
+}
+static void bh_take(void)
+{
+    if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+    undo_run(U_BK,0,bh.scene,0,0);
+    undo.u.a.local[0]=proj.local[bh.scene];
+    bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;
+    proj.hm_out=3;proj.band.bass=bh.bass;
+    build_write(bh.scene,bh.edit);
+    bh_publish(0);
+    mark_dirty();bh.draft=0;
+    say("TAKEN","HOME+REC UNDO");
+}
+static void bh_accept(void)
+{
+    /* HC02 is local. The output and bass of the existing Band are global.
+     * Never silently redirect a different part or a preconfigured bass. */
+    if(proj.hm_out!=3 || proj.band.bass!=bh.bass){
+        int other=proj.harmony.count || (proj.band.bass && proj.band.bass!=bh.bass);
+        for(int i=0;i<NSCENE;i++)if(i!=bh.scene && proj.local[i].degrees)other=1;
+        if(other){
+            ask(bh.bass?"ALL PARTS: T3 + T2?":"ALL PARTS: T3, BASS OFF?",bh_take);
+            return;
+        }
+    }
+    bh_take();
+}

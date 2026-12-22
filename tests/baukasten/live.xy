@@ -1,0 +1,57 @@
+wait 350
+turn K4 1
+tap EDIT
+tap PLAY
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+wait 2150
+expect bkvoices 1
+expect bkroot 36
+wait 2000
+expect bkroot 43
+tap HOME
+wait 200
+expect bktrial 0
+expect bkvoices 0
+expect bkroot 0
+expect bkdegree 0
+expect bkband 0
+expect bkpage 3
+tap PLAY
+wait 800
+expect keysheld 0
+press HOME
+tapkey w1
+release HOME
+turn K1 12
+turn K2 1
+turn K3 1
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+key w7 down
+tapkey w15
+key w7 up
+expect bklast 0
+tap SEL
+expect bklast 8
+tap HOME
+tap SAVE
+reboot
+wait 400
+expect bklast 8
+expect bkband 2
+expect bkoutput 3
+tap SEL
+tap PLAY
+wait 600
+expect bkvoices 1
+expect bkroot 38
+tap PLAY
+wait 800
+expect keysheld 0
+expect tkmiss 0
+expect wireon 0

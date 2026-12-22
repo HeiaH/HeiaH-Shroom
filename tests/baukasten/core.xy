@@ -1,0 +1,106 @@
+wait 350
+turn K4 1
+tap EDIT
+expect trk 3
+expect bkcut 110
+turn K1 -3
+expect bkcut 107
+press HOME
+tap REC
+release HOME
+expect bkcut 110
+press HOME
+tap PLAY
+release HOME
+expect bkcut 107
+key w0 down
+press HOME
+wait 300
+shot 09-map.png
+tapkey b1
+release HOME
+expect trk 2
+key w0 up
+wait 700
+expect keysheld 0
+expect nsteps 3 0
+expect nsteps 2 0
+tap SEQ
+expect bkmode 0
+tapkey w4
+expect nsteps 2 0
+tap SEQ
+expect bkmode 1
+tapkey w0
+expect nsteps 2 1
+key w4 down
+turn K1 3
+key w4 up
+wait 1500
+expect nsteps 2 2
+shot 10-grid.png
+press HOME
+tapkey b10
+release HOME
+expect ask 1
+tap SEL
+expect nsteps 2 4
+press HOME
+tap REC
+release HOME
+expect nsteps 2 2
+tap HOME
+expect bkpage 1
+tap GLO
+expect bkmode 0
+tap GLO
+expect bkmode 2
+tapkey b1
+expect mute 2
+shot 11-mixer.png
+tapkey b1
+expect mute 0
+tap HOME
+tap HOME
+expect bkmode 5
+tapkey b0
+expect trk 1
+tap SEQ
+tap SEQ
+tapkey b0
+tapkey w0
+tapkey b1
+tapkey w4
+tapkey b2
+tapkey w0
+wait 1500
+expect nsteps 1 2
+shot 12-kit.png
+tap HOME
+press HOME
+tapkey w2
+release HOME
+expect bkmenu 3
+shot 13-add.png
+tap HOME
+expect bkmenu 0
+tap SEL
+tap SEL
+expect bkmenu 4
+shot 14-modules.png
+tap HOME
+tap SAVE
+tap SAVE
+expect bkpage 5
+expect bkmode 3
+shot 15-project.png
+tapkey w0
+tap SEL
+expect bkpage 1
+expect nsteps 1 2
+expect nsteps 2 2
+expect dirty 0
+wait 1200
+expect keysheld 0
+expect tkmiss 0
+expect wireon 0

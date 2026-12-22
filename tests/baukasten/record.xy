@@ -1,0 +1,35 @@
+wait 350
+turn K3 1
+expect trk 5
+expect nsteps 5 0
+tap REC
+expect bkwait 1
+wait 350
+expect nsteps 5 0
+key w2 down
+wait 130
+expect bkwait 0
+expect playing 1
+key w2 up
+wait 100
+tap REC
+expect rec 0
+expect nsteps 5 1
+tap REC
+tapkey w4
+tap REC
+expect nsteps 5 2
+tap PLAY
+expect playing 0
+press HOME
+tap REC
+release HOME
+expect nsteps 5 1
+press HOME
+tap PLAY
+release HOME
+expect nsteps 5 2
+wait 800
+expect keysheld 0
+expect tkmiss 0
+expect wireon 0

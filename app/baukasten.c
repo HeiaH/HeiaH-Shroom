@@ -1,0 +1,470 @@
+// SPDX-License-Identifier: MPL-2.0
+/* SHROOM 011, Standard trial. One instrument, one underlying core page.
+ * No second sequencer, project copy or framebuffer. */
+enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
+enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME };
+enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
+static struct {
+    uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
+    uint8_t hidden, save, guard, writing;
+    uint8_t hand[NKEYS], focus, pending;
+    uint32_t since, turn_at;
+} bk;
+static const char *const bk_pages[]={"SHROOM","OVERVIEW","GRID","SOUND","MIXER","PROJECT"};
+static const char *const bk_modules[]={"Groove","Harmony","Melody","Song","Live","Envelope","LFO","Arp","FX"};
+static const uint8_t bk_entry[]={0,1,4,2};
+
+#include "baukasten_harmony.c"
+
+static int bk_map(void)
+{
+    return bk.pinned || ((ui.btn & HOME_BIT) && !bk.used && plat_ms()-bk.since>=HOME_OPEN_MS);
+}
+/* The same mode gates the interrupt prediction, key dispatch and both
+ * displays. Never infer release ownership from the current page. */
+static int bk_mode(void)
+{
+    if (bk.pinned || ui.btn & HOME_BIT) return BK_HOME;
+    if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
+    if (bk.module) return bk.module==2 ? BK_DEGREES : BK_PLAY;
+    return bk.page==BK_GRID ? BK_STEPS : bk.page==BK_MIX ? BK_MUTES :
+           bk.page==BK_PROJECT ? BK_PLACES : BK_PLAY;
+}
+static int bk_note(int t,int k) {return is_drum(t) ? key_sound(k) : key_note(k);}
+static void bk_predict(void)
+{
+    int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait;
+    for(int i=0;i<NKEYS;i++) tk_route[i]=ok ? TK_PACK(t,bk_note(t,i)) : 0;
+}
+static void bk_drop_step(void)
+{
+    ui.held=ui.held_used=ui.held_multi=0;
+    bk.writing=0;
+}
+static void bk_exit(void)
+{
+    if(bk.module==2) bh_close();
+    bk.module=bk.loan=bk.menu=bk.pinned=0;
+    bk_drop_step();
+}
+static void bk_page(int n)
+{
+    bk_exit();
+    bk.page=n;
+    ui.page=n==BK_MIX ? P_MIX : n==BK_SOUND ? P_ENGINE : P_STEPS;
+    if(n==BK_GRID || n==BK_SOUND) bk.last[sel_trk()]=n;
+}
+static void bk_track(int t,int browse)
+{
+    if(recording()){say_no("STOP REC",0);return;}
+    int p=bk.page,was=sel_trk();
+    if(was!=t){
+        bk_drop_step();
+        proj.trk_sel=ui.last_inst=(uint8_t)t;
+        ui.bar=ui.oct=ui.dsound=ui.nchord=0;
+        ui.rem[0]=60;ui.nrem=1;
+        seq.rec_target=(uint8_t)t;
+    }
+    bk.menu=bk.pinned=0;
+    if(bk.module || p==BK_MIX)return;
+    if(browse && p==BK_OVERVIEW)return;
+    bk_page(bk.last[t] ? bk.last[t] : (p==BK_GRID||p==BK_SOUND) ? p : BK_OVERVIEW);
+}
+static void bk_enter(int n)
+{
+    if(bk.page==BK_START) bk_page(BK_OVERVIEW);
+    if(n==bk.module){
+        if(n==2){
+            if(bh.held){bh.held=0;bh_off();}
+            bk.loan^=1;
+        }
+        else bk_exit();
+        return;
+    }
+    bk_exit();
+    if(bk.hidden & (1u<<(n>5 ? 5 : n-1))){
+        bk.pending=n;bk.menu=BK_ADD;bk.row=0;
+        return;
+    }
+    if(n==2 && !bh_open())return;
+    bk.module=n;
+}
+static void bk_back(void)
+{
+    ui.msg_until=0;
+    if(ui.ask){
+        ask_end(0);
+        if(bk.module==2 && bh.draft){bh_close();bh_open();}
+        return;
+    }
+    if(bk.menu){bk.menu=0;return;}
+    if(bk.module){
+        if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
+        bk_exit();return;
+    }
+    if(bk.page==BK_OVERVIEW)bk.pinned^=1;
+    else bk_page(BK_OVERVIEW);
+}
+static void bk_init(void)
+{
+    memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
+    bk.hidden=0x3d;
+    bk.focus=4;
+    if(sel_trk()>=NTRK)proj.trk_sel=0;
+    bk_page(home.start ? BK_START : BK_OVERVIEW);
+    home.start=0;
+    seq.rec_target=proj.trk_sel;
+    bk_predict();
+}
+
+static void bk_load(void)
+{
+    if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
+    bk_exit();
+    do_load_proj();
+    memset(bk.last,0,sizeof bk.last);
+    if(sel_trk()>=NTRK)proj.trk_sel=0;
+    bk_page(BK_OVERVIEW);
+}
+static void bk_save(void)
+{
+    if(seq_writing()){say_no("STOP REC",0);return;}
+    if(bk.module==2 && bh_pending()){say_no("PREVIEW","SEL TAKE / HOME BACK");return;}
+    if(proj_slot>=NPROJ){bk_page(BK_PROJECT);bk.loan=1;return;}
+    if(!save_project(proj_slot))say("SAVED",0);
+}
+static int bk_rows(void)
+{
+    switch(bk.menu){
+    case BK_SLOT:return 2;
+    case BK_MODULES:return 7;
+    case BK_ADD:case BK_DETAILS:return 1;
+    default:return 5;
+    }
+}
+static void bk_select(void)
+{
+    if(ui.ask){ask_end(1);return;}
+    int m=bk.menu,i=bk.row;
+    bk.menu=bk.row=0;
+    if(m==BK_ADD){
+        int n=bk.pending;
+        bk.hidden&=~(1u<<(n>5?5:n-1));
+        bk_enter(n);return;
+    }
+    if(m==BK_DETAILS){
+        bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
+        bk_exit();return;
+    }
+    if(m==BK_SLOT){
+        if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
+        ui.ask_arg=bk.place;
+        if(i)act_save_slot(bk.place);
+        else if(!project_exists(bk.place))say_no("EMPTY SLOT","SEL > SAVE HERE");
+        else if(ui.dirty)ask("DISCARD EDITS?",bk_load);
+        else bk_load();
+        return;
+    }
+    if(m==BK_MODULES){
+        if(i==6)bk.hidden=0;
+        else bk.hidden^=1u<<i;
+        return;
+    }
+    if(m==BK_MENU){
+        if(i==0)bk.menu=BK_MODULES;
+        if(i==1)bk_page(BK_GRID);
+        if(i==2)bk_page(BK_SOUND);
+        if(i==3)bk_page(BK_MIX);
+        if(i==4){
+            if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
+            else quick_edit(QE_CLEAR);
+        }
+        return;
+    }
+    if(bk.page==BK_START){
+        if(bk.focus<4)bk_track(bk_entry[bk.focus],0);
+        else bk_page(BK_OVERVIEW);
+    }else if(bk.module==2 && bh_pending())bh_accept();
+    else if(bk.module)bk.menu=BK_DETAILS;
+    else if(bk.page==BK_PROJECT)bk.menu=BK_SLOT;
+    else bk.menu=BK_MENU;
+}
+static void bk_record(void)
+{
+    if(seq_writing()){
+        int wait=seq.rec_wait;
+        rec_off();
+        if(wait)engine_transport(0);
+        say("REC OFF",0);return;
+    }
+    if(pat_none(sel_trk())){say_no("NO PATTERN",0);return;}
+    if(bk.module && bk.loan){say_no("RETURN KEYS",0);return;}
+    if(bk.page==BK_START)bk_page(BK_OVERVIEW);
+    bk.loan=0;bk_drop_step();
+    if(!playing() && ui.keys){say_no("RELEASE KEYS",0);return;}
+    seq.rec_target=(uint8_t)sel_trk();
+    undo_pat(sel_trk(),sel_pat(),0);
+    if(!undo.valid){say_no("NO UNDO SPACE",0);return;}
+    int start=!playing();
+    seq_rec(&seq,start?2:1);
+    ui.rec_latched=1;
+    if(start){seq.count_in=0;seq.song_on=0;engine_transport(3);}
+    say(start?"PLAY FIRST NOTE":"REC ON",0);
+}
+static void bk_history(int redo)
+{
+    if(recording()){say_no("STOP REC",0);return;}
+    if(!undo.valid || !!undo.redo!=redo){say("EMPTY",0);return;}
+    if(bk.module==2)bh_close();
+    bk_drop_step();
+    do_undo(redo);
+    if(bk.module==2&&!bh_open())bk_exit();
+}
+static void bk_button(int b)
+{
+    int again=bk.save;
+    bk.save=0;
+    if(b==B_HOME){bk.since=plat_ms();bk.used=0;return;}
+    ui.msg_until=0;
+    if(ui.ask){
+        if(ui.btn&HOME_BIT)bk.used=1;
+        if(b==B_SEL && !(ui.btn&HOME_BIT))bk_select();
+        return;
+    }
+    if((ui.btn&HOME_BIT)||bk.pinned){
+        bk.used=1;bk.pinned=0;
+        if(b==B_REC||b==B_PLAY)bk_history(b==B_PLAY);
+        else if(b==B_EDIT)bk_page(BK_SOUND);
+        else if(b==B_SEQ)bk_page(BK_GRID);
+        else if(b==B_GLO)bk_page(BK_MIX);
+        else if(b==B_SEL){bk_exit();bk.menu=BK_MODULES;bk.row=0;}
+        return;
+    }
+    if(b==B_SEL){bk_select();return;}
+    bk.menu=0;
+    if(b==B_PLAY){
+        if(bk.module==2)bh_off();
+        if(playing()){engine_transport(0);rec_off();}
+        else{seq.song_on=0;engine_transport(3);}
+    }else if(b==B_REC)bk_record();
+    else if(b==B_SAVE){
+        if(again){
+            bk_page(BK_PROJECT);bk.loan=1;
+            bk.place=proj_slot<NPROJ ? proj_slot : 0;
+        }else{bk_save();bk.save=!seq_writing() && !(bk.module==2 && bh_pending());}
+    }else if(b==B_SEQ||b==B_GLO){
+        int p=b==B_SEQ?BK_GRID:BK_MIX;
+        if(!bk.module&&p==bk.page){bk_drop_step();bk.loan^=1;}
+        else bk_page(p);
+    }else if(b==B_EDIT)bk_page(BK_SOUND);
+    else if(b==B_OCTUP||b==B_OCTDN){
+        int d=b==B_OCTUP?1:-1;
+        if(bk_mode()==BK_STEPS){
+            bk_drop_step();
+            ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());
+        }else ui.oct=(int8_t)clampi(ui.oct+d,-3,3);
+    }else if(b==B_ENV||b==B_LFO||b==B_ARP||b==B_FX)
+        bk_enter(b==B_ENV?6:b==B_LFO?7:b==B_ARP?8:9);
+}
+static void bk_shortcut(int b,int w)
+{
+    bk.used=1;bk.pinned=0;
+    if(ui.ask)return;
+    if(b>=0 && b<NTRK)bk_track(b,0);
+    else if(w>=0 && w<5)bk_enter(w+1);
+    else if(b>=8){
+        if(bk.module || bk.page!=BK_GRID){say("USE GRID",0);return;}
+        if(ui.keys & ~(1u<<BLACK_K[b]) && !ui.held){say_no("RELEASE KEYS",0);return;}
+        uint32_t keys=ui.keys;
+        ui.keys=0; /* the shortcut itself isn't a sounding key */
+        quick_edit(b-8);
+        ui.keys=keys;
+    }
+}
+static void bk_key(int k,int down)
+{
+    int w=ordinal(WHITE_K,16,k),b=ordinal(BLACK_K,11,k);
+    int t=sel_trk();
+    if(!down){
+        int kind=bk.hand[k];
+        bk.hand[k]=0;
+        if(ui.kmode[k]==KM_PLAY){
+            if(tk_mine>>k&1u)tk_mine&=~(1u<<k);
+            else engine_key(ui.owner[k],ui.knote[k],0,0);
+            ui.kmode[k]=KM_NONE;
+            if(ui.owner[k]==t&&!is_drum(t))chord_del(ui.knote[k]);
+        }else if(kind==BK_DEGREES && bk.module==2)bh_key(w,0);
+        else if(kind==BK_STEPS && w>=0 && (ui.held>>w&1u)){
+            if(!ui.held_used && !ui.ask && !recording() && bk.writing==cur_pat(t)+1 && !pat_none(t))
+                step_toggle(w);
+            ui.held&=~(1u<<w);
+            if(!ui.held)bk_drop_step();
+            else ui.held_first=__builtin_ctz(ui.held);
+        }
+        return;
+    }
+    int mode=bk_mode();
+    bk.save=0;bk.hand[k]=mode;
+    if(mode==BK_HOME){bk_shortcut(b,w);return;}
+    if(mode==BK_DEGREES){bh_key(w,1);return;}
+    if(mode==BK_STEPS){
+        if(!pat_none(t) && w>=0 && step_shown(w)>=tp_len(tpat(t))){say_no("PAST END","K2 LENGTH");return;}
+        if(recording()||pat_none(t)){say_no("CHECK REC / PAT",0);return;}
+        if(w>=0){
+            if(!ui.held){ui.held_first=w;bk.writing=cur_pat(t)+1;}
+            if(ui.held)ui.held_multi=1;
+            ui.held|=1u<<w;
+        }else if(is_drum(t))ui.dsound=b;
+        return;
+    }
+    if(mode==BK_MUTES){if(b>=0&&b<NTRK)set_mute(b,!(seq.mute>>b&1));return;}
+    if(mode==BK_PLACES){
+        if(w>=0&&w<NPROJ){bk.place=w;bk.menu=BK_SLOT;bk.row=0;}
+        return;
+    }
+    if(bk.page==BK_START)bk_page(BK_OVERVIEW);
+    int note=bk_note(t,k);
+    ui.kmode[k]=KM_PLAY;
+    ui.owner[k]=(uint8_t)t;ui.knote[k]=(uint8_t)note;
+    if(!tk_take(k,t,note))engine_key(t,note,1,127);
+    if(is_drum(t))ui.dsound=note-1;
+    else chord_remember(note);
+}
+static void bk_preset(int d)
+{
+    int t=sel_trk();
+    if(recording()||ui.keys){say_no("RELEASE KEYS / REC",0);return;}
+    if(bk.module==2 && (t==1||t==2))bh_off();
+    if(ui.btn&(1u<<B_EDIT) && !is_drum(t)){preset_step(t,d);return;}
+    bass.role=role_at(t);bass.engine=0;
+    int n=bass_count(),at=-1;
+    if(!n)return;
+    for(int i=0;i<n;i++){
+        bass.pos=i;
+        if(name_is(proj.trk[t].name,candidate_name())){at=i;break;}
+    }
+    bass.pos=at<0?(d>0?0:n-1):(at+n+d)%n;
+    if(is_drum(t))act_kit(bass.pos);
+    else{
+        int j=role_index(bass.pos);
+        if(!preset_apply(t,j))return;
+        role_set(t,bass.role);
+        ui.preset_i=ui.pick_preset=(uint16_t)j;
+        say(candidate_name(),ui_label(role_title,bass.role));
+    }
+}
+static int bk_param(int k)
+{
+    int t=sel_trk();
+    static const uint8_t mix[]={TP_PAN,TP_SEND2,TP_SEND1,TP_LEVEL};
+    static const uint8_t synth[]={TP_CUT,TP_R,TP_E1,TP_SEND2};
+    if(bk.page==BK_MIX)return mix[k];
+    if(is_drum(t))return TP_DRUM(sel_dsound(),DP_K1+k);
+    if(is_midi(t))return TP_E1+k;
+    if(is_acid(t)&&k==1)return TP_KTRK;
+    if(k==2 && (ui_engine(t)==EG_SAMPLE || ui_engine(t)==EG_MULTI || ui_engine(t)==EG_SLICE))
+        return TP_RES;
+    return synth[k];
+}
+static void bk_turn(int k,int delta,int reset)
+{
+    int t=sel_trk();
+    if(bk.module){
+        if(bk.module==2)bh_change(k,delta,reset);
+        return;
+    }
+    if(bk.page==BK_START){
+        if(reset)return;
+        bk.guard=k+1;bk.turn_at=plat_ms();
+        bk_track(bk_entry[k],0);return;
+    }
+    if(bk.page==BK_PROJECT)return;
+    if(bk.page==BK_GRID && ui.held){
+        if(reset)return;
+        if(!recording() && !pat_none(t) && bk.writing==cur_pat(t)+1){
+            int s=step_shown(ui.held_first);
+            if(step_empty(ui_step(tpat(t),s))) step_toggle(ui.held_first);
+            step_knob(k,delta);
+        }
+        return;
+    }
+    if(bk.page==BK_OVERVIEW && !k){set_tempo_x10(reset?1200:proj.tempo_x10+delta*10);return;}
+    if(bk.page==BK_GRID || (bk.page==BK_OVERVIEW && k!=3)){
+        if(recording())return;
+        if(bk.page==BK_OVERVIEW&&k==2)k=3;
+        if(reset){
+            tpat_t *tp=tpat(t);
+            if(!k){pattern_pick(t,0);return;}
+            delta=k==1?16-tp_len(tp):k==2?TS_1-tp->scale:-tp->groove;
+        }
+        steps_knob(k,delta);return;
+    }
+    int p=bk.page==BK_OVERVIEW ? TP_LEVEL : bk_param(k);
+    const uint8_t *par=proj.trk[t].par;
+    const tp_info_t *info=tp_info_par(p,par);
+    int value=reset ? info->def : par[p]+delta;
+    if(reset&&is_drum(t)&&bk.page==BK_SOUND)
+        value=DM_DEFAULT[par[TP_DRUM(sel_dsound(),DP_MODEL)]%NDM][k];
+    cc_hand=1;
+    set_tp(t,p,value);
+    cc_hand=0;
+}
+static void bk_encoder(int i,int e)
+{
+    int d=e>0?1:-1;
+    bk.save=0;
+    if(ui.ask)return;
+    ui.msg_until=0;
+    if(i>=EN_K1 && (ui.btn&HOME_BIT || bk.pinned)){
+        bk.used=1;bk.pinned=0;
+        if(!bk.menu)bk_turn(i-EN_K1,0,1);
+        return;
+    }
+    if(bk.menu){
+        int n=bk_rows();
+        if(i==EN_SELECT)bk.row=(bk.row+n+d)%n;
+        return;
+    }
+    if(i==EN_SELECT){
+        if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
+        else if(bk.module){if(bk.module!=2||!bh.draft)bk.menu=BK_DETAILS;}
+        else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
+        else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
+        else if(bk.page==BK_SOUND&&sel_drum())ui.dsound=(ui.dsound+NDRUM+d)%NDRUM;
+        else bk_track((sel_trk()+NTRK+d)%NTRK,1);
+    }else if(i==EN_ALGO){
+        if(bk.module==2 && bh_pending())bh_change(1,d,0);
+        else bk_track((sel_trk()+NTRK+d)%NTRK,1);
+    }else if(i==EN_PRESET)bk_preset(d);
+    else{
+        int k=i-EN_K1;
+        if(bk.guard==k+1 && plat_ms()-bk.turn_at<380){bk.turn_at=plat_ms();return;}
+        bk.guard=0;
+        bk_turn(k,e,0);
+    }
+}
+static void bk_input(void)
+{
+    uint32_t buttons=plat_buttons(),keys=tk_keys,change=buttons^ui.btn,kch=keys^ui.keys;
+    if(change||kch){bk.guard=0;sp_in_t=ui.act_t=plat_ms();}
+    ui.btn=buttons;
+    if(change&buttons&HOME_BIT)bk_button(B_HOME);
+    /* First consume releases with their original owner, then new buttons
+     * and finally notes. HOME released with its partner is still a chord. */
+    for(int k=0;k<NKEYS;k++)if((kch&~keys)>>k&1u)bk_key(k,0);
+    ui.keys=keys;
+    for(int b=0;b<NB;b++)if(b!=B_HOME && ((change&buttons)>>b&1u))bk_button(b);
+    for(int k=0;k<NKEYS;k++)if((kch&keys)>>k&1u){bk_key(k,1);tk_settle(k);}
+    if((change&~buttons&HOME_BIT) && !bk.used && plat_ms()-bk.since<HOME_OPEN_MS)bk_back();
+    for(int i=0;i<NE;i++){
+        int e=plat_enc(i);
+        if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);}
+    }
+    if(bk.module==2){
+        if(bh.scene!=cur_scene()){if(ui.ask)ask_end(0);bk_exit();say("SCENE CHANGED",0);}
+        else if(!bh.held && bh.heard && (int32_t)(plat_ms()-bh.until)>=0)bh_off();
+    }
+    if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
+    bk_predict();
+}
+#include "baukasten_view.c"

@@ -15,6 +15,9 @@
  *   SELECT the button's pages     ALGORITHM the track      PRESETS the page's item     K1-K4 the page's four */
 
 static void speak(void);
+#if __has_include("shroom_mode.h")
+#include "shroom_mode.h"
+#endif
 static void step_rec_start(void);
 static void sp_msg(const char *a, const char *b, uint32_t flags);
 static uint8_t sp_said;
@@ -877,6 +880,10 @@ static void build_write(int n,hm_block_t phrase)
     plat_unlock(f);
 }
 #include "shroom_song.c"
+#if SHROOM_BAUKASTEN
+enum { U_BK = U_SONG_BUILD + 1 };
+static uint8_t bh_old_out, bh_old_bass;
+#endif
 static void do_undo(int redo)
 {
     char t[24];
@@ -893,6 +900,13 @@ static void do_undo(int redo)
         sb_swap();
         s_cat(t,"20 bars");
         break;
+#if SHROOM_BAUKASTEN
+    case U_BK:
+        swap_bytes(&proj.hm_out,&bh_old_out,1);
+        swap_bytes(&proj.band.bass,&bh_old_bass,1);
+        harmony_publish();
+        /* fall through: the scene and routing share one undo */
+#endif
     case U_BUILD: {
         hm_block_t was=proj.local[undo.n];
         build_write(undo.n,undo.u.a.local[0]);
@@ -2456,7 +2470,13 @@ void app_tick(void)
         if (!(ch & 1u))
             continue;
         if (now >> k & 1u) {                     /* down: its note now, if it plays one */
+#if SHROOM_BAUKASTEN
+            /* A simultaneous page/loan shortcut must reach the main loop
+             * before the tick can play the old page's note. */
+            r = plat_buttons() ? 0 : tk_route[k];
+#else
             r = (plat_buttons() & (HOME_BIT | 1u<<B_ARP)) ? 0 : tk_route[k];
+#endif
             tk_on[k] = r;
             if (r)
                 engine_key((r - 1u) >> 8, (r - 1u) & 0xFFu, 1, 127);
@@ -8089,6 +8109,9 @@ static void speak_dump(void)
 }
 #endif
 
+#if SHROOM_BAUKASTEN
+#include "baukasten.c"
+#endif
 void ui_init(void)
 {
     bass.on=0;
@@ -8126,6 +8149,9 @@ void ui_init(void)
         proj.rsv[1] = (uint8_t)(THEME_SET | (uint32_t)atoi(getenv("LOOM_THEME")) % NTHEMES);
     theme = THEME_OF_PROJ();
 #endif
+#if SHROOM_BAUKASTEN
+    bk_init();
+#endif
     lcd_fill(0, 0, 240, 240, K_BG);
 }
 
@@ -8161,6 +8187,9 @@ static __attribute__((noinline)) void input_modes(void)
 }
 void ui_frame(void)
 {
+#if SHROOM_BAUKASTEN
+    bk_input();
+#else
 #if LOOM_CARD
     card_pick_tick();
 #if LOOM_CARD
@@ -8182,6 +8211,10 @@ void ui_frame(void)
         ui.chord_pool = 0;
     }
     step_chord_listen();
+#endif
+#if SHROOM_BAUKASTEN
+    bt_poll();
+#endif
     if (playing() != ui.playing) {
         ui.playing = (uint8_t)playing();
         if (!ui.playing)
@@ -8226,9 +8259,18 @@ void ui_frame(void)
         mark_dirty();
     }
     seq.rec_target = (uint8_t)(sel_trk() == AUX_BRAIN ? AUX_BRAIN : inst_trk());   /* where live recording writes */
+#if SHROOM_BAUKASTEN
+    /* Always overdub. A classic project's hidden REPLACE preference must
+     * not erase an existing take. Leave the preference itself untouched. */
+    seq.rec_auto=seq.rec_replace=seq.rec_extend=0;
+    bk_draw();
+    ++ui.frame;
+    return;
+#else
     seq.rec_auto = (uint8_t)(rec_mode() == 0);
     seq.rec_replace = (uint8_t)(rec_mode() == 2);
     seq.rec_extend = (uint8_t)(rec_mode() == 3);
+#endif
     ink_follow();
     if (ui.wv_latched && !proj.trk[AUX_WEAVE].par[TP_E1]) {   /* latch off: the latched weaves end */
         ui.wv_latched = 0;
@@ -8270,6 +8312,10 @@ void ui_frame(void)
 uint32_t ui_input_ms(void) { return sp_in_t; }
 void ui_input_only(void)
 {
+#if SHROOM_BAUKASTEN
+    bk_input();
+    return;
+#endif
     input_modes();
     sl_tick();
     tk_predict();                                /* (what each key plays next: the tick's) */

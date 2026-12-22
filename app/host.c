@@ -520,6 +520,32 @@ static int keys_held(void)
 }
 int app_expect(const char *what, int *got)
 {
+#if SHROOM_BAUKASTEN
+#define BK_EXPECT(n,v) if (!strcmp(what,#n)){*got=(int)(v);return 1;}
+    if(!strncmp(what,"bkpos",5) && what[5]>='1' && what[5]<='8' && !what[6]){
+        *got=bh_at(what[5]-'1');return 1;
+    }
+    BK_EXPECT(bkpage,bk.page)
+    BK_EXPECT(bkmodule,bk.module)
+    BK_EXPECT(bkmode,bk_mode())
+    BK_EXPECT(bkmenu,bk.menu)
+    BK_EXPECT(bkchord,bh.heard!=0)
+    BK_EXPECT(bkbass,bh.root)
+    BK_EXPECT(bktrial,seq.hm.try_scene)
+    BK_EXPECT(bkheld,bh.held)
+    BK_EXPECT(bkdegree,proj.local[cur_scene()].degrees&15)
+    BK_EXPECT(bklast,proj.local[cur_scene()].degrees>>28)
+    BK_EXPECT(bkoutput,proj.hm_out)
+    BK_EXPECT(bkband,proj.band.bass)
+    BK_EXPECT(bkwait,seq.rec_wait)
+    BK_EXPECT(bkcut,proj.trk[2].par[TP_CUT])
+    BK_EXPECT(bktempo,proj.tempo_x10)
+    BK_EXPECT(bkroute,seq.hm.out)
+    BK_EXPECT(bkvoices,seq.hm.sounding!=0)
+    BK_EXPECT(bkroot,seq.hm.bass_note)
+    BK_EXPECT(bkactive,seq.hm.active)
+#undef BK_EXPECT
+#endif
     sl_t slv;
     if (!strcmp(what, "sendnb1") || !strcmp(what, "sendnb2")) {
         *got = snd_nb[what[6] - '1'];

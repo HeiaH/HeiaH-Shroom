@@ -21,6 +21,13 @@ def main(out):
     bench = {"1": 1, "3": 3}.get(os.environ.get("XY_BENCH", "0"), 0)   # 3: the code kernels only (the flash cache)
     diag = 0 if os.environ.get("LOOM_RELEASE") == "1" else 1
     h = hashlib.sha256((b"bench" if bench else b"") + (b"" if diag else b"nodiag"))
+    kit = os.environ.get("SHROOM_BAUKASTEN") == "1"
+    if kit:
+        h.update(b"shroom-baukasten")
+    mode = Path(out).with_name("shroom_mode.h")
+    define = f"#define SHROOM_BAUKASTEN {int(kit)}\n"
+    if not mode.exists() or mode.read_text() != define:
+        mode.write_text(define)
     for d in DIRS:
         for f in sorted((ROOT / d).rglob("*")):
             rel = f.relative_to(ROOT)

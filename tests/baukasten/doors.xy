@@ -1,0 +1,49 @@
+wait 350
+turn K4 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+tap SEL
+wait 1500
+expect bkdegree 1
+tap SEL
+tap SEL
+expect bkmodule 0
+expect bkpage 3
+tap PLAY
+wait 400
+expect bkvoices 1
+tap PLAY
+press HOME
+tapkey w1
+release HOME
+expect bkmenu 3
+tap SEL
+expect bkmodule 2
+turn K1 1
+tap HOME
+expect bkmodule 2
+tap HOME
+expect bkpage 3
+tap HOME
+expect bkpage 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+turn K3 1
+press HOME
+tapkey w0
+release HOME
+expect bktrial 0
+expect bkmenu 3
+tap SEL
+expect bkmodule 1
+tap HOME
+expect bkpage 3
+expect bkmodule 0
+expect trk 3
+wait 850
+expect keysheld 0
+expect tkmiss 0
