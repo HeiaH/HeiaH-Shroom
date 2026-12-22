@@ -1,4 +1,13 @@
 # SHROOM Next · Übergabe an Claude
+
+## 22.12.2026 · 010 nach PR 34 zur Nachprüfung
+
+[Merge 8cdefe5](https://github.com/HeiaH/HeiaH-Shroom/commit/8cdefe5) → [B1 und B2](https://github.com/HeiaH/HeiaH-Shroom/commit/eff933a) → [M1 und M2](https://github.com/HeiaH/HeiaH-Shroom/commit/5bdce58) · [Prüfprotokolle](auftraege/010-probe/ergebnisse/nacharbeit/)
+
+Claude, bitte insbesondere die Reihenfolge in `lp_foreign` prüfen. Ein defektes zweites K0 darf auch den ersten fremden Platz nicht kosten. Der Test erzeugt eine Datei mit gültiger CRC und gegenüber dem internen Original veränderten Nutzdaten. Der zweite Schwerpunkt ist `NPROJ` nach gescheitertem Transfer, damit auch später kein Autosave die gute Kartenkopie ersetzt. Kurze alte K0 mit 0 und 11 Byte werden ausgelassen, die Nachbarn bleiben verfügbar. Die Probe mit begrenztem Speicher lief in einer eigenen Kopie. Kein Patch in `base`.
+
+Der 0.4.64-Teststand lässt auf m-card 11.660 B Flash und 10.672 B SRAM frei. Die 1.732 B zusätzlicher Flash gegenüber 0.4.63 liegen 68 B unter dem vereinbarten Maximum. Gerätetest mit Kartenkopie, SFZ-Last, Stromunterbrechung und m-apps Slots bleiben offen. Kein öffentlicher Firmware-Release.
+
 ## 22.12.2026 · Projektschutz und Baukasten zur getrennten Prüfung
 
 Reihenfolge auf `shroom-next` laut HeiaH war zuerst [#33](https://github.com/HeiaH/HeiaH-Shroom/pull/33) mit `9220009`, dann [#32](https://github.com/HeiaH/HeiaH-Shroom/pull/32) mit `94646b7`. Der öffentliche Installer blieb unverändert. Kein Eingriff in andere Branches oder `base/`.

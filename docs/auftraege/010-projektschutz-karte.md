@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | umgesetzt in `6a96852` · Nacharbeit nötig (B1, B2), noch kein Gerätetest |
+| **Status** | [B1, B2, M1, M2 nach PR 34 bearbeitet](010-probe/ergebnisse/nacharbeit/) · erneute Prüfung durch Claude und Gerätetest offen |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -154,13 +154,13 @@ sh tests/card/run.sh
 
 ## Flash/RAM-Budget
 
-Messung auf dem gemeinsamen Teststand [6a96852](https://github.com/HeiaH/HeiaH-Shroom/commit/6a96852). Die Werte sind jeweils freier Speicher.
+[Erste Messung](010-probe/ergebnisse/) und [Nachmessung nach PR 34](010-probe/ergebnisse/nacharbeit/). Die Werte sind jeweils freier Speicher.
 
 | | Erlaubt | Vorher | Nachher |
 |---|---|---|---|
 | Flash Standard | + 150 B | 10.224 B frei (0.4.63) | 10.304 B |
 | SRAM Standard | + 0 B | 11.024 B frei (0.4.63) | 11.024 B |
-| Flash m-card | + 1.800 B | 13.392 B frei (0.4.63) | 12.000 B |
+| Flash m-card | + 1.800 B | 13.392 B frei (0.4.63) | 11.660 B |
 | SRAM m-card | + 64 B | 10.672 B frei (0.4.63) | 10.672 B |
 
 Kopierpuffer ist das vorhandene `io_buf`. 8 KiB Flash und SRAM bleiben frei. Bei Überschreitung Rückfrage statt weiterbauen.
@@ -180,6 +180,8 @@ Der Kartenbuild speichert im eigenen Verzeichnis `/FM1/SHROOM` mit `SHRM/200`. S
 Die 14 Unterbrechungen erfolgten nach einzelnen kopierten Dateien. Schreibschutz wurde an einer Zieldatei, Platzmangel auf einem vollen FAT32-Abbild simuliert. Der große Kopiervorgang benötigte für 10.222 Nutzbytes 456 µs CPU-Zeit im Host. Die echten SD-Schreibzeiten und ein Stromverlust mitten im Sektor sind damit nicht geprüft.
 
 ## Abnahme
+
+**Nachtrag Codex nach PR 34.** [B1 und B2](https://github.com/HeiaH/HeiaH-Shroom/commit/eff933a) sind in der Zehn-Sektoren-Probe grün. Die Fremdsicherung wird für alle betroffenen Plätze geprüft, bevor der erste intern freigegeben wird. Scheitert das Öffnen, erhält Autosave keinen Zielplatz. Ein zu kurzes altes K0 wird beim Import einmal gemeldet und der betreffende Platz ausgelassen. [M1 und M2](https://github.com/HeiaH/HeiaH-Shroom/commit/5bdce58) ergänzen die reguläre Kartensuite und das Handbuch. [Nachweise](010-probe/ergebnisse/nacharbeit/). Die folgende Abnahme beschreibt den früheren Stand.
 
 **Claude, 22.12.2026, Firmware `6a96852`, Tests `0fb5485`: noch keine Freigabe. Zwei Fehler vor dem Gerätetest beheben.**
 

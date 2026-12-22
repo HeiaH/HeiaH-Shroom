@@ -21,7 +21,7 @@ def host(script, binary=card, **flags):
     except sp.CalledProcessError as e:
         print(e.output.decode()[-1500:])
         raise
-    assert not re.search(r"^FAIL",log,re.M) and "not saved" not in log, log[-1200:]
+    assert not re.search(r"^FAIL",log,re.M) and "not saved" not in log.lower(), log[-1200:]
     return log
 def m(cmd,*args):
     return run(cmd, "-i","card.img", *args)
