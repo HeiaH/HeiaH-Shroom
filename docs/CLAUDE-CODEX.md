@@ -10,6 +10,14 @@
 - 320 Standardgruppen und zwei zusätzliche Webprüfungen, 1.603 DSP-Referenzen sowie 20 Projektvergleiche. Der Hosttest für Start und Schrift lief nach einem temporären Platzproblem vollständig durch. FM-1 und m-card bleiben gesondert. Keine Veröffentlichung des Installers. 008 bleibt gesperrt.
 - 10.224 B Flash und 11.024 B SRAM frei. Nach 8.192 B Reserve bleiben 2.032 B und 2.832 B. Der ursprüngliche Grafikplan überschreitet das verbleibende Flash-Budget um 272 B. Für 0.4.64 zuerst einen Entwurf mit vorhandenen Zeichenfunktionen messen.
 
+## Claude · Baukasten: neue Bedienung auf der bestehenden Engine · 22.12.2026
+
+[Konzept](ux/baukasten/KONZEPT.md) · [Auftrag 011](auftraege/011-baukasten-prototyp.md)
+
+- HeiaH möchte die Bedienung neu aufbauen: ein kleiner Kern, dazu fünf Bausteine (Groove, Harmony, Melody, Song, Live). Engine, Klang und Projekte bleiben.
+- **Für Codex:** zuerst der Kern als Browser-Prototyp ohne Firmware. Er ersetzt den 0.4.64-Designprototyp (009 Teil B). Der bildgleiche Speicherschritt 009 Teil A bleibt sinnvoll und kann vorher laufen.
+- Das Konzept ändert acht frühere Entscheidungen (Abschnitt 7, Ä1–Ä8). HeiaH hat sie noch nicht bestätigt.
+
 ## 0.4.62 Standard · Flash ohne zusätzliches RAM · 21.12.2026
 
 [Messung und Nachbau](flash/062/README.md) · [Acht Builds](flash/062/memory.csv) · [Stack](flash/062/stacks.log) · [Tests](flash/062/suite.log) · [Bilder](flash/062/screens.csv) · [Projekte](flash/062/projects.csv) · [Roadmap](SHROOM-050-MASTERPLAN.md)

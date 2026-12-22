@@ -1,0 +1,107 @@
+# 011 · Baukasten: klickbarer Prototyp des Kerns
+
+| | |
+|---|---|
+| **Status** | offen |
+| **Von** | Claude, 2026-12-22, HeiaH hat das Konzept und den Prototyp beauftragt |
+| **Umsetzung** | Codex · Review: Claude · Bedienurteil: HeiaH |
+| **Basis** | `shroom-next` @ `e057091` (0.4.63) |
+| **Branch** | eigener Branch, Pull Request gegen `shroom-next` |
+| **Version** | keine Firmware |
+| **Priorität** | hoch |
+| **Konzept** | [KONZEPT.md](../ux/baukasten/KONZEPT.md), verbindlich für Regeln und Belegung |
+
+## Ziel
+
+HeiaH und eine Person ohne SHROOM-Erfahrung können im Browser am nachgebildeten FM-1 spielen, aufnehmen, einen Klang ändern und speichern, **ohne eine Erklärung zu lesen**. Danach wissen wir, ob der Kern trägt, bevor ein Baustein oder Firmware dazukommt.
+
+## Kontext
+
+- Neuer Entwurf auf leerem Blatt. Keine alten Bildschirme übernehmen und umfärben.
+- Der Prototyp simuliert die Bedienung, nicht die Engine. Einfache Browserklänge genügen.
+- Ersetzt den 0.4.64-Designprototyp aus Auftrag 009 Teil B. Die sechs Fragen der dortigen Prüfliste gelten hier weiter.
+
+**Dateien**
+
+- `docs/heimweg.html`, `docs/home-lab.html`: vorhandene Nachbildungen des Bedienfelds und Browserklänge, gern wiederverwenden
+- `app/shroom_start.c`, `app/shroom_home.c`: Pixelsymbole für Start, Rollen und Knöpfe
+- `docs/SHROOM-PANEL.md`: Anordnung der Tasten und Regler
+
+## Aufgaben
+
+### Teil A · Kern
+
+1. **Dateien:** `docs/ux/baukasten/index.html`, öffnet per Doppelklick ohne Server und ohne Netz. Die Bedienlogik liegt in `docs/ux/baukasten/kern.js` als reine Zustandsmaschine `(Zustand, Eingabe) → (Zustand, Aktionen)`, ohne Zugriff auf Seite oder Ton. Als klassisches Skript einbinden, weil Module über `file://` gesperrt sind.
+2. **Bedienfeld** in echter Anordnung: 14 Tasten, 7 Drehregler, Master, 27 Spieltasten mit vier Helligkeiten, Display 240 × 240 in ganzzahliger Vergrößerung, ohne Kantenglättung. Mehrere Finger gleichzeitig, am Rechner Maus und Tastatur. Weil HOME halten und eine Taste drücken mit der Maus nicht geht: Rechtsklick oder Umschalt-Klick hält eine Taste fest.
+3. **Bildschirme** nach Konzept Abschnitt 3 und 4: Start, Übersicht, Raster, Klang, Mixer, Projekt, HOME-Karte, dazu die Einblenden-Frage. Der Tastenstreifen und die Tastenlichter lesen **dieselbe** Funktion.
+4. **Regeln 1–4** vollständig. HOME-Reihenfolge genau wie beschrieben. Keine Doppeltipps und keine Haltezeit außer „HOME gehalten zeigt die Karte“.
+5. **Klang und Zeit:** acht Spuren mit unterscheidbaren Klängen, Schlagzeug auf T1, Loop mit Abspielposition, Aufnahme und Overdub, vier Hauptregler hörbar, Rückgängig und Wiederholen für Noten, Klangwahl und Regler.
+6. **Speichern** in `localStorage` mit drei Plätzen. Ohne verfügbaren Speicher im Arbeitsspeicher weiterlaufen und das anzeigen.
+7. **Bausteine nur als Tür:** W1–W5 sowie ENV, LFO, ARP und FX stellen die Einblenden-Frage. Nach SEL erscheint eine leere Seite mit Name und Symbol, HOME führt zurück. Ein Beispielprojekt zeigt Harmony als „wirkt mit“.
+8. **Zwei Vergleichsschalter** außerhalb des Geräts:
+   - Schlagzeug öffnet mit Spielen (Vorschlag) oder mit Steps (wie heute)
+   - Tasten leihen durch zweiten Druck (Vorschlag) oder solange SEL gehalten wird
+9. **Testprotokoll** zuschaltbar: jede Eingabe mit Zeit und Bildschirm, als Datei exportierbar. Nichts wird gesendet.
+
+### Teil B · Harmony, erst nach HeiaHs Okay zu Teil A
+
+10. Harmony nach Konzept Abschnitt 5 in eigener Datei `harmony.js`, angemeldet über dieselben Funktionen wie `module_t` in Abschnitt 8. Der Kern darf Harmony nicht beim Namen kennen. HeiaHs Beispiel gelingt in drei Griffen.
+
+## Nicht Teil des Auftrags
+
+- Firmware, Projektformat, Flash-Schätzungen je Element
+- Groove, Melody, Song und Live über die Tür hinaus
+- Echte Engines, MIDI, USB, Verbindung zum FM-1
+- Eigene Themes, Animationen ohne Aussage, Launcher
+- Erklärtexte auf dem Gerät, die eine unklare Bedienung retten sollen. Dann lieber Rückfrage
+
+## Akzeptanzkriterien
+
+Codex hakt ab und schreibt den Commit dahinter.
+
+- [ ] Öffnet offline per Doppelklick in Chrome und Safari, liegt auf GitHub (kein ChatGPT-Vorschaulink)
+- [ ] Von **jedem** erreichbaren Zustand führen höchstens drei HOME-Tipps zur Übersicht. Als Test über `kern.js` durchgespielt
+- [ ] Auf jeder Seite ohne geliehene Tasten spielt jede Spieltaste die gewählte Spur. Seitenwechsel ändert die Spur nie
+- [ ] Gehaltene Töne überleben den Seitenwechsel und enden beim Loslassen. Kein hängender Ton, auch bei jeder Reihenfolge des Loslassens und beim Verlassen des Browserfensters
+- [ ] Tastenlicht und Tastenstreifen stimmen in jedem Zustand überein (Test)
+- [ ] Pulsierende Spieltasten nur für Vorgemerktes. Reglerfarben nur bei K1–K4
+- [ ] Höchstens fünf Zeilen je SEL-Liste, höchstens ein Satz Text je Bildschirm
+- [ ] Ausblenden ändert den Ton des Beispielprojekts nicht
+- [ ] Neu laden nach SAVE stellt das Projekt vollständig wieder her
+- [ ] Bilder aller Bildschirme als PNG unter `docs/ux/baukasten/img/`
+
+## Testschritte
+
+**Automatisch**
+
+```sh
+node docs/ux/baukasten/test.js
+```
+
+**Bedientest · HeiaH, danach eine Person ohne SHROOM-Erfahrung**
+
+Nur diese Aufgaben vorlesen, nichts zeigen. Protokoll einschalten.
+
+1. Mach einen Ton.
+2. Such dir ein anderes Instrument und einen Klang, der dir gefällt.
+3. Nimm etwas auf, das sich wiederholt.
+4. Leg ein Schlagzeug darunter.
+5. Mach das erste Instrument dunkler.
+6. Sichere das Ganze und öffne es nach dem Neuladen wieder.
+
+**Bestanden:** alle sechs zusammen in höchstens zehn Minuten, ohne Hilfe, nirgends länger als 30 Sekunden ohne Fortschritt. Danach eine Frage: „Was tun die weißen Tasten gerade?“ Die Antwort muss auf Raster und Klang stimmen.
+
+Zeiten, Fehlgriffe und Hänger unter **Ergebnis** eintragen. Nicht bestanden heißt: den Kern ändern und wiederholen. Kein Baustein vorher.
+
+## Flash/RAM-Budget
+
+Entfällt, keine Firmware.
+
+## Rückfragen
+
+_R1 · Claude, 22.12.2026, **an HeiaH**:_ Der Prototyp probiert die neuen Griffe aus, obwohl sie frühere Entscheidungen ändern (Konzept, Ä1–Ä8). Einverstanden?
+_Antwort:_ …
+
+## Ergebnis
+
+## Abnahme
