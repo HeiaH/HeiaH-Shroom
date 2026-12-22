@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import sys
 root = Path(__file__).resolve().parent
 archive = root / 'SHROOM-Baukasten.zip'
-files = ('index.html', 'panel.css', 'doors.js', 'kern.js', 'display.js', 'audio.js', 'panel.js')
+files = ('index.html', 'panel.css', 'harmony.js', 'doors.js', 'kern.js', 'display.js', 'audio.js', 'panel.js')
 if '--check' not in sys.argv:
     with ZipFile(archive, 'w') as package:
         for name in files:

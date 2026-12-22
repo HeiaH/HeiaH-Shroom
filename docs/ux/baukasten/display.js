@@ -37,11 +37,15 @@ const LCD = (canvas,K) => {
   }
   function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h))}
   function box(x,y,w,h,c,f=bg){rect(x,y,w,h,c);rect(x+1,y+1,w-2,h-2,f)}
-  function text(str,x,y,c=ink,z=1,center=false){
-    str=String(str).toUpperCase()
+  const music={m:'00001a15151515',o:'0e110e00000000',b:'10101e11111e00',
+    a:'00000e010f110f',j:'0200060202120c',d:'01010f1111110f',i:'04000c0404040e'}
+  function text(str,x,y,c=ink,z=1,center=false,right=false,pitch=false){
+    str=String(str)
     if(center)x-=Math.floor((str.length*6-1)*z/2)
+    if(right)x-=(str.length*6-1)*z
     for(const l of str){
-      const bits=bitmaps[alphabet.indexOf(l)]||bitmaps[36]
+      const bits=(pitch&&music[l])||
+        bitmaps[alphabet.indexOf(l.toUpperCase())]||bitmaps[36]
       for(let j=0;j<7;j++){
         const row=parseInt(bits.slice(2*j,2*j+2),16)
         for(let i=0;i<5;i++)if(row&(16>>i))rect(x+i*z,y+j*z,z,z,c)
@@ -103,6 +107,9 @@ const LCD = (canvas,K) => {
           else if(on)text('SEL',204,y+6,bg)
         })
       }
+    }else if(d?.draw){
+      d.draw(s,{rect,box,text,icon,ink,dim,soft,dark,bg,
+        pitch:(label,x,y,c,z,center)=>text(label,x,y,c,z,center,false,true)})
     }else if(d){
       icon(d.icon,98,45,4)
       text(d.name,120,99,ink,2,true)
@@ -187,7 +194,7 @@ const LCD = (canvas,K) => {
     const led=k=>col[model.levels[K.keys.indexOf(k)]]
     for(let i=0;i<16;i++)rect(45+i*12,149,10,25,led('W'+(i+1)))
     K.gaps.forEach((n,j)=>box(45+n*12-5,148,9,16,bg,led('B'+(j+1))))
-    K.knobs(s).forEach(([label,v,lo,hi,base,type],i)=>{
+    K.knobs(s).forEach(([label,v,lo,hi,base,type,caption,isPitch],i)=>{
       const x=60*i,c=caps[i]
       rect(x+1,181,58,59,dark)
       text('K'+(i+1),x+6,186,c)
@@ -196,14 +203,20 @@ const LCD = (canvas,K) => {
       else if(label!=='-'){
         const f=(v-lo)/(hi-lo||1)
         if(type==='pick'){
-          const u=48/(hi-lo+1)
-          for(let k=lo;k<=hi;k++)rect(x+6+u*(k-lo),200,u-2,5,k===v?c:soft)
+          if(hi-lo>10){
+            rect(x+6,200,48,5,soft)
+            rect(x+6+43*f,200,5,5,c)
+          }else{
+            const u=48/(hi-lo+1)
+            for(let k=lo;k<=hi;k++)rect(x+6+u*(k-lo),200,u-2,5,k===v?c:soft)
+          }
         }else{
           const start=lo<0?24:0
           rect(x+6,200,48,4,soft)
           rect(x+6+Math.min(start,48*f),200,Math.max(1,Math.abs(48*f-start)),4,c)
         }
-        text(label==='Divide'?['1/8','1/16','1/32'][v]:v,x+30,209,ink,label==='Divide'?1:2,true)
+        const value=caption??(label==='Divide'?['1/8','1/16','1/32'][v]:v)
+        text(value,x+30,209,ink,label==='Divide'||String(value).length>4?1:2,true,false,isPitch)
       }
       text(label,x+30,228,c,1,true)
     })

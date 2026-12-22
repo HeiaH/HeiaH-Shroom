@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// SHROOM 011 A. No DOM, timer, sound, randomness or persistent I/O.
+// SHROOM 011. No DOM, timer, sound, randomness or persistent I/O.
 // step(state,event) returns a new state plus commands for the shell.
 const Kern = (() => {
   const copy = x => JSON.parse(JSON.stringify(x))
@@ -42,9 +42,9 @@ const Kern = (() => {
   }
   function initial(doors,data={}){
     const slots=copy(data.slots||[null,null,null]), current=data.current||0
-    return {doors,slots,current,visible:copy(data.visible||[]),user:copy(data.user||{}),
+    return {doors,slots,current,visible:copy(data.visible??doors.filter(d=>d.initial).map(d=>d.group)),user:copy(data.user||{}),
       p:copy(slots[current]||blank()),t:0,mem:roles.map(()=>0),page:0,door:null,
-      cursor:4,overlay:null,loan:false,home:0,pinned:false,sel:0,held:{},pressed:{},
+      cursor:4,overlay:null,part:null,loan:false,home:0,pinned:false,sel:0,held:{},pressed:{},
       play:false,rec:false,tick:-1,oct:0,bar:0,key:7,drum:0,master:70,
       undo:[],redo:[],take:false,clip:null,lastSave:false,msg:'',flash:'',dirty:false,
       pref:{drumSteps:false,selHold:false},ram:false}
@@ -55,7 +55,9 @@ const Kern = (() => {
   const name=s=>sounds[s.t][track(s).preset]||'My sound'
   const pageName=s=>s.home===2||s.pinned?'Home':s.overlay?s.overlay.title:
     s.door!==null?s.doors[s.door].name:pages[s.page]
-  const status=(s,id)=>s.visible.includes(id)?1:s.p.uses.includes(id)?2:0
+  const status=(s,id)=>s.visible.includes(id)?1:
+    s.p.uses.includes(id)||s.doors.some(d=>d.group===id&&d.in_use?.(s.p))?2:0
+  const active=s=>s.doors[s.door]
   const desk=s=>s.home===2||s.pinned
   const canLoan=s=>s.door!==null||[2,4,5].includes(s.page)
   function owner(s){
@@ -85,7 +87,7 @@ const Kern = (() => {
       }
       if(mode==='mute') return !w&&i<8?(s.p.tracks[i].mute?1:3):0
       if(mode==='slots') return w&&i<3?(i===s.current?3:s.slots[i]?2:1):0
-      if(mode==='door') return 0
+      if(mode==='door') return active(s).lights?.(s,id)??0
       const k=keys.indexOf(id)+(s.t?s.oct*12:0)
       return s.play&&!t.mute&&rows(s).some(n=>n.at===position(s,t)&&n.key===k)?3:1
     })
@@ -95,6 +97,7 @@ const Kern = (() => {
   const speed=s=>60000/s.p.tempo/4*(1+(s.tick%2===0?1:-1)*s.p.swing/100)
   function knobs(s){
     const t=track(s), fixed=(label,v)=>[label,v,0,100,0]
+    if(active(s)?.knobs)return active(s).knobs(s)
     if(s.door!==null||s.page===5) return Array.from({length:4},()=>['-',0,0,0,0])
     if(s.page===0) return entry.map((n,i)=>[['Beat','Bass','Melody',s.doors[1].name][i],i,0,3,i,'pick'])
     const k=Object.values(s.held).find(h=>h.kind==='steps'&&h.t===s.t&&h.at!=null)
@@ -109,7 +112,8 @@ const Kern = (() => {
   }
   function step(input,e){
     // A clock advances only the scalar tick. Avoid copying all slots and undo frames every sixteenth.
-    const s=e.type==='clock'?{...input}:copy(input), actions=[], id=e.id
+    // Keep callbacks outside the JSON copy. Only project data goes into SAVE.
+    const s=e.type==='clock'?{...input}:{...copy({...input,doors:undefined}),doors:input.doors}, actions=[], id=e.id
     const emit=(type,props={})=>actions.push({type,...props})
     const saveState=()=>emit('store',{data:copy({current:s.current,slots:s.slots,user:s.user,visible:s.visible})})
     const say=(msg,key='')=>{s.msg=msg;s.flash=key}
@@ -124,6 +128,25 @@ const Kern = (() => {
       s.redo=[]
       s.dirty=true
     }
+    // Modules use the same event, history, clock, mixer and project paths as
+    // the core. A scoped stop cannot cut a held key or a pattern note.
+    function bus(d=active(s)){
+      const group='part-'+d.id+'-'
+      return {
+        // Pairs of sixteenths cancel swing. An odd tick starts on the shorter step.
+        barLeft:(16-s.tick%16-(s.tick%2===1?s.p.swing/100:0))*15000/s.p.tempo,say,
+        hit:(voice,t,key,vel,duration)=>emit('hit',{id:group+voice,t,key,vel,duration}),
+        silence:()=>emit('silence',{group}),
+        release:()=>emit('release',{group}),
+        write:value=>edit(()=>{s.p.parts??={};s.p.parts[d.id]=copy(value)})
+      }
+    }
+    function leave(){
+      const d=active(s)
+      if(d?.leave)d.leave(s,bus(d))
+      s.part=null
+      s.door=null
+    }
     function history(redo){
       const from=redo?s.redo:s.undo,to=redo?s.undo:s.redo
       if(!from.length) return say('Empty')
@@ -132,6 +155,10 @@ const Kern = (() => {
       s.take=false
       s.bar=0
       s.dirty=JSON.stringify(s.p)!==JSON.stringify(s.slots[s.current]||blank())
+      for(const d of s.doors)if(d.id){
+        if(d===active(s))d.open(s,bus(d))
+        else bus(d).silence()
+      }
       emit('sync')
       say(redo?'Redo':'Undo',redo?'PLAY':'REC')
     }
@@ -144,8 +171,8 @@ const Kern = (() => {
     }
     function page(n,borrow=n===2&&!s.t&&s.pref.drumSteps){
       close()
+      leave()
       s.page=n
-      s.door=null
       // Only grid and sound belong to a track. Mixer and project are shared.
       if(n===2||n===3) s.mem[s.t]=n
       s.loan=borrow
@@ -164,11 +191,17 @@ const Kern = (() => {
       if(s.pinned){s.pinned=false;return}
       // Closing a slot menu must let a still-held SEL give back the keys.
       if(s.overlay){s.overlay=null;return}
-      if(s.door!==null){s.door=null;s.loan=false;s.sel=0;return}
+      if(s.door!==null){
+        const d=active(s)
+        if(d.discard?.(s,bus(d)))return
+        leave();s.loan=false;s.sel=0;return
+      }
       if(s.page!==1){page(1);return}
       s.pinned=true
     }
     const menu=(title,items,kind='list',extra={})=>{
+      // Never stack a question on top of a draft, module and core page.
+      if(s.part?.draft)return say('SEL TAKE / HOME')
       s.overlay={title,items,kind,i:0,...extra}
     }
     function openDoor(i){
@@ -176,9 +209,11 @@ const Kern = (() => {
       const same=s.door===i,loan=s.loan
       close()
       const d=s.doors[i]
+      if(!same)leave()
       if(!s.visible.includes(d.group))return menu('Add '+d.name+'?',['Add'],'ask',{target:i})
       s.door=i
       s.loan=same&&!s.pref.selHold&&!loan
+      if(!same)d.open?.(s,bus(d))
     }
     function section(n){
       const same=s.page===n&&s.door===null&&!s.overlay
@@ -241,6 +276,7 @@ const Kern = (() => {
     }
     function choose(){
       const o=s.overlay
+      if(!o&&active(s)?.take?.(s,bus()))return
       if(!o)return list()
       const item=o.items[o.i], t=track(s)
       s.overlay=null
@@ -273,7 +309,7 @@ const Kern = (() => {
       }
       switch(item){
         case 'Modules':return menu('Modules',[...s.doors.slice(0,5).map(d=>d.name),'Depth','Show all'],'parts')
-        case 'Hide':s.visible=s.visible.filter(i=>i!==s.doors[s.door].group);saveState();return back()
+        case 'Hide':s.visible=s.visible.filter(i=>i!==s.doors[s.door].group);saveState();leave();return close()
         case 'Example':case 'New project':
           if(s.dirty)return menu('Discard edits?',['Confirm'],'confirm',{slot:s.current,action:item})
           if(item==='Example')return load(s.current,true)
@@ -303,15 +339,19 @@ const Kern = (() => {
       if(k==='SELECT'){
         if(s.overlay)s.overlay.i=wrap(s.overlay.i+d,s.overlay.items.length)
         else if(!s.page)s.cursor=wrap(s.cursor+d,5)
+        else if(s.door!==null)list()
         else if(s.page===5)menu('Project',['Slot 1','Slot 2','Slot 3'],'slots',{i:wrap(s.current+d,3)})
         else if(s.page===2)s.bar=wrap(s.bar+d,Math.ceil(t.length/16))
-        else if(s.door!==null)list()
         else if(s.page===3&&!s.t)s.drum=wrap(s.drum+d,27)
         else if(s.page===1||s.page===4)pick(s.t+d,true)
         else list()
         return
       }
-      if(k==='ALGO')return pick(s.t+d,true)
+      if(k==='ALGO'){
+        const m=active(s)
+        if(!s.overlay&&m?.variant&&m.proposed(s))return m.variant(s,bus(),d)
+        return pick(s.t+d,true)
+      }
       if(k==='PRESETS'){
         if(!s.page)page(1)
         edit(()=>{
@@ -326,9 +366,10 @@ const Kern = (() => {
       }
       if(!/^K[1-4]$/.test(k))return
       if(!s.page){if(!reset)pick(entry[i]);return}
-      if(s.overlay||s.door!==null)return
+      if(s.overlay)return
       const [label,v,lo,hi,base]=knobs(s)[i], value=reset?base:clamp(v+d,lo,hi)
       if(label==='-')return
+      if(s.door!==null)return active(s).knob?.(s,bus(),i,value)
       edit(()=>{
         const h=Object.values(s.held).find(h=>h.kind==='steps'&&h.t===s.t&&h.at!=null)
         const n=h&&rows(s).find(n=>n.at===h.at&&n.key===h.key)
@@ -366,6 +407,7 @@ const Kern = (() => {
           emit('hit',{id:'loop-'+s.tick+'-'+i+'-'+j,t:i,key:n.key,vel:n.vel,duration:unit*n.len,delay:n.at===at?0:unit})
         })
       })
+      for(const d of s.doors)if(d.pulse)d.pulse(s,bus(d))
       emit('clock',{delay:speed(s)})
     }
     function transport(){
@@ -378,6 +420,10 @@ const Kern = (() => {
     function keydown(k){
       const kind=owner(s), w=k[0]==='W',i=+k.slice(1)-1
       const h=s.held[k]={kind,t:s.t}
+      if(kind==='door'){
+        h.door=s.door
+        return active(s).key?.(s,bus(),k,true)
+      }
       if(kind==='slots'&&w&&i<3)slot(i)
       if(kind==='mute'&&!w&&i<8)mute(i)
       if(kind==='steps'){
@@ -413,6 +459,7 @@ const Kern = (() => {
       const h=s.held[k]
       if(h){
         delete s.held[k]
+        if(h.kind==='door'&&h.door===s.door)active(s).key?.(s,bus(),k,false)
         emit('off',{id:k})
         if(h.remove&&h.t===s.t&&s.page===2&&s.door===null&&h.pattern===track(s).pattern){
           edit(()=>track(s).patterns[track(s).pattern]=rows(s).filter(n=>n.at!==h.at||n.key!==h.key))
@@ -431,7 +478,7 @@ const Kern = (() => {
       if(k==='SEL'&&s.sel){
         const unused=s.sel===1
         s.sel=0;s.loan=!s.loan
-        if(unused)list()
+        if(unused)choose()
       }
     }
     function shortcut(k){
@@ -498,6 +545,8 @@ const Kern = (() => {
       case 'prefs':s.pref[e.id]=!!e.value;s.loan=false;s.sel=0;break
       case 'ram':s.ram=true;break
       case 'blur':
+        for(const [k,h] of Object.entries(s.held))
+          if(h.kind==='door'&&h.door===s.door)active(s).key?.(s,bus(),k,false)
         s.home=s.sel=0;s.held={};s.pressed={};s.pinned=s.loan=s.play=s.rec=s.take=false
         s.tick=-1;emit('stop');break
     }

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Teil A umgesetzt · Bedienurteil und Safari offen · Teil B wartet |
+| **Status** | Kern vorläufig freigegeben · Teil B im Browser umgesetzt · Review und Bedientest offen |
 | **Von** | Claude, 2026-12-22, HeiaH hat das Konzept und den Prototyp beauftragt |
 | **Umsetzung** | Codex · Review: Claude · Bedienurteil: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) |
@@ -43,7 +43,7 @@ HeiaH und eine Person ohne SHROOM-Erfahrung können im Browser am nachgebildeten
    - Tasten leihen durch zweiten Druck (Vorschlag) oder solange SEL gehalten wird
 9. **Testprotokoll** zuschaltbar: jede Eingabe mit Zeit und Bildschirm, als Datei exportierbar. Nichts wird gesendet.
 
-### Teil B · Harmony, erst nach HeiaHs Okay zu Teil A
+### Teil B · Harmony
 
 10. Harmony nach Konzept Abschnitt 5 in eigener Datei `harmony.js`, angemeldet über dieselben Funktionen wie `module_t` in Abschnitt 8. Der Kern darf Harmony nicht beim Namen kennen. HeiaHs Beispiel gelingt in drei Griffen.
 
@@ -91,7 +91,7 @@ Nur diese Aufgaben vorlesen, nichts zeigen. Protokoll einschalten.
 
 **Bestanden:** alle sechs zusammen in höchstens zehn Minuten, ohne Hilfe, nirgends länger als 30 Sekunden ohne Fortschritt. Danach eine Frage: „Was tun die weißen Tasten gerade?“ Die Antwort muss auf Raster und Klang stimmen.
 
-Zeiten, Fehlgriffe und Hänger unter **Ergebnis** eintragen. Nicht bestanden heißt: den Kern ändern und wiederholen. Kein Baustein vorher.
+Zeiten, Fehlgriffe und Hänger unter **Ergebnis** eintragen. Nicht bestanden heißt: den Kern ändern und wiederholen. Für Harmony hat HeiaH den Kern inzwischen vorläufig freigegeben. Der Bedientest bleibt offen.
 
 ## Flash/RAM-Budget
 
@@ -103,6 +103,17 @@ _R1 · Claude, 22.12.2026, **an HeiaH**:_ Der Prototyp probiert die neuen Griffe
 _Antwort · HeiaH, 22.12.2026:_ Alle neuen Griffe testen. Endgültig entscheidet HeiaH nach dem Ausprobieren.
 
 ## Ergebnis
+
+### Harmony im Browser
+
+HeiaH hat den Kern vorläufig freigegeben. Standard hat Vorrang, die m-card ist zurückgestellt. Der Prototyp baut auf `598bee7` auf. Firmware, Installer und die übrigen Bausteine bleiben unverändert.
+
+- [Drei Griffe mit Displaybildern](../ux/baukasten/README.md#harmony-in-drei-griffen) ab T3 Sound. HOME + W2 spielt den Akkord, K4 schaltet den T2-Grundton dazu, HOME führt direkt zum identischen Filter zurück. Die 27 Tasten spielen weiter die gewählte Spur. Bei gespeicherter Ausblendung fragt der erste Einstieg einmal nach SEL.
+- Für die Probe ist Harmony auf einem frischen Gerät sichtbar. K4 allein ändert den Hörvergleich. SEL übernimmt die Folge samt Bass für den einen dargestellten Songteil. Änderungen an Tonart, Folge, Farbe oder Plätzen sind ein Entwurf, den HOME vor dem Verlassen verwirft. Die drei Griffe schreiben nichts ins Projekt.
+- [Modul](../ux/baukasten/harmony.js) mit Registrierung in [doors.js](../ux/baukasten/doors.js) nach Abschnitt 8. Eigene Stimmen für das Vorhören, gemeinsame Instrumente, Mixer und Transport. Die Folgen belegen keinen Patternplatz. SAVE speichert nur Übernommenes. Ausblenden lässt die Wiedergabe bestehen.
+- [Prüflauf](../ux/baukasten/tests.log) mit 22 Gruppen, 1.736 allgemeinen und 280 zusätzlichen Navigationsfällen, 64 Kombinationen von Stufe und Zielplatz, Wiedergabe, Abbruch, Undo/Redo, SAVE und Neuladen. Das entpackte ZIP lief offline unter Chromium und WebKit auf Linux. Geprüft wurden auch der Bass im Audiospektrum, die Pixel bei der Rückkehr und zwei gleichzeitige Kontakte in Chromium. Das Bedienurteil und Safari auf echter Hardware bleiben offen.
+
+### Teil A · Ursprünglicher Stand
 
 [Prototyp und Bedienfeld](../ux/baukasten/) · [ZIP für den Offline-Test](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/shroom-next/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Testlauf](../ux/baukasten/tests.log) · [Displaybilder](../ux/baukasten/img/)
 
@@ -164,4 +175,4 @@ Dazu „Kopieren“ im Protokoll, weil die gehostete Seite keinen Export erlaubt
 | HeiaH | offen | offen | offen |
 | Person ohne SHROOM-Erfahrung | offen | offen | offen |
 
-Die Ergebnisse aus Chrome und Safari auf den Zielgeräten bitte ergänzen. Erst danach die strittigen Griffe bewerten. Teil B benötigt HeiaHs separates Okay.
+Die Ergebnisse aus Chrome und Safari auf den Zielgeräten bitte ergänzen. Erst danach die strittigen Griffe bewerten. HeiaHs vorläufiges Okay gilt für Teil B im Browser.

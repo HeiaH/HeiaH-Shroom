@@ -21,7 +21,7 @@
     const levels={HOME:1,SEQ:1,EDIT:1,GLO:1,SEL:1,SAVE:s.dirty?3:0,PLAY:3,REC:s.rec?3:1,'OCT-':1,'OCT+':1}
     for(const d of Doors.slice(5))levels[d.button]=[0,1,2][K.status(s,d.group)]
     if(K.desk(s))levels.HOME=3
-    else if(s.overlay)levels.SEL=3
+    else if(s.overlay||Doors[s.door]?.proposed?.(s))levels.SEL=3
     else if(s.door!==null)levels[Doors[s.door].button]=3
     else if(s.page>1)levels[['','','SEQ','EDIT','GLO','SAVE'][s.page]]=3
     K.keys.forEach((k,i)=>levels[k]=model.levels[i])
@@ -51,6 +51,8 @@
     requestAnimationFrame(pulse)
   }
   function input(e){
+    // A distinct button press ends a start-knob gesture, even in a very quick shortcut.
+    if(e.type==='down')picked.id=null
     const before=K.pageName(s)
     const out=K.step(s,e)
     s=out.state

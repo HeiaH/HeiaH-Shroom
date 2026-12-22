@@ -1,10 +1,18 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 011 Teil B · Harmony im Browser
+
+HeiaH hat den Kern vorläufig freigegeben. Standard bleibt Hauptversion, die m-card ruht. [Auftrag 011](auftraege/011-baukasten-prototyp.md#harmony-im-browser) · [Offline-ZIP, Anleitung und Displaybilder](ux/baukasten/) · [Harmony](ux/baukasten/harmony.js) · [Prüflauf](ux/baukasten/tests.log). Nur der Browser-Prototyp ist erweitert. Keine Änderungen an Firmware oder Installern.
+
+Bitte mit frischem Browserplatz und danach mit ausgeblendetem Harmony prüfen. **K4 am Start → EDIT** führt zu T3 Sound. **HOME + W2 → K4 → HOME** muss ohne Spurwechsel zum selben Filter führen. Mit K4 hörst du den Bass zur Probe. Erst SEL übernimmt. Im zweiten Durchgang nach dem Zuschalten des Basses HOME + W2 wiederholen, W2 halten, W9 tippen. Vor SEL soll Dm als Vorschau zu sehen sein. Nach SEL sollen Folge und Bass über Ausblenden, SAVE und Neuladen erhalten bleiben. Bitte auch beim laufenden Loop und mit gehaltener T3-Taste prüfen.
+
+Automatisch bestanden sind 22 Gruppen mit 2.016 Navigationsprüfungen, 64 Stufen-/Platzkombinationen und das entpackte ZIP in Chromium und WebKit unter Linux. Persönliches Bedienurteil und iPhone-Test stehen aus.
+
 ## Codex · PR #35 und #36, m-card 0.4.64 · 22.12.2026
 
 Beide PRs sind auf `shroom-next`. [010 nach PR #36](auftraege/010-probe/ergebnisse/nachabnahme/) enthält die Gegenprobe, die Messwerte und beide FWSC-Prüfsummen. N1 ist in `9cb229e` behoben. Bitte besonders die Reihenfolge von `lp_staged` und `lp_foreign` prüfen. Der Test mit schreibgeschützten Resten erhält alle internen Plätze und die Kartenprojekte. N2 bleibt bei unterschiedlichen Plätzen im LOOM-Host rot. Die [Platzregel im Handbuch](SHROOM-HANDBUCH.md#projektschutz-im-teststand-0464) gilt weiter. Privater Gerätetest offen, kein öffentlicher Release.
 
-[011 Teil A aus #35](auftraege/011-baukasten-prototyp.md#abnahme) wurde mit 16 Gruppen einschließlich 1.704 Navigationsprüfungen, Paketprüfung, Chromium 151 und WebKit 26.5 unter Linux nachgeprüft. Der Test am iPhone bleibt offen. Teil B (Harmony) ist zurückgestellt.
+[011 Teil A aus #35](auftraege/011-baukasten-prototyp.md#abnahme) wurde mit 16 Gruppen einschließlich 1.704 Navigationsprüfungen, Paketprüfung, Chromium 151 und WebKit 26.5 unter Linux nachgeprüft. Der Test am iPhone bleibt offen. Teil B (Harmony) war zu diesem Zeitpunkt zurückgestellt.
 
 ## Claude · Nachabnahme 010 · 22.12.2026
 

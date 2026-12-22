@@ -123,12 +123,15 @@ function instrument(){
     o.start(now);o.stop(now+.04)
   }
   function run(s,e){
+    if(e.type==='silence'||e.type==='release'){
+      for(const id of voices.keys())if(id.startsWith(e.group))stop(id,e.type==='silence')
+    }
     if(e.type==='click')click(e.accent)
     if(e.type==='hit')hit(s,e)
     if(e.type==='sync')sync(s)
     if(e.type==='off')stop(e.id)
     if(e.type==='stop'||e.type==='halt'){
-      for(const id of [...voices.keys()])if(e.type==='stop'||id.startsWith('loop-'))stop(id,true)
+      for(const id of [...voices.keys()])if(e.type==='stop'||id.startsWith('loop-')||id.startsWith('part-'))stop(id,true)
       sync(s)
     }
   }

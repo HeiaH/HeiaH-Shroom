@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
-// These are descriptors, not composition engines. A shared visibility bit
-// exposes the four depth pages together. The example contains rendered notes.
+// Immutable module registry, shared by the pure reducer and the panel.
+// Unimplemented entries remain doors without musical behaviour.
 const Doors = [
-  ['Groove','beat','W1',0], ['Harmony','chord','W2',1], ['Melody','lead','W3',2],
-  ['Song','song','W4',3], ['Live','live','W5',4], ['Envelope','env','ENV',5],
-  ['LFO','lfo','LFO',5], ['Arpeggio','arp','ARP',5], ['Effects','fx','FX',5]
-].map(([name,icon,button,group])=>({name,icon,button,group}))
+  {name:'Groove',icon:'beat',button:'W1',group:0},
+  typeof module!=='undefined'?require('./harmony.js'):Harmony,
+  {name:'Melody',icon:'lead',button:'W3',group:2},
+  {name:'Song',icon:'song',button:'W4',group:3},
+  {name:'Live',icon:'live',button:'W5',group:4},
+  ...[['Envelope','env','ENV'],['LFO','lfo','LFO'],['Arpeggio','arp','ARP'],['Effects','fx','FX']]
+    .map(([name,icon,button])=>({name,icon,button,group:5}))
+].map(d=>Object.freeze(d))
+Object.freeze(Doors)
 if (typeof module !== 'undefined') module.exports=Doors

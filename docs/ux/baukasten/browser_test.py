@@ -12,6 +12,24 @@ def run(browser, name, pictures):
     p.on('request',lambda r: errors.append(r.url) if not r.url.startswith('file:') else None)
     if name=='chromium':
         ctx.set_offline(True)
+    # Passive test tap on the real browser synth, before its master output.
+    p.add_init_script("""(() => {
+      window.pitches=[]
+      const start=OscillatorNode.prototype.start, link=AudioNode.prototype.connect
+      OscillatorNode.prototype.start=function(...args){
+        window.pitches.push(Math.round(this.frequency.value))
+        return start.apply(this,args)
+      }
+      AudioNode.prototype.connect=function(node,...args){
+        if(node===this.context.destination && !window.probe){
+          window.probe=this.context.createAnalyser()
+          probe.fftSize=8192
+          probe.smoothingTimeConstant=0
+          link.call(this,window.probe)
+        }
+        return link.call(this,node,...args)
+      }
+    })()""")
     p.goto((here/'index.html').as_uri())
     p.set_default_timeout(5000)
     def item(k): return p.locator('[data-id="'+k+'"]')
@@ -70,6 +88,8 @@ def run(browser, name, pictures):
         assert any(n['at']==5 and n['key']==4 and n['len']==2 for n in lead),lead
         assert tracks[4]['tone'][0]==74 and tracks[4]['preset']==1
     else: assert 'RAM' in p.locator('#memory').inner_text()
+    # Explicitly hide the initially visible module before checking re-entry.
+    key('SEL');key('SEL');key('SELECT');key('SEL')
     key('EDIT');chord('W2');check('Add Harmony');shot('11-question');key('SEL');shot('12-door')
     key('HOME');check('Sound');key('HOME');check('Overview')
     for i,k in enumerate(['W1','W3','W4','W5','ENV','LFO','ARP','FX']):
@@ -86,6 +106,50 @@ def run(browser, name, pictures):
     p.keyboard.down('w');p.evaluate("window.dispatchEvent(new Event('blur'))")
     assert item('B1').get_attribute('aria-pressed')=='false'
     p.keyboard.up('w')
+    # Real panel events, unmuted T2/T3. Shortcuts preserve the sound page,
+    # a held T3 note and every pixel of the filter on return.
+    chord('B3');key('EDIT');key('K1')
+    check('T3 Sound / play')
+    def lcd():return p.locator('canvas').evaluate('c=>c.toDataURL()')
+    def soundcheck(roots):
+        pitches=p.evaluate('window.pitches.splice(0)')
+        assert pitches[::2]==roots,(roots,pitches)
+        p.wait_for_function("""() => {
+            const buf=new Float32Array(probe.fftSize)
+            probe.getFloatTimeDomainData(buf)
+            return buf.some(x=>Math.abs(x)>0.001)
+        }""")
+    key('HOME');key('SEL');key('SEL');key('SELECT');key('SEL') # unhide
+    key('EDIT')
+    p.keyboard.down('f')
+    before=lcd()
+    p.evaluate('window.pitches.length=0')
+    chord('W2');check('T3 Harmony / play')
+    soundcheck([262,330,392]);shot('16-chord')
+    key('K4');soundcheck([262,330,392,65]);shot('17-bass')
+    key('HOME');check('T3 Sound / play')
+    assert lcd()==before
+    p.keyboard.up('f');shot('18-filter')
+    chord('W2');key('K4');chord('W2');check('Harmony / door')
+    p.evaluate('window.pitches.length=0')
+    key('W2',True)
+    soundcheck([294,349,440,73]);shot('19-degree')
+    key('W9');key('W2',True);shot('20-placed')
+    key('SEL');p.wait_for_timeout(920);shot('21-part')
+    key('HOME');key('SAVE')
+    if persistent:
+        def part():
+            return p.evaluate("""() => {
+              const s=JSON.parse(localStorage.getItem('shroom.011.core.v1'))
+              return s.slots[s.current].parts?.harmony
+            }""")
+        assert part()['slots']==[2,5,6,4] and part()['bass']==1
+        p.reload();key('K4');key('EDIT');chord('W2');check('T3 Harmony / play')
+        assert part()['slots'][0]==2
+        key('K2');key('K3');shot('22-proposal')
+        key('HOME');check('T3 Harmony');key('HOME');check('Sound');key('SAVE')
+        assert part()['slots']==[2,5,6,4] and part()['color']==0
+    print(name,'T3 chord and T2 bass frequencies and audio signal, filter pixels, degree to bar, SEL and HOME OK',flush=True)
     if name=='chromium':
         session=ctx.new_cdp_session(p)
         def finger(k,i):
@@ -93,6 +157,11 @@ def run(browser, name, pictures):
             return dict(x=box['x']+box['width']/2,y=box['y']+box['height']*.8,id=i)
         def touch(event,points):
             session.send('Input.dispatchTouchEvent',dict(type='touch'+event,touchPoints=points))
+        chord('W2');chord('W2');check('T3 Harmony / door')
+        first=finger('W5',1);second=finger('W11',2)
+        touch('Start',[first]);touch('Start',[first,second]);touch('End',[])
+        key('SEL');key('HOME');key('SAVE')
+        if persistent:assert part()['slots']==[2,5,5,4]
         first=finger('HOME',1);second=finger('B6',2)
         touch('Start',[first]);touch('Start',[first,second]);touch('End',[])
         p.wait_for_timeout(150);check('T6')
@@ -163,6 +232,23 @@ def run(browser, name, pictures):
     for w in [360,390,760,820,1280]:
         p.set_viewport_size(dict(width=w,height=850))
         assert p.evaluate('document.body.scrollWidth <= innerWidth'),w
+    # Fresh start, rapid computer keyboard route. Verify actual energy at
+    # C2 in the output, not just oscillator creation while another key sounds.
+    p.reload()
+    p.keyboard.press('4');p.keyboard.press('t')
+    check('T3 Sound / play')
+    clean=lcd()
+    p.keyboard.press('Space+s');check('T3 Harmony / play')
+    p.keyboard.press('4')
+    p.wait_for_function("""() => {
+        const bins=new Float32Array(probe.frequencyBinCount)
+        probe.getFloatFrequencyData(bins)
+        const i=Math.round(65.406*probe.fftSize/probe.context.sampleRate)
+        return bins[i]>-54 && bins[i]>bins[i+4]+10
+    }""")
+    p.keyboard.press('Space');check('T3 Sound / play')
+    assert lcd()==clean
+    print(name,'fresh K4, EDIT, Space+S, 4, Space / C2 in output spectrum and identical filter OK',flush=True)
     assert not errors,errors
     print(name,browser.version,'localStorage' if persistent else 'RAM', 'file:// panel, LCD, audio context, recording, slots, shortcuts, SEL release, reload log, reset, RAM fallback, no network requests OK',flush=True)
     ctx.close()

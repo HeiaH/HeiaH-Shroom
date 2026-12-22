@@ -2,9 +2,38 @@
 
 [**Browser-Prototyp als ZIP herunterladen**](https://github.com/HeiaH/HeiaH-Shroom/raw/refs/heads/shroom-next/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Konzept](KONZEPT.md) · [Auftrag 011](../../auftraege/011-baukasten-prototyp.md) · [Alle Displaybilder](img/)
 
-Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die sieben Dateien bleiben im selben Ordner. Der Browser erzeugt die Klänge lokal. Das Gerät bleibt unberührt. Es gibt keine USB-, MIDI- oder Netzwerkverbindung.
+Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die acht Dateien bleiben im selben Ordner. Der Browser erzeugt die Klänge lokal. Das Gerät bleibt unberührt. Es gibt keine USB-, MIDI- oder Netzwerkverbindung.
 
-![Bedienfeld des spielbaren Browser-Kerns](img/panel.jpg)
+![Bedienfeld des spielbaren Baukastens](img/panel.jpg)
+
+## Harmony in drei Griffen
+
+Am Start **K4** für T3 wählen, dann **EDIT**. Du bist jetzt auf **Sound**. Dreh K1 auf eine Helligkeit, die du gut wiedererkennst. Für einen frischen Browser ist Harmony eingeblendet. Falls du die Seite früher ausgeblendet hast, bestätige beim ersten Öffnen einmal „Add Harmony?“ mit SEL.
+
+| 1 · HOME + W2 | 2 · K4 nach rechts | 3 · HOME |
+|---|---|---|
+| ![Vorschau der Folge mit C auf T3](img/16-chord.png) | ![Bass auf T2 zum C auf T3](img/17-bass.png) | ![Zurück auf T3 im Klangfilter](img/18-filter.png) |
+| Der erste Akkord klingt auf T3. Die Klaviatur bleibt spielbar. | Bei **Bass T2** hörst du den Grundton zusätzlich im Bass. | Du bist am selben Filter. Eine gehaltene Spieltaste klingt weiter. |
+
+Auf der Computertastatur ab Sound **Leertaste + S** gemeinsam drücken und loslassen, **4** drücken, **Leertaste** antippen. Der Griff funktioniert auch bei laufendem PLAY. Im Stopp hörst du einen Akkord, mit PLAY läuft die Folge.
+
+**Zum Behalten** drück vor der Rückkehr zusätzlich **SEL**. Nur so übernimmst du die Folge samt Bass für den aktuellen Teil. Ohne SEL endet die Bassprobe beim Zurückgehen. Bereits übernommene Musik spielt weiter. **SAVE** sichert den Projektplatz im Browser.
+
+### Eine eigene Folge bauen
+
+Öffne Harmony mit **HOME + W2**. Wiederhole den Griff, um der Seite die Tasten zu leihen. Der Tastenstreifen wechselt von der Spielspur zum Akkordsymbol. Ein dritter Griff gibt die Klaviatur zurück.
+
+| Stufe hören | Platz wählen | Übernehmen |
+|---|---|---|
+| ![W2 Dm in C-Dur](img/19-degree.png) | ![Dm im ersten Takt als Vorschlag](img/20-placed.png) | ![Gefüllte Plätze nach SEL](img/21-part.png) |
+| Halte W2 für Dm in C-Dur. | Tippe dabei W9 und lass beide Tasten los. Dm liegt im Vorschlag auf Platz 1. | SEL füllt die Felder. HOME + REC macht die Übernahme rückgängig, HOME + PLAY wiederholt sie. |
+
+- **W1–W8** spielen die sieben Stufen und die Tonika eine Oktave höher. **W9–W16** stehen für die acht festen Taktplätze. Jede Spalte dauert einen Takt. Lücken sind Pausen. Im Stopp spielt ein Druck auf einen belegten Platz dessen Akkord vor.
+- **K1 Key** wählt Dur oder natürliches Moll in zwölf Tonarten. **K2 Phrase** wechselt zwischen fünf Ausgangsfolgen. **K3 Color** wählt Dreiklang, Septakkord, eine zusätzliche leitereigene None oder offene Lage. **K4 Bass** schaltet die Begleitung auf T2 ein oder aus. [Beispiel mit Dm7](img/22-proposal.png).
+- Bei **PREVIEW** blättert ALGO durch Vorschläge. Nach einer Änderung an K1–K3 oder einem gesetzten Akkord verwirft der erste HOME-Tipp den Entwurf. Der zweite kehrt zur Ausgangsseite zurück. K4 allein ist zum unmittelbaren Mithören gedacht.
+- Ein Browserprojekt enthält hier genau einen Songteil. Die Folge läuft gemeinsam mit vorhandenen Pattern. T3 und T2 nutzen ihre gewählten Klänge und Mixerwerte. Die Noten in beiden Pattern bleiben erhalten. Ausgeblendete, übernommene Folgen klingen weiter.
+
+## Bedientest
 
 **Für den ersten Versuch** kannst du oben unter „Protokoll“ die Aufzeichnung einschalten. Ein Punkt am Knopf zeigt die laufende Aufzeichnung an. Sie bleibt im selben Tab beim Neuladen erhalten. So kannst du den Versuch bis nach SAVE und dem erneuten Öffnen verfolgen. „Kopieren“ legt sie in die Zwischenablage, praktisch am Telefon. „Export .json“ liefert Zeit, Eingabe, Bildschirm vorher und nachher, Spur und Tastenbelegung. Der Eintrag `reload` markiert den Neustart. Nichts wird gesendet.
 
@@ -33,7 +62,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 | Einblenden | Vorschau | Wirkt mit |
 |---|---|---|
 | ![Frage](img/11-question.png) | ![Einstieg](img/12-door.png) | ![Mitwirkung](img/15-example.png) |
-| HOME + W1–W5 oder eine dunkle Sektionstaste. SEL nimmt an. | Die Bausteine haben je eine leere Zielseite. HOME führt zurück. | Übersicht → SEL → Example. Ein ausgeblendetes Harmony erscheint als Umriss und W2 leuchtet mittel. |
+| HOME + W1–W5 oder eine dunkle Sektionstaste. SEL nimmt an. | Harmony ist spielbar. Die anderen Bausteine zeigen nur den Einstieg. HOME führt zurück. | Übersicht → SEL → Example. Ein ausgeblendetes Harmony erscheint als Umriss und W2 leuchtet mittel. |
 
 - Mausrad oder Regler ziehen. Ein Klick dreht einen Schritt, mit Umschalt in die Gegenrichtung. Rechtsklick oder Umschalt-Klick hält eine Taste fest. Ein weiterer Klick löst sie. Auf einem Touchscreen gehen mehrere Finger. Die Computertastatur steht unten unter „Tastatur“.
 - REC wartet im Stopp auf den ersten gespielten Ton. Während der Aufnahme läuft ein Klick mit. Während der Wiedergabe nimmt REC sofort auf. Erneut REC beendet die Aufnahme. PLAY startet oder stoppt den Loop.
@@ -45,7 +74,7 @@ Entpacke das ZIP vollständig und öffne `index.html` per Doppelklick. Die siebe
 
 ## Für die Prüfung
 
-[Zustandsmaschine](kern.js) · [Bausteinnamen und Tasten](doors.js) · [Display](display.js) · [Bedienfeld](panel.js) · [Browserklänge](audio.js) · [Testlauf](tests.log)
+[Harmony](harmony.js) · [Zustandsmaschine](kern.js) · [Bausteinnamen und Tasten](doors.js) · [Display](display.js) · [Bedienfeld](panel.js) · [Browserklänge](audio.js) · [Testlauf](tests.log)
 
 `kern.js` verarbeitet eine Eingabe mit `Kern.step(state, event)`. Die Rückgabe enthält einen neuen Zustand und Aktionen für die Browserumgebung. Die Anzeige und die 27 Tasten verwenden dasselbe Ergebnis von `Kern.lights`. Die Displaybilder stammen vom 240 × 240 großen Canvas. Sie zeigen den Prototyp, keine Firmware.
 
@@ -58,6 +87,6 @@ python3 package.py --page /tmp/baukasten.html   # eine Datei, fürs Telefon
 python3 browser_test.py --webkit
 ```
 
-`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 1.704 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
+`python3 package.py` erzeugt das kleine Offline-Paket neu. `python3 browser_test.py --pictures --webkit` aktualisiert die Bilder. Die 2.016 Navigationsprüfungen kombinieren Ausgangsseiten, Bausteine, Listen, Rückfragen und Vergleichsschalter. Numerische Klangwerte zählen nicht als eigene Navigationsebene. Die Browserprüfung kontrolliert unter anderem die Pixel der Tastenleiste gegen die Lichtstufen. Beide Browser prüfen den Neustart im selben Tab, den Wechsel zurück von geliehenen Tasten und den Fall, dass der Browser beide Speicher sperrt. Chromium prüft zusätzlich zwei gleichzeitige Kontakte und den Inhalt des JSON-Exports. Der WebKit-Lauf unter Linux ersetzt keinen Geräteversuch mit Safari.
 
-Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist zurückgestellt.
+HeiaH hat den Kern vorläufig freigegeben. Die acht Änderungen Ä1–Ä8 bleiben Vorschläge. Der [Bedientest](../../auftraege/011-baukasten-prototyp.md#testschritte) mit HeiaH und einer Person ohne SHROOM-Erfahrung ist offen. Teil B ist bereit für Claudes Prüfung. Die integrierte Klangvorschau nutzt Browser-Oszillatoren. Das Projektformat des FM-1 bleibt unverändert.

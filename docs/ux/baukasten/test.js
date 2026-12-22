@@ -2,7 +2,8 @@
 'use strict'
 const assert=require('node:assert/strict')
 const K=require('./kern.js'),D=require('./doors.js')
-const init=()=>K.initial(D)
+// Part A also needs to keep working on devices with every module hidden.
+const init=()=>K.initial(D,{visible:[]})
 const down=id=>({type:'down',id}),up=id=>({type:'up',id})
 const turn=(id,delta=1)=>({type:'turn',id,delta})
 const home=(id,reverse=false)=>[down('HOME'),down(id),...reverse?[up('HOME'),up(id)]:[up(id),up('HOME')]]
@@ -36,7 +37,7 @@ test('Ä1 HOME dismisses one layer. Direct module changes retain the core page',
   eq(run(s,'HOME','B7').t,6)
   eq(run(s,down('HOME'),{type:'hold'},up('HOME')).pinned,false)
 })
-test('Ä2 W1..5 and four dark buttons open only doors. Cancel, add, hide and show all',()=>{
+test('Ä2 W1..5 and four dark buttons. Cancel, add, hide and show all',()=>{
   for(const [i,d] of D.entries()){
     const combo=i<5?home(d.button):d.button
     let s=start('SEQ',combo)
@@ -44,8 +45,9 @@ test('Ä2 W1..5 and four dark buttons open only doors. Cancel, add, hide and sho
     s=run(s,'SEL');eq(s.door,i);eq(K.status(s,d.group),1)
     eq(run(s,combo).loan,true)
     eq(run(s,combo,combo).loan,false)
-    eq(run(s,'SEL','SEL').door,null)
-    eq(run(s,'SEL','SEL').visible,[])
+    const hide=d.take?[turn('SELECT'),'SEL']:['SEL','SEL']
+    eq(run(s,hide).door,null)
+    eq(run(s,hide).visible,[])
     eq(run(s,'HOME').page,2)
   }
   eq(start('SEL','SEL','SEL',turn('SELECT',-1),'SEL').visible,[0,1,2,3,4,5])
@@ -239,8 +241,14 @@ test('HOME bound for reachable navigation classes including questions and loans'
         verify(ask)
         const s=path.length?run(ask,'SEL'):base
         verify(s);verify(run(s,path))
-        const l=run(s,'SEL')
+        let l=run(s,'SEL')
         verify(l)
+        if(!l.overlay&&s.door!==null&&D[s.door].take){
+          // A first SEL takes a proposal. A second one reaches the module menu.
+          l=run(l,'SEL')
+          assert(l.overlay)
+          verify(l)
+        }
         if(l.overlay)for(let i=0;i<l.overlay.items.length;i++)verify(run(l,turn('SELECT',i),'SEL'))
       }
     }
@@ -273,5 +281,157 @@ test('a knob browses tracks without leaving overview, grid or sound. Shared page
   eq(run(s,home('B3')).page,3)
   s=run(s,home('B3'),'SAVE','SAVE',home('B2'),home('B3'));eq([s.t,s.page],[2,3])
   eq(start('SEQ',turn('ALGO')).page,2)
+})
+// Part B. Exercise the same physical events as the panel, including key-up.
+const fresh=(...events)=>run(K.initial(D),...events)
+const filter=()=>fresh(turn('K4'),'EDIT',turn('K1',-13))
+const enter=()=>run(filter(),home('W2'))
+const borrowed=()=>run(enter(),home('W2'))
+const hits=out=>out.actions.filter(a=>a.type==='hit').map(a=>[a.t,a.key])
+const led=(s,k)=>levels(s)[K.keys.indexOf(k)]
+const playBars=(s,n)=>{
+  const chords=[]
+  for(let i=0;i<n*16;i++){
+    const o=K.step(s,i?clock:down('PLAY'))
+    if(i%16===0)chords.push(hits(o))
+    s=o.state
+  }
+  return chords
+}
+test('Harmony: T3 filter, HOME + W2, K4 adds T2, HOME once. Held T3, idle and playing',()=>{
+  for(const playing of [false,true])for(const reverse of [false,true]){
+    const f=run(filter(),playing?['PLAY']:[],down('B5'))
+    const fg=K.knobs(f)
+    const open=K.step(run(f,down('HOME')),down('W2'))
+    eq(hits(open),[[2,7],[2,11],[2,14]]) // C4 E4 G4
+    const a=run(open.state,reverse?[up('HOME'),up('W2')]:[up('W2'),up('HOME')])
+    eq([K.pageName(a),K.owner(a),a.t],['Harmony','play',2])
+    const b=K.step(a,turn('K4'))
+    eq(hits(b),[[2,7],[2,11],[2,14],[1,-5]]) // and C2
+    eq(hits(K.step(b.state,down('W1'))),[[2,0]])
+    const back=run(b.state,'HOME')
+    eq([back.t,K.pageName(back),K.owner(back),back.play],[2,'Sound','play',playing])
+    eq(K.knobs(back),fg);eq(back.p,f.p);eq(back.undo,f.undo);eq(back.redo,f.redo)
+    eq(back.held,f.held);eq(K.step(back,up('B5')).actions,[{type:'off',id:'B5'}])
+  }
+})
+test('Harmony: audition eight degrees, then hold any degree and place it in any of eight bars',()=>{
+  const keys=borrowed()
+  eq(K.owner(keys),'door')
+  eq([led(keys,'W1'),led(keys,'W9'),led(keys,'W10'),led(keys,'W16'),led(keys,'B1')],[3,3,2,1,0])
+  for(const id of K.keys.filter(k=>k[0]==='B'))eq(hits(K.step(keys,down(id))),[])
+  for(let n=1;n<=8;n++){
+    const k='W'+n
+    const held=K.step(keys,down(k))
+    eq(hits(held).map(a=>a[1]),[[7,11,14],[9,12,16],[11,14,18],[12,16,19],[14,18,21],
+      [16,19,23],[18,21,24],[19,23,26]][n-1])
+    eq(led(held.state,k),3)
+    const release=K.step(held.state,up(k))
+    assert(release.actions.some(a=>a.type==='release'))
+    eq(release.state.part.draft,null);eq(release.state.p,keys.p)
+    for(let i=0;i<8;i++){
+      const slot='W'+(i+9)
+      const draft=run(held.state,down(slot),i%2?[up(k),up(slot)]:[up(slot),up(k)])
+      eq(draft.part.draft.slots[i],n);eq(draft.p,keys.p);eq(draft.undo,keys.undo)
+      eq(draft.held,{})
+      const applied=run(draft,'SEL')
+      eq(applied.p.parts.harmony.slots[i],n);eq(applied.p.tracks,keys.p.tracks)
+      eq(applied.undo.length,keys.undo.length+1)
+      eq(run(applied,home('REC')).p,keys.p)
+      eq(run(applied,home('REC'),home('PLAY')).p,applied.p)
+    }
+  }
+  const own=run(keys,down('W2'),'W9','W16',up('W2'),'SEL')
+  const loop=playBars(run(own,'HOME'),9)
+  eq(loop[0],[[2,9],[2,12],[2,16]])
+  eq(loop.slice(4,7),[[],[],[]]);eq(loop[7],loop[0]);eq(loop[8],loop[0])
+})
+test('Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE or REC',()=>{
+  const s=enter(),alt=run(s,turn('ALGO'))
+  eq(alt.t,2);eq(alt.part.draft.slots,[2,5,1,6])
+  const h=run(alt,turn('K1',2),turn('K3'),turn('K4'))
+  eq(K.knobs(h).map(k=>k[6]),['D','Soul','7th','T2'])
+  eq(hits(K.step(run(h,home('W2')),down('W1'))),[[2,9],[2,13],[2,16],[2,20],[1,-3]])
+  for(let i=1;i<=4;i++)eq(K.knobs(run(h,down('HOME'),turn('K'+i),up('HOME')))[i-1][1],0)
+  const saved=K.step(h,down('SAVE')).actions.find(a=>a.type==='store')
+  eq(saved.data.slots[0],s.p)
+  const cancel=run(h,'HOME')
+  eq(cancel.p,s.p);eq(cancel.part.draft,null);eq(cancel.door,1)
+  eq(K.pageName(run(cancel,'HOME')),'Sound')
+  eq(run(borrowed(),'REC',down('W5'),'W11',up('W5')).p,s.p)
+  const minor=run(s,turn('K1',21),turn('K3',1),home('W2'))
+  eq(K.knobs(minor)[0][6],'Am')
+  eq(hits(K.step(minor,down('W1'))),[[2,4],[2,7],[2,11],[2,14]])
+  const open=run(minor,turn('K3',2))
+  eq(hits(K.step(open,down('W1'))),[[2,4],[2,11],[2,19]])
+  eq(run(enter(),turn('K3'),home('W1'),'HOME').p,s.p)
+})
+test('Harmony: accepted cycle keeps playing on return and when hidden, undo, redo, SAVE and reload',()=>{
+  const before=filter(),proposal=run(before,home('W2'),turn('K4'))
+  const s=run(proposal,'SEL')
+  eq(s.p.tracks,before.p.tracks)
+  const playing=run(s,'PLAY')
+  const exit=K.step(run(playing,down('HOME')),up('HOME'))
+  eq(exit.actions,[]);eq(exit.state.play,true)
+  const back=run(s,'HOME')
+  const expected=playBars(back,5)
+  eq(expected.map(row=>row.at(-1)),[[1,-5],[1,2],[1,4],[1,0],[1,-5]])
+  eq(expected[0],expected[4])
+  eq(run(back,home('REC')).p,before.p)
+  eq(run(back,home('REC'),home('PLAY')).p,s.p)
+  const hidden=run(s,'SEL','SEL')
+  eq(K.status(hidden,1),2);eq(led(run(hidden,down('HOME'),{type:'hold'}),'W2'),2)
+  eq(playBars(hidden,5),expected)
+  const save=K.step(hidden,down('SAVE')).actions.find(a=>a.type==='store')
+  const restored=K.initial(D,JSON.parse(JSON.stringify(save.data)))
+  eq(restored.p,s.p);eq(K.status(restored,1),2)
+  eq(playBars(run(restored,'SEL'),5),expected)
+  const newSlot=run(hidden,'SAVE','SAVE','W2',turn('SELECT'),'SEL')
+  eq(newSlot.current,1);eq(newSlot.p.parts,undefined)
+  eq(playBars(newSlot,1),[[]])
+  eq(playBars(run(newSlot,'SAVE','SAVE','W1','SEL'),5),expected)
+})
+test('Harmony: audition never moves to a hole. Playback resumes on release and on leaving a bass preview',()=>{
+  const keys=borrowed()
+  const empty=run(keys,'W16')
+  eq(empty.part.slot,0);eq(hits(K.step(empty,turn('K4'))).length,4)
+  const playing=run(keys,'SEL','PLAY',clock,clock)
+  const held=run(playing,down('W5'))
+  const released=K.step(held,up('W5'))
+  eq(hits(released),[[2,7],[2,11],[2,14]])
+  const monitored=run(released.state,turn('K4'),down('HOME'))
+  const returned=K.step(monitored,up('HOME'))
+  eq(hits(returned),hits(released));eq(returned.state.p,playing.p)
+  eq(returned.state.tick,2);eq(K.pageName(returned.state),'Sound')
+})
+test('Harmony: temporary loans, direct exits, panic and three-HOME limit including draft and menus',()=>{
+  let paths=0
+  for(const hold of [true,false]){
+    const s=run(enter(),pref('selHold',hold))
+    const b=run(s,hold?down('SEL'):home('W2'))
+    eq(K.owner(b),'door')
+    const draft=run(b,down('W2'),'W9',up('W2'),hold?up('SEL'):home('W2'))
+    eq(K.owner(draft),'play');eq(draft.overlay,null)
+    eq(run(draft,'SEL').p.parts.harmony.slots[0],2)
+    const panic=K.step(run(b,down('W1')),{type:'blur'})
+    assert(panic.actions.some(a=>a.type==='stop'))
+    eq(panic.state.part.held,null);eq(panic.state.held,{})
+    for(const k of ['EDIT','SEQ','GLO','HOME','ENV']){
+      const away=run(b,down('W1'),k,up('SEL'),up('W1'))
+      eq(away.held,{});eq(away.part,null);eq(away.loan,false)
+    }
+    for(const page of [['SEL'],['EDIT'],['SEQ'],['GLO'],['SAVE','SAVE']]){
+      const seed=fresh(pref('selHold',hold),page,home('W2'))
+      for(const path of [[],[turn('K4')],[turn('K2')],[turn('K1'),'SEL']]){
+        for(const extra of [[],[turn('SELECT')],home('W1'),home('GLO'),home('SEQ'),home('SAVE'),home('W2')]){
+          let a=run(seed,path,extra)
+          for(let n=0;n<3&&(a.page!==1||a.door!==null||a.overlay||K.desk(a));n++)a=run(a,'HOME')
+          eq([a.page,a.door,a.overlay,K.desk(a),a.loan],[1,null,null,false,false])
+          paths++
+        }
+      }
+    }
+  }
+  console.log(paths,'additional module navigation checks')
 })
 console.log(count,'groups passed')
