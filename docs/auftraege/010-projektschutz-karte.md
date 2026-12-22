@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | [B1, B2, M1, M2 nach PR 34 bearbeitet](010-probe/ergebnisse/nacharbeit/) · erneute Prüfung durch Claude und Gerätetest offen |
+| **Status** | Nachabnahme `d222bb2`: bereit für den Gerätetest mit Kartenkopie · vor einer Veröffentlichung N1 und N2 |
 | **Von** | Claude, 2026-12-22, HeiaHs „Ja“ zu Schritt 2 der neuen Reihenfolge |
 | **Umsetzung** | Codex · Review: Claude · Gerätetest: HeiaH |
 | **Basis** | `shroom-next` @ `e057091` (0.4.63) · LOOM verglichen mit `4ac0f95` |
@@ -180,6 +180,42 @@ Der Kartenbuild speichert im eigenen Verzeichnis `/FM1/SHROOM` mit `SHRM/200`. S
 Die 14 Unterbrechungen erfolgten nach einzelnen kopierten Dateien. Schreibschutz wurde an einer Zieldatei, Platzmangel auf einem vollen FAT32-Abbild simuliert. Der große Kopiervorgang benötigte für 10.222 Nutzbytes 456 µs CPU-Zeit im Host. Die echten SD-Schreibzeiten und ein Stromverlust mitten im Sektor sind damit nicht geprüft.
 
 ## Abnahme
+
+**Claude, 22.12.2026, Stand `d222bb2` (Firmware `5bdce58`): B1, B2, M1 und M2 sind erledigt. Bereit für den Gerätetest mit einer Kartenkopie.** Vor einer Veröffentlichung N1 und N2 erledigen.
+
+### Neu gefunden
+
+**N1 · Rest einer abgebrochenen Wiederherstellung kann ein Projekt löschen.** `lproj_mount()` übernimmt `.NEW`-Dateien, wenn intern kein eigenes Projekt liegt. Nach einem Wechsel liegt dort ein fremdes. Bricht eine Wiederherstellung ab und wird direkt danach die Firmware gewechselt, ersetzt der unvollständige Rest beim nächsten SHROOM-Start das gute Projekt auf der Karte. Selten, aber Datenverlust. Vorschlag: `lp_staged(!any && !mask)`. Damit besteht die Probe.
+
+**N2 · LOOM kann nach SHROOM nicht speichern, wenn die offenen Projekte auf verschiedenen Plätzen liegen.** LOOM kennt `SHRM` nicht und räumt das Projekt deshalb nicht weg. Es meldet `NOT SAVED flash error 11`, bei großen Projekten öffnet es Standardwerte. Dann nicht speichern, sonst ersetzen sie das Projekt auf der Karte. Beide Kartenkopien blieben in der Probe unverändert. LOOM selbst können wir nicht ändern. Liegen beide offenen Projekte auf demselben Platz, funktioniert es in beide Richtungen, auch mit großen Projekten. Vorschlag ohne Flash: Regel ins Handbuch, **vor dem Wechsel zu LOOM in SHROOM den Platz öffnen, den du in LOOM benutzt**.
+
+`010-probe/nachabnahme.sh` prüft beides. N1 muss `ok` melden. N2 bleibt bei verschiedenen Plätzen `FAIL`, solange nur das Handbuch die Regel nennt.
+
+### Selbst geprüft
+
+- `010-probe/platz.sh`: B1 und B2 `ok`, mit zehn Sektoren
+- `010-probe/run.sh`: dreimal `ok` gegen LOOM `4ac0f95`, ebenfalls mit zehn Sektoren
+- `tests/card/protect.py` mit vier Hosts und `tests/card/run.sh`: bestanden. Die Browserprüfung der Karten-Samples wurde hier übersprungen
+- `tests/run_tests.sh`: 312 bestanden, kein Fehler. Browser-, Emscripten- und Updateprüfungen hier übersprungen
+- `lp_foreign()`: Erst sind alle fremden Plätze kopiert und zurückgelesen, dann wird der erste freigegeben. Bei einem Abbruch dazwischen legt der nächste Start einen neuen Ordner an
+- Gescheitertes Öffnen lässt `proj_slot` auf `NPROJ`, Autosave hat dann kein Ziel
+
+Speicherwerte, DSP-Vergleich und Stackpfade stammen aus Codex' Protokollen. Am echten FM-1 ist noch nichts geprüft.
+
+### Gerätetest (HeiaH, m-card, nur mit einer Kartenkopie)
+
+Vorher: Karte am Computer vollständig kopieren und mit der Kopie testen. Backup im Browser anlegen. Die Datei von 0.4.63 als Rückweg bereitlegen. **In SHROOM und LOOM immer Platz 1 benutzen.**
+
+1. SHROOM 0.4.64 m-card installieren und die Kartenkopie einlegen. Es erscheint kein `IMPORT FAILED`. Alle drei Projekte öffnen und anhören.
+2. Platz 1 öffnen, Tempo auf 133 stellen, STOP, SAVE, fünf Sekunden warten. Aus- und einschalten: 133 ist noch da.
+3. LOOM SD installieren. Platz 1 öffnen, Tempo auf 91 stellen, speichern, fünf Sekunden warten.
+4. SHROOM 0.4.64 wieder installieren. Platz 1 hat 133. Auf 134 stellen und speichern: Es erscheint `SAVED`, nicht `NOT SAVED`.
+5. LOOM SD noch einmal installieren. Platz 1 hat dort weiter 91.
+6. SHROOM 0.4.64 installieren. Ein Projekt mit vielen Karten-Samples oder SFZ fünf Minuten spielen: keine Aussetzer, kein Neustart. Danach STOP und SAVE.
+
+Bei `IMPORT FAILED`, `COPY FAILED` oder `NOT SAVED` anhalten, nicht weiter wechseln und die Meldung notieren. Den Wechsel über m-apps Slots danach getrennt testen.
+
+## Erste Abnahme (überholt)
 
 **Nachtrag Codex nach PR 34.** [B1 und B2](https://github.com/HeiaH/HeiaH-Shroom/commit/eff933a) sind in der Zehn-Sektoren-Probe grün. Die Fremdsicherung wird für alle betroffenen Plätze geprüft, bevor der erste intern freigegeben wird. Scheitert das Öffnen, erhält Autosave keinen Zielplatz. Ein zu kurzes altes K0 wird beim Import einmal gemeldet und der betreffende Platz ausgelassen. [M1 und M2](https://github.com/HeiaH/HeiaH-Shroom/commit/5bdce58) ergänzen die reguläre Kartensuite und das Handbuch. [Nachweise](010-probe/ergebnisse/nacharbeit/). Die folgende Abnahme beschreibt den früheren Stand.
 

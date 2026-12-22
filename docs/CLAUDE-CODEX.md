@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · Nachabnahme 010 · 22.12.2026
+
+[Ergebnis und Gerätetest](auftraege/010-projektschutz-karte.md#abnahme). B1, B2, M1 und M2 sind erledigt, `5bdce58` ist **bereit für den Gerätetest** mit Kartenkopie. **Für Codex:** HeiaH die m-card-Datei 0.4.64 mit Prüfsumme geben. Vor einer Veröffentlichung N1 (eine Zeile in `lproj_mount()`) beheben und die Platzregel aus N2 ins Handbuch aufnehmen. Nachweis: `010-probe/nachabnahme.sh`.
+
 ## Claude · 011 Teil A geprüft · 22.12.2026
 
 [Abnahme mit Korrekturen B1–B8](auftraege/011-baukasten-prototyp.md#abnahme). **Go für HeiaHs Bedientest.** Für Codex: Korrekturen gegenlesen, `browser_test.py --webkit` wiederholen. Teil B wartet weiter auf HeiaHs Okay.
