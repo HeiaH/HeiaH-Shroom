@@ -129,7 +129,7 @@ const LCD = (canvas,K) => {
         const y=30+14*i,on=i===s.t, at=K.position(s,tr)
         if(on)rect(3,y,234,13,ink)
         const c=on?bg:tr.mute?soft:dim
-        icon(K.icons[i],7,y+1,1,c)
+        icon(K.player(s,i)?.icon||K.icons[i],7,y+1,1,c)
         text('T'+(i+1)+' '+K.role[i],24,y+3,c)
         const seq=tr.patterns[tr.pattern]
         for(let j=0;j<16;j++){
@@ -138,7 +138,7 @@ const LCD = (canvas,K) => {
         }
       })
     }else if(s.page===2){
-      text((!s.t?'DRUM GRID':'PIANO ROLL')+'    '+(s.bar+1)+'/'+Math.ceil(t.length/16),8,34,dim)
+      text((K.player(s,s.t)?K.player(s,s.t).name+' PLAYS':!s.t?'DRUM GRID':'PIANO ROLL')+'    '+(s.bar+1)+'/'+Math.ceil(t.length/16),8,34,dim)
       text(s.loan?'WRITE':'PLAY',191,34)
       const base=s.t?s.key-4:Math.min(19,Math.max(0,s.drum-4))
       const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
@@ -164,7 +164,7 @@ const LCD = (canvas,K) => {
         rect(10+i,93,1,1,dark)
         rect(10+i,93+wave*amp,1,2+Math.floor(h/24),ink)
       }
-      text(s.t?K.role[s.t]:'PAD '+(s.drum+1),8,130,dim)
+      text(K.player(s,s.t)?K.player(s,s.t).name+' PLAYS':s.t?K.role[s.t]:'PAD '+(s.drum+1),8,130,dim)
       text('PRESET '+(t.preset+1),178,130,dim)
     }else if(s.page===4){
       p.tracks.forEach((tr,i)=>{

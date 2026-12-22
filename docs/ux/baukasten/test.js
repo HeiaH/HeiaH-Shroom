@@ -311,7 +311,10 @@ test('Harmony: T3 filter, HOME + W2, K4 adds T2, HOME once. Held T3, idle and pl
     eq(hits(K.step(b.state,down('W1'))),[[2,0]])
     const back=run(b.state,'HOME')
     eq([back.t,K.pageName(back),K.owner(back),back.play],[2,'Sound','play',playing])
-    eq(K.knobs(back),fg);eq(back.p,f.p);eq(back.undo,f.undo);eq(back.redo,f.redo)
+    eq(K.knobs(back),fg);eq(back.p.tracks,f.p.tracks)
+    // K4 stays. The phrase and its bass are one undo step.
+    eq(back.p.parts.harmony,{key:0,shape:0,color:0,bass:1,slots:[1,5,6,4]})
+    eq(back.undo.length,f.undo.length+1);eq(run(back,home('REC')).p,f.p)
     eq(back.held,f.held);eq(K.step(back,up('B5')).actions,[{type:'off',id:'B5'}])
   }
 })
@@ -349,9 +352,9 @@ test('Harmony: audition eight degrees, then hold any degree and place it in any 
 test('Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE or REC',()=>{
   const s=enter(),alt=run(s,turn('ALGO'))
   eq(alt.t,2);eq(alt.part.draft.slots,[2,5,1,6])
-  const h=run(alt,turn('K1',2),turn('K3'),turn('K4'))
-  eq(K.knobs(h).map(k=>k[6]),['D','Soul','7th','T2'])
-  eq(hits(K.step(run(h,home('W2')),down('W1'))),[[2,9],[2,13],[2,16],[2,20],[1,-3]])
+  const h=run(alt,turn('K1',2),turn('K3'))
+  eq(K.knobs(h).map(k=>k[6]),['D','Soul','7th','Off'])
+  eq(hits(K.step(run(h,home('W2')),down('W1'))),[[2,9],[2,13],[2,16],[2,20]])
   for(let i=1;i<=4;i++)eq(K.knobs(run(h,down('HOME'),turn('K'+i),up('HOME')))[i-1][1],0)
   const saved=K.step(h,down('SAVE')).actions.find(a=>a.type==='store')
   eq(saved.data.slots[0],s.p)
@@ -368,7 +371,8 @@ test('Harmony: turn, ALGO variant, reset, preview cancellation, no draft in SAVE
 })
 test('Harmony: accepted cycle keeps playing on return and when hidden, undo, redo, SAVE and reload',()=>{
   const before=filter(),proposal=run(before,home('W2'),turn('K4'))
-  const s=run(proposal,'SEL')
+  const s=proposal
+  eq(run(before,home('W2'),'SEL',turn('K4')).p,s.p)
   eq(s.p.tracks,before.p.tracks)
   const playing=run(s,'PLAY')
   const exit=K.step(run(playing,down('HOME')),up('HOME'))
@@ -399,9 +403,9 @@ test('Harmony: audition never moves to a hole. Playback resumes on release and o
   const held=run(playing,down('W5'))
   const released=K.step(held,up('W5'))
   eq(hits(released),[[2,7],[2,11],[2,14]])
-  const monitored=run(released.state,turn('K4'),down('HOME'))
+  const monitored=run(released.state,turn('K2'),down('HOME'),up('HOME'),down('HOME'))
   const returned=K.step(monitored,up('HOME'))
-  eq(hits(returned),hits(released));eq(returned.state.p,playing.p)
+  eq(hits(returned),[]);eq(returned.state.p,playing.p)
   eq(returned.state.tick,2);eq(K.pageName(returned.state),'Sound')
 })
 test('Harmony: temporary loans, direct exits, panic and three-HOME limit including draft and menus',()=>{
@@ -433,5 +437,27 @@ test('Harmony: temporary loans, direct exits, panic and three-HOME limit includi
     }
   }
   console.log(paths,'additional module navigation checks')
+})
+test('Harmony: K4 keeps a draft, rests the T2 pattern, off brings it back. Remove and clashing ninths',()=>{
+  const bassline=fresh(home('B2'),'SEQ','SEQ','W1','W5','SEQ',home('B3'),'EDIT')
+  assert(bassline.p.tracks[1].patterns[0].length)
+  const plain=playBars(bassline,1)[0]
+  const on=run(bassline,home('W2'),turn('K2'),turn('K4'))
+  eq(on.part.draft,null);eq(on.p.parts.harmony.shape,1);eq(on.p.parts.harmony.bass,1)
+  eq(on.undo.length,bassline.undo.length+1);eq(run(on,home('REC')).p,bassline.p)
+  const away=run(on,'HOME')
+  eq([away.t,K.pageName(away)],[2,'Sound']);eq(away.p.tracks,bassline.p.tracks)
+  eq(K.player(away,1).name,'Harmony');eq(K.player(away,2),undefined)
+  eq(playBars(away,1)[0].filter(h=>h[0]===1),[[1,-3]])
+  const off=run(away,home('W2'),turn('K4',-1),'HOME')
+  eq(K.player(off,1),undefined);eq(off.p.tracks,bassline.p.tracks)
+  eq(playBars(off,1)[0].filter(h=>h[0]===1),plain.filter(h=>h[0]===1))
+  const gone=run(away,home('W2'),'SEL',turn('SELECT'),'SEL')
+  eq([gone.door,gone.p.parts,K.pageName(gone)],[null,{},'Sound'])
+  eq(playBars(gone,1)[0],plain);eq(run(gone,home('REC')).p,away.p)
+  // Third degree in C: F would clash with the root of Em.
+  const nine=run(enter(),turn('K3',2),home('W2'))
+  eq(hits(K.step(nine,down('W3'))),[[2,11],[2,14],[2,18]])
+  eq(hits(K.step(nine,down('W1'))).length,4)
 })
 console.log(count,'groups passed')

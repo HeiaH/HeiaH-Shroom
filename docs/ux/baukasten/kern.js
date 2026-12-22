@@ -58,6 +58,8 @@ const Kern = (() => {
   const status=(s,id)=>s.visible.includes(id)?1:
     s.p.uses.includes(id)||s.doors.some(d=>d.group===id&&d.in_use?.(s.p))?2:0
   const active=s=>s.doors[s.door]
+  // The module that currently plays track t in place of its own pattern.
+  const player=(s,t)=>s.doors.find(d=>d.plays?.(s).includes(t))
   const desk=s=>s.home===2||s.pinned
   const canLoan=s=>s.door!==null||[2,4,5].includes(s.page)
   function owner(s){
@@ -250,7 +252,7 @@ const Kern = (() => {
       menu('Slot '+(i+1),s.slots[i]?['Open','Save here']:['Save here','New here'],'slot',{slot:i})
     }
     function list(){
-      if(s.door!==null)return menu('Module',['Hide'])
+      if(s.door!==null)return menu('Module',active(s).in_use?.(s.p)?['Hide','Remove']:['Hide'])
       if(!s.page)return s.cursor===4?page(1):pick(entry[s.cursor])
       if(s.page===5)return slot(s.current)
       menu(pages[s.page],[[],['Modules','Example','New project','Grid','Sound'],
@@ -310,6 +312,12 @@ const Kern = (() => {
       switch(item){
         case 'Modules':return menu('Modules',[...s.doors.slice(0,5).map(d=>d.name),'Depth','Show all'],'parts')
         case 'Hide':s.visible=s.visible.filter(i=>i!==s.doors[s.door].group);saveState();leave();return close()
+        case 'Remove':{
+          const d=active(s)
+          edit(()=>{delete s.p.parts[d.id]})
+          leave();close();bus(d).silence()
+          return say('Removed')
+        }
         case 'Example':case 'New project':
           if(s.dirty)return menu('Discard edits?',['Confirm'],'confirm',{slot:s.current,action:item})
           if(item==='Example')return load(s.current,true)
@@ -397,7 +405,7 @@ const Kern = (() => {
       if(s.rec&&s.tick%4===0)emit('click',{accent:s.tick%16===0})
       s.p.tracks.forEach((tr,i)=>{
         const at=position(s,tr)
-        if(tr.mute||(tr.div===0&&s.tick%2))return
+        if(tr.mute||(tr.div===0&&s.tick%2)||player(s,i))return
         tr.patterns[tr.pattern].forEach((n,j)=>{
           if(n.at>=tr.length||!(n.at===at||tr.div===2&&n.at===(at+1)%tr.length))return
           if((e.chance??0)>=n.chance)return
@@ -552,7 +560,7 @@ const Kern = (() => {
     }
     return {state:s,actions}
   }
-  return {initial,step,owner,lights,knobs,role:roles,icons,keys,gaps,status,desk,rows,
+  return {initial,step,owner,player,lights,knobs,role:roles,icons,keys,gaps,status,desk,rows,
     track,tone,name,pageName,position,entry,example}
 })()
 if(typeof module!=='undefined')module.exports=Kern
