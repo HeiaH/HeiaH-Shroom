@@ -81,8 +81,8 @@ static void tu_bigdrum(int x, int y, int kind, int loud)       /* the drum itsel
     const int hit = loud && tu_down(), ring = (int)(tu_ph & 3u);
     const uint16_t gold = RGB(255,200,70), steel = RGB(205,215,225), skin = hit ? BK_INK : TU_CREAM;
     for (int i = 0; i < 2 && hit; i++)               /* it sounds */
-        for (int k = x > 120 ? 1 : -1; k < 2; k += 2) {   /* (beside the silent one: to the right only) */
-            const int a = x + k * ((x > 120 ? 46 : 56) + 7 * i + 2 * ring), r = 12 + 7 * i;
+        for (int k = -1; k < 2; k += 2) {
+            const int a = x + k * (56 + 11 * i + 3 * ring), r = 12 + 7 * i;
             cv_linef(a, y - r, a + k * 5, y, BK_INK, 3.0f);
             cv_linef(a + k * 5, y, a, y + r, BK_INK, 3.0f);
         }
@@ -225,18 +225,17 @@ static void tu_middle(void)
         return;
     }
     if (h->kind == TU_KEY && !h->hold) {             /* what the key does, big; the hand is on the key itself, below */
-        if (tu.step == TU_MUTE) {                    /* first silent, then heard again: the same key */
-            tu_bigdrum(62, 76, 0, 0);
-            cv_linef(28, 42, 96, 110, BK_RED, 7.0f);
-            tu_bigdrum(176, 76, 0, 1);
-            if (tu.count)
-                sg_tick(62, 76, 18, TU_GREEN);
-            cv_rect(tu.count ? 136 : 22, 121, 80, 4, BK_INK);
+        if (tu.step == TU_MUTE) {                    /* what the next press makes of it: silent, then heard again */
+            tu_bigdrum(120, 76, 0, tu.count);
+            if (!tu.count)
+                cv_linef(86, 42, 154, 110, BK_RED, 7.0f);
         } else if (tu.step == TU_SAVE) {
             sg_box(120, 112, 34, BK_INK);
             tu_shroom(120, down ? 104 : 84, 24, TU_PINK, TU_CREAM);
         } else
             tu_bigdrum(120, 76, clampi(tu.count, 0, 2), 1);
+        if (tu.step != TU_SAVE)
+            tu_word(212, 113, "PRESS");
         return;
     }
     if (tu_is_first(h)) {
@@ -324,7 +323,7 @@ static void tu_map(void)
             if (target)
                 tu_ring(x, y, oct ? 10 : 7, 4);
             round_box(x - (oct ? 10 : 6), y - 4, oct ? 20 : 13, 8, 2,
-                      target && b == B_HOME && held ? BK_INK : tu_shade(ui.btn >> b & 1u, tu_free_btn(b), target));
+                      target && b == B_HOME && held ? BK_INK : tu_shade(ui.btn >> b & 1u, !h->hold && tu_free_btn(b), target));
         }
         for (int k = 0; k < NKEYS; k++) {
             const int w = ordinal(WHITE_K, 16, k) >= 0, x = 12 + tu_key_x(k) * 27 / 4;
@@ -333,7 +332,7 @@ static void tu_map(void)
                 continue;
             if (target && h->kind == TU_KEY)
                 tu_ring(x, y0 + (w ? 90 : 68), 5, w ? 11 : 7);
-            round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, tu_shade(ui.keys >> k & 1u, tu_free_key(k), target));
+            round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, tu_shade(ui.keys >> k & 1u, !h->hold && tu_free_key(k), target));
         }
     }
     if (h->kind == TU_KEY && !h->hold)
@@ -396,9 +395,9 @@ static void tu_draw(void)
                 if (sel_drum() ? kit_has(st, sel_dsound() + 1) : !step_empty(st))
                     mkey |= 1u << WHITE_K[i];
             }
-        if (wait)
-            tb = HOME_BIT;
-        else if (h->kind == TU_BTN)
+        if (h->hold)                                 /* only the two that belong together: HOME shines on, the other blinks */
+            dbtn = dkey = mkey = 0;
+        if (h->kind == TU_BTN)
             tb = 1u << h->id;
         else if (h->kind == TU_KEY)
             tk = 1u << h->id;
@@ -407,7 +406,9 @@ static void tu_draw(void)
                 tk |= 1u << WHITE_K[i];
         if (seq.rec)
             btn |= 1u << B_REC;
-        if (wait ? stay : blink)
+        if (wait && stay)
+            btn |= HOME_BIT;
+        if (blink)
             btn |= tb, key |= tk;
         else
             btn &= ~(tb & ~ui.btn), dbtn &= ~tb, dkey &= ~tk, mkey &= ~tk;

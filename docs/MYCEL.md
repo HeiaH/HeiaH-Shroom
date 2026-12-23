@@ -149,3 +149,12 @@ Der Einstieg ins Raster, nach der Rückmeldung aus demselben Durchlauf („man w
 - Im Tutorial klingt ein gesetzter Schritt auch bei laufender Musik sofort.
 - Neben Knöpfen zum Antippen steht klein PRESS, neben HOME zum Halten HOLD.
 - Test: `tests/baukasten/tutor/show.xy`.
+
+## 0.2.5
+
+Aus der dritten Runde von GPT und Gemini im Simulator:
+
+- HOME halten: HOME leuchtet ruhig, die zweite Taste blinkt von Anfang an mit, alles andere ist solange dunkel. Vorher
+  blinkte sie erst, wenn HOME unten war, und lag zwischen gleich hellen Nachbarn.
+- Stummschalten zeigt immer nur eine Trommel: durchgestrichen, dann klingend.
+- Auch neben Tasten zum Antippen steht klein PRESS.
