@@ -16,6 +16,7 @@ import argparse
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -132,6 +133,8 @@ class Eye:
             for i, v in enumerate(r):
                 on[i] |= v
                 off[i] &= v
+        if sum((x & ~y).bit_count() for x, y in zip(on, off)) > 6:   # (a light running about: as it was, twice)
+            return self.lights[len(self.lights) // 2], self.lights[-1]
         return tuple(on), tuple(off)
 
 
@@ -228,11 +231,28 @@ class Device:
         self.link.close()
 
 
+def blank_card():
+    """an empty FAT32 card of 64 MB, clusters of 512 bytes, for the simulator"""
+    total, spare = 131072, 32
+    fat = (total - spare + 2 * 2) * 4 // (512 + 8) + 1
+    boot = struct.pack("<3s8sHBHBHHBHHHIIIHHIHH12xBBBI11s8s", b"\xeb\x58\x90", b"MYCEL   ", 512, 1, spare, 2, 0, 0, 0xF8, 0,
+                       63, 255, 0, total, fat, 0, 0, 2, 1, 6, 0x80, 0, 0x29, 0x4D59434C, b"MYCEL      ", b"FAT32   ")
+    boot = boot.ljust(510, b"\0") + b"\x55\xaa"
+    info = struct.pack("<I480xIII12xI", 0x41615252, 0x61417272, total - spare - 2 * fat - 1, 3, 0xAA550000)
+    im = bytearray(total * 512)
+    for at in (0, 6):
+        im[at * 512:(at + 2) * 512] = boot + info
+    for at in (spare, spare + fat):                 # (cluster 2: the empty root)
+        im[at * 512:at * 512 + 12] = struct.pack("<III", 0x0FFFFFF8, 0x0FFFFFFF, 0x0FFFFFFF)
+    return bytes(im)
+
+
 class Simulator:
     """every look plays all of it again from the power-on: it is quick, and always the same"""
 
-    def __init__(self, host, out):
+    def __init__(self, host, out, card=False):
         self.host, self.out, self.script = Path(host).resolve(), out, ["wait 1500"]
+        self.card = blank_card() if card else None
 
     def do(self, commands):
         self.script += [" ".join(c) for c in commands] + ["wait 60"]
@@ -241,8 +261,12 @@ class Simulator:
         eye, pictures = Eye(), []
         for more in (["wait 1600"], ["wait 1600", "wait 600"]):
             (self.out / "sim.xy").write_text("\n".join([*self.script, "mirror sim.syx", *more, "mirror off"]) + "\n")
+            env = {"MYCEL_TUTOR": "1"}
+            if self.card:                           # (as it was at the power-on, each time)
+                (self.out / "card.img").write_bytes(self.card)
+                env["FM1B_SD_IMAGE"] = str(self.out / "card.img")
             subprocess.run([str(self.host), str(self.out / "sim.xy"), str(self.out)], cwd=self.out, check=True,
-                           env={"MYCEL_TUTOR": "1"}, stdout=subprocess.DEVNULL)
+                           env=env, stdout=subprocess.DEVNULL)
             eye = Eye()
             for pkt in M.split((self.out / "sim.syx").read_bytes()):
                 eye.frame(pkt)
@@ -295,6 +319,7 @@ def main(argv=None):
     ap.add_argument("--player", required=True)
     ap.add_argument("--model")
     ap.add_argument("--host")
+    ap.add_argument("--card", action="store_true", help="the simulator with an empty memory card: without one no SAVE chapter")
     ap.add_argument("--port")
     ap.add_argument("--turns", type=int, default=60)
     a = ap.parse_args(argv)
@@ -303,7 +328,7 @@ def main(argv=None):
     if any(out.iterdir()):
         raise SystemExit(f"{out}: not empty")
     lines = None if a.player in ("codex", "gemini") else Path(a.player).read_text().splitlines()
-    toy = Simulator(a.host, out) if a.host else Device(a.port)
+    toy = Simulator(a.host, out, a.card) if a.host else Device(a.port)
     past, end, held, best, gone = [], "the turns are used up", None, 0, 0
     try:
         for turn in range(1, a.turns + 1):

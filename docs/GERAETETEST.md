@@ -78,7 +78,7 @@ keine Anleitung und keinen Code. Wo es hängen bleibt, sind die Bilder vermutlic
 
 ```
 FM1B_MIRROR=1 ./build.sh --mycel --card --host --no-ble
-tools/tutor_play.py AUSGABE --player codex --model gpt-6.3-astra --host app/build/host/mycel-card-usb_host   # im Simulator
+tools/tutor_play.py AUSGABE --player codex --model gpt-6.3-astra --card --host app/build/host/mycel-card-usb_host   # im Simulator
 tools/tutor_play.py AUSGABE --player gemini --model gemini-4-neon-low                                       # auf dem FM-1
 ```
 
