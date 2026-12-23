@@ -7,7 +7,7 @@ enum { TU_MAP_Y = 128, TU_MID = 80 };
 /* ---- what it is for: small pictures at the left */
 static void tu_picture(int step, int x, int y)
 {
-    const int hop = tu_down() ? 3 : 0;
+    const int hop = step == TU_SAVE && tu_down() ? 3 : 0;   /* (still: only what to press moves) */
     switch (step) {
     case TU_DRUM: case TU_KICK: case TU_SNARE: case TU_HAT:
         tu_drum(x, y - hop, step == TU_SNARE ? 1 : step == TU_HAT ? 2 : step == TU_DRUM ? clampi(tu.count, 0, 2) : 0, BK_INK);
@@ -66,13 +66,68 @@ static void tu_picture(int step, int x, int y)
 }
 
 /* ---- the middle */
+static void tu_band(int x, int y, int w, int h, int ry, uint16_t c)   /* a drum's shell: w each way, h high, round below */
+{
+    cv_rect(x - w, y, 2 * w + 1, h, c);
+    tu_oval(x, y + h, w, ry, 0, c);
+}
+static void tu_bigdrum(int x, int y, int kind)       /* the drum itself, big, struck when the hand presses */
+{
+    const int hit = tu_down(), ring = (int)(tu_ph & 3u);
+    const uint16_t gold = RGB(255,200,70), steel = RGB(205,215,225), skin = hit ? BK_INK : TU_CREAM;
+    for (int i = 0; i < 2 && hit; i++)               /* it sounds */
+        for (int k = -1; k < 2; k += 2) {
+            const int a = x + k * (56 + 11 * i + 3 * ring), r = 12 + 7 * i;
+            cv_linef(a, y - r, a + k * 5, y, BK_INK, 3.0f);
+            cv_linef(a + k * 5, y, a, y + r, BK_INK, 3.0f);
+        }
+    if (kind == 0) {                                 /* kick: from the front, on its two feet */
+        cv_linef(x - 24, y + 24, x - 40, y + 40, steel, 4.0f);
+        cv_linef(x + 24, y + 24, x + 40, y + 40, steel, 4.0f);
+        tu_oval(x, y, 40, 40, 0, TU_PINK);
+        tu_oval(x, y, 33, 33, 0, skin);
+        tu_shroom(x, y + 15, 17, TU_PINK, RGB(214,170,130));
+    } else if (kind == 1) {                          /* snare: a flat drum, two sticks */
+        const int up = hit ? 0 : 12;
+        tu_band(x, y + 4, 38, 24, 9, cap_ink[0]);
+        tu_band(x, y + 25, 38, 4, 9, steel);
+        tu_oval(x, y + 4, 38, 11, 0, steel);
+        tu_oval(x, y + 4, 34, 8, 0, skin);
+        cv_linef(x - 46, y - 30 - up / 2, x - 7, y + 3 - up, gold, 5.0f);
+        cv_linef(x + 46, y - 30, x + 7, y + 3, gold, 5.0f);
+        tu_oval(x - 7, y + 3 - up, 4, 4, 0, gold);
+        tu_oval(x + 7, y + 3, 4, 4, 0, gold);
+    } else {                                         /* hats: two cymbals on a stand */
+        const int gap = hit ? 3 : 10;
+        cv_rect(x - 1, y - 34, 4, 70, steel);
+        cv_linef(x, y + 26, x - 20, y + 40, steel, 4.0f);
+        cv_linef(x, y + 26, x + 21, y + 40, steel, 4.0f);
+        tu_oval(x, y + 3, 42, 6, 0, RGB(200,150,40));
+        tu_oval(x, y - gap, 42, 6, 0, gold);
+        tu_oval(x, y - gap - 4, 13, 7, 1, gold);
+    }
+}
+/* the thread mushrooms grow from: from the picture down to that key, light running along it */
+static void tu_thread(int k)
+{
+    const int tx = 12 + tu_key_x(k) * 27 / 4, ty = TU_MAP_Y + (ordinal(WHITE_K, 16, k) >= 0 ? 80 : 62);
+    const int sx = tx < 120 ? 98 : 142, sy = 111;
+    const int bx = tx, by = sy + 8;                  /* (out sideways, then straight down onto it) */
+    int px = sx, py = sy;
+    for (int i = 1; i <= 16; i++) {
+        const int j = 16 - i, x = (j * j * sx + 2 * i * j * bx + i * i * tx) / 256, y = (j * j * sy + 2 * i * j * by + i * i * ty) / 256;
+        cv_linef(px, py, x, y, BK_BG, 6.0f);
+        cv_linef(px, py, x, y, i == (int)tu_ph + 1 || i == (int)tu_ph ? BK_INK : TU_PINK, 3.0f);
+        px = x, py = y;
+    }
+}
 static void tu_grid(void)                            /* three drums, sixteen boxes: fill the ones that blink */
 {
     static const uint16_t want[] = {0x1111, 0x1010, 0x4444};
     const int now = tu.step == TU_KICK ? 0 : tu.step == TU_SNARE ? 1 : 2, at = playing() ? eng_step[0] & 15 : -1;
     for (int r = 0; r < 3; r++) {
         const int y = 28 + 33 * r, mine = r == now;
-        tu_drum(17, y + 14 - (mine && ui.dsound != r && tu_down() ? 3 : 0), r, mine ? BK_INK : r < now ? TU_FREE : TU_OFFC);
+        tu_drum(17, y + 14 - (mine && ui.dsound != r && tu_down() ? 3 : 0), r, r > now ? TU_OFFC : r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70));
         for (int i = 0; i < 16; i++) {
             const int x = 36 + 12 * i + i / 4 * 3, set = kit_has(ui_step(tpat(0), i), r + 1);
             const int ask = mine && !set && want[r] >> i & 1u, next = ask && tu.h.kind == TU_KEY && tu.h.id == WHITE_K[i];
@@ -109,6 +164,16 @@ static void tu_middle(void)
         tu_grid();
         return;
     }
+    if (h->kind == TU_KEY && !h->hold) {             /* what the key does, big; the hand is on the key itself, below */
+        if (tu.step == TU_SAVE) {
+            sg_box(120, 112, 34, BK_INK);
+            tu_shroom(120, down ? 104 : 84, 24, TU_PINK, TU_CREAM);
+        } else
+            tu_bigdrum(120, 76, tu.step == TU_DRUM ? clampi(tu.count, 0, 2) : 0);
+        if (tu.step == TU_MUTE && !tu.count)
+            cv_linef(82, 38, 158, 114, BK_RED, 7.0f);
+        return;
+    }
     tu_picture(tu.step, 29, TU_MID - 4);
     switch (h->kind) {
     case TU_BTN:
@@ -127,8 +192,7 @@ static void tu_middle(void)
             tu_button(104, 58, B_HOME, held || down);
             tu_hand(104, 82 + (held || down ? 0 : 9));
             tu_keys(194, h->id, 42, held);
-        } else
-            tu_keys(146, h->id, 88, 1);
+        }
         break;
     case TU_WHITE: tu_notes(h->n, h->of); break;
     }
@@ -197,7 +261,7 @@ static void tu_map(void)
             round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, tu_shade(ui.keys >> k & 1u, tu_free_key(k), target));
         }
     }
-    if ((tu.step == TU_KICK || tu.step == TU_SNARE || tu.step == TU_HAT) && h->kind == TU_KEY && !h->hold)
+    if (h->kind == TU_KEY && !h->hold)
         tu_poke(12 + tu_key_x(h->id) * 27 / 4, y0 + (ordinal(WHITE_K, 16, h->id) >= 0 ? 88 : 68));   /* (the middle is the grid) */
 }
 static void tu_garden(void)                          /* what is learnt, along the thread they grow from */
@@ -299,6 +363,8 @@ static void tu_draw(void)
         }
         if (y + CV_ROWS > TU_MAP_Y)
             tu_map();
+        if (y + CV_ROWS > 100 && !tu_party() && h->kind == TU_KEY && !h->hold && tu.step != TU_KICK && tu.step != TU_SNARE && tu.step != TU_HAT)
+            tu_thread(h->id);
     }
     cv_blit(0, y);
 }

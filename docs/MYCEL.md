@@ -110,3 +110,9 @@ Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
   Schritt 64 führten zum Vorschlag REC statt PLAY.
 - Tests: `tests/baukasten/tutor/play.mjs` (erster Teil), `restore.xy` und `nosave.xy`. Der Zeitstempel ist nur
   am Code geprüft, der Simulator zeigt ihn nicht.
+
+## Für den nächsten Build (noch nicht gebaut)
+
+- Tutorial, HeiaH am echten FM-1: Der hüpfende Punkt links und der Kasten mit dem Finger waren nicht zu verstehen. Oben
+  steht jetzt groß, was die Taste macht (Trommel, Becken, Pilz in der Kiste). Ein Faden führt von dort zur Taste auf dem
+  gezeichneten FM-1, und die Hand drückt sie dort. Kleine Bilder links bewegen sich nicht mehr.
