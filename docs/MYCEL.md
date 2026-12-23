@@ -116,3 +116,8 @@ Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
 - Tutorial, HeiaH am echten FM-1: Der hüpfende Punkt links und der Kasten mit dem Finger waren nicht zu verstehen. Oben
   steht jetzt groß, was die Taste macht (Trommel, Becken, Pilz in der Kiste). Ein Faden führt von dort zur Taste auf dem
   gezeichneten FM-1, und die Hand drückt sie dort. Kleine Bilder links bewegen sich nicht mehr.
+- Tutorial, aus zwei Durchläufen von GPT und Gemini im Simulator: Zweimal drücken steht als zwei Knöpfe da, der erste
+  bekommt einen Haken. Stumm und wieder an stehen als zwei Trommeln da. Beim Drehen wächst ein Pilz bis zu einer Linie,
+  vier Klicks genügen. Bei der Aufnahme leuchten alle weißen Tasten gleich, weil jede richtig ist. Im Finale läuft nur
+  ein Licht hin und her.
+- Bewegte Bilder nehmen ihre Zeit einmal für alle vier Streifen, damit keine Pilze zerschnitten erscheinen.

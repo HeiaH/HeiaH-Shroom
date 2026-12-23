@@ -18,6 +18,7 @@
 #define TU_FREE RGB(140,152,166)
 #define TU_GREEN RGB(70,220,110)
 #define TU_CAP RGB(13,14,17)
+static uint32_t tu_now, tu_dance;                     /* taken once for a whole picture: it is drawn in four bands */
 static unsigned tu_ph;                               /* 0..15: the picture's clock, 1.6 s round */
 
 /* an ellipse with soft ends, or its upper half */
@@ -59,13 +60,6 @@ static void tu_hand(int x, int y)
 }
 static int tu_down(void) { return (tu_ph & 7u) >= 4u; }   /* the hand presses */
 static void tu_poke(int x, int y) { tu_hand(x, y + (tu_down() ? 0 : 9)); }
-static void tu_dots(int x, int y, int n, int of)
-{
-    for (int i = 0; i < of; i++) {
-        const int at = x - 8 * (of - 1) + 16 * i;
-        tu_oval(at, y, 5, 5, 0, i < n ? TU_PINK : i == n && tu_down() ? BK_INK : TU_OFFC);
-    }
-}
 
 /* ---- the controls as they look on the panel */
 static const char *const tu_label[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY",
@@ -88,11 +82,15 @@ static void tu_knob(int cx, int cy, int enc, int n, int of)
 {
     static const int8_t arc[12][2] = {{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9},{0,10},{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9}};
     const uint16_t cap = enc >= EN_K1 ? cap_ink[enc - EN_K1] : RGB(74,80,92);
-    const int a = tu_ph % 12u, full = of ? (n * 12 + of - 1) / of : 0;
-    for (int i = 0; i < 12; i++) {                   /* the way done, and light that runs clockwise */
-        const int lead = (a + 12 - i) % 12;
-        tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, i < full ? 5 : lead < 3 ? 5 - lead : 2,
-                i < full ? 5 : lead < 3 ? 5 - lead : 2, 0, i < full ? TU_PINK : lead < 3 ? BK_INK : TU_OFFC);
+    const int a = tu_ph % 12u;
+    for (int i = 0; i < 12; i++) {                   /* light that runs clockwise: turn it */
+        const int lead = (a + 12 - i) % 12, r = lead < 3 ? 5 - lead : 2;
+        tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, r, r, 0, lead < 3 ? BK_INK : TU_OFFC);
+    }
+    if (of > 1) {                                    /* and every click lets a mushroom grow, up to its line */
+        cv_rect(cx + 52, cy + 2, 36, 2, TU_OFFC);
+        cv_rect(cx + 52, cy + 42, 36, 2, TU_PINK_DIM);
+        tu_shroom(cx + 70, cy + 42, 5 + 16 * n / of, TU_PINK, TU_CREAM);
     }
     tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
     tu_oval(cx, cy, 27, 27, 0, cap);

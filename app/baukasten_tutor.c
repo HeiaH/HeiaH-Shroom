@@ -13,6 +13,7 @@ enum { TU_DRUM, TU_KICK, TU_PLAY, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_CHORD, T
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
+#define TU_TURNS 4                                  /* a knob is tried out after so many clicks */
 #define TU_PARTY_MS 1500u
 #define TU_FINALE_MS 9000u
 typedef struct { uint8_t kind, id, hold, n, of; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done */
@@ -111,13 +112,13 @@ static tu_hint_t tu_next(void)
         if (bk.module || bk.page != BK_SOUND)
             return TU_TAP(B_EDIT);
         for (int k = 0; k < 4; k++)
-            if (tu.turned[k] < 6)
-                return tu_say(TU_ENC, EN_K1 + k, 0, tu.turned[k], 6);
+            if (tu.turned[k] < TU_TURNS)
+                return tu_say(TU_ENC, EN_K1 + k, 0, tu.turned[k], TU_TURNS);
         return TU_DONE;
     case TU_TEMPO:
         if (bk.module || bk.page != BK_OVERVIEW)
             return TU_TAP(B_HOME);
-        return tu.count < 8 ? tu_say(TU_ENC, EN_K1, 0, tu.count, 8) : TU_DONE;
+        return tu.count < TU_TURNS ? tu_say(TU_ENC, EN_K1, 0, tu.count, TU_TURNS) : TU_DONE;
     case TU_MUTE:                                    /* the drums off, on again, the keys back */
         if (tu.count == 2 && !bk.loan)
             return TU_DONE;
