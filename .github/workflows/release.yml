@@ -214,6 +214,7 @@ jobs:
           sparse-checkout: |
             /docs/wegweiser.html
             /docs/emu/0.4.52/index.html
+            /docs/mycel/
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         if: needs.verify.result == 'success'
@@ -251,6 +252,14 @@ jobs:
           set -euo pipefail
           echo 'b268be7e3fa353222b0ab59fee62c2e53b44ea07a0d60e32c059ddff2baf99e3  docs/emu/0.4.52/index.html' | sha256sum --check
           install -Dm644 docs/emu/0.4.52/index.html build/site/emu/0.4.52/index.html
+      # MYCEL is built on its own branch (docs/MYCEL.md there). Only its finished page is published from here, beside
+      # SHROOM's installers and without changing them.
+      - name: Add the finished MYCEL installer
+        run: |
+          set -euo pipefail
+          (cd docs/mycel && sha256sum --check SHA256SUMS)
+          test ! -e build/site/install/mycel
+          cp -R docs/mycel build/site/install/mycel
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         id: site
