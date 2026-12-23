@@ -1643,6 +1643,20 @@ int project_exists(int slot)
     slot_have = (uint8_t)(n ? slot_have | 1u << slot : slot_have & ~(1u << slot));
     return n;
 }
+/* project_exists says 0 too for a format it does not know and for a read error: this one only when nothing is stored */
+int project_slot_empty(int slot)
+{
+    if (slot < 0 || slot >= NPROJ || project_away(slot) || project_exists(slot))
+        return 0;
+#if LOOM_CARD
+    if (!lproj_clear(slot))
+        return 0;
+#endif
+    for (int k = 0; k < PROJ_NOBJ; k++)
+        if (plat_store_load(OBJ_PROJ(slot, k), io_buf, SLOT_HEAD) > 0)
+            return 0;
+    return 1;
+}
 int project_slot_info(int slot, uint16_t *tempo_x10, uint8_t *scenes)
 {
     if (!project_exists(slot))

@@ -96,3 +96,17 @@ python3 tools/tutor_page.py      # Seite zum Ausprobieren: app/build/tutor
 ```
 
 - Noch auf keinem echten FM-1 getestet.
+
+## 0.2.1
+
+Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
+
+- Das Tutorial hielt einen Platz für leer, den es nur nicht lesen konnte (fremdes Format, Lesefehler), und hätte darauf
+  gespeichert. Leer heißt jetzt: sicher nichts da. Auch „Hier speichern“ fragt bei so einem Platz nach.
+- Ein über USB zurückgespieltes Backup konnte im laufenden Tutorial überschrieben werden. Jetzt endet das Tutorial dabei.
+- Belohnung und Finale endeten am Gerät manchmal sofort (Zeitstempel 1 ms in der Zukunft).
+- Verliehene Tasten zählten bei der Aufnahme mit, HOME mit einem zweiten Knopf im selben Moment kam durch, ein
+  fehlgeschlagenes Speichern wurde endlos wiederholt, Trommelklang 10 und 11 waren im Raster verdeckt, und Noten hinter
+  Schritt 64 führten zum Vorschlag REC statt PLAY.
+- Tests: `tests/baukasten/tutor/play.mjs` (erster Teil) und `restore.xy`. Der Zeitstempel und das fehlgeschlagene
+  Speichern sind nur am Code geprüft.

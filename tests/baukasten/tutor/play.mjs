@@ -64,6 +64,32 @@ function finish(d, mess, note) {
   return presses
 }
 
+// What a second look found (0.2.1), each played out once
+{
+  const until = (d, step) => { for (let n = 0; d.hint().step < step && n < 3000; n++) follow(d) }
+  const blank = await power(), empty = blank.store()
+  finish(blank, 0, 'first song')
+  // a slot with something it cannot read is not empty
+  const song = blank.store(), odd = {}
+  for (const o in song) if (!empty[o] || !same(empty[o], song[o])) odd[o] = song[o].slice()
+  for (const o in odd) for (let i = 0; i < odd[o].length; i += 3) odd[o][i] ^= 0x5a
+  let d = await power({ ...odd })
+  finish(d, 0, 'an unreadable slot')
+  if (d.x.mycel_slot() !== 1) fail(`an unreadable slot: saved in ${d.x.mycel_slot()}`)
+  // the keys lent out while it records: nothing counts, and the way back is shown
+  d = await power(); until(d, 6); follow(d); while (d.hint().kind !== 3) follow(d)
+  for (let n = 0; n < 2 && d.hint().kind === 3; n++) d.tap(1 << 9, 0, 80)
+  const h = d.hint()
+  if (h.kind !== 1 || h.id !== 9) fail(`keys lent out while recording: ${JSON.stringify(h)}`)
+  finish(d, 0, 'after lending the keys')
+  // HOME and another button in one pass: only HOME
+  d = await power(); until(d, 9); d.set(0, 0); d.run(300)
+  const dirty = JSON.stringify(d.hint())
+  d.set(HOME | 1 << 11, 0); d.run(60); d.set(0, 0); d.run(1700)
+  if (d.x.web_lit_buttons() >> 11 & 1 && d.hint().id !== 11) fail('HOME+REC in one pass recorded')
+  finish(d, 0, 'after HOME+REC')
+  console.log('second look: unreadable slot kept, lent keys, HOME+REC')
+}
 for (let s = +first; s < +first + +count; s++) {
   seed = s * 7919
   let store = {}, line = []

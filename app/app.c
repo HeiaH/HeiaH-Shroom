@@ -827,6 +827,12 @@ void app_backup_restored(void)
 #endif
     memset(stored_known, 0, sizeof stored_known);  /* (what project.c knew of the flash is stale) */
     slot_known = 0;
+#if SHROOM_BAUKASTEN
+    if (tu.on) {                                    /* the tutorial gives way: the project that would open at power-on */
+        tu_leave();
+        proj_slot = project_last_slot();
+    }
+#endif
 #if LOOM_CARD
     project_load(proj_slot);                     /* keep NPROJ on a failed transfer */
 #else

@@ -6030,7 +6030,7 @@ static void act_save_slot(int slot)
         return;
     }
     ui.ask_arg = (uint8_t)slot;
-    if (project_exists(slot) && slot != proj_slot) {
+    if ((project_exists(slot) || !project_slot_empty(slot)) && slot != proj_slot) {   /* (or one it cannot read) */
         char q[32];
         num_s((uint32_t)slot + 1u, s_cat(q, "REPLACE PROJECT "));
         s_chr(q + s_len(q), '?');

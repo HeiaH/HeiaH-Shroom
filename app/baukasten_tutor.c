@@ -23,7 +23,9 @@ static struct {
     tu_hint_t h;
 } tu;
 
-static int tu_party(void) { return tu.party && plat_ms() - tu.party < TU_PARTY_MS; }
+/* ms since a stamp (plat_ms | 1: never 0, but up to 1 ms ahead, and the input runs many times a millisecond) */
+static int tu_since(uint32_t stamp) { const int32_t d = (int32_t)(plat_ms() - stamp); return d > 0 ? d : 0; }
+static int tu_party(void) { return tu.party && tu_since(tu.party) < (int)TU_PARTY_MS; }
 static tu_hint_t tu_say(int kind, int id, int hold, int n, int of)
 {
     return (tu_hint_t){(uint8_t)kind, (uint8_t)id, (uint8_t)hold, (uint8_t)n, (uint8_t)of};
@@ -33,10 +35,10 @@ static tu_hint_t tu_say(int kind, int id, int hold, int n, int of)
 #define TU_AT(k) tu_say(TU_KEY, k, 0, 0, 1)
 #define TU_HOME(k) tu_say(TU_KEY, k, 1, 0, 1)
 static int tu_loan_btn(void) { return bk.module ? B_HOME : bk.page == BK_MIX ? B_GLO : bk.page == BK_GRID ? B_SEQ : B_HOME; }
-static int tu_empty_slot(void)
+static int tu_empty_slot(void)                       /* certainly empty: not one it only cannot read */
 {
     for (int s = 0; s < NPROJ; s++)
-        if (!project_exists(s) && !project_away(s))
+        if (project_slot_empty(s))
             return s;
     return NPROJ;
 }
@@ -62,6 +64,8 @@ static tu_hint_t tu_take(int trk)                    /* record four notes on a t
 {
     if (sel_trk() != trk)
         return TU_HOME(BLACK_K[trk]);
+    if (seq_writing() && bk.loan)                    /* (the keys lent out: they play nothing to record) */
+        return TU_TAP(tu_loan_btn());
     if (tu.count >= 4)
         return seq_writing() ? TU_TAP(B_REC) : TU_DONE;
     if (!seq_writing())
@@ -127,7 +131,9 @@ static tu_hint_t tu_next(void)
             return TU_DONE;
         if (playing())
             return TU_TAP(B_PLAY);
-        if (bk.module || bk.page != BK_PROJECT)
+        if (bk.module)                               /* (chords being tried out: SAVE waits for them) */
+            return TU_TAP(B_HOME);
+        if ( bk.page != BK_PROJECT)
             return TU_TAP(B_SAVE);
         if (bk.menu != BK_SLOT || bk.place != tu.slot)
             return TU_AT(WHITE_K[tu.slot]);
@@ -226,6 +232,7 @@ static void tu_let_go(void)
     engine_panic();
     rec_off();
 }
+static void tu_reset(void) { memset(&tu, 0, sizeof tu); }
 static void tu_start(void)                           /* the last project was opened as ever; set it aside, unwritten */
 {
     memset(&tu, 0, sizeof tu);
@@ -279,14 +286,19 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
             tu.block = b;
             tu.kblock = k;
         } else {
-            const uint32_t nb = b & ~tu.block & ~ui.btn, nk = k & ~tu.kblock & ~ui.keys;
+            const uint32_t nb = b & ~tu.block & ~ui.btn, nk = k & ~tu.kblock & ~ui.keys, was = ui.btn;
+            /* HOME first, as bk_input takes it: what goes down in the same pass is already HOME's */
+            if (nb & HOME_BIT && !tu_btn_ok(B_HOME))
+                tu.block |= HOME_BIT, tu.nope = now;
+            ui.btn = (was & ~HOME_BIT) | (b & ~tu.block & HOME_BIT);
             for (int i = 0; i < NB; i++)
-                if (nb >> i & 1u && !tu_btn_ok(i))
+                if (i != B_HOME && nb >> i & 1u && !tu_btn_ok(i))
                     tu.block |= 1u << i, tu.nope = now;
             for (int i = 0; i < NKEYS; i++)
                 if (nk >> i & 1u && !tu_key_ok(i))
                     tu.kblock |= 1u << i, tu.nope = now;
-            if (tu.on == TU_FINALE && (nb || nk) && now - tu.party > 1200u)
+            ui.btn = was;
+            if (tu.on == TU_FINALE && (nb || nk) && tu_since(tu.party) > 1200)
                 tu_leave();
         }
     }
@@ -300,14 +312,14 @@ static void tu_pressed(uint32_t buttons, uint32_t keys)   /* what got through, j
         return;
     if (tu.step == TU_DRUM && h.kind == TU_KEY && keys >> h.id & 1u)
         tu.count++;
-    if ((tu.step == TU_BASS || tu.step == TU_TUNE) && h.kind == TU_WHITE)
+    if ((tu.step == TU_BASS || tu.step == TU_TUNE) && h.kind == TU_WHITE && seq_writing() && bk_mode() == BK_PLAY)
         tu.count = (uint8_t)clampi(tu.count + __builtin_popcount(keys), 0, 200);
     if (tu.step == TU_OCT && ((h.kind == TU_WHITE && keys) || (h.kind == TU_BTN && h.id != tu_loan_btn() && buttons >> h.id & 1u)))
         tu.count++;
 }
 static void tu_tick(void)
 {
-    if (tu.on == TU_FINALE && plat_ms() - tu.party > TU_FINALE_MS)
+    if (tu.on == TU_FINALE && tu_since(tu.party) > (int)TU_FINALE_MS)
         tu_leave();
     if (tu.on != TU_ON)
         return;
@@ -323,6 +335,13 @@ static void tu_tick(void)
         return;
     }
     tu.party = 0;
+    if (tu.step == TU_SAVE && ui.msg_no && (int32_t)(ui.msg_until - plat_ms()) > 0 &&
+        (!strcmp(ui.msg[0], "NOT SAVED") || !strcmp(ui.msg[0], "CARD NEEDED"))) {
+        const uint32_t until = ui.msg_until;         /* no use asking again: everything unlocked, and it says why */
+        tu_leave();
+        ui.msg_until = until;
+        return;
+    }
     tu.h = tu_next();
     if (tu.h.kind != TU_NONE)
         return;

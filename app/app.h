@@ -444,6 +444,7 @@ int project_load(int slot);             /* 0 = loaded; else defaults are in plac
 int project_save(int slot);             /* 0 = saved and verified; -1 = full / failed */
 void project_apply(void);               /* every value to the engine (boot, load) */
 int project_exists(int slot);
+int project_slot_empty(int slot);        /* certainly nothing there: no other format, no read error (project.c) */
 int project_slot_info(int slot, uint16_t *tempo_x10, uint8_t *scenes);   /* a slot's tempo and scenes (as saved):
                                                                            * 1, or 0 for an empty slot */
 int project_last_slot(void);            /* the slot saved or loaded last (0 when none holds a project) */

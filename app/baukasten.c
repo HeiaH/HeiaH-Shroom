@@ -109,8 +109,10 @@ static void bk_back(void)
     else bk_page(BK_OVERVIEW);
 }
 static void tu_start(void);
+static void tu_reset(void);
 static void bk_init(void)
 {
+    tu_reset();                                    /* (after a restore: the restored project, no tutorial over it) */
     memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
     bk.hidden=0x3d;
     bk.focus=4;

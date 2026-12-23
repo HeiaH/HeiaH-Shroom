@@ -135,7 +135,7 @@ static void tu_middle(void)
 }
 static void tu_reward(void)                          /* one more mushroom */
 {
-    const unsigned t = plat_ms() - tu.party;
+    const unsigned t = (unsigned)tu_since(tu.party);
     const int r = clampi((int)t / 14, 4, 36), up = t > 700u ? (int)(t / 120u & 1u) * 4 : 0;
     static const int8_t ray[8][2] = {{0,-10},{7,-7},{10,0},{7,7},{0,10},{-7,7},{-10,0},{-7,-7}};
     for (int i = 0; i < 8; i++) {
@@ -152,7 +152,7 @@ static uint16_t tu_shade(int lit, int freed, int target)
 }
 static void tu_ring(int cx, int cy, int rx, int ry)
 {
-    const int g = 3 + (int)(tu_ph & 3u) * 2 + (tu.nope && plat_ms() - tu.nope < 500u ? 5 : 0);
+    const int g = 3 + (int)(tu_ph & 3u) * 2 + (tu.nope && tu_since(tu.nope) < 500 ? 5 : 0);
     cv_frame(cx - rx - g, cy - ry - g, 2 * (rx + g), 2 * (ry + g), (rx < ry ? rx : ry) + g, BK_INK, TU_BODY);
     round_box(cx - rx - g + 2, cy - ry - g + 2, 2 * (rx + g) - 4, 2 * (ry + g) - 4, (rx < ry ? rx : ry) + g - 2, TU_BODY);
 }

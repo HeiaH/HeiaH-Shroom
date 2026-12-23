@@ -64,12 +64,7 @@ static int bk_offer(void)
 {
     if(playing()||ui.btn||ui.keys||bk.menu||ui.ask||bk.module||bk.loan||bk_map()||bk_saying())return NB;
     if(plat_ms()-ui.act_t<6000||bk.page==BK_START||bk.page==BK_PROJECT)return NB;
-    for(int i=0;i<NTRK;i++){
-        if(pat_none(i))continue;
-        const tpat_t *tp=tpat(i);
-        for(int j=0;j<tp_len(tp)&&j<PAGE_STEPS;j++)if(!step_empty(ui_step(tp,j)))return B_PLAY;
-    }
-    return B_REC;
+    return home_filled((1u<<NKEYS)-1)?B_PLAY:B_REC;
 }
 /* Exactly one level per key. Active beats pattern activity, mute beats data. */
 static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
@@ -354,7 +349,7 @@ static void bk_grid_view(void)
         if(kit){
             /* the other sounds above, small; the chosen one below, a box for each white key */
             for(int j=0;j<NDRUM;j++)
-                cv_rect(x,top+5*j,13,4,kit_has(s,j+1)?(j==sel_dsound()?TU_PINK:BK_MID):BK_WELL);
+                cv_rect(x,top+4*j,13,3,kit_has(s,j+1)?(j==sel_dsound()?TU_PINK:BK_MID):BK_WELL);
             round_box(x,97,13,42,5,now?BK_INK:i%4?BK_WELL:BK_EDGE);
             if(kit_has(s,sel_dsound()+1))tu_shroom(x+6,126,6,TU_PINK,now?TU_OFFC:TU_CREAM);
         }else{
