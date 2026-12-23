@@ -263,20 +263,23 @@ def ask(player, prompt, picture, model):
     if player == "codex":
         (room / "answer.json").write_text(json.dumps(SCHEMA))
         cmd = [program("codex", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"), "exec",
-               "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "-c", 'model_reasoning_effort="low"',
+               "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--effort", "low",
                "--output-schema", "answer.json", "--output-last-message", "said.json", "--image", "toy.png",
                *(["--model", model] if model else []), "-"]
         r = subprocess.run(cmd, cwd=room, input=prompt, text=True, capture_output=True, timeout=300)
         said = (room / "said.json").read_text() if (room / "said.json").exists() else ""
     else:
         cmd = [program("agy", "/Applications/Gemini.app/Contents/Helpers/agy"), "-p",
-               "Look at the picture toy.png in this folder.\n" + prompt, "--sandbox", "--output-format", "text",
+               "Look at the picture toy.png in this folder.\n" + prompt, "--sandbox", "--output-format", "json",
                "--json-schema", json.dumps(SCHEMA), "--print-timeout", "5m", *(["--model", model] if model else [])]
         r = subprocess.run(cmd, cwd=room, stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=330)
-        said = r.stdout
+        try:                                        # (the answer is one field of agy's report)
+            said = json.dumps(json.loads(r.stdout).get("structured_output") or "")
+        except ValueError:
+            said = ""
     m = re.search(r"\{.*\}", said, re.S)
     if r.returncode or not m:
-        raise SystemExit(f"{player} gave no answer ({r.returncode}): {(r.stderr or said)[-800:]}")
+        raise SystemExit(f"{player} gave no answer ({r.returncode}): {(r.stderr or r.stdout)[-800:]}")
     return json.loads(m[0])
 
 

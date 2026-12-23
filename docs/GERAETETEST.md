@@ -79,7 +79,7 @@ keine Anleitung und keinen Code. Wo es hängen bleibt, sind die Bilder vermutlic
 ```
 FM1B_MIRROR=1 ./build.sh --mycel --card --host --no-ble
 tools/tutor_play.py AUSGABE --player codex --model gpt-6.3-astra --host app/build/host/mycel-card-usb_host   # im Simulator
-tools/tutor_play.py AUSGABE --player gemini --model gemini-4-neon-xhigh                                     # auf dem FM-1
+tools/tutor_play.py AUSGABE --player gemini --model gemini-4-neon-low                                       # auf dem FM-1
 ```
 
 Den FM-1 vorher aus- und einschalten; er braucht eine Testversion mit `--dev`. SAVE wird dort nie gedrückt: Wer bis SAVE kommt,
