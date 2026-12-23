@@ -59,10 +59,24 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 - Ohne Karte meldet ein Projekt, das nur dort liegt, „CARD NEEDED“ statt „EMPTY SLOT“ (F5 aus 012).
 - Noch auf keinem echten FM-1 getestet.
 
-## Für 0.2 (im Branch, noch nicht gebaut)
+## 0.2
 
 - Ein gehaltenes Feld der Schlagzeugspur zeigt Anschlag, Chance und Tonhöhe des gewählten Klangs. In 0.1 wirkte K3 zwar,
   die Anzeige blieb aber auf 100, K1 konnte den falschen Wert zeigen, und über K4 stand nur „Tune“.
+
+### Bedienen ohne Lesen, auf allen Seiten
+
+- HeiaH am 23.12.2026: Es geht nicht nur um das Tutorial, sondern darum, wie MYCEL am Gerät erlebt wird.
+- Bilder: `app/baukasten_signs.c`, gemeinsam für Tutorial und Seiten. Ein schwarzer Knopf mit weißer Schrift ist dieser
+  Knopf am FM-1, K1 bis K4 haben ihre Farben, und das Bild ändert sich beim Drehen. Wörter und Zahlen stehen nur klein
+  daneben, nichts hängt davon ab.
+- Die acht Spuren stehen auf jeder Seite so wie ihre schwarzen Tasten. Die HOME-Karte ist die Tastatur selbst.
+- Jede Akkordstufe hat eine Farbe, in den Kästen und auf der gezeichneten Tastatur.
+- Lichter: Was blinkt, ist immer das, was als Nächstes hilft. Geht etwas nicht, blinkt der Knopf, der hilft. Nach sechs
+  Sekunden ohne Eingabe blinkt PLAY (es gibt schon Noten) oder REC. PLAY blinkt sonst nur im Takt, während es läuft.
+- Groove, Melody, Song, Live und die Tiefe (FX, ENV, LFO, ARP) waren leere Seiten. Bis es sie gibt, bleiben ihre Tasten
+  dunkel, und ein Druck zeigt einen schlafenden Pilz.
+- Bilder aller Seiten: `tests/baukasten/signs.xy`.
 
 ### Tutorial ohne Lesen
 
@@ -81,4 +95,4 @@ SHROOM_START=1 MYCEL_TUTOR=1 app/build/host/mycel_host tests/baukasten/tutor/wal
 python3 tools/tutor_page.py      # Seite zum Ausprobieren: app/build/tutor
 ```
 
-- Noch auf keinem echten FM-1 getestet; Flash- und RAM-Bedarf noch nicht gemessen.
+- Noch auf keinem echten FM-1 getestet.

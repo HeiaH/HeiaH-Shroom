@@ -1,0 +1,133 @@
+# Every page's picture, and every way a message leads on.
+wait 350
+shot 01-start.png
+tap SEL
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+wait 200
+shot 02-overview.png
+press HOME
+wait 300
+shot 03-home.png
+release HOME
+wait 200
+tap SEQ
+wait 300
+shot 04-grid.png
+tap SEQ
+press HOME
+wait 300
+shot 05-home-grid.png
+release HOME
+wait 100
+key w0 down
+wait 200
+turn K1 -20
+shot 06-held.png
+key w0 up
+press HOME
+tapkey b10
+release HOME
+wait 300
+shot 07-ask.png
+tap HOME
+wait 200
+tap SEQ
+press HOME
+tapkey b1
+release HOME
+wait 200
+shot 08-empty.png
+tap EDIT
+wait 200
+shot 09-sound.png
+turn K2 20
+wait 100
+shot 10-turned.png
+wait 1500
+turn PRESET 1
+wait 200
+shot 11-preset.png
+tap GLO
+wait 1500
+shot 12-mix.png
+tap GLO
+tapkey b0
+wait 200
+shot 13-mutes.png
+tapkey b0
+tap GLO
+tap SEL
+wait 200
+shot 14-menu.png
+tap HOME
+press HOME
+tapkey w1
+release HOME
+wait 200
+shot 15-add.png
+tap SEL
+wait 200
+shot 16-chords.png
+press HOME
+tapkey w1
+release HOME
+wait 200
+shot 17-chord-keys.png
+key w3 down
+wait 200
+shot 18-chord-held.png
+key w3 up
+tap SEL
+wait 200
+shot 19-taken.png
+wait 1500
+tap SEL
+wait 200
+shot 20-hide.png
+tap HOME
+tap HOME
+tap HOME
+press HOME
+tapkey w0
+release HOME
+wait 100
+shot 21-sleeps.png
+wait 2200
+tap SAVE
+wait 200
+shot 22-places.png
+tapkey w0
+wait 200
+shot 23-place.png
+turn SELECT 1
+tap SEL
+wait 100
+shot 24-saved.png
+wait 1500
+press HOME
+tapkey b2
+release HOME
+tap REC
+wait 200
+shot 25-rec.png
+press HOME
+tapkey b1
+release HOME
+wait 100
+shot 26-stop-rec.png
+tap REC
+wait 200
+shot 27-off.png
+wait 1500
+tap PLAY
+wait 700
+shot 28-playing.png
+tap PLAY
+wait 300
+tap SAVE
+tap SAVE
+wait 1500
+shot 29-three.png
+expect tkmiss 0
+expect keysheld 0

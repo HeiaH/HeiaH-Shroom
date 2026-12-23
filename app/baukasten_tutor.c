@@ -311,7 +311,7 @@ static void tu_tick(void)
         tu_leave();
     if (tu.on != TU_ON)
         return;
-    bk.pinned = 0;                                   /* (HOME's card is all words: not yet) */
+    bk.pinned = 0;                                   /* (HOME's card shows more than is unlocked) */
     if (ui.ask)
         ask_end(0);
     if (tu.step != TU_SAVE)

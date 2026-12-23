@@ -7,11 +7,11 @@ enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
     uint8_t hidden, save, guard, writing;
-    uint8_t hand[NKEYS], focus, pending;
-    uint32_t since, turn_at;
+    uint8_t hand[NKEYS], focus, pending, turned;    /* turned: the knob whose number shows, 1..4 */
+    uint32_t since, turn_at, turned_at;
 } bk;
-static const char *const bk_pages[]={"MYCEL","OVERVIEW","GRID","SOUND","MIXER","PROJECT"};
-static const char *const bk_modules[]={"Groove","Harmony","Melody","Song","Live","Envelope","LFO","Arp","FX"};
+
+
 static const uint8_t bk_entry[]={0,1,4,2};
 static uint8_t tu_pending;                          /* this power-on starts the tutorial (app_splash) */
 
@@ -83,6 +83,7 @@ static void bk_enter(int n)
         else bk_exit();
         return;
     }
+    if(n!=2){say_no("SLEEPS",0);return;}            /* (not built yet: its key stays dark) */
     bk_exit();
     if(bk.hidden & (1u<<(n>5 ? 5 : n-1))){
         bk.pending=n;bk.menu=BK_ADD;bk.row=0;
@@ -142,7 +143,7 @@ static int bk_rows(void)
 {
     switch(bk.menu){
     case BK_SLOT:return 2;
-    case BK_MODULES:return 7;
+    case BK_MODULES:return 1;
     case BK_DETAILS:return bk.module==2 && proj.local[bh.scene].degrees ? 2 : 1;
     case BK_ADD:return 1;
     default:return 5;
@@ -174,8 +175,7 @@ static void bk_select(void)
         return;
     }
     if(m==BK_MODULES){
-        if(i==6)bk.hidden=0;
-        else bk.hidden^=1u<<i;
+        bk.hidden^=2;                              /* (the only one there is) */
         return;
     }
     if(m==BK_MENU){
@@ -377,6 +377,7 @@ static int bk_param(int k)
 static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
+    bk.turned=k+1;bk.turned_at=plat_ms();
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
         return;
@@ -484,5 +485,6 @@ static void bk_input(void)
     tu_tick();
     bk_predict();
 }
+#include "baukasten_signs.c"
 #include "baukasten_view.c"
 #include "baukasten_tutor_view.c"
