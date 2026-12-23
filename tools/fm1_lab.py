@@ -9,7 +9,8 @@ audio: the master on channels 1 and 2, the eight tracks on 3..10) and the screen
   tools/fm1_lab.py compare BEFORE AFTER [--report FILE.md]     exit 1 when they differ more than the limits
   tools/fm1_lab.py flash PACKAGE.fwsc --backup-dir DIR --yes   M-Flasher's backup, the install, the check after it
 
-Options of check, run and flash: --port NAME (MIDI), --audio NAME (the input), --flasher PATH.
+Options of check, run and flash: --port NAME (MIDI), --audio NAME (the input), --flasher PATH. run on an FM-1 with
+MYCEL 0.2 or later: --skip-tutorial, OCT- OCT+ GLO EDIT together before the recording starts.
 
 A scenario is the simulator's script language (base/host/plat_host.c), only: wait press release tap key tapkey turn
 master shot. SAVE is refused (a scenario must not touch the player's songs) unless --allow-save. Pictures from the
@@ -154,9 +155,15 @@ def grab_screen(port, path):
     return True
 
 
-def run_device(steps, scenario, out, port, audio):
+def run_device(steps, scenario, out, port, audio, skip_tutorial=False):
     import fm1_remote
     fm1 = fm1_remote.FM1(port)
+    if skip_tutorial:                               # (app/baukasten_tutor.c TU_SKIP)
+        for b in ("OCT-", "OCT+", "GLO", "EDIT"):
+            fm1.run(["press", b])
+        fm1.run(["wait", "300"])
+        fm1.run(["release-all"])
+        fm1.run(["wait", "1500"])
     rec = Recorder(audio)
     shots, skipped, mirror = [], [], True
     rec.stream.start()
@@ -420,6 +427,7 @@ def main(argv=None):
     p.add_argument("out")
     p.add_argument("--host", metavar="NAME_host")
     p.add_argument("--allow-save", action="store_true")
+    p.add_argument("--skip-tutorial", action="store_true")
     p = sub.add_parser("compare")
     p.add_argument("before")
     p.add_argument("after")
@@ -447,7 +455,7 @@ def main(argv=None):
     if a.host:
         run_host(steps, a.scenario, out, a.host)
     else:
-        run_device(steps, a.scenario, out, a.port, a.audio)
+        run_device(steps, a.scenario, out, a.port, a.audio, a.skip_tutorial)
     print(f"{out}: done")
     return 0
 

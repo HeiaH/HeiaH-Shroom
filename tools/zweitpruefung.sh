@@ -19,17 +19,23 @@ first: wrong behaviour, a stuck note, a blocked audio interrupt, memory overrun,
 time or memory in the audio path. For each: file and line, how it happens, how sure you are. Say plainly if you find \
 none."
 
+# on a Mac both come inside their apps, not as commands
+codex=$(command -v codex || true)
+[ -n "$codex" ] || codex=/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex
+agy=$(command -v agy || true)
+[ -n "$agy" ] || agy=/Applications/Gemini.app/Contents/Helpers/agy
+
 codex_pid=
 gemini_pid=
-if command -v codex >/dev/null 2>&1; then
-    codex exec --sandbox read-only -c 'model_reasoning_effort="high"' ${CODEX_MODEL:+--model "$CODEX_MODEL"} "$ask" \
+if [ -x "$codex" ]; then
+    "$codex" exec --sandbox read-only -c 'model_reasoning_effort="high"' ${CODEX_MODEL:+--model "$CODEX_MODEL"} "$ask" \
         >"$out/codex.md" 2>"$out/codex.log" </dev/null &
     codex_pid=$!
 else
     echo "codex is not installed: no GPT review"
 fi
-if command -v agy >/dev/null 2>&1; then
-    agy -p "$ask" --sandbox --print-timeout 20m ${GEMINI_MODEL:+--model "$GEMINI_MODEL"} \
+if [ -x "$agy" ]; then
+    "$agy" -p "$ask" --sandbox --print-timeout 20m ${GEMINI_MODEL:+--model "$GEMINI_MODEL"} \
         >"$out/gemini.md" 2>"$out/gemini.log" </dev/null &
     gemini_pid=$!
 else

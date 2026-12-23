@@ -37,7 +37,8 @@ Aufnahme still.
 4. **Aufs FM-1.** `tools/fm1_lab.py flash PAKET.fwsc --backup-dir ORDNER --yes` sichert erst den ganzen internen Speicher
    mit M-Flasher (macOS fragt nach dem Passwort) und installiert dann über USB-MIDI. Ohne vollständige Sicherung wird
    nichts installiert. Die Speicherkarte ist in der Sicherung nicht enthalten.
-5. **Gerät.** Dieselben zwei Befehle wie im Simulator ohne `--host`. Am aussagekräftigsten ist der Vergleich FM-1 vorher
+5. **Gerät.** Dieselben zwei Befehle wie im Simulator ohne `--host`. Ab MYCEL 0.2 kommt `--skip-tutorial` dazu, das
+   überspringt das Tutorial mit OCT-, OCT+, GLO und EDIT. Am aussagekräftigsten ist der Vergleich FM-1 vorher
    gegen FM-1 nachher. Simulator gegen FM-1 passt nur, wenn auf beiden dasselbe Projekt offen ist.
 
 `compare` meldet alles über diesen Grenzen: 1,5 dB Pegel, 3 dB Klangfarbe im Mittel oder 8 dB in einem Frequenzband,
@@ -74,5 +75,5 @@ dieselbe Firmware aufnehmen zeigt, wie stark das Gerät von selbst schwankt.
 | Gegenlesen, Klang beurteilen, Bilder | GPT-6.3 Astra: `CODEX_MODEL=gpt-6.3-astra` |
 | Gegenlesen, Tempo und Speicher | Gemini 4 Neon: `GEMINI_MODEL=gemini-4-neon-xhigh` |
 
-Beide laufen über die eigenen Zugänge auf dem Mac. T3 Code (`brew install --cask t3-code`) zeigt Claude Code, Codex und
+Beide laufen über die eigenen Zugänge auf dem Mac. Das Skript findet sie auch in der ChatGPT- und der Gemini-App. T3 Code (`brew install --cask t3-code`) zeigt Claude Code, Codex und
 Antigravity in einem Fenster. Für die Skripte hier ist es nicht nötig.

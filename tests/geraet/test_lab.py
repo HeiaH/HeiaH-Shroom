@@ -120,9 +120,10 @@ def device(t):
         query_devices=lambda: [{"name": "Mic", "max_input_channels": 1},
                                {"name": "LOOM-8 SD FM-1", "max_input_channels": 10}], RawInputStream=Stream)
     L.grab_screen = lambda port, path: False
-    rc, text = lab("run", HERE / "klang.xy", t / "dev")
+    rc, text = lab("run", HERE / "klang.xy", t / "dev", "--skip-tutorial")
     run = json.loads((t / "dev/run.json").read_text())
     assert rc == 0 and run["shots"] == [] and "start" in run["shots_skipped"] and "no pictures" in text, text
+    assert sent[:4] == [["press", b] for b in ("OCT-", "OCT+", "GLO", "EDIT")] and sent[5] == ["release-all"]
     assert ["tapkey", "1"] in sent and sent[-1] == ["release-all"] and len(streams) == 1
     assert L.read_wav(t / "dev/audio.wav").shape == (441, 10)
 
