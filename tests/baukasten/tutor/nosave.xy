@@ -26,22 +26,20 @@ wait 200
 tapkey w1
 expect nsteps 1 0
 tapkey w0
+tap PLAY
+expect playing 1
 tapkey w4
 tapkey w8
 tapkey w12
 expect nsteps 1 4
 wait 1700
 expect tustep 3
-tap PLAY
-wait 1700
-expect playing 1
-expect tustep 4
 tapkey b1
 wait 200
 tapkey w4
 tapkey w12
 wait 1700
-expect tustep 5
+expect tustep 4
 tapkey b2
 tapkey w2
 tapkey w6
@@ -49,14 +47,14 @@ wait 200
 tapkey w10
 tapkey w14
 wait 1700
-expect tustep 6
+expect tustep 5
 expect nsteps 1 8
 tap SEQ
 expect bkmode 0
 wait 200
 turn PRESET 3
 wait 1700
-expect tustep 7
+expect tustep 6
 press HOME
 wait 400
 tapkey b1
@@ -77,7 +75,7 @@ wait 200
 tap REC
 expect rec 0
 wait 1700
-expect tustep 8
+expect tustep 7
 press HOME
 wait 200
 tap REC
@@ -88,7 +86,7 @@ wait 200
 tap PLAY
 release HOME
 wait 1700
-expect tustep 9
+expect tustep 8
 press HOME
 wait 400
 tapkey w1
@@ -104,7 +102,7 @@ wait 700
 release HOME
 expect bkmodule 0
 wait 1700
-expect tustep 10
+expect tustep 9
 press HOME
 wait 100
 tapkey b4
@@ -122,7 +120,7 @@ tapkey w7
 wait 200
 tap REC
 wait 1700
-expect tustep 11
+expect tustep 10
 tap OCT+
 wait 200
 tapkey w4
@@ -131,7 +129,7 @@ tap OCT-
 tap OCT-
 tapkey w4
 wait 1700
-expect tustep 12
+expect tustep 11
 tap EDIT
 wait 200
 turn K1 -8
@@ -140,12 +138,12 @@ wait 200
 turn K3 8
 turn K4 8
 wait 1700
-expect tustep 13
+expect tustep 12
 tap HOME
 wait 200
 turn K1 10
 wait 1700
-expect tustep 14
+expect tustep 13
 tap GLO
 tap GLO
 wait 200
@@ -156,7 +154,7 @@ tapkey b0
 expect mute 0
 tap GLO
 wait 1700
-expect tustep 15
+expect tustep 14
 expect openslot 0
 tap PLAY
 wait 200

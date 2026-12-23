@@ -12,10 +12,6 @@ static void tu_picture(int step, int x, int y)
     case TU_DRUM: case TU_KICK: case TU_SNARE: case TU_HAT:
         tu_drum(x, y - hop, step == TU_SNARE ? 1 : step == TU_HAT ? 2 : step == TU_DRUM ? clampi(tu.count, 0, 2) : 0, BK_INK);
         break;
-    case TU_PLAY:
-        for (int i = 0; i < 24; i++)
-            cv_rect(x - 10, y - 12 + i, i < 12 ? 2 * i + 1 : 2 * (24 - i), 1, TU_GREEN);
-        break;
     case TU_KIT:                                     /* another drum, and another */
         tu_drum(x, y - 14, (int)(tu_ph / 5u) % 3, cap_ink[(tu_ph / 5u) % 4u]);
         tu_drum(x, y + 16, (int)(tu_ph / 5u + 1) % 3, cap_ink[(tu_ph / 5u + 1) % 4u]);
@@ -188,6 +184,38 @@ static void tu_hold(const tu_hint_t *h)
     if (on)
         tu_hand(197, 82 + (hit ? 0 : 9));
 }
+static void tu_row(unsigned set, int at)             /* one drum's bar: a light runs over it, and where it meets a mushroom it sounds */
+{
+    const int hit = at >= 0 && set >> at & 1u && at % 4 == 0;
+    tu_drum(17, 42 - (hit ? 3 : 0), 0, hit ? BK_INK : TU_PINK);
+    for (int i = 0; i < 16; i++) {
+        const int x = 36 + 12 * i + i / 4 * 3, on = i == at;
+        cv_round(x, 30, 11, 24, 4, on ? BK_INK : i ? BK_WELL : TU_PINK_DIM);
+        if (set >> i & 1u)
+            tu_shroom(x + 5, 50 - (on ? 4 : 0), 5, TU_PINK, on ? TU_OFFC : TU_CREAM);
+    }
+}
+static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
+/* into the grid: above what it is for, below the button */
+static void tu_first(const tu_hint_t *h, int down)
+{
+    if (h->id == B_PLAY) {                           /* the first mushroom sits: let it go round */
+        tu_row(kit_has(ui_step(tpat(0), 0), 1) ? 1u : 0u, -1);
+        for (int i = 0; i < 24; i++)
+            cv_rect(40, 80 + i, i < 12 ? 2 * i + 1 : 2 * (24 - i), 1, TU_GREEN);
+        tu_button(130, 83, B_PLAY, down);
+        return;
+    }
+    tu_row(0x1111, tu_show_at(tu_now));
+    tu_button(72, 83, h->id, !h->n && down);
+    tu_button(168, 83, h->id, h->n && down);
+    if (h->n)
+        sg_tick(72, 95, 16, TU_GREEN);
+}
+static int tu_is_first(const tu_hint_t *h)
+{
+    return !tu_party() && tu.step == TU_KICK && h->kind == TU_BTN && (h->id == B_SEQ || h->id == B_PLAY);
+}
 static void tu_middle(void)
 {
     const tu_hint_t *h = &tu.h;
@@ -211,6 +239,10 @@ static void tu_middle(void)
             tu_bigdrum(120, 76, clampi(tu.count, 0, 2), 1);
         return;
     }
+    if (tu_is_first(h)) {
+        tu_first(h, down);
+        return;
+    }
     tu_picture(tu.step, 29, TU_MID - 4);
     if (h->hold) {
         tu_hold(h);
@@ -224,10 +256,12 @@ static void tu_middle(void)
             if (h->n)
                 sg_tick(98, 70, 16, TU_GREEN);
             tu_poke(h->n ? 192 : 98, 82);
+            tu_word(h->n ? 160 : 130, 105, "PRESS");
             break;
         }
         tu_button(146, 58, h->id, down);
         tu_poke(146, 82);
+        tu_word(182, 105, "PRESS");
         break;
     case TU_ENC:
         tu_knob(146, TU_MID - 6, h->id, h->n, h->of);
@@ -392,7 +426,7 @@ static void tu_draw(void)
     sig = hash_u(sig, h->kind | h->id << 8 | h->hold << 16 | h->n << 20 | (uint32_t)tu_party() << 28);
     sig = hash_u(sig, ui.keys);
     sig = hash_u(sig, ui.btn);
-    sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16);
+    sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
     if (ui.sig[y / CV_ROWS] == sig)
@@ -412,6 +446,8 @@ static void tu_draw(void)
         }
         if (y + CV_ROWS > TU_MAP_Y)
             tu_map();
+        if (tu_is_first(h))                          /* (the hand reaches over the small FM-1) */
+            tu_poke(h->id == B_PLAY ? 130 : h->n ? 168 : 72, 107);
         if (y + CV_ROWS > 100 && !tu_party() && h->kind == TU_KEY && !h->hold && tu.step != TU_KICK && tu.step != TU_SNARE && tu.step != TU_HAT)
             tu_thread(h->id);
     }

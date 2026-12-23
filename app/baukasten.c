@@ -66,6 +66,7 @@ static void bk_hear(int k,int t,const uint8_t *note,int n)
     }
 }
 static int tu_key_route(int k);
+static int tu_teaching(void);
 static void bk_predict(void)
 {
     int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait;
@@ -361,7 +362,7 @@ static void bk_key(int k,int down)
             ui.held|=1u<<w;
             const step_t *st=ui_step(tpat(t),step_shown(w));
             const uint8_t hit=(uint8_t)(ui.dsound+1);
-            if(playing())return;                       /* (it comes round by itself, in time) */
+            if(playing() && !tu_teaching())return;     /* (it comes round by itself, in time) */
             if(is_drum(t)){if(!kit_has(st,hit))bk_hear(k,t,&hit,1);}
             else if(step_empty(st))bk_hear(k,t,ui.rem,ui.nrem);
         }else if(is_drum(t)){
@@ -499,6 +500,7 @@ static void bk_encoder(int i,int e)
     }
 }
 #include "baukasten_tutor.c"
+static int tu_teaching(void) {return tu.on;}
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
 /* a child's tap on HOME is longer than 180 ms */
 static int tu_home_tap(void) {return tu.on && tu.h.kind==TU_BTN && tu.h.id==B_HOME;}
@@ -529,6 +531,7 @@ static void bk_input(void)
     }
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
+    tu_show();
     bk_predict();
 }
 #include "baukasten_signs.c"

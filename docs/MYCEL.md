@@ -80,7 +80,7 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 ### Tutorial ohne Lesen
 
-- MYCEL startet mit 15 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+- MYCEL startet mit 14 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
   Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
   und `app/baukasten_tutor_view.c` (Bilder und Lichter).
 - Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
@@ -137,3 +137,15 @@ Aus einem Durchlauf am echten FM-1 (ein Bekannter von HeiaH, 0.2.1) und den Durc
   damit 15 Schritte.
 - Finale: ein großer grüner Haken zwischen den tanzenden Pilzen, alle Tasten leuchten ruhig.
 - Tests: `tests/baukasten/in_key.xy`, dazu das neue Kapitel in `walk.xy`, `nosave.xy` und `play.mjs`.
+
+## 0.2.4
+
+Der Einstieg ins Raster, nach der Rückmeldung aus demselben Durchlauf („man wusste nicht, was passiert jetzt“):
+
+- Vor dem ersten SEQ läuft oben ein Takt mit vier Pilzen, und man hört ihn: Licht trifft Pilz, Trommel klingt. Danach
+  ist Ruhe, nach acht Sekunden kommt er wieder, höchstens viermal.
+- Nach dem ersten gesetzten Pilz kommt gleich PLAY. Die übrigen drei setzt man, während es schon läuft. Das eigene
+  PLAY-Kapitel entfällt, es sind wieder 14 Schritte.
+- Im Tutorial klingt ein gesetzter Schritt auch bei laufender Musik sofort.
+- Neben Knöpfen zum Antippen steht klein PRESS, neben HOME zum Halten HOLD.
+- Test: `tests/baukasten/tutor/show.xy`.

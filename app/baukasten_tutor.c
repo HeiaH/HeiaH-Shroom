@@ -8,7 +8,7 @@
  * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
  * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
  * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
-enum { TU_DRUM, TU_KICK, TU_PLAY, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_UNDO, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
+enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_UNDO, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
        TU_MUTE, TU_SAVE, TU_N };
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
@@ -16,11 +16,15 @@ enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_TURNS 4                                  /* a knob is tried out after so many clicks */
 #define TU_PARTY_MS 1500u
 #define TU_FINALE_MS 9000u
+#define TU_SHOW_MS 8000u                            /* before the grid: one bar to hear and see, then quiet, so often */
+#define TU_SHOWS 4u
 typedef struct { uint8_t kind, id, hold, n, of; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done */
 static struct {
     uint8_t on, step, count, slot, turned[4];
     uint32_t block, kblock;                         /* pressed while locked: unseen until released */
     uint32_t party, nope;                           /* plat_ms | 1 */
+    uint32_t show;                                  /* since when the bar is shown (plat_ms | 1) */
+    uint8_t shown;                                  /* its beats heard so far */
     tu_hint_t h;
 } tu;
 
@@ -82,8 +86,10 @@ static tu_hint_t tu_next(void)
         return TU_TAP(B_REC);
     switch (step) {
     case TU_DRUM: return tu.count < 3 ? TU_AT(BLACK_K[tu.count]) : TU_DONE;
-    case TU_KICK: return tu_beat(0, 0x1111);
-    case TU_PLAY: return playing() ? TU_DONE : TU_TAP(B_PLAY);
+    case TU_KICK: {                                  /* one, hear it go round, then the others while it plays */
+        const tu_hint_t one = tu_beat(0, 0x0001);
+        return one.kind != TU_NONE ? one : playing() ? tu_beat(0, 0x1111) : TU_TAP(B_PLAY);
+    }
     case TU_SNARE: return tu_beat(1, 0x1010);
     case TU_HAT: return tu_beat(2, 0x4444);
     case TU_KIT:
@@ -153,7 +159,7 @@ static int tu_free_btn(int b)
 {
     switch (b) {
     case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE;
-    case B_PLAY: return tu.step > TU_PLAY;
+    case B_PLAY: return tu.step > TU_KICK;
     case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
     case B_REC: return tu.step > TU_UNDO && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
     case B_SEL: return tu.step > TU_CHORD && bk.module == 2 && bh_pending();
@@ -334,6 +340,32 @@ static int tu_said(const char *a)                    /* the message begins so */
         if (*a != *b)
             return 0;
     return 1;
+}
+/* The bar the first SEQ leads to, played while it is shown: where in it we are (0..15), -1 while it rests */
+static int tu_show_at(uint32_t now)
+{
+    const int32_t t = (int32_t)(now - tu.show);
+    if (!tu.show || t < 0 || (uint32_t)t >= TU_SHOWS * TU_SHOW_MS || (uint32_t)t % TU_SHOW_MS >= 2000u)
+        return -1;
+    return (int)((uint32_t)t % TU_SHOW_MS / 125u);
+}
+static void tu_show(void)
+{
+    if (tu.on != TU_ON || tu.step != TU_KICK || tu.h.kind != TU_BTN || tu.h.id != B_SEQ || tu.h.n || playing()) {
+        tu.show = 0;
+        return;
+    }
+    if (!tu.show)
+        tu.show = plat_ms() | 1u, tu.shown = 0;
+    const int at = tu_show_at(plat_ms());
+    if (at < 0)
+        return;
+    const unsigned beat = (plat_ms() - tu.show) / TU_SHOW_MS * 4u + (unsigned)at / 4u;
+    if (beat < tu.shown)
+        return;
+    tu.shown = (uint8_t)(beat + 1u);
+    engine_key(0, 1, 1, 110);
+    engine_key(0, 1, 0, 0);
 }
 static void tu_tick(void)
 {
