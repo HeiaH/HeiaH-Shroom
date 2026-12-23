@@ -46,6 +46,7 @@ small grey numbers on the keys are not on the toy, they are only there so that y
 Answer with up to {n} actions, one per line in "actions", written exactly like these:
 tap SEQ
 tap key 12
+hold key 12
 hold HOME tap key 3
 hold HOME
 let go
@@ -53,7 +54,8 @@ turn KNOB2 right 3
 turn SELECT left 1
 wait
 
-"hold HOME" alone keeps the button down, also while you look at the next picture, until you "let go".
+"hold HOME" alone keeps the button down, also while you look at the next picture, until you "let go"; \
+"hold key 12" is one long press.
 
 In "sees" say in one or two sentences what you think the toy is showing you. In "unclear" say what confused you, or \
 leave it empty. Use only the picture and what you did before. Do not look for files, code or documentation.
@@ -73,6 +75,10 @@ def parse(line, held=None):
         return [["wait", "1000"]], held
     if s.lower() == "let go":
         return up, None
+    m = re.fullmatch(r"hold key (\d+)", s, re.I)
+    if m and 1 <= int(m[1]) <= 27:                  # (a long press)
+        k = str(int(m[1]) - 1)
+        return [["key", k, "down"], ["wait", "900"], ["key", k, "up"]], held
     m = re.fullmatch(r"hold (\S+)", s, re.I)
     if m and m[1].upper() in L.BUTTONS:
         b = m[1].upper()
