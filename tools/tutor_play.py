@@ -44,19 +44,19 @@ moves. Find out what it wants from you and do it.
 Its controls: buttons with a name printed on them, round knobs with a name printed above them, and piano keys. The \
 small grey numbers on the keys are not on the toy, they are only there so that you can tell me which one you mean.
 
-Answer with up to {n} actions, one per line in "actions", written exactly like these:
-tap SEQ
+Answer with up to {n} actions, one per line in "actions", written exactly like these (the names are only examples):
+tap ARP
 tap key 12
 hold key 12
-hold HOME tap key 3
-hold HOME
+hold FX
+hold FX tap key 20
 let go
-turn KNOB2 right 3
-turn SELECT left 1
+turn ALGORITHM right 3
+turn ALGORITHM left 1
 wait
 
-"hold HOME" alone keeps the button down, also while you look at the next picture, until you "let go"; \
-"hold key 12" is one long press.
+A tap is short. "hold key 12" is one long press. "hold FX" alone keeps the button down, also while you look at the next \
+picture, until you "let go".
 
 In "sees" say in one or two sentences what you think the toy is showing you. In "unclear" say what confused you, or \
 leave it empty. Use only the picture and what you did before. Do not look for files, code or documentation.
