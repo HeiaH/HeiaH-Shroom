@@ -158,3 +158,9 @@ Aus der dritten Runde von GPT und Gemini im Simulator:
   blinkte sie erst, wenn HOME unten war, und lag zwischen gleich hellen Nachbarn.
 - Stummschalten zeigt immer nur eine Trommel: durchgestrichen, dann klingend.
 - Auch neben Tasten zum Antippen steht klein PRESS.
+
+## Für den nächsten Build (gesammelt, noch nicht gebaut)
+
+- Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
+  mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
+- Regler: Wie weit drehen, war für GPT weiter unklar.
