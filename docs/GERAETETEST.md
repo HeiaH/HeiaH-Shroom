@@ -72,7 +72,7 @@ den Trommeln um bis zu 20 dB in einem Frequenzband. Deshalb die alte Firmware zw
 
 ## Das Tutorial von GPT und Gemini spielen lassen
 
-`tools/tutor_play.py` zeigt GPT oder Gemini nur, was ein Kind sieht: das Bedienfeld mit seinen Lichtern und das Display, in zwei
+`tools/tutor_play.py` zeigt GPT oder Gemini nur, was ein Kind sieht: das Bedienfeld mit seinen Lichtern und das Display, in vier
 Augenblicken, damit Blinken zu sehen ist. Das Modell sagt, was es drücken möchte, und das Werkzeug drückt es. Es bekommt
 keine Anleitung und keinen Code. Wo es hängen bleibt, sind die Bilder vermutlich nicht deutlich genug.
 

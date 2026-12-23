@@ -36,10 +36,11 @@ KNOBS = {"SELECT": (215, 100, 24), "PRESETS": (105, 205, 24), "ALGORITHM": (215,
          "KNOB1": (610, 100, 22), "KNOB2": (714, 100, 22), "KNOB3": (818, 100, 22), "KNOB4": (922, 100, 22)}
 ENC = {"SELECT": "SELECT", "PRESETS": "PRESET", "ALGORITHM": "ALGO", "KNOB1": "K1", "KNOB2": "K2", "KNOB3": "K3",
        "KNOB4": "K4"}
+WHEN = (0, 0.2, 0.4, 1.6)                           # the moments shown: a blinking light is on and off in the first three
 ACTIONS = 4                                         # at most this many a turn: the next hint shows after each
 PROMPT = """You are holding a small electronic music toy for the first time. Nobody explained it to you and there is \
-no manual. The attached picture shows it twice, half a second apart: some of its lights blink and its little screen \
-moves. Find out what it wants from you and do it.
+no manual. The attached picture shows it at four moments of the same two seconds (top left, top right, bottom left, \
+bottom right): some of its lights blink and its little screen moves. Find out what it wants from you and do it.
 
 Its controls: buttons with a name printed on them, round knobs with a name printed above them, and piano keys. The \
 small grey numbers on the keys are not on the toy, they are only there so that you can tell me which one you mean.
@@ -106,7 +107,7 @@ def parse(line, held=None):
 
 # ------------------------------------------------------------ what is seen ---
 class Eye:
-    """the mirror's frames -> the screen and the lights at two moments"""
+    """the mirror's frames -> the screen and the lights"""
 
     def __init__(self):
         self.screen = M.Screen()
@@ -124,18 +125,9 @@ class Eye:
         im.putdata([((v >> 11) * 255 // 31, (v >> 5 & 63) * 255 // 63, (v & 31) * 255 // 31) for v in self.screen.px])
         return im
 
-    def two(self):
-        """the lights at two moments: what blinks is on in the first and off in the second"""
-        if not self.lights:
-            return (0, 0, 0, 0), (0, 0, 0, 0)
-        on, off = [0, 0, 0, 0], [~0, ~0, ~0, ~0]
-        for r in self.lights:
-            for i, v in enumerate(r):
-                on[i] |= v
-                off[i] &= v
-        if sum((x & ~y).bit_count() for x, y in zip(on, off)) > 6:   # (a light running about: as it was, twice)
-            return self.lights[len(self.lights) // 2], self.lights[-1]
-        return tuple(on), tuple(off)
+    def now(self):
+        """the screen and the lights as they are"""
+        return self.picture(), self.lights[-1] if self.lights else (0, 0, 0, 0)
 
 
 def font(size):
@@ -182,19 +174,22 @@ def panel(screen, lights):
     return im
 
 
-def both(first, second, lights):
-    im = Image.new("RGB", (1000, 1300), "#808080")
-    im.paste(panel(first, lights[0]), (0, 0))
-    im.paste(panel(second, lights[1]), (0, 660))
+def moments(seen):
+    """what was seen at WHEN, one picture: from left to right, then the row below"""
+    im = Image.new("RGB", (2020, 1300), "#808080")
+    for i, (screen, lights) in enumerate(seen):
+        im.paste(panel(screen, lights), (i % 2 * 1020, i // 2 * 660))
     return im
 
 
-def chapter(picture):
-    """the tutorial's chapter by its row of dots (app/baukasten_tutor_view.c): 1.., None: no row (a reward, the end)"""
-    for k in range(14):
-        c = [picture.getpixel((304 + int(10 + 16.1 * k), y)) for y in (69, 729)]
-        if any(min(v) > 225 for v in c):
-            return k + 1
+def chapter(seen):
+    """the tutorial's chapter by the white dot in its row (app/baukasten_tutor_view.c tu_garden: 14 or 15 of them),
+    1.., None: no row (a reward, the end)"""
+    for screen, _ in seen:
+        white = [x for x in range(M.W) if min(screen.getpixel((x, 22))) > 225]
+        if white and white[-1] - white[0] <= 10:
+            at = (white[0] + white[-1]) / 2
+            return min((abs(120 + (2 * i + 1 - n) * 118 / n - at), i + 1) for n in (14, 15) for i in range(n))[1]
     return None
 
 
@@ -214,17 +209,17 @@ class Device:
         eye = Eye()
         self.link.drain()
         self.link.send(B.frame(M.MR_REQ, b"\2"))    # on, and the whole screen
-        first, t0 = None, time.monotonic()
-        while (t := time.monotonic() - t0) < 2.2:
-            pkt = self.link.read(0.05)
+        seen, t0 = [], time.monotonic()
+        while len(seen) < len(WHEN):
+            pkt = self.link.read(0.02)
             if pkt:
                 eye.frame(pkt)
-            if t > 1.6 and first is None:
+            if time.monotonic() - t0 > 2.4 + WHEN[len(seen)]:   # (the whole screen is there by then)
                 if not eye.screen.frames:
                     raise SystemExit("no screen came: a build without the mirror?")
-                first = eye.picture()
+                seen.append(eye.now())
         self.link.send(B.frame(M.MR_REQ, b"\0"))
-        return both(first, eye.picture(), eye.two())
+        return seen
 
     def close(self):
         self.hands.run(["release-all"])
@@ -258,10 +253,10 @@ class Simulator:
         self.script += [" ".join(c) for c in commands] + ["wait 60"]
 
     def look(self):
-        eye, pictures = Eye(), []
-        for more in (["wait 1600"], ["wait 1600", "wait 600"]):
-            (self.out / "sim.xy").write_text("\n".join([*self.script, "mirror sim.syx", *more, "mirror off"]) + "\n")
-            env = {"MYCEL_TUTOR": "1"}
+        env, seen = {"MYCEL_TUTOR": "1"}, []
+        for t in WHEN:
+            script = [*self.script, "mirror sim.syx", "wait 2400", *([f"wait {t * 1000:.0f}"] if t else []), "mirror off"]
+            (self.out / "sim.xy").write_text("\n".join(script) + "\n")
             if self.card:                           # (as it was at the power-on, each time)
                 (self.out / "card.img").write_bytes(self.card)
                 env["FM1B_SD_IMAGE"] = str(self.out / "card.img")
@@ -270,9 +265,9 @@ class Simulator:
             eye = Eye()
             for pkt in M.split((self.out / "sim.syx").read_bytes()):
                 eye.frame(pkt)
-            pictures.append(eye.picture())
-        self.script.append("wait 2200")
-        return both(*pictures, eye.two())
+            seen.append(eye.now())
+        self.script.append("wait 4000")
+        return seen
 
     def close(self):
         pass
@@ -334,10 +329,10 @@ def main(argv=None):
         for turn in range(1, a.turns + 1):
             picture = out / f"{turn:03d}.png"
             seen = toy.look()
-            seen.save(picture)
+            moments(seen).save(picture)
             at = chapter(seen)
             best, gone = max(best, at or 0), 0 if at else gone + 1
-            if best >= 13 and gone >= 3:            # (a reward shows no row for a moment)
+            if best >= 14 and gone >= 3:            # (a reward shows no row for a moment)
                 end = "the tutorial is over"
                 break
             if lines is not None:
