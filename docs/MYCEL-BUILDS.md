@@ -9,3 +9,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.1 | FM-1_1090000100 | C48443E7 | e5ccfef44ffd5860de8fbbe549d19a550241c433 | Standard | Teststand · Gerätetest offen |
 | 0.2 | FM-1_1690000200 | 184E9ACE | 9f350434f82c9ff73694d6f7571dc556d7ea8ccf | m-card | Teststand · Bilder, Farben, führendes Licht, Tutorial · Gerätetest offen |
 | 0.2 | FM-1_1090000200 | 184E9ACE | 9f350434f82c9ff73694d6f7571dc556d7ea8ccf | Standard | Teststand · Gerätetest offen |
+| 0.2.1 | FM-1_1690000201 | 0D7C9C2A | f50449e3ff931ecfd751c3913bcdc9030ce02849 | m-card | Teststand · Fehler aus der Gegenprüfung behoben · Gerätetest offen |
+| 0.2.1 | FM-1_1090000201 | 0D7C9C2A | f50449e3ff931ecfd751c3913bcdc9030ce02849 | Standard | Teststand · Gerätetest offen |

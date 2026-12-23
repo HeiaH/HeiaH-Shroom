@@ -108,5 +108,5 @@ Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
 - Verliehene Tasten zählten bei der Aufnahme mit, HOME mit einem zweiten Knopf im selben Moment kam durch, ein
   fehlgeschlagenes Speichern wurde endlos wiederholt, Trommelklang 10 und 11 waren im Raster verdeckt, und Noten hinter
   Schritt 64 führten zum Vorschlag REC statt PLAY.
-- Tests: `tests/baukasten/tutor/play.mjs` (erster Teil) und `restore.xy`. Der Zeitstempel und das fehlgeschlagene
-  Speichern sind nur am Code geprüft.
+- Tests: `tests/baukasten/tutor/play.mjs` (erster Teil), `restore.xy` und `nosave.xy`. Der Zeitstempel ist nur
+  am Code geprüft, der Simulator zeigt ihn nicht.
