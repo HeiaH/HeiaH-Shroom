@@ -1,0 +1,40 @@
+wait 350
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+tap HOME
+tap SAVE
+expect dirty 0
+reboot
+wait 500
+expect bkdegree 1
+expect bkband 2
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+tap SEL
+expect bkmenu 5
+turn SELECT 1
+shot remove.png
+tap SEL
+expect bkdegree 0
+expect bkmodule 0
+expect bkband 0
+press HOME
+tap REC
+release HOME
+expect bkdegree 1
+expect bkband 2
+press HOME
+tap PLAY
+release HOME
+expect bkdegree 0
+expect bkband 0
+tap SAVE
+reboot
+wait 500
+expect bkdegree 0
+expect bkband 0

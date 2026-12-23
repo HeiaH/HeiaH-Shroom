@@ -4255,7 +4255,10 @@ void synth_note_off(synth_t *s, int trk, uint32_t tag)
     if (trk < 0 || trk >= NTRK)
         return;
     t = &s->t[trk];
-    for (i = 0; i < t->mono_n; i++)              /* the mono stack (kept in every mode: harmless in poly) */
+    /* A repeated step can change pitch before its pending off. The
+     * sequencer coalesces those offs by tag, so release every matching
+     * entry, walking backwards to preserve the order of other held keys. */
+    for (i = t->mono_n - 1; i >= 0; i--)
         if (t->mono_tag[i] == tag) {
             int j;
             for (j = i; j < t->mono_n - 1; j++) {
@@ -4264,7 +4267,6 @@ void synth_note_off(synth_t *s, int trk, uint32_t tag)
                 t->mono_tag[j] = t->mono_tag[j + 1];
             }
             t->mono_n--;
-            break;
         }
     if (trk_vmode(s, trk) != VM_POLY && t->mono_voice >= 0) {
         voice_t *v = &s->v[t->mono_voice];

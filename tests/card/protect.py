@@ -8,8 +8,11 @@ Only throwaway FAT32 images. No access to USB, devices or user project files.
 from pathlib import Path
 import os, re, shutil, struct, subprocess as sp, sys, tempfile, zlib
 root = Path(__file__).resolve().parents[2]
+kit = "--baukasten" in sys.argv
+if kit:
+    sys.argv.remove("--baukasten")
 if len(sys.argv) not in (2,5):
-    sys.exit("protect.py CARD [OLD_CARD STANDARD OLD_STANDARD]")
+    sys.exit("protect.py [--baukasten] CARD [OLD_CARD STANDARD OLD_STANDARD]")
 card = str(Path(sys.argv[1]).resolve())
 old, std, oldstd = [str(Path(f).resolve()) for f in sys.argv[2:]] or (None,None,None)
 def run(*args, **kw):
@@ -280,6 +283,8 @@ def main():
     print("PASS retry times (ms)",calls,"large copy bytes",sum(int(x[1]) for x in writes[-7:]),"host CPU us",re.findall('copy-cpu-us (\\d+)',log)[-1])
     image()
     script=(root/'tests/card/factory.xy').read_text().split('cardrm')[0].replace('build/gen/card.img','card.img').replace('cardcheck','cardin')
+    if kit:
+        script = script.replace("spin ALGO 2", "press HOME\ntapkey b2\nrelease HOME")
     # Old demo projects start on the harmony track, factory.xy assumes T1.
     host(script.replace("cardin\n", "cardin\nprojnew\n"))
     print("PASS factory fallback")

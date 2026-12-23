@@ -18,15 +18,12 @@ case $0 in */*) cd -- "${0%/*}";; esac      # (the repository: this script's fol
 export JIELI_TOOLCHAIN AC79_SDK FM1B_OPEN_LDFLAGS FM1B_OPEN_CFLAGS FM1B_OPEN_UNITY_CFLAGS
 PY="${PYTHON:-python3}"
 # a release leaves the diagnostics out (app/diag.h LOOM_DIAG; tools/gen_build.py), DEVTEST keeps them
-# The Baukasten hardware trial has its own Standard identity. Keep the
-# classic host suite and the card target independent of the new front end.
+# Select the same front end for both 0.4.66 devices. Classic hosts still
+# run the upstream suite unless explicitly built with --baukasten.
 SHROOM_BAUKASTEN=0
 if [ "${1:-}" = --baukasten ]; then SHROOM_BAUKASTEN=1; shift; fi
 case " $* " in
-    *" --release 0.4.65 "*) SHROOM_BAUKASTEN=1;;
-esac
-case " $* " in
-    *" --card "*) if [ "$SHROOM_BAUKASTEN" = 1 ]; then echo "Baukasten is Standard only"; exit 1; fi;;
+    *" --release 0.4.66 "*|*" --release 0.4.66-next "*) SHROOM_BAUKASTEN=1;;
 esac
 export SHROOM_BAUKASTEN
 LOOM_RELEASE=0; prev=

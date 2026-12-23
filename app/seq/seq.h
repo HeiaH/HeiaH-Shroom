@@ -32,6 +32,9 @@
  * and ignores a clock in, receive follows one (its own tempo when none comes) and sends none. Everything the main loop changes is a flag or a byte, picked up at the next block. */
 #pragma once
 #include <stdint.h>
+#if __has_include("shroom_mode.h")
+#include "shroom_mode.h"
+#endif
 #include "pattern.h"
 #include "harmony.h"
 #include "../dsp/synth.h"
@@ -337,9 +340,15 @@ typedef struct {
     volatile uint8_t req_scene;       /* seq_set_scene: apply now, 0xFF none */
     volatile uint32_t kq[32];         /* the keys from the main loop, played in the interrupt */
     volatile uint8_t kq_w, kq_r;
-    uint8_t heard[32];                /* (interrupt) a key of the FM-1's: the note its press played, through the
-                                       * conductor (by note % 32: its 27 keys differ), which its release ends; the
-                                       * Slices page selects by it */
+#if SHROOM_BAUKASTEN
+    /* A held key can outlive an octave or track change. Remember the
+     * outgoing pitch by the original pair, including conductor shifts. */
+    uint8_t heard[NTRK][128];
+#define SEQ_HEARD(s,t,n) ((s)->heard[t][n])
+#else
+    uint8_t heard[32];
+#define SEQ_HEARD(s,t,n) ((s)->heard[(n)&31])
+#endif
     uint8_t quiet;                    /* (interrupt) a key from MIDI in, or its player, is playing: no MIDI notes on */
     uint32_t six_to_next;             /* samples to the next sixteenth, Q8 */
     uint32_t bar_six;                 /* sixteenths since the bar count started */
@@ -400,6 +409,23 @@ typedef struct {
     const uint8_t *mst;
     hm_state_t hm;
 } seq_t;
+
+/* Only the Baukasten lends T2 to the current phrase. The sequencer
+ * keeps advancing the pattern and its locks, even when its notes rest. */
+static inline int seq_bk_bass(const seq_t *s, int t)
+{
+#if SHROOM_BAUKASTEN
+    const hm_state_t *h=&s->hm;
+    if (t!=1 || h->band.bass!=2 || h->out!=3) return 0;
+    int engine=s->par[1][TP_ENGINE];
+    return eg_synth(engine) && engine!=EG_SLICE &&
+           (h->bass_note || h->try_scene==s->scene+1 ||
+            (h->local && s->scene<NSCENE && h->local[s->scene].degrees));
+#else
+    (void)s; (void)t;
+    return 0;
+#endif
+}
 /* Use this for all chord consumers. brain_chord is COND's own state,
  * including its invalidation check, never the active Harmony overlay. */
 enum { GR_OFF, GR_DIAT, GR_CHROM, GR_AUTO, GR_SCALE, GR_FIXED };

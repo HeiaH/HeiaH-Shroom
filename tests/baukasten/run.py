@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Exercise the Standard Baukasten with the real panel/engine and simulated storage."""
+"""Exercise the Baukasten with the real panel/engine and simulated storage."""
 import argparse
 import os
 from pathlib import Path
@@ -10,6 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--host', type=Path, default=ROOT/'app/build/host/loom_host')
+parser.add_argument('--from061', type=Path, help='0.4.61 Standard host for the no-autosave test')
 parser.add_argument('--classic', type=Path, help='0.4.64 Standard host for the format 200 round trip')
 parser.add_argument('--legacy', type=Path, help='0.4.63 Standard host for import and refusal tests')
 args = parser.parse_args()
@@ -35,6 +36,7 @@ def run(name, steps, exe=host):
 
 for path in sorted(Path(__file__).parent.glob('*.xy')):
     run(path.stem, path.read_text())
+run('f2', (ROOT/'docs/auftraege/012-probe/haengende-note.xy').read_text())
 sound = out/'harmony'
 assert (sound/'03-sound.png').read_bytes() == (sound/'06-back.png').read_bytes()
 print('Sound page before and after preview: identical PNG')
@@ -72,6 +74,37 @@ for key in range(24):
 variants.extend(['tap HOME','tap HOME','expect bktrial 0','expect bkdegree 0','wait 1200',
                  'expect tkmiss 0','expect keysheld 0'])
 run('chord-labels-24x5x8','\n'.join(variants))
+
+if args.from061:
+    with tempfile.TemporaryDirectory() as temp:
+        dest = Path(temp)
+        run('make-061',f'''wait 350
+bpm 111
+wait 250
+hits 1 1 1 x...x...x...x...
+projsave 1
+storesave {dest}/before''', args.from061.resolve())
+        run('no-auto-061',f'''storeload {dest}/before
+reboot
+wait 450
+expect nsteps 1 4
+expect bktempo 1110
+turn K4 1
+tap EDIT
+turn K1 -3
+{shortcut}
+turn K4 1
+tap HOME
+tap PLAY
+wait 2100
+tap PLAY
+wait 6000
+expect dirty 1
+expect bkband 2
+expect bkdegree 1
+storesave {dest}/after''')
+        assert (dest/'before').read_bytes() == (dest/'after').read_bytes()
+        print('0.4.61 storage byte-identical after edits, playing and six seconds stopped')
 
 if args.classic:
     classic = args.classic.resolve()

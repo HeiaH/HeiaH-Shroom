@@ -331,9 +331,9 @@ void engine_key(int trk, int note, int on, int vel)
 {
     cq_put(C_KEY, (uint32_t)trk, (uint32_t)note, (uint32_t)((on ? 0x80u : 0u) | ((uint32_t)vel & 0x7Fu)));
 }
-int engine_key_heard(int note)
+int engine_key_heard(int trk, int note)
 {
-    return cq_r == cq_w && seq.kq_r == seq.kq_w ? seq.heard[note & 31] : -1;
+    return cq_r == cq_w && seq.kq_r == seq.kq_w ? SEQ_HEARD((&seq),trk,note) : -1;
 }
 void engine_keys_off(int trk) { cq_put(C_KEYS_OFF, (uint32_t)trk, 0, 0); }
 void engine_punch(int fx, int on, int target_trk)
@@ -626,6 +626,9 @@ static void pump_drum(int trk, int sound, int vel)
 }
 #ifdef PLAT_HOST
 static uint32_t host_drum_hits, host_note_ons;
+#if SHROOM_BAUKASTEN
+static uint32_t host_bk_steps;
+#endif
 #endif
 /* The UI drains pending note-ons for the displayed KEYS track. */
 static volatile int8_t note_lights_trk = -1;
@@ -656,6 +659,9 @@ static void s_note_on(void *x, int trk, int note, int vel, int glide_ms, uint32_
     }
     DSP_FAR(synth_note_on)(SY, trk, note, vel, glide_ms, tag);   /* (in RAM: tools/size_fns.py RAM_SETS) */
 #ifdef PLAT_HOST
+#if SHROOM_BAUKASTEN
+    if (trk == 1 && (tag & (1u << 16))) host_bk_steps++; /* TAG_STEP on T2 */
+#endif
     host_note_ons++;                                   /* (the host's load model: a note's set-up) */
 #endif
     eng_master_key(PB_T1 + trk, vel, 0);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/* The draft and held keys are volatile. Only SEL updates HC02/HB01.
+/* The draft and held keys are volatile. SEL and a K4 change commit together with routing.
  * Dedicated preview tags, distinct from pattern, manual and Band notes. */
 static const uint32_t bh_phrases[]={0x4651,0x6152,0x5261,0x5654,0x52465141};
 static const char *const bh_names[]={"Pop","Soul","Turn","Rise","Loop","Own"};
@@ -59,6 +59,7 @@ static void bh_publish(int trial)
     if(playing() && cur_scene()==bh.scene){
         if(!trial && !proj.local[bh.scene].degrees && proj.band.link[bh.scene]==HL_KEEP && h->from_scene)
             h->request=HM_OFF;
+        else if(!trial && proj.local[bh.scene].degrees)h->request=HM_PATCH;
         else h->request=HM_TRY;
     }
     plat_unlock(f);
@@ -84,6 +85,7 @@ static int bh_open(void)
     bh_hear();
     return 1;
 }
+static void bh_accept(void);
 static void bh_change(int k,int delta,int reset)
 {
     hm_block_t *b=&bh.edit;
@@ -100,13 +102,18 @@ static void bh_change(int k,int delta,int reset)
         b->color=reset ? 1 : clampi((b->color?b->color:1)+delta,1,HM_COLORS-1);
     }else{
         if(delta>0&&!harmony_voice(1)){say_no("T2 NEEDS SYNTH",0);return;}
-        bh.bass=!reset && delta>0 ? 2 : 0;
+        int bass=!reset && delta>0 ? 2 : 0;
+        if(bass==bh.bass)return;
+        if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+        bh.bass=bass;
+        bh.draft=1; /* HOME can still cancel a routing question. */
+        bh_accept();
+        if(ui.ask)return;
     }
-    if(k!=3)bh.draft=1;
-    if(k==3){
-        /* A monitor switch does not restart the current phrase. */
-        seq.hm.band.bass=bh.bass;
-    }else bh_publish(1);
+    if(k!=3){
+        bh.draft=1;
+        bh_publish(1);
+    }
     bh_hear();
 }
 static void bh_key(int w,int on)
@@ -130,29 +137,55 @@ static void bh_key(int w,int on)
         bh_hear();
     }else say("HOLD W1-8",0);
 }
-static void bh_take(void)
+static void bh_snapshot(void)
 {
-    if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
     undo_run(U_BK,0,bh.scene,0,0);
     undo.u.a.local[0]=proj.local[bh.scene];
     bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;
+}
+static void bh_take(void)
+{
+    if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+    bh_snapshot();
     proj.hm_out=3;proj.band.bass=bh.bass;
     build_write(bh.scene,bh.edit);
     bh_publish(0);
     mark_dirty();bh.draft=0;
     say("TAKEN","HOME+REC UNDO");
 }
+static int bh_other(void)
+{
+    if(proj.harmony.count)return 1;
+    for(int i=0;i<NSCENE;i++)if(i!=bh.scene && proj.local[i].degrees)return 1;
+    return 0;
+}
 static void bh_accept(void)
 {
     /* HC02 is local. The output and bass of the existing Band are global.
      * Never silently redirect a different part or a preconfigured bass. */
     if(proj.hm_out!=3 || proj.band.bass!=bh.bass){
-        int other=proj.harmony.count || (proj.band.bass && proj.band.bass!=bh.bass);
-        for(int i=0;i<NSCENE;i++)if(i!=bh.scene && proj.local[i].degrees)other=1;
-        if(other){
+        if(bh_other() || (proj.band.bass && proj.band.bass!=bh.bass)){
             ask(bh.bass?"ALL PARTS: T3 + T2?":"ALL PARTS: T3, BASS OFF?",bh_take);
             return;
         }
     }
     bh_take();
+}
+
+/* Remove only this scene's local phrase. A chain or another scene owns
+ * the shared assignment too. Keep it intact whenever it is still used. */
+static void bh_remove(void)
+{
+    if(recording() || cur_scene()!=bh.scene || !proj.local[bh.scene].degrees){
+        say_no("CHECK SCENE / REC",0);
+        return;
+    }
+    bh_close();
+    bh_snapshot();
+    if(!bh_other() && proj.band.bass==2 && proj.hm_out==3)proj.band.bass=0;
+    build_write(bh.scene,(hm_block_t){0});
+    bh_publish(0);
+    mark_dirty();
+    bk.module=bk.loan=0;
+    say("REMOVED","HOME+REC UNDO");
 }

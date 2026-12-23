@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/* SHROOM 011, Standard trial. One instrument, one underlying core page.
+/* SHROOM 012, Standard and card trial. One instrument, one underlying core page.
  * No second sequencer, project copy or framebuffer. */
 enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
 enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME };
@@ -138,7 +138,8 @@ static int bk_rows(void)
     switch(bk.menu){
     case BK_SLOT:return 2;
     case BK_MODULES:return 7;
-    case BK_ADD:case BK_DETAILS:return 1;
+    case BK_DETAILS:return bk.module==2 && proj.local[bh.scene].degrees ? 2 : 1;
+    case BK_ADD:return 1;
     default:return 5;
     }
 }
@@ -153,6 +154,7 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
+        if(i && bk.module==2){bh_remove();return;}
         bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
         bk_exit();return;
     }

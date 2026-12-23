@@ -14,10 +14,10 @@ expect bkroot 43
 tap HOME
 wait 200
 expect bktrial 0
-expect bkvoices 0
-expect bkroot 0
-expect bkdegree 0
-expect bkband 0
+expect bkvoices 1
+expect bkroot 43
+expect bkdegree 1
+expect bkband 2
 expect bkpage 3
 tap PLAY
 wait 800

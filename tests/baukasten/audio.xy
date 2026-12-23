@@ -16,5 +16,5 @@ wavstop
 expect keysheld 0
 expect nsteps 2 0
 expect nsteps 3 0
-expect bkband 0
-expect bkdegree 0
+expect bkband 2
+expect bkdegree 1

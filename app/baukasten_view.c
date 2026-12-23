@@ -99,7 +99,12 @@ static void bk_keys(const uint8_t *level)
     cv_rect(0,144,240,36,BK_WELL);
     int mode=bk_mode();
     if(mode==BK_PLAY || mode==BK_DEGREES){
-        start_icon(mode==BK_PLAY?2:3,14,146,BK_INK,1);
+        if(mode==BK_PLAY){
+            /* Same 11x11 depressed key as the browser. Lead keeps its notes. */
+            static const uint16_t play[]={0x070,0x070,0x1fc,0xf8,0x70,0x20,0x707,0x505,0x575,0x777,0x070};
+            for(int j=0;j<11;j++)for(int i=0;i<11;i++)
+                if(play[j]>>i&1)cv_rect(16+i,148+j,1,1,BK_INK);
+        }else start_icon(3,14,146,BK_INK,1);
         text_center_xs(21,162,caption[mode],BK_INK);
     }else text_center_xs(21,154,caption[mode],BK_INK);
     for(int i=0;i<16;i++)cv_rect(44+12*i,149,10,26,led[level[WHITE_K[i]]]);
@@ -215,7 +220,7 @@ static void bk_grid_view(void)
     char a[16];
     num_s(ui.bar+1,s_cat(a,"Bar "));
     cv_text(5,31,&FONT_XS,a,BK_MID);
-    text_r(234,31,&FONT_XS,kit?sel_dsound_name():bk.loan?"STEPS":"PIANO ROLL",BK_INK);
+    text_r(234,31,&FONT_XS,seq_bk_bass(&seq,t)?"HARMONY PLAYS":kit?sel_dsound_name():bk.loan?"STEPS":"PIANO ROLL",BK_INK);
     if(pat_none(t)){text_center_b(120,77,"NO PATTERN",BK_INK);return;}
     int lo=127,hi=0;
     if(!kit)for(int i=0;i<16;i++){
@@ -256,7 +261,7 @@ static void bk_menu_view(void)
         const char *title;
         if(bk.menu==BK_SLOT)title=i?"Save here":"Open project";
         else if(bk.menu==BK_MODULES)title=i==6?"Show all":i==5?"Depth":bk_modules[i];
-        else if(bk.menu==BK_DETAILS)title="Hide";
+        else if(bk.menu==BK_DETAILS)title=i?"Remove":"Hide";
         else title=bk_titles[i];
         if(on)cv_round(5,y,230,21,4,BK_INK);
         cv_text(14,y+3,&FONT_S,title,on?BK_BG:BK_INK);
@@ -275,7 +280,7 @@ static void bk_main(void)
         home_glyph(role_glyph[role_at(t)],30,6,2,BK_INK);
         const char *title=map?"HOME":bk.module?bk_modules[bk.module-1]:bk_pages[bk.page];
         cv_text(51,5,&FONT_B,title,BK_INK);
-    }else cv_text(7,5,&FONT_B,"SHROOM     0.4.65",BK_INK);
+    }else cv_text(7,5,&FONT_B,"SHROOM     0.4.66",BK_INK);
     num_s(proj.tempo_x10/10,a);
     text_r(202,5,&FONT_B,a,BK_INK);
     if(playing())for(int i=0;i<6;i++)cv_rect(210+i,7+i,1,12-2*i,BK_INK);
@@ -308,7 +313,7 @@ static void bk_main(void)
             cv_rect(7+x,113-v,1,v+1,BK_WELL);
             cv_rect(7+x,111-v,1,3,BK_INK);
         }
-        text_center_xs(120,122,ui_label(role_title,role_at(t)),BK_MID);
+        text_center_xs(120,122,seq_bk_bass(&seq,t)?"HARMONY PLAYS":ui_label(role_title,role_at(t)),BK_MID);
     }else if(bk.page==BK_PROJECT){
         for(int i=0;i<NPROJ;i++){
             int x=5+78*i,on=i==bk.place;
@@ -321,7 +326,8 @@ static void bk_main(void)
         int x=4+29*i,on=i==t,muted=seq.mute>>i&1;
         uint16_t paper=on?BK_INK:BK_WELL, ink=on?BK_BG:muted?BK_EDGE:BK_INK;
         cv_round(x,34,27,101,5,paper);
-        home_glyph(role_glyph[role_at(i)],x+6,41,2,ink);
+        if(bk.page==BK_OVERVIEW && seq_bk_bass(&seq,i))start_icon(3,x+6,40,ink,1);
+        else home_glyph(role_glyph[role_at(i)],x+6,41,2,ink);
         bk_num(x+13,59,i+1,ink);
         if(bk.page==BK_MIX){
             int v=proj.trk[i].par[TP_LEVEL]*42/127;
@@ -339,7 +345,7 @@ static void bk_main(void)
                 }
                 num_s(cur_pat(i)+1,s_chr(a,'P'));
             }else s_cat(a,"-");
-            text_center_xs(x+13,110,muted?"X":a,ink);
+            text_center_xs(x+13,110,muted?"X":seq_bk_bass(&seq,i)?"HM":a,ink);
         }
     }
 }
@@ -350,7 +356,7 @@ static void bk_draw(void)
     uint32_t sig=hash_pair(sp_in_t,ui.act_t);
     sig=hash_u(sig,sel_trk() | (ui.btn<<4));
     sig=hash_u(sig,ui.msg_until);
-    sig=hash_u(sig,ui.dirty);
+    sig=hash_u(sig,ui.dirty | (seq_bk_bass(&seq,1)<<1));
     if(!bk.module && (bk.page==BK_SOUND || bk.page==BK_MIX))
         for(int k=0;k<4;k++)sig=hash_u(sig,proj.trk[sel_trk()].par[bk_param(k)]);
     sig=hash_u(sig,playing() | (seq.rec<<1) | (bk_map()<<2) | (seq.hm.pos<<3) |

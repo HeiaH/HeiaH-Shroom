@@ -23,16 +23,18 @@ expect bkbass 0
 shot 04-chord.png
 turn K4 1
 expect bkbass 36
-expect bkband 0
-expect bkdegree 0
+expect bkband 2
+expect bkdegree 1
+shot 05-taken.png
+wait 1400
 shot 05-bass.png
 tap HOME
 expect bkmodule 0
 expect bkpage 3
 expect trk 3
 expect bktrial 0
-expect bkdegree 0
-expect bkband 0
+expect bkdegree 1
+expect bkband 2
 key b5 up
 wait 350
 shot 06-back.png
@@ -50,7 +52,7 @@ expect bkbass 38
 tapkey w8
 shot 07-hold.png
 key w1 up
-expect bkdegree 0
+expect bkdegree 1
 expect bkchord 0
 tap SEL
 expect bkdegree 2
@@ -62,8 +64,8 @@ tap HOME
 press HOME
 tap REC
 release HOME
-expect bkdegree 0
-expect bkband 0
+expect bkdegree 1
+expect bkband 2
 press HOME
 tap PLAY
 release HOME
@@ -90,7 +92,6 @@ press HOME
 tapkey w1
 release HOME
 turn K4 -1
-tap SEL
 expect ask 1
 tap HOME
 tap HOME

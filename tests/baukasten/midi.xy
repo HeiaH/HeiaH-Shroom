@@ -1,0 +1,9 @@
+wait 350
+turn K4 1
+key w2 down
+tap OCT+
+key w14 down
+key w2 up
+key w14 up
+wait 1500
+expect wireon 0

@@ -1168,6 +1168,7 @@ static int drum_at(const seq_t *s, int t, int i, int *len)
 }
 static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int ratchet, const seq_sink_t *o)
 {
+    if (seq_bk_bass(s,t)) return;   /* also covers ratchets and flams */
     seq_trk_t *tr = &s->t[t];
     const tpat_t *tp = tpat(s, t);
     const uint8_t *act = tr->act;
@@ -2865,7 +2866,7 @@ static void fire_fills(seq_t *s, const seq_sink_t *o)
         seq_trk_t *tr = &s->t[t];
         uint32_t r;
         int note, vel;
-        if (!tr->fill_on || (s->mute >> t & 1u) || punch_muted(s, t))
+        if (!tr->fill_on || seq_bk_bass(s,t) || (s->mute >> t & 1u) || punch_muted(s, t))
             continue;
         if (is_perc(s, t)) {
             if (fx_on(s, t, PX_BUILD)) {              /* snares: eighths, then sixteenths */
@@ -3444,7 +3445,7 @@ static void keys_direct_off(seq_t *s, int t, int player, const seq_sink_t *o)
     if (player == PL_OFF || player == PL_RAND)
         for (int n = 0; n < 128; n++)
             if (s->player[t].phys[n >> 5] >> (n & 31) & 1u)
-                player_note_off(s, t, s->heard[n & 31], SEQ_TAG_KEY | (uint32_t)n, o);
+                player_note_off(s, t, SEQ_HEARD(s,t,n), SEQ_TAG_KEY | (uint32_t)n, o);
 }
 static void pedal_set(seq_t *s, int t, int on, int player, const seq_sink_t *o);
 /* a track's player changed (or its latch turned off, no key down) while its notes sound: they go */
@@ -3765,9 +3766,9 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
     phys_set(pl->phys, &pl->nphys, note, on);
     shifted = raw ? note : clamp_note(brain_note(s, t, note));
     if (on && !s->quiet)
-        s->heard[note & 31] = (uint8_t)shifted;
+        SEQ_HEARD(s,t,note) = (uint8_t)shifted;
     else if (!on && !s->quiet)        /* (its MIDI note's off: the one its press sent) */
-        shifted = s->heard[note & 31];
+        shifted = SEQ_HEARD(s,t,note);
     switch (player) {
     case PL_ARP:
         if (on) {
@@ -3846,7 +3847,7 @@ static void pedal_set(seq_t *s, int t, int on, int player, const seq_sink_t *o)
             if (pl->phys[n >> 5] >> (n & 31) & 1u)
                 continue;             /* (pressed again meanwhile: its own off lets it go) */
             rec_key_off(s, t, n);
-            player_note_off(s, t, s->quiet ? clamp_note(brain_note(s, t, n)) : s->heard[n & 31], SEQ_TAG_KEY | (uint32_t)n, o);
+            player_note_off(s, t, s->quiet ? clamp_note(brain_note(s, t, n)) : SEQ_HEARD(s,t,n), SEQ_TAG_KEY | (uint32_t)n, o);
         }
         pl->nheld = 0;
     }
@@ -4630,6 +4631,13 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         do_start(s, 0, o);
     }
     hm_poll(s,k,o);
+#if SHROOM_BAUKASTEN
+    if (s->playing && seq_bk_bass(s,1)) {
+        /* End long pattern gates already in flight, never the player's keys. */
+        if (s->t[1].off_mask) cancel_offs(s,1,o);
+        if (s->player[1].nsq) step_arp_end(s,1,o);
+    }
+#endif
     if (s->req_scene != 0xFF) {       /* a scene now */
         uint8_t next[NSEQT];
         uint32_t ch = 0;

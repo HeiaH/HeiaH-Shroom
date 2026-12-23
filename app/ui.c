@@ -15,9 +15,6 @@
  *   SELECT the button's pages     ALGORITHM the track      PRESETS the page's item     K1-K4 the page's four */
 
 static void speak(void);
-#if __has_include("shroom_mode.h")
-#include "shroom_mode.h"
-#endif
 static void step_rec_start(void);
 static void sp_msg(const char *a, const char *b, uint32_t flags);
 static uint8_t sp_said;
@@ -806,7 +803,7 @@ static int sl_edit(int what, int d)
  * key pressed here selects the slice it played, once it has played (engine_key_heard) */
 static int sl_key_slice(int k)                    /* 0: not yet */
 {
-    int note = engine_key_heard(ui.knote[k]);
+    int note = engine_key_heard(ui.owner[k],ui.knote[k]);
     sl_t v;
     if (note < 0)
         return 0;

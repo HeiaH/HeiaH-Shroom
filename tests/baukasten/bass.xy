@@ -1,0 +1,62 @@
+# A real T2 pattern. Count its actual synth triggers, not just UI flags.
+wait 350
+hits 2 1 1 x...x...x...x...
+expect nsteps 2 4
+turn K4 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+tap HOME
+expect bkband 2
+expect bkdegree 1
+expect bkowns 1
+press HOME
+tap REC
+release HOME
+expect bkdegree 0
+expect bkband 0
+press HOME
+tap PLAY
+release HOME
+expect bkdegree 1
+expect bkband 2
+tap PLAY
+wait 2350
+expect bkroot 43
+expect bksteps 0
+press HOME
+tapkey b1
+release HOME
+tap HOME
+expect bkpage 1
+wait 1500
+shot t2-overview.png
+tap SEQ
+wait 1500
+shot t2-grid.png
+tap EDIT
+wait 1500
+shot t2-sound.png
+expect bksteps 0
+expect nsteps 2 4
+tap PLAY
+wait 350
+press HOME
+tapkey w1
+release HOME
+turn K4 -1
+expect ask 1
+tap SEL
+expect bkband 0
+expect bkowns 0
+tap HOME
+tap PLAY
+wait 250
+expect bksteps 1
+tap PLAY
+wait 1000
+expect nsteps 2 4
+expect keysheld 0
+expect wireon 0

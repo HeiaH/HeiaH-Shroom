@@ -66,7 +66,7 @@ void engine_set(int trk, int param, int val);            /* a knob: the engine's
 void engine_set_bank(int trk, const uint8_t *par); /* hear a complete sound without editing the project */
 void engine_set_all(int trk);                            /* every parameter of a track (load, preset) */
 void engine_key(int trk, int note, int on, int vel);     /* a key through the sequencer's player and brain */
-int engine_key_heard(int note);                          /* the note that key's last press played (through the conductor), -1
+int engine_key_heard(int trk, int note);                          /* the note that key's last press played (through the conductor), -1
                                                           * not played yet: the main loop can be ahead of the render */
 void engine_keys_off(int trk);
 void engine_punch(int fx, int on, int target_trk);
