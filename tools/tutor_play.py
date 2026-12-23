@@ -206,6 +206,13 @@ class Device:
             self.hands.run(c)
 
     def look(self):
+        for _ in range(3):
+            seen, bad = self.once()
+            if not bad:
+                return seen
+        raise SystemExit(f"the screen came damaged three times ({bad} frames)")
+
+    def once(self):
         eye = Eye()
         self.link.drain()
         self.link.send(B.frame(M.MR_REQ, b"\2"))    # on, and the whole screen
@@ -219,7 +226,7 @@ class Device:
                     raise SystemExit("no screen came: a build without the mirror?")
                 seen.append(eye.now())
         self.link.send(B.frame(M.MR_REQ, b"\0"))
-        return seen
+        return seen, eye.screen.bad
 
     def close(self):
         self.hands.run(["release-all"])
