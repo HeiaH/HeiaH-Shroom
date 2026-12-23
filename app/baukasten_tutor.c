@@ -317,6 +317,13 @@ static void tu_pressed(uint32_t buttons, uint32_t keys)   /* what got through, j
     if (tu.step == TU_OCT && ((h.kind == TU_WHITE && keys) || (h.kind == TU_BTN && h.id != tu_loan_btn() && buttons >> h.id & 1u)))
         tu.count++;
 }
+static int tu_said(const char *a)                    /* the message begins so */
+{
+    for (const char *b = ui.msg[0]; *a; a++, b++)
+        if (*a != *b)
+            return 0;
+    return 1;
+}
 static void tu_tick(void)
 {
     if (tu.on == TU_FINALE && tu_since(tu.party) > (int)TU_FINALE_MS)
@@ -336,7 +343,7 @@ static void tu_tick(void)
     }
     tu.party = 0;
     if (tu.step == TU_SAVE && ui.msg_no && (int32_t)(ui.msg_until - plat_ms()) > 0 &&
-        (!strcmp(ui.msg[0], "NOT SAVED") || !strcmp(ui.msg[0], "CARD NEEDED"))) {
+        (tu_said("NOT SAVED") || tu_said("CARD NEEDED"))) {
         const uint32_t until = ui.msg_until;         /* no use asking again: everything unlocked, and it says why */
         tu_leave();
         ui.msg_until = until;
