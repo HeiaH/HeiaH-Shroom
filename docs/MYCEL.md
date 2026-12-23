@@ -13,6 +13,11 @@ Baukasten geht unter eigenem Namen weiter und wird später die Vorlage für SHRO
 - Bedienung und Prüfstand: [KONZEPT.md](ux/baukasten/KONZEPT.md) und
   [012-baukasten-firmware.md](auftraege/012-baukasten-firmware.md).
 
+- Vor dem nächsten Build `MYCEL_VERSION` erhöhen, `tools/shroom_version.py record` trägt ihn danach ins Register ein.
+- Seite zum Flashen: `tools/mycel_page.py PAKET docs/mycel` macht aus dem m-card-Paket eine einzelne HTML-Datei mit allem
+  darin. Sie bietet keinen Bootloader an. Veröffentlicht wird sie aus `docs/mycel` auf `shroom-next` unter
+  `/install/mycel/`, weil GitHub Pages nur von dort kommt.
+
 ## Projekte auf der m-card
 
 | | MYCEL | SHROOM ab 0.4.64 |
@@ -44,6 +49,7 @@ python3 tests/baukasten/held.py app/build/host/mycel_host
 python3 tests/card/protect.py --baukasten app/build/host/mycel-card_host
 python3 tests/baukasten/card.py app/build/host/mycel-card_host CLASSIC_064_CARD_HOST
 python3 tests/baukasten/slots.py mycel-0.1.fwsc mycel-card-0.1.fwsc
+node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fwsc app/build/mycel-card-0.1-res.bin
 ```
 
 ## 0.1
