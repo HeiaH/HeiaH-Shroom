@@ -15,3 +15,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.2 | FM-1_1090000202 | BA392E13 | 1f2a6ccf395d7125642e4e801da25724871e4306 | Standard | Teststand · Gerätetest offen |
 | 0.2.3 | FM-1_1690000203 | 581F5984 | cd70ef161b82a06eb477dc2d3d67e9f5db12ef5e | m-card | Teststand · Live-Test eingearbeitet: Ton im Raster, HOME halten, die Eins, Tonart, Rückgängig · Gerätetest offen |
 | 0.2.3 | FM-1_1090000203 | 581F5984 | cd70ef161b82a06eb477dc2d3d67e9f5db12ef5e | Standard | Teststand · Gerätetest offen |
+| 0.2.4 | FM-1_1690000204 | 6F039656 | ad5ec57d95faed12d713d2a3a72ae6513f224535 | m-card | Teststand · sanfterer Einstieg ins Raster · Gerätetest offen |
+| 0.2.4 | FM-1_1090000204 | 6F039656 | ad5ec57d95faed12d713d2a3a72ae6513f224535 | Standard | Teststand · Gerätetest offen |
