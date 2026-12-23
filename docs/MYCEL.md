@@ -58,3 +58,8 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 - Kein hängender Ton mehr am MIDI-Ausgang, wenn sich die Oktave oder der Akkord unter gehaltenen Tasten ändert (F4 aus 012).
 - Ohne Karte meldet ein Projekt, das nur dort liegt, „CARD NEEDED“ statt „EMPTY SLOT“ (F5 aus 012).
 - Noch auf keinem echten FM-1 getestet.
+
+## Für 0.2 (im Branch, noch nicht gebaut)
+
+- Ein gehaltenes Feld der Schlagzeugspur zeigt Anschlag, Chance und Tonhöhe des gewählten Klangs. In 0.1 wirkte K3 zwar,
+  die Anzeige blieb aber auf 100, K1 konnte den falschen Wert zeigen, und über K4 stand nur „Tune“.

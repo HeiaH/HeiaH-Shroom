@@ -525,6 +525,10 @@ int app_expect(const char *what, int *got)
     if(!strncmp(what,"bkpos",5) && what[5]>='1' && what[5]<='8' && !what[6]){
         *got=bh_at(what[5]-'1');return 1;
     }
+    if(!strncmp(what,"bkstep",6) && what[6]>='1' && what[6]<='4' && !what[7]){   /* K1..K4 as shown on a held step */
+        char name[32]={0};int max;
+        *got=bk_step_value(what[6]-'1',&max,name);return 1;
+    }
     BK_EXPECT(bkpage,bk.page)
     BK_EXPECT(bkmodule,bk.module)
     BK_EXPECT(bkmode,bk_mode())

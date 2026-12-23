@@ -113,6 +113,36 @@ static void bk_keys(const uint8_t *level)
         cv_rect(x,148,9,17,BK_BG);cv_rect(x+1,148,7,16,led[level[k]]);
     }
 }
+/* K1..K4 on a held step, what they turn (ui.c step_knob): a kit's velocity, chance and pitch are the shown sound's.
+ * name: what to write instead of the number, left empty for the number */
+static int bk_step_value(int i,int *max,char *name)
+{
+    const int t=sel_trk(),sh=held_step_index();
+    const step_t *st=ui_step(tpat(t),sh);
+    const int own=sel_drum()&&kit_has(st,sel_dsound()+1);
+    hit_t h;
+    *max=127;
+    if(!i){
+        const int vel=own?step_vel(pats.lane,t,sel_pat(),sh,sel_dsound()):0;
+        return vel?vel:st->vel;
+    }
+    if(i==1)return step_len_q(st->len);
+    if(i==2){
+        hit_view(t,sh,&h);
+        *max=100;
+        if(h.cond>=COND_AB){cond_text(h.cond,name);return 100;}
+        return h.cond?h.cond:100;
+    }
+    if(!sel_drum()){
+        if(st->note[0])note_name(st->note[0],name);
+        return st->note[0];
+    }
+    const int tune=own?step_tune_own(pats.lane,t,sel_pat(),sh,sel_dsound()):LOCK_NONE;
+    const int semi=tune!=LOCK_NONE?tune-TUNE_0:step_tune(pats.lane,t,sel_pat(),sh);
+    num_i(semi,semi>0?s_chr(name,'+'):name);
+    *max=2*TUNE_MAX;
+    return semi+TUNE_MAX;
+}
 static void bk_tiles(void)
 {
     int t=sel_trk(), row=bk.module==2?6:bk.module?5:ui.held?7:bk.page;
@@ -142,9 +172,7 @@ static void bk_tiles(void)
             if(i==2){v=bh.edit.color;max=5;name=bh_colors[v];}
             if(i==3){v=bh.bass;max=2;name=v?"T2":"Off";}
         }else if(row==7){
-            const step_t *st=ui_step(tp,step_shown(ui.held_first));
-            v=!i?st->vel:i==1?step_len_q(st->len):i==2?(st->cond?st->cond:100):st->note[0];
-            if(i==3){if(sel_drum())name="Tune";else if(v)note_name(v,a);}
+            v=bk_step_value(i,&max,a);
         }
         if(!a[0] && name==a && row!=BK_START && row!=BK_PROJECT)num_i(v,a);
         cv_rect(x,181,58,59,BK_WELL);
