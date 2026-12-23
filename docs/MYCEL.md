@@ -63,3 +63,22 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 - Ein gehaltenes Feld der Schlagzeugspur zeigt Anschlag, Chance und Tonhöhe des gewählten Klangs. In 0.1 wirkte K3 zwar,
   die Anzeige blieb aber auf 100, K1 konnte den falschen Wert zeigen, und über K4 stand nur „Tune“.
+
+### Tutorial ohne Lesen
+
+- MYCEL startet mit 14 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+  Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
+  und `app/baukasten_tutor_view.c` (Bilder und Lichter).
+- Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
+  nach dem Einschalten drücken: OCT- und OCT+ beim Einschalten öffnen die Kalibrierung des Geräts.
+- Gespielt wird in einem eigenen, leeren Projekt. Gespeichert wird nur auf einen leeren Platz; ist keiner frei,
+  entfällt der letzte Schritt.
+- Im Host nur mit `MYCEL_TUTOR=1`, damit die übrigen Tests frei starten.
+
+```
+SHROOM_START=1 MYCEL_TUTOR=1 app/build/host/mycel_host tests/baukasten/tutor/walk.xy BILDERORDNER
+./build.sh --mycel --web && node tests/baukasten/tutor/play.mjs app/build/emu/app.wasm
+python3 tools/tutor_page.py      # Seite zum Ausprobieren: app/build/tutor
+```
+
+- Noch auf keinem echten FM-1 getestet; Flash- und RAM-Bedarf noch nicht gemessen.

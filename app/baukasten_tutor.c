@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: MPL-2.0
+/* MYCEL's start: a tutorial without a single word to read. The screen shows the FM-1 itself and the one control to use
+ * next; on the panel that control blinks, what is already learnt glows, everything else is dark and does nothing.
+ *
+ * Nothing is scripted by time or by a list of presses. Each chapter looks at the instrument's real state and says which
+ * control comes next (tu_next), so whatever a child does with what is unlocked, the way back is always shown.
+ *
+ * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
+ * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
+ * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
+enum { TU_DRUM, TU_KICK, TU_PLAY, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
+       TU_MUTE, TU_SAVE, TU_N };
+enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
+enum { TU_OFF, TU_ON, TU_FINALE };
+#define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
+#define TU_PARTY_MS 1500u
+#define TU_FINALE_MS 9000u
+typedef struct { uint8_t kind, id, hold, n, of; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done */
+static struct {
+    uint8_t on, step, count, slot, turned[4];
+    uint32_t block, kblock;                         /* pressed while locked: unseen until released */
+    uint32_t party, nope;                           /* plat_ms | 1 */
+    tu_hint_t h;
+} tu;
+
+static int tu_party(void) { return tu.party && plat_ms() - tu.party < TU_PARTY_MS; }
+static tu_hint_t tu_say(int kind, int id, int hold, int n, int of)
+{
+    return (tu_hint_t){(uint8_t)kind, (uint8_t)id, (uint8_t)hold, (uint8_t)n, (uint8_t)of};
+}
+#define TU_DONE tu_say(TU_NONE, 0, 0, 0, 0)
+#define TU_TAP(b) tu_say(TU_BTN, b, 0, 0, 1)
+#define TU_AT(k) tu_say(TU_KEY, k, 0, 0, 1)
+#define TU_HOME(k) tu_say(TU_KEY, k, 1, 0, 1)
+static int tu_loan_btn(void) { return bk.module ? B_HOME : bk.page == BK_MIX ? B_GLO : bk.page == BK_GRID ? B_SEQ : B_HOME; }
+static int tu_empty_slot(void)
+{
+    for (int s = 0; s < NPROJ; s++)
+        if (!project_exists(s) && !project_away(s))
+            return s;
+    return NPROJ;
+}
+/* one sound of the kit on these steps: open the grid, borrow the keys, pick the sound, set what is missing */
+static tu_hint_t tu_beat(int sound, unsigned steps)
+{
+    if (sel_trk())
+        return TU_HOME(BLACK_K[0]);
+    if (bk.module)
+        return TU_TAP(B_HOME);
+    if (bk.page != BK_GRID)
+        return tu_say(TU_BTN, B_SEQ, 0, 0, 2);
+    if (!bk.loan)
+        return tu_say(TU_BTN, B_SEQ, 0, 1, 2);
+    if (ui.dsound != sound)
+        return TU_AT(BLACK_K[sound]);
+    for (int i = 0; i < 16; i++)
+        if (steps >> i & 1u && !kit_has(ui_step(tpat(0), i), sound + 1))
+            return TU_AT(WHITE_K[i]);
+    return TU_DONE;
+}
+static tu_hint_t tu_take(int trk)                    /* record four notes on a track */
+{
+    if (sel_trk() != trk)
+        return TU_HOME(BLACK_K[trk]);
+    if (tu.count >= 4)
+        return seq_writing() ? TU_TAP(B_REC) : TU_DONE;
+    if (!seq_writing())
+        return bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
+    return tu_say(TU_WHITE, 0, 0, tu.count, 4);
+}
+static tu_hint_t tu_next(void)
+{
+    const int step = tu.step, trk = sel_trk();
+    if (seq_writing() && step != TU_BASS && step != TU_TUNE)
+        return TU_TAP(B_REC);
+    if (seq_writing() && trk != (step == TU_BASS ? 1 : 4))
+        return TU_TAP(B_REC);
+    switch (step) {
+    case TU_DRUM: return tu.count < 3 ? TU_AT(BLACK_K[tu.count]) : TU_DONE;
+    case TU_KICK: return tu_beat(0, 0x1111);
+    case TU_PLAY: return playing() ? TU_DONE : TU_TAP(B_PLAY);
+    case TU_SNARE: return tu_beat(1, 0x1010);
+    case TU_HAT: return tu_beat(2, 0x4444);
+    case TU_KIT:
+        if (bk.loan)
+            return TU_TAP(tu_loan_btn());
+        return tu.count < 3 ? tu_say(TU_ENC, EN_PRESET, 0, tu.count, 3) : TU_DONE;
+    case TU_BASS: return tu_take(1);
+    case TU_TUNE: return tu_take(4);
+    case TU_CHORD:
+        if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
+            return bk.module ? TU_TAP(B_HOME) : TU_DONE;
+        if (bk.module != 2)
+            return TU_HOME(WHITE_K[1]);
+        return tu.count < 3 ? tu_say(TU_ENC, EN_K2, 0, tu.count, 3) : TU_TAP(B_SEL);
+    case TU_OCT:                                     /* up, a key, down twice, a key */
+        if (!trk)
+            return TU_HOME(BLACK_K[4]);
+        if (bk.loan)
+            return TU_TAP(tu_loan_btn());
+        if (tu.count == 0)
+            return TU_TAP(B_OCTUP);
+        if (tu.count == 2 || tu.count == 3)
+            return tu_say(TU_BTN, B_OCTDN, 0, tu.count - 2, 2);
+        return tu.count < 5 ? tu_say(TU_WHITE, 0, 0, 0, 0) : TU_DONE;
+    case TU_SOUND:
+        if (bk.module || bk.page != BK_SOUND)
+            return TU_TAP(B_EDIT);
+        for (int k = 0; k < 4; k++)
+            if (tu.turned[k] < 6)
+                return tu_say(TU_ENC, EN_K1 + k, 0, tu.turned[k], 6);
+        return TU_DONE;
+    case TU_TEMPO:
+        if (bk.module || bk.page != BK_OVERVIEW)
+            return TU_TAP(B_HOME);
+        return tu.count < 8 ? tu_say(TU_ENC, EN_K1, 0, tu.count, 8) : TU_DONE;
+    case TU_MUTE:                                    /* the drums off, on again, the keys back */
+        if (tu.count == 2 && !bk.loan)
+            return TU_DONE;
+        if (bk.module || bk.page != BK_MIX)
+            return tu_say(TU_BTN, B_GLO, 0, 0, 2);
+        if (!bk.loan)
+            return tu_say(TU_BTN, B_GLO, 0, 1, 2);
+        return tu.count == 2 ? TU_TAP(B_GLO) : TU_AT(BLACK_K[0]);
+    default:                                         /* TU_SAVE: an empty slot only, never over another project */
+        if (tu.slot >= NPROJ || (proj_slot < NPROJ && !ui.dirty))
+            return TU_DONE;
+        if (playing())
+            return TU_TAP(B_PLAY);
+        if (bk.module || bk.page != BK_PROJECT)
+            return TU_TAP(B_SAVE);
+        if (bk.menu != BK_SLOT || bk.place != tu.slot)
+            return TU_AT(WHITE_K[tu.slot]);
+        return bk.row != 1 ? tu_say(TU_ENC, EN_SELECT, 0, 0, 1) : TU_TAP(B_SEL);
+    }
+}
+
+/* ---- what is unlocked: a chapter's control stays after it */
+static int tu_free_btn(int b)
+{
+    switch (b) {
+    case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE;
+    case B_PLAY: return tu.step > TU_PLAY;
+    case B_REC: case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
+    case B_SEL: return tu.step > TU_CHORD && bk.module == 2 && bh_pending();
+    case B_OCTDN: case B_OCTUP: return tu.step > TU_OCT;
+    case B_EDIT: return tu.step > TU_SOUND && tu.step < TU_SAVE;
+    case B_GLO: return tu.step > TU_MUTE && tu.step < TU_SAVE;
+    default: return 0;
+    }
+}
+static int tu_free_key(int k)
+{
+    const int b = ordinal(BLACK_K, 11, k), w = ordinal(WHITE_K, 16, k);
+    switch (bk_mode()) {
+    case BK_PLAY: return tu.step > TU_DRUM;
+    case BK_STEPS: return tu.step > TU_HAT;
+    case BK_MUTES: return tu.step > TU_MUTE;
+    case BK_DEGREES: return w >= 0;
+    case BK_HOME:
+        if (b >= 0)
+            return b < (tu.step > TU_TUNE ? NTRK : tu.step > TU_BASS ? 2 : 0);
+        return w == 1 && tu.step > TU_CHORD;
+    default: return 0;
+    }
+}
+static int tu_free_enc(int i)
+{
+    if (i == EN_PRESET)
+        return tu.step > TU_KIT;
+    if (i < EN_K1)
+        return 0;
+    if (bk.module)
+        return bk.module == 2 && tu.step > TU_CHORD && i != EN_K4;
+    if (bk.page == BK_SOUND)
+        return tu.step >= TU_SOUND;
+    return bk.page == BK_OVERVIEW && i == EN_K1 && tu.step > TU_TEMPO;
+}
+static int tu_btn_ok(int b)
+{
+    if (tu.on == TU_FINALE)
+        return 0;
+    if (ui.btn & HOME_BIT)                           /* HOME down: only its keys (no undo by accident) */
+        return 0;
+    if (b == B_HOME)
+        return tu.h.hold || (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
+    return (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
+}
+static int tu_key_ok(int k)
+{
+    if (tu.on == TU_FINALE)
+        return 0;
+    if (tu.h.kind == TU_KEY && tu.h.id == k && tu.h.hold == !!(ui.btn & HOME_BIT))
+        return 1;
+    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && ordinal(WHITE_K, 16, k) >= 0)
+        return 1;
+    return tu_free_key(k);
+}
+static int tu_enc_ok(int i)
+{
+    if (!tu.on)
+        return 1;
+    if (tu.on == TU_FINALE || (ui.btn & HOME_BIT))
+        return 0;
+    return (tu.h.kind == TU_ENC && tu.h.id == i) || tu_free_enc(i);
+}
+static void tu_enc_done(int i, int e)
+{
+    const int n = e < 0 ? -e : e;
+    if (tu.on != TU_ON || tu.h.kind != TU_ENC || tu_party())
+        return;
+    if (tu.step == TU_SOUND && i >= EN_K1)           /* (all four are free on the page: in any order) */
+        tu.turned[i - EN_K1] = (uint8_t)clampi(tu.turned[i - EN_K1] + n, 0, 200);
+    else if (tu.h.id == i)
+        tu.count = (uint8_t)clampi(tu.count + n, 0, 200);
+}
+
+/* ---- start, end, the way past it */
+static void tu_let_go(void)
+{
+    for (int k = 0; k < NKEYS; k++)
+        if (ui.keys >> k & 1u)
+            bk_key(k, 0);
+    ui.keys = 0;
+    engine_transport(0);
+    engine_panic();
+    rec_off();
+}
+static void tu_start(void)                           /* the last project was opened as ever; set it aside, unwritten */
+{
+    memset(&tu, 0, sizeof tu);
+    engine_transport(0);
+    engine_panic();
+    project_defaults();
+    proj_slot = PROJ_NOSLOT;
+    after_load();
+    ui.dirty = 0;
+    ui.msg_until = 0;
+    tu.on = TU_ON;
+    tu.slot = NPROJ;
+    bk_page(BK_OVERVIEW);
+    seq.rec_target = proj.trk_sel;
+    tu.h = tu_next();
+}
+static void tu_leave(void)
+{
+    tu.on = TU_OFF;
+    ui.msg_until = 0;
+    ui_redraw();
+}
+static void tu_skip(void)                            /* everything unlocked, on the project that opens at power-on */
+{
+    tu_let_go();
+    project_load(project_last_slot());
+    after_load();
+#if LOOM_CARD
+    if (proj_slot < NPROJ)
+        lcard_project(proj_slot);
+#endif
+    ui.dirty = 0;
+    memset(bk.last, 0, sizeof bk.last);
+    if (sel_trk() >= NTRK)
+        proj.trk_sel = 0;
+    bk.focus = 4;
+    bk_page(BK_START);
+    seq.rec_target = proj.trk_sel;
+    tu_leave();
+}
+
+/* ---- the input: what is locked never reaches bk_input */
+static void tu_filter(uint32_t *buttons, uint32_t *keys)
+{
+    const uint32_t b = *buttons, k = *keys, now = plat_ms() | 1u;
+    tu.block &= b;
+    tu.kblock &= k;
+    if (tu.on) {
+        if ((b & TU_SKIP) == TU_SKIP) {
+            tu_skip();
+            tu.block = b;
+            tu.kblock = k;
+        } else {
+            const uint32_t nb = b & ~tu.block & ~ui.btn, nk = k & ~tu.kblock & ~ui.keys;
+            for (int i = 0; i < NB; i++)
+                if (nb >> i & 1u && !tu_btn_ok(i))
+                    tu.block |= 1u << i, tu.nope = now;
+            for (int i = 0; i < NKEYS; i++)
+                if (nk >> i & 1u && !tu_key_ok(i))
+                    tu.kblock |= 1u << i, tu.nope = now;
+            if (tu.on == TU_FINALE && (nb || nk) && now - tu.party > 1200u)
+                tu_leave();
+        }
+    }
+    *buttons = b & ~tu.block;
+    *keys = k & ~tu.kblock;
+}
+static void tu_pressed(uint32_t buttons, uint32_t keys)   /* what got through, just handled */
+{
+    const tu_hint_t h = tu.h;
+    if (tu.on != TU_ON || tu_party())
+        return;
+    if (tu.step == TU_DRUM && h.kind == TU_KEY && keys >> h.id & 1u)
+        tu.count++;
+    if ((tu.step == TU_BASS || tu.step == TU_TUNE) && h.kind == TU_WHITE)
+        tu.count = (uint8_t)clampi(tu.count + __builtin_popcount(keys), 0, 200);
+    if (tu.step == TU_OCT && ((h.kind == TU_WHITE && keys) || (h.kind == TU_BTN && h.id != tu_loan_btn() && buttons >> h.id & 1u)))
+        tu.count++;
+}
+static void tu_tick(void)
+{
+    if (tu.on == TU_FINALE && plat_ms() - tu.party > TU_FINALE_MS)
+        tu_leave();
+    if (tu.on != TU_ON)
+        return;
+    bk.pinned = 0;                                   /* (HOME's card is all words: not yet) */
+    if (ui.ask)
+        ask_end(0);
+    if (tu.step != TU_SAVE)
+        bk.menu = 0;
+    if (tu.step == TU_MUTE && ((tu.count == 0 && seq.mute & 1u) || (tu.count == 1 && !(seq.mute & 1u))))
+        tu.count++;
+    if (tu_party()) {
+        tu.h = TU_DONE;
+        return;
+    }
+    tu.party = 0;
+    tu.h = tu_next();
+    if (tu.h.kind != TU_NONE)
+        return;
+    tu.party = plat_ms() | 1u;                       /* a mushroom more */
+    tu.count = 0;
+    if (tu.step == TU_OCT)
+        ui.oct = 0;
+    if (++tu.step == TU_SAVE && (tu.slot = (uint8_t)tu_empty_slot()) >= NPROJ)
+        tu.step = TU_N;                              /* (no slot free: nothing to save over, so no such chapter) */
+    if (tu.step >= TU_N) {
+        bk_page(BK_OVERVIEW);
+        tu.on = TU_FINALE;
+        if (!playing()) {                            /* the child's own song */
+            seq.song_on = 0;
+            engine_transport(3);
+        }
+    }
+}

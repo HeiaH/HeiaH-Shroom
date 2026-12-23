@@ -155,3 +155,11 @@ WEB_EXPORT void lab_mod(int dest, int offset) { live_mod(dest, offset); }
 
 WEB_EXPORT uint32_t web_home_map(void) { return home_show(); }
 WEB_EXPORT uint32_t web_mid_keys(void) { return mid_keys; }
+#if SHROOM_BAUKASTEN
+/* MYCEL's tutorial for its trial page and tests: on | chapter << 4 | kind << 12 | id << 16 | HOME held << 24 (baukasten_tutor.c) */
+WEB_EXPORT uint32_t mycel_tutor(void)
+{
+    return tu.on | (uint32_t)tu.step << 4 | (uint32_t)tu.h.kind << 12 | (uint32_t)tu.h.id << 16 | (uint32_t)tu.h.hold << 24;
+}
+WEB_EXPORT int mycel_slot(void) { return proj_slot < NPROJ ? proj_slot : -1; }
+#endif

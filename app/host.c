@@ -529,6 +529,12 @@ int app_expect(const char *what, int *got)
         char name[32]={0};int max;
         *got=bk_step_value(what[6]-'1',&max,name);return 1;
     }
+    BK_EXPECT(tutor,tu.on)
+    BK_EXPECT(tustep,tu.on ? tu.step+1 : 0)
+    BK_EXPECT(tuhint,tu.h.kind)
+    BK_EXPECT(tuid,tu.h.id)
+    BK_EXPECT(tuhold,tu.h.hold)
+    BK_EXPECT(openslot,proj_slot<NPROJ ? proj_slot+1 : 0)
     BK_EXPECT(bkpage,bk.page)
     BK_EXPECT(bkmodule,bk.module)
     BK_EXPECT(bkmode,bk_mode())

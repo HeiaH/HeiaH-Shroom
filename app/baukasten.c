@@ -13,6 +13,7 @@ static struct {
 static const char *const bk_pages[]={"MYCEL","OVERVIEW","GRID","SOUND","MIXER","PROJECT"};
 static const char *const bk_modules[]={"Groove","Harmony","Melody","Song","Live","Envelope","LFO","Arp","FX"};
 static const uint8_t bk_entry[]={0,1,4,2};
+static uint8_t tu_pending;                          /* this power-on starts the tutorial (app_splash) */
 
 #include "baukasten_harmony.c"
 
@@ -31,10 +32,11 @@ static int bk_mode(void)
            bk.page==BK_PROJECT ? BK_PLACES : BK_PLAY;
 }
 static int bk_note(int t,int k) {return is_drum(t) ? key_sound(k) : key_note(k);}
+static int tu_key_route(int k);
 static void bk_predict(void)
 {
     int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait;
-    for(int i=0;i<NKEYS;i++) tk_route[i]=ok ? TK_PACK(t,bk_note(t,i)) : 0;
+    for(int i=0;i<NKEYS;i++) tk_route[i]=ok && tu_key_route(i) ? TK_PACK(t,bk_note(t,i)) : 0;
 }
 static void bk_drop_step(void)
 {
@@ -105,6 +107,7 @@ static void bk_back(void)
     if(bk.page==BK_OVERVIEW)bk.pinned^=1;
     else bk_page(BK_OVERVIEW);
 }
+static void tu_start(void);
 static void bk_init(void)
 {
     memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
@@ -114,6 +117,8 @@ static void bk_init(void)
     bk_page(home.start ? BK_START : BK_OVERVIEW);
     home.start=0;
     seq.rec_target=proj.trk_sel;
+    if(tu_pending)tu_start();
+    tu_pending=0;
     bk_predict();
 }
 
@@ -446,9 +451,15 @@ static void bk_encoder(int i,int e)
         bk_turn(k,e,0);
     }
 }
+#include "baukasten_tutor.c"
+static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
+/* a child's tap on HOME is longer than 180 ms */
+static int tu_home_tap(void) {return tu.on && tu.h.kind==TU_BTN && tu.h.id==B_HOME;}
 static void bk_input(void)
 {
-    uint32_t buttons=plat_buttons(),keys=tk_keys,change=buttons^ui.btn,kch=keys^ui.keys;
+    uint32_t buttons=plat_buttons(),keys=tk_keys;
+    tu_filter(&buttons,&keys);
+    uint32_t change=buttons^ui.btn,kch=keys^ui.keys;
     if(change||kch){bk.guard=0;sp_in_t=ui.act_t=plat_ms();}
     ui.btn=buttons;
     if(change&buttons&HOME_BIT)bk_button(B_HOME);
@@ -458,16 +469,20 @@ static void bk_input(void)
     ui.keys=keys;
     for(int b=0;b<NB;b++)if(b!=B_HOME && ((change&buttons)>>b&1u))bk_button(b);
     for(int k=0;k<NKEYS;k++)if((kch&keys)>>k&1u){bk_key(k,1);tk_settle(k);}
-    if((change&~buttons&HOME_BIT) && !bk.used && plat_ms()-bk.since<HOME_OPEN_MS)bk_back();
+    if((change&~buttons&HOME_BIT) && !bk.used && (tu_home_tap() || plat_ms()-bk.since<HOME_OPEN_MS))bk_back();
     for(int i=0;i<NE;i++){
         int e=plat_enc(i);
-        if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);}
+        if(e && !tu_enc_ok(i))tu.nope=plat_ms()|1u;
+        else if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);tu_enc_done(i,e);}
     }
+    tu_pressed(change&buttons,kch&keys);
     if(bk.module==2){
         if(bh.scene!=cur_scene()){if(ui.ask)ask_end(0);bk_exit();say("SCENE CHANGED",0);}
         else if(!bh.held && bh.heard && (int32_t)(plat_ms()-bh.until)>=0)bh_off();
     }
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
+    tu_tick();
     bk_predict();
 }
 #include "baukasten_view.c"
+#include "baukasten_tutor_view.c"

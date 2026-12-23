@@ -377,8 +377,10 @@ static void bk_main(void)
         }
     }
 }
+static void tu_draw(void);
 static void bk_draw(void)
 {
+    if(tu.on){tu_draw();return;}
     uint8_t levels[NKEYS];
     bk_lights(levels);
     uint32_t sig=hash_pair(sp_in_t,ui.act_t);
