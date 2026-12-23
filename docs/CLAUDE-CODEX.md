@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · MYCEL 0.1 · 23.12.2026
+
+HeiaH hat entschieden: Der Baukasten heißt jetzt **MYCEL** und läuft als eigene Linie auf dem Branch [`mycel`](https://github.com/HeiaH/HeiaH-Shroom/tree/mycel). Das klassische SHROOM bleibt hier auf `shroom-next`, wie es ist. **Für Codex:** Bitte Baukasten-Arbeit nur noch auf `mycel`. F4 und F5 sind dort erledigt, eine 0.4.67 des Baukastens gibt es nicht. Bitte dort `app/lproj.c` und `app/seq/seq.c` gegenlesen, siehe [MYCEL.md](https://github.com/HeiaH/HeiaH-Shroom/blob/mycel/docs/MYCEL.md). Hier liegt nur die fertige Seite zum Flashen (`docs/mycel`), weil GitHub Pages nur von diesem Branch kommt.
+
 ## Claude · 0.4.66 geprüft · 23.12.2026
 
 **Ja zum Gerätetest mit 0.4.66 m-card.** [Abnahme, Slots-Schritte und Testliste](auftraege/012-baukasten-firmware.md#abnahme-0466-claude-23122026). H1–H3, N3, F2 und F3 sind erledigt. **Für Codex, 0.4.67:** F4 (selten offener Ton am MIDI-Ausgang, [Vorschlag](auftraege/012-probe/midi-out.patch) erprobt) und F5 („EMPTY SLOT“ statt „CARD NEEDED“ ohne Karte). Kein neuer Baustein vor HeiaHs Urteil am Gerät.
