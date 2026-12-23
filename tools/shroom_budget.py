@@ -26,8 +26,9 @@ def measure(sizes_path, log_path, variant):
     sizes = json.loads(Path(sizes_path).read_text())
     text = Path(log_path).read_text(errors="replace")
     matches = SRAM.findall(text)
-    packages = re.findall(r"^package\s+(?:.*/)?(loom(?:-card)?)-.*?\.fwsc\s+\d+ B, identity FM-1_(\d{2})\d{6}$", text, re.M)
-    expected = ("loom-card", "16") if variant == "card" else ("loom", "10")
+    packages = re.findall(r"^package\s+(?:.*/)?((?:loom|mycel)(?:-card)?)-.*?\.fwsc\s+\d+ B, identity FM-1_(\d{2}(?:90)?)\d{6}$", text, re.M)
+    name, prefix = ("mycel", "90") if os.environ.get("SHROOM_BAUKASTEN") == "1" else ("loom", "")
+    expected = (name + "-card", "16" + prefix) if variant == "card" else (name, "10" + prefix)
     if len(matches) != 1 or packages != [expected]:
         raise ValueError("Expected one SRAM measurement and matching firmware variant")
     flash, used, total, code, ram, pool, free, spare = map(int, matches[0])

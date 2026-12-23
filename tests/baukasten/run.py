@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
-parser.add_argument('--host', type=Path, default=ROOT/'app/build/host/loom_host')
+parser.add_argument('--host', type=Path, default=ROOT/'app/build/host/mycel_host')
 parser.add_argument('--from061', type=Path, help='0.4.61 Standard host for the no-autosave test')
 parser.add_argument('--classic', type=Path, help='0.4.64 Standard host for the format 200 round trip')
 parser.add_argument('--legacy', type=Path, help='0.4.63 Standard host for import and refusal tests')

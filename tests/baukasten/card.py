@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""0.4.64 m-card -> kit -> 0.4.64 m-card on an isolated FAT32 image."""
+"""MYCEL beside classic SHROOM on one card (docs/MYCEL.md), on an isolated FAT32 image: each firmware installed over the
+other keeps its own projects, by Slots (a clean install: the flash's projects gone) and from the browser (the flash kept).
+  tests/baukasten/card.py MYCEL_CARD_HOST CLASSIC_CARD_HOST     (the classic one: a published SHROOM, 0.4.64 on)"""
 from pathlib import Path
 import os, struct, subprocess, sys, tempfile, wave, zlib
 
@@ -17,32 +19,40 @@ def play(exe, lines):
     return log.stdout
 
 
-def slot():
-    data = subprocess.check_output(['mcopy','-i','card.img','::/FM1/SHROOM/PROJ/S1K0','-'])
-    assert data[4:12] == b'SHRM'+struct.pack('<I',200)
+def slot(folder, n):
+    data = subprocess.check_output(['mcopy','-i','card.img',f'::/FM1/{folder}/PROJ/S{n}K0','-'])
+    magic = b'MYCL' if folder == 'MYCEL' else b'SHRM'
+    assert data[4:8] in (magic, b'SHRM') and data[8:12] == struct.pack('<I',200)
     assert zlib.crc32(data[4:]) == int.from_bytes(data[:4],'little')
     return data
+
+
+def shroom():
+    return [slot('SHROOM',n) for n in (1,2)]
 
 
 with tempfile.TemporaryDirectory() as folder:
     os.chdir(folder)
     subprocess.run([sys.executable,root/'tests/card/make_image.py','card.img'],check=True)
-    mount = 'sd card.img\ncardin\nwait 500\n'
-    play(classic, mount+'''projnew
+    clean = 'sd card.img\ncardin\nwait 1500\n'
+    play(classic, clean+'''projnew
 bpm 111
 wait 200
 hits 2 1 1 x...x...x...x...
 projsave 1
 wait 1000
-storesave old.bin''')
-    before = slot()
-    boot = '''sd card.img
-storeload old.bin
-reboot
-wait 800
-expect sd_present 1
+bpm 112
+wait 200
+projsave 2
+wait 1000
+projload 1
+wait 500
+storesave shroom.bin''')
+    before = shroom()
+    # From the browser: SHROOM's open project is still in the flash.
+    over = lambda store: f'sd card.img\nstoreload {store}\nreboot\nwait 1500\nexpect sd_present 1\n'
+    play(kit, over('shroom.bin')+'''expect bktempo 1110
 expect nsteps 2 4
-expect bktempo 1110
 turn K4 1
 press HOME
 tapkey w1
@@ -51,42 +61,52 @@ turn K4 1
 tap HOME
 expect bkdegree 1
 expect bkband 2
-'''
-    play(kit, boot+'''wait 6100
-expect dirty 1
-storesave unsaved.bin''')
-    assert slot() == before
-    print('PASS 0.4.64 m-card storage loaded, no automatic write to S1K0')
-    play(kit, boot+'''tap SAVE
+wait 6100
+expect dirty 1''')
+    assert slot('MYCEL',1)[4:] == before[0][4:] and shroom() == before
+    print('PASS first start opens a copy of SHROOM\'s project, no automatic write')
+    play(kit, over('shroom.bin')+'''bpm 130
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+tap HOME
+tap SAVE
 wait 5000
 expect dirty 0
-storesave saved.bin
+storesave mycel.bin
 reboot
-wait 800
-expect sd_present 1
+wait 1500
+expect bktempo 1300
 expect bkband 2
 expect bkdegree 1
+expect nsteps 2 4''')
+    assert slot('MYCEL',1)[4:8] == b'MYCL' and shroom() == before
+    print('PASS SAVE goes to /FM1/MYCEL alone')
+    play(classic, over('mycel.bin')+'''expect tempo 111
 expect nsteps 2 4
-projdump via-kit''')
-    assert slot() != before
-    # Start with a blank internal store. The card alone must reproduce the song.
-    play(kit,mount+'''projload 1
-expect bkband 2
-expect bkdegree 1
-expect nsteps 2 4
-expect bktempo 1110''')
-    print('PASS SAVE, SHRM/200+CRC, reboot and reload from card alone')
-    play(classic,'''sd card.img
-storeload saved.bin
-reboot
-wait 800
-expect sd_present 1
-expect hbtrack 2
-expect nsteps 2 4
-projdump via-064''')
-    assert Path('via-kit').read_bytes() == Path('via-064').read_bytes()
-    print('PASS project dump identical in 0.4.64 m-card and Baukasten')
-    play(kit,'''storeload saved.bin
+expect hbtrack 0
+bpm 115
+wait 200
+projsave 1
+wait 1500
+projload 2
+wait 500
+expect tempo 112
+projload 1
+wait 500
+storesave shroom.bin''')
+    mine, after = slot('MYCEL',1), shroom()
+    assert after[0] != before[0] and mine[4:8] == b'MYCL'
+    print('PASS back to SHROOM from the browser: its own projects, MYCEL\'s not written over them')
+    for store in ('shroom.bin', None):
+        play(kit, (over(store) if store else clean)+'expect bktempo 1300\nexpect bkband 2\nexpect nsteps 2 4\nprojload 2\nwait 500\nexpect bktempo 1120\nprojload 1\nwait 500\nexpect bktempo 1300')
+        now = slot('MYCEL',1)             # (opening a project counts it as the last one: bytes 40 on, and the CRC)
+        assert now[4:40]+now[44:] == mine[4:40]+mine[44:] and shroom() == after
+    play(classic, clean+'expect tempo 115')
+    print('PASS back to MYCEL, from the browser and by Slots, then SHROOM by Slots')
+    play(kit,'''storeload mycel.bin
 reboot
 wait 800
 expect sd_present 0
@@ -95,9 +115,10 @@ expect bkband 2
 expect nsteps 2 4''')
     print('PASS no card, internal project still loads')
     factory = (root/'tests/card/factory.xy').read_text().split('wavstop')[0]+'wavstop\n'
-    play(kit, factory.replace('build/gen/card.img','card.img').replace('spin ALGO 2',
-              'press HOME\ntapkey b2\nrelease HOME'))
+    play(kit, factory.replace('build/gen/card.img','card.img').replace('cardcheck','cardin').replace('spin ALGO 2',
+              'press HOME\ntapkey b2\nrelease HOME').replace('cardin\n','cardin\nprojnew\n'))
     with wave.open('card_factory.wav') as wav:
         samples = wav.readframes(wav.getnframes())
         assert wav.getsampwidth() == 2 and max(memoryview(samples).cast('h')) > 100
-    print('PASS FACTORY piano on T3, 23662 frames, audible WAV')
+    assert b'FACTORY' not in subprocess.check_output(['mdir','-b','-i','card.img','::/FM1/MYCEL'])
+    print('PASS factory piano on T3 from /FM1/SHROOM/FACTORY, audible WAV')

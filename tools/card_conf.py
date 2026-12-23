@@ -10,9 +10,16 @@ the flash, the others on the card: app/lproj.c; the cymbals packed files on the 
 while a kit uses them: app/lcard.c)."""
 import os
 
+# MYCEL (./build.sh --mycel, docs/MYCEL.md): its own file names, and identities that start as SHROOM's (the backup
+# pages find both) but never equal one of them: 90 before the version
+MYCEL = os.environ.get("SHROOM_BAUKASTEN") == "1"
+if MYCEL and os.environ.get("LOOM_CARD") != "1":
+    print('name = "mycel"')
+    print('id_prefix = "FM-1_1090"')
+
 if os.environ.get("LOOM_CARD") == "1":
-    print('name = "loom-card"')
-    print('id_prefix = "FM-1_16"')
+    print('name = "%s"' % ("mycel-card" if MYCEL else "loom-card"))
+    print('id_prefix = "%s"' % ("FM-1_1690" if MYCEL else "FM-1_16"))
     print('usb_product = "LOOM-8 SD FM-1"')
     print("sd = true")
     # crash records not kept across power-offs (fm1-base crash_history, off by default): its 2.2 KB of flash for the

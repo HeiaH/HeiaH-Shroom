@@ -565,6 +565,8 @@ static void add_off(seq_t *s, int t, uint32_t tag, int kind, int note, uint32_t 
         fire_off(s, t, soon, o);
         e = soon;
     }
+    if (e->used && kind == OFF_NOTE && e->note && e->note != note)
+        midi_off(s, t, e->note, o);       /* the same step at another pitch: the old one ends out there too */
     e->off_at = at_q8 < SEQ_DUE ? SEQ_DUE : at_q8;
     e->tag = tag;
     e->kind = (uint8_t)kind;
@@ -3763,8 +3765,11 @@ static void key_in(seq_t *s, int t, int note, int on, int vel, int raw, const se
         }
         return;
     }
+    const int again = on && (pl->phys[note >> 5] >> (note & 31) & 1u);
     phys_set(pl->phys, &pl->nphys, note, on);
     shifted = raw ? note : clamp_note(brain_note(s, t, note));
+    if (again && !s->quiet && (player == PL_OFF || player == PL_RAND) && SEQ_HEARD(s,t,note) != shifted)
+        midi_off(s, t, SEQ_HEARD(s,t,note), o);
     if (on && !s->quiet)
         SEQ_HEARD(s,t,note) = (uint8_t)shifted;
     else if (!on && !s->quiet)        /* (its MIDI note's off: the one its press sent) */

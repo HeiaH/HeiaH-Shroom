@@ -1,0 +1,23 @@
+# F4: W10 halten, OCT+, nach dem Akkordwechsel W3 (gleicher Ton). In 0.4.66 bleibt am MIDI-Ausgang ein Ton offen.
+wait 350
+turn K4 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+tap SEL
+tap PLAY
+wait 300
+key w9 down
+tap OCT+
+wait 2300
+key w2 down
+wait 100
+key w9 up
+key w2 up
+wait 300
+tap PLAY
+wait 3000
+expect playing 0
+expect voices 0
+expect wireon 0

@@ -797,7 +797,7 @@ static uint32_t crc32_of(const uint8_t *p, uint32_t n)       /* zlib CRC-32, 4 b
 static __attribute__((noinline)) int project_header(const uint8_t *p)
 {
     const uint32_t m = get32(p), fmt = get32(p + 4);
-    return (m == 0x384D4F4Cu || m == 0x4D524853u) && FORMAT_OK(fmt);
+    return (m == 0x384D4F4Cu || m == 0x4D524853u || (SHROOM_BAUKASTEN && m == 0x4C43594Du)) && FORMAT_OK(fmt);
 }
 
 /* the object is the n bytes of io_buf; written only if they changed. Not while a backup streams (app_backup_hold:

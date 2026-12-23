@@ -18,13 +18,10 @@ case $0 in */*) cd -- "${0%/*}";; esac      # (the repository: this script's fol
 export JIELI_TOOLCHAIN AC79_SDK FM1B_OPEN_LDFLAGS FM1B_OPEN_CFLAGS FM1B_OPEN_UNITY_CFLAGS
 PY="${PYTHON:-python3}"
 # a release leaves the diagnostics out (app/diag.h LOOM_DIAG; tools/gen_build.py), DEVTEST keeps them
-# Select the same front end for both 0.4.66 devices. Classic hosts still
-# run the upstream suite unless explicitly built with --baukasten.
+# --mycel (first): MYCEL, the kit front end with its own version (MYCEL_VERSION), identity, file names and card folder
+# (docs/MYCEL.md). Without it: classic SHROOM.
 SHROOM_BAUKASTEN=0
-if [ "${1:-}" = --baukasten ]; then SHROOM_BAUKASTEN=1; shift; fi
-case " $* " in
-    *" --release 0.4.66 "*|*" --release 0.4.66-next "*) SHROOM_BAUKASTEN=1;;
-esac
+if [ "${1:-}" = --mycel ]; then SHROOM_BAUKASTEN=1; shift; fi
 export SHROOM_BAUKASTEN
 LOOM_RELEASE=0; prev=
 for x in "$@"; do
@@ -55,9 +52,13 @@ case " $* " in                              # --card: the card build (tools/card
     *" --card "*)
         LOOM_CARD=1; export LOOM_CARD
         args=; for x in "$@"; do [ "$x" = --card ] || args="$args $x"; done
-        set -- $args
-        # (fm1-base writes the repository's firmware.json from every build: the standard build's stays; the card
-        # build's own is app/build/firmware.json)
+        set -- $args;;
+esac
+case "${LOOM_CARD:-0}$SHROOM_BAUKASTEN $* " in
+    01*" --web "*) ;;
+    1*|01*)
+        # (fm1-base writes the repository's firmware.json from every build: the classic standard build's stays; the
+        # card build's and MYCEL's own is app/build/firmware.json)
         cp firmware.json build-card-firmware.json.keep
         rc=0; run_builder "$@" || rc=$?
         mv build-card-firmware.json.keep firmware.json

@@ -6,21 +6,24 @@
   python3 tools/shroom_version.py identity      its package identity (fm1.toml id_prefix + XXYYZZ, as fm1-base)
   python3 tools/shroom_version.py check         refuse a version that is not X.Y.Z, or whose identity is already
                                                 in docs/SHROOM-BUILDS.md
+  (SHROOM_BAUKASTEN=1 in the environment: MYCEL's, MYCEL_VERSION and docs/MYCEL-BUILDS.md)
   python3 tools/shroom_version.py record LOG [NOTE] [VARIANT]
                                                 add the build in LOG (./build.sh --release output) to the table
 
 fm1-base (base/tools/build.py) makes the identity from major, minor and patch only: a suffix (0.4.7b, -next) does
 not change it, so two builds can look the same on the FM-1. Every build for the hardware gets its own X.Y.Z.
 """
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION_FILE = ROOT / "SHROOM_VERSION"
-TABLE = ROOT / "docs" / "SHROOM-BUILDS.md"
+KIT = os.environ.get("SHROOM_BAUKASTEN") == "1"     # MYCEL: its own version and register (build.sh --mycel)
+VERSION_FILE = ROOT / ("MYCEL_VERSION" if KIT else "SHROOM_VERSION")
+TABLE = ROOT / "docs" / ("MYCEL-BUILDS.md" if KIT else "SHROOM-BUILDS.md")
 TOML = ROOT / "app" / "fm1.toml"
-STRICT = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{1,2})")
+STRICT = re.compile(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?" if KIT else r"(\d{1,2})\.(\d{1,2})\.(\d{1,2})")
 
 
 def version():
@@ -28,6 +31,8 @@ def version():
 
 
 def prefix(card=False):
+    if KIT:                                         # (tools/card_conf.py)
+        return "FM-1_1690" if card else "FM-1_1090"
     if card:
         return "FM-1_16"
     m = re.search(r'^id_prefix\s*=\s*"([^"]+)"', TOML.read_text(), re.M)
@@ -56,7 +61,7 @@ def rows():
 def check():
     v = version()
     if not STRICT.fullmatch(v) or v != ".".join(str(int(x)) for x in v.split(".")):
-        print(f"SHROOM_VERSION {v!r}: use X.Y.Z (digits only, a suffix does not change the identity)")
+        print(f"{VERSION_FILE.name} {v!r}: use X.Y.Z (digits only, a suffix does not change the identity)")
         return 1
     ident = identity(v)
     known = rows()
@@ -81,11 +86,11 @@ def record(log, note="", variant="Standard"):
             raise SystemExit("Expected one complete clean release log with source commit")
         return found[0]
 
-    pkg, v, ident = one(r"^package\s+(?:.*/)?(loom(?:-card)?)-([0-9.]+)\.fwsc\s+\d+ B, identity (FM-1_\d+)$")
+    pkg, v, ident = one(r"^package\s+(?:.*/)?((?:loom|mycel)(?:-card)?)-([0-9.]+)\.fwsc\s+\d+ B, identity (FM-1_\d+)$")
     commit = one(r"^SHROOM source ([0-9a-f]{40})$")
     bid = one(r"^build\s+([0-9A-F]{8})\b")
     one(r"^SHROOM budget passed$")
-    card = pkg == "loom-card"
+    card = pkg.endswith("-card")
     if variant != ("m-card" if card else "Standard"):
         raise SystemExit("Package variant mismatch")
     if v != version() or not STRICT.fullmatch(v) or ident != identity(v, card):

@@ -9,9 +9,19 @@
 #define AUD_ALWAYS 4u                            /* proj.rsv[9]: AUDITION on, 8: off; neither: when stopped (pages.c audition) */
 #define AUD_NEVER 8u
 #include "plat.h"
+#if __has_include("shroom_mode.h")
+#include "shroom_mode.h"                       /* SHROOM_BAUKASTEN: MYCEL (tools/gen_build.py) */
+#endif
+#ifndef SHROOM_BAUKASTEN
+#define SHROOM_BAUKASTEN 0
+#endif
 #ifdef CS_DIR
 #undef CS_DIR
+#if SHROOM_BAUKASTEN
+#define CS_DIR "/FM1/MYCEL"            /* its own projects: classic SHROOM keeps /FM1/SHROOM */
+#else
 #define CS_DIR "/FM1/SHROOM"
+#endif
 #endif
 #include "diag.h"                             /* LOOM_DIAG: the diagnostics, development builds only */
 #include "seq/pattern.h"
@@ -260,7 +270,10 @@ void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, i
 #endif
 #define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
                      (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
-#if LOOM_CARD
+#if LOOM_CARD && SHROOM_BAUKASTEN
+#define PROJ_MAGIC 0x4C43594Du          /* "MYCL": an install over the other firmware leaves its open project in the
+                                         * flash; each must know that one is not its own (lproj.c lp_owner) */
+#elif LOOM_CARD
 #define PROJ_MAGIC 0x4D524853u          /* "SHRM" */
 #else
 #define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */

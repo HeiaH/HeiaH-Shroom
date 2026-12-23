@@ -280,7 +280,7 @@ static void bk_main(void)
         home_glyph(role_glyph[role_at(t)],30,6,2,BK_INK);
         const char *title=map?"HOME":bk.module?bk_modules[bk.module-1]:bk_pages[bk.page];
         cv_text(51,5,&FONT_B,title,BK_INK);
-    }else cv_text(7,5,&FONT_B,"SHROOM     0.4.66",BK_INK);
+    }else cv_text(7,5,&FONT_B,"MYCEL     " MYCEL_VERSION,BK_INK);
     num_s(proj.tempo_x10/10,a);
     text_r(202,5,&FONT_B,a,BK_INK);
     if(playing())for(int i=0;i<6;i++)cv_rect(210+i,7+i,1,12-2*i,BK_INK);
@@ -298,7 +298,7 @@ static void bk_main(void)
         text_center_b(120,59,bk_modules[bk.module-1],BK_INK);
         text_center_xs(120,92,"HOME   BACK",BK_MID);
     }else if(!bk.page){
-        text_center_b(120,43,"BAUKASTEN",BK_INK);
+        text_center_b(120,43,"START WITH",BK_INK);
         text_center_s(120,69,"K1    K2    K3    K4",BK_MID);
         cv_round(42,100,156,29,6,BK_WELL);
         text_center_s(120,106,bk.focus==4?"SEL    CONTINUE":start_name[bk.focus],BK_INK);

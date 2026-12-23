@@ -300,7 +300,7 @@ static void lc_scan(void)
     FILINFO fi;
     if (plat_sd_state() != 1)
         return;
-    lc_legacy = (uint8_t)(f_stat(CS_DIR "/FACTORY", 0) == FR_NO_FILE);
+    lc_legacy = (uint8_t)(f_stat(CS_DIR "/FACTORY", 0) != FR_OK);   /* (no folder at all on the first start: FR_NO_PATH) */
     lc_have = 0;
     for (int i = 0; i < SMP_NFROWS + LC_N909; i++) {
         lc_path(path, i);

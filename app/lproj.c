@@ -44,8 +44,8 @@ static int lp_owner(int slot)
 {
     uint8_t h[8];
     const int n = plat_store_load(OBJ_PROJ(slot, 0), h, sizeof h);
-    if (n == (int)sizeof h && project_header(h))
-        return 1;
+    if (n == (int)sizeof h && project_header(h) && (!SHROOM_BAUKASTEN || get32(h) == PROJ_MAGIC))
+        return 1;                                     /* (MYCEL: SHROOM's open project is foreign: archived) */
     return n > 0 ? -1 : 0;
 }
 #define lp_in_flash(slot) (lp_owner(slot) > 0)
@@ -97,7 +97,13 @@ static void lp_forget(int slot)                       /* what project.c knew of 
 }
 /* Only these files cross the boundary. All other card state is generated locally.
  * Read back every byte after close, even for long sample/instrument tables. */
+#if SHROOM_BAUKASTEN
+#define LP_OLD "/FM1/SHROOM"           /* copied once, never written; the factory sounds are read there */
+#define LP_FROM(m, f) 1
+#else
 #define LP_OLD "/FM1/FM-1_16"
+#define LP_FROM(m, f) ((m) == 0x384D4F4Cu && (f) <= 39)
+#endif
 #define LP_DONE CS_DIR "/IMPORT.OK"
 static uint8_t lp_notice;
 static int lp_transfer(const char *src, const char *dst)
@@ -154,7 +160,7 @@ static int lp_header(const char *path, uint32_t *count, int legacy)
             lp_notice = 3;  /* one notice per import, IMPORT.OK prevents repeats */
         return 0;
     }
-    if (!project_header(io_buf + 4) || (legacy && (get32(io_buf + 4) != 0x384D4F4Cu || get32(io_buf + 8) > 39)))
+    if (!project_header(io_buf + 4) || (legacy && !LP_FROM(get32(io_buf + 4), get32(io_buf + 8))))
         return 0;
     *count = n >= COUNT_AT + 8 ? get32(io_buf + COUNT_AT + 4) : 0;
     return 1;
@@ -317,6 +323,8 @@ static int lp_in(int slot)
             return -1;
         if (n < 0)
             n = 0;
+        if (SHROOM_BAUKASTEN && !sk && n >= 8 && project_header(io_buf))
+            put32(io_buf, PROJ_MAGIC);                /* (a copy of SHROOM's, or a restored one: MYCEL's from here) */
         if (loom_store_save(OBJ_PROJ(slot, sk), io_buf, (uint32_t)n))
             return -1;
     }

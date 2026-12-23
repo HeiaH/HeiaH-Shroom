@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/* SHROOM 012, Standard and card trial. One instrument, one underlying core page.
+/* MYCEL (the kit of SHROOM 012), Standard and card. One instrument, one underlying core page.
  * No second sequencer, project copy or framebuffer. */
 enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
 enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME };
@@ -10,7 +10,7 @@ static struct {
     uint8_t hand[NKEYS], focus, pending;
     uint32_t since, turn_at;
 } bk;
-static const char *const bk_pages[]={"SHROOM","OVERVIEW","GRID","SOUND","MIXER","PROJECT"};
+static const char *const bk_pages[]={"MYCEL","OVERVIEW","GRID","SOUND","MIXER","PROJECT"};
 static const char *const bk_modules[]={"Groove","Harmony","Melody","Song","Live","Envelope","LFO","Arp","FX"};
 static const uint8_t bk_entry[]={0,1,4,2};
 
@@ -162,6 +162,7 @@ static void bk_select(void)
         if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
         ui.ask_arg=bk.place;
         if(i)act_save_slot(bk.place);
+        else if(project_away(bk.place))say_card_needed();
         else if(!project_exists(bk.place))say_no("EMPTY SLOT","SEL > SAVE HERE");
         else if(ui.dirty)ask("DISCARD EDITS?",bk_load);
         else bk_load();

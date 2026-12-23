@@ -26,6 +26,10 @@ def main(out):
         h.update(b"shroom-baukasten")
     mode = Path(out).with_name("shroom_mode.h")
     define = f"#define SHROOM_BAUKASTEN {int(kit)}\n"
+    if kit:                                         # (MYCEL's own version, on its start screen)
+        version = (ROOT / "MYCEL_VERSION").read_text().strip()
+        define += f'#define MYCEL_VERSION "{version}"\n'
+        h.update(version.encode())
     if not mode.exists() or mode.read_text() != define:
         mode.write_text(define)
     for d in DIRS:

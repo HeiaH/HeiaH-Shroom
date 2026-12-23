@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Check both SHROOM test packages against the FM-1 layout used by m-apps.
+"""Check both MYCEL packages against the FM-1 layout used by m-apps.
 See github.com/jvitkauskas/m-apps/blob/main/apps/slots/slotfile.rs.
 This tests files, not the physical installer. No USB or card access.
 """
@@ -8,7 +8,8 @@ from pathlib import Path
 import struct
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'base/tools'))
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root/'base/tools'))
 from fm1pkg_make import crc16, enc
 
 
@@ -50,5 +51,6 @@ def check(path, identity, address):
 
 if __name__ == '__main__':
     std,card = map(Path,sys.argv[1:])
-    check(std, 'FM-1_10000466', 0xab000)
-    check(card, 'FM-1_16000466', 0xb3000)
+    number = ''.join('%02d' % int(n) for n in ((root/'MYCEL_VERSION').read_text().strip()+'.0').split('.')[:3])
+    check(std, 'FM-1_1090'+number, 0xab000)
+    check(card, 'FM-1_1690'+number, 0xb3000)
