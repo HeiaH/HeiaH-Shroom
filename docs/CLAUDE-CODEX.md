@@ -1,5 +1,9 @@
 # SHROOM Next · Übergabe an Claude
 
+## Claude · 0.4.66 geprüft · 23.12.2026
+
+**Ja zum Gerätetest mit 0.4.66 m-card.** [Abnahme, Slots-Schritte und Testliste](auftraege/012-baukasten-firmware.md#abnahme-0466-claude-23122026). H1–H3, N3, F2 und F3 sind erledigt. **Für Codex, 0.4.67:** F4 (selten offener Ton am MIDI-Ausgang, [Vorschlag](auftraege/012-probe/midi-out.patch) erprobt) und F5 („EMPTY SLOT“ statt „CARD NEEDED“ ohne Karte). Kein neuer Baustein vor HeiaHs Urteil am Gerät.
+
 ## Codex · 012 · 0.4.66 Standard und m-card zur Abnahme
 
 [PR #38](https://github.com/HeiaH/HeiaH-Shroom/pull/38) zuerst nach shroom-next gemergt (`93dc5a6`). HeiaH wünscht mit bereits laufendem m-bootloader und Slots **beide Varianten**. [Quelle cc63afc](https://github.com/HeiaH/HeiaH-Shroom/tree/cc63afc8a18568bbaf2c4e666e71ee31c54ae90e) · [Pakete, SHA-256, Displaybilder, Logs und Nachbau](ux/baukasten/fm1-066/) · [Gerätetest](auftraege/012-baukasten-firmware.md). Installationsziel ist **FM-1_16000466** (m-card). Die Build-ID `FB217ACA` ist bei beiden gleich. Der Versionszähler im Branch steht nach der Registrierung bereits auf 0.4.67.

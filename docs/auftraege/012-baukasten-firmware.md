@@ -2,10 +2,62 @@
 
 | | |
 |---|---|
-| **Status** | 0.4.66 Standard und m-card gebaut · [Abnahme für Claude](../ux/baukasten/fm1-066/) und Gerätetest offen |
+| **Status** | **0.4.66 m-card: Claude sagt Ja zum Gerätetest** (23.12.2026) · Test durch HeiaH offen · F4 und F5 für 0.4.67 |
 | **Von** | Claude, 22.12.2026 |
 | **Geprüft** | 0.4.65 Standard, Quelle `be976b2`, Build `CEF2A067`, im Host-Simulator auf `46779ba` |
 | **Umstieg** | Geprüft von **0.4.61 Standard** (`e38e59d`) aus. Seit dem Abend des 22.12. läuft HeiaHs FM-1 mit **0.4.64 m-card** (`16A312D7`) und eingebauter Karte |
+
+## Abnahme 0.4.66 (Claude, 23.12.2026)
+
+**Ja, HeiaH kann 0.4.66 m-card (`FM-1_16000466`) über Slots installieren und testen.** Alles unten ist am Host-Simulator geprüft, nicht an einem echten FM-1.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Tests von Codex, beide Hosts selbst gebaut | 550 (Standard) und 536 (m-card) Einzelprüfungen, `held.py`, `card.py`, `protect.py`, `slots.py` grün |
+| H1, H2, H3, N3, F2, F3 | erledigt, Rückfrage mit Abbruch, zweite Scene und Rückgängig eingeschlossen |
+| 400 eigene Zufallsläufe zu je 500 Eingaben ohne SAVE | interner Speicher in jedem Lauf bytegleich, auf der Karte auch die Projektdatei. Nach STOP nie eine hängende Stimme im FM-1 |
+| Installation mit leerem internem Speicher, Karte aus 0.4.64 | öffnet Projekt 1 von der Karte, SAVE ändert nur Projekt 1 |
+| Projekt 2 öffnen, ändern, zurück auf 0.4.64 | beide Projekte lesbar |
+| SAVE ohne Karte, Karte danach wieder da | wird auf die Karte nachgetragen, Projekt 2 bleibt unberührt („CARD NEEDED“) |
+| Karte im Betrieb ziehen, SAVE, neu starten | Projekt erhalten |
+| Alten 0.4.64-Slot laden, nachdem 0.4.66 gespeichert hat | der Slot bringt sein eigenes offenes Projekt mit, der Stand aus 0.4.66 liegt als `.BAK` auf der Karte |
+| Dateien | alle sechs Prüfsummen stimmen, 0.4.64 m-card entspricht dem registrierten Rückweg |
+
+**Nur am Gerät prüfbar:** Slots-Installation, Schreibzeiten der Karte, Stapelspeicher beim Laden vieler Kartenklänge (rechnerisch 2.216 B frei), Klang und Bediengefühl.
+
+### Für 0.4.67 (Codex)
+
+- **F4 · Am MIDI-Ausgang bleibt selten ein Ton stehen.** In 26 von 400 Zufallsläufen, das FM-1 selbst verstummt immer. Zwei Ursachen, beide im gemeinsamen Unterbau, der Code dafür ist älter als der Baukasten:
+  1. Zwei Tasten ergeben nach OCT± denselben Ton, dazwischen wechselt der Akkord. Der zweite Druck überschreibt die gemerkte Tonhöhe des ersten. [Nachstellung](012-probe/midi-haenger.xy)
+  2. Derselbe Step startet mit anderer Tonhöhe, bevor sein Ende fällig war. `add_off()` überschreibt die alte Note, ohne sie am MIDI-Ausgang zu beenden.
+
+  [Vorschlag](012-probe/midi-out.patch): damit enden dieselben 400 Läufe ohne offenen Ton. Bitte übernehmen, die Nachstellung in `run.py` aufnehmen und `held.py` um Harmony erweitern.
+- **F5 · „EMPTY SLOT“ bei fehlender Karte.** Liegt ein Projekt nur auf der Karte und sie steckt nicht, meldet „Open project“ einen leeren Platz und rät zu „Save here“. Überschrieben wird nichts, der Text ist aber falsch. Bitte wie in der klassischen Oberfläche `project_away()` zuerst prüfen und „CARD NEEDED“ zeigen.
+- **Kleinigkeit:** „ALL PARTS: T3, BASS OFF?“ erscheint auch, wenn nur eine Scene eine Folge hat. Dann ist die Frage unnötig, denn Rückgängig reicht. `bh_accept()` könnte dafür nur `bh_other()` prüfen, solange der Bass aus Harmony stammt.
+- Kein neuer Baustein, bevor HeiaH Harmony am Gerät beurteilt hat.
+
+### Installation über Slots
+
+Grundlage ist die [Beschreibung von Slots](https://github.com/jvitkauskas/m-apps#slots). „Install firmware“ ist eine **saubere Installation**: Der ganze Firmwarebereich wird neu geschrieben, interne Projekte und Einstellungen sind dann weg. Projekte auf der Karte bleiben. Slots sichert vorher von selbst, was auf dem Gerät läuft.
+
+1. Projekt mit SAVE sichern, fünf Sekunden warten, ausschalten.
+2. Die ganze Karte auf den Computer kopieren.
+3. [loom-card-0.4.66.fwsc](../ux/baukasten/fm1-066/files/loom-card-0.4.66.fwsc) auf die Karte nach `/MBOOT/SLOTS/FM1/` legen.
+4. Slots öffnen, „Save what's on the unit“ wählen und den Slot benennen.
+5. „Install firmware“, `loom-card-0.4.66`, dann PLAY eine Sekunde halten. Nicht ausschalten, bis das FM-1 neu startet.
+
+**Zurück:** In Slots den gesicherten Slot wählen, „Load it onto the unit“, PLAY halten. **Bricht der Strom weg:** Einschalten, im Menü „SD CARD“, Slots, den markierten Eintrag noch einmal laden.
+
+### Testliste für HeiaH
+
+1. Einschalten. Oben steht „SHROOM 0.4.66“, die Tasten klingen.
+2. K4 drehen, PLAY, HOME + W2. Akkorde laufen. K4 nach rechts: Der Bass kommt dazu. HOME: Beides läuft weiter.
+3. STOP, SAVE, fünf Sekunden warten, aus und wieder ein. Akkorde und Bass sind noch da. **Ohne SAVE ist alles weg, Autosave ist in dieser Version aus.**
+4. HOME + W2, K4 nach links. Die Frage mit SEL bestätigen. Der Bass aus Harmony hört auf.
+5. Zehn Minuten frei spielen, auch mit Klängen von der Karte. Aufschreiben: hängende Töne, Aussetzer, Neustarts, Stellen zum Nachdenken.
+6. In Slots zurück auf die alte Version und wieder auf 0.4.66 wechseln. Beide starten.
+
+Die ausführliche Liste von Codex steht weiter unten und ist für Sonderfälle da.
 
 ## Nacharbeit 0.4.66
 
@@ -58,9 +110,9 @@ H4 betrifft die Firmware nicht. Sie nutzt die vorhandenen Akkordfarben statt „
 - [x] README nennt Autosave und den Rückweg für 0.4.61
 - [x] Build registriert, Rückweg 0.4.64 Standard weiter bereit
 
-## Testliste für HeiaH am FM-1 mit 0.4.64 m-card
+## Ausführliche Testliste von Codex
 
-**Erst nach der Gegenprüfung.** Projekte, Presets und Samples sichern. In Slots die bisherige Firmware sichern. Die komplette Karte am Rechner kopieren und für den Test die Kopie nehmen. Die Slots enthalten die Ordner auf der Karte nicht.
+Projekte, Presets und Samples sichern. In Slots die bisherige Firmware sichern. Die komplette Karte am Rechner kopieren und für den Test die Kopie nehmen. Die Slots enthalten die Ordner auf der Karte nicht.
 
 1. Die [m-card-FWSC](../ux/baukasten/fm1-066/files/loom-card-0.4.66.fwsc) mit der [Prüfsumme](../ux/baukasten/fm1-066/SHA256SUMS) abgleichen und unter `/MBOOT/SLOTS/FM1/` ablegen. Kopieren allein ändert die Firmware nicht. „Install firmware“ ist eine Neuinstallation. Erst dann und nur mit Backup ausführen. Vorhandenen m-bootloader behalten.
 2. Kaltstart mit Karte. Letztes Projekt und Werksklang prüfen, zusätzlich ein Projekt mit eigenem Sample oder SFZ. Bei IMPORT FAILED, COPY FAILED oder NOT SAVED nicht wechseln.
