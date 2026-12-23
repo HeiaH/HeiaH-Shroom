@@ -1,14 +1,16 @@
 # MYCEL am echten FM-1 prüfen
 
 Der Ablauf für jede Änderung an MYCEL: bauen, im Simulator prüfen, von zwei anderen Modellen gegenlesen lassen, auf dem
-FM-1 vergleichen. Das FM-1 hängt dabei mit einem USB-Datenkabel am Mac. Eine Webcam oder ein Audiokabel braucht es nicht:
+FM-1 vergleichen. Das FM-1 hängt dabei mit einem USB-Datenkabel am Mac. Eine Webcam oder ein Audiokabel braucht es nicht.
+Sieht der Mac das FM-1 nicht: Kabel stecken lassen, FM-1 aus- und einschalten. Neues Zubehör muss in macOS erlaubt sein
+(System Settings > Privacy & Security > Accessories).
 
 - **Bedienen:** Die Firmware nimmt Tasten und Regler über USB-MIDI an (`base/tools/fm1_remote.py`).
 - **Hören:** Das FM-1 ist am Mac ein Audioeingang mit zehn Kanälen, der Master auf 1 und 2, die acht Spuren auf 3 bis 10.
-- **Sehen:** Eine Testversion schickt ihr Display als Bild. Jede andere Version sagt ihre Bildschirmtexte
-  (`fm1_remote.py screen`).
+- **Sehen:** Eine Testversion schickt ihr Display als Bild. Normale Versionen können das nicht, und
+  `fm1_remote.py screen` liefert bei MYCEL keinen Text.
 
-Stand 23.12.2026: im Simulator und mit Nachbildungen von MIDI und Audioeingang geprüft, noch nicht an einem echten FM-1.
+Stand 23.12.2026: am echten FM-1 gelaufen (0.1 aufgenommen, gesichert, 0.2.1 aufgespielt, wieder aufgenommen, Bilder geholt).
 
 ## Einmal einrichten (Mac)
 
@@ -42,8 +44,9 @@ Aufnahme still.
    gegen FM-1 nachher. Simulator gegen FM-1 passt nur, wenn auf beiden dasselbe Projekt offen ist.
 
 `compare` meldet alles über diesen Grenzen: 1,5 dB Pegel, 3 dB Klangfarbe im Mittel oder 8 dB in einem Frequenzband,
-40 ms Einsatz, 1 % der Bildpunkte. Die Grenzen sind geschätzt und gehören nach den ersten Läufen am FM-1 angepasst: zweimal
-dieselbe Firmware aufnehmen zeigt, wie stark das Gerät von selbst schwankt.
+40 ms Einsatz, 1 % der Bildpunkte. Das FM-1 schwankt aber von selbst, bei
+den Trommeln um bis zu 20 dB in einem Frequenzband. Deshalb die alte Firmware zweimal aufnehmen und beide angeben:
+`compare vorher nachher --again vorher2` erlaubt je Spur das Anderthalbfache dieser Schwankung.
 
 ## Schutz der Songs
 

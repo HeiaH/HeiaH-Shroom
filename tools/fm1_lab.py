@@ -6,7 +6,9 @@ audio: the master on channels 1 and 2, the eight tracks on 3..10) and the screen
   tools/fm1_lab.py check                             the FM-1's MIDI port, its USB audio input, M-Flasher: read only
   tools/fm1_lab.py run SCENARIO OUT                  on the FM-1  -> OUT/audio.wav, OUT/NAME.png, OUT/run.json
   tools/fm1_lab.py run SCENARIO OUT --host NAME_host the same in the simulator (./build.sh --mycel --card --host)
-  tools/fm1_lab.py compare BEFORE AFTER [--report FILE.md]     exit 1 when they differ more than the limits
+  tools/fm1_lab.py compare BEFORE AFTER [--again BEFORE2] [--report FILE.md]
+                                                     exit 1 when they differ more than the limits. BEFORE2: the same
+                                                     firmware a second time, so how much the FM-1 differs from itself
   tools/fm1_lab.py flash PACKAGE.fwsc --backup-dir DIR --yes   M-Flasher's backup, the install, the check after it
 
 Options of check, run and flash: --port NAME (MIDI), --audio NAME (the input), --flasher PATH. run on an FM-1 with
@@ -234,7 +236,7 @@ def bands(x, size=2048):
                      for m, c in zip(pick, mid)])
 
 
-def compare_audio(a, b):
+def compare_audio(a, b, limits=None):
     """a row for each channel; the two recordings started at different moments, so b is moved onto a first"""
     import numpy as np
     ch = min(a.shape[1], b.shape[1])
@@ -260,7 +262,7 @@ def compare_audio(a, b):
             r["spectrum_db"] = float(np.abs(sa - sb)[loud].mean())
             r["band_db"] = float(np.abs(sa - sb)[loud].max())
             r["start_ms"] = 10.0 * shift(envelope(a[:, c]), envelope(b[:, c]))
-            r["bad"] += [k for k in ("level_db", "spectrum_db", "band_db", "start_ms") if abs(r[k]) > LIMITS[k]]
+            r["bad"] += [k for k in ("level_db", "spectrum_db", "band_db", "start_ms") if abs(r[k]) > (limits[c] if limits else LIMITS)[k]]
         rows.append(r)
     return rows
 
@@ -308,7 +310,13 @@ def compare_screens(a, b):
     return float((d > 24).mean() * 100)
 
 
-def compare(before, after):
+def own_spread(before, again):
+    """each channel's limits: the usual ones, or half as much again as the same firmware differed from itself"""
+    return [{k: max(v, 1.5 * abs(r[k])) for k, v in LIMITS.items() if k in r}
+            for r in compare_audio(read_wav(before / "audio.wav"), read_wav(again / "audio.wav"))]
+
+
+def compare(before, after, again=None):
     """(the report's lines, True when all is within the limits)"""
     before, after = Path(before), Path(after)
     ja, jb = (json.loads((d / "run.json").read_text()) for d in (before, after))
@@ -317,7 +325,8 @@ def compare(before, after):
     lines = [f"# {ja['scenario']}: {before} ({ja['where']}) -> {after} ({jb['where']})", "",
              "| | before | after | level | spectrum (mean / worst) | start | |", "|---|---|---|---|---|---|---|"]
     ok = True
-    for r in compare_audio(read_wav(before / "audio.wav"), read_wav(after / "audio.wav")):
+    limits = own_spread(before, Path(again)) if again else None
+    for r in compare_audio(read_wav(before / "audio.wav"), read_wav(after / "audio.wav"), limits):
         note = ", ".join(r["bad"]) or "ok"
         if r["clipped"]:
             note += f", {r['clipped']} samples at full scale"
@@ -431,6 +440,7 @@ def main(argv=None):
     p = sub.add_parser("compare")
     p.add_argument("before")
     p.add_argument("after")
+    p.add_argument("--again", metavar="BEFORE2")
     p.add_argument("--report", metavar="FILE.md")
     p = sub.add_parser("flash", parents=[dev])
     p.add_argument("package")
@@ -442,7 +452,7 @@ def main(argv=None):
     if a.cmd == "flash":
         return flash(a)
     if a.cmd == "compare":
-        lines, ok = compare(a.before, a.after)
+        lines, ok = compare(a.before, a.after, a.again)
         print("\n".join(lines))
         if a.report:
             Path(a.report).write_text("\n".join(lines) + "\n")
