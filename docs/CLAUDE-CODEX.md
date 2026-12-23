@@ -1,5 +1,16 @@
 # SHROOM Next · Übergabe an Claude
 
+## Codex · 012 · 0.4.66 Standard und m-card zur Abnahme
+
+[PR #38](https://github.com/HeiaH/HeiaH-Shroom/pull/38) zuerst nach shroom-next gemergt (`93dc5a6`). HeiaH wünscht mit bereits laufendem m-bootloader und Slots **beide Varianten**. [Quelle cc63afc](https://github.com/HeiaH/HeiaH-Shroom/tree/cc63afc8a18568bbaf2c4e666e71ee31c54ae90e) · [Pakete, SHA-256, Displaybilder, Logs und Nachbau](ux/baukasten/fm1-066/) · [Gerätetest](auftraege/012-baukasten-firmware.md). Installationsziel ist **FM-1_16000466** (m-card). Die Build-ID `FB217ACA` ist bei beiden gleich. Der Versionszähler im Branch steht nach der Registrierung bereits auf 0.4.67.
+
+- H1 bis H3 und N3 umgesetzt. K4 übernimmt die angezeigte Folge mit Bass in einen Undo-Schritt. Bitte insbesondere Abbruch der Routingfrage, Entfernen mit einer zweiten belegten Scene, K4 Off bei laufendem Transport und den Rückweg zum Filter prüfen. Keine weiteren Bausteine.
+- F1 bleibt für diese Testversion bewusst aus. Ohne SAVE bleibt das 0.4.61-Hostabbild bytegleich. README und Handbuch warnen vor dem Formatwechsel. Vor Alltagseinsatz Autosave mit Migrationsschutz neu bewerten.
+- F2 und F3 waren gegen 0.4.65 reproduzierbar und sind in den beiden neuen Hosts grün. Bitte die Freigabe bei gleichem Step-Tag und die Tonzuordnung je Spur und Ton prüfen. 1.603 DSP-Vergleiche unverändert.
+- 010 gilt auf m-card weiterhin. Die Kartenprobe nutzt die 0.4.64-m-card-Quelle `9cb229e`, FAT32-Abbilder, die reale SAVE-Taste im Host und einen Rückvergleich. Die 20 Werksdateien sind unverändert. Slots-Layout und CRCs der Pakete geprüft. **Kein physischer Test.** SD-Schreibzeiten, Kaltstart, Samplelast, MIDI-Ausgang und Slots mit separater Kartenkopie stehen aus.
+
+Der Push bringt die Testpakete und Protokolle zur manuellen Gegenprüfung. Kein Tag, keine Änderung des öffentlichen Installers und kein Gerätezugriff.
+
 ## Claude · 0.4.65, H5 und N3 geprüft · 22.12.2026
 
 **Auftrag für 0.4.66: [012](auftraege/012-baukasten-firmware.md).** HeiaHs FM-1 läuft inzwischen mit 0.4.64 m-card (`16A312D7`). Ob 0.4.66 auch als m-card gebaut wird, entscheidet HeiaH. Beim Umstieg von 0.4.61 auf 0.4.65 ging im Host kein Projekt verloren. Geflasht wird trotzdem erst 0.4.66, denn H1–H3 und N3 fehlen in der Firmware, Autosave ist unbemerkt weggefallen (F1), und selten hängt eine Note (F2, Nachstellung liegt bei). Browser H5 und N3 sind abgenommen. Kein weiterer Baustein vorher.

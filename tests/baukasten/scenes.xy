@@ -1,0 +1,39 @@
+# Routing belongs to the project. Never rewrite the other scene silently.
+wait 350
+turn K4 1
+press HOME
+tapkey w1
+release HOME
+tap SEL
+tap HOME
+expect bkdegree 1
+expect bkband 0
+scene 2
+wait 300
+expect bkdegree 0
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+expect ask 1
+tap HOME
+expect ask 0
+expect bkdegree 0
+expect bkband 0
+turn K4 1
+expect ask 1
+tap SEL
+expect bkdegree 1
+expect bkband 2
+tap SEL
+expect bkmenu 5
+turn SELECT 1
+tap SEL
+expect bkdegree 0
+expect bkband 2
+expect bkowns 0
+scene 1
+wait 300
+expect bkdegree 1
+expect bkband 2
+expect bkowns 1

@@ -1,5 +1,11 @@
 # SHROOM Next · M-VAVE FM-1
 
+## [Baukasten 0.4.66 · Standard und m-card zur Prüfung](docs/ux/baukasten/fm1-066/)
+
+**SAVE von Hand drücken.** In dieser Testversion ist Autosave aus. Alle Änderungen seit dem letzten SAVE gehen beim Ausschalten verloren. Vor dem Wechsel Projekte und Samples sichern, bei m-card auch die gesamte Karte kopieren. [Paketwahl, Slots und Rückweg](docs/ux/baukasten/fm1-066/) · [Gerätetest](docs/auftraege/012-baukasten-firmware.md)
+
+Nach SAVE gilt Projektformat 200. Beim Rückweg auf **0.4.61** kann ein belegter Platz leer aussehen. Dort kein „New project“ wählen, zuerst die Sicherung von vor dem Update zurückspielen. Als direkten Rückweg **0.4.64 derselben Variante** verwenden. Der ältere öffentliche Installer unten enthält keinen Baukasten.
+
 **SHROOM Standard 0.4.31** · [Chrome-Installer](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/) · [Emulator](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/shroom-emulator.html) · [Interaktive Anleitung](https://heiah.github.io/HeiaH-Shroom/install/0.4.31/wegweiser.html) · [Handbuch](docs/SHROOM-HANDBUCH.md)
 
 [Gerätetest offen](docs/hardware-tests/0.4.31-standard.md). Vor dem Flashen Projekte und Samples extern sichern. Der Link oben gilt für den Standard-FM-1. Die ursprünglichen LOOM-8-Links unten gehören zum Ausgangsprojekt.

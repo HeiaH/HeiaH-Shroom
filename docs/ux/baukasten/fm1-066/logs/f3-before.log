@@ -1,0 +1,2 @@
+FAIL expect wireon == 0, got 1
+host: 2018 ms simulated, 25 blits, render 4.0% of real time (host CPU), EXPECTATIONS FAILED

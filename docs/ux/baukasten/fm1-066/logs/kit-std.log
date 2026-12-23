@@ -1,0 +1,22 @@
+audio: 5 checks OK
+bass: 20 checks OK
+core: 37 checks OK
+doors: 17 checks OK
+harmony: 47 checks OK
+live: 20 checks OK
+midi: 1 checks OK
+record: 15 checks OK
+remove: 13 checks OK
+scenes: 17 checks OK
+f2: 2 checks OK
+Sound page before and after preview: identical PNG
+degree-slot-64: 199 checks OK
+play-8x4x27: 139 checks OK
+chord-labels-24x5x8: 4 checks OK
+make-061: 0 checks OK
+no-auto-061: 5 checks OK
+0.4.61 storage byte-identical after edits, playing and six seconds stopped
+make-classic: 1 checks OK
+load-classic: 6 checks OK
+read-back: 2 checks OK
+Reloaded project: identical pattern, project and parameter bytes in both hosts

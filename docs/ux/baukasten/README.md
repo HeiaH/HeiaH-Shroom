@@ -1,5 +1,7 @@
 # SHROOM NEXT · Baukasten
 
+[**FM-1 0.4.66 · Standard und m-card** · Harmony, Slots, Projektschutz und Prüfberichte](fm1-066/) · Teststand ohne Autosave. Bitte von Hand mit SAVE sichern.
+
 [**FM-1 Standard 0.4.65** · Griffe, Displaybilder, Prüfberichte und Rückweg mit 0.4.64](fm1-065/)
 
 [**Browser-Prototyp als ZIP herunterladen**](https://github.com/HeiaH/HeiaH-Shroom/raw/refs/heads/shroom-next/docs/ux/baukasten/SHROOM-Baukasten.zip) · [Konzept](KONZEPT.md) · [Auftrag 011](../../auftraege/011-baukasten-prototyp.md) · [Alle Displaybilder](img/)

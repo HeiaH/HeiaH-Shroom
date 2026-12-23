@@ -1,5 +1,20 @@
 # SHROOM Handbuch
 
+## Baukasten 0.4.66 · Teststand für Standard und m-card
+
+**Autosave ist aus.** STOP allein sichert nichts. Drücke SAVE, bevor du das Gerät ausschaltest oder den Slot wechselst. Bei m-card mindestens fünf Sekunden nach dem Speichern warten. Bei einer Fehlermeldung bleiben Gerät und Karte zusammen, bis die Ursache geklärt ist. Änderungen seit dem letzten SAVE gehen beim Ausschalten verloren.
+
+1. Am Start K4 drehen, dann EDIT. Du bist beim Klang von T3. Stelle den Filter mit K1 ein.
+2. HOME halten, die zweite weiße Taste W2 antippen und loslassen. Die angezeigte Folge erklingt als Vorschau. K1 bis K3 verändern Tonart, Folge und Farbe. Mit SEL kannst du die Folge ohne neuen Bass übernehmen.
+3. Drehe K4 nach rechts. Der Wechsel auf T2 übernimmt auch die angezeigte Folge. Wenn eine Frage zu allen Parts erscheint, bestätigt SEL, HOME bricht ab.
+4. Tippe HOME. Du bist wieder am Filter. PLAY spielt die Folge mit Bass. Das eigene T2-Pattern bleibt erhalten und ruht. „HM“ in der Übersicht und „HARMONY PLAYS“ auf Grid und Sound zeigen das an.
+5. Für den eigenen Bass öffne Harmony erneut, drehe K4 auf Off und bestätige die Rückfrage mit SEL. Für Rückgängig HOME halten und REC tippen, zum Wiederholen HOME und PLAY.
+6. Eine übernommene Folge lässt sich nach SAVE und Neustart entfernen. Harmony öffnen, ohne neuen Entwurf SEL drücken, mit SELECT „Remove“ wählen und SEL drücken. „Hide“ blendet nur das Werkzeug aus. „Remove“ löscht nur die lokale Folge der aktuellen Scene. Andere Teile und die Kette bleiben erhalten.
+
+[Pakete, Bilder und Testprotokoll](ux/baukasten/fm1-066/) · [Slots und Testfolge](auftraege/012-baukasten-firmware.md)
+
+SAVE schreibt Format 200 in den offenen Platz. Vor dem Wechsel Backup anlegen und die SD-Karte separat kopieren. Der direkte Rückweg ist 0.4.64 in derselben Variante. 0.4.61 sieht einen neu gespeicherten Platz als leer. Vor „New project“ die **alte Sicherung** zurückspielen. Ein Browser-Restore kann alle drei Projekte, Presets und enthaltene Samples ersetzen.
+
 **Stand 0.4.31, Gerätetest für Standard und m-card offen.** [Die neue HOME-Karte](#home-als-schnellzugriff) · [Vom Filter zur Band und zurück](wegweiser.html#0-4-0)
 
 Seit 0.4.9 entfallen Bluetooth-Kopfhörer und Bluetooth-Lautsprecher. Bluetooth-MIDI bleibt für Computer, Handys und externe MIDI-Controller verfügbar. Unter **GLO → SEL → Settings → Bluetooth** findest du BT MIDI und MIDI DEVICE. USB-Audio bleibt verfügbar. Die Version 0.4.8 bietet weiterhin Bluetooth-Audio.

@@ -1,0 +1,16 @@
+devcard/app/build/ramtext.bin: 15772 B from 8290 packed ok
+  a wrong checksum is refused                                ok
+  an oversized output is refused                             ok
+  a truncated stream is refused                              ok
+  a flipped byte is refused (or unpacks to other bytes)      ok
+  a wrong size is refused                                    ok
+  a trailing byte is refused                                 ok
+devcard/app/build/data.bin: 7052 B from 2612 packed ok
+  a wrong checksum is refused                                ok
+  an oversized output is refused                             ok
+  a truncated stream is refused                              ok
+  a flipped byte is refused (or unpacks to other bytes)      ok
+  a wrong size is refused                                    ok
+  a trailing byte is refused                                 ok
+every record read, nothing after them                        ok
+boot pack tests passed

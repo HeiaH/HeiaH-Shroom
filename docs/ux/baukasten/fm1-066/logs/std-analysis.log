@@ -1,0 +1,19 @@
+Verified DSP_FAR s_note_on -> synth_note_on in optimized IR and disassembly
+r3 = 29371468 <synth_note_on : 1c02c4c >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29457648 <synth_mem : 1c17cf0 >
+r1 = r5
+r3 = r4
+call r6
+Notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} overlaps []
+main 4380 _start > fm1_cstart > fm1_main > app_frame > ui_frame > bk_input > bk_button > bk_select > quick_edit > say_no > say_as > sp_msg > ann_say > ann_send > ota_wire_send > fm1_wdt_feed > fm1_p33_or > fm1__p33_op
+BLE (2) 688 isr_ble_rx > ble_wl82_rx_irq > hw_rx_service > ll_rx_ctrl > ble_host_encrypted > smp_init_keys_if_done > smp_own_irk > ble_aes128
+audio (3) 3956 isr_alnk0 > fm1_alnk0_irq > app_render > engine_render > seq_advance > fire_step > kit_step > kit_group > kit_emit > emit_drum > r_drum > s_drum > pump_drum > eng_master_key > mst_finish > master_process > efx_slot_run > slot_moving > efx_insert > ins_one > big_run > do_spu > spu_tick_m > lu_rdm
+TIMER5 (4) 188 isr_timer5 > fm1_timer5_irq > app_tick > cq_put > plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1068 fm1_fatal_stubs > fm1_fatal_common > fm1_fault_c > sys_box > loom_text > loom_adv
+core2_job with dispatch 2712 core2_job > synth_render_on > bus_out > efx_slot_run > slot_moving > efx_insert > ins_one > big_run > do_spu > spu_tick_m > lu_rdm
+nested IRQ 5900

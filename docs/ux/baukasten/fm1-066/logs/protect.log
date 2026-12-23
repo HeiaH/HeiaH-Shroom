@@ -1,0 +1,14 @@
+PASS 10 interruptions after each verified file, retry, byte compare
+PASS format 40 skipped, first explicit save upgrades, second boot preserves new data
+PASS read-only destination and full FAT32 lock card slots
+PASS .BAK of newer slot and tables, flash ahead caught up
+PASS retry times (ms) [513, 1025, 1537, 3009, 3521, 4033] large copy bytes 10222 host CPU us 298
+PASS factory fallback
+PASS B2 0 and 11 byte legacy headers, one warning, other projects and card available on both boots
+PASS N1 read-only restore remnant blocks mount before any foreign slot is released
+PASS B1 archive failure keeps both foreign slots in flash, leaves PROJ intact
+PASS B1 read-back mismatch on second K0 keeps both slots, including verified first slot
+PASS N1 staged delete and replacement discarded, all live project files byte-identical across reboots
+PASS B1 separate verified archives across two switches, same-slot SHROOM project loaded
+PASS B1 failed lp_in leaves no autosave target, original reloads after retry
+PASS N1 empty flash retains the committed-restore path

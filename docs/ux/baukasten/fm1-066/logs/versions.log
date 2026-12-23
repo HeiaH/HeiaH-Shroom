@@ -1,0 +1,19 @@
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.011s
+
+OK
+SHROOM_VERSION 0.4.8: identity FM-1_10000408, not used yet
+SHROOM_VERSION must advance beyond registered builds
+SHROOM_VERSION 0.4.7 has identity FM-1_10000407, already used by 0.4.7b (docs/SHROOM-BUILDS.md): Build both variants before recording. Advance SHROOM_VERSION in the same commit as the register entries.
+SHROOM_VERSION '0.4.7b': use X.Y.Z (digits only, a suffix does not change the identity)
+SHROOM_VERSION '0.4.8-next': use X.Y.Z (digits only, a suffix does not change the identity)
+SHROOM_VERSION '00.4.8': use X.Y.Z (digits only, a suffix does not change the identity)
+SHROOM_VERSION '0.4.100': use X.Y.Z (digits only, a suffix does not change the identity)
+| 0.4.8 | FM-1_10000408 | AABB1122 | abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0 | Standard | A/B |
+| 0.4.8 | FM-1_16000408 | AABB1122 | abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0 | m-card | – |
+| 0.4.8 | FM-1_16000408 | AABB1122 | abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0 | m-card | – |
+SHROOM_VERSION 0.4.8 has identity FM-1_10000408, already used by 0.4.8 (docs/SHROOM-BUILDS.md): Build both variants before recording. Advance SHROOM_VERSION in the same commit as the register entries.
+| 0.4.8 | FM-1_10000408 | AABB1122 | abc0abc0abc0abc0abc0abc0abc0abc0abc0abc0 | Standard | – |
+SHROOM_VERSION 0.4.8 has identity FM-1_10000408, already used by 0.4.8, 0.4.8 (docs/SHROOM-BUILDS.md): Build both variants before recording. Advance SHROOM_VERSION in the same commit as the register entries.
+SHROOM_VERSION 0.4.9: identity FM-1_10000409, not used yet

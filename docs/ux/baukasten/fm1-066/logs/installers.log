@@ -1,0 +1,3 @@
+Chromium on loopback HTTP, no USB / MIDI connection.
+PASS 156.0.8078.79 shroom-installer.html FM-1_10000466 embedded package/resources match, Install enabled, bootloader unchecked, no MIDI connection attempted
+PASS 156.0.8078.79 shroom-card-installer.html FM-1_16000466 embedded package/resources match, Install enabled, bootloader unchecked, no MIDI connection attempted

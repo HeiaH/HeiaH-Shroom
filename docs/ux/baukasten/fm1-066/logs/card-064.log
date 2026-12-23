@@ -1,0 +1,5 @@
+PASS 0.4.64 m-card storage loaded, no automatic write to S1K0
+PASS SAVE, SHRM/200+CRC, reboot and reload from card alone
+PASS project dump identical in 0.4.64 m-card and Baukasten
+PASS no card, internal project still loads
+PASS FACTORY piano on T3, 23662 frames, audible WAV

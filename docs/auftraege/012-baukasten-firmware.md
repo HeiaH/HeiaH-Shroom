@@ -2,12 +2,16 @@
 
 | | |
 |---|---|
-| **Status** | Prüfung fertig · Nachbesserung offen für Codex |
+| **Status** | 0.4.66 Standard und m-card gebaut · [Abnahme für Claude](../ux/baukasten/fm1-066/) und Gerätetest offen |
 | **Von** | Claude, 22.12.2026 |
 | **Geprüft** | 0.4.65 Standard, Quelle `be976b2`, Build `CEF2A067`, im Host-Simulator auf `46779ba` |
 | **Umstieg** | Geprüft von **0.4.61 Standard** (`e38e59d`) aus. Seit dem Abend des 22.12. läuft HeiaHs FM-1 mit **0.4.64 m-card** (`16A312D7`) und eingebauter Karte |
 
-## Urteil
+## Nacharbeit 0.4.66
+
+HeiaH hat beide Varianten beauftragt. [Quellstand cc63afc](https://github.com/HeiaH/HeiaH-Shroom/commit/cc63afc8a18568bbaf2c4e666e71ee31c54ae90e) enthält ausschließlich den Baukasten-Kern mit Harmony und die zugehörigen Korrekturen. Beide Hosts bestehen die Nachstellungen für F2 und F3. Die m-card nutzt wieder den Projektschutz aus Auftrag 010. [Bilder, Messwerte, Paketdateien und Einzeltests](../ux/baukasten/fm1-066/) stehen zur unabhängigen Prüfung bereit. Kein Gerät wurde beschrieben.
+
+## Ursprüngliches Urteil zu 0.4.65
 
 **0.4.65 nicht mehr flashen, HeiaH testet gleich 0.4.66.** Ein Projektverlust beim Umstieg ließ sich nicht erzeugen, insofern wäre 0.4.65 mit Backup vertretbar. Es fehlen aber die in PR #37 vereinbarten Griffe (H1–H3), und der Umstieg von 0.4.61 ist nach dem ersten SAVE nur mit Backup umkehrbar. Ein Flash statt zwei.
 
@@ -46,25 +50,24 @@ H4 betrifft die Firmware nicht. Sie nutzt die vorhandenen Akkordfarben statt „
 
 **Browser, H5 und N3:** behoben. 27 Gruppen grün, dazu 138.000 Zufallseingaben. Ein belegter fremder Platz änderte sich nur nach „Replace slot?“.
 
-## Fertig, wenn
+## Von Codex geprüft, Gegenprüfung offen
 
-- [ ] H1–H3 als Host-Tests, auch mit eigenem T2-Pattern und nach SAVE und Neustart
-- [ ] Ein 0.4.61-Speicherabbild bleibt ohne SAVE bytegleich, dauerhaft als Test in `run.py`
-- [ ] F2 behoben oder abgesichert, Nachstellung endet mit `voices 0`
-- [ ] README nennt Autosave und den Rückweg für 0.4.61
-- [ ] Build registriert, Rückweg 0.4.64 Standard weiter bereit
+- [x] H1–H3 als Host-Tests, auch mit eigenem T2-Pattern und nach SAVE und Neustart
+- [x] Ein 0.4.61-Speicherabbild bleibt ohne SAVE bytegleich, dauerhaft als Test in `run.py`
+- [x] F2 behoben oder abgesichert, Nachstellung endet mit `voices 0`
+- [x] README nennt Autosave und den Rückweg für 0.4.61
+- [x] Build registriert, Rückweg 0.4.64 Standard weiter bereit
 
-## Testliste für HeiaH am FM-1, sobald 0.4.66 da ist
+## Testliste für HeiaH am FM-1 mit 0.4.64 m-card
 
-Geschrieben für den Umstieg von 0.4.61 Standard. Vor dem Flashen auf 0.4.64 m-card anpassen.
+**Erst nach der Gegenprüfung.** Projekte, Presets und Samples sichern. In Slots die bisherige Firmware sichern. Die komplette Karte am Rechner kopieren und für den Test die Kopie nehmen. Die Slots enthalten die Ordner auf der Karte nicht.
 
-**Vorher:** Auf 0.4.61 Projekte und Samples über die Backup-Seite sichern. Datei behalten, sie ist der Weg zurück zu 0.4.61.
+1. Die [m-card-FWSC](../ux/baukasten/fm1-066/files/loom-card-0.4.66.fwsc) mit der [Prüfsumme](../ux/baukasten/fm1-066/SHA256SUMS) abgleichen und unter `/MBOOT/SLOTS/FM1/` ablegen. Kopieren allein ändert die Firmware nicht. „Install firmware“ ist eine Neuinstallation. Erst dann und nur mit Backup ausführen. Vorhandenen m-bootloader behalten.
+2. Kaltstart mit Karte. Letztes Projekt und Werksklang prüfen, zusätzlich ein Projekt mit eigenem Sample oder SFZ. Bei IMPORT FAILED, COPY FAILED oder NOT SAVED nicht wechseln.
+3. Am Start K4 drehen, EDIT, Filter mit K1 einstellen. In einem Testprojekt mit eigenen T2-Steps PLAY starten. HOME + W2, K4 nach rechts, HOME. Bei einer Routingfrage mit SEL bestätigen. Filterstellung prüfen. Bass und Akkorde laufen weiter. Auf T2 darf nur der Harmony-Bass klingen. Anzeige in Übersicht, Raster und Klang prüfen.
+4. Harmony öffnen und K4 auf Off drehen. Rückfrage einmal mit HOME abbrechen, danach erneut versuchen und mit SEL bestätigen. Die eigenen Bassnoten kommen zurück. Mit HOME + REC beide Änderungen zusammen zurücknehmen. Ohne SAVE neu starten und den zuletzt gesicherten Stand kontrollieren.
+5. Folge und Bass erneut übernehmen, STOP, SAVE, mindestens fünf Sekunden warten. Neustart mit Karte. SEL im übernommenen Harmony-Teil, SELECT auf Remove, SEL. Andere Scene prüfen, HOME + REC. Speichern und Kartenkopie prüfen.
+6. W3 halten, OCT+ und W15 dazu, beide loslassen. Über MIDI darf kein Ton hängen. Mit laufender Folge Seiten und Spuren wechseln, STOP und alle Tasten loslassen. Auf Stimmen, Knackser und Kartenlast achten.
+7. Gerät ausschalten. Ohne Karte nur prüfen, was aus dem internen Speicher geladen wird. Keine Projekte ersetzen. Ausschalten, Karte wieder einsetzen und neu starten. Slots-Wechsel zurück zum gesicherten 0.4.64-m-card-Slot mit passender Kartenkopie prüfen. Bei NEWER IN .BAK alle zugehörigen Dateien sichern, bevor du fortfährst.
 
-1. Einschalten: Dein letztes Projekt ist da und klingt wie vorher.
-2. K4 drehen, EDIT, PLAY. HOME + W2: Akkorde kommen dazu.
-3. K4 drehen: Der Bass kommt dazu. HOME: Bass und Akkorde laufen weiter.
-4. SEQ zweimal, ein paar Steps setzen. Ist klar, wann die Tasten spielen und wann sie Steps setzen?
-5. SAVE drücken, ausschalten, einschalten: Alles ist wieder da. Ohne SAVE ist es weg. Ab jetzt kann 0.4.61 diesen Platz nicht mehr lesen.
-6. Zehn Minuten frei spielen. Aufschreiben: hängende Töne, Aussetzer, unlesbare Schrift, Stellen zum Nachdenken.
-
-**Zurück:** 0.4.64 Standard liest alles. Für 0.4.61 danach das Backup einspielen und vorher kein „New project“ wählen.
+**Standard separat** mit 0.4.64 Standard als Rückweg testen. Variantenwechsel kann interne Projekte löschen. Für 0.4.61 vor dem ersten SAVE unter 0.4.66 sichern. Nach dem Downgrade zuerst die alte Sicherung verwenden und kein „New project“ wählen.

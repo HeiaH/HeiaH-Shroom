@@ -1,0 +1,10 @@
+loom-0.4.66.fwsc FM-1_10000466 723220 bytes
+   0 flash.bin 0x0 618496 CRC OK
+   100 ota.bin 0x0 13518 CRC OK
+   101 res.bin 0xab000 90112 CRC OK
+  PASS firmware and resources within FM-1 slot, no overlap, no region left out
+loom-card-0.4.66.fwsc FM-1_16000466 743700 bytes
+   0 flash.bin 0x0 712704 CRC OK
+   100 ota.bin 0x0 13518 CRC OK
+   101 res.bin 0xb3000 16384 CRC OK
+  PASS firmware and resources within FM-1 slot, no overlap, no region left out

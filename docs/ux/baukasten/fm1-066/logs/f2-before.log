@@ -1,0 +1,6 @@
+projsave: slot 1 "NEW", 8 % of the slot
+projsave: slot 2 "NEW", 8 % of the slot
+projsave: slot 3 "NEW", 8 % of the slot
+  ok playing == 0
+FAIL expect voices == 0, got 1
+host: 15879 ms simulated, 902 blits, render 4.6% of real time (host CPU), EXPECTATIONS FAILED
