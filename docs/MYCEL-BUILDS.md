@@ -19,3 +19,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.4 | FM-1_1090000204 | 6F039656 | ad5ec57d95faed12d713d2a3a72ae6513f224535 | Standard | Teststand · Gerätetest offen |
 | 0.2.5 | FM-1_1690000205 | 168BE19E | 142ee13d94951140171ae5e7f960c2cff78ecdac | m-card | Teststand · Zieltaste blinkt mit HOME, Stummschalten klarer · Gerätetest offen |
 | 0.2.5 | FM-1_1090000205 | 168BE19E | 142ee13d94951140171ae5e7f960c2cff78ecdac | Standard | Teststand · Gerätetest offen |
+| 0.2.6 | FM-1_1690000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | m-card | Teststand · zweiter Live-Test eingearbeitet: kürzere zweite Hälfte, Mülleimer, Pentatonik · Gerätetest offen |
+| 0.2.6 | FM-1_1090000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | Standard | Teststand · Gerätetest offen |
