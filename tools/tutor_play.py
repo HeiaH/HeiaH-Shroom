@@ -183,13 +183,13 @@ def moments(seen):
 
 
 def chapter(seen):
-    """the tutorial's chapter by the white dot in its row (app/baukasten_tutor_view.c tu_garden: 14 or 15 of them),
-    1.., None: no row (a reward, the end)"""
+    """the tutorial's chapter by its row at the top (app/baukasten_tutor_view.c tu_garden), 1..: a mushroom for each one
+    done, then the white dot; None: no row (a reward, the end)"""
     for screen, _ in seen:
         white = [x for x in range(M.W) if min(screen.getpixel((x, 22))) > 225]
         if white and white[-1] - white[0] <= 10:
-            at = (white[0] + white[-1]) / 2
-            return min((abs(120 + (2 * i + 1 - n) * 118 / n - at), i + 1) for n in (14, 15) for i in range(n))[1]
+            row = [max(screen.getpixel((x, 18))) > 100 for x in range(white[0] - 4)]
+            return 1 + sum(b and not a for a, b in zip([False, *row], row))
     return None
 
 
@@ -332,7 +332,7 @@ def main(argv=None):
             moments(seen).save(picture)
             at = chapter(seen)
             best, gone = max(best, at or 0), 0 if at else gone + 1
-            if best >= 14 and gone >= 3:            # (a reward shows no row for a moment)
+            if best >= 12 and gone >= 3:            # (a reward shows no row for a moment)
                 end = "the tutorial is over"
                 break
             if lines is not None:
