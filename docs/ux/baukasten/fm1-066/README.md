@@ -47,6 +47,12 @@ K4 übernimmt die angezeigte Folge und die Basszuordnung sofort in den Arbeitssp
 - **Pakete** · [FWSC-Prüfung](logs/slots.log) nach dem [FM-1-Layout von Slots](https://github.com/jvitkauskas/m-apps/blob/main/apps/slots/slotfile.rs) mit Paketkennung, Header-, Listen- und Daten-CRCs, Sektorgrenzen und überlappungsfreien Regionen. Die Ressourcen sind eingebettet. C-Tests für Boot-Paket, OTA und Loader in beide Richtungen liegen unter [logs](logs/). [Chromium](logs/installers.log) hat beide entpackten HTML-Dateien über lokales HTTP mit aktiver Installationsschaltfläche und abgewähltem Bootloader geöffnet. Direkte file-URLs sind in der Testumgebung gesperrt. Kein MIDI-Zugriff, kein Flashen.
 - **Grenzen** · Noch ausstehend sind die unabhängige Prüfung und der [FM-1-Test mit Slots](../../../auftraege/012-baukasten-firmware.md). Hosttests belegen keine SD-Latenzen, Stromausfallsicherheit oder die Bedienbarkeit am echten Gerät.
 
+## Ergänzende Regression und Downloads
+
+Die [klassische Standard-Suite](logs/classic-std.log) und die [klassische Karten-Suite](logs/classic-card.log) endeten mit Exitcode 0. Sie prüfen den gemeinsamen Unterbau mit der bisherigen Oberfläche. Die oben genannten Baukastenläufe sind separat. Alle 259 Standard-Szenarien liefen durch. Mangels Emscripten blieben die WebAssembly-Emulator- und Exporttests aus. Die Browserprüfungen der Slices-, Kit- und Karten-Sample-Seiten erfordern die spezielle Playwright/axe-Umgebung von fm1-reader. Auch „kit-page“ wurde intern übersprungen, obwohl der äußere Runner „ok“ ausgibt.
+
+Die sechs Dateien in [files](files/) wurden nach dem Push von [3382933](https://github.com/HeiaH/HeiaH-Shroom/commit/3382933c92434d5c64ba4549932bb2ef5cf1fac2) ohne Anmeldung von GitHub zurückgeladen. [Alle sechs antworteten mit HTTP 200 und stimmten per SHA-256 überein](logs/downloads.log). Die Downloads lassen sich auch direkt über [m-card](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/3382933c92434d5c64ba4549932bb2ef5cf1fac2/docs/ux/baukasten/fm1-066/files/loom-card-0.4.66.fwsc), [Standard](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/3382933c92434d5c64ba4549932bb2ef5cf1fac2/docs/ux/baukasten/fm1-066/files/loom-0.4.66.fwsc) und das [Offline-Paket](https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/3382933c92434d5c64ba4549932bb2ef5cf1fac2/docs/ux/baukasten/fm1-066/files/SHROOM-0.4.66-Offline.zip) abrufen.
+
 ## Statische Stackanalyse in Byte
 
 | Ziel | Hauptpfad / 12.288 | IRQ verschachtelt / 7.936 | Zweiter Kern / 4.096 |

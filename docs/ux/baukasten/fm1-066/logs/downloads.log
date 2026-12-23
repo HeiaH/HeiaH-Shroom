@@ -1,0 +1,14 @@
+GET https://raw.githubusercontent.com/HeiaH/HeiaH-Shroom/3382933c92434d5c64ba4549932bb2ef5cf1fac2/docs/ux/baukasten/fm1-066/
+SHA256SUMS compared to local manifest. Anonymous GETs, SHA-256 checked against that manifest.
+200 743700 application/octet-stream files/loom-card-0.4.66.fwsc
+200 723220 application/octet-stream files/loom-0.4.66.fwsc
+200 3148980 application/zip files/SHROOM-0.4.66-Offline.zip
+200 903522 application/zip files/SHROOM-0.4.66-Diagnose.zip
+200 743700 application/octet-stream files/loom-card-0.4.64.fwsc
+200 723220 application/octet-stream files/loom-0.4.64.fwsc
+files/SHROOM-0.4.66-Diagnose.zip: OK
+files/SHROOM-0.4.66-Offline.zip: OK
+files/loom-0.4.64.fwsc: OK
+files/loom-0.4.66.fwsc: OK
+files/loom-card-0.4.64.fwsc: OK
+files/loom-card-0.4.66.fwsc: OK
