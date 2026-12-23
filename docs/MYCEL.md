@@ -121,3 +121,8 @@ Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
   vier Klicks genügen. Bei der Aufnahme leuchten alle weißen Tasten gleich, weil jede richtig ist. Im Finale läuft nur
   ein Licht hin und her.
 - Bewegte Bilder nehmen ihre Zeit einmal für alle vier Streifen, damit keine Pilze zerschnitten erscheinen.
+
+## Für den nächsten Build (noch nicht gebaut)
+
+- Finale im Tutorial: ein großer grüner Haken zwischen den tanzenden Pilzen, alle Tasten leuchten ruhig. GPT und Gemini
+  hatten das laufende Licht aus 0.2.2 im Simulator für eine neue Aufgabe gehalten.

@@ -289,15 +289,20 @@ static void tu_garden(void)                          /* what is learnt, along th
             tu_oval(x, 22, now && tu_down() ? 4 : 2, now && tu_down() ? 4 : 2, 0, now ? BK_INK : TU_PINK_DIM);
     }
 }
-static void tu_end(void)                             /* all of them, dancing to the child's own song */
+static void tu_end(void)                             /* done: one big tick, and all of them dance to the child's own song */
 {
     const int beat = (int)tu_dance;
     for (int i = 0; i < 14; i++) {
         const int row = i / 5, x = 28 + 46 * (i % 5) + (row == 2 ? 23 : 0);
         const int up = (i + beat) & 1 ? 12 : 0;
+        if (i > 5 && i < 9)
+            continue;                                /* (the tick's place) */
         tu_shroom(x, 78 + 72 * row - up, 16 + i % 3 * 3, i % 4 ? cap_ink[i & 3] : TU_PINK, TU_CREAM);
     }
     cv_rect(0, 224, 240, 2, TU_PINK_DIM);
+    tu_oval(120, 122, 50, 50, 0, BK_BG);
+    tu_oval(120, 122, 45, 45, 0, TU_GREEN);
+    sg_tick(120, 122, 27, BK_INK);
 }
 static void tu_draw(void)
 {
@@ -312,11 +317,9 @@ static void tu_draw(void)
     const int blink = now % 600u < 380u, held = (ui.btn & HOME_BIT) != 0, wait = h->hold && !held;
     uint32_t btn = ui.btn, key = ui.keys, dbtn = 0, dkey = 0, mkey = 0, tb = 0, tk = 0;
     if (tu.on == TU_FINALE) {
-        const uint32_t s = now / 45u % (2 * NKEYS);  /* one light there and back: nothing here asks to be pressed */
-        key = 1u << (s < NKEYS ? s : 2 * NKEYS - 1 - s);
-        dkey = all & ~key;
-        btn = 0;
-        dbtn = 1u << B_PLAY;
+        key = btn = 0;                               /* everything glows, nothing moves: all of it is open now, */
+        dkey = all;                                  /* and nothing here asks to be pressed */
+        dbtn = (1u << NB) - 1u;
     } else {
         for (int b = 0; b < NB; b++)
             if (tu_free_btn(b))
