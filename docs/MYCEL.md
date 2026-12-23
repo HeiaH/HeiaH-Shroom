@@ -122,7 +122,18 @@ Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
   ein Licht hin und her.
 - Bewegte Bilder nehmen ihre Zeit einmal für alle vier Streifen, damit keine Pilze zerschnitten erscheinen.
 
-## Für den nächsten Build (noch nicht gebaut)
+## 0.2.3
 
-- Finale im Tutorial: ein großer grüner Haken zwischen den tanzenden Pilzen, alle Tasten leuchten ruhig. GPT und Gemini
-  hatten das laufende Licht aus 0.2.2 im Simulator für eine neue Aufgabe gehalten.
+Aus einem Durchlauf am echten FM-1 (ein Bekannter von HeiaH, 0.2.1) und den Durchläufen von GPT und Gemini:
+
+- Im Raster ist jede Wahl zu hören: der Klang auf den schwarzen Tasten immer, ein gesetzter Schritt, solange nichts läuft.
+- HOME halten sieht anders aus als antippen: Die Hand bleibt unten, ein rosa Rahmen verbindet HOME mit der zweiten
+  Taste, und die Lampe leuchtet fast durchgehend, statt zu blinken. Wer zu früh loslässt, sieht den Ring springen.
+- Die Eins im Takt ist größer und rosa: in der Kopfzeile, beim Aufnehmen im Tutorial und als erstes Feld im Raster.
+- Neue Songs spielen nur Töne ihrer Tonart (die der Akkorde, sonst C-Dur). Eine Taste außerhalb klingt wie ihre Nachbarin
+  in der Tonart. SEL, letztes Feld (Klaviatur), schaltet auf alle Töne um. Das gehört zum Song (`proj.rsv[3]`,
+  `BK_IN_KEY`). Songs aus älteren Versionen behalten alle Töne, Aufgenommenes ändert sich nie.
+- Neues Kapitel nach dem Bass: HOME und REC nimmt die Aufnahme zurück, HOME und PLAY holt sie wieder. Das Tutorial hat
+  damit 15 Schritte.
+- Finale: ein großer grüner Haken zwischen den tanzenden Pilzen, alle Tasten leuchten ruhig.
+- Tests: `tests/baukasten/in_key.xy`, dazu das neue Kapitel in `walk.xy`, `nosave.xy` und `play.mjs`.

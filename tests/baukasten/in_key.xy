@@ -1,0 +1,91 @@
+# A new project's keys play only the song's key; a key outside it plays its neighbour. The menu gives every key its own note.
+wait 350
+turn K2 1
+expect trk 2
+expect bkinkey 1
+key w0 down
+wait 20
+expect bkplays 0
+key w0 up
+wait 200
+key b0 down
+wait 20
+expect bkplays 0
+key b0 up
+wait 200
+tap SEL
+turn SELECT 5
+tap SEL
+expect bkinkey 0
+key b0 down
+wait 20
+expect bkplays 1
+key b0 up
+wait 200
+tap SEL
+turn SELECT 5
+tap SEL
+# another key (the chords' K1: D): C is not in it
+press HOME
+tapkey w1
+release HOME
+turn K1 2
+tap SEL
+tap HOME
+wait 100
+expect bkinkey 1
+expect trk 2
+key w4 down
+wait 20
+expect bkplays 6
+key w4 up
+wait 200
+tap SEL
+turn SELECT 5
+tap SEL
+expect bkinkey 0
+# the choice is the song's: saved and loaded with it, the next new one starts in key again
+projsave 1
+wait 300
+projnew
+expect bkinkey 1
+projload 1
+wait 300
+expect bkinkey 0
+projnew
+wait 200
+# the grid's keys are heard: the sound chosen, the step set; never a step taken away
+expect trk 1
+tap SEQ
+tap SEQ
+expect bkmode 1
+key b1 down
+wait 20
+expect bkheard 2
+key b1 up
+expect bkheard 0
+key w0 down
+wait 20
+expect bkheard 2
+key w0 up
+expect bkheard 0
+expect nsteps 1 1
+key w0 down
+wait 20
+expect bkheard 0
+key w0 up
+expect nsteps 1 0
+# while it plays, a step comes round by itself; a sound chosen is still heard
+tap PLAY
+key w4 down
+wait 20
+expect bkheard 0
+key w4 up
+key b2 down
+wait 20
+expect bkheard 3
+key b2 up
+expect nsteps 1 1
+tap PLAY
+wait 200
+expect keysheld 0

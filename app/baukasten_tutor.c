@@ -8,7 +8,7 @@
  * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
  * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
  * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
-enum { TU_DRUM, TU_KICK, TU_PLAY, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
+enum { TU_DRUM, TU_KICK, TU_PLAY, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_UNDO, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
        TU_MUTE, TU_SAVE, TU_N };
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
@@ -92,6 +92,12 @@ static tu_hint_t tu_next(void)
         return tu.count < 3 ? tu_say(TU_ENC, EN_PRESET, 0, tu.count, 3) : TU_DONE;
     case TU_BASS: return tu_take(1);
     case TU_TUNE: return tu_take(4);
+    case TU_UNDO:                                    /* what was just played: away with it, and back again */
+        if (!undo.valid || tu.count > 1)
+            return TU_DONE;
+        if (bk.module)
+            return TU_TAP(B_HOME);
+        return tu_say(TU_BTN, tu.count ? B_PLAY : B_REC, 1, tu.count, 2);
     case TU_CHORD:
         if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
             return bk.module ? TU_TAP(B_HOME) : TU_DONE;
@@ -148,7 +154,8 @@ static int tu_free_btn(int b)
     switch (b) {
     case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE;
     case B_PLAY: return tu.step > TU_PLAY;
-    case B_REC: case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
+    case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
+    case B_REC: return tu.step > TU_UNDO && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
     case B_SEL: return tu.step > TU_CHORD && bk.module == 2 && bh_pending();
     case B_OCTDN: case B_OCTUP: return tu.step > TU_OCT;
     case B_EDIT: return tu.step > TU_SOUND && tu.step < TU_SAVE;
@@ -187,11 +194,12 @@ static int tu_btn_ok(int b)
 {
     if (tu.on == TU_FINALE)
         return 0;
-    if (ui.btn & HOME_BIT)                           /* HOME down: only its keys (no undo by accident) */
-        return 0;
+    if (ui.btn & HOME_BIT)                           /* HOME down: its keys, and once learnt one step back, forth */
+        return (tu.h.kind == TU_BTN && tu.h.hold && tu.h.id == b) ||
+               (tu.step > TU_UNDO && tu.step < TU_SAVE && undo.valid && b == (undo.redo ? B_PLAY : B_REC));
     if (b == B_HOME)
         return tu.h.hold || (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
-    return (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
+    return (tu.h.kind == TU_BTN && tu.h.id == b && !tu.h.hold) || tu_free_btn(b);
 }
 static int tu_key_ok(int k)
 {
@@ -299,6 +307,8 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
                 if (nk >> i & 1u && !tu_key_ok(i))
                     tu.kblock |= 1u << i, tu.nope = now;
             ui.btn = was;
+            if (was & HOME_BIT && !(b & HOME_BIT) && tu.h.hold)
+                tu.nope = now;                       /* let go too early: it has to stay down */
             if (tu.on == TU_FINALE && (nb || nk) && tu_since(tu.party) > 1200)
                 tu_leave();
         }
@@ -337,6 +347,8 @@ static void tu_tick(void)
     if (tu.step != TU_SAVE)
         bk.menu = 0;
     if (tu.step == TU_MUTE && ((tu.count == 0 && seq.mute & 1u) || (tu.count == 1 && !(seq.mute & 1u))))
+        tu.count++;
+    if (tu.step == TU_UNDO && undo.valid && tu.count < 2 && !!undo.redo != tu.count)
         tu.count++;
     if (tu_party()) {
         tu.h = TU_DONE;

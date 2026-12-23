@@ -514,6 +514,9 @@ void project_defaults(void)
     proj.usb_full = 0;
     if (keep)
         project_device_put();
+#if SHROOM_BAUKASTEN
+    proj.rsv[3] |= BK_IN_KEY;                             /* (a project saved before it has no such bit: every key plays) */
+#endif
     proj.scene = 0;
     proj.trk_sel = 0;
     for (t = 0; t < NTRK; t++) {
@@ -2032,7 +2035,11 @@ void project_apply(void)
         engine_set_all(t);
     for (k = 0; k < NMS; k++)
         engine_master(k, proj.master[k]);
+#if SHROOM_BAUKASTEN
+    proj.rsv[3] &= (uint8_t)~(2u << 3);                   /* (8: app.h BK_IN_KEY) */
+#else
     proj.rsv[3] &= (uint8_t)~(3u << 3);                   /* (LACE MODES's bits, an evening's experiment) */
+#endif
     seq.bpm = (float)proj.tempo_x10 * 0.1f;               /* at once (a save right after reads it back) */
     engine_tempo(proj.tempo_x10);
     engine_groove(proj.groove);

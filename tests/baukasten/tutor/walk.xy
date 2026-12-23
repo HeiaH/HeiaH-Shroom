@@ -94,6 +94,28 @@ tap REC
 expect rec 0
 wait 1700
 expect tustep 8
+expect nsteps 2 4
+wait 600
+shot 16a-undo.png
+tap REC
+expect rec 0
+press HOME
+wait 1200
+shot 16b-undo2.png
+tap REC
+wait 60
+expect nsteps 2 0
+release HOME
+wait 700
+shot 16c-redo.png
+press HOME
+wait 200
+tap PLAY
+release HOME
+expect playing 1
+expect nsteps 2 4
+wait 1700
+expect tustep 9
 press HOME
 wait 400
 shot 17-chord.png
@@ -113,7 +135,7 @@ wait 700
 release HOME
 expect bkmodule 0
 wait 1700
-expect tustep 9
+expect tustep 10
 press HOME
 wait 100
 tapkey b4
@@ -131,7 +153,7 @@ tapkey w7
 wait 200
 tap REC
 wait 1700
-expect tustep 10
+expect tustep 11
 shot 21-octup.png
 tap OCT+
 wait 200
@@ -143,7 +165,7 @@ tap OCT-
 tap OCT-
 tapkey w4
 wait 1700
-expect tustep 11
+expect tustep 12
 shot 24-edit.png
 tap EDIT
 wait 200
@@ -155,13 +177,13 @@ shot 26-k3.png
 turn K3 8
 turn K4 8
 wait 1700
-expect tustep 12
+expect tustep 13
 tap HOME
 wait 200
 shot 27-tempo.png
 turn K1 10
 wait 1700
-expect tustep 13
+expect tustep 14
 tap GLO
 tap GLO
 wait 200
@@ -174,7 +196,7 @@ tapkey b0
 expect mute 0
 tap GLO
 wait 1700
-expect tustep 14
+expect tustep 15
 expect openslot 0
 shot 30-stop.png
 tap PLAY

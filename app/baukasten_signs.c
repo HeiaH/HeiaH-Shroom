@@ -102,9 +102,9 @@ static int tu_key_x(int k)                           /* a key's middle, in half 
     const int w = ordinal(WHITE_K, 16, k);
     return w >= 0 ? 2 * w + 1 : (k - ordinal(BLACK_K, 11, k)) * 2;
 }
-static void tu_keys(int cx, int k, int reach, int hand)   /* the target and its neighbours, white below, black above */
+static void tu_keys(int cx, int k, int reach, int hand, int down)   /* the target and its neighbours, white below, black above */
 {
-    const int white = ordinal(WHITE_K, 16, k) >= 0, down = hand && tu_down();
+    const int white = ordinal(WHITE_K, 16, k) >= 0;
     round_box(cx - reach, 30, 2 * reach, 78, 10, TU_TRAY);
     for (int i = 0; i < NKEYS; i++) {
         const int x = cx + (tu_key_x(i) - tu_key_x(k)) * 15, w = ordinal(WHITE_K, 16, i) >= 0, on = i == k;
@@ -113,7 +113,7 @@ static void tu_keys(int cx, int k, int reach, int hand)   /* the target and its 
         round_box(x - 11, (w ? 64 : 35) + (on && down ? 2 : 0), 22, w ? 40 : 25, 11, on ? (down ? BK_INK : TU_PINK) : TU_OFFC);
     }
     if (hand)
-        tu_poke(cx, white ? 90 : 53);
+        tu_hand(cx, (white ? 90 : 53) + (down ? 0 : 9));
 }
 
 static void tu_drum(int x, int y, int kind, uint16_t c)   /* kick from the front, snare with sticks, two cymbals */
@@ -199,6 +199,12 @@ static void sg_back(int x,int y,int d,uint16_t c)           /* one step back (d 
     cv_linef(x-8*d,y+6,x+2*d,y+6,c,2.5f);cv_linef(x+2*d,y+6,x+7*d,y+1,c,2.5f);
     cv_linef(x+7*d,y+1,x+2*d,y-4,c,2.5f);cv_linef(x+2*d,y-4,x-7*d,y-4,c,2.5f);
     cv_linef(x-7*d,y-4,x-2*d,y-9,c,2.5f);cv_linef(x-7*d,y-4,x-2*d,y+1,c,2.5f);
+}
+/* one beat of the bar, r wide: the ONE is bigger and pink, so where it starts over is seen, not counted */
+static void sg_beat(int x,int y,int i,int on,int r)
+{
+    if(on&&!i)tu_oval(x,y,r+2,r+2,0,BK_INK);
+    tu_oval(x,y,r+(on&&i?1:0),r+(on&&i?1:0),0,i?(on?BK_INK:BK_EDGE):on?TU_PINK:TU_PINK_DIM);
 }
 /* a button of the panel, as it looks there: dark, white letters */
 static void sg_button(int cx,int cy,int b,uint16_t rim)

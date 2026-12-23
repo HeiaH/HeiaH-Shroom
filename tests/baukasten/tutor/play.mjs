@@ -31,7 +31,8 @@ async function power(store = {}) {
 }
 function follow(d) {                                 // one press of what the tutorial asks for
   const h = d.hint()
-  if (h.kind === 1) d.tap(1 << h.id, 0, 260)         // (a child's slow finger)
+  if (h.kind === 1 && h.hold) { d.set(HOME, 0); d.run(420); d.set(HOME | 1 << h.id, 0); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(60) }
+  else if (h.kind === 1) d.tap(1 << h.id, 0, 260)         // (a child's slow finger)
   else if (h.kind === 4) { d.x.web_enc(h.id, 1); d.run(60) }
   else if (h.kind === 3) d.tap(0, 1 << WHITE[Math.floor(rnd() * 16)])
   else if (h.kind === 2 && !h.hold) d.tap(0, 1 << h.id)
@@ -83,7 +84,7 @@ function finish(d, mess, note) {
   if (h.kind !== 1 || h.id !== 9) fail(`keys lent out while recording: ${JSON.stringify(h)}`)
   finish(d, 0, 'after lending the keys')
   // HOME and another button in one pass: only HOME
-  d = await power(); until(d, 9); d.set(0, 0); d.run(300)
+  d = await power(); until(d, 10); d.set(0, 0); d.run(300)
   const dirty = JSON.stringify(d.hint())
   d.set(HOME | 1 << 11, 0); d.run(60); d.set(0, 0); d.run(1700)
   if (d.x.web_lit_buttons() >> 11 & 1 && d.hint().id !== 11) fail('HOME+REC in one pass recorded')
@@ -104,7 +105,7 @@ for (let s = +first; s < +first + +count; s++) {
   const full = await power(store), writes = full.x.web_store_writes()
   finish(full, .35, `seed ${s}, all slots full`)
   if (full.x.web_store_writes() !== writes) fail(`seed ${s}: written with all slots full`)
-  const d = await power(store), w = d.x.web_store_writes(), stop = Math.floor(rnd() * 13)
+  const d = await power(store), w = d.x.web_store_writes(), stop = Math.floor(rnd() * 14)
   for (let n = 0; d.hint().step < stop && n < 3000; n++) follow(d)
   for (let n = 0; n < 10; n++) wild(d)
   d.set(0, 0); d.run(40); d.set(SKIP, 0); d.run(100)

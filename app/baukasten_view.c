@@ -350,10 +350,10 @@ static void bk_grid_view(void)
             /* the other sounds above, small; the chosen one below, a box for each white key */
             for(int j=0;j<NDRUM;j++)
                 cv_rect(x,top+4*j,13,3,kit_has(s,j+1)?(j==sel_dsound()?TU_PINK:BK_MID):BK_WELL);
-            round_box(x,97,13,42,5,now?BK_INK:i%4?BK_WELL:BK_EDGE);
+            round_box(x,97,13,42,5,now?BK_INK:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
             if(kit_has(s,sel_dsound()+1))tu_shroom(x+6,126,6,TU_PINK,now?TU_OFFC:TU_CREAM);
         }else{
-            round_box(x,top,13,tall,5,now?BK_MID:i%4?BK_WELL:BK_EDGE);
+            round_box(x,top,13,tall,5,now?BK_MID:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
             for(int j=0;j<SN&&s->note[j];j++)
                 tu_shroom(x+6,hi>lo?top+tall-5-(tall-20)*(s->note[j]-lo)/(hi-lo):top+tall/2,5,TU_PINK,TU_CREAM);
         }
@@ -382,6 +382,10 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choos
     case 1:sg_button(x,y,B_SEQ,c);break;
     case 2:sg_button(x,y,B_EDIT,c);break;
     case 3:sg_button(x,y,B_GLO,c);break;
+    case 5:                                                /* the keys: only what fits, or all (the black ones light) */
+        for(int j=0;j<4;j++)cv_round(x-15+8*j,y-13,7,27,2,c);
+        for(int j=0;j<3;j++)cv_round(x-10+8*j,y-15,5,17,2,proj.rsv[3]&BK_IN_KEY?BK_BG:cap_ink[j]);
+        break;
     default:                                               /* this bar swept empty */
         cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
         for(int j=0;j<4;j++)cv_linef(x-3,y+2,x-13+4*j,y+11,c,2.0f);
@@ -417,7 +421,7 @@ static void bk_menu_view(void)
         bk_yes_no();
         return;
     }
-    int n=bk_rows(),w=n>3?46:74;
+    int n=bk_rows(),w=n>3?39:74;
     for(int i=0;i<n;i++){
         int x=120+(2*i+1-n)*w/2,on=i==bk.row;
         cv_frame(x-w/2+2,34,w-4,64,8,on?BK_INK:BK_EDGE,on?RGB(44,56,70):BK_BG);
@@ -482,9 +486,9 @@ static void bk_main(void)
         bk_page_sign();
     }else cv_text(7,5,&FONT_B,"MYCEL",BK_INK);
     num_s(proj.tempo_x10/10,a);
-    text_r(170,7,&FONT_XS,a,BK_MID);
+    text_r(166,7,&FONT_XS,a,BK_MID);
     for(int i=0;i<4;i++)                                   /* the beat walks */
-        tu_oval(178+8*i,13,2,2,0,playing()&&(eng_step[0]/4&3)==i?BK_INK:BK_EDGE);
+        sg_beat(176+9*i,13,i,playing()&&(seq.bar16/4&3)==i,i?2:4);
     if(playing())for(int i=0;i<7;i++)cv_rect(212+i,6+i,1,14-2*i,BK_GREEN);
     else cv_rect(211,9,8,8,BK_MID);
     tu_oval(229,13,4,4,0,seq.rec?BK_RED:BK_EDGE);
@@ -570,7 +574,8 @@ static void bk_draw(void)
     for(int i=0;i<4;i++)turned|=bk_showing(i)<<i;
     uint32_t key=0, tiles=hash_u(sig,turned);
     if(bk_saying() || (bk.page==BK_GRID && pat_none(sel_trk())))sig=hash_u(sig,plat_ms()/200u);
-    if(playing())sig=hash_u(sig,eng_step[0]/4);
+    if(playing())sig=hash_u(sig,eng_step[0]/4 | seq.bar16/4<<8);
+    sig=hash_u(sig,proj.rsv[3]&BK_IN_KEY);
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
     if(!bk.module && bk.page==BK_OVERVIEW)
         for(int i=0;i<NTRK;i++)sig=hash_u(sig,eng_step[i]);
