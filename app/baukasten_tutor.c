@@ -8,19 +8,21 @@
  * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
  * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
  * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
-enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_BASS, TU_UNDO, TU_CHORD, TU_TUNE, TU_OCT, TU_SOUND, TU_TEMPO,
-       TU_MUTE, TU_SAVE, TU_N };
+enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_CHORD, TU_TUNE, TU_SOUND, TU_MUTE,
+       TU_SAVE, TU_N };
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
 #define TU_TURNS 4                                  /* a knob is tried out after so many clicks */
 #define TU_PARTY_MS 1500u
+#define TU_PAUSE_MS 2500u                           /* no more notes for so long: done? */
 #define TU_FINALE_MS 9000u
 #define TU_SHOW_MS 8000u                            /* before the grid: one bar to hear and see, then quiet, so often */
 #define TU_SHOWS 4u
 typedef struct { uint8_t kind, id, hold, n, of; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done */
 static struct {
-    uint8_t on, step, count, slot, turned[4];
+    uint8_t on, step, count, slot, gone;            /* gone: the first take is in the bin */
+    uint32_t played;                                /* the last note recorded (plat_ms | 1) */
     uint32_t block, kblock;                         /* pressed while locked: unseen until released */
     uint32_t party, nope;                           /* plat_ms | 1 */
     uint32_t show;                                  /* since when the bar is shown (plat_ms | 1) */
@@ -65,25 +67,24 @@ static tu_hint_t tu_beat(int sound, unsigned steps)
             return TU_AT(WHITE_K[i]);
     return TU_DONE;
 }
-static tu_hint_t tu_take(int trk)                    /* record four notes on a track */
+/* record on a track, as much as one likes: once it is quiet for a moment, REC offers the end */
+static tu_hint_t tu_take(int trk)
 {
     if (sel_trk() != trk)
-        return TU_HOME(BLACK_K[trk]);
+        return seq_writing() ? TU_TAP(B_REC) : TU_HOME(BLACK_K[trk]);
     if (seq_writing() && bk.loan)                    /* (the keys lent out: they play nothing to record) */
         return TU_TAP(tu_loan_btn());
-    if (tu.count >= 4)
-        return seq_writing() ? TU_TAP(B_REC) : TU_DONE;
     if (!seq_writing())
-        return bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
-    return tu_say(TU_WHITE, 0, 0, tu.count, 4);
+        return tu.count ? TU_DONE : bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
+    return tu.count && !ui.keys && tu_since(tu.played) > (int)TU_PAUSE_MS ? TU_TAP(B_REC) : tu_say(TU_WHITE, 0, 0, tu.count, 0);
 }
 static tu_hint_t tu_next(void)
 {
-    const int step = tu.step, trk = sel_trk();
-    if (seq_writing() && step != TU_BASS && step != TU_TUNE)
+    const int step = tu.step;
+    if (seq_writing() && step != TU_BASS && step != TU_AGAIN && step != TU_TUNE)
         return TU_TAP(B_REC);
-    if (seq_writing() && trk != (step == TU_BASS ? 1 : 4))
-        return TU_TAP(B_REC);
+    if (!playing() && (step == TU_TEMPO || step == TU_CHORD || step == TU_SOUND || step == TU_MUTE))
+        return TU_TAP(B_PLAY);                       /* (what these do can only be heard while it plays) */
     switch (step) {
     case TU_DRUM: return tu.count < 3 ? TU_AT(BLACK_K[tu.count]) : TU_DONE;
     case TU_KICK: {                                  /* one, hear it go round, then the others while it plays */
@@ -92,53 +93,35 @@ static tu_hint_t tu_next(void)
     }
     case TU_SNARE: return tu_beat(1, 0x1010);
     case TU_HAT: return tu_beat(2, 0x4444);
-    case TU_KIT:
-        if (bk.loan)
-            return TU_TAP(tu_loan_btn());
-        return tu.count < 3 ? tu_say(TU_ENC, EN_PRESET, 0, tu.count, 3) : TU_DONE;
-    case TU_BASS: return tu_take(1);
-    case TU_TUNE: return tu_take(4);
-    case TU_UNDO:                                    /* what was just played: away with it, and back again */
-        if (!undo.valid || tu.count > 1)
-            return TU_DONE;
-        if (bk.module)
-            return TU_TAP(B_HOME);
-        return tu_say(TU_BTN, tu.count ? B_PLAY : B_REC, 1, tu.count, 2);
-    case TU_CHORD:
-        if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
-            return bk.module ? TU_TAP(B_HOME) : TU_DONE;
-        if (bk.module != 2)
-            return TU_HOME(WHITE_K[1]);
-        return tu.count < 3 ? tu_say(TU_ENC, EN_K2, 0, tu.count, 3) : TU_TAP(B_SEL);
-    case TU_OCT:                                     /* up, a key, down twice, a key */
-        if (!trk)
-            return TU_HOME(BLACK_K[4]);
-        if (bk.loan)
-            return TU_TAP(tu_loan_btn());
-        if (tu.count == 0)
-            return TU_TAP(B_OCTUP);
-        if (tu.count == 2 || tu.count == 3)
-            return tu_say(TU_BTN, B_OCTDN, 0, tu.count - 2, 2);
-        return tu.count < 5 ? tu_say(TU_WHITE, 0, 0, 0, 0) : TU_DONE;
-    case TU_SOUND:
-        if (bk.module || bk.page != BK_SOUND)
-            return TU_TAP(B_EDIT);
-        for (int k = 0; k < 4; k++)
-            if (tu.turned[k] < TU_TURNS)
-                return tu_say(TU_ENC, EN_K1 + k, 0, tu.turned[k], TU_TURNS);
-        return TU_DONE;
+    case TU_KIT: return tu.count < 3 ? tu_say(TU_ENC, EN_PRESET, 0, tu.count, 3) : TU_DONE;
     case TU_TEMPO:
         if (bk.module || bk.page != BK_OVERVIEW)
             return TU_TAP(B_HOME);
         return tu.count < TU_TURNS ? tu_say(TU_ENC, EN_K1, 0, tu.count, TU_TURNS) : TU_DONE;
-    case TU_MUTE:                                    /* the drums off, on again, the keys back */
-        if (tu.count == 2 && !bk.loan)
+    case TU_BASS: return tu_take(1);
+    case TU_AGAIN:                                   /* what was just played into the bin, then another one */
+        if (tu.gone)
+            return tu_take(1);
+        if (!undo.valid || undo.redo)
+            return TU_DONE;
+        return tu_say(TU_BTN, B_REC, 1, 0, 1);
+    case TU_TUNE: return tu_take(4);
+    case TU_CHORD:
+        if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
+            return TU_DONE;
+        if (bk.module != 2)
+            return TU_HOME(WHITE_K[1]);
+        return tu.count < 3 ? tu_say(TU_ENC, EN_K2, 0, tu.count, 3) : TU_TAP(B_SEL);
+    case TU_SOUND:                                   /* the melody dull at first (tu_tick): open it */
+        if (bk.module || bk.page != BK_SOUND)
+            return TU_TAP(B_EDIT);
+        return tu.count < TU_TURNS ? tu_say(TU_ENC, EN_K1, 0, tu.count, TU_TURNS) : TU_DONE;
+    case TU_MUTE:                                    /* the drums off, and on again */
+        if (tu.count == 2)
             return TU_DONE;
         if (bk.module || bk.page != BK_MIX)
             return tu_say(TU_BTN, B_GLO, 0, 0, 2);
-        if (!bk.loan)
-            return tu_say(TU_BTN, B_GLO, 0, 1, 2);
-        return tu.count == 2 ? TU_TAP(B_GLO) : TU_AT(BLACK_K[0]);
+        return bk.loan ? TU_AT(BLACK_K[0]) : tu_say(TU_BTN, B_GLO, 0, 1, 2);
     default:                                         /* TU_SAVE: an empty slot only, never over another project */
         if (tu.slot >= NPROJ || (proj_slot < NPROJ && !ui.dirty))
             return TU_DONE;
@@ -161,9 +144,9 @@ static int tu_free_btn(int b)
     case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE;
     case B_PLAY: return tu.step > TU_KICK;
     case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
-    case B_REC: return tu.step > TU_UNDO && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
+    case B_REC: return tu.step > TU_AGAIN && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
     case B_SEL: return tu.step > TU_CHORD && bk.module == 2 && bh_pending();
-    case B_OCTDN: case B_OCTUP: return tu.step > TU_OCT;
+    case B_OCTDN: case B_OCTUP: return tu.step > TU_TUNE;
     case B_EDIT: return tu.step > TU_SOUND && tu.step < TU_SAVE;
     case B_GLO: return tu.step > TU_MUTE && tu.step < TU_SAVE;
     default: return 0;
@@ -173,7 +156,7 @@ static int tu_free_key(int k)
 {
     const int b = ordinal(BLACK_K, 11, k), w = ordinal(WHITE_K, 16, k);
     switch (bk_mode()) {
-    case BK_PLAY: return tu.step > TU_DRUM;
+    case BK_PLAY: return tu.step > TU_DRUM && bk_fits(sel_trk(), k);
     case BK_STEPS: return tu.step > TU_HAT;
     case BK_MUTES: return tu.step > TU_MUTE;
     case BK_DEGREES: return w >= 0;
@@ -193,7 +176,7 @@ static int tu_free_enc(int i)
     if (bk.module)
         return bk.module == 2 && tu.step > TU_CHORD && i != EN_K4;
     if (bk.page == BK_SOUND)
-        return tu.step >= TU_SOUND;
+        return tu.step > TU_SOUND || (tu.step == TU_SOUND && i == EN_K1);
     return bk.page == BK_OVERVIEW && i == EN_K1 && tu.step > TU_TEMPO;
 }
 static int tu_btn_ok(int b)
@@ -202,9 +185,11 @@ static int tu_btn_ok(int b)
         return 0;
     if (ui.btn & HOME_BIT)                           /* HOME down: its keys, and once learnt one step back, forth */
         return (tu.h.kind == TU_BTN && tu.h.hold && tu.h.id == b) ||
-               (tu.step > TU_UNDO && tu.step < TU_SAVE && undo.valid && b == (undo.redo ? B_PLAY : B_REC));
+               (tu.step > TU_AGAIN && tu.step < TU_SAVE && undo.valid && b == (undo.redo ? B_PLAY : B_REC));
     if (b == B_HOME)
         return tu.h.hold || (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
+    if (b == B_REC && seq_writing() && tu.count)     /* (done whenever one says so) */
+        return 1;
     return (tu.h.kind == TU_BTN && tu.h.id == b && !tu.h.hold) || tu_free_btn(b);
 }
 static int tu_key_ok(int k)
@@ -213,7 +198,7 @@ static int tu_key_ok(int k)
         return 0;
     if (tu.h.kind == TU_KEY && tu.h.id == k && tu.h.hold == !!(ui.btn & HOME_BIT))
         return 1;
-    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && ordinal(WHITE_K, 16, k) >= 0)
+    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k))
         return 1;
     return tu_free_key(k);
 }
@@ -230,9 +215,7 @@ static void tu_enc_done(int i, int e)
     const int n = e < 0 ? -e : e;
     if (tu.on != TU_ON || tu.h.kind != TU_ENC || tu_party())
         return;
-    if (tu.step == TU_SOUND && i >= EN_K1)           /* (all four are free on the page: in any order) */
-        tu.turned[i - EN_K1] = (uint8_t)clampi(tu.turned[i - EN_K1] + n, 0, 200);
-    else if (tu.h.id == i)
+    if (tu.h.id == i)
         tu.count = (uint8_t)clampi(tu.count + n, 0, 200);
 }
 
@@ -322,17 +305,17 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
     *buttons = b & ~tu.block;
     *keys = k & ~tu.kblock;
 }
-static void tu_pressed(uint32_t buttons, uint32_t keys)   /* what got through, just handled */
+static void tu_pressed(uint32_t keys)   /* what got through, just handled */
 {
     const tu_hint_t h = tu.h;
     if (tu.on != TU_ON || tu_party())
         return;
     if (tu.step == TU_DRUM && h.kind == TU_KEY && keys >> h.id & 1u)
         tu.count++;
-    if ((tu.step == TU_BASS || tu.step == TU_TUNE) && h.kind == TU_WHITE && seq_writing() && bk_mode() == BK_PLAY)
+    if ((tu.step == TU_BASS || tu.step == TU_AGAIN || tu.step == TU_TUNE) && keys && seq_writing() && bk_mode() == BK_PLAY) {
         tu.count = (uint8_t)clampi(tu.count + __builtin_popcount(keys), 0, 200);
-    if (tu.step == TU_OCT && ((h.kind == TU_WHITE && keys) || (h.kind == TU_BTN && h.id != tu_loan_btn() && buttons >> h.id & 1u)))
-        tu.count++;
+        tu.played = plat_ms() | 1u;
+    }
 }
 static int tu_said(const char *a)                    /* the message begins so */
 {
@@ -380,8 +363,8 @@ static void tu_tick(void)
         bk.menu = 0;
     if (tu.step == TU_MUTE && ((tu.count == 0 && seq.mute & 1u) || (tu.count == 1 && !(seq.mute & 1u))))
         tu.count++;
-    if (tu.step == TU_UNDO && undo.valid && tu.count < 2 && !!undo.redo != tu.count)
-        tu.count++;
+    if (tu.step == TU_AGAIN && !tu.gone && undo.valid && undo.redo)
+        tu.gone = 1, tu.count = 0;
     if (tu_party()) {
         tu.h = TU_DONE;
         return;
@@ -399,9 +382,13 @@ static void tu_tick(void)
         return;
     tu.party = plat_ms() | 1u;                       /* a mushroom more */
     tu.count = 0;
-    if (tu.step == TU_OCT)
-        ui.oct = 0;
-    if (++tu.step == TU_SAVE && (tu.slot = (uint8_t)tu_empty_slot()) >= NPROJ)
+    if (tu.step >= TU_HAT || tu.step == TU_DRUM)     /* (the way back out of a page is no lesson) */
+        bk_page(BK_OVERVIEW);
+    if (++tu.step == TU_SOUND && !sel_drum() && !is_midi(sel_trk())) {
+        proj.trk[sel_trk()].par[TP_CUT] = 36;        /* dull, so that opening it is heard (no step for undo) */
+        engine_set_all(sel_trk());
+    }
+    if (tu.step == TU_SAVE && (tu.slot = (uint8_t)tu_empty_slot()) >= NPROJ)
         tu.step = TU_N;                              /* (no slot free: nothing to save over, so no such chapter) */
     if (tu.step >= TU_N) {
         bk_page(BK_OVERVIEW);

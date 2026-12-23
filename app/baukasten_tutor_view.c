@@ -19,14 +19,14 @@ static void tu_picture(int step, int x, int y)
     case TU_BASS:                                    /* low: one big one */
         tu_shroom(x, y + 20 - hop, 22, TU_PINK, TU_CREAM);
         break;
-    case TU_UNDO:                                    /* a step back, and forth */
-        sg_back(x, y - 14, tu.count ? -1 : 1, BK_INK);
-        for (int i = 0; i < 3; i++) {
-            if (tu.count)
-                tu_oval(x - 15 + 15 * i, y + 14, 3, 3, 0, TU_OFFC);
-            else
-                tu_shroom(x - 15 + 15 * i, y + 20, 7, TU_PINK, TU_CREAM);
-        }
+    case TU_AGAIN:                                   /* into the bin with it */
+        tu_shroom(x, y - 16 + (int)(tu_ph % 8u) * 3, 9, TU_PINK, TU_CREAM);
+        cv_rect(x - 13, y + 8, 27, 24, BK_BG);
+        for (int i = 0; i < 20; i++)
+            cv_rect(x - 12 + i / 7, y + 10 + i, 25 - i / 7 * 2, 1, i % 20 > 17 || i < 2 ? BK_INK : BK_MID);
+        for (int i = 0; i < 3; i++)
+            cv_rect(x - 6 + 6 * i, y + 14, 2, 12, BK_BG);
+        cv_rect(x - 15, y + 7, 31, 3, BK_INK);
         break;
     case TU_CHORD:                                   /* three at once */
         tu_shroom(x - 14, y + 18 - hop, 10, cap_ink[0], TU_CREAM);
@@ -37,20 +37,16 @@ static void tu_picture(int step, int x, int y)
         for (int i = 0; i < 3; i++)
             tu_shroom(x - 15 + 15 * i, y + 20 - 11 * i - ((int)(tu_ph / 3u) % 3 == i ? 5 : 0), 7, TU_PINK, TU_CREAM);
         break;
-    case TU_OCT:
-        if (tu.count < 2)
-            tu_shroom(x, y - 14 - hop, 7, TU_PINK, TU_CREAM);
-        else
-            tu_shroom(x, y + 24 - hop, 22, TU_PINK, TU_CREAM);
-        break;
-    case TU_SOUND:
-        for (int i = 0; i < 4; i++)
-            tu_oval(x - 11 + 22 * (i & 1), y - 11 + 22 * (i >> 1), tu.turned[i] >= TU_TURNS ? 9 : 6, tu.turned[i] >= TU_TURNS ? 9 : 6, 0,
-                    cap_ink[i]);
+    case TU_SOUND:                                   /* the sound's own hill, as open as it is */
+        for (int i = 0, edge = 8 + proj.trk[sel_trk()].par[TP_CUT] * 66 / 127; i < 88; i++) {
+            const int tall = i < edge ? 52 : 52 - 4 * (i - edge);
+            if (tall > 0)
+                cv_rect(6 + i, 104 - tall, 1, tall, i < edge ? cap_ink[0] : RGB(60,110,150));
+        }
         break;
     case TU_TEMPO:
         tu_turtle(x - 2, y + 24);
-        tu_hare(x, y - 8);
+        tu_hare(x, y - 8 - (playing() && !(seq.bar16 & 2u) ? 5 : 0));   /* it hops in time */
         break;
     case TU_MUTE:
         tu_drum(x, y, 0, BK_INK);                    /* what comes next: silent, or heard again */
@@ -144,7 +140,7 @@ static void tu_grid(void)                            /* three drums, sixteen box
         }
     }
 }
-static void tu_notes(int n, int of)                  /* any white key: a mushroom for every note played */
+static void tu_notes(int n)                  /* any white key: a mushroom for every note played */
 {
     static const uint8_t any[] = {3, 0, 4, 1};       /* here, there: whichever you like, so all of them light */
     const int hop = any[(tu_ph / 4u) % 4u];
@@ -153,12 +149,8 @@ static void tu_notes(int n, int of)                  /* any white key: a mushroo
     round_box(58, 71, 178, 47, 12, TU_TRAY);
     for (int i = 0; i < 6; i++)
         round_box(65 + 28 * i, 75, 24, 39, 11, tu_down() ? BK_INK : TU_PINK);
-    for (int i = 0; i < of; i++) {
-        if (i < n)
-            tu_shroom(94 + 34 * i, 67, 8, TU_PINK, TU_CREAM);
-        else
-            tu_oval(94 + 34 * i, 62, 3, 3, 0, TU_OFFC);
-    }
+    for (int i = 0; i < n && i < 7; i++)
+        tu_shroom(74 + 24 * i, 67, 8, TU_PINK, TU_CREAM);
     if (seq_writing())
         tu_oval(224, 36, 7, 7, 0, tu_ph & 4u ? BK_RED : RGB(120,30,30));
     tu_hand(77 + 28 * (hop + 1), 90 + (tu_down() ? 0 : 8));
@@ -242,7 +234,27 @@ static void tu_middle(void)
         tu_first(h, down);
         return;
     }
-    tu_picture(tu.step, 29, TU_MID - 4);
+    if (seq_writing() && tu.count && h->kind == TU_BTN) {   /* enough? so many notes, and REC ends it */
+        for (int i = 0; i < tu.count && i < 8; i++)
+            tu_shroom(16 + 28 * i, 46, 9, TU_PINK, TU_CREAM);
+        sg_tick(44, 86, 18, TU_GREEN);
+        tu_button(130, 80, B_REC, down);
+        tu_poke(130, 104);
+        return;
+    }
+    tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_BASS : tu.step, 29, TU_MID - 4);
+    if (tu.step == TU_CHORD && bk.module == 2 && !h->hold) {   /* the eight chords by their colours, the one that sounds */
+        for (int i = 0, at = bk_slot(); i < 8; i++)
+            round_box(8 + 29 * i, i == at ? 26 : 28, 24, i == at ? 17 : 13, 4, bk_degree[clampi((int)bh_at(i), 0, 8)]);
+        if (h->kind == TU_ENC)
+            tu_knob(146, 86, h->id, h->n, h->of);
+        else {
+            tu_button(146, 76, h->id, down);
+            tu_poke(146, 100);
+            sg_tick(212, 84, 14, TU_GREEN);
+        }
+        return;
+    }
     if (h->hold) {
         tu_hold(h);
         return;
@@ -267,7 +279,7 @@ static void tu_middle(void)
         if (h->id < EN_K1)                           /* (its name as printed over it) */
             text_c(210, 34, &FONT_XS, h->id == EN_SELECT ? "SELECT" : "PRESETS", BK_INK);
         break;
-    case TU_WHITE: tu_notes(h->n, h->of); break;
+    case TU_WHITE: tu_notes(h->n); break;
     }
 }
 static void tu_reward(void)                          /* one more mushroom */
@@ -327,12 +339,15 @@ static void tu_map(void)
         }
         for (int k = 0; k < NKEYS; k++) {
             const int w = ordinal(WHITE_K, 16, k) >= 0, x = 12 + tu_key_x(k) * 27 / 4;
-            const int target = (h->kind == TU_KEY && h->id == k) || (h->kind == TU_WHITE && w);
+            const int target = (h->kind == TU_KEY && h->id == k) || (h->kind == TU_WHITE && bk_fits(sel_trk(), k));
             if ((target && h->kind == TU_KEY) != pass)
                 continue;
             if (target && h->kind == TU_KEY)
                 tu_ring(x, y0 + (w ? 90 : 68), 5, w ? 11 : 7);
-            round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, tu_shade(ui.keys >> k & 1u, !h->hold && tu_free_key(k), target));
+            uint16_t c = tu_shade(ui.keys >> k & 1u, !h->hold && tu_free_key(k), target);
+            if (c == TU_FREE && !sel_drum() && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k) == 2)
+                c = RGB(196,206,216);                /* home */
+            round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, c);
         }
     }
     if (h->kind == TU_KEY && !h->hold)
@@ -387,8 +402,11 @@ static void tu_draw(void)
             if (tu_free_btn(b))
                 dbtn |= 1u << b;
         for (int k = 0; k < NKEYS; k++)
-            if (tu_free_key(k))
+            if (tu_free_key(k)) {
                 dkey |= 1u << k;
+                if (!sel_drum() && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k) == 2)
+                    mkey |= 1u << k;                 /* where the key is at home: a little brighter */
+            }
         if (bk_mode() == BK_STEPS && !pat_none(sel_trk()))   /* the steps that are set, as on the grid page */
             for (int i = 0; i < 16; i++) {
                 const step_t *st = ui_step(sel_tpat(), step_shown(i));
@@ -402,8 +420,8 @@ static void tu_draw(void)
         else if (h->kind == TU_KEY)
             tk = 1u << h->id;
         else if (h->kind == TU_WHITE)
-            for (int i = 0; i < 16; i++)
-                tk |= 1u << WHITE_K[i];
+            for (int k = 0; k < NKEYS; k++)
+                tk |= (uint32_t)!!bk_fits(sel_trk(), k) << k;
         if (seq.rec)
             btn |= 1u << B_REC;
         if (wait && stay)
@@ -411,7 +429,7 @@ static void tu_draw(void)
         if (blink)
             btn |= tb, key |= tk;
         else
-            btn &= ~(tb & ~ui.btn), dbtn &= ~tb, dkey &= ~tk, mkey &= ~tk;
+            btn &= ~(tb & ~ui.btn), dbtn &= ~tb, dkey &= ~tk, mkey &= h->kind == TU_WHITE ? ~0u : ~tk;
     }
     if (btn & 1u << B_PLAY || dbtn & 1u << B_PLAY) {  /* PLAY: green, never red */
         const int on = btn >> B_PLAY & 1u;

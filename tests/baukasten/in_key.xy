@@ -1,7 +1,22 @@
-# A new project's keys play only the song's key; a key outside it plays its neighbour. The menu gives every key its own note.
+# A new project's keys play five notes of the song's key; a key outside plays its neighbour. The menu: all of the key, every note.
 wait 350
 turn K2 1
 expect trk 2
+expect bkinkey 2
+key w1 down
+wait 20
+expect bkplays 2
+key w1 up
+wait 200
+# F is no note of the five: E sounds; in the whole key F is F
+key w0 down
+wait 20
+expect bkplays -1
+key w0 up
+wait 200
+tap SEL
+turn SELECT 5
+tap SEL
 expect bkinkey 1
 key w0 down
 wait 20
@@ -33,7 +48,7 @@ turn K1 2
 tap SEL
 tap HOME
 wait 100
-expect bkinkey 1
+expect bkinkey 2
 expect trk 2
 key w4 down
 wait 20
@@ -43,12 +58,16 @@ wait 200
 tap SEL
 turn SELECT 5
 tap SEL
+expect bkinkey 1
+tap SEL
+turn SELECT 5
+tap SEL
 expect bkinkey 0
 # the choice is the song's: saved and loaded with it, the next new one starts in key again
 projsave 1
 wait 300
 projnew
-expect bkinkey 1
+expect bkinkey 2
 projload 1
 wait 300
 expect bkinkey 0

@@ -385,7 +385,9 @@ typedef struct {
 } settings_t;
 enum { LIVE_TENSION = 114, LIVE_RESOLVE, LIVE_DESTS, LIVE_SOURCES = 52 };
 enum { MIX_ON, MIX_MUTE, MIX_WET };
-#define BK_IN_KEY 8u                    /* proj.rsv[3], MYCEL: the keys play only the song's key (every new project) */
+#define BK_KEYS 24u                     /* proj.rsv[3], MYCEL, what the keys play: 0 every note, */
+#define BK_KEYS_SCALE 8u                /* the song's key, */
+#define BK_KEYS_FIVE 16u                /* its five notes that go with everything (every new project) */
 #define RSV_SCENES 8                    /* proj.rsv[RSV_SCENES]: the scenes used when saved (0: saved before 0.15) */
 
 typedef struct {

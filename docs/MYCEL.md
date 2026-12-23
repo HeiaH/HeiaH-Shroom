@@ -80,7 +80,7 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 ### Tutorial ohne Lesen
 
-- MYCEL startet mit 14 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+- MYCEL startet mit 13 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
   Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
   und `app/baukasten_tutor_view.c` (Bilder und Lichter).
 - Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
@@ -159,8 +159,30 @@ Aus der dritten Runde von GPT und Gemini im Simulator:
 - Stummschalten zeigt immer nur eine Trommel: durchgestrichen, dann klingend.
 - Auch neben Tasten zum Antippen steht klein PRESS.
 
+## 0.2.6
+
+Aus dem zweiten Durchlauf am echten FM-1 (0.2.5). Der Anfang bleibt, ab der Mitte ist das Tutorial kürzer, und jeder
+Schritt hat eine Wirkung, die man gleich hört. Es sind 13 Schritte:
+
+- Reihenfolge: Trommeln, Raster (drei Schritte), anderes Set, Tempo, Bass, wegwerfen und neu, Akkorde, Melodie, Klang,
+  stumm, speichern. Oktave und K2 bis K4 der Klangseite sind keine Kapitel mehr, danach aber frei.
+- Aufnehmen: so viele Noten, wie man will. Nach zweieinhalb Sekunden Pause bietet REC das Ende an, vorher beendet es
+  auch. Statt Rückgängig und Wiederholen: ein Mülleimer (HOME und REC), danach spielt man neu ein.
+- Wege zurück aus einer Seite sind keine Schritte mehr, das Tutorial geht selbst zurück.
+- Regler wirken im Tutorial stärker: Tempo 6, Klang 12 je Klick. Vor dem Klangkapitel wird die Melodie dumpf gestellt,
+  damit man das Öffnen hört. Steht die Musik, kommt vor solchen Schritten PLAY.
+- Akkorde stehen als acht Farbfelder da, das klingende ist größer. Ein neues Instrument spielt beim Wählen einen Ton.
+- Speichern: Auf einem leeren Platz ist „Hier speichern“ schon gewählt, auch außerhalb des Tutorials.
+- Tasten: Passende leuchten, der Grundton heller, die übrigen sind dunkel. Neue Songs starten mit fünf Tönen
+  (Pentatonik). SEL, letztes Feld, schaltet weiter: ganze Tonart, alle Töne (`proj.rsv[3]`, `BK_KEYS`). Songs aus 0.2.3
+  bis 0.2.5 behalten die ganze Tonart, ältere alle Töne.
+- Bass 3,4 dB lauter und heller, Metronom 6 dB leiser, nur in neuen Songs beziehungsweise nur in MYCEL.
+- „Aufnehmen ging danach nicht mehr“: nachgestellt im Simulator. Aufnehmen geht, aber zurück geht nur ein Schritt, der
+  zweite Druck tat still nichts. Das neue Kapitel zeigt darum gleich das neue Einspielen.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
 - Regler: Wie weit drehen, war für GPT weiter unklar.
+- Rückgängig mit mehr als einem Schritt.

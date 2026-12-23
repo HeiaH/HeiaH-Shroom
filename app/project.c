@@ -515,7 +515,7 @@ void project_defaults(void)
     if (keep)
         project_device_put();
 #if SHROOM_BAUKASTEN
-    proj.rsv[3] |= BK_IN_KEY;                             /* (a project saved before it has no such bit: every key plays) */
+    proj.rsv[3] |= BK_KEYS_FIVE;                          /* (a project saved before it has no such bits: every key plays) */
 #endif
     proj.scene = 0;
     proj.trk_sel = 0;
@@ -540,6 +540,12 @@ void project_defaults(void)
         }
         if (!tr->name[0])
             set_name(tr, ui_label(EG_NAME, ORDER[t]));
+#if SHROOM_BAUKASTEN
+        if (t == 1) {                                     /* (the bass was lost beside the drums on the FM-1: */
+            tr->par[TP_LEVEL] = 114;                      /* +3.4 dB, and open enough for its small speaker) */
+            tr->par[TP_CUT] = (uint8_t)(tr->par[TP_CUT] < 87 ? tr->par[TP_CUT] + 40 : 127);
+        }
+#endif
         tr->par[TP_ENGINE] = ORDER[t];                    /* (a preset carries its engine; the kit keeps its own) */
         tr->par[TP_BRAIN] = t ? 1 : 0;                    /* the melodic tracks follow the brain from the start
                                                            * (the notebook: "several tracks are routed by default") */
@@ -2035,9 +2041,7 @@ void project_apply(void)
         engine_set_all(t);
     for (k = 0; k < NMS; k++)
         engine_master(k, proj.master[k]);
-#if SHROOM_BAUKASTEN
-    proj.rsv[3] &= (uint8_t)~(2u << 3);                   /* (8: app.h BK_IN_KEY) */
-#else
+#if !SHROOM_BAUKASTEN                                     /* (app.h BK_KEYS there) */
     proj.rsv[3] &= (uint8_t)~(3u << 3);                   /* (LACE MODES's bits, an evening's experiment) */
 #endif
     seq.bpm = (float)proj.tempo_x10 * 0.1f;               /* at once (a save right after reads it back) */

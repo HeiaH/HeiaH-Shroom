@@ -94,7 +94,9 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         if(sel_drum()?kit_has(st,sel_dsound()+1):!step_empty(st))return 2;
         return s<tp_len(sel_tpat())?1:0;
     }
-    return (heard>>k&1u)?3:1;
+    if(heard>>k&1u)return 3;
+    const int fits=bk_fits(sel_trk(),k);                   /* the key's own notes glow, its home a little brighter */
+    return sel_drum()?1:fits;
 }
 static void bk_lights(uint8_t *level)
 {
@@ -382,9 +384,9 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choos
     case 1:sg_button(x,y,B_SEQ,c);break;
     case 2:sg_button(x,y,B_EDIT,c);break;
     case 3:sg_button(x,y,B_GLO,c);break;
-    case 5:                                                /* the keys: only what fits, or all (the black ones light) */
-        for(int j=0;j<4;j++)cv_round(x-15+8*j,y-13,7,27,2,c);
-        for(int j=0;j<3;j++)cv_round(x-10+8*j,y-15,5,17,2,proj.rsv[3]&BK_IN_KEY?BK_BG:cap_ink[j]);
+    case 5:                                                /* the keys: five notes, all of the key, or every one (the black ones light) */
+        for(int j=0;j<4;j++)cv_round(x-15+8*j,y-13,7,27,2,(proj.rsv[3]&BK_KEYS)==BK_KEYS_FIVE&&j==2?BK_DIM:c);
+        for(int j=0;j<3;j++)cv_round(x-10+8*j,y-15,5,17,2,proj.rsv[3]&BK_KEYS?BK_BG:cap_ink[j]);
         break;
     default:                                               /* this bar swept empty */
         cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
@@ -575,7 +577,7 @@ static void bk_draw(void)
     uint32_t key=0, tiles=hash_u(sig,turned);
     if(bk_saying() || (bk.page==BK_GRID && pat_none(sel_trk())))sig=hash_u(sig,plat_ms()/200u);
     if(playing())sig=hash_u(sig,eng_step[0]/4 | seq.bar16/4<<8);
-    sig=hash_u(sig,proj.rsv[3]&BK_IN_KEY);
+    sig=hash_u(sig,proj.rsv[3]&BK_KEYS);
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
     if(!bk.module && bk.page==BK_OVERVIEW)
         for(int i=0;i<NTRK;i++)sig=hash_u(sig,eng_step[i]);

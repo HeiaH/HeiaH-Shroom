@@ -37,9 +37,10 @@ static void bk_song_key(int *key,int *scale)
 {
     hm_block_t b=bk.module==2 ? bh.edit : scene_harmony(cur_scene());
     *key=b.root%12;
-    *scale=hm_moves[b.move].minor ? BS_MINOR : BS_MAJOR;
+    const int five=(proj.rsv[3]&BK_KEYS)==BK_KEYS_FIVE;
+    *scale=hm_moves[b.move].minor ? (five ? BS_PENTA_MIN : BS_MINOR) : five ? BS_PENTA : BS_MAJOR;
 }
-static int bk_in_key(int t) {return (proj.rsv[3]&BK_IN_KEY) && !is_drum(t) && !is_midi(t);}
+static int bk_in_key(int t) {return (proj.rsv[3]&BK_KEYS) && !is_drum(t) && !is_midi(t);}
 /* What a key plays. A key outside the song's key plays its neighbour in it: nothing sounds wrong, no key is dead. */
 static int bk_note(int t,int k)
 {
@@ -48,6 +49,14 @@ static int bk_note(int t,int k)
     if(!bk_in_key(t))return note;
     bk_song_key(&key,&scale);
     return scale_snap(note,key,scale);
+}
+/* A key on a melodic track: 0 not in the key, 1 in it, 2 where it is at home */
+static int bk_fits(int t,int k)
+{
+    if(is_drum(t)||is_midi(t))return 1;
+    int key,scale,note=key_note(k);
+    bk_song_key(&key,&scale);
+    return note%12==key ? 2 : !bk_in_key(t)||scale_snap(note,key,scale)==note;
 }
 static void bk_hush(void)
 {
@@ -58,7 +67,7 @@ static void bk_hush(void)
 static void bk_hear(int k,int t,const uint8_t *note,int n)
 {
     bk_hush();
-    if(recording()||ui.btn&HOME_BIT)return;
+    if(recording())return;
     bk.aud_key=(uint8_t)(k+1);bk.aud_trk=(uint8_t)t;
     for(int i=0;i<n && i<8;i++){
         bk.aud[bk.aud_n++]=note[i];
@@ -223,7 +232,11 @@ static void bk_select(void)
             if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
             else quick_edit(QE_CLEAR);
         }
-        if(i==5){proj.rsv[3]^=BK_IN_KEY;mark_dirty();}   /* only what fits, or every key its own note */
+        if(i==5){                                  /* the five that always fit, the whole key, every note */
+            const unsigned was=proj.rsv[3]&BK_KEYS;
+            proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|(was==BK_KEYS_FIVE?BK_KEYS_SCALE:was?0u:BK_KEYS_FIVE));
+            mark_dirty();
+        }
         return;
     }
     if(bk.page==BK_START){
@@ -315,7 +328,15 @@ static void bk_shortcut(int b,int w)
 {
     bk.used=1;bk.pinned=0;
     if(ui.ask)return;
-    if(b>=0 && b<NTRK)bk_track(b,0);
+    if(b>=0 && b<NTRK){
+        bk_track(b,0);
+        if(tu_teaching() && b && !recording()){    /* another instrument: it says its name */
+            int key,scale;
+            bk_song_key(&key,&scale);
+            const uint8_t name=(uint8_t)(key+(b==1 ? 36 : 60));
+            bk_hear(BLACK_K[b],b,&name,1);
+        }
+    }
     else if(w>=0 && w<5)bk_enter(w+1);
     else if(b>=8){
         if(bk.module || bk.page!=BK_GRID){say("USE GRID",0);return;}
@@ -374,7 +395,7 @@ static void bk_key(int k,int down)
     }
     if(mode==BK_MUTES){if(b>=0&&b<NTRK)set_mute(b,!(seq.mute>>b&1));return;}
     if(mode==BK_PLACES){
-        if(w>=0&&w<NPROJ){bk.place=w;bk.menu=BK_SLOT;bk.row=0;}
+        if(w>=0&&w<NPROJ){bk.place=w;bk.menu=BK_SLOT;bk.row=project_slot_empty(w);}   /* (nothing to open: save) */
         return;
     }
     if(bk.page==BK_START)bk_page(BK_OVERVIEW);
@@ -424,6 +445,8 @@ static int bk_param(int k)
 static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
+    if(tu_teaching() && !reset && !bk.module)      /* (a child turns a little: let it be heard) */
+        delta*=bk.page==BK_SOUND ? 12 : 6;
     bk.turned=k+1;bk.turned_at=plat_ms();
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
@@ -524,7 +547,7 @@ static void bk_input(void)
         if(e && !tu_enc_ok(i))tu.nope=plat_ms()|1u;
         else if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);tu_enc_done(i,e);}
     }
-    tu_pressed(change&buttons,kch&keys);
+    tu_pressed(kch&keys);
     if(bk.module==2){
         if(bh.scene!=cur_scene()){if(ui.ask)ask_end(0);bk_exit();say("SCENE CHANGED",0);}
         else if(!bh.held && bh.heard && (int32_t)(plat_ms()-bh.until)>=0)bh_off();
