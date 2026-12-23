@@ -70,6 +70,22 @@ den Trommeln um bis zu 20 dB in einem Frequenzband. Deshalb die alte Firmware zw
 
 `run-ram` eignet sich für kleine Hardware-Versuche. MYCEL selbst läuft so nicht, es wird aus dem Flash ausgeführt.
 
+## Das Tutorial von GPT und Gemini spielen lassen
+
+`tools/tutor_play.py` zeigt GPT oder Gemini nur, was ein Kind sieht: das Bedienfeld mit seinen Lichtern und das Display, in zwei
+Augenblicken, damit Blinken zu sehen ist. Das Modell sagt, was es drücken möchte, und das Werkzeug drückt es. Es bekommt
+keine Anleitung und keinen Code. Wo es hängen bleibt, sind die Bilder vermutlich nicht deutlich genug.
+
+```
+FM1B_MIRROR=1 ./build.sh --mycel --card --host --no-ble
+tools/tutor_play.py AUSGABE --player codex --model gpt-6.3-astra --host app/build/host/mycel-card-usb_host   # im Simulator
+tools/tutor_play.py AUSGABE --player gemini --model gemini-4-neon-xhigh                                     # auf dem FM-1
+```
+
+Den FM-1 vorher aus- und einschalten; er braucht eine Testversion mit `--dev`. SAVE wird dort nie gedrückt: Wer bis SAVE kommt,
+hat es geschafft. In `AUSGABE` liegen alle Bilder und `log.jsonl` mit dem, was das Modell verstanden hat und was unklar war.
+Python braucht dafür zusätzlich Pillow.
+
 ## Modelle
 
 | Aufgabe | Modell |
