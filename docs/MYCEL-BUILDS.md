@@ -7,3 +7,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 |---|---|---|---|---|---|
 | 0.1 | FM-1_1690000100 | C48443E7 | e5ccfef44ffd5860de8fbbe549d19a550241c433 | m-card | Teststand · erster Build als MYCEL · Gerätetest offen |
 | 0.1 | FM-1_1090000100 | C48443E7 | e5ccfef44ffd5860de8fbbe549d19a550241c433 | Standard | Teststand · Gerätetest offen |
+| 0.2 | FM-1_1690000200 | 184E9ACE | 9f350434f82c9ff73694d6f7571dc556d7ea8ccf | m-card | Teststand · Bilder, Farben, führendes Licht, Tutorial · Gerätetest offen |
+| 0.2 | FM-1_1090000200 | 184E9ACE | 9f350434f82c9ff73694d6f7571dc556d7ea8ccf | Standard | Teststand · Gerätetest offen |
