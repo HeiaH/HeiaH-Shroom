@@ -35,3 +35,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.3.2 | FM-1_1090000302 | 782A8EE0 | 245c521b55154af96a5ad3eb3ff7ef209748f0b9 | Standard | Teststand · Gerätetest offen |
 | 0.4.0 | FM-1_1690000400 | A1BB3EC4 | 32d92088b5ba082cebdebf12fd2ec36afb77577b | m-card | Teststand · FX mit acht Effekten, Schritt im Start-Tutorial · Gerätetest offen |
 | 0.4.0 | FM-1_1090000400 | A1BB3EC4 | 32d92088b5ba082cebdebf12fd2ec36afb77577b | Standard | Teststand · Gerätetest offen |
+| 0.5.0 | FM-1_1690000500 | 0BA68BE7 | f00e9b9a72db94b42d52b0cdc0a00c835206463d | m-card | Teststand · ARP dazu, FX und ARP im Start-Tutorial · Gerätetest offen |
+| 0.5.0 | FM-1_1090000500 | 0BA68BE7 | f00e9b9a72db94b42d52b0cdc0a00c835206463d | Standard | Teststand · Gerätetest offen |
