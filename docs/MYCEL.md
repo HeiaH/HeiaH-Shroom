@@ -195,6 +195,21 @@ Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am
   gemessen: Ausklang von unter 0,2 auf über 0,6 s, Form bis 5 dB lauter und dunkler, Raum mit hörbarem Nachhall.
   Es sind damit 16 Schritte.
 
+## Groove (Entwurf im Browser, noch kein Build)
+
+HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/baukasten_groove_view.c`.
+
+- K1 Rhythmus (acht, jeder mit eigenem Bild), K2 wenige bis viele Schläge, K3 Swing für alle Spuren, K4 Fill nie, jeden
+  vierten, jeden zweiten oder jeden Takt. Fill-Schläge sind orange wie K4.
+- Drehen probiert nur aus: Der Sequenzer borgt sich die Schritte (`rh_plan_t`), das Projekt bleibt gleich. SEL behält,
+  HOME verwirft, HOME und REC nimmt zurück. Steht die Musik, klingt bei jeder Drehung ein Takt.
+- Die Tasten spielen in Groove die Trommeln. Mit HOME geht es zum Instrument von vorher zurück.
+- Ein selbst gebauter Beat steht als Hand vorn in der Reihe und wird nicht überschrieben: Der neue kommt in ein freies
+  Pattern. Ist keins frei, wird gefragt.
+- Kein neues Feld im Projekt: Welcher Rhythmus läuft, wird aus den Schritten gelesen (`bg_read`).
+- Tests: `tests/baukasten/groove.xy`, `groove_own.xy`. Seite: `./build.sh --mycel --web && python3 tools/groove_page.py`.
+- Offen: Flash und RAM messen, eigenes kurzes Kapitel im Tutorial, Test mit jemandem, der MYCEL nicht kennt.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

@@ -36,7 +36,7 @@ static int bk_in_use(void)
 enum { MS_NO, MS_YES, MS_WAY, MS_BOX, MS_HAND, MS_SLEEP, MS_REC, MS_UNDO, MS_REDO, MS_TRASH, MS_COPY, MS_SOUND,
        MS_KNOB, MS_EMPTY, MS_CARD };
 static const struct { const char *text; uint8_t sign, button; } bk_msgs[]={
-    {"STOP REC",MS_WAY,B_REC},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
+    {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
     {"CARD NEEDED",MS_CARD,NB},{"NOT SAVED",MS_NO,NB},{"STOP /",MS_WAY,B_PLAY},{"CHECK",MS_WAY,B_REC},{"OPEN GRID",MS_WAY,B_SEQ},
     {"USE GRID",MS_WAY,B_SEQ},{"PREVIEW",MS_WAY,B_SEL},{"RETURN KEYS",MS_WAY,B_HOME},{"RELEASE",MS_HAND,NB},
     {"HOLD W1",MS_HAND,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SLEEPS",MS_SLEEP,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
@@ -62,7 +62,7 @@ static int bk_msg(int *button)                             /* its sign */
 /* Nothing touched for a while, and nothing sounds: the light offers one thing to go on with. */
 static int bk_offer(void)
 {
-    if(playing()||ui.btn||ui.keys||bk.menu||ui.ask||bk.module||bk.loan||bk_map()||bk_saying())return NB;
+    if(playing()||ui.btn||ui.keys||bk.menu||ui.ask||bk.module>1||bg_pending()||bk.loan||bk_map()||bk_saying())return NB;
     if(plat_ms()-ui.act_t<6000||bk.page==BK_START||bk.page==BK_PROJECT)return NB;
     return home_filled((1u<<NKEYS)-1)?B_PLAY:B_REC;
 }
@@ -74,6 +74,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
     if(mode==BK_HOME){
         if(b>=0 && b<NTRK)return b==sel_trk()?3:(filled>>k&1u)?2:1;
         if(b>=8)return b==9&&!quick_clip.kind?0:1;
+        if(!w)return bk.module==1?3:(filled>>BLACK_K[0]&1u)?2:1;
         if(w!=1)return 0;                                /* (the others aren't built yet) */
         return bk.module==2?3:bk_in_use()?2:1;
     }
@@ -112,7 +113,7 @@ static void bk_lights(uint8_t *level)
     if(seq.rec && (!seq.rec_wait||pulse))bright|=1u<<B_REC;
     /* (stopped, PLAY only glows: what blinks on this panel is always what to press next) */
     if(bk_map())bright|=HOME_BIT;
-    else if(ui.ask||bk.menu||(bk.module==2&&bh_pending()))bright|=1u<<B_SEL;
+    else if(ui.ask||bk.menu||bk_pending())bright|=1u<<B_SEL;
     else if(!bk.module){
         if(bk.page==BK_SOUND)bright|=1u<<B_EDIT;
         if(bk.page==BK_MIX)bright|=1u<<B_GLO;
@@ -140,6 +141,11 @@ static void bk_keys(const uint8_t *level)
     static const uint16_t led[]={BK_BG,RGB(90,103,117),BK_MID,BK_INK};
     cv_rect(0,144,240,36,BK_WELL);
     int mode=bk_mode();
+    if(bg_pending()&&mode==BK_PLAY&&!ui.ask){              /* a groove tried out: keep it, or not */
+        sg_button(52,162,B_SEL,BK_INK);sg_tick(86,161,8,BK_GREEN);
+        sg_button(150,162,B_HOME,BK_INK);sg_cross(184,161,6,BK_RED);
+        return;
+    }
     switch(mode){                                          /* what the keys do now */
     case BK_PLAY:tu_hand(21,151);break;
     case BK_STEPS:for(int i=0;i<4;i++)cv_round(8+7*i,155,6,14,2,i%2?BK_EDGE:TU_PINK);break;
@@ -207,14 +213,16 @@ static void bk_tiles(void)
     static const char *const label[][4]={
         {"","","",""},{"Tempo","Length","Swing","Level"},{"Pattern","Length","Speed","Swing"},
         {"Filter","Release","Shape","Space"},{"Pan","Space","Echo","Level"},{"","","",""},
-        {"Key","Phrase","Notes","Bass"},{"Force","Length","Chance","Pitch"}
+        {"Key","Phrase","Notes","Bass"},{"Force","Length","Chance","Pitch"},
+        {"Rhythm","More","Swing","Fill"}
     };
     static const uint8_t sign[][4]={
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_TEMPO,SG_LENGTH,SG_SWING,SG_LEVEL},
         {SG_PATTERN,SG_LENGTH,SG_DIVIDE,SG_SWING},{SG_FILTER,SG_TAIL,SG_WAVE,SG_SPACE},{SG_PAN,SG_SPACE,SG_ECHO,SG_LEVEL},
-        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_BASS},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH}
+        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_BASS},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH},
+        {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE}
     };
-    int t=sel_trk(),row=bk.module==2?6:bk.module?5:ui.held?7:bk.page;
+    int t=sel_trk(),row=bk.module==2?6:bk.module?8:ui.held?7:bk.page;
     if(bk.menu||ui.ask||bk_map())row=BK_PROJECT;           /* (the knobs do nothing there) */
     const uint8_t *p=proj.trk[t].par;
     tpat_t *tp=tpat(t);
@@ -252,12 +260,20 @@ static void bk_tiles(void)
             if(i==2){v=bh.edit.color;max=5;value=bh_colors[v];}
             if(i==3){v=bh.bass;max=2;value=v?"T2":"Off";}
         }else if(row==7)v=bk_step_value(i,&max,a);
+        else if(row==8){
+            const bg_set_t *s=&bg.set;
+            if(!i)value=s->rhythm<0?"Mine":bg_styles[s->rhythm].name;
+            if(i==1)v=s->rhythm<0?0:s->more+1;
+            if(i==2)v=s->swing;
+            if(i==3)value=bg_often[s->fill];
+        }
         if(!a[0]&&value==a)num_i(v,a);
         arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH&&row!=7?clampi((v+3)/4,1,64):v;
         cv_rect(x,181,58,59,BK_WELL);
         cv_round(x+4,183,50,3,1,c);                        /* its knob's colour, dots for the colour-blind */
         for(int j=0;j<=i;j++)cv_rect(cx-1-4*i+8*j,188,3,3,c);
-        sg_draw(id,cx,205,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
+        if(id==SG_GROOVE)bg_sign(i,cx,205,c);
+        else sg_draw(id,cx,205,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
         if(bk_showing(i)||ui.held)bk_fit(cx,222,value,54,BK_INK);
         else text_center_xs(cx,223,name,BK_EDGE);
     }
@@ -297,8 +313,9 @@ static void bk_map_view(void)
     /* the keyboard itself, its signs on the keys */
     for(int i=0;i<11;i++){
         int x=10+20*i+(i>9?1:0);
-        cv_round(x-5,30,19,83,4,i==1?bk.module==2?BK_INK:BK_MID:BK_WELL);
-        if(i==1)start_icon(3,x-2,95,BK_BG,1);
+        cv_round(x-5,30,19,83,4,i<2?bk.module==i+1?BK_INK:BK_MID:BK_WELL);
+        if(!i)bg_icon(x+4,101,BK_BG);
+        else if(i==1)start_icon(3,x-2,95,BK_BG,1);
         else if(i<5)sg_sleep(x+4,107,6);
     }
     for(int i=0;i<NTRK;i++){
@@ -378,7 +395,8 @@ static void bk_yes_no(void)
 static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choose */
 {
     if(bk.menu==BK_MODULES){
-        start_icon(3,x-13,y-13,(bk.hidden&2)?BK_EDGE:c,2);
+        if(i)start_icon(3,x-13,y-13,(bk.hidden&2)?BK_EDGE:c,2);
+        else bg_icon(x,y,(bk.hidden&1)?BK_EDGE:c);
     }else if(bk.menu==BK_SLOT){
         sg_box(x,y+20,16,c);
         tu_shroom(x,y+(i?12:-4),9,TU_PINK,TU_CREAM);
@@ -426,7 +444,8 @@ static void bk_menu_view(void)
         return;
     }
     if(bk.menu==BK_ADD){
-        start_icon(3,88,40,BK_INK,4);
+        if(bk.pending==1)bg_icon(112,62,BK_INK);
+        else start_icon(3,88,40,BK_INK,4);
         cv_rect(160,62,20,5,BK_GREEN);cv_rect(168,54,5,20,BK_GREEN);
         bk_yes_no();
         return;
@@ -485,6 +504,7 @@ static void bk_page_sign(void)                             /* the button this pa
     if(bk.module||bk_map())b=B_HOME;
     sg_button(58,13,b,BK_MID);
     if(bk.module==2&&!bk_map())start_icon(3,82,7,BK_INK,1);
+    if(bk.module==1&&!bk_map())bg_icon(90,13,BK_INK);
 }
 static void bk_main(void)
 {
@@ -506,6 +526,7 @@ static void bk_main(void)
     else if(ui.ask||(bk.menu&&!saying))bk_menu_view();
     else if(saying)bk_say_view();
     else if(bk.module==2)bk_chords();
+    else if(bk.module==1)bg_view();
     else if(!bk.page){                                     /* a knob's colour each, or go on as it was */
         if(bk.focus<4)start_icon(bk.focus,94,40,cap_ink[bk.focus],4);
         else{tu_shroom(120,76,24,TU_PINK,TU_CREAM);sg_button(120,96,B_SEL,BK_INK);}
@@ -589,6 +610,13 @@ static void bk_draw(void)
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
     if(!bk.module && bk.page==BK_OVERVIEW)
         for(int i=0;i<NTRK;i++)sig=hash_u(sig,eng_step[i]);
+    if(bk.module==1){
+        int at;
+        sig=hash_u(sig,(unsigned)bg_bar_shown(&at)<<5);
+        sig=hash_u(sig,(unsigned)(at+1)|(unsigned)(uint8_t)bg.set.rhythm<<8|(unsigned)bg.set.more<<16|(unsigned)bg.set.fill<<20|(unsigned)bg_pending()<<24);
+        tiles=hash_u(tiles,hash_pair((uint32_t)bg.set.swing,(uint32_t)(uint8_t)bg.set.rhythm|(uint32_t)bg.set.more<<8|(uint32_t)bg.set.fill<<12));
+        if(!bg.learnt)tiles=hash_u(tiles,plat_ms()/200u);
+    }
     if(!bk.module && bk.page==BK_GRID) sig=hash_u(sig,eng_step[sel_trk()]);
     /* Keyboard and knobs use different strips. Avoid a full LCD transfer
      * on every sequencer tick, especially on PLAY over a held chord. */

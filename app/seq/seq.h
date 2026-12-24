@@ -276,6 +276,7 @@ typedef struct {
     const rh_plan_t *volatile rh_next, *volatile rh_play;
     volatile uint8_t rh_copy;         /* printed tracks still waiting for the next bar */
     uint8_t rh_offset[NTRK], rh_lead, rh_mask, rh_wait;
+    volatile uint8_t rh_lean;         /* a swing tried out on all tracks, + 1 (0: each pattern's own amount) */
     patterns_t *P;                    /* the project's patterns, lanes, scenes, song */
     uint8_t (*par)[NTP_ALL];          /* each track's parameters (NALLTRK of them): TP_PLAYER.., TP_BRAIN, mutes */
     volatile uint8_t playing;

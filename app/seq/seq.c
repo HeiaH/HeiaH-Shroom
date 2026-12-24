@@ -430,9 +430,9 @@ static int step_six(const tpat_t *p, int step)
 }
 
 /* ------------------------------------------------------------- grooves --- */
-static int groove_amount(const tpat_t *tp)
+static int groove_amount(const seq_t *s, const tpat_t *tp)
 {
-    int a = tp->groove;
+    int a = s->rh_lean ? s->rh_lean - 1 : tp->groove;
     return a < -99 ? -99 : a > 99 ? 99 : a;
 }
 
@@ -455,7 +455,7 @@ static int32_t step_off(seq_t *s, int t, int p, uint32_t L)
     if (ts_halves(tp) == 1)
         off /= 2;                     /* a half-sixteenth step: a full nudge would swallow it */
     six = step_six(tp, p);
-    amt = groove_amount(tp);
+    amt = groove_amount(s, tp);
     if (six < 0 || !amt)
         return off;
     tk = GROOVE_T[g][six];
@@ -468,7 +468,7 @@ static int32_t step_off(seq_t *s, int t, int p, uint32_t L)
 static int groove_vel(seq_t *s, int t, int p, int vel)
 {
     const tpat_t *tp = tpat(s, t);
-    int six = step_six(tp, p), amt = groove_amount(tp), g = s->groove_type < NGROOVE ? s->groove_type : 0, v;
+    int six = step_six(tp, p), amt = groove_amount(s, tp), g = s->groove_type < NGROOVE ? s->groove_type : 0, v;
     if (six >= 0 && amt) {
         v = GROOVE_V[g][six];
         if (GROOVE_RND_V >> g & 1u)
