@@ -188,8 +188,7 @@ static void bg_write(int p,int to)                         /* p: where the own b
     tpat_t *d=&pats.pat[0][to];
     const int n=16*bg_bars[bg.set.fill];
     if(to!=p){
-        const tpat_t clean=*src;
-        *d=clean;
+        *d=*src;                                           /* (by way of a local: a memmove, which the firmware lacks) */
         memset(d->pg,0,sizeof d->pg);
     }
     d->lstart=d->lend=0;
