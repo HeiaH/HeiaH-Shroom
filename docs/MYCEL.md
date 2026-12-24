@@ -195,6 +195,14 @@ Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am
   gemessen: Ausklang von unter 0,2 auf über 0,6 s, Form bis 5 dB lauter und dunkler, Raum mit hörbarem Nachhall.
   Es sind damit 16 Schritte.
 
+## 0.2.8
+
+- K1 bis K4 beschleunigen (`bk_speed`): bis etwa 14 Klicks je Sekunde ein Schritt je Klick, darüber gleitend bis 13.
+  16 schnelle Klicks gehen einmal durch den ganzen Weg. Das Tempo des Drehens wird über zwei Klicks gemittelt, der erste
+  Klick in die andere Richtung ist immer ein einzelner Schritt. Gilt für alles, was ein Wert ist (Klang, Mixer, Tempo,
+  Swing, Länge, Stärke, Chance). Listen (Muster, Teiler, Tonart, Akkordfolge) und die Tonhöhe eines Schritts bleiben bei
+  einem Schritt je Klick (`bk_span`).
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

@@ -529,6 +529,9 @@ int app_expect(const char *what, int *got)
         char name[32]={0};int max;
         *got=bk_step_value(what[6]-'1',&max,name);return 1;
     }
+    if(!strncmp(what,"bkval",5) && what[5]>='1' && what[5]<='4' && !what[6]){    /* K1..K4 on the sound and mixer page */
+        *got=proj.trk[sel_trk()].par[bk_param(what[5]-'1')];return 1;
+    }
     BK_EXPECT(tutor,tu.on)
     BK_EXPECT(tustep,tu.on ? tu.step+1 : 0)
     BK_EXPECT(tuhint,tu.h.kind)

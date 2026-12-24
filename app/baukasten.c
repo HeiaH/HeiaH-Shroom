@@ -76,6 +76,7 @@ static void bk_hear(int k,int t,const uint8_t *note,int n)
 }
 static int tu_key_route(int k);
 static int tu_teaching(void);
+static int bk_step_value(int i,int *max,char *name);
 static void bk_predict(void)
 {
     int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait;
@@ -442,11 +443,47 @@ static int bk_param(int k)
         return TP_RES;
     return synth[k];
 }
+/* K1..K4: turned slowly a click is one step, the faster the bigger, so a quick flick crosses the whole range. The speed is
+ * taken over two clicks: one that comes a little early is no jump, nor is the first one the other way. */
+static int bk_speed(int k,int e)
+{
+    static struct { uint32_t at; uint16_t gap; int8_t k,way; } was;
+    const uint32_t now=plat_ms();
+    const int n=e<0?-e:e,way=e<0?-1:1;
+    int gap=200;
+    if(was.k==k&&was.way==way&&now-was.at<200u)gap=(int)(now-was.at)/(n?n:1);
+    const int mean=(gap+(gap<200?was.gap:200))/2;
+    was.at=now;was.gap=(uint16_t)gap;was.k=(int8_t)k;was.way=(int8_t)way;
+    if(ACCEL_OFF)return 1;
+    return mean>=70?1:mean>=50?2:mean>=36?4:mean>=24?7:mean>=14?10:13;
+}
+/* what the knob turns now, how many values it has (a list to choose from: 1, never skipped) */
+static int bk_span(int k)
+{
+    const int t=sel_trk();
+    if(bk.module||bk.page==BK_START||bk.page==BK_PROJECT)return 1;
+    if(bk.page==BK_GRID&&ui.held)return k==3?1:k==1?60:127;
+    if(bk.page==BK_OVERVIEW&&k<3)return k==1?60:k?99:200;
+    if(bk.page==BK_GRID)return k==1?60:k==3?99:1;
+    return tp_info_par(bk.page==BK_OVERVIEW?TP_LEVEL:bk_param(k),proj.trk[t].par)->hi;
+}
 static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
-    if(tu_teaching() && !reset && !bk.module)      /* (a child turns a little: let it be heard) */
-        delta*=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
+    if(!reset){
+        const int most=bk_span(k)/9,speed=bk_speed(k,delta);
+        int by=clampi(speed,1,most>1?most:1);
+        if(tu_teaching() && !bk.module){           /* (a child turns a little: let it be heard) */
+            const int base=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
+            if(by<base)by=base;
+        }
+        delta*=by;
+        if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
+            int max;char name[32]={0};
+            const int v=bk_step_value(2,&max,name);
+            delta=v>=100?(delta>0?1:-1):v+delta>99&&by>1?99-v:delta;   /* (a flick ends at 99) */
+        }
+    }
     bk.turned=k+1;bk.turned_at=plat_ms();
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
