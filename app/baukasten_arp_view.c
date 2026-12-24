@@ -20,8 +20,8 @@ static void ar_row(int kind,int y)                         /* all there are; the
     const int own=ar_kind(ar.was)==AR_OWN,n=AR_N+own,w=240/n;
     for(int i=0;i<n;i++){
         const int id=own?(i?i-1:AR_OWN):i,x=w*i+w/2,on=id==kind;
-        if(on)round_box(x-15,y-11,31,23,6,TU_PINK);
-        ar_glyph(id,x,y,1,on?BK_BG:BK_MID);
+        if(on)round_box(x-15,y-9,31,19,2,TU_PINK);
+        ar_glyph(id,x,y,1,on?BK_BLACK:BK_MID);
     }
 }
 static int ar_step(int kind,int j,int total)               /* where the j-th note stands, 0 the lowest */
@@ -37,7 +37,7 @@ static int ar_step(int kind,int j,int total)               /* where the j-th not
 static void ar_wave(int x,int y,int w,int h,uint16_t c)
 {
     const int kind=ar_kind(ar.v),W=w-12;
-    round_box(x,y,w,h,8,BK_WELL);
+    round_box(x,y,w,h,2,BK_WELL);
     if(kind==AR_STRUM){                                    /* four strings, struck one after the other */
         const int gap=1+ar.v[AV_SPEED]*W/63/18,way=ar.v[AV_PAT];
         for(int b=0;b<2;b++)for(int i=0;i<4;i++){
@@ -105,7 +105,7 @@ static uint32_t ar_sig(void)
 static void ar_view(void)
 {
     const int kind=ar_kind(ar.v);
-    ar_row(kind,39);
+    ar_row(kind,42);
     if(!kind){                                             /* plain keys: turn the blue one */
         sg_track(ar.trk,60,96,BK_MID);
         sg_knob(130,96,24,cap_ink[0],(int)(plat_ms()/200u%16u),16);

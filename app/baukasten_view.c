@@ -8,6 +8,14 @@ static const char *const bk_controls[][4]={
     {"Pan","Space","Send 1","Level"},{"","","",""},
     {"Key","Phrase","Color","Scale"},{"Force","Length","Chance","Pitch"}
 };
+static void bk_fit_xs(int x,int y,const char *s,int width,uint16_t c)
+{
+    char a[16];int n=0;
+    while(n<15 && s[n]){a[n]=s[n];n++;}
+    a[n]=0;
+    while(n && text_w(&FONT_XS,a)>width)a[--n]=0;
+    text_center_xs(x,y,a,c);
+}
 static void bk_num(int x,int y,int n,uint16_t c)
 {
     char a[14];num_i(n,a);text_center_xs(x,y,a,c);
@@ -138,57 +146,155 @@ static void bk_lights(uint8_t *level)
     loom_lights(bright,masks[3],0,masks[1]|masks[2],proj.lights!=0,seqlevel,guide);
     plat_lights_mid(seqlevel==2?1u<<B_SEQ:0,masks[2]);
 }
-/* Every view has a paper of its own, so that one sees at once that it is another one. Cold colours: the keys play. Warm ones:
- * the keys do something else now (HOME twice: the map, SEQ twice: steps, GLO twice: mutes, SAVE: places, Harmony: chords). */
-static void bk_colour(void)
+/* The keys play, and are small under the page. Or they do something else now: then they are the picture, with their signs. */
+static void bk_stage(void)
 {
-    static const uint16_t warm[][2]={                      /* paper, bars: -, steps, mutes, places, chords, HOME's map */
-        {0,0},{RGB(92,42,0),RGB(150,74,6)},{RGB(96,14,20),RGB(158,32,38)},{RGB(74,56,0),RGB(124,96,8)},
-        {RGB(74,56,0),RGB(124,96,8)},{RGB(88,10,64),RGB(146,26,108)}},
-        cold[][2]={                                        /* start, overview, grid, sound, mixer, project */
-        {RGB(8,13,19),RGB(22,29,39)},{RGB(8,30,70),RGB(20,58,122)},{RGB(4,50,30),RGB(10,88,54)},
-        {RGB(24,28,84),RGB(48,56,142)},{RGB(8,46,44),RGB(20,84,80)},{RGB(48,46,44),RGB(84,80,76)}},
-        module[][2]={                                      /* Groove, Harmony, ARP, FX */
-        {RGB(34,58,4),RGB(62,102,12)},{RGB(50,16,86),RGB(88,34,144)},{RGB(0,70,96),RGB(6,114,152)},{RGB(32,48,68),RGB(62,92,126)}};
-    const int mode=bk_map()?BK_HOME:!bk.loan||ui.ask||bk.menu?BK_PLAY:bk.module?bk.module==2?BK_DEGREES:BK_PLAY:   /* (a tap on HOME: no other view yet) */
-                   bk.page==BK_GRID?BK_STEPS:bk.page==BK_MIX?BK_MUTES:bk.page==BK_PROJECT?BK_PLACES:BK_PLAY;
-    const uint16_t *c=mode!=BK_PLAY?warm[mode]:!bk.module?cold[bk.page]:module[bk.module==1?0:bk.module==2?1:bk.module==8?2:3];
-    bk_paper=c[0];bk_strip=c[1];
+    const int loan=bk.loan&&!ui.ask&&!bk.menu;             /* (a tap on HOME: not yet) */
+    bk_second=bk_map()||(loan&&(bk.module?bk.module==2:bk.page==BK_GRID||bk.page==BK_MIX||bk.page==BK_PROJECT));
 }
+static int bk_wide(void) {return bk_second||ui.ask||bk.menu;}   /* (no room for the small keyboard) */
+static int bk_showing(int i) {return bk.turned==i+1&&plat_ms()-bk.turned_at<1200;}
 /* B1..B11's middles, at a white key's width w from x (their left one's edge) */
 static int bk_black(int i,int x,int w) {return x+w*(BLACK_K[i]-i);}
-static void bk_keys(const uint8_t *level)
+/* a white key, big: down from y; dead ones are thin paper */
+static void ls_key(int x,int y,int w,int bottom,uint16_t c)
 {
-    const uint16_t led[]={BK_BG,RGB(90,103,117),BK_MID,BK_INK};
-    cv_rect(0,144,240,36,bk_strip);
-    int mode=bk_mode();
-    if(bk.module!=2&&bk_pending()&&mode==BK_PLAY&&!ui.ask){   /* a groove, an effect tried out: keep it, or not */
-        sg_button(52,162,B_SEL,BK_INK);sg_tick(86,161,8,BK_GREEN);
-        sg_button(150,162,B_HOME,BK_INK);sg_cross(184,161,6,BK_RED);
-        return;
-    }
-    switch(mode){                                          /* what the keys do now */
-    case BK_PLAY:tu_hand(21,151);break;
-    case BK_STEPS:for(int i=0;i<4;i++)cv_round(8+7*i,155,6,14,2,i%2?BK_EDGE:TU_PINK);break;
-    case BK_MUTES:sg_speaker(21,162,3,BK_INK);cv_linef(9,151,33,173,BK_RED,3.0f);break;
-    case BK_PLACES:sg_box(21,171,11,BK_INK);tu_shroom(21,167,7,TU_PINK,TU_CREAM);break;
-    case BK_DEGREES:start_icon(3,15,156,BK_INK,1);break;
-    default:sg_button(21,162,B_HOME,BK_INK);
-    }
-    for(int i=0;i<16;i++){
-        uint16_t c=led[level[WHITE_K[i]]];
-        if(mode==BK_DEGREES){                              /* eight chords to pick up, eight places to put them */
-            int d=i<8?i+1:(int)bh_at(i-8);
-            c=d?bk_degree[d]:BK_EDGE;
-        }
-        cv_rect(44+12*i,149,10,26,c);
-        if(mode==BK_DEGREES&&level[WHITE_K[i]]==3)cv_rect(44+12*i,170,10,5,BK_INK);
-    }
-    for(int i=0;i<11;i++){
-        int x=bk_black(i,39,12);
-        cv_rect(x,148,9,17,BK_BG);cv_rect(x+1,148,7,16,led[level[BLACK_K[i]]]);
+    cv_rect(x,y,w,bottom-y,c);
+    cv_rect(x,bottom-6,w,1,c==LS_KEY?LS_LIP:LS_RAIL);
+    for(int j=y+3;j<bottom-8;j+=5)cv_rect(x,j,1,3,LS_HOLE);
+    cv_round(x+w/2-3,bottom-12,7,4,1,LS_HOLE);
+    tu_oval(x,bottom-1,2,2,0,LS_CASE);
+}
+/* a black key with a sign on it: a tab that ends in a point, h high down to it, its middle at x */
+static void ls_tab(int x,int y,int h,uint16_t c)
+{
+    for(int k=0;k<2;k++){                                  /* (first its edge, a pixel wider) */
+        const uint16_t p=k?c:LS_LIP;
+        const int w=k?17:19;
+        cv_rect(x-w/2,y,w,h-9,p);
+        for(int i=0;i<=w/2;i++)cv_rect(x-w/2+i,y+h-9+i,w-2*i,1,p);
     }
 }
+/* HOME no, SEL yes, always on the same sides */
+static void bk_yes_no(int y)
+{
+    sg_button(44,y,B_HOME,LS_LINE);sg_cross(78,y,7,BK_NO);
+    sg_button(158,y,B_SEL,LS_LINE);sg_tick(194,y-1,9,BK_GREEN);
+}
+static void bk_keys(const uint8_t *level)
+{
+    const uint16_t led[2][4]={{LS_TAPE,LS_KEY,LS_LINE,BK_LIGHT},{LS_HOLE,LS_HOLE,LS_LINE,BK_LIGHT}};
+    if(bk_pending()&&!ui.held){                            /* something tried out: keep it, or not */
+        bk_yes_no(164);
+        return;
+    }
+    sg_role(ROLE_LEAD,14,163,15,BK_INK,BK_BG);             /* they play notes */
+    for(int i=0;i<16;i++){
+        const uint16_t c=led[0][level[WHITE_K[i]]];
+        const int x=29+13*i;
+        cv_round(x,150,12,28,1,c);
+        cv_rect(x+1,174,10,2,c==LS_TAPE?LS_RAIL:LS_LIP);
+    }
+    for(int i=0;i<11;i++){
+        const int x=bk_black(i,29,13),v=level[BLACK_K[i]];
+        cv_rect(x-5,150,10,17,LS_HOLE);cv_rect(x-4,150,8,16,led[1][v]);
+        if(v==1)cv_rect(x-2,153,4,2,LS_LIP);
+    }
+}
+/* the upper keys' middles where all of them have to fit: fanned out a little, same order, same groups */
+static const uint8_t bk_fan[11]={11,31,51,75,95,119,139,159,183,203,227};
+static void bk_steps_view(void)                            /* SEQ twice: sixteen keys are the sixteen steps */
+{
+    const int t=sel_trk(),kit=sel_drum(),top=kit?106:50;
+    const tpat_t *tp=sel_tpat();
+    int lo=127,hi=0;
+    for(int i=0;i<16;i++){
+        const step_t *s=ui_step(tp,step_shown(i));
+        for(int j=0;j<SN&&s->note[j];j++){if(s->note[j]<lo)lo=s->note[j];if(s->note[j]>hi)hi=s->note[j];}
+    }
+    for(int i=0;i<11&&kit;i++){
+        const int x=bk_fan[i],on=i==sel_dsound();
+        ls_tab(x,48,55,on?TU_PINK:LS_HOLE);
+        if(on)tu_shroom(x,69,7,LS_HOLE,LS_HOLE);
+        else cv_round(x-4,56,9,4,1,LS_LIP);
+        sg_kit(i,x,82,1,on?LS_HOLE:BK_LIGHT);
+    }
+    for(int i=0;i<16;i++){
+        const int sh=step_shown(i),x=15*i,now=playing()&&eng_step[t]==sh,held=ui.keys>>WHITE_K[i]&1u;
+        const step_t *s=ui_step(tp,sh);
+        if(sh>=tp_len(tp)){ls_key(x,top,15,178,LS_PANEL);continue;}
+        ls_key(x,top,15,178,now?BK_LIGHT:held?LS_BED:i/4&1?LS_RAIL:LS_KEY);
+        if(kit){
+            if(kit_has(s,sel_dsound()+1)){cv_round(x+2,111,11,28,2,TU_PINK);if(now)cv_round(x+2,111,11,28,2,LS_HOLE);cv_rect(x+4,120,7,10,now?TU_PINK:LS_HOLE);}
+            else{
+                cv_round(x+4,120,7,10,1,LS_HOLE);
+                if(!step_empty(s))cv_rect(x+5,113,5,3,now?LS_HOLE:BK_LIGHT);   /* (another sound has one here) */
+            }
+        }else{
+            if(!s->note[0])cv_round(x+4,122,7,8,1,LS_HOLE);
+            for(int j=0;j<SN&&s->note[j];j++){
+                const int y=hi>lo?138-50*(s->note[j]-lo)/(hi-lo):113;
+                cv_round(x+1,y,13,18,2,LS_HOLE);cv_round(x+2,y+1,11,16,2,TU_PINK);
+            }
+        }
+    }
+    for(int i=0;i<11&&!kit;i++)cv_rect(bk_black(i,0,15)-4,top,9,26,LS_HOLE);
+    for(int j=0;j<4;j++){                                  /* four by four */
+        cv_rect(60*j+3,161,54,2,LS_LINE);
+        cv_rect(60*j+3,158,2,5,LS_LINE);cv_rect(60*j+55,158,2,5,LS_LINE);
+    }
+}
+static void ls_long_keys(int y,int bottom,unsigned live)   /* the first eleven, as wide as the picture allows */
+{
+    for(int i=0;i<11;i++)ls_key(i*240/11,y,(i+1)*240/11-i*240/11,bottom,live>>i&1u?LS_KEY:LS_TAPE);
+}
+static int ls_wide_tab(int i) {return (BLACK_K[i]-i)*240/11;}
+static void bk_mutes_view(void)                            /* GLO twice: a key each, hollow and struck through is silent */
+{
+    ls_long_keys(32,178,0);
+    for(int i=0;i<NTRK;i++){
+        const int x=ls_wide_tab(i),on=i==sel_trk(),v=proj.trk[i].par[TP_LEVEL]*62/127;
+        if(seq.mute>>i&1u){
+            ls_tab(x,32,124,LS_CASE);
+            sg_role(sg_role_of(i),x,126,15,LS_LIP,LS_CASE);
+            cv_linef(x-6,46,x+6,102,BK_LIGHT,3.0f);
+            continue;
+        }
+        const uint16_t c=on?LS_HOLE:BK_LIGHT;
+        ls_tab(x,32,124,on?TU_PINK:LS_HOLE);
+        cv_round(x-2,42,5,62,2,on?TU_PINK_DIM:LS_KEY);
+        cv_round(x-2,104-v,5,v>2?v:2,2,c);
+        sg_role(sg_role_of(i),x,126,15,c,LS_HOLE);
+    }
+}
+static void bk_degrees_view(void)                          /* HOME twice in Harmony: eight chords, and eight places for them */
+{
+    const int pos=bk_slot(),top=68,tall=92;
+    for(int i=0;i<16;i++){
+        const int d=i<8?i+1:(int)bh_at(i-8),x=15*i,mark=i<8?(unsigned)(i+1)==(bh.held?bh.degree:bh_at(pos)):i-8==pos;
+        ls_key(x,34,15,178,i<8?LS_KEY:LS_TAPE);
+        if(i==8)cv_rect(118,32,3,146,LS_CASE);             /* left: to choose from; right: the song */
+        const int y=i<8?top:top+tall-28-(tall-28)*(d-1)/7,h=i<8?tall:28;   /* (in the song: the higher the chord, the higher up) */
+        if(mark){round_box(x,top-4,15,tall+8,3,BK_LIGHT);round_box(x+1,top-3,13,tall+6,2,LS_BED);}
+        if(d)round_box(x+2,y,11,h,2,bk_degree[d]);
+        else ls_hole(x+3,150,9,10,LS_LIP);
+        if(i>7&&bh.held){cv_rect(x+6,54,3,7,BK_LIGHT);for(int j=0;j<4;j++)cv_rect(x+4+j,61+j,7-2*j,1,BK_LIGHT);}   /* (where does it go?) */
+    }
+    for(int i=0;i<11;i++)cv_rect(bk_black(i,0,15)-4,34,9,16,LS_HOLE);
+}
+static void bk_places_view(void)                           /* SAVE: the first three white keys are the three boxes */
+{
+    for(int i=0;i<NPROJ;i++){
+        const int x=4+79*i,cx=x+37,on=i==bk.place,full=project_exists(i);
+        if(on)round_box(x-2,40,78,172,4,TU_PINK);
+        ls_tape(x,42,74,168,on?LS_BED:full?LS_RAIL:LS_PANEL);
+        ls_feed(x+4,47,68);ls_feed(x+4,203,68);
+        sg_box(cx,160,24,full||on?BK_LIGHT:LS_LIP);
+        if(full)tu_shroom(cx,152,i==proj_slot?19:14,i==proj_slot?TU_PINK:LS_QUIET,BK_LIGHT);
+        for(int j=0;j<=i;j++)cv_round(cx-6*i+12*j-3,180,7,9,1,full||on?BK_LIGHT:LS_LIP);
+    }
+}
+
 /* K1..K4 on a held step, what they turn (ui.c step_knob): a kit's velocity, chance and pitch are the shown sound's.
  * name: what to write instead of the number, left empty for the number */
 static int bk_step_value(int i,int *max,char *name)
@@ -207,7 +313,7 @@ static int bk_step_value(int i,int *max,char *name)
         hit_view(t,sh,&h);
         *max=100;
         if(h.cond>=COND_AB){cond_text(h.cond,name);return 100;}
-        return h.cond?h.cond:100;
+        return h.cond?(int)h.cond:100;
     }
     if(!sel_drum()){
         if(st->note[0])note_name(st->note[0],name);
@@ -228,7 +334,6 @@ static int bk_sound_sign(const char *s)
         if((s[0]&~32)==by[i].a&&(s[1]|32)==by[i].b)return by[i].sign;
     return SG_WAVE;
 }
-static int bk_showing(int i) {return bk.turned==i+1&&plat_ms()-bk.turned_at<1200;}
 static void bk_tiles(void)
 {
     static const char *const label[][4]={
@@ -244,21 +349,23 @@ static void bk_tiles(void)
         {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE},{SG_FX,SG_FX,SG_FX,SG_FX},{SG_ARP,SG_ARP,SG_ARP,SG_ARP}
     };
     int t=sel_trk(),row=bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module?8:ui.held?7:bk.page;
-    if(bk.menu||ui.ask||bk_map())row=BK_PROJECT;           /* (the knobs do nothing there) */
+    static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
+    if(ui.ask||bk.menu||bk_map()||row==BK_PROJECT)return;  /* (the knobs do nothing there) */
+    if(bk_second&&bk_pending()){bk_yes_no(210);return;}
     const uint8_t *p=proj.trk[t].par;
     tpat_t *tp=tpat(t);
     for(int i=0;i<4;i++){
         char a[32]={0};
-        int x=60*i+1,cx=x+29,v=0,max=127,id=sign[row][i],arg;
+        int x=2+60*i,cx=x+28,v=0,max=127,id=sign[row][i],arg;
         const char *name=label[row][i],*value=a;
         uint16_t c=cap_ink[i];
+        if(i&&((row==9&&!fx_kind(fx.v))||(row==10&&!ar_kind(ar.v))))continue;   /* (switched off: one knob is enough) */
+        round_box(x,184,56,54,4,LS_PANEL);
         if(row==BK_START){
-            round_box(x,181,58,59,8,BK_WELL);
-            sg_knob(cx,221,14,c,8,16);
-            start_icon(i,cx-6,188,c,1);
+            sg_knob(cx,220,13,c,8,16);
+            sg_role(roles[i],cx,196,17,c,BK_WELL);
             continue;
         }
-        if(id==SG_NONE){cv_rect(x,181,58,59,BK_BG);sg_knob(cx,210,8,BK_EDGE,8,16);continue;}
         if(row==BK_SOUND||row==BK_MIX){
             int param=bk_param(i);
             const tp_info_t *info=tp_info_par(param,p);
@@ -285,13 +392,13 @@ static void bk_tiles(void)
         }else if(row==7)v=bk_step_value(i,&max,a);
         else if(row==8){
             const bg_set_t *s=&bg.set;
-            if(!i)value=s->rhythm<0?"Mine":bg_styles[s->rhythm].name;
-            if(i==1)v=s->rhythm<0?0:s->more+1;
-            if(i==2)v=s->swing;
-            if(i==3)value=bg_often[s->fill];
+            if(!i){value=s->rhythm<0?"Mine":bg_styles[s->rhythm].name;v=s->rhythm+1;max=BG_N;}
+            if(i==1){v=s->rhythm<0?0:s->more+1;max=BG_MORE;}
+            if(i==2){v=s->swing;max=BG_SWING;}
+            if(i==3){value=bg_often[s->fill];v=s->fill;max=3;}
         }else if(row==9){
             name=fx_word(i);
-            if(!i)value=fx_kinds[fx_kind(fx.v)].name;
+            if(!i){value=fx_kinds[fx_kind(fx.v)].name;v=fx_kind(fx.v);max=FX_N;}
             else v=fx_number(i);
         }else if(row==10){
             name=ar_word(i);
@@ -300,163 +407,173 @@ static void bk_tiles(void)
         }
         if(!a[0]&&value==a)num_i(v,a);
         arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH&&row!=7?clampi((v+3)/4,1,64):v;
-        cv_rect(x,181,58,59,BK_WELL);
-        cv_round(x+4,183,50,3,1,c);                        /* its knob's colour, dots for the colour-blind */
-        for(int j=0;j<=i;j++)cv_rect(cx-1-4*i+8*j,188,3,3,c);
-        if(id==SG_GROOVE)bg_sign(i,cx,205,c);
-        else if(id==SG_FX)fx_sign(i,cx,205,c);
-        else if(id==SG_ARP)ar_sign(i,cx,205,c);
-        else sg_draw(id,cx,205,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
-        if(bk_showing(i)||ui.held)bk_fit(cx,222,value,54,BK_INK);
-        else text_center_xs(cx,223,name,BK_EDGE);
-    }
-}
-static void bk_chords(void)
-{
-    int pos=bk_slot(),pending=bh_pending();
-    char a[32];
-    for(int i=0;i<8;i++){                                  /* eight places, each its chord's colour */
-        int x=3+i*30+(i>3),deg=bh_at(i),on=i==pos;
-        if(on)round_box(x-2,38,29,62,8,BK_INK);
-        round_box(x,40,25,58,6,deg?bk_degree[deg]:BK_WELL);
-        if(!deg)continue;
-        hm_block_t b=bh.edit;b.color=1;
-        uint8_t ch=hm_chord(b,i);
-        for(int j=0;j<3;j++)tu_shroom(x+12,(on&&playing()?62:65)+14*j,5,BK_BG,BK_BG);
-        s_cat(s_cat(a,NOTE_NAME[ch&15]),(ch>>4)==13?"o":ui_label(hm_suffix,ch>>4));
-        bk_fit(x+12,41,a,21,BK_BG);
-    }
-    if(bh.held){                                           /* this one, into one of the places */
-        round_box(20,106,28,30,6,bk_degree[bh.degree]);
-        sg_arrow(70,121,1,BK_INK);
-        for(int i=0;i<8;i++)cv_round(96+16*i,112,13,18,4,bh_at(i)?bk_degree[bh_at(i)]:BK_EDGE);
-    }else if(pending){                                     /* keep it, or not */
-        sg_button(52,121,B_SEL,BK_INK);sg_tick(84,120,8,BK_GREEN);
-        sg_button(152,121,B_HOME,BK_INK);sg_cross(184,120,6,BK_RED);
-    }else if(!bk.loan){                                    /* the keys can choose the chords */
-        sg_button(76,121,B_HOME,BK_INK);
-        cv_round(112,108,11,27,4,BK_EDGE);cv_round(125,108,11,27,4,BK_INK);cv_round(138,108,11,27,4,BK_EDGE);
-        start_icon(3,164,115,BK_MID,1);
-    }
-}
-/* The upper keys' eight tracks, on a page: 20 wide each, at their key's place */
-static int bk_col(int i) {return bk_black(i,5,21);}
-static void bk_map_view(void)
-{
-    /* the keyboard itself, its signs on the keys */
-    for(int i=0;i<11;i++){
-        int x=10+20*i+(i>9?1:0);
-        cv_round(x-5,30,19,83,4,i<2?bk.module==i+1?BK_INK:BK_MID:BK_WELL);
-        if(!i)bg_icon(x+4,101,BK_BG);
-        else if(i==1)start_icon(3,x-2,95,BK_BG,1);
-        else if(i<5)sg_sleep(x+4,107,6);
-    }
-    for(int i=0;i<NTRK;i++){
-        int cx=bk_black(i,4,20),on=i==sel_trk();
-        round_box(cx-9,28,19,59,5,BK_BG);
-        round_box(cx-8,28,17,57,4,on?TU_PINK:TU_CAP);
-        sg_track(i,cx,68,on?BK_BG:seq.mute>>i&1u?BK_EDGE:BK_INK);
-        if(on)tu_shroom(cx,50,6,BK_BG,BK_BG);
-    }
-    /* what else HOME does: a step back, forth; and in the grid copy, put down, twice as long */
-    if(undo.valid){
-        int redo=!!undo.redo;
-        sg_button(23,129,redo?B_PLAY:B_REC,BK_MID);sg_back(52,129,redo?-1:1,BK_INK);
-    }
-    if(bk.page==BK_GRID&&!bk.module){
-        for(int i=0;i<3;i++){
-            int x=bk_black(8+i,39,12)+4;
-            uint16_t c=i==1&&!quick_clip.kind?BK_EDGE:BK_INK;
-            cv_rect(x,138,1,6,c);
-            if(i==0){cv_rect(x-5,122,7,9,BK_MID);cv_rect(x-3,125,7,10,c);}
-            if(i==1){cv_rect(x-3,121,8,3,BK_MID);cv_rect(x-4,125,10,10,c);}
-            if(i==2){cv_rect(x-6,125,6,10,c);cv_rect(x+2,125,6,10,TU_PINK);}
+        const int part=max>0?clampi(v,0,max):0;
+        if(name[0]=='-')continue;                          /* (nothing to turn there) */
+        if(id==SG_GROOVE)bg_sign(i,cx,201,c);
+        else if(id==SG_FX)fx_sign(i,cx,201,c);
+        else if(id==SG_ARP)ar_sign(i,cx,201,c);
+        else sg_draw(id,cx,id==SG_TEMPO?206:201,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
+        if(id!=SG_TEMPO){                                  /* (hare or turtle fill it; the number is up in the header) */
+            if(bk_showing(i)||ui.held)bk_fit(cx,214,value,50,BK_LIGHT);
+            else bk_fit_xs(cx,215,name,50,LS_LINE);
         }
-    }else{
-        sg_button(196,129,B_FX,BK_MID);fx_glyph(FX_SWIRL,227,129,1,BK_INK);   /* (the modules with a button of their own) */
-        sg_button(124,129,B_ARP,BK_MID);ar_glyph(AR_UP,155,129,1,BK_INK);
-        sg_button(undo.valid?83:28,129,B_SEL,BK_EDGE);
-        if(!undo.valid)for(int i=0;i<3;i++)tu_oval(58+9*i,129,3,3,0,BK_EDGE);
+        cv_rect(x+9,233,39,2,LS_KEY);                   /* how far it is turned */
+        if(part)cv_rect(x+9,233,clampi(39*part/max,3,39),2,c);
     }
+}
+static void bk_chords(void)                                /* eight places on the tape; the higher the chord, the higher its hole */
+{
+    const int pos=bk_slot();
+    char a[32];
+    for(int i=0;i<8;i++){
+        const int x=5+29*i,deg=bh_at(i),on=i==pos;
+        if(on)round_box(x-2,32,31,114,3,TU_PINK);
+        round_box(x,34,27,110,2,on?LS_BED:i/4?LS_TAPE:LS_RAIL);
+        ls_feed(x+2,37,25);ls_feed(x+2,139,25);
+        if(!deg){ls_hole(x+9,84,9,10,LS_LIP);continue;}
+        hm_block_t b=bh.edit;b.color=1;
+        const uint8_t ch=hm_chord(b,i);
+        const int y=112-10*(deg-1);
+        round_box(x+2,y,23,24,2,bk_degree[deg]);
+        s_cat(s_cat(a,NOTE_NAME[ch&15]),(ch>>4)==13?"o":ui_label(hm_suffix,ch>>4));
+        bk_fit_xs(x+13,y+5,a,23,LS_HOLE);
+    }
+}
+static void ls_beat(int x,int y,uint16_t c)                /* Groove's sign on a key, 13 wide */
+{
+    for(int r=0;r<3;r++)for(int i=0;i<3;i++){
+        if((i+r)&1)cv_rect(x-5+5*i,y-5+5*r,1,1,c);
+        else cv_rect(x-6+5*i,y-6+5*r,3,3,c);
+    }
+}
+static void bk_map_view(void)                              /* HOME twice, or held: what each key opens */
+{
+    const int all=bk.page==BK_GRID&&!bk.module;            /* (in the grid the last upper keys do something as well) */
+    if(all)for(int i=0;i<16;i++)ls_key(15*i,76,15,236,i<2?LS_KEY:LS_TAPE);
+    else ls_long_keys(76,236,3);
+    for(int i=0;i<2;i++){
+        const int w=all?15:21,x=i*(all?15:22),on=bk.module==i+1;
+        if(on)cv_round(x+1,180,w-1,32,2,TU_PINK);
+        if(i&&all)for(int j=0;j<3;j++)cv_rect(x+2+4*j,199-6*j,3,7,on?LS_HOLE:BK_LIGHT);
+        else if(i)sg_role(SG_HARMONY,x+w/2+(all?0:1),196,15,on?LS_HOLE:BK_LIGHT,LS_KEY);
+        else if(all)ls_beat(x+w/2,196,on?LS_HOLE:BK_LIGHT);
+        else bg_icon(x+w/2+1,196,on?LS_HOLE:BK_LIGHT);
+    }
+    if(all)cv_rect(15,146,1,72,LS_HOLE);                   /* (two signs close together) */
+    for(int i=0;i<(all?11:NTRK);i++){
+        const int x=all?bk_fan[i]:ls_wide_tab(i),on=i<NTRK&&i==sel_trk();
+        const uint16_t c=on?LS_HOLE:i<NTRK&&(seq.mute>>i&1u||pat_none(i))?LS_LIP:BK_LIGHT;
+        ls_tab(x,76,70,on?TU_PINK:LS_HOLE);
+        if(on)tu_shroom(x,98,7,LS_HOLE,LS_HOLE);
+        else cv_round(x-4,84,9,4,1,LS_LIP);
+        if(i<NTRK){sg_role(sg_role_of(i),x,122,15,c,LS_HOLE);continue;}
+        const uint16_t k=i==9&&!quick_clip.kind?LS_LIP:BK_LIGHT;   /* copy, put down, twice as long */
+        if(i==8){cv_rect(x-6,114,9,11,LS_QUIET);cv_rect(x-3,118,9,12,LS_HOLE);cv_rect(x-2,119,8,11,k);}
+        if(i==9){cv_rect(x-3,113,8,4,LS_QUIET);cv_rect(x-5,118,11,12,k);}
+        if(i==10){cv_rect(x-7,116,6,13,k);cv_rect(x+1,116,6,13,TU_PINK);}
+    }
+    const int n=undo.valid?4:3,w=240/n;                    /* the buttons that do something with HOME */
+    int x=n>3?20:28;
+    const int wide=n>3?34:42;
+    if(undo.valid){                                        /* one step back, or forth */
+        const int redo=!!undo.redo;
+        sg_cap(x,52,redo?B_PLAY:B_REC,wide,25,LS_LINE);sg_back(x+wide/2+11,54,redo?-1:1,BK_INK);x+=w;
+    }
+    sg_cap(x,52,B_SEL,wide,25,LS_LINE);
+    for(int i=0;i<3;i++)cv_rect(x+wide/2+6+5*i,51,2,3,BK_INK);   /* (there is more) */
+    x+=w;
+    sg_cap(x,52,B_ARP,wide,25,LS_LINE);ar_glyph(AR_UP,x+wide/2+11,52,1,BK_INK);x+=w;
+    sg_cap(x,52,B_FX,wide,25,LS_LINE);fx_glyph(FX_SWIRL,x+wide/2+11,52,1,BK_INK);
 }
 enum { BK_LINES = 6 };                                       /* of the kit's eleven at once: big enough to tell apart */
 static void bk_grid_view(void)
 {
-    int t=sel_trk(),kit=sel_drum(),bars=bar_last()+1;
+    const int t=sel_trk(),kit=sel_drum();
     const tpat_t *tp=sel_tpat();
     if(pat_none(t)){                                       /* no page open: K1 opens one */
         sg_knob(88,84,26,cap_ink[0],(int)(plat_ms()/200u%16u),16);
         sg_draw(SG_PATTERN,160,84,1,8,cap_ink[0]);
         return;
     }
-    for(int i=0;i<bars&&i<16;i++)cv_round(5+9*i,31,7,7,2,i==ui.bar?BK_INK:BK_EDGE);   /* this bar of so many */
     if(bk_pair(t))for(int i=0;i<2;i++){                    /* the two that take turns, the one it is now */
-        const int x=164+22*i,on=(cur_pat(t)&1)==i;
-        cv_round(x,29,18,11,3,on?TU_PINK:BK_EDGE);
-        for(int j=0;j<=i;j++)cv_rect(x+(i?5:8)+6*j,33,3,3,on?BK_BG:BK_MID);
+        const int x=190+22*i,on=(cur_pat(t)&1)==i;
+        cv_round(x,33,18,12,2,on?TU_PINK:LS_KEY);
+        for(int j=0;j<=i;j++)cv_rect(x+(i?5:8)+6*j,37,3,3,on?LS_HOLE:LS_LINE);
     }
-    if(kit){                                               /* a line for each sound: its sign, its sixteen boxes */
+    for(int i=0,n=bar_last()+1;i<n&&i<8;i++){              /* this bar of so many */
+        const int on=i==(ui.bar&7);
+        if(on)cv_round(5+12*i,35,10,7,1,TU_PINK);else ls_hole(5+12*i,35,10,7,LS_QUIET);
+    }
+    if(kit)text_r(235,32,&FONT_XS,sel_dsound_name(),BK_INK);
+    if(bk_second){bk_steps_view();return;}
+    const int head=playing()?eng_step[t]:-1;
+    if(kit){                                               /* a line for each sound: its sign, its sixteen holes */
         const int me=sel_dsound(),first=clampi(me-2,0,NDRUM-BK_LINES);
-        if(!bk_pair(t))text_r(236,29,&FONT_XS,sel_dsound_name(),BK_INK);
-        for(int r=0;r<BK_LINES;r++){
-            const int d=first+r,y=44+16*r,mine=d==me;
-            if(mine)round_box(0,y-1,240,15,3,BK_EDGE);
-            sg_kit(d,9,y+6,1,mine?BK_INK:BK_MID);
-            for(int i=0;i<16;i++){
-                const int sh=step_shown(i),x=20+13*i+i/4*4,now=playing()&&eng_step[t]==sh,set=kit_has(ui_step(tp,sh),d+1);
-                if(sh>=tp_len(tp)){cv_rect(x+4,y+5,3,3,BK_EDGE);continue;}
-                cv_round(x,y,11,13,2,now?(set?TU_GREEN:BK_INK):set?(mine?TU_PINK:BK_MID):mine?(i%4?BK_WELL:BK_BG):i%4?BK_WELL:BK_DIM);
+        for(int i=0;i<4;i++)cv_round(22+54*i,48,52,97,2,i&1?LS_RAIL:LS_TAPE);
+        cv_rect(2,49+16*(me-first),234,15,LS_BED);
+        cv_round(2,49+16*(me-first),18,15,2,TU_PINK);
+        for(int r=0;r<BK_LINES;r++)sg_kit(first+r,11,56+16*r,1,first+r==me?LS_HOLE:BK_LIGHT);
+        for(int i=0;i<16;i++){
+            const int sh=step_shown(i),x=23+54*(i/4)+13*(i%4),now=head==sh;
+            const step_t *st=ui_step(tp,sh);
+            if(now)cv_round(x,48,11,97,1,BK_LIGHT);
+            for(int r=0;r<BK_LINES;r++){
+                const int d=first+r,y=51+16*r,mine=d==me;
+                if(sh>=tp_len(tp)){cv_rect(x+4,y+4,3,3,LS_LIP);continue;}
+                if(kit_has(st,d+1)){cv_round(x,y,11,11,1,mine?TU_PINK:now?LS_HOLE:BK_LIGHT);if(now&&mine)cv_frame(x,y,11,11,1,LS_HOLE,TU_PINK);}
+                else if(now)cv_rect(x+4,y+4,3,3,LS_HOLE);
+                else ls_hole(x,y,11,11,mine?TU_PINK_DIM:LS_LIP);
             }
         }
         for(int i=0;i<4;i++){                              /* more of them above, below */
-            if(first)cv_rect(9-i,38+i,2*i+1,1,BK_MID);
-            if(first<NDRUM-BK_LINES)cv_rect(9-i,142-i,2*i+1,1,BK_MID);
+            if(first)cv_rect(120-i,36+i,2*i+1,1,LS_LINE);
+            if(first<NDRUM-BK_LINES)cv_rect(134-i,40-i,2*i+1,1,LS_LINE);
         }
         return;
-    }else sg_track(t,226,37,BK_INK);
+    }
     int lo=127,hi=0;
     for(int i=0;i<16;i++){
         const step_t *s=ui_step(tp,step_shown(i));
         for(int j=0;j<SN&&s->note[j];j++){if(s->note[j]<lo)lo=s->note[j];if(s->note[j]>hi)hi=s->note[j];}
     }
-    const int top=53,tall=85;
+    for(int i=0;i<4;i++){
+        cv_round(3+59*i,48,57,97,2,i&1?LS_RAIL:LS_TAPE);
+        ls_feed(6+59*i,51,53);ls_feed(6+59*i,140,53);
+    }
     for(int i=0;i<16;i++){
-        int sh=step_shown(i),x=2+14*i+i/4*4,now=playing()&&eng_step[t]==sh,off=sh>=tp_len(tp);
+        const int sh=step_shown(i),x=5+59*(i/4)+14*(i%4),now=head==sh;
         const step_t *s=ui_step(tp,sh);
-        if(off){cv_rect(x+5,100,3,3,BK_EDGE);continue;}
-        round_box(x,top,13,tall,3,now?BK_MID:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
-        for(int j=0;j<SN&&s->note[j];j++)                  /* boxes too, the higher the note the higher up */
-            cv_round(x+1,hi>lo?top+tall-13-(tall-15)*(s->note[j]-lo)/(hi-lo):top+tall/2-5,11,11,2,TU_PINK);
+        if(now)cv_round(x-1,48,13,97,1,BK_LIGHT);
+        if(sh>=tp_len(tp)){cv_rect(x+4,95,3,3,LS_LIP);continue;}
+        if(!s->note[0]){if(now)cv_rect(x+4,95,3,3,LS_HOLE);else ls_hole(x+1,91,9,11,LS_LIP);}
+        for(int j=0;j<SN&&s->note[j];j++){                 /* the higher the note, the higher up its hole */
+            const int y=hi>lo?124-68*(s->note[j]-lo)/(hi-lo):90;
+            cv_round(x,y,11,13,1,TU_PINK);if(now)cv_frame(x,y,11,13,1,LS_HOLE,TU_PINK);
+        }
     }
 }
-/* HOME no, SEL yes */
-static void bk_yes_no(void)
-{
-    sg_button(44,120,B_HOME,BK_INK);sg_cross(80,119,8,BK_RED);
-    sg_button(158,120,B_SEL,BK_INK);sg_tick(194,118,10,BK_GREEN);
-}
-static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choose */
+static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thing to choose, on its card */
 {
     if(bk.menu==BK_MODULES){
-        if(i)start_icon(3,x-13,y-13,(bk.hidden&2)?BK_EDGE:c,2);
+        if(i)sg_role(SG_HARMONY,x,y,28,(bk.hidden&2)?BK_EDGE:c,on);
         else bg_icon(x,y,(bk.hidden&1)?BK_EDGE:c);
     }else if(bk.menu==BK_SLOT){
         sg_box(x,y+20,16,c);
-        tu_shroom(x,y+(i?12:-4),9,TU_PINK,TU_CREAM);
+        tu_shroom(x,y+(i?12:-4),9,on==TU_PINK?BK_BLACK:TU_PINK,TU_CREAM);
         sg_arrow(x+28,y,i?1:-1,c);                         /* in, or out */
     }else if(bk.menu==BK_DETAILS){
         if(bk.module==2&&!i){                              /* the bass along with the chords, or no more */
-            start_icon(1,x-19,y-13,c,2);
-            if(bh_along())cv_linef(x-20,y+13,x+8,y-15,BK_RED,4.0f);
-            else{cv_rect(x+13,y-2,17,5,BK_GREEN);cv_rect(x+19,y-8,5,17,BK_GREEN);}
+            sg_role(ROLE_BASS,x-6,y,28,c,on);
+            if(bh_along())sg_slash(x-6,y,14,on);
+            else{const uint16_t g=on==TU_PINK?BK_BLACK:BK_GREEN;cv_rect(x+13,y-2,17,5,g);cv_rect(x+19,y-8,5,17,g);}
         }else if(i==2){                                    /* away with it */
-            sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_RED);
+            sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_NO);
         }else sg_sleep(x-6,y+14,12);
     }else switch(i){
-    case 0:start_icon(3,x-6,y-6,c,1);break;
-    case 1:sg_button(x,y,B_SEQ,c);break;
-    case 2:sg_button(x,y,B_EDIT,c);break;
-    case 3:sg_button(x,y,B_GLO,c);break;
+    case 0:sg_role(SG_HARMONY,x,y,18,c,on);break;
+    case 1:sg_button(x,y,B_SEQ,on);break;
+    case 2:sg_button(x,y,B_EDIT,on);break;
+    case 3:sg_button(x,y,B_GLO,on);break;
     default:                                               /* this bar swept empty */
         cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
         for(int j=0;j<4;j++)cv_linef(x-3,y+2,x-13+4*j,y+11,c,2.0f);
@@ -475,41 +592,42 @@ static void bk_menu_view(void)
             sg_arrow(120,62,0,BK_BG);
             for(int i=0;i<5;i++)cv_rect(120-i,66-i,2*i+1,1,BK_INK);
         }else if(ui.ask_yes==bk_load){                     /* what isn't saved is lost */
-            sg_box(120,92,20,BK_INK);tu_shroom(120,80,11,TU_PINK,TU_CREAM);sg_arrow(160,62,1,BK_RED);
+            sg_box(120,92,20,BK_INK);tu_shroom(120,80,11,TU_PINK,TU_CREAM);sg_arrow(160,62,1,BK_NO);
             tu_shroom(192,90,9,TU_PINK_DIM,BK_EDGE);
         }else if(ui.ask_yes==bh_take){
-            start_icon(3,84,48,BK_INK,3);sg_draw(SG_BASS,160,72,bh.bass,2,BK_INK);
+            sg_role(SG_HARMONY,100,66,40,BK_INK,BK_BG);sg_draw(SG_BASS,160,72,bh.bass,2,BK_INK);
         }else{                                             /* one mushroom takes the other's box */
             sg_box(120,94,20,BK_INK);tu_shroom(120,84,11,TU_PINK_DIM,BK_EDGE);
             tu_shroom(76,58,11,TU_PINK,TU_CREAM);sg_arrow(100,56,1,BK_INK);
         }
-        bk_yes_no();
+        bk_yes_no(120);
         return;
     }
     if(bk.menu==BK_ADD){
         if(bk.pending==1)bg_icon(112,62,BK_INK);
-        else start_icon(3,88,40,BK_INK,4);
+        else sg_role(SG_HARMONY,110,64,48,BK_INK,BK_BG);
         cv_rect(160,62,20,5,BK_GREEN);cv_rect(168,54,5,20,BK_GREEN);
-        bk_yes_no();
+        bk_yes_no(120);
         return;
     }
-    int n=bk_rows(),w=n>3?39:74;
+    int n=bk_rows(),w=n>3?46:74;
     for(int i=0;i<n;i++){
         int x=120+(2*i+1-n)*w/2,on=i==bk.row;
-        cv_frame(x-w/2+2,34,w-4,64,8,on?BK_INK:BK_EDGE,on?RGB(44,56,70):BK_BG);
-        bk_menu_sign(i,x-(bk.menu==BK_SLOT?8:0),64,on?BK_INK:BK_MID);
+        ls_tape(x-w/2+2,34,w-4,64,on?TU_PINK:BK_WELL);
+        if(!on){ls_feed(x-w/2+5,37,w-9);ls_feed(x-w/2+5,93,w-9);}
+        bk_menu_sign(i,x-(bk.menu==BK_SLOT?8:0),64,on?BK_BLACK:BK_INK,on?TU_PINK:BK_WELL);
     }
     if(n>1){                                               /* turn SELECT, then SEL */
         sg_knob(76,121,13,BK_EDGE,n>1?bk.row*(16/(n-1)):0,16);
-        text_r(56,115,&FONT_XS,"SELECT",BK_MID);
+        text_r(58,115,&FONT_XS,"SELECT",BK_MID);
     }
-    sg_button(120,121,B_SEL,BK_INK);sg_tick(150,120,8,BK_GREEN);
+    sg_button(158,120,B_SEL,BK_INK);sg_tick(194,119,9,BK_GREEN);   /* (where yes always is) */
 }
 static void bk_say_view(void)
 {
     int b,id=bk_msg(&b),blink=plat_ms()/250u&1u;
     if(id==MS_WAY){                                        /* not now: first this button */
-        sg_cross(64,64,14,BK_RED);
+        sg_cross(64,64,14,BK_NO);
         tu_button(152,60,b,blink);tu_hand(152,84+(blink?0:8));
         return;
     }
@@ -523,10 +641,10 @@ static void bk_say_view(void)
     case MS_SLEEP:sg_sleep(106,104,28);break;
     case MS_KNOB:sg_knob(120,70,28,cap_ink[b-EN_K1],(int)(plat_ms()/200u%16u),16);break;
     case MS_EMPTY:sg_box(120,98,26,BK_MID);break;
-    case MS_CARD:cv_round(102,40,38,58,5,BK_INK);for(int i=0;i<4;i++)cv_rect(107+8*i,45,5,13,BK_BG);sg_cross(152,84,9,BK_RED);break;
+    case MS_CARD:cv_round(102,40,38,58,5,BK_INK);for(int i=0;i<4;i++)cv_rect(107+8*i,45,5,13,BK_BG);sg_cross(152,84,9,BK_NO);break;
     case MS_REC:
-        tu_oval(64,72,16,16,0,blink?BK_RED:RGB(120,30,30));
-        for(int i=0;i<4;i++)cv_round(108+22*i,52,19,46,6,i==1&&blink?BK_INK:TU_PINK);
+        tu_oval(64,72,16,16,0,blink?BK_RED:RGB(132,33,41));
+        for(int i=0;i<4;i++)cv_round(108+22*i,52,19,46,6,i==1&&blink?BK_LIGHT:TU_PINK);
         tu_hand(139,64+(blink?0:8));
         break;
     case MS_UNDO:case MS_REDO:
@@ -535,108 +653,130 @@ static void bk_say_view(void)
     case MS_TRASH:sg_box(120,104,20,BK_INK);cv_rect(94,62,53,5,BK_INK);cv_rect(112,55,17,5,BK_INK);break;
     case MS_COPY:cv_round(92,44,36,44,5,BK_MID);cv_frame(110,56,36,44,5,BK_BG,BK_INK);tu_shroom(128,88,10,TU_PINK,TU_CREAM);break;
     case MS_SOUND:                                         /* another sound: its instrument and its name */
-        home_glyph(role_glyph[role_at(sel_trk())],99,40,6,cap_ink[(ui.preset_i+role_at(sel_trk()))&3]);
+        sg_role(sg_role_of(sel_trk()),120,72,56,TU_PINK,BK_BG);
         break;
-    default:sg_cross(120,70,20,BK_RED);
+    default:sg_cross(120,70,20,BK_NO);
     }
     bk_fit(120,118,ui.msg[0],220,id==MS_SOUND?BK_INK:BK_MID);
 }
-static void bk_page_sign(void)                             /* the button this page belongs to */
+static void bk_name(int x,int y,const char *s,int width)   /* a sound's, as big as there is room for */
 {
+    char a[24];int n=0;
+    while(n<23 && s[n]){a[n]=s[n];n++;}
+    a[n]=0;
+    if(text_w(&FONT_M,a)<=width){cv_text(x,y,&FONT_M,a,BK_INK);return;}
+    while(n && text_w(&FONT_B,a)>width)a[--n]=0;
+    cv_text(x,y+2,&FONT_B,a,BK_INK);
+}
+static void bk_head(void)                                  /* who plays, where one is; tempo, beat, play, record */
+{
+    const int map=bk_map(),t=sel_trk(),two=bk_second&&(map||bk.page!=BK_PROJECT||bk.module);
+    char a[16];
     int b=bk.page==BK_GRID?B_SEQ:bk.page==BK_SOUND?B_EDIT:bk.page==BK_MIX?B_GLO:bk.page==BK_PROJECT?B_SAVE:B_HOME;
-    if(bk.module||bk_map())b=bk_map()||bk.module<8?B_HOME:bk.module==9?B_FX:B_ARP;
-    sg_button(58,13,b,BK_MID);
-    if(bk.module==2&&!bk_map())start_icon(3,82,7,BK_INK,1);
-    if(bk.module==1&&!bk_map())bg_icon(90,13,BK_INK);
+    if(bk.module||map)b=map||bk.module<8?B_HOME:bk.module==9?B_FX:B_ARP;
+    cv_rect(0,0,240,29,LS_PANEL);cv_rect(0,29,240,1,LS_RAIL);
+    if(bk.page){
+        round_box(4,3,27,23,2,TU_PINK);sg_role(sg_role_of(t),17,14,15,LS_HOLE,TU_PINK);
+        for(int i=0;i<2;i++)tu_oval(4+26*i,14,1,1,0,LS_PANEL);
+        if(two){                                           /* pressed twice: one button behind the other, and on */
+            cv_rect(44,25,36,2,LS_LINE);cv_rect(78,8,2,18,LS_LINE);cv_rect(76,10,2,15,LS_HOLE);cv_rect(44,24,33,1,LS_HOLE);
+            sg_button(57,13,b,LS_LINE);
+        }else sg_button(57,14,b,LS_LINE);
+        if(!map&&bk.module==2)sg_role(SG_HARMONY,94,14,15,BK_INK,LS_PANEL);
+        else if(!map&&bk.module==1)bg_icon(94,14,BK_INK);
+        else if(two)for(int j=0;j<2;j++)for(int i=0;i<11;i++)cv_rect(85+7*j+5-(i<5?5-i:i-5),9+i,3,1,BK_INK);
+    }else cv_text(8,6,&FONT_B,"MYCEL",BK_INK);
+    num_s(proj.tempo_x10/10,a);
+    cv_round(110,17,7,6,2,LS_LINE);cv_rect(115,8,2,11,LS_LINE);   /* so fast */
+    cv_text(120,7,&FONT_XS,a,BK_INK);
+    for(int i=0;i<4;i++){                                  /* the beat walks */
+        const int on=playing()&&(seq.bar16/4&3)==i;
+        cv_round(148+9*i,on||!i?8:11,6,on||!i?14:8,1,on?i?BK_INK:TU_PINK:LS_LIP);
+    }
+    if(playing())for(int i=0;i<13;i++)cv_rect(193+i,8+i/2,1,13-i/2*2,BK_GREEN);
+    else cv_round(192,8,13,13,1,BK_INK);
+    tu_oval(224,14,7,7,0,seq.rec?BK_RED:LS_QUIET);
+    if(!seq.rec)tu_oval(224,14,5,5,0,LS_PANEL);
+}
+static void bk_home_view(void)                             /* eight tracks, a strip of tape each: its sixteen steps are its holes */
+{
+    for(int i=0;i<NTRK;i++){
+        const int x=4+119*(i/4),y=34+28*(i%4),on=i==sel_trk(),muted=seq.mute>>i&1u,none=pat_none(i),bass=!muted&&seq_bk_bass(&seq,i);
+        const uint16_t tape=on?LS_BED:muted||none?LS_PANEL:LS_TAPE,ink=on?LS_HOLE:muted||(none&&!bass)?LS_LIP:BK_INK;
+        round_box(x,y,113,25,2,tape);round_box(x,y,26,25,2,on?TU_PINK:muted||none?LS_TAPE:LS_RAIL);
+        sg_role(sg_role_of(i),x+12,y+12,15,ink,tape);
+        if(muted)sg_slash(x+12,y+12,10,on?LS_HOLE:tape);
+        for(int j=0;j<2;j++){tu_oval(x+26,y+24*j,2,2,0,LS_CASE);ls_feed(x+31,y+3+17*j,80);}
+        if(none){if(bass)cv_rect(x+31,y+11,78,3,LS_LIP);continue;}
+        const tpat_t *tp=tpat(i);
+        for(int j=0;j<16;j++){
+            const int at=eng_step[i]/16*16+j,u=x+31+5*j,now=playing()&&at==eng_step[i];
+            if(at>=tp_len(tp))break;
+            const int set=!step_empty(ui_step(tp,at));
+            if(now)cv_rect(u-1,y+2,5,21,BK_LIGHT);
+            if(set)cv_rect(u,y+8,3,9,now?LS_HOLE:muted?LS_LIP:on?TU_PINK:BK_LIGHT);
+            else cv_rect(u,y+11,3,3,now?LS_HOLE:on?TU_PINK_DIM:muted?LS_RAIL:LS_KEY);
+        }
+    }
+}
+static void bk_mix_view(void)
+{
+    for(int i=0;i<NTRK;i++){
+        const int l=4+29*i,x=l+14,on=i==sel_trk(),muted=seq.mute>>i&1u,y=112-proj.trk[i].par[TP_LEVEL]*66/127;
+        const uint16_t c=muted?LS_LIP:on?TU_PINK:BK_INK;
+        ls_tape(l,34,28,111,on?LS_BED:muted?LS_PANEL:LS_TAPE);
+        cv_round(x-2,41,5,76,1,LS_HOLE);
+        if(!muted)cv_rect(x-1,y,3,116-y,on?TU_PINK:LS_LINE);
+        cv_round(x-9,y-5,19,10,2,c);cv_rect(x-6,y,13,1,LS_HOLE);
+        sg_role(sg_role_of(i),x,131,15,c,LS_TAPE);
+        if(muted)sg_slash(x,131,10,LS_PANEL);
+    }
+}
+static void bk_sound_view(void)
+{
+    const int t=sel_trk();
+    const uint8_t *par=proj.trk[t].par;
+    bk_name(8,32,sel_drum()?sel_dsound_name():proj.trk[t].name,196);
+    sg_knob(222,44,11,BK_EDGE,(int)(ui.preset_i&15u),15);  /* PRESETS: another one */
+    /* the sound's hill: K1 its rise and height, K2 how it runs out */
+    const int cut=par[bk_param(0)],tail=clampi(par[bk_param(1)],0,127),peak=23+cut*110/127,end=peak+12+tail*(220-peak)/127;
+    for(int x=8;x<end;x++){
+        const int h=x<peak?54*(x-8)/(peak-8):54*(end-x)/(end-peak);
+        cv_rect(x,138-h,1,h,x<peak?LS_RAIL:LS_TAPE);
+    }
+    cv_rect(8,138,224,2,BK_DIM);
+    cv_linef(8,138,peak,84,cap_ink[0],3.0f);cv_linef(peak,84,end,138,cap_ink[1],3.0f);
+    tu_oval(end,138,4,4,0,cap_ink[1]);
+    tu_shroom(peak,86,11,TU_PINK,TU_CREAM);
 }
 static void bk_main(void)
 {
-    int t=sel_trk(),map=bk_map(),saying=bk_saying();
-    char a[32];
-    cv_rect(0,0,240,26,bk_strip);
-    if(bk.page){
-        round_box(6,2,24,22,6,TU_PINK);sg_track(t,18,13,BK_BG);   /* who plays, on pink as on HOME's keys */
-        bk_page_sign();
-    }else cv_text(7,5,&FONT_B,"MYCEL",BK_INK);
-    num_s(proj.tempo_x10/10,a);
-    text_r(166,7,&FONT_XS,a,BK_MID);
-    for(int i=0;i<4;i++)                                   /* the beat walks */
-        sg_beat(176+9*i,13,i,playing()&&(seq.bar16/4&3)==i,i?2:4);
-    if(playing())for(int i=0;i<7;i++)cv_rect(212+i,6+i,1,14-2*i,BK_GREEN);
-    else cv_rect(211,9,8,8,BK_MID);
-    tu_oval(229,13,4,4,0,seq.rec?BK_RED:BK_EDGE);
-    if(map)bk_map_view();
-    else if(ui.ask||(bk.menu&&!saying))bk_menu_view();
-    else if(saying)bk_say_view();
-    else if(bk.module==2)bk_chords();
+    if(bk_map())bk_map_view();
+    else if(ui.ask||(bk.menu&&!bk_saying())){cv_oy+=26;bk_menu_view();cv_oy-=26;}
+    else if(bk_saying()){const int o=bk_wide()?26:8;cv_oy+=o;bk_say_view();cv_oy-=o;}
+    else if(bk.module==2){if(bk_second)bk_degrees_view();else bk_chords();}
     else if(bk.module==1)bg_view();
     else if(bk.module==9)fx_view();
     else if(bk.module==8)ar_view();
     else if(!bk.page){                                     /* a knob's colour each, or go on as it was */
-        if(bk.focus<4)start_icon(bk.focus,94,40,cap_ink[bk.focus],4);
-        else{tu_shroom(120,76,24,TU_PINK,TU_CREAM);sg_button(120,96,B_SEL,BK_INK);}
-        for(int i=0;i<4;i++){
-            cv_linef(31+60*i,112,31+60*i,134,cap_ink[i],3.0f);
-            cv_linef(25+60*i,127,31+60*i,134,cap_ink[i],3.0f);cv_linef(37+60*i,127,31+60*i,134,cap_ink[i],3.0f);
-        }
+        static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
+        if(bk.focus<4)sg_role(roles[bk.focus],120,72,60,cap_ink[bk.focus],BK_BG);
+        else{tu_shroom(120,84,26,TU_PINK,TU_CREAM);sg_button(120,108,B_SEL,BK_EDGE);}
     }else if(bk.page==BK_GRID)bk_grid_view();
-    else if(bk.page==BK_SOUND){
-        const uint8_t *par=proj.trk[t].par;
-        bk_fit(106,30,sel_drum()?sel_dsound_name():proj.trk[t].name,176,BK_INK);
-        sg_knob(224,40,9,BK_EDGE,(int)(ui.preset_i&15u),15);     /* PRESETS: another one */
-        /* the sound's hill: K1 its rise and height, K2 how it runs out */
-        int cut=par[bk_param(0)],tail=par[bk_param(1)];
-        int peak=15+cut*135/127,end=peak+15+tail*(211-peak)/127;
-        for(int x=0;x<226;x++){
-            int v=x<peak?64*x/peak:x<end?64*(end-x)/(end-peak):0;
-            uint16_t c=cap_ink[x<peak?0:1];
-            cv_rect(7+x,134-v,1,v+1,x<peak?RGB(24,52,70):RGB(20,60,40));
-            if(x<end)cv_rect(7+x,132-v,1,3,c);
-        }
-        tu_shroom(7+peak,70,9,TU_PINK,TU_CREAM);
-    }else if(bk.page==BK_PROJECT){
-        for(int i=0;i<NPROJ;i++){                          /* the first three white keys' boxes */
-            int x=5+78*i,cx=x+37,on=i==bk.place,full=project_exists(i);
-            cv_frame(x,34,74,102,8,on?BK_INK:BK_EDGE,BK_WELL);
-            sg_box(cx,94,22,full?BK_INK:BK_MID);
-            if(full)tu_shroom(cx,86,i==proj_slot?15:12,i==proj_slot?TU_PINK:cap_ink[i],TU_CREAM);
-            for(int j=0;j<5;j++)cv_round(cx-24+10*j,104,9,26,3,j==i?BK_INK:BK_EDGE);
-        }
-    }else for(int i=0;i<NTRK;i++){
-        int cx=bk_col(i),x=cx-10,on=i==t,muted=seq.mute>>i&1;
-        uint16_t paper=on?TU_PINK:BK_WELL,ink=on?BK_BG:muted?BK_EDGE:BK_INK;
-        round_box(x,30,20,109,6,paper);
-        sg_track(i,cx,45,ink);
-        if(bk.page==BK_MIX){
-            int v=proj.trk[i].par[TP_LEVEL]*60/127;
-            cv_rect(cx-2,64,4,62,on?TU_PINK_DIM:BK_BG);
-            if(!muted)cv_rect(cx-4,125-v,8,v+1,ink);
-            else cv_linef(cx-7,86,cx+7,104,BK_RED,3.0f);
-        }else{
-            if(!pat_none(i)){
-                const tpat_t *tp=tpat(i);
-                for(int j=0;j<16;j++){
-                    int at=eng_step[i]/16*16+j;
-                    if(at>=tp_len(tp))continue;
-                    int now=playing()&&at==eng_step[i],set=!step_empty(ui_step(tp,at));
-                    cv_rect(cx-8+4*(j%4),64+7*(j/4),3,5,now?(on?BK_INK:TU_GREEN):set?ink:on?TU_PINK_DIM:BK_EDGE);
-                }
-            }
-            if(muted)cv_linef(cx-7,100,cx+7,124,BK_RED,3.0f);
-            else if(seq_bk_bass(&seq,i))start_icon(3,cx-6,106,ink,1);
-            else if(!pat_none(i))for(int j=0;j<8;j++)      /* which of its eight pages */
-                cv_rect(cx-7+4*(j%4),108+6*(j/4),3,4,j==cur_pat(i)?ink:on?TU_PINK_DIM:BK_EDGE);
-        }
-    }
+    else if(bk.page==BK_SOUND)bk_sound_view();
+    else if(bk.page==BK_PROJECT)bk_places_view();
+    else if(bk.page==BK_MIX){if(bk_second)bk_mutes_view();else bk_mix_view();}
+    else bk_home_view();
+    bk_head();
 }
 static void tu_draw(void);
 static void bk_draw(void)
 {
     if(tu.on){tu_draw();return;}
-    bk_colour();
+    bk_stage();
     uint8_t levels[NKEYS];
     bk_lights(levels);
-    uint32_t sig=hash_u(hash_pair(sp_in_t,ui.act_t),bk_paper);
+    uint32_t sig=hash_u(hash_pair(sp_in_t,ui.act_t),(uint32_t)bk_second);
     sig=hash_u(sig,sel_trk() | (ui.btn<<4));
     sig=hash_u(sig,ui.msg_until);
     sig=hash_u(sig,ui.dirty | (seq_bk_bass(&seq,1)<<1));
@@ -677,12 +817,12 @@ static void bk_draw(void)
     /* Keyboard and knobs use different strips. Avoid a full LCD transfer
      * on every sequencer tick, especially on PLAY over a held chord. */
     for(int y=0;y<240;y+=CV_ROWS){
-        uint32_t band=y>=180?tiles:y>=120?hash_pair(sig,key):sig;
+        const uint32_t all=hash_pair(sig,key),band=bk_wide()?hash_u(all,tiles):y>=180?tiles:y>=120?all:sig;
         if(ui.sig[y/CV_ROWS]==band)continue;
         ui.sig[y/CV_ROWS]=band;
         strip_begin(240,y,BK_BG);
-        if(y<144)bk_main();
-        if(y+CV_ROWS>144&&y<180)bk_keys(levels);
+        if(y<148||bk_wide())bk_main();
+        if(!bk_wide()&&y+CV_ROWS>148&&y<180)bk_keys(levels);
         if(y+CV_ROWS>180)bk_tiles();
         cv_blit(0,y);
     }

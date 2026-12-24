@@ -3,22 +3,48 @@
  *   a dark button with white letters is that button on the FM-1, a round knob in its colour is that knob,
  *   a hand shows what to press, a mushroom is a sound that is set, seven colours are the seven chords.
  * On the panel dark means not there, a glow means ready, bright means chosen, blinking means this one next. */
-static uint16_t bk_paper = RGB(8,13,19), bk_strip = RGB(22,29,39);   /* the view's own colour, and its bars' (bk_colour) */
-#define BK_BG bk_paper
-#define BK_WELL RGB(22,29,39)
-#define BK_INK RGB(234,242,239)
-#define BK_MID RGB(163,178,188)
-#define BK_EDGE RGB(60,72,84)
-#define BK_RED RGB(255,72,72)
-#define TU_PINK RGB(236,120,190)
-#define TU_PINK_DIM RGB(92,48,82)
-#define TU_CREAM RGB(255,232,206)
-#define TU_BODY RGB(40,45,54)
-#define TU_TRAY RGB(20,23,29)
-#define TU_OFFC RGB(62,68,79)
-#define TU_FREE RGB(140,152,166)
-#define TU_GREEN RGB(70,220,110)
-#define TU_CAP RGB(13,14,17)
+/* The look: punched tape at night, drawn by ChatGPT (rounds 1b, 1c), chosen by HeiaH. One rule for every colour:
+ *   lilac = chosen, your sound; the four knob colours = those four knobs; the seven chord colours = chords;
+ *   green = plays, yes; red = records, no; cream = signs, words, steps that are set. All the rest is the paper's one tone.
+ * That tone is this table alone, MYCEL_TONE picks it: 1 anthracite, 2 blue-grey, 3 fir green. */
+#ifndef MYCEL_TONE
+#define MYCEL_TONE 2
+#endif
+static const uint16_t ls_tone[3][10] = {
+    {RGB(8,8,8), RGB(24,24,24), RGB(40,40,40), RGB(56,56,56), RGB(72,72,72), RGB(96,96,96), RGB(128,128,128), RGB(152,152,152), RGB(192,192,192), RGB(54,40,72)},
+    {RGB(6,10,16), RGB(14,20,30), RGB(24,34,48), RGB(36,50,66), RGB(50,67,86), RGB(68,88,110), RGB(104,128,152), RGB(134,156,178), RGB(176,196,214), RGB(54,42,82)},
+    {RGB(5,12,10), RGB(12,24,20), RGB(20,38,32), RGB(30,54,46), RGB(42,72,62), RGB(58,94,82), RGB(98,134,120), RGB(128,160,146), RGB(172,200,186), RGB(54,42,72)}};
+#define LS(n) (ls_tone[MYCEL_TONE - 1][n])
+#define LS_HOLE LS(0)                                 /* punched out; black keys, buttons */
+#define LS_CASE LS(1)                                 /* behind everything */
+#define LS_PANEL LS(2)                                /* the header, a knob's field */
+#define LS_TAPE LS(3)                                 /* the tape's paper */
+#define LS_RAIL LS(4)                                 /* the same, twice as thick */
+#define LS_KEY LS(5)                                  /* a white key */
+#define LS_LIP LS(6)                                  /* the light on a cut edge */
+#define LS_QUIET LS(7)                                /* a mark that is not on */
+#define LS_LINE LS(8)                                 /* a button's rim, brackets */
+#define LS_BED LS(9)                                  /* under what is chosen */
+#define BK_BLACK LS_HOLE
+#define BK_LIGHT RGB(255,243,214)
+#define BK_BG LS_CASE
+#define BK_WELL LS_TAPE
+#define BK_DIM LS_KEY
+#define BK_EDGE LS_LIP
+#define BK_MID LS_QUIET
+#define BK_INK BK_LIGHT
+#define BK_RED RGB(255,69,90)                         /* records */
+#define BK_NO RGB(255,105,82)
+#define TU_PINK RGB(214,166,255)                      /* chosen */
+#define TU_PINK_DIM RGB(128,96,160)
+#define TU_CREAM BK_LIGHT
+#define TU_BODY LS_PANEL
+#define TU_TRAY LS_HOLE
+#define TU_OFFC LS_RAIL
+#define TU_FREE LS_QUIET
+#define TU_GREEN RGB(57,223,148)
+#define TU_CAP LS_HOLE
+static int bk_second;                                 /* the keys do something else now (bk_stage): they fill the picture */
 static uint32_t tu_now, tu_dance;                     /* taken once for a whole picture: it is drawn in four bands */
 static unsigned tu_ph;                               /* 0..15: the picture's clock, 1.6 s round */
 
@@ -55,7 +81,7 @@ static void tu_hand(int x, int y)
 {
     static const int8_t part[4][5] = {{-7,-2,14,30,7}, {-13,18,30,24,9}, {-5,0,10,28,5}, {-11,20,26,20,7}};
     for (int i = 0; i < 4; i++)
-        round_box(x + part[i][0], y + part[i][1], part[i][2], part[i][3], part[i][4], i < 2 ? BK_BG : TU_CREAM);
+        round_box(x + part[i][0], y + part[i][1], part[i][2], part[i][3], part[i][4], i < 2 ? BK_BLACK : TU_CREAM);
     for (int i = 0; i < 3; i++)
         cv_rect(x - 4 + 6 * i, y + 21, 1, 7, RGB(196,150,120));
 }
@@ -68,15 +94,16 @@ static const char *const tu_label[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO
 static void tu_button(int cx, int cy, int b, int down)
 {
     const int y = cy - 24 + (down ? 2 : 0);
-    round_box(cx - 44, cy - 24, 88, 62, 11, TU_TRAY);
-    round_box(cx - 42, y, 84, 56, 10, down ? BK_INK : TU_FREE);
-    round_box(cx - 40, y + 2, 80, 52, 8, TU_CAP);
+    round_box(cx - 44, cy - 24, 88, 62, 7, TU_TRAY);
+    round_box(cx - 42, y, 84, down ? 56 : 59, 6, LS_LIP);
+    round_box(cx - 42, y, 84, 56, 6, down ? BK_LIGHT : LS_LINE);
+    round_box(cx - 40, y + 2, 80, 52, 5, TU_CAP);
     if (b == B_PLAY) {
-        text_c(cx, y + 2, &FONT_B, "PLAY", BK_INK);
-        text_c(cx, y + 18, &FONT_B, "STOP", BK_INK);
+        text_c(cx, y + 2, &FONT_B, "PLAY", BK_LIGHT);
+        text_c(cx, y + 18, &FONT_B, "STOP", BK_LIGHT);
     } else {
         const int big = text_w(&FONT_L, tu_label[b]) <= 76;
-        text_c(cx, y + (big ? 3 : 9), big ? &FONT_L : &FONT_B, tu_label[b], b == B_REC ? BK_RED : BK_INK);
+        text_c(cx, y + (big ? 3 : 9), big ? &FONT_L : &FONT_B, tu_label[b], b == B_REC ? BK_RED : BK_LIGHT);
     }
 }
 static void sg_speaker(int x,int y,int n,uint16_t c);
@@ -115,7 +142,7 @@ static void tu_knob(int cx, int cy, const tu_hint_t *h)
     }
     const int enc = h->id, n = h->n, of = h->of, hear = h->kind == TU_HEAR;
     static const int8_t arc[12][2] = {{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9},{0,10},{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9}};
-    const uint16_t cap = enc >= EN_K1 ? cap_ink[enc - EN_K1] : RGB(74,80,92);
+    const uint16_t cap = enc >= EN_K1 ? cap_ink[enc - EN_K1] : BK_EDGE;
     const int a = hear ? 0 : tu_ph % 12u;
     for (int i = 0; i < 12; i++) {                   /* light that runs clockwise: turn it */
         const int lead = hear ? 3 : (a + 12 - i) % 12, r = lead < 3 ? 5 - lead : 2;
@@ -132,7 +159,7 @@ static void tu_knob(int cx, int cy, const tu_hint_t *h)
     tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
     tu_oval(cx, cy, 27, 27, 0, cap);
     for (int i = 5; i < 10; i++)
-        tu_oval(cx + arc[a][0] * i / 4, cy + arc[a][1] * i / 4, 2, 2, 0, enc >= EN_K1 ? BK_BG : BK_INK);
+        tu_oval(cx + arc[a][0] * i / 4, cy + arc[a][1] * i / 4, 2, 2, 0, enc >= EN_K1 ? BK_BLACK : BK_LIGHT);
 }
 static int tu_key_x(int k)                           /* a key's middle, in half white keys */
 {
@@ -147,7 +174,7 @@ static void tu_keys(int cx, int k, int reach, int hand, int down)   /* the targe
         const int x = cx + (tu_key_x(i) - tu_key_x(k)) * 15, w = ordinal(WHITE_K, 16, i) >= 0, on = i == k;
         if (x - 12 < cx - reach + 2 || x + 12 > cx + reach - 2)
             continue;
-        round_box(x - 11, (w ? 64 : 35) + (on && down ? 2 : 0), 22, w ? 40 : 25, 11, on ? (down ? BK_INK : TU_PINK) : TU_OFFC);
+        round_box(x - 11, (w ? 64 : 35) + (on && down ? 2 : 0), 22, w ? 40 : 25, 11, on ? (down ? BK_LIGHT : TU_PINK) : TU_OFFC);
     }
     if (hand)
         tu_hand(cx, (white ? 90 : 53) + (down ? 0 : 9));
@@ -185,7 +212,7 @@ static void tu_turtle(int x, int y)
     cv_rect(x + 4, y, 5, 6, RGB(120,210,120));
     tu_oval(x, y + 1, 13, 12, 1, RGB(60,150,80));
     tu_oval(x, y - 4, 4, 3, 0, RGB(120,210,120));
-    cv_rect(x + 17, y - 6, 2, 2, BK_BG);
+    cv_rect(x + 17, y - 6, 2, 2, BK_BLACK);
 }
 static void tu_hare(int x, int y)
 {
@@ -197,18 +224,17 @@ static void tu_hare(int x, int y)
     tu_oval(x - 15, y - 2, 3, 3, 0, BK_INK);
     cv_linef(x - 9, y + 5, x - 16, y + 9, c, 3.0f);
     cv_linef(x + 5, y + 4, x + 14, y + 8, c, 3.0f);
-    cv_rect(x + 12, y - 9, 2, 2, BK_BG);
+    cv_rect(x + 12, y - 9, 2, 2, BK_BLACK);
 }
 
 /* ---- the free instrument: signs about 34 wide and 26 high round x, y; v of max is the value, so the picture turns
  * with its knob */
 #define BK_GREEN TU_GREEN
-#define BK_DIM RGB(46,56,68)
 enum { SG_TEMPO, SG_LENGTH, SG_SWING, SG_LEVEL, SG_PATTERN, SG_DIVIDE, SG_FILTER, SG_TAIL, SG_WAVE, SG_SPACE, SG_ECHO,
        SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_FX, SG_ARP, SG_NONE };
 /* the seven chords of the key, one colour each (their boxes, their keys); the eighth is the first, higher */
-static const uint16_t bk_degree[9]={RGB(46,56,68),RGB(255,92,92),RGB(255,160,60),RGB(255,224,80),RGB(120,220,110),
-                                    RGB(80,200,220),RGB(130,140,255),RGB(220,120,230),RGB(255,150,150)};
+static const uint16_t bk_degree[9]={RGB(50,67,86),RGB(255,150,132),RGB(255,190,115),RGB(239,235,132),RGB(173,219,99),
+                                    RGB(66,215,206),RGB(115,154,255),RGB(255,146,189),RGB(255,150,132)};
 static void sg_wave(int x,int y,int n,int kind,uint16_t c)  /* loudspeaker's arcs, n of three */
 {
     for(int i=0;i<3;i++)cv_linef(x+i*5,y-3-3*i,x+i*5,y+3+3*i,i<n?c:kind,2.0f);
@@ -248,18 +274,20 @@ static void sg_beat(int x,int y,int i,int on,int r)
     tu_oval(x,y,r+(on&&i?1:0),r+(on&&i?1:0),0,i?(on?BK_INK:BK_EDGE):on?TU_PINK:TU_PINK_DIM);
 }
 /* a button of the panel, as it looks there: dark, white letters */
-static void sg_button(int cx,int cy,int b,uint16_t rim)
+static void sg_cap(int cx,int cy,int b,int w,int h,uint16_t rim)
 {
-    round_box(cx-18,cy-9,36,19,5,rim);
-    round_box(cx-17,cy-8,34,17,4,TU_CAP);
-    text_c(cx,cy-7,&FONT_XS,tu_label[b],b==B_REC?BK_RED:BK_INK);
+    round_box(cx-w/2,cy-h/2,w,h+2,3,LS_LIP);
+    round_box(cx-w/2,cy-h/2,w,h,3,rim);
+    round_box(cx-w/2+1,cy-h/2+1,w-2,h-2,2,TU_CAP);
+    text_c(cx,cy-7,&FONT_XS,tu_label[b],b==B_REC?BK_RED:BK_LIGHT);
 }
+static void sg_button(int cx,int cy,int b,uint16_t rim) {sg_cap(cx,cy,b,36,19,rim);}
 static void sg_knob(int cx,int cy,int r,uint16_t cap,int v,int max)
 {
     static const int8_t dir[11][2]={{-7,7},{-10,4},{-10,-1},{-9,-5},{-5,-9},{0,-10},{5,-9},{9,-5},{10,-1},{10,4},{7,7}};
     const int8_t *d=dir[clampi(v*10/(max?max:1),0,10)];
     tu_oval(cx,cy,r,r,0,TU_TRAY);tu_oval(cx,cy,r-2,r-2,0,cap);
-    cv_linef(cx+d[0]*r/25.0f,cy+d[1]*r/25.0f,cx+d[0]*r/13.0f,cy+d[1]*r/13.0f,cap==BK_EDGE?BK_INK:BK_BG,2.5f);
+    cv_linef(cx+d[0]*r/25.0f,cy+d[1]*r/25.0f,cx+d[0]*r/13.0f,cy+d[1]*r/13.0f,cap==BK_EDGE||cap==BK_EDGE?BK_LIGHT:BK_BLACK,2.5f);
 }
 static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
 {
@@ -336,7 +364,7 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
     case SG_FORCE:tu_shroom(x,y+11,4+q/2,c,TU_CREAM);break;
     case SG_CHANCE:                                         /* a die: six eyes always, one hardly ever */
         cv_round(x-11,y-11,22,22,5,c);
-        for(int i=0,n=1+q*5/16;i<n;i++)tu_oval(x-5+10*(i&1),y-6+6*(i/2),2,2,0,BK_BG);
+        for(int i=0,n=1+q*5/16;i<n;i++)tu_oval(x-5+10*(i&1),y-6+6*(i/2),2,2,0,BK_BLACK);
         break;
     case SG_SCALE:                                          /* stairs from home to home: five big steps, seven, twelve small ones */
         for(int i=0;i<=v;i++){
@@ -350,23 +378,52 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
         break;
     }
 }
-/* a track's instrument */
-static void sg_track(int t,int x,int y,uint16_t c)          /* 13..15 square, its middle at x, y */
+/* ---- punched tape: a hole, a piece of tape with a notch at both ends, a row of the feeder's small holes */
+static void ls_hole(int x,int y,int w,int h,uint16_t rim) {cv_round(x,y,w,h,1,rim);cv_rect(x+1,y+1,w-2,h-2,LS_HOLE);}
+static void ls_tape(int x,int y,int w,int h,uint16_t c)
 {
-    const int r=role_at(t);
-    if(is_drum(t)){start_icon(0,x-6,y-6,c,1);return;}
-    if(t==1&&seq_bk_bass(&seq,t)){start_icon(3,x-6,y-6,c,1);return;}
-    if(r==ROLE_BASS)start_icon(1,x-6,y-6,c,1);
-    else if(r==ROLE_LEAD)start_icon(2,x-6,y-6,c,1);
-    else if(r==ROLE_CHORD)start_icon(3,x-6,y-6,c,1);
-    else home_glyph(role_glyph[r],x-7,y-7,2,c);
+    round_box(x,y,w,h,2,c);
+    for(int i=0;i<2;i++)tu_oval(i?x+w-1:x,y+h/2,1,1,0,LS_CASE);
 }
+static void ls_feed(int x,int y,int w) {for(int i=0;i+3<=w;i+=5)cv_rect(x+i,y,3,2,LS_HOLE);}
+/* what a track is, 15 x 15, the middle at x, y; s: how big it may be, on: what is under it. SG_HARMONY: the module, not a track */
+enum { SG_HARMONY = NROLE + 1 };
+static void sg_role(int role,int x,int y,int s,uint16_t c,uint16_t on)
+{
+    static const uint16_t rows[NROLE+2][15]={
+        {0x18,0x3c,0x3e,0x76,0xe3,0xe3,0x1c1,0x41c1,0x41c0,0x6380,0x6380,0x3700,0x3e00,0x1e00,0xc00},
+        {0x3fff,0x7fff,0x700f,0x7fff,0xf,0x3fff,0x7fff,0x700f,0x7fff,0xf,0x3fff,0x7fff,0x700f,0x7ffc,0x3ff8},
+        {0x1c0,0x7f0,0x7f0,0xff8,0x1ffc,0x3ffe,0x7fff,0x7fff,0x7fff,0x3ffe,0x1ffc,0x0,0x0,0x1ffc,0x1ffc},
+        {0x7,0x7f,0x1fff,0x1fff,0x1fc7,0x1807,0x1807,0x181f,0x183f,0x187f,0x3c7f,0x7e3e,0x7e1c,0x3c00,0x1800},
+        {0x2222,0x6223,0x6223,0x6223,0x6223,0x6223,0x6223,0x6223,0x7777,0x7777,0x7777,0x7777,0x7777,0x7777,0x3776},
+        {0x1,0x400f,0x7fff,0x7fff,0x76db,0x76da,0x76de,0x76dc,0x76dc,0x76f8,0x76e0,0x77c0,0x7700,0x7e00,0x7800},
+        {0x20c,0x23f,0x73f,0x70c,0x70c,0xf80,0xf80,0x1fe0,0x7ffc,0x1fe0,0xf80,0x700,0x700,0x200,0x200},
+        {0x6003,0x7007,0x380e,0x1c1c,0x1ffc,0x3ffe,0x6003,0x6003,0x7fff,0x7fff,0x6f7b,0x7497,0x7bef,0x3ffe,0x1ffc},
+        {0xf,0xf,0xf,0xf,0x3ef,0x3ef,0x3ef,0x3e0,0x7be0,0x7be0,0x7be0,0x7800,0x7800,0x7800,0x7800}
+    };
+    const int k=s<23?1:s<39?2:s<53?3:4;
+    (void)on;
+    for(int r=0;r<15;r++)for(int i=0,n;i<15;i+=n){         /* (a run at a time) */
+        for(n=0;i+n<15&&rows[role][r]>>(14-i-n)&1;n++){}
+        if(n)cv_rect(x+k*(i-7)-k/2,y+k*(r-7)-k/2,k*n,k,c);
+        else n=1;
+    }
+}
+/* something switched off: struck through */
+static void sg_slash(int x,int y,int r,uint16_t on)
+{
+    const float w=r>20?7.0f:3.0f;
+    cv_linef(x-r,y-r,x+r,y+r,on==BK_LIGHT?BK_LIGHT:BK_BLACK,w+4.0f);cv_linef(x-r,y-r,x+r,y+r,on==BK_LIGHT?BK_BLACK:BK_LIGHT,w);
+}
+/* a track's instrument */
+static int sg_role_of(int t) {return t==1&&seq_bk_bass(&seq,t)?ROLE_CHORD:is_drum(t)?ROLE_KIT:role_at(t);}
+static void sg_track(int t,int x,int y,uint16_t c) {sg_role(sg_role_of(t),x,y,16,c,c==BK_BLACK?TU_PINK:BK_BG);}
 static void sg_sleep(int x,int y,int r)                     /* not there yet: it is asleep */
 {
     tu_shroom(x,y,r,BK_EDGE,BK_MID);
     if(r<9)return;
     for(int i=0;i<3;i++){
-        int s=3+i*2,a=x+r+4+i*9,b=y-r-6-i*10;
+        int s=3+i*2,a=x+r+1+i*8,b=y-r-6-i*9;
         cv_linef(a,b,a+s,b,BK_MID,2.0f);cv_linef(a+s,b,a,b+s,BK_MID,2.0f);cv_linef(a,b+s,a+s,b+s,BK_MID,2.0f);
     }
 }

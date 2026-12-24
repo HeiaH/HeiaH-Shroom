@@ -37,7 +37,7 @@ static void bg_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
     else for(int j=0;j<4;j++){                             /* four bars; one with a fill jumps up */
         const int on=s->fill==3||(s->fill==2&&(j&1))||(s->fill==1&&j==3);
         cv_round(x-18+9*j,on?y-10:y+2,8,on?20:8,2,on?c:BK_DIM);
-        if(on)cv_linef(x-16+9*j,y+6,x-13+9*j,y-6,BK_BG,1.5f);
+        if(on)cv_linef(x-16+9*j,y+6,x-13+9*j,y-6,BK_BLACK,1.5f);
     }
 }
 static int bg_bar_shown(int *step)                         /* 1: the bar with the fill; step: 0..15, -1 none */
@@ -58,8 +58,8 @@ static void bg_view(void)
     const int own=bg.was.rhythm==BG_OWN,n=BG_N+own,w=240/n;
     for(int i=0;i<n;i++){                                  /* all there are; the pink one plays */
         const int id=i-own,x=w*i+w/2,on=id==s->rhythm;
-        if(on)round_box(x-12,28,25,23,6,TU_PINK);
-        bg_glyph(id<0?BG_N:id,x,39,1,on?BK_BG:BK_MID);
+        if(on)round_box(x-12,33,25,19,2,TU_PINK);
+        bg_glyph(id<0?BG_N:id,x,42,1,on?BK_BLACK:BK_MID);
     }
     int now;
     const int fill=bg_bar_shown(&now),kind=s->rhythm<0?1:bg_styles[s->rhythm].fill;
@@ -75,7 +75,10 @@ static void bg_view(void)
         sg_kit(d,9,y+6,1,BK_MID);
         for(int i=0;i<16;i++){
             const int hit=kit_mask(&st[i])>>d&1u,x=20+13*i+i/4*4,extra=fill&&i>=bg_fills[kind].at;
-            cv_round(x,y,11,12,2,hit?(i==now?BK_INK:extra?cap_ink[3]:TU_PINK):i==now?BK_EDGE:i%4?BK_WELL:BK_DIM);
+            if(i==now&&!r)cv_round(x,54,11,15*BG_LINES,1,BK_INK);
+            if(hit){cv_round(x,y,11,13,1,extra?cap_ink[3]:TU_PINK);if(i==now)cv_frame(x,y,11,13,1,LS_HOLE,extra?cap_ink[3]:TU_PINK);}
+            else if(i==now)cv_rect(x+4,y+5,3,3,LS_HOLE);
+            else ls_hole(x,y+1,11,11,LS_LIP);
         }
     }
 }

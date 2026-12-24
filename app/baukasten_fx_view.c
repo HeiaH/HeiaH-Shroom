@@ -23,8 +23,8 @@ static void fx_row(int kind,int y)                         /* all there are; the
     const int own=fx_kind(fx.was)==FX_OWN,n=FX_N+own,w=240/n;
     for(int i=0;i<n;i++){
         const int id=own?(i?i-1:FX_OWN):i,x=w*i+(240-w*n)/2+w/2,on=id==kind;
-        if(on)round_box(x-12,y-11,25,23,6,TU_PINK);
-        fx_glyph(id,x,y,1,on?BK_BG:BK_MID);
+        if(on)round_box(x-12,y-9,25,19,2,TU_PINK);
+        fx_glyph(id,x,y,1,on?BK_BLACK:BK_MID);
     }
 }
 static int fx_saw(int u) {return (u&31)<16?(u&31)-8:24-(u&31);}   /* up and down between -8 and 8, 32 round */
@@ -37,7 +37,7 @@ static void fx_wave(int x,int y,int w,int h,uint16_t c)
     uint8_t lv[16];
     int last=0,cross=0;                                    /* (a line goes from there to here, however steep) */
     if(kind==FX_CUT)efx_gate_levels(v[SL_K1],0,lv);
-    round_box(x,y,w,h,8,BK_WELL);
+    round_box(x,y,w,h,2,BK_WELL);
     for(int i=0;i<w-12;i+=3){
         const int u=i*256/(w-12),hit=u<20?H-H*u/20:0;      /* one short sound */
         int wet=0,dry=H*3/4,at=0;
@@ -174,7 +174,7 @@ static uint32_t fx_sig(void)
 static void fx_view(void)
 {
     const int kind=fx_kind(fx.v);
-    fx_row(kind,39);
+    fx_row(kind,42);
     if(!kind){                                             /* the plain sound: turn the blue one */
         sg_track(fx.trk,60,96,BK_MID);
         sg_knob(130,96,24,cap_ink[0],(int)(plat_ms()/200u%16u),16);
