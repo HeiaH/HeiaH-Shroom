@@ -1,4 +1,4 @@
-# A new project's keys play five notes of the song's key; a key outside plays its neighbour. The menu: all of the key, every note.
+# A new project's keys play five notes of the song's key; a key outside plays its neighbour. Harmony's K4: all of the key, every note.
 wait 350
 turn K2 1
 expect trk 2
@@ -14,9 +14,37 @@ wait 20
 expect bkplays -1
 key w0 up
 wait 200
+# the choice is tried first: HOME lets it go, SEL keeps it, HOME and REC take it back
+press HOME
+tapkey w1
+release HOME
+turn K4 1
+expect bkscale 1
+expect bkinkey 2
+expect bkchord 1
+wait 1500
+expect bkchord 0
+tap HOME
+expect bkscale 2
+tap HOME
+expect bkinkey 2
+press HOME
+tapkey w1
+release HOME
+turn K4 1
 tap SEL
-turn SELECT 5
-tap SEL
+expect bkinkey 1
+press HOME
+tap REC
+release HOME
+expect bkinkey 2
+press HOME
+tap PLAY
+release HOME
+expect bkinkey 1
+tap HOME
+expect bkmodule 0
+wait 100
 expect bkinkey 1
 key w0 down
 wait 20
@@ -28,18 +56,26 @@ wait 20
 expect bkplays 0
 key b0 up
 wait 200
+press HOME
+tapkey w1
+release HOME
+turn K4 1
 tap SEL
-turn SELECT 5
-tap SEL
+tap HOME
+wait 100
 expect bkinkey 0
 key b0 down
 wait 20
 expect bkplays 1
 key b0 up
 wait 200
+press HOME
+tapkey w1
+release HOME
+turn K4 -5
 tap SEL
-turn SELECT 5
-tap SEL
+tap HOME
+wait 100
 # another key (the chords' K1: D): C is not in it
 press HOME
 tapkey w1
@@ -55,13 +91,21 @@ wait 20
 expect bkplays 6
 key w4 up
 wait 200
+press HOME
+tapkey w1
+release HOME
+turn K4 1
 tap SEL
-turn SELECT 5
-tap SEL
+tap HOME
+wait 100
 expect bkinkey 1
+press HOME
+tapkey w1
+release HOME
+turn K4 1
 tap SEL
-turn SELECT 5
-tap SEL
+tap HOME
+wait 100
 expect bkinkey 0
 # the choice is the song's: saved and loaded with it, the next new one starts in key again
 projsave 1

@@ -93,7 +93,8 @@ turn K4 1
 tap EDIT
 turn K1 -3
 {shortcut}
-turn K4 1
+turn SELECT 1
+tap SEL
 tap HOME
 tap PLAY
 wait 2100
@@ -128,7 +129,8 @@ turn K4 1
 tap EDIT
 turn K1 -3
 {shortcut}
-turn K4 1
+turn SELECT 1
+tap SEL
 {shortcut}
 key w1 down
 tapkey w8

@@ -7,7 +7,8 @@ tap EDIT
 press HOME
 tapkey w1
 release HOME
-turn K4 1
+turn SELECT 1
+tap SEL
 tap HOME
 expect bkband 2
 expect bkdegree 1
@@ -46,7 +47,8 @@ wait 350
 press HOME
 tapkey w1
 release HOME
-turn K4 -1
+turn SELECT 1
+tap SEL
 expect ask 1
 tap SEL
 expect bkband 0

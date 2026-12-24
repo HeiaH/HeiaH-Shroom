@@ -168,7 +168,7 @@ static void tu_hare(int x, int y)
 #define BK_GREEN TU_GREEN
 #define BK_DIM RGB(46,56,68)
 enum { SG_TEMPO, SG_LENGTH, SG_SWING, SG_LEVEL, SG_PATTERN, SG_DIVIDE, SG_FILTER, SG_TAIL, SG_WAVE, SG_SPACE, SG_ECHO,
-       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_GROOVE, SG_NONE };
+       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_NONE };
 /* the seven chords of the key, one colour each (their boxes, their keys); the eighth is the first, higher */
 static const uint16_t bk_degree[9]={RGB(46,56,68),RGB(255,92,92),RGB(255,160,60),RGB(255,224,80),RGB(120,220,110),
                                     RGB(80,200,220),RGB(130,140,255),RGB(220,120,230),RGB(255,150,150)};
@@ -300,6 +300,12 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
     case SG_CHANCE:                                         /* a die: six eyes always, one hardly ever */
         cv_round(x-11,y-11,22,22,5,c);
         for(int i=0,n=1+q*5/16;i<n;i++)tu_oval(x-5+10*(i&1),y-6+6*(i/2),2,2,0,BK_BG);
+        break;
+    case SG_SCALE:                                          /* stairs from home to home: five big steps, seven, twelve small ones */
+        for(int i=0;i<=v;i++){
+            const int a=36*i/(v+1),w=36*(i+1)/(v+1)-a-1,h=5+16*i/v;
+            cv_rect(x-18+a,y+11-h,w,h,i%v?c:BK_INK);
+        }
         break;
     case SG_PITCH:
         for(int i=0;i<5;i++)cv_rect(x-15,y-10+5*i,31,1,BK_DIM);

@@ -21,3 +21,9 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.5 | FM-1_1090000205 | 168BE19E | 142ee13d94951140171ae5e7f960c2cff78ecdac | Standard | Teststand · Gerätetest offen |
 | 0.2.6 | FM-1_1690000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | m-card | Teststand · zweiter Live-Test eingearbeitet: kürzere zweite Hälfte, Mülleimer, Pentatonik · Gerätetest offen |
 | 0.2.6 | FM-1_1090000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | Standard | Teststand · Gerätetest offen |
+| 0.2.7 | FM-1_1690000207 | B71C54DA | 14dbb23437a99d968fb78a1a5dbe46fb0893abc8 | m-card | Teststand · Raster mit Vierecken und Klangzeichen, vier Regler im Tutorial · Gerätetest offen |
+| 0.2.7 | FM-1_1090000207 | B71C54DA | 14dbb23437a99d968fb78a1a5dbe46fb0893abc8 | Standard | Teststand · Gerätetest offen |
+| 0.2.8 | FM-1_1690000208 | 37B7CA3E | a7ba9c2aeb30ad97b79be00c17a559872d9f8dce | m-card | Teststand · wie 0.2.7, dazu beschleunigte Regler · Gerätetest offen |
+| 0.2.8 | FM-1_1090000208 | 37B7CA3E | a7ba9c2aeb30ad97b79be00c17a559872d9f8dce | Standard | Teststand · Gerätetest offen |
+| 0.2.9 | FM-1_1690000209 | 01A20FC0 | 00f27e1c9c78f083434c96589be2c8069a2f15ba | m-card | Teststand · Tonart, Tonleiter und Akkorde zusammen in Harmony · Gerätetest offen |
+| 0.2.9 | FM-1_1090000209 | 01A20FC0 | 00f27e1c9c78f083434c96589be2c8069a2f15ba | Standard | Teststand · Gerätetest offen |

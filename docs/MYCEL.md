@@ -195,7 +195,29 @@ Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am
   gemessen: Ausklang von unter 0,2 auf über 0,6 s, Form bis 5 dB lauter und dunkler, Raum mit hörbarem Nachhall.
   Es sind damit 16 Schritte.
 
-## Groove (Entwurf im Browser, noch kein Build)
+## 0.2.8
+
+- K1 bis K4 beschleunigen (`bk_speed`): bis etwa 14 Klicks je Sekunde ein Schritt je Klick, darüber gleitend bis 13.
+  16 schnelle Klicks gehen einmal durch den ganzen Weg. Das Tempo des Drehens wird über zwei Klicks gemittelt, der erste
+  Klick in die andere Richtung ist immer ein einzelner Schritt. Gilt für alles, was ein Wert ist (Klang, Mixer, Tempo,
+  Swing, Länge, Stärke, Chance). Listen (Muster, Teiler, Tonart, Akkordfolge) und die Tonhöhe eines Schritts bleiben bei
+  einem Schritt je Klick (`bk_span`).
+
+## 0.2.9
+
+Tonart, Tonleiter und Akkorde liegen jetzt zusammen in Harmony (HOME und die zweite weiße Taste), HeiaH hat das am
+24.12.2026 so entschieden.
+
+- K4 in Harmony ist die Tonleiter: fünf Töne, die ganze Tonart, alle zwölf. Als Bild eine Treppe mit so vielen Stufen.
+  Beim Drehen spielt die Leiter einmal von Grundton zu Grundton, und die passenden Tasten leuchten sofort mit.
+- Es gilt dasselbe wie für die Akkorde: erst ausprobieren, SEL behält, HOME verwirft, HOME und REC nimmt zurück.
+- Das letzte Feld im SEL-Menü (Klaviatur) gibt es nicht mehr.
+- Der mitlaufende Bass saß vorher auf K4. Er ist jetzt das erste Feld, wenn man in Harmony SEL drückt (Bass mit Plus,
+  oder durchgestrichen, wenn er schon mitläuft).
+
+## 0.3.0
+
+Der Baustein Groove. HeiaH am 24.12.2026 zum Entwurf im Browser: „passt soweit“, einzelne Rhythmen noch nicht beurteilt.
 
 HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/baukasten_groove_view.c`.
 
@@ -208,7 +230,7 @@ HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/bauka
   Pattern. Ist keins frei, wird gefragt.
 - Kein neues Feld im Projekt: Welcher Rhythmus läuft, wird aus den Schritten gelesen (`bg_read`).
 - Tests: `tests/baukasten/groove.xy`, `groove_own.xy`. Seite: `./build.sh --mycel --web && python3 tools/groove_page.py`.
-- Offen: Flash und RAM messen, eigenes kurzes Kapitel im Tutorial, Test mit jemandem, der MYCEL nicht kennt.
+- Offen: eigenes kurzes Kapitel im Tutorial, Test mit jemandem, der MYCEL nicht kennt.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
