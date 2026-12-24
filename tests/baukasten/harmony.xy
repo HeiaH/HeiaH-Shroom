@@ -21,8 +21,10 @@ expect bkmode 0
 expect bkchord 1
 expect bkbass 0
 shot 04-chord.png
-turn K4 1
+turn SELECT 1
+tap SEL
 expect bkbass 36
+tap HOME
 expect bkband 2
 expect bkdegree 1
 shot 05-taken.png
@@ -41,7 +43,6 @@ shot 06-back.png
 press HOME
 tapkey w1
 release HOME
-turn K4 1
 press HOME
 tapkey w1
 release HOME
@@ -91,8 +92,11 @@ expect bkcut 107
 press HOME
 tapkey w1
 release HOME
-turn K4 -1
-expect ask 1
+turn SELECT 1
+tap SEL
+expect ask 0
+expect bkband 0
+tap SEL
 tap HOME
 tap HOME
 expect bkband 2

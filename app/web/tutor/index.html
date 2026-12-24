@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MPL-2.0
+     MYCEL's tutorial to try in a browser: the FM-1's panel around the real firmware (app.wasm). tools/tutor_page.py
+     puts fm1-base's panel drawing in and writes the page and the firmware to app/build/tutor. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MYCEL-Tutorial</title>
+<meta name="claude:search" content="Spielbares Tutorial für die Groovebox-Firmware MYCEL auf dem FM-1. Man tippt auf einem gezeichneten FM-1, was gerade blinkt, und baut so ohne Lesen einen kleinen Song. Rosa Seite mit Pilzen, dunkles Gerät mit Tasten, Reglern und Bildschirm.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--panel-lit:#fff;--panel-lit-ink:#14161a;--panel-lit-white:#fff;--panel-lit-black:#fff;--panel-dim:#7d8591;--panel-dim-white:#a7afba;--panel-dim-black:#a7afba;
+ --pink:#f08cc6;--deep:#7b1f5c;--cream:#ffe8ce;--ink:#2b0d21}
+*{box-sizing:border-box}
+html{background:var(--pink)}
+body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.5 Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:auto;padding:12px 16px}
+h1{font-size:30px;font-weight:900;line-height:1;margin:0}
+button{font:inherit;font-weight:800;color:inherit;cursor:pointer;border:0}
+button:focus-visible,.hit:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#power{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center}
+#power svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#power.off{background:#fff;color:var(--deep)}
+.stage{position:relative;width:min(1120px,100%);aspect-ratio:1000/640;margin:0 auto}
+.dev{position:absolute;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.dev svg{display:block;width:100%;height:100%}
+.dev canvas{position:absolute;left:30.6%;top:7.8%;width:22.4%;height:35%;border-radius:4%;image-rendering:pixelated;background:#000}
+.hit{position:absolute;touch-action:none;cursor:pointer;background:none;border-radius:12px;padding:0}
+.hit.knob{cursor:grab;border-radius:50%}
+.keyface{fill:#565b64!important}
+.dim .keyface{fill:#a7afba!important}
+.lit .keyface{fill:#fff!important;filter:drop-shadow(0 0 9px #fff)}
+.lit .btnface{filter:drop-shadow(0 0 7px #fff)}
+.play.lit .btnface{fill:#46dc6e;filter:drop-shadow(0 0 8px #46dc6e)}.play.dim .btnface{fill:#2c7a43}
+.rec.lit .btnface{fill:#ff4848;filter:drop-shadow(0 0 8px #ff4848)}
+.held .btnface,.held .keyface{stroke:#f08cc6;stroke-width:5}
+.knobface[cx="610"]{fill:#90d4ff}.knobface[cx="714"]{fill:#73f0a2}.knobface[cx="818"]{fill:#ffd12a}.knobface[cx="922"]{fill:#ff6d28}
+.knobface[r="22"]+line{stroke:#060c16}
+#go{position:absolute;inset:0;display:grid;place-items:center;background:#f08cc6b8;width:100%;z-index:3;border-radius:28px}
+#go[hidden]{display:none}
+#go svg{width:min(46%,300px);animation:hop 1.1s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-10px) scale(1.04)}}
+.grown{background:var(--deep);color:var(--cream);margin-top:28px;padding:26px 16px 40px}
+.grown>*{max-width:760px;margin-inline:auto}
+.grown h2{font-size:24px;line-height:1.15;margin:0 auto 10px}
+.grown p{margin:0 auto 14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.acts button{background:var(--cream);color:var(--ink);border-radius:14px;min-height:48px;padding:8px 18px}
+ol{padding-left:1.5em;columns:2 260px;margin-top:0}
+li{break-inside:avoid;margin-bottom:4px}
+#msg{min-height:1.5em;font-weight:800}
+@media(max-width:700px) and (orientation:portrait){
+ .stage{width:100%;aspect-ratio:640/1000}
+ .dev{inset:auto;left:100%;top:0;width:156.25%;height:64%;transform-origin:0 0;transform:rotate(90deg)}
+ #go svg{transform:rotate(90deg);animation:none;width:44%}
+ header{padding:8px 14px}
+}
+@media(prefers-reduced-motion:reduce){#go svg{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>MYCEL</h1>
+<button id="power" aria-label="Aus- und wieder einschalten"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button></header>
+<main class="stage">
+ <div class="dev" id="dev"><svg id="panel" viewBox="0 0 1000 640" aria-hidden="true"></svg><canvas id="lcd" width="240" height="240" role="img" aria-label="Bildschirm des FM-1"></canvas></div>
+ <button id="go" aria-label="Start"><svg viewBox="0 0 120 120"><path d="M46 62h28v40a14 9 0 0 1-28 0z" fill="#ffe8ce"/><path d="M8 66C8 32 30 10 60 10s52 22 52 56c0 5-104 5-104 0z" fill="#e0418f"/><g fill="#ffe8ce"><circle cx="38" cy="38" r="9"/><circle cx="72" cy="28" r="7"/><circle cx="90" cy="50" r="6"/><circle cx="60" cy="52" r="5"/></g></svg></button>
+</main>
+<section class="grown">
+ <h2>Für die Großen</h2>
+ <p>Tipp auf den Pilz und dann immer auf das, was blinkt. Am Handy das Gerät quer halten. Regler ziehst du mit dem Finger, am Computer geht auch das Mausrad.</p>
+ <div class="acts"><button id="skip">OCT- OCT+ GLO EDIT drücken</button><button id="cycle">Aus und wieder ein</button></div>
+ <p id="msg" role="status"></p>
+ <p>Hier läuft die echte MYCEL-Firmware. Zwei Dinge sind anders als am FM-1: Mit einem Finger bleibt HOME gedrückt, bis du die zweite Taste antippst. Und gespeicherte Songs sind weg, wenn du die Seite neu lädst.</p>
+ <p><b>Danach geht es ohne Lesen weiter:</b></p>
+ <ul><li>Ein schwarzer Knopf mit weißer Schrift ist genau dieser Knopf am Gerät.</li><li>Die vier Farben unten sind die vier Regler. Das Bild ändert sich beim Drehen.</li><li>Halte HOME: Die Instrumente liegen auf den Tasten, mit denen du sie wählst.</li><li>Geht etwas nicht, zeigt das Bild den richtigen Knopf, und er blinkt.</li><li>Nach sechs Sekunden Pause blinkt PLAY oder REC als Vorschlag.</li><li>Pilz mit Zzz: Das gibt es noch nicht.</li></ul>
+ <p>Die Pilze der Reihe nach:</p>
+ <ol><li>Drei Trommeln spielen</li><li>Die große Trommel malen</li><li>Abspielen</li><li>Die kleine Trommel malen</li><li>Das Becken malen</li><li>Anderes Schlagzeug</li><li>Bass aufnehmen</li><li>Akkorde aussuchen</li><li>Melodie aufnehmen</li><li>Hoch und tief</li><li>Klang drehen</li><li>Schneller und langsamer</li><li>Schlagzeug stumm und wieder an</li><li>Song speichern, nur auf einen leeren Platz</li></ol>
+</section>
+<script src="mycel-wasm.js"></script>
+<script>
+"use strict";
+{{PANEL_JS}}
+{
+const $ = (id) => document.getElementById(id), HOME = 6
+const panel = fm1Panel($('panel')), dev = $('dev'), lcd = $('lcd').getContext('2d'), img = lcd.createImageData(240, 240), px = new Uint32Array(img.data.buffer)
+panel.buttonsByLabel.PLAY.g.classList.add('play'); panel.buttonsByLabel.REC.g.classList.add('rec')
+
+// the firmware, in the audio thread where the browser allows it, else beside the page. No names from outside in here.
+function makeFm1(post) {
+  let x = null, blits = -1, writes = -1, n = 0
+  const zero = new Proxy({ clock_time_get: () => 0 }, { get: (t, k) => t[k] || (() => 0) })
+  async function boot(m) {
+    x = null
+    const e = (await WebAssembly.instantiate(m.wasm, { wasi_snapshot_preview1: zero, env: zero })).instance.exports
+    if (e._initialize) e._initialize()
+    for (const [o, b] of Object.entries(m.store)) { new Uint8Array(e.memory.buffer, e.web_store(+o), b.length).set(b); e.web_store_set_len(+o, b.length) }
+    writes = e.web_store_writes(); blits = -1
+    e.web_master(m.master); e.web_boot(); x = e
+  }
+  return {
+    on(m) {
+      if (m.t === 'boot') boot(m)
+      else if (m.t === 'off') { x = null; post({ off: 1 }) }
+      else if (!x) return
+      else if (m.t === 'in') { x.web_buttons(m.b); x.web_keys(m.k) }
+      else if (m.t === 'enc') x.web_enc(m.i, m.n)
+      else if (m.t === 'master') x.web_master(m.v)
+    },
+    fill(l, r) {
+      if (!x) { l.fill(0); r.fill(0); return }
+      for (let a = 0; a < l.length; a += 1024) {
+        const c = Math.min(1024, l.length - a)
+        x.web_render(c)
+        l.set(new Float32Array(x.memory.buffer, x.web_out_l(), c), a); r.set(new Float32Array(x.memory.buffer, x.web_out_r(), c), a)
+      }
+      if ((n += l.length) < 1470) return
+      n = 0
+      const s = { b: x.web_lit_buttons(), k: x.web_lit_keys(), db: x.web_dim_buttons(), dk: x.web_dim_keys(), tu: x.mycel_tutor() >>> 0, slot: x.mycel_slot() }
+      if (x.web_blits() !== blits) { blits = x.web_blits(); s.fb = new Uint16Array(x.memory.buffer, x.web_fb(), 57600).slice() }
+      if (x.web_store_writes() !== writes) {
+        writes = x.web_store_writes(); s.store = {}
+        for (let o = 0; o < x.web_nobj(); o++) { const len = x.web_store_len(o); if (len >= 0) s.store[o] = new Uint8Array(x.memory.buffer, x.web_store(o), len).slice() }
+      }
+      post(s)
+    }
+  }
+}
+let send = () => {}, ac = null, wasm = null, store = {}, master = 2600, on = false, state = { tu: 0, slot: -1 }
+async function audio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {}
+  const AC = window.AudioContext || window.webkitAudioContext
+  try { ac = new AC({ sampleRate: 44100, latencyHint: 'interactive' }) } catch { ac = new AC() }
+  ac.resume()
+  const raw = atob(MYCEL_WASM); wasm = new Uint8Array(raw.length)
+  for (let i = 0; i < raw.length; i++) wasm[i] = raw.charCodeAt(i)
+  try {
+    const code = `${makeFm1};registerProcessor('fm1',class extends AudioWorkletProcessor{constructor(){super();this.f=makeFm1(m=>this.port.postMessage(m));this.port.onmessage=e=>this.f.on(e.data)}
+process(i,o){this.f.fill(o[0][0],o[0][1]||new Float32Array(128));return true}})`
+    await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })))
+    const node = new AudioWorkletNode(ac, 'fm1', { numberOfInputs: 0, outputChannelCount: [2] })
+    node.port.onmessage = (e) => frame(e.data); node.connect(ac.destination)
+    send = (m) => node.port.postMessage(m)
+  } catch {
+    const f = makeFm1(frame), node = ac.createScriptProcessor(1024, 0, 2)
+    node.onaudioprocess = (e) => f.fill(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1))
+    node.connect(ac.destination); window.keepNode = node
+    send = (m) => f.on(m)
+  }
+}
+function frame(s) {
+  if (s.off || !on) { panel.lights(0, 0); px.fill(0xff000000); lcd.putImageData(img, 0, 0); return }
+  state = s; panel.lights(s.b, s.k, s.db, s.dk)
+  if (s.store) store = s.store
+  if (s.fb) { // the display wants its two bytes high first
+    for (let i = 0; i < 57600; i++) { const w = s.fb[i], v = w >> 8 | (w & 255) << 8, r = v >> 11, g = v >> 5 & 63, b = v & 31; px[i] = 0xff000000 | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | r << 3 | r >> 2 }
+    lcd.putImageData(img, 0, 0)
+  }
+}
+function boot() { on = true; $('power').classList.remove('off'); send({ t: 'boot', wasm, store, master }) }
+function off() { on = false; $('power').classList.add('off'); held.clear(); stick = false; input(); send({ t: 'off' }) }
+
+// ---- fingers
+const held = new Map()                               // pointer -> ['b' | 'k', number]
+let stick = false                                    // HOME stays down for the second finger a mouse does not have
+function input(extra = 0) {
+  let b = extra | (stick ? 1 << HOME : 0), k = 0
+  for (const [kind, i] of held.values()) kind === 'b' ? b |= 1 << i : k |= 1 << i
+  panel.buttons.forEach((x) => x.g.classList.toggle('held', !!(b >> x.bit & 1)))
+  panel.keys.forEach((x, i) => x.g.classList.toggle('held', !!(k >> i & 1)))
+  send({ t: 'in', b, k })
+}
+function hit(c, name, cls) {
+  const r = c.g.getBBox(), d = document.createElement('button')
+  d.className = 'hit ' + (cls || ''); d.setAttribute('aria-label', name)
+  Object.assign(d.style, { left: r.x / 10 + '%', top: r.y / 6.4 + '%', width: r.width / 10 + '%', height: r.height / 6.4 + '%' })
+  d.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false })
+  d.addEventListener('contextmenu', (e) => e.preventDefault())
+  dev.appendChild(d)
+  return d
+}
+function press(c, kind, i) {
+  const d = hit(c, c.name)
+  const down = (id) => {
+    if (kind === 'b' && i === HOME) stick = !stick && (state.tu >>> 24 & 1) === 1   // (the tutorial wants HOME and a key)
+    held.set(id, [kind, i]); input()
+  }
+  const up = (id) => {
+    if (!held.delete(id)) return
+    input()
+    if (stick && !(kind === 'b' && i === HOME)) setTimeout(() => { stick = false; input() }, 60)
+  }
+  d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); down(e.pointerId) })
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(t, (e) => up(e.pointerId))
+  d.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down('key') } })
+  d.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') up('key') })
+  d.addEventListener('blur', () => up('key'))
+}
+panel.buttons.forEach((b) => press(b, 'b', b.bit))
+panel.keys.forEach((k, i) => press(k, 'k', i))
+function turn(k, n) {
+  if (!n) return
+  if (k.role === 'master') { master = Math.max(0, Math.min(4096, master + n * 130)); k.angle = -140 + 280 * master / 4096; send({ t: 'master', v: master }) }
+  else { k.angle += n * 15; send({ t: 'enc', i: k.role, n }) }
+  k.ind.setAttribute('transform', `rotate(${k.angle} ${k.x} ${k.y})`)
+}
+for (const k of Object.values(panel.knobs)) {
+  const d = hit(k, k.name, 'knob'), at = new Map()
+  // a finger may draw a circle round the knob or just pull: both turn it
+  d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); at.set(e.pointerId, { x: e.clientX, y: e.clientY, sum: 0 }) })
+  d.addEventListener('pointermove', (e) => {
+    const p = at.get(e.pointerId); if (!p) return
+    const r = d.getBoundingClientRect(), dx = e.clientX - p.x, dy = e.clientY - p.y
+    const ox = p.x - (r.left + r.width / 2), oy = p.y - (r.top + r.height / 2), far = Math.hypot(ox, oy)
+    const flat = getComputedStyle(dev).transform === 'none'
+    p.sum += far > r.width * .3 && far < r.width * 1.2 ? (ox * dy - oy * dx) / far : flat ? dx - dy : dy + dx
+    p.x = e.clientX; p.y = e.clientY
+    const n = Math.trunc(p.sum / 11); p.sum -= n * 11; turn(k, n)
+  })
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(t, (e) => at.delete(e.pointerId))
+  d.addEventListener('wheel', (e) => { e.preventDefault(); turn(k, e.deltaY > 0 ? -1 : 1) }, { passive: false })
+  d.addEventListener('keydown', (e) => { const n = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); turn(k, n) } })
+}
+turn(panel.knobs.MASTER, 1)
+
+// ---- the page's own buttons
+let starting = null
+const start = () => starting ||= audio().then(() => { $('go').hidden = true; boot() })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+$('go').onclick = start
+$('power').onclick = async () => { if (!starting) return start(); on ? off() : boot() }
+$('cycle').onclick = async () => { await start(); off(); await wait(500); boot(); $('msg').textContent = 'Wieder am Anfang, wie am Gerät.' }
+$('skip').onclick = async () => {
+  if (!starting) { await start(); await wait(900) }
+  input(1 << 12 | 1 << 13 | 1 << 5 | 1 << 4); await wait(250); input()
+  await wait(150)
+  $('msg').textContent = state.tu & 15 ? 'Das hat nicht geklappt. Bitte noch einmal.' : 'Alles ist frei. Mit „Aus und wieder ein“ geht es von vorn los.'
+}
+for (const t of ['touchend', 'pointerup']) addEventListener(t, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume() }, true)
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { held.clear(); stick = false; input(); ac.suspend() } else ac.resume() })
+window.mycelTest = () => ({ ...state, fb: undefined, on, audio: ac && ac.state })
+}
+</script>
+</body>
+</html>

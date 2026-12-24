@@ -430,9 +430,9 @@ static int step_six(const tpat_t *p, int step)
 }
 
 /* ------------------------------------------------------------- grooves --- */
-static int groove_amount(const tpat_t *tp)
+static int groove_amount(const seq_t *s, const tpat_t *tp)
 {
-    int a = tp->groove;
+    int a = s->rh_lean ? s->rh_lean - 1 : tp->groove;
     return a < -99 ? -99 : a > 99 ? 99 : a;
 }
 
@@ -455,7 +455,7 @@ static int32_t step_off(seq_t *s, int t, int p, uint32_t L)
     if (ts_halves(tp) == 1)
         off /= 2;                     /* a half-sixteenth step: a full nudge would swallow it */
     six = step_six(tp, p);
-    amt = groove_amount(tp);
+    amt = groove_amount(s, tp);
     if (six < 0 || !amt)
         return off;
     tk = GROOVE_T[g][six];
@@ -468,7 +468,7 @@ static int32_t step_off(seq_t *s, int t, int p, uint32_t L)
 static int groove_vel(seq_t *s, int t, int p, int vel)
 {
     const tpat_t *tp = tpat(s, t);
-    int six = step_six(tp, p), amt = groove_amount(tp), g = s->groove_type < NGROOVE ? s->groove_type : 0, v;
+    int six = step_six(tp, p), amt = groove_amount(s, tp), g = s->groove_type < NGROOVE ? s->groove_type : 0, v;
     if (six >= 0 && amt) {
         v = GROOVE_V[g][six];
         if (GROOVE_RND_V >> g & 1u)
@@ -706,14 +706,20 @@ static int brain_note(const seq_t *s, int t, int note)
     if (!mode || is_drum(s,t))
         return note;
     if (s->hm.word && mode < BM_HARMONY) {
-        int root = s->hm.chord & 15;
-        int offset = mod12(root - s->brain_key + 6) - 6;
+        int root = s->hm.chord & 15, home = s->brain_key, scale = s->brain_scale;
+#if SHROOM_BAUKASTEN
+        if (s->hm.slot < HM_SLOTS && s->hm.run.block[s->hm.slot].degrees) {   /* MYCEL: the song's key is its chords' */
+            home = s->hm.run.block[s->hm.slot].root % 12;
+            scale = hm_moves[s->hm.run.block[s->hm.slot].move].minor ? BS_MINOR : BS_MAJOR;
+        }
+#endif
+        int offset = mod12(root - home + 6) - 6;
         if (mode == BM_TRANSPOSE) return clamp_note(note + offset);
         /* Keep the phrase's scale degrees, but map them into this chord's mode.
          * The tonic follows even an accidental secondary dominant exactly. */
         int minor = (s->hm.word >> 8 & 255) == (s->hm.word & 255) + 3;
-        int k = s->brain_key, a = 60+k;
-        uint16_t src = scale_mask(s->brain_scale), dst = scale_mask(minor ? BS_MINOR : BS_MAJOR);
+        int k = home, a = 60+k;
+        uint16_t src = scale_mask(scale), dst = scale_mask(minor ? BS_MINOR : BS_MAJOR);
         int start = note_to_deg(a,k,src), degree = note_to_deg(note,k,src);
         int accidental = s->par[AUX_BRAIN][TP_BSNAP] & 1 ? 0 : note - deg_to_note(degree,k,src);
         int len = mask_len(src), delta = degree - start;
@@ -1113,6 +1119,7 @@ static uint32_t len_of(uint32_t L, int len)   /* a step's len in samples Q8 (sto
     return l4 && q > 0xF0000000u / l4 ? 0xF0000000u : l4 * q;
 }
 static void step_arp(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint32_t len_q8);
+static uint32_t arp_period(const seq_t *s, int t);
 static void step_strum(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint32_t len_q8, uint32_t tag,
                        const seq_sink_t *o);
 /* the step's notes (synth) or hits (drums), with the components in tr->act; ratchet = the hit's index */
@@ -1168,6 +1175,19 @@ static int drum_at(const seq_t *s, int t, int i, int *len)
     }
     return -1;
 }
+#if SHROOM_BAUKASTEN
+/* a bar line: the tracks whose two patterns take turns, and whose one is through: the other is next */
+static void bk_turns(seq_t *s)
+{
+    for (int t = 0; t < NTRK && s->pair; t++) {
+        const tpat_t *tp = tpat(s, t);
+        const uint32_t round = ((uint32_t)ts_halves(tp) << 8) * (uint32_t)loop_len(tp);
+        if (s->pair >> t & 1u && s->pcue[t] >= NPATT && !trk_off(s, t) &&
+            ((s->step_tick << 9) - s->t[t].origin_h8 + 64u) % round < 128u)
+            s->pcue[t] = (uint8_t)((s->ppat[t] ^ 1u) % NPATT);
+    }
+}
+#endif
 static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int ratchet, const seq_sink_t *o)
 {
     if (seq_bk_bass(s,t)) return;   /* also covers ratchets and flams */
@@ -1235,6 +1255,14 @@ static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int
     if (n && !ratchet && t == brain_src(s))   /* the FOLLOW track: its notes set the chord */
         brain_set_near_notes(s, tr->last_note, n);
     pl = grip_player(s,t);
+#if SHROOM_BAUKASTEN
+    if (n && pl == PL_ARP && s->player[t].grip_mode == GR_AUTO && !s->player[t].nheld) {
+        /* MYCEL: a step is a key: its figure starts with it, and runs for four notes at least, till the next step */
+        const uint32_t four = arp_period(s, t) * 4u;
+        if (len_q8 < four) len_q8 = four;
+        s->player[t].arp_to_next = NEVER;
+    }
+#endif
     if (n && pl == PL_ARP)
         step_arp(s, t, tr->last_note, n, vel, len_q8);
     else if (n && pl == PL_STRUM)
@@ -2064,6 +2092,11 @@ static uint32_t bar_end(seq_t *s, int start, const seq_sink_t *o, int *end)
         if (o->scene)
             o->scene(o->ctx, scene_now);
     }
+#if SHROOM_BAUKASTEN
+    for (t = 0; t < NTRK && start; t++)              /* (a pair: from its first) */
+        if (s->pair >> t & 1u)
+            next[t] &= 0xFEu;
+#endif
     for (t = 0; t < NSEQT; t++)
         if (s->pcue[t] < NPATT) {
             next[t] = s->pcue[t];
@@ -3218,6 +3251,13 @@ static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out)
         }
     }
     if (mode>=GR_AUTO) {
+#if SHROOM_BAUKASTEN
+        if (mode == GR_AUTO && s->hm.local && s->scene < NSCENE && s->hm.local[s->scene].degrees) {   /* MYCEL: the song's key
+                                               * is its chords' */
+            k = s->hm.local[s->scene].root;
+            sc = hm_moves[s->hm.local[s->scene].move].minor ? BS_MINOR : BS_MAJOR;
+        }
+#endif
         if (key>115) key-=12;
         out[0]=(uint8_t)key;
         out[1]=(uint8_t)clamp_note(mode==GR_FIXED ? key+4 : scale_step(key,k,sc,2));
@@ -4362,6 +4402,10 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
     if (s->bar_six >= s->bar_len)
         s->bar_six = 0;
     {
+#if SHROOM_BAUKASTEN
+        if (line && !s->bar_fresh)
+            bk_turns(s);
+#endif
         int top = s->bar_six == 0 && !s->bar_fresh;           /* track 1's span came round */
         int grid = s->cue < NSCENE && s->cue_end != 1 && !song_plays(s);
         int due = grid && (s->cue_end == 0 ? line : s->step_tick && !grid_left(s));
@@ -4640,7 +4684,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     if (s->playing && seq_bk_bass(s,1)) {
         /* End long pattern gates already in flight, never the player's keys. */
         if (s->t[1].off_mask) cancel_offs(s,1,o);
-        if (s->player[1].nsq) step_arp_end(s,1,o);
+        if (s->player[1].nsq && !s->hm.bass_how) step_arp_end(s,1,o);
     }
 #endif
     if (s->req_scene != 0xFF) {       /* a scene now */
@@ -4671,6 +4715,9 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         mod_hands(s, o);
     punch_update(s, o);
     players_follow_par(s, o);
+#if SHROOM_BAUKASTEN
+    hm_follow(s, o);
+#endif
     keys_play(s, o);
     punch_update(s, o);               /* the keys just played may have started a loop or a fill */
     if (s->playing)                   /* a scale or length changed: back in phase */

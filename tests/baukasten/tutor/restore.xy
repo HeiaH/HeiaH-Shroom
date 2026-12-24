@@ -1,0 +1,27 @@
+# A backup put back during the tutorial: the restored project opens, no tutorial over it. MYCEL_TUTOR=1, m-card and Standard.
+wait 700
+press OCT-
+press OCT+
+press GLO
+press EDIT
+wait 60
+release OCT-
+release OCT+
+release GLO
+release EDIT
+wait 200
+bpm 111
+wait 200
+hits 1 1 1 x...x...x...x...
+projsave 1
+wait 500
+backup out:b.img
+reboot
+wait 700
+expect tutor 1
+restore out:b.img
+expect restore_rc 0
+wait 700
+expect tutor 0
+expect bktempo 1110
+expect nsteps 1 4

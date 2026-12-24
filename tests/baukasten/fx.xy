@@ -1,0 +1,157 @@
+# FX: trying changes nothing in the project, SEL keeps, HOME lets go, HOME + REC brings back.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+press HOME
+wait 300
+shot 01-home.png
+tapkey b4
+release HOME
+expect trk 5
+tap FX
+expect bkmodule 9
+# (its chapter for the first time: fx_first.xy)
+expect tutor 1
+tap HOME
+expect bkmodule 0
+tap FX
+expect tutor 0
+expect fxkind 0
+expect fxpending 0
+wait 100
+shot 02-open.png
+turn K2 1
+wait 100
+shot 03-hint.png
+wait 2100
+turn K1 1
+expect fxkind 1
+expect fxpending 1
+expect fxheard 18
+expect fxkept 0
+expect fxphrase 1
+wait 100
+shot 04-room.png
+turn K3 1
+turn K4 9
+wait 100
+shot 05-room.png
+turn K1 1
+expect fxkind 2
+wait 100
+shot 06-robot.png
+turn K1 1
+expect fxkind 3
+wait 1300
+shot 07-echo.png
+turn K1 1
+expect fxkind 4
+wait 1300
+shot 08-shake.png
+turn K1 1
+expect fxkind 5
+wait 1300
+shot 09-cut.png
+turn K1 1
+expect fxkind 6
+wait 1300
+shot 10-swirl.png
+turn K1 1
+expect fxkind 7
+wait 1300
+shot 11-choir.png
+turn K1 1
+expect fxkind 8
+wait 1300
+shot 12-fire.png
+turn K1 1
+expect fxkind 8
+# nothing is saved or recorded while something is being tried
+tap SAVE
+wait 2100
+tap REC
+expect rec 0
+wait 2100
+# HOME lets go and stays, HOME again goes out
+tap HOME
+expect bkmodule 9
+expect fxkind 0
+expect fxheard 0
+tap HOME
+expect bkmodule 0
+# SEL keeps
+tap FX
+turn K1 3
+turn K1 -1
+expect fxkind 2
+turn K1 1
+expect fxkind 3
+turn K2 -3
+turn K3 -9
+turn K4 3
+tap SEL
+expect fxpending 0
+expect fxkept 16
+wait 1700
+shot 13-kept.png
+tap SEL
+expect bkmenu 0
+# HOME + knob: as it began
+press HOME
+turn K2 1
+release HOME
+expect fxmix 76
+tap HOME
+expect fxpending 0
+# back a step, and forth
+press HOME
+tap REC
+release HOME
+expect fxkept 0
+expect fxkind 0
+expect fxheard 0
+press HOME
+tap PLAY
+release HOME
+expect fxkept 16
+expect fxkind 3
+expect fxheard 16
+# another sound: the echo stays on the track; another track has none
+turn PRESET 1
+expect bkmodule 9
+expect fxkind 3
+expect fxkept 16
+press HOME
+tapkey b0
+release HOME
+expect trk 1
+expect bkmodule 9
+expect fxkind 0
+turn K1 2
+expect fxkind 2
+press HOME
+tapkey b4
+release HOME
+expect fxkind 3
+press HOME
+tapkey b0
+release HOME
+expect fxkind 0
+expect fxheard 0
+# on the drums while they play
+tap PLAY
+turn K1 5
+wait 300
+expect fxphrase 0
+shot 14-drums.png
+tap SEQ
+expect bkmodule 0
+expect fxheard 0
+tap FX
+tap FX
+expect bkmodule 0
+tap PLAY
+wait 1500
+expect keysheld 0
+expect wireon 0

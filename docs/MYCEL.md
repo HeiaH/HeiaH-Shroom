@@ -59,7 +59,331 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 - Ohne Karte meldet ein Projekt, das nur dort liegt, „CARD NEEDED“ statt „EMPTY SLOT“ (F5 aus 012).
 - Noch auf keinem echten FM-1 getestet.
 
-## Für 0.2 (im Branch, noch nicht gebaut)
+## 0.2
 
 - Ein gehaltenes Feld der Schlagzeugspur zeigt Anschlag, Chance und Tonhöhe des gewählten Klangs. In 0.1 wirkte K3 zwar,
   die Anzeige blieb aber auf 100, K1 konnte den falschen Wert zeigen, und über K4 stand nur „Tune“.
+
+### Bedienen ohne Lesen, auf allen Seiten
+
+- HeiaH am 23.12.2026: Es geht nicht nur um das Tutorial, sondern darum, wie MYCEL am Gerät erlebt wird.
+- Bilder: `app/baukasten_signs.c`, gemeinsam für Tutorial und Seiten. Ein schwarzer Knopf mit weißer Schrift ist dieser
+  Knopf am FM-1, K1 bis K4 haben ihre Farben, und das Bild ändert sich beim Drehen. Wörter und Zahlen stehen nur klein
+  daneben, nichts hängt davon ab.
+- Die acht Spuren stehen auf jeder Seite so wie ihre schwarzen Tasten. Die HOME-Karte ist die Tastatur selbst.
+- Jede Akkordstufe hat eine Farbe, in den Kästen und auf der gezeichneten Tastatur.
+- Lichter: Was blinkt, ist immer das, was als Nächstes hilft. Geht etwas nicht, blinkt der Knopf, der hilft. Nach sechs
+  Sekunden ohne Eingabe blinkt PLAY (es gibt schon Noten) oder REC. PLAY blinkt sonst nur im Takt, während es läuft.
+- Groove, Melody, Song, Live und die Tiefe (FX, ENV, LFO, ARP) waren leere Seiten. Bis es sie gibt, bleiben ihre Tasten
+  dunkel, und ein Druck zeigt einen schlafenden Pilz.
+- Bilder aller Seiten: `tests/baukasten/signs.xy`.
+
+### Tutorial ohne Lesen
+
+- MYCEL startet mit 21 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+  Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
+  und `app/baukasten_tutor_view.c` (Bilder und Lichter).
+- Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
+  nach dem Einschalten drücken: OCT- und OCT+ beim Einschalten öffnen die Kalibrierung des Geräts.
+- Gespielt wird in einem eigenen, leeren Projekt. Gespeichert wird nur auf einen leeren Platz; ist keiner frei,
+  entfällt der letzte Schritt.
+- Im Host nur mit `MYCEL_TUTOR=1`, damit die übrigen Tests frei starten.
+
+```
+SHROOM_START=1 MYCEL_TUTOR=1 app/build/host/mycel_host tests/baukasten/tutor/walk.xy BILDERORDNER
+./build.sh --mycel --web && node tests/baukasten/tutor/play.mjs app/build/emu/app.wasm
+python3 tools/tutor_page.py      # Seite zum Ausprobieren: app/build/tutor
+```
+
+- Noch auf keinem echten FM-1 getestet.
+
+## 0.2.1
+
+Fehler aus der Gegenprüfung durch GPT und Gemini, am Code bestätigt:
+
+- Das Tutorial hielt einen Platz für leer, den es nur nicht lesen konnte (fremdes Format, Lesefehler), und hätte darauf
+  gespeichert. Leer heißt jetzt: sicher nichts da. Auch „Hier speichern“ fragt bei so einem Platz nach.
+- Ein über USB zurückgespieltes Backup konnte im laufenden Tutorial überschrieben werden. Jetzt endet das Tutorial dabei.
+- Belohnung und Finale endeten am Gerät manchmal sofort (Zeitstempel 1 ms in der Zukunft).
+- Verliehene Tasten zählten bei der Aufnahme mit, HOME mit einem zweiten Knopf im selben Moment kam durch, ein
+  fehlgeschlagenes Speichern wurde endlos wiederholt, Trommelklang 10 und 11 waren im Raster verdeckt, und Noten hinter
+  Schritt 64 führten zum Vorschlag REC statt PLAY.
+- Tests: `tests/baukasten/tutor/play.mjs` (erster Teil), `restore.xy` und `nosave.xy`. Der Zeitstempel ist nur
+  am Code geprüft, der Simulator zeigt ihn nicht.
+
+## 0.2.2
+
+- Tutorial, HeiaH am echten FM-1: Der hüpfende Punkt links und der Kasten mit dem Finger waren nicht zu verstehen. Oben
+  steht jetzt groß, was die Taste macht (Trommel, Becken, Pilz in der Kiste). Ein Faden führt von dort zur Taste auf dem
+  gezeichneten FM-1, und die Hand drückt sie dort. Kleine Bilder links bewegen sich nicht mehr.
+- Tutorial, aus zwei Durchläufen von GPT und Gemini im Simulator: Zweimal drücken steht als zwei Knöpfe da, der erste
+  bekommt einen Haken. Stumm und wieder an stehen als zwei Trommeln da. Beim Drehen wächst ein Pilz bis zu einer Linie,
+  vier Klicks genügen. Bei der Aufnahme leuchten alle weißen Tasten gleich, weil jede richtig ist. Im Finale läuft nur
+  ein Licht hin und her.
+- Bewegte Bilder nehmen ihre Zeit einmal für alle vier Streifen, damit keine Pilze zerschnitten erscheinen.
+
+## 0.2.3
+
+Aus einem Durchlauf am echten FM-1 (ein Bekannter von HeiaH, 0.2.1) und den Durchläufen von GPT und Gemini:
+
+- Im Raster ist jede Wahl zu hören: der Klang auf den schwarzen Tasten immer, ein gesetzter Schritt, solange nichts läuft.
+- HOME halten sieht anders aus als antippen: Die Hand bleibt unten, ein rosa Rahmen verbindet HOME mit der zweiten
+  Taste, und die Lampe leuchtet fast durchgehend, statt zu blinken. Wer zu früh loslässt, sieht den Ring springen.
+- Die Eins im Takt ist größer und rosa: in der Kopfzeile, beim Aufnehmen im Tutorial und als erstes Feld im Raster.
+- Neue Songs spielen nur Töne ihrer Tonart (die der Akkorde, sonst C-Dur). Eine Taste außerhalb klingt wie ihre Nachbarin
+  in der Tonart. SEL, letztes Feld (Klaviatur), schaltet auf alle Töne um. Das gehört zum Song (`proj.rsv[3]`,
+  `BK_IN_KEY`). Songs aus älteren Versionen behalten alle Töne, Aufgenommenes ändert sich nie.
+- Neues Kapitel nach dem Bass: HOME und REC nimmt die Aufnahme zurück, HOME und PLAY holt sie wieder. Das Tutorial hat
+  damit 15 Schritte.
+- Finale: ein großer grüner Haken zwischen den tanzenden Pilzen, alle Tasten leuchten ruhig.
+- Tests: `tests/baukasten/in_key.xy`, dazu das neue Kapitel in `walk.xy`, `nosave.xy` und `play.mjs`.
+
+## 0.2.4
+
+Der Einstieg ins Raster, nach der Rückmeldung aus demselben Durchlauf („man wusste nicht, was passiert jetzt“):
+
+- Vor dem ersten SEQ läuft oben ein Takt mit vier Pilzen, und man hört ihn: Licht trifft Pilz, Trommel klingt. Danach
+  ist Ruhe, nach acht Sekunden kommt er wieder, höchstens viermal.
+- Nach dem ersten gesetzten Pilz kommt gleich PLAY. Die übrigen drei setzt man, während es schon läuft. Das eigene
+  PLAY-Kapitel entfällt, es sind wieder 14 Schritte.
+- Im Tutorial klingt ein gesetzter Schritt auch bei laufender Musik sofort.
+- Neben Knöpfen zum Antippen steht klein PRESS, neben HOME zum Halten HOLD.
+- Test: `tests/baukasten/tutor/show.xy`.
+
+## 0.2.5
+
+Aus der dritten Runde von GPT und Gemini im Simulator:
+
+- HOME halten: HOME leuchtet ruhig, die zweite Taste blinkt von Anfang an mit, alles andere ist solange dunkel. Vorher
+  blinkte sie erst, wenn HOME unten war, und lag zwischen gleich hellen Nachbarn.
+- Stummschalten zeigt immer nur eine Trommel: durchgestrichen, dann klingend.
+- Auch neben Tasten zum Antippen steht klein PRESS.
+
+## 0.2.6
+
+Aus dem zweiten Durchlauf am echten FM-1 (0.2.5). Der Anfang bleibt, ab der Mitte ist das Tutorial kürzer, und jeder
+Schritt hat eine Wirkung, die man gleich hört. Es sind 13 Schritte:
+
+- Reihenfolge: Trommeln, Raster (drei Schritte), anderes Set, Tempo, Bass, wegwerfen und neu, Akkorde, Melodie, Klang,
+  stumm, speichern. Oktave und K2 bis K4 der Klangseite sind keine Kapitel mehr, danach aber frei.
+- Aufnehmen: so viele Noten, wie man will. Nach zweieinhalb Sekunden Pause bietet REC das Ende an, vorher beendet es
+  auch. Statt Rückgängig und Wiederholen: ein Mülleimer (HOME und REC), danach spielt man neu ein.
+- Wege zurück aus einer Seite sind keine Schritte mehr, das Tutorial geht selbst zurück.
+- Regler wirken im Tutorial stärker: Tempo 6, Klang 12 je Klick. Vor dem Klangkapitel wird die Melodie dumpf gestellt,
+  damit man das Öffnen hört. Steht die Musik, kommt vor solchen Schritten PLAY.
+- Akkorde stehen als acht Farbfelder da, das klingende ist größer. Ein neues Instrument spielt beim Wählen einen Ton.
+- Speichern: Auf einem leeren Platz ist „Hier speichern“ schon gewählt, auch außerhalb des Tutorials.
+- Tasten: Passende leuchten, der Grundton heller, die übrigen sind dunkel. Neue Songs starten mit fünf Tönen
+  (Pentatonik). SEL, letztes Feld, schaltet weiter: ganze Tonart, alle Töne (`proj.rsv[3]`, `BK_KEYS`). Songs aus 0.2.3
+  bis 0.2.5 behalten die ganze Tonart, ältere alle Töne.
+- Bass 3,4 dB lauter und heller, Metronom 6 dB leiser, nur in neuen Songs beziehungsweise nur in MYCEL.
+- „Aufnehmen ging danach nicht mehr“: nachgestellt im Simulator. Aufnehmen geht, aber zurück geht nur ein Schritt, der
+  zweite Druck tat still nichts. Das neue Kapitel zeigt darum gleich das neue Einspielen.
+
+## 0.2.7
+
+Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am Tutorial nichts mehr geändert werden.
+
+- Trommel-Raster: Vierecke statt Pilze, eine eigene Zeile für jeden Klang, mit Abstand dazwischen. Sechs der elf Klänge
+  sind zugleich zu sehen, die Seite läuft mit dem gewählten mit; kleine Dreiecke zeigen, dass es darüber oder darunter
+  weitergeht. Noten auf den anderen Spuren sind auch Vierecke, je höher der Ton, desto höher.
+- Zeichen: Jeder der elf Klänge hat ein eigenes, wie auf Drum-Machines üblich (`sg_kit`): Bassdrum von vorn, Snare mit
+  Stöcken, geschlossene und offene Hi-Hat, Hand, zwei Toms, Conga, Shaker, Saite, Glocke. Raster und Tutorial benutzen
+  dieselben.
+- Klangseite im Tutorial: K1 bis K4 sind je ein eigener Schritt auf der Melodie, mit eigenem Bild, das mitwächst: auf,
+  lang, eckig, Raum. Jeder fängt niedrig an (36, 16, 0, 0) und geht je Klick um 12, ab K2 um 24 hinauf. Im Simulator
+  gemessen: Ausklang von unter 0,2 auf über 0,6 s, Form bis 5 dB lauter und dunkler, Raum mit hörbarem Nachhall.
+  Es sind damit 16 Schritte.
+
+## 0.2.8
+
+- K1 bis K4 beschleunigen (`bk_speed`): bis etwa 14 Klicks je Sekunde ein Schritt je Klick, darüber gleitend bis 13.
+  16 schnelle Klicks gehen einmal durch den ganzen Weg. Das Tempo des Drehens wird über zwei Klicks gemittelt, der erste
+  Klick in die andere Richtung ist immer ein einzelner Schritt. Gilt für alles, was ein Wert ist (Klang, Mixer, Tempo,
+  Swing, Länge, Stärke, Chance). Listen (Muster, Teiler, Tonart, Akkordfolge) und die Tonhöhe eines Schritts bleiben bei
+  einem Schritt je Klick (`bk_span`).
+
+## 0.2.9
+
+Tonart, Tonleiter und Akkorde liegen jetzt zusammen in Harmony (HOME und die zweite weiße Taste), HeiaH hat das am
+24.12.2026 so entschieden.
+
+- K4 in Harmony ist die Tonleiter: fünf Töne, die ganze Tonart, alle zwölf. Als Bild eine Treppe mit so vielen Stufen.
+  Beim Drehen spielt die Leiter einmal von Grundton zu Grundton, und die passenden Tasten leuchten sofort mit.
+- Es gilt dasselbe wie für die Akkorde: erst ausprobieren, SEL behält, HOME verwirft, HOME und REC nimmt zurück.
+- Das letzte Feld im SEL-Menü (Klaviatur) gibt es nicht mehr.
+- Der mitlaufende Bass saß vorher auf K4. Er ist jetzt das erste Feld, wenn man in Harmony SEL drückt (Bass mit Plus,
+  oder durchgestrichen, wenn er schon mitläuft).
+
+## 0.3.0
+
+Der Baustein Groove. HeiaH am 24.12.2026 zum Entwurf im Browser: „passt soweit“, einzelne Rhythmen noch nicht beurteilt.
+
+HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/baukasten_groove_view.c`.
+
+- K1 Rhythmus (acht, jeder mit eigenem Bild), K2 wenige bis viele Schläge, K3 Swing für alle Spuren, K4 Fill nie, jeden
+  vierten, jeden zweiten oder jeden Takt. Fill-Schläge sind orange wie K4.
+- Drehen probiert nur aus: Der Sequenzer borgt sich die Schritte (`rh_plan_t`), das Projekt bleibt gleich. SEL behält,
+  HOME verwirft, HOME und REC nimmt zurück. Steht die Musik, klingt bei jeder Drehung ein Takt.
+- Die Tasten spielen in Groove die Trommeln. Mit HOME geht es zum Instrument von vorher zurück.
+- Ein selbst gebauter Beat steht als Hand vorn in der Reihe und wird nicht überschrieben: Der neue kommt in ein freies
+  Pattern. Ist keins frei, wird gefragt.
+- Kein neues Feld im Projekt: Welcher Rhythmus läuft, wird aus den Schritten gelesen (`bg_read`).
+- Tests: `tests/baukasten/groove.xy`, `groove_own.xy`. Seite: `./build.sh --mycel --web && python3 tools/groove_page.py`.
+- Gemessen gegen 0.2.9 mit derselben Werkzeugkette: m-card 5912 B Flash und 2160 B RAM mehr, Standard 5924 B und
+  2152 B. Frei bleiben m-card 148452 B Flash und 27304 B RAM, Standard 136404 B und 27280 B.
+
+## 0.3.1
+
+Groove erklärt sich selbst. HeiaH am 24.12.2026: „ach ist das tutorial auch entsprechend erweitert?“
+
+- Beim ersten Öffnen von Groove startet ein eigenes kleines Kapitel in den Zeichen des Tutorials: PLAY, dann K1 bis K4
+  je ein Schritt, dann SEL. Das Tutorial beim Einschalten bleibt, wie es ist (`tu_open`, `tu_next_groove`).
+- Jeder Schritt fängt dort an, wo das Aufdrehen am deutlichsten zu hören ist: wenige Schläge, kein Swing, kein Fill.
+  Links steht der laufende Takt: Neue Schläge erscheinen, der Swing schiebt sie, der Fill ist orange.
+- Es läuft im offenen Projekt. Vor SEL ändert sich darin nichts, HOME führt jederzeit hinaus und verwirft.
+- Es kommt einmal je Einschalten und nur, wenn noch kein fertiger Rhythmus läuft. Dauerhaft gemerkt wird es nicht,
+  das Tutorial beginnt ja auch bei jedem Einschalten neu.
+- Tests: `tests/baukasten/groove_first.xy`, `groove_out.xy`, `tests/baukasten/tutor/groove.mjs`.
+- Gemessen gegen 0.3.0: m-card 1344 B, Standard 1292 B Flash mehr, kein RAM.
+- Offen: Test mit jemandem, der MYCEL nicht kennt.
+
+## 0.3.2
+
+Das Start-Tutorial wächst mit den Bausteinen mit. HeiaH am 24.12.2026: „erweitere auch das schrittweise tutorial
+entsprechend“.
+
+- Neuer Schritt 9 von 17, zwischen „wegwerfen und neu“ und den Akkorden: HOME und die 1. weiße Taste, dann die Lektion
+  aus 0.3.1 (K1 bis K4, SEL). Es ist dieselbe, nichts ist doppelt gebaut. Für alles zusammen gibt es einen Pilz; zwischen
+  den Reglern steht nur eine Sekunde ein Haken, damit es kurz bleibt.
+- Der eigene Beat aus dem Raster bleibt in seinem Pattern, der fertige kommt in ein freies.
+- Wer Groove hier hatte, bekommt es beim Öffnen nicht noch einmal erklärt (`tu_known`). Wer das Tutorial überspringt,
+  schon.
+- HOME mitten in der Lektion führt hinaus; gezeigt wird dann der Weg zurück, und es geht an derselben Stelle weiter.
+- Weitere Bausteine einhängen: ihr Schritt in die Reihenfolge vor `TU_N`, eine Zeile in `tu_mods`, die Lektion selbst in
+  `tu_next_lesson`, `tu_low` und `tu_middle_lesson`, ein Bild in `tu_picture`, frei danach in `tu_free_btn`,
+  `tu_free_key` und `tu_free_enc`.
+
+## 0.4.0
+
+FX ist wach. HeiaH am 24.12.2026: „am ende wollen wir ja dahinkommen dass alle funktionen die in shroom zur verfügung
+standen auch am ende verfügbar sein werden, nur halt mit einer intuitieren ui und ux“. Gebaut ist die erste Ebene aus dem
+Plan: ein Effekt je Spur, mit Bild und vier Reglern.
+
+- FX öffnet die Seite für die gewählte Spur (HOME und FX auch). Eine schwarze Taste mit HOME wechselt die Spur, FX bleibt
+  offen.
+- K1 der Effekt, oben als Reihe von Bildern: aus, Raum, Roboter, Echo, Zittern, Schere, Wirbel, Chor, Feuer. K2 wie viel.
+  K3 und K4 sagen bei jedem Effekt etwas Eigenes, immer mit Bild:
+
+  | Effekt | K3 | K4 |
+  | --- | --- | --- |
+  | Raum | Größe | Nachklang |
+  | Roboter | grobe Punkte | Körnung |
+  | Echo | Zeit, im Takt | wie oft |
+  | Zittern | Tempo | links und rechts |
+  | Schere | Muster, im Takt | wie weit offen |
+  | Wirbel | Tempo | Kraft |
+  | Chor | Tempo | wie viele |
+  | Feuer | Hitze | hell |
+
+- Drehen probiert nur, SEL behält, HOME verwirft, HOME und REC nimmt zurück. Im Projekt steht bis SEL der alte Klang.
+- Steht das Gerät oder ist die Spur leer, spielt FX beim Drehen selbst ein paar Töne auf ihr. So ist jeder Dreh zu hören.
+- Der Effekt liegt im zweiten Platz der Spur; im ersten bringen Werksklänge ihren eigenen mit. Bringt ein Klang auch im
+  zweiten einen mit, den es hier nicht als Bild gibt, bleibt er stehen und heißt „eigener“. Ein anderer Klang mit PRESETS
+  lässt den Effekt der Spur, wie er ist, außer er bringt selbst einen mit.
+- Was nicht mehr in den Effektspeicher passt, steht nicht zur Wahl: Die m-card hat dafür 69 Blöcke, Standard 78. Räume und
+  Echozeiten werden dann kürzer statt stumm.
+- Lektion wie bei Groove (K1 bis K4 je ein Schritt, jeder fängt niedrig an, dann SEL): im Start-Tutorial Schritt 16 von
+  18, nach den vier Klangreglern, sonst beim ersten Öffnen.
+- Noch nicht vorn: die übrigen elf Effekte von SHROOM, der erste Platz, Feinwerte, gemeinsames Echo und gemeinsamer Raum.
+  Sie kommen auf die tiefere Ebene, weggelassen wird nichts.
+- Größe seit 0.3.1, mit beiden Lektionen: 7,5 KB Flash und 32 Byte RAM. Frei bleiben auf der m-card 139.608 Byte Flash und
+  27.272 Byte RAM, bei Standard 127.584 und 27.216.
+- Dateien: `app/baukasten_fx.c`, `app/baukasten_fx_view.c`. Tests: `fx.xy`, `fx_first.xy`,
+  `tests/baukasten/tutor/groove.mjs app.wasm 1 20 fx`. Probierseite: `tools/groove_page.py fx`.
+
+## 0.5.0
+
+ARP ist wach, gebaut wie FX. HeiaH am 24.12.2026: „ach mach arp auch noch fertig und dann pack es mit dem aktualisierten
+tutorial auf den fm1“.
+
+- ARP öffnet die Seite für die gewählte Spur (HOME und ARP auch). Auf dem Schlagzeug gibt es nichts zu arpeggieren, von
+  dort geht es zur Melodie.
+- K1 die Form, oben als Reihe von Bildern: aus, hoch, runter, Hügel (hoch und wieder runter), Würfel, Gitarre (der Akkord
+  gestrichen). K2 wie schnell, K3 wie hoch es klettert (1 bis 4 Oktaven), K4 wie lang jeder Ton ist. Bei der Gitarre: K2
+  wie schnell gestrichen, K3 in welche Richtung, K4 nichts.
+- Eine Taste genügt: Sie bringt ihren Akkord mit, passend zur Tonart des Songs und zum Akkord, der gerade läuft.
+- Die Akkorde aus Harmony laufen durch ARP, wenn es auf ihrer Spur (T3) an ist, ebenso der Bass, der ihnen folgt (T2). Das
+  ist neu in der Engine und gilt nur für MYCEL (`hm_give` in `app/seq/harmony.c`).
+- Kurze Schritte im Raster sind wie kurz gehaltene Tasten: Die Figur beginnt mit dem Schritt und läuft mindestens vier
+  Töne lang, bis zum nächsten. Sonst wäre auf kurzen Schritten kein ARP zu hören. Auch das nur in MYCEL und nur, wenn eine
+  Taste ihren Akkord mitbringt. Ein SHROOM-Projekt mit ARP KEYS „chords“ klingt hier deshalb etwas dichter.
+- Drehen probiert, SEL behält, HOME verwirft, HOME und REC nimmt zurück; ein anderer Klang mit PRESETS lässt ARP an. Wo
+  gerade nichts klingt, hält die Seite beim Drehen selbst eine Taste.
+- Lektion kürzer als die anderen (zwei Klicks je Regler, der letzte drei): im Start-Tutorial Schritt 17 von 19, direkt nach
+  FX, sonst beim ersten Öffnen.
+- Noch nicht vorn: wie gespielt, Hügel mit doppelten Enden, Stil, Glide, Stereo, Halten, Rhythmus, eigene Akkorde lernen,
+  der Zufallsspieler. Bringt ein Projekt so etwas mit, bleibt es stehen und heißt „eigener“.
+- Dateien: `app/baukasten_arp.c`, `app/baukasten_arp_view.c`. Tests: `arp.xy`, `arp_first.xy`, `groove.mjs app.wasm 1 20
+  arp`.
+
+## 0.6.0
+
+Der Bass wird geführt gelernt (HeiaH, 24.12., nach dem Versuch einer Person, die MYCEL zum ersten Mal sah: beim Einspielen
+des Basses per REC war nicht zu verstehen, dass nur vier Schläge kreisen).
+
+- **Bass im Raster, ohne REC.** HOME + Bass, SEQ, SEQ, dann blinken vier feste Kästchen: Schritt 1, 4, 7, 11, alle auf dem
+  Grundton. Kick und Snare stehen darüber, das Licht läuft über alle drei Zeilen: Man sieht, dass 16 Kästchen ein Takt sind,
+  der wiederkommt. Danach ist eine Runde lang nichts zu drücken, nur zu hören. Andere Kästchen bleiben in diesem Schritt zu.
+- **Akkorde, dann der Bass dazu** (neuer Schritt). Nach SEL bleibt Harmony offen. Das Bild zeigt die Akkorde in ihren Farben
+  und darunter den Bass, der mitgeht. SELECT öffnet das Kästchen, SEL lässt den Bass stehen, SEL lässt ihn wieder mitgehen;
+  dazwischen sind jeweils zwei Akkorde zu hören.
+- **REC kommt erst bei der Melodie**, ebenso das Verwerfen mit HOME + REC.
+- **Zwei Melodien im Wechsel** (neuer Schritt): SEQ, K1 ein Klick (Pattern 2), REC, zweite Melodie, REC, K1 noch ein Klick:
+  beide abwechselnd. Es sind jetzt 21 Schritte, aber nicht mehr Eingaben als vorher (rund 325 statt 333, beides mit zufällig
+  spielendem Kind gezählt), weil die Lektionen von Groove und FX mit zwei bis drei Klicks je Regler auskommen.
+
+Dafür neu in MYCEL selbst:
+
+- **K1 im Raster: 1, 2, 1+2, 3, 4, 3+4 …** „1+2“ heißt: Die beiden Patterns wechseln sich ab, jedes läuft einmal ganz durch,
+  am Taktstrich geht es weiter. PLAY beginnt mit dem ersten. Solange man an der Spur arbeitet (Tasten im Raster geliehen oder
+  Aufnahme), bleibt das Pattern stehen, das gerade läuft. Zwei kleine Felder oben zeigen, welches dran ist. Gespeichert im
+  Projekt je Spur (`trk_t.rsv[2]` Bit 7, `BK_PAIR`); Taktwechsel in `seq.c` `bk_turns`.
+- **Der Bass und die Akkorde:** Das Kästchen in Harmony (SELECT, SEL) gilt jetzt auch für eine eigene Basslinie: mitgehen oder
+  stehen bleiben (`TP_BRAIN` von T2, ohne Rückfrage). Vorher legte es die eigene Linie still und hielt nur den Grundton. Das
+  geschieht nun nur noch, wenn das Bass-Pattern leer ist. Das Kästchen bleibt nach SEL offen, so hört man den Unterschied.
+- **Tonart:** Spuren, die mitgehen, rechnen vom Grundton der Akkorde aus. Vorher war es immer C, in jeder anderen Tonart lagen
+  sie daneben.
+- **Bass im Raster** bekommt ohne gespielte Taste das C eine Oktave tiefer (48 statt 60).
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
+
+## 0.6.1
+
+Rückmeldung von HeiaH (24.12., nachdem mehrere Personen 0.6.0 am FM-1 gespielt hatten): Bei den bunten Reglern sprang das
+Tutorial schon beim Antippen weiter, bei den Akkordfolgen genauso, und jede Ansicht hatte denselben Hintergrund.
+
+- **Jeder Regler hat zwei Enden, und beide werden gehört.** Zuerst ganz nach oben, einen Takt hören, dann ganz nach unten,
+  einen Takt hören (bei einer Melodie über zwei Takte beide). Erst dann kommt der nächste. Das Ziel am Rand des Reglers
+  ist groß, das Licht läuft dorthin, zwei Pilze wachsen beim Zuhören, links für unten, rechts für oben. Solange man hört,
+  tut der Regler nichts. Danach geht der Wert auf seinen guten Ausgangswert zurück. Das gilt für die vier Klang-Regler, für
+  das Tempo (Hase 160, Schildkröte 80) und für K2 bis K4 von Groove, FX und ARP, auch in deren eigenen Lektionen
+  (`tu_sweep`, `tu_at`). Der Filter geht dort nur bis 20 zu, weil darunter nichts mehr zu hören ist (`BK_DULL`).
+- **Listen Klick für Klick:** Drum-Kits, Rhythmen, Effekte und ARP-Formen laufen je einen Takt, bevor der nächste Klick
+  zählt (`tu_pick`).
+- **Akkordfolgen:** Die erste läuft vier Takte, dann zwei weitere mit je vier Takten. Groß im Bild: welcher Akkord gerade
+  klingt und welchen Ton der Bass dazu spielt. „Bass geht mit“ läuft je drei Takte, die stumme Trommel einen.
+- **Jede Ansicht hat ihre Farbe** (`bk_colour`), in ganz MYCEL und im Tutorial. Kalte Farben: Die Tasten spielen Töne
+  (Übersicht blau, Raster grün, Klang indigo, Mixer petrol, Harmony violett, Groove oliv, ARP türkis, FX stahlblau, Projekt
+  grau). Warme Farben: Die Tasten tun jetzt etwas anderes (HOME zweimal oder gehalten: beere, SEQ zweimal: orange, GLO
+  zweimal: rot, Plätze und Akkorde auf den Tasten: gold).
+
+Durch das Zuhören dauert das Tutorial rund zwei bis drei Minuten länger als in 0.6.0.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
+
+## Für den nächsten Build (gesammelt, noch nicht gebaut)
+
+- Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
+  mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
+- Rückgängig mit mehr als einem Schritt.

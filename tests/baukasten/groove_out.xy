@@ -1,0 +1,39 @@
+# Out of Groove's chapter: HOME drops what was tried, and it does not come again.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+press HOME
+tapkey b2
+release HOME
+press HOME
+tapkey w0
+release HOME
+expect tuchapter 1
+tap PLAY
+turn K1 2
+expect bgpending 1
+# the drums play over it, HOME with a key does nothing here
+tapkey b1
+press HOME
+wait 300
+tapkey w1
+tap REC
+release HOME
+expect bkmodule 1
+expect tuchapter 1
+tap HOME
+expect tutor 0
+expect bkmodule 0
+expect trk 3
+expect bghear 0
+expect bgpat 1
+expect nsteps 1 4
+expect playing 1
+press HOME
+tapkey w0
+release HOME
+expect tutor 0
+expect bkmodule 1
+tap PLAY
+wait 1000
+expect keysheld 0

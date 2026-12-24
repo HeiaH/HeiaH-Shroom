@@ -1,0 +1,109 @@
+# Groove: trying changes nothing, SEL keeps, HOME lets go, HOME + REC brings back.
+wait 350
+tap SEL
+press HOME
+wait 300
+shot 01-home.png
+tapkey w0
+release HOME
+# (its chapter for the first time: groove_first.xy)
+tap HOME
+press HOME
+tapkey w0
+release HOME
+# an empty kit: it starts with the first rhythm, not taken yet
+expect bkmodule 1
+expect bgrhythm 0
+expect bgpending 1
+expect bgpat 1
+expect nsteps 1 0
+wait 700
+shot 02-open.png
+turn K1 1
+expect bgrhythm 1
+wait 600
+shot 03-disco.png
+turn K2 1
+expect bgmore 3
+turn K2 9
+expect bgmore 4
+shot 04-more.png
+turn K1 1
+wait 100
+shot 05-rock.png
+tap PLAY
+wait 700
+expect bghear 3
+expect nsteps 1 0
+tap SAVE
+wait 100
+shot 06-save.png
+wait 2100
+tap REC
+expect rec 0
+wait 2100
+turn K4 1
+expect bgfill 1
+wait 2600
+shot 07-fill.png
+# taken: the empty pattern itself is written
+tap SEL
+expect bgpending 0
+expect bgpat 1
+wait 1500
+shot 08-taken.png
+expect bghear 0
+# opened again it is known, and going out keeps it
+tap HOME
+expect bkmodule 0
+press HOME
+tapkey w0
+release HOME
+expect bgrhythm 2
+expect bgmore 4
+expect bgfill 1
+expect bgpending 0
+# HOME lets a try go, stays; HOME again goes out
+turn K1 -2
+expect bgpending 1
+tap HOME
+expect bkmodule 1
+expect bgrhythm 2
+expect bgpending 0
+expect bghear 0
+# swing leans every track, one undo for all of it
+turn K3 4
+expect bgswing 24
+expect bghear 2
+expect bglean2 0
+tap SEL
+expect bglean2 24
+expect bghear 0
+press HOME
+tap REC
+release HOME
+expect bglean2 0
+expect bgswing 0
+expect bgrhythm 2
+press HOME
+tap PLAY
+release HOME
+expect bglean2 24
+expect bgswing 24
+# rhythm and swing together, taken over a groove: the same pattern, one undo
+turn K1 2
+turn K3 -2
+tap SEL
+expect bgpat 1
+expect bgrhythm 4
+expect bglean2 12
+press HOME
+tap REC
+release HOME
+expect bgrhythm 2
+expect bgfill 1
+expect bglean2 24
+tap PLAY
+tap HOME
+wait 1000
+expect keysheld 0

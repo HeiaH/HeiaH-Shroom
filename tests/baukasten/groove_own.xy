@@ -1,0 +1,107 @@
+# A beat made by hand is never lost: the groove goes into a free pattern beside it.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x..x
+hits 1 1 2 ....x.......x...
+press HOME
+tapkey b2
+release HOME
+expect trk 3
+press HOME
+tapkey w0
+release HOME
+# (its chapter for the first time: groove_first.xy)
+tap HOME
+press HOME
+tapkey w0
+release HOME
+expect bgrhythm -1
+expect trk 1
+expect bgpending 0
+wait 300
+shot 01-own.png
+# turning back to one's own is no change
+turn K1 1
+expect bgrhythm 0
+expect bgpending 1
+turn K1 -1
+expect bgrhythm -1
+expect bgpending 0
+expect bghear 0
+# more or less is for the ready ones: it points at K1
+turn K2 1
+expect bgpending 0
+wait 100
+shot 02-hint.png
+# a fill on one's own beat
+turn K4 2
+expect bgfill 2
+wait 1800
+shot 03-ownfill.png
+tap SEL
+expect bgpat 2
+expect bgrhythm -1
+expect bgfill 2
+expect bgpending 0
+tap HOME
+expect trk 3
+press HOME
+tapkey w0
+release HOME
+expect bgrhythm -1
+expect bgfill 2
+press HOME
+tap REC
+release HOME
+expect bgpat 1
+expect bgfill 0
+# while it plays: into a free one at the bar line, nothing drops out
+tap PLAY
+wait 500
+turn K1 3
+tap SEL
+expect bgpat 2
+wait 2300
+expect bghear 0
+expect bgpat 2
+expect bgrhythm 2
+expect bgpending 0
+# one step by hand, and it is one's own again
+tap SEQ
+tap SEQ
+tapkey w3
+wait 200
+press HOME
+tapkey w0
+release HOME
+expect bgrhythm -1
+# no pattern free: it asks, HOME says no, SEL yes, HOME + REC gives it back
+tap PLAY
+tap HOME
+hits 1 4 1 x..............x
+hits 1 3 1 x..............x
+hits 1 5 1 x..............x
+hits 1 6 1 x..............x
+hits 1 7 1 x..............x
+hits 1 8 1 x..............x
+press HOME
+tapkey w0
+release HOME
+turn K1 4
+tap SEL
+wait 200
+shot 04-ask.png
+tap HOME
+expect bgpat 2
+expect bgpending 1
+tap SEL
+tap SEL
+expect bgpat 2
+expect bgrhythm 3
+expect bgpending 0
+press HOME
+tap REC
+release HOME
+expect bgrhythm -1
+wait 1000
+expect keysheld 0
