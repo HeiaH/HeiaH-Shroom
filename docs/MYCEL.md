@@ -80,7 +80,7 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 ### Tutorial ohne Lesen
 
-- MYCEL startet mit 13 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+- MYCEL startet mit 16 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
   Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
   und `app/baukasten_tutor_view.c` (Bilder und Lichter).
 - Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
@@ -179,6 +179,21 @@ Schritt hat eine Wirkung, die man gleich hört. Es sind 13 Schritte:
 - Bass 3,4 dB lauter und heller, Metronom 6 dB leiser, nur in neuen Songs beziehungsweise nur in MYCEL.
 - „Aufnehmen ging danach nicht mehr“: nachgestellt im Simulator. Aufnehmen geht, aber zurück geht nur ein Schritt, der
   zweite Druck tat still nichts. Das neue Kapitel zeigt darum gleich das neue Einspielen.
+
+## 0.2.7
+
+Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am Tutorial nichts mehr geändert werden.
+
+- Trommel-Raster: Vierecke statt Pilze, eine eigene Zeile für jeden Klang, mit Abstand dazwischen. Sechs der elf Klänge
+  sind zugleich zu sehen, die Seite läuft mit dem gewählten mit; kleine Dreiecke zeigen, dass es darüber oder darunter
+  weitergeht. Noten auf den anderen Spuren sind auch Vierecke, je höher der Ton, desto höher.
+- Zeichen: Jeder der elf Klänge hat ein eigenes, wie auf Drum-Machines üblich (`sg_kit`): Bassdrum von vorn, Snare mit
+  Stöcken, geschlossene und offene Hi-Hat, Hand, zwei Toms, Conga, Shaker, Saite, Glocke. Raster und Tutorial benutzen
+  dieselben.
+- Klangseite im Tutorial: K1 bis K4 sind je ein eigener Schritt auf der Melodie, mit eigenem Bild, das mitwächst: auf,
+  lang, eckig, Raum. Jeder fängt niedrig an (36, 16, 0, 0) und geht je Klick um 12, ab K2 um 24 hinauf. Im Simulator
+  gemessen: Ausklang von unter 0,2 auf über 0,6 s, Form bis 5 dB lauter und dunkler, Raum mit hörbarem Nachhall.
+  Es sind damit 16 Schritte.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 

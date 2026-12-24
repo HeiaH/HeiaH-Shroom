@@ -190,6 +190,27 @@ wait 100
 shot 26-open.png
 wait 1700
 expect tustep 12
+expect bkpage 3
+turn K2 1
+wait 200
+shot 26a-tail.png
+turn K2 3
+wait 100
+shot 26b-long.png
+wait 1700
+expect tustep 13
+turn K3 2
+wait 200
+shot 26c-wave.png
+turn K3 2
+wait 1700
+expect tustep 14
+turn K4 3
+wait 200
+shot 26d-space.png
+turn K4 1
+wait 1700
+expect tustep 15
 expect bkpage 1
 shot 27-glo.png
 tap GLO
@@ -203,7 +224,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 13
+expect tustep 16
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png

@@ -8,8 +8,8 @@
  * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
  * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
  * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
-enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_CHORD, TU_TUNE, TU_SOUND, TU_MUTE,
-       TU_SAVE, TU_N };
+enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_CHORD, TU_TUNE, TU_SOUND, TU_TAIL,
+       TU_SHAPE, TU_SPACE, TU_MUTE, TU_SAVE, TU_N };
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
@@ -83,7 +83,7 @@ static tu_hint_t tu_next(void)
     const int step = tu.step;
     if (seq_writing() && step != TU_BASS && step != TU_AGAIN && step != TU_TUNE)
         return TU_TAP(B_REC);
-    if (!playing() && (step == TU_TEMPO || step == TU_CHORD || step == TU_SOUND || step == TU_MUTE))
+    if (!playing() && (step == TU_TEMPO || step == TU_CHORD || (step >= TU_SOUND && step <= TU_MUTE)))
         return TU_TAP(B_PLAY);                       /* (what these do can only be heard while it plays) */
     switch (step) {
     case TU_DRUM: return tu.count < 3 ? TU_AT(BLACK_K[tu.count]) : TU_DONE;
@@ -112,10 +112,12 @@ static tu_hint_t tu_next(void)
         if (bk.module != 2)
             return TU_HOME(WHITE_K[1]);
         return tu.count < 3 ? tu_say(TU_ENC, EN_K2, 0, tu.count, 3) : TU_TAP(B_SEL);
-    case TU_SOUND:                                   /* the melody dull at first (tu_tick): open it */
+    case TU_SOUND: case TU_TAIL: case TU_SHAPE: case TU_SPACE:   /* K1..K4 on the melody, each from low (tu_tick) */
+        if (sel_trk() != 4)
+            return TU_HOME(BLACK_K[4]);
         if (bk.module || bk.page != BK_SOUND)
             return TU_TAP(B_EDIT);
-        return tu.count < TU_TURNS ? tu_say(TU_ENC, EN_K1, 0, tu.count, TU_TURNS) : TU_DONE;
+        return tu.count < TU_TURNS ? tu_say(TU_ENC, EN_K1 + step - TU_SOUND, 0, tu.count, TU_TURNS) : TU_DONE;
     case TU_MUTE:                                    /* the drums off, and on again */
         if (tu.count == 2)
             return TU_DONE;
@@ -176,7 +178,7 @@ static int tu_free_enc(int i)
     if (bk.module)
         return bk.module == 2 && tu.step > TU_CHORD && i != EN_K4;
     if (bk.page == BK_SOUND)
-        return tu.step > TU_SOUND || (tu.step == TU_SOUND && i == EN_K1);
+        return i - EN_K1 <= tu.step - TU_SOUND;
     return bk.page == BK_OVERVIEW && i == EN_K1 && tu.step > TU_TEMPO;
 }
 static int tu_btn_ok(int b)
@@ -382,11 +384,12 @@ static void tu_tick(void)
         return;
     tu.party = plat_ms() | 1u;                       /* a mushroom more */
     tu.count = 0;
-    if (tu.step >= TU_HAT || tu.step == TU_DRUM)     /* (the way back out of a page is no lesson) */
-        bk_page(BK_OVERVIEW);
-    if (++tu.step == TU_SOUND && !sel_drum() && !is_midi(sel_trk())) {
-        proj.trk[sel_trk()].par[TP_CUT] = 36;        /* dull, so that opening it is heard (no step for undo) */
-        engine_set_all(sel_trk());
+    if ((tu.step >= TU_HAT && (tu.step < TU_SOUND || tu.step >= TU_SPACE)) || tu.step == TU_DRUM)
+        bk_page(BK_OVERVIEW);                        /* (the way back out of a page is no lesson) */
+    if (++tu.step >= TU_SOUND && tu.step <= TU_SPACE) {   /* dull, short, plain, dry: so that turning it up is heard */
+        static const uint8_t low[4][2] = {{TP_CUT, 36}, {TP_R, 16}, {TP_E1, 0}, {TP_SEND2, 0}};
+        proj.trk[4].par[low[tu.step - TU_SOUND][0]] = low[tu.step - TU_SOUND][1];
+        engine_set_all(4);                           /* (no step for undo) */
     }
     if (tu.step == TU_SAVE && (tu.slot = (uint8_t)tu_empty_slot()) >= NPROJ)
         tu.step = TU_N;                              /* (no slot free: nothing to save over, so no such chapter) */

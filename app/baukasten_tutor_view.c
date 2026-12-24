@@ -10,11 +10,11 @@ static void tu_picture(int step, int x, int y)
     const int hop = step == TU_SAVE && tu_down() ? 3 : 0;   /* (still: only what to press moves) */
     switch (step) {
     case TU_DRUM: case TU_KICK: case TU_SNARE: case TU_HAT:
-        tu_drum(x, y - hop, step == TU_SNARE ? 1 : step == TU_HAT ? 2 : step == TU_DRUM ? clampi(tu.count, 0, 2) : 0, BK_INK);
+        sg_kit(step == TU_SNARE ? 1 : step == TU_HAT ? 2 : step == TU_DRUM ? clampi(tu.count, 0, 2) : 0, x, y - hop, 2, BK_INK);
         break;
     case TU_KIT:                                     /* another drum, and another */
-        tu_drum(x, y - 14, (int)(tu_ph / 5u) % 3, cap_ink[(tu_ph / 5u) % 4u]);
-        tu_drum(x, y + 16, (int)(tu_ph / 5u + 1) % 3, cap_ink[(tu_ph / 5u + 1) % 4u]);
+        sg_kit((int)(tu_ph / 5u) % 3, x, y - 14, 2, cap_ink[(tu_ph / 5u) % 4u]);
+        sg_kit((int)(tu_ph / 5u + 1) % 3, x, y + 16, 2, cap_ink[(tu_ph / 5u + 1) % 4u]);
         break;
     case TU_BASS:                                    /* low: one big one */
         tu_shroom(x, y + 20 - hop, 22, TU_PINK, TU_CREAM);
@@ -44,12 +44,39 @@ static void tu_picture(int step, int x, int y)
                 cv_rect(6 + i, 104 - tall, 1, tall, i < edge ? cap_ink[0] : RGB(60,110,150));
         }
         break;
+    case TU_TAIL:                                    /* struck, and how long it rings on */
+        for (int i = 0, len = 6 + proj.trk[sel_trk()].par[TP_R] * 74 / 127; i < 88; i++) {
+            const int tall = i < 8 ? 8 + 6 * i : 52 - 52 * (i - 8) / len;
+            if (tall > 0)
+                cv_rect(6 + i, 104 - tall, 1, tall, cap_ink[1]);
+        }
+        break;
+    case TU_SHAPE:                                   /* the wave: round and soft, then jagged */
+        for (int i = 0, q = proj.trk[sel_trk()].par[TP_E1] / 8, was = 0; i < 88; i++) {
+            const int j = i % 44 - 22, a = j < 0 ? j + 22 : j;   /* a hill of 22, a dale of 22 */
+            const int soft = 20 * 4 * a * (22 - a) / (22 * 22), edge = 26 * a / 22, h = (soft * (16 - q) + edge * q) / 16;
+            const int at = 78 + (j < 0 ? -h : h), top = i && was < at ? was : at, end = i && was > at ? was : at;
+            cv_rect(6 + i, top - 2, 1, end - top + 5, cap_ink[2]);
+            was = at;
+        }
+        break;
+    case TU_SPACE:                                   /* the same mushroom in a bigger and bigger cave */
+        for (int i = 0, q = proj.trk[sel_trk()].par[TP_SEND2]; i < 3; i++) {
+            const int r = 16 + 6 * i + q * (8 + 4 * i) / 127;
+            for (int a = -r; a <= r; a++) {
+                const int hgt = (int)f_sqrt1((float)(r * r - a * a) + 1.0f);
+                if (hgt < 78)
+                    cv_rect(49 + a, 104 - hgt, 1, 3, i * 40 <= q ? cap_ink[3] : TU_OFFC);
+            }
+        }
+        tu_shroom(49, 106, 9, TU_PINK, TU_CREAM);
+        break;
     case TU_TEMPO:
         tu_turtle(x - 2, y + 24);
         tu_hare(x, y - 8 - (playing() && !(seq.bar16 & 2u) ? 5 : 0));   /* it hops in time */
         break;
     case TU_MUTE:
-        tu_drum(x, y, 0, BK_INK);                    /* what comes next: silent, or heard again */
+        sg_kit(0, x, y, 2, BK_INK);                    /* what comes next: silent, or heard again */
         if (!tu.count)
             cv_linef(x - 15, y - 15, x + 15, y + 15, BK_RED, 4.0f);
         else
@@ -127,16 +154,18 @@ static void tu_grid(void)                            /* three drums, sixteen box
     static const uint16_t want[] = {0x1111, 0x1010, 0x4444};
     const int now = tu.step == TU_KICK ? 0 : tu.step == TU_SNARE ? 1 : 2, at = playing() ? eng_step[0] & 15 : -1;
     for (int r = 0; r < 3; r++) {
-        const int y = 28 + 33 * r, mine = r == now;
-        tu_drum(17, y + 14 - (mine && ui.dsound != r && tu_down() ? 3 : 0), r, r > now ? TU_OFFC : r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70));
+        const int y = 27 + 33 * r, mine = r == now;
+        round_box(0, y, 240, 29, 6, mine ? BK_EDGE : BK_WELL);   /* a line of its own for each drum */
+        sg_kit(r, 16, y + 14 - (mine && ui.dsound != r && tu_down() ? 1 : 0), 2, r > now ? TU_OFFC : r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70));
         for (int i = 0; i < 16; i++) {
-            const int x = 36 + 12 * i + i / 4 * 3, set = kit_has(ui_step(tpat(0), i), r + 1);
+            const int x = 34 + 12 * i + i / 4 * 4, set = kit_has(ui_step(tpat(0), i), r + 1);
             const int ask = mine && !set && want[r] >> i & 1u, next = ask && tu.h.kind == TU_KEY && tu.h.id == WHITE_K[i];
-            cv_round(x, y, 11, 28, 4, i == at ? BK_INK : next && tu_down() ? BK_INK : ask ? TU_FREE : i ? BK_WELL : TU_PINK_DIM);
-            if (ask)
-                cv_round(x + 2, y + 2, 7, 24, 3, BK_BG);
-            if (set)
-                tu_shroom(x + 5, y + 21, 5, r <= now ? TU_PINK : TU_PINK_DIM, i == at ? TU_OFFC : TU_CREAM);
+            const uint16_t ink = r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70);
+            cv_round(x, y + 9, 11, 11, 2, set ? (i == at ? BK_INK : ink) : i == at || (next && tu_down()) ? BK_INK : ask ? ink : BK_BG);
+            if (ask && !(next && tu_down()) && i != at)
+                cv_rect(x + 2, y + 11, 7, 7, BK_BG);
+            if (set && i == at)
+                cv_rect(x + 2, y + 11, 7, 7, ink);
         }
     }
 }
@@ -179,12 +208,13 @@ static void tu_hold(const tu_hint_t *h)
 static void tu_row(unsigned set, int at)             /* one drum's bar: a light runs over it, and where it meets a mushroom it sounds */
 {
     const int hit = at >= 0 && set >> at & 1u && at % 4 == 0;
-    tu_drum(17, 42 - (hit ? 3 : 0), 0, hit ? BK_INK : TU_PINK);
+    round_box(0, 28, 240, 29, 6, BK_WELL);
+    sg_kit(0, 16, 42 - (hit ? 2 : 0), 2, hit ? BK_INK : TU_PINK);
     for (int i = 0; i < 16; i++) {
-        const int x = 36 + 12 * i + i / 4 * 3, on = i == at;
-        cv_round(x, 30, 11, 24, 4, on ? BK_INK : i ? BK_WELL : TU_PINK_DIM);
-        if (set >> i & 1u)
-            tu_shroom(x + 5, 50 - (on ? 4 : 0), 5, TU_PINK, on ? TU_OFFC : TU_CREAM);
+        const int x = 34 + 12 * i + i / 4 * 4, on = i == at, mine = set >> i & 1u;
+        cv_round(x, 37, 11, 11, 2, on ? BK_INK : mine ? TU_PINK : BK_BG);
+        if (on && mine)
+            cv_rect(x + 2, 39, 7, 7, TU_PINK);
     }
 }
 static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
@@ -360,7 +390,7 @@ static void tu_garden(void)                          /* what is learnt, along th
     for (int i = 0; i < n; i++) {
         const int x = 120 + (2 * i + 1 - n) * 236 / (2 * n), now = i == tu.step && !tu_party();
         if (i < tu.step)
-            tu_shroom(x, 22, 7, TU_PINK, TU_CREAM);
+            tu_shroom(x, 22, 6, TU_PINK, TU_CREAM);
         else
             tu_oval(x, 22, now && tu_down() ? 4 : 2, now && tu_down() ? 4 : 2, 0, now ? BK_INK : TU_PINK_DIM);
     }

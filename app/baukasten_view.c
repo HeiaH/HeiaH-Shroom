@@ -324,6 +324,7 @@ static void bk_map_view(void)
         }
     }else{sg_button(112,129,B_SEL,BK_EDGE);tu_oval(150,129,3,3,0,BK_EDGE);tu_oval(160,129,3,3,0,BK_EDGE);tu_oval(170,129,3,3,0,BK_EDGE);}
 }
+enum { BK_LINES = 6 };                                       /* of the kit's eleven at once: big enough to tell apart */
 static void bk_grid_view(void)
 {
     int t=sel_trk(),kit=sel_drum(),bars=bar_last()+1;
@@ -334,31 +335,38 @@ static void bk_grid_view(void)
         return;
     }
     for(int i=0;i<bars&&i<16;i++)cv_round(5+9*i,31,7,7,2,i==ui.bar?BK_INK:BK_EDGE);   /* this bar of so many */
-    if(kit){
-        tu_drum(222,38,sel_dsound()==0?0:sel_dsound()==1?1:sel_dsound()<5?2:0,BK_INK);
-        text_r(204,30,&FONT_XS,sel_dsound_name(),BK_MID);
+    if(kit){                                               /* a line for each sound: its sign, its sixteen boxes */
+        const int me=sel_dsound(),first=clampi(me-2,0,NDRUM-BK_LINES);
+        text_r(236,29,&FONT_XS,sel_dsound_name(),BK_INK);
+        for(int r=0;r<BK_LINES;r++){
+            const int d=first+r,y=44+16*r,mine=d==me;
+            if(mine)round_box(0,y-1,240,15,3,BK_EDGE);
+            sg_kit(d,9,y+6,1,mine?BK_INK:BK_MID);
+            for(int i=0;i<16;i++){
+                const int sh=step_shown(i),x=20+13*i+i/4*4,now=playing()&&eng_step[t]==sh,set=kit_has(ui_step(tp,sh),d+1);
+                if(sh>=tp_len(tp)){cv_rect(x+4,y+5,3,3,BK_EDGE);continue;}
+                cv_round(x,y,11,13,2,now?(set?TU_GREEN:BK_INK):set?(mine?TU_PINK:BK_MID):mine?(i%4?BK_WELL:BK_BG):i%4?BK_WELL:BK_DIM);
+            }
+        }
+        for(int i=0;i<4;i++){                              /* more of them above, below */
+            if(first)cv_rect(9-i,38+i,2*i+1,1,BK_MID);
+            if(first<NDRUM-BK_LINES)cv_rect(9-i,142-i,2*i+1,1,BK_MID);
+        }
+        return;
     }else sg_track(t,226,37,BK_INK);
     int lo=127,hi=0;
-    if(!kit)for(int i=0;i<16;i++){
+    for(int i=0;i<16;i++){
         const step_t *s=ui_step(tp,step_shown(i));
         for(int j=0;j<SN&&s->note[j];j++){if(s->note[j]<lo)lo=s->note[j];if(s->note[j]>hi)hi=s->note[j];}
     }
-    const int top=kit?53:53,tall=kit?40:85;
+    const int top=53,tall=85;
     for(int i=0;i<16;i++){
         int sh=step_shown(i),x=2+14*i+i/4*4,now=playing()&&eng_step[t]==sh,off=sh>=tp_len(tp);
         const step_t *s=ui_step(tp,sh);
         if(off){cv_rect(x+5,100,3,3,BK_EDGE);continue;}
-        if(kit){
-            /* the other sounds above, small; the chosen one below, a box for each white key */
-            for(int j=0;j<NDRUM;j++)
-                cv_rect(x,top+4*j,13,3,kit_has(s,j+1)?(j==sel_dsound()?TU_PINK:BK_MID):BK_WELL);
-            round_box(x,97,13,42,5,now?BK_INK:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
-            if(kit_has(s,sel_dsound()+1))tu_shroom(x+6,126,6,TU_PINK,now?TU_OFFC:TU_CREAM);
-        }else{
-            round_box(x,top,13,tall,5,now?BK_MID:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
-            for(int j=0;j<SN&&s->note[j];j++)
-                tu_shroom(x+6,hi>lo?top+tall-5-(tall-20)*(s->note[j]-lo)/(hi-lo):top+tall/2,5,TU_PINK,TU_CREAM);
-        }
+        round_box(x,top,13,tall,3,now?BK_MID:i%4?BK_WELL:i?BK_EDGE:TU_PINK_DIM);
+        for(int j=0;j<SN&&s->note[j];j++)                  /* boxes too, the higher the note the higher up */
+            cv_round(x+1,hi>lo?top+tall-13-(tall-15)*(s->note[j]-lo)/(hi-lo):top+tall/2-5,11,11,2,TU_PINK);
     }
 }
 /* HOME no, SEL yes */

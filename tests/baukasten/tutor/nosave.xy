@@ -103,6 +103,13 @@ wait 200
 turn K1 4
 wait 1700
 expect tustep 12
+turn K2 4
+wait 1700
+turn K3 4
+wait 1700
+turn K4 4
+wait 1700
+expect tustep 15
 tap GLO
 tap GLO
 wait 200
@@ -112,7 +119,7 @@ wait 200
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 13
+expect tustep 16
 expect openslot 0
 tap PLAY
 wait 200

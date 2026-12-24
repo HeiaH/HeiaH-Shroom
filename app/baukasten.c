@@ -446,7 +446,7 @@ static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
     if(tu_teaching() && !reset && !bk.module)      /* (a child turns a little: let it be heard) */
-        delta*=bk.page==BK_SOUND ? 12 : 6;
+        delta*=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
     bk.turned=k+1;bk.turned_at=plat_ms();
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
