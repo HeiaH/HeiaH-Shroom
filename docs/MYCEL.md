@@ -297,6 +297,8 @@ Plan: ein Effekt je Spur, mit Bild und vier Reglern.
   18, nach den vier Klangreglern, sonst beim ersten Öffnen.
 - Noch nicht vorn: die übrigen elf Effekte von SHROOM, der erste Platz, Feinwerte, gemeinsames Echo und gemeinsamer Raum.
   Sie kommen auf die tiefere Ebene, weggelassen wird nichts.
+- Größe seit 0.3.1, mit beiden Lektionen: 7,5 KB Flash und 32 Byte RAM. Frei bleiben auf der m-card 139.608 Byte Flash und
+  27.272 Byte RAM, bei Standard 127.584 und 27.216.
 - Dateien: `app/baukasten_fx.c`, `app/baukasten_fx_view.c`. Tests: `fx.xy`, `fx_first.xy`,
   `tests/baukasten/tutor/groove.mjs app.wasm 1 20 fx`. Probierseite: `tools/groove_page.py fx`.
 
