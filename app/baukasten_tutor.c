@@ -11,18 +11,21 @@
  *
  * A module has a short chapter of its own, in the same signs, the first time it is opened after a power-on (tu_open):
  * its knobs one after the other, then SEL. That one runs in the open project, nothing in it changes before SEL, and
- * HOME is the way out at any time. */
-enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_CHORD, TU_TUNE, TU_SOUND, TU_TAIL,
-       TU_SHAPE, TU_SPACE, TU_MUTE, TU_SAVE, TU_N,
-       TU_RHYTHM, TU_HITS, TU_LEAN, TU_FILL, TU_KEEP, TU_END,     /* Groove's chapter: K1..K4, SEL, over */
+ * HOME is the way out at any time.
+ *
+ * The same lesson is one step of the big tutorial: HOME and the module's key, then the lesson inside (tu_lesson), one
+ * mushroom for all of it. Whoever had it there is not told again. To hang in another module: its TU_ step in the order
+ * below, its own steps after TU_N, a line in tu_mods, and its part in tu_next_lesson, tu_low and tu_middle_lesson. */
+enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_GROOVE, TU_CHORD, TU_TUNE, TU_SOUND, TU_TAIL,
+       TU_SHAPE, TU_SPACE, TU_FX, TU_MUTE, TU_SAVE, TU_N,
+       TU_RHYTHM, TU_HITS, TU_LEAN, TU_FILL, TU_KEEP, TU_END,     /* Groove's lesson: K1..K4, SEL, over */
        TU_WHICH, TU_MUCH, TU_THIS, TU_THAT, TU_FXKEEP, TU_FXEND };   /* FX's, the same six */
-enum { TU_CHAPTER = TU_END - TU_RHYTHM + 1 };
-_Static_assert(TU_WHICH == TU_RHYTHM + TU_CHAPTER, "a chapter is six steps");
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
 #define TU_TURNS 4                                  /* a knob is tried out after so many clicks */
 #define TU_PARTY_MS 1500u
+#define TU_REST_MS 1000u                            /* inside a lesson: a tick, and the beat goes on */
 #define TU_PAUSE_MS 2500u                           /* no more notes for so long: done? */
 #define TU_FINALE_MS 9000u
 #define TU_SHOW_MS 8000u                            /* before the grid: one bar to hear and see, then quiet, so often */
@@ -30,6 +33,8 @@ enum { TU_OFF, TU_ON, TU_FINALE };
 typedef struct { uint8_t kind, id, hold, n, of; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done */
 static struct {
     uint8_t on, step, count, slot, gone;            /* gone: the first take is in the bin */
+    uint8_t sub;                                    /* how far a module's lesson is, inside the big tutorial */
+    uint32_t rest;                                  /* one part of it is done (plat_ms | 1) */
     uint32_t played;                                /* the last note recorded (plat_ms | 1) */
     uint32_t block, kblock;                         /* pressed while locked: unseen until released */
     uint32_t party, nope;                           /* plat_ms | 1 */
@@ -37,13 +42,36 @@ static struct {
     uint8_t shown;                                  /* its beats heard so far */
     tu_hint_t h;
 } tu;
-static uint8_t tu_known;                             /* bit 0: Groove's chapter has been shown, bit 1: FX's */
-/* a module's own chapter: 0 none, 1 Groove's, 2 FX's; and which of its six steps */
-static int tu_chapter(void) { return tu.on == TU_ON && tu.step >= TU_RHYTHM ? (tu.step - TU_RHYTHM) / TU_CHAPTER + 1 : 0; }
-static int tu_place(void) { return (tu.step - TU_RHYTHM) % TU_CHAPTER; }
+/* the modules with a lesson: their step in the big tutorial, the lesson's own first and end, the module (its key is HOME
+ * and that white key, counted from 1; FX: its own button) */
+static const struct { uint8_t step, first, end, module; } tu_mods[] = {{TU_GROOVE, TU_RHYTHM, TU_END, 1}, {TU_FX, TU_WHICH, TU_FXEND, 9}};
+enum { TU_NMODS = sizeof tu_mods / sizeof *tu_mods };
+static uint8_t tu_known;                             /* a bit each: that lesson has been given */
+static int tu_chapter(void) { return tu.on == TU_ON && tu.step >= TU_RHYTHM; }   /* on its own */
+static int tu_mod(void)                              /* the module the big tutorial is at, or -1 */
+{
+    for (int i = 0; i < TU_NMODS && tu.on == TU_ON; i++)
+        if (tu.step == tu_mods[i].step)
+            return i;
+    return -1;
+}
+static int tu_lesson(void)                           /* the lesson's step, on its own or inside: 0 none */
+{
+    const int m = tu_mod();
+    return tu_chapter() ? tu.step : m >= 0 && bk.module == tu_mods[m].module ? tu_mods[m].first + tu.sub : 0;
+}
+
+static int tu_line(int step)                         /* whose lesson a step is of: its line in tu_mods */
+{
+    int i = 0;
+    while (i < TU_NMODS - 1 && step > tu_mods[i].end)
+        i++;
+    return i;
+}
 
 /* ms since a stamp (plat_ms | 1: never 0, but up to 1 ms ahead, and the input runs many times a millisecond) */
 static int tu_since(uint32_t stamp) { const int32_t d = (int32_t)(plat_ms() - stamp); return d > 0 ? d : 0; }
+static int tu_rest(void) { return tu.rest && tu_since(tu.rest) < (int)TU_REST_MS; }
 static int tu_party(void) { return tu.party && tu_since(tu.party) < (int)TU_PARTY_MS; }
 static tu_hint_t tu_say(int kind, int id, int hold, int n, int of)
 {
@@ -90,38 +118,50 @@ static tu_hint_t tu_take(int trk)
         return tu.count ? TU_DONE : bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
     return tu.count && !ui.keys && tu_since(tu.played) > (int)TU_PAUSE_MS ? TU_TAP(B_REC) : tu_say(TU_WHITE, 0, 0, tu.count, 0);
 }
-static tu_hint_t tu_next_groove(void)
+static tu_hint_t tu_next_fx(int step)
 {
-    const int n = tu.step == TU_HITS || tu.step == TU_LEAN ? TU_TURNS : tu.step == TU_FILL ? 2 : 3;
+    const int kind = fx_kind(fx.v), n = step == TU_WHICH ? 3 : step == TU_THIS && fx_kinds[kind].list ? 2 : TU_TURNS;
+    if (!playing() && home_filled(1u << BLACK_K[sel_trk()]))
+        return TU_TAP(B_PLAY);                       /* (an empty track plays a few notes by itself: au_start) */
+    if (!kind)
+        return tu_say(TU_ENC, EN_K1, 0, step == TU_WHICH ? tu.count : 0, 3);
+    if (step >= TU_FXEND)
+        return TU_DONE;
+    if (step == TU_FXKEEP)
+        return fx_pending() ? TU_TAP(B_SEL) : TU_DONE;
+    return tu.count < n ? tu_say(TU_ENC, EN_K1 + step - TU_WHICH, 0, tu.count, n) : TU_DONE;
+}
+static tu_hint_t tu_next_lesson(void)
+{
+    if (tu_lesson() >= TU_WHICH)
+        return tu_next_fx(tu_lesson());
+    const int step = tu_lesson(), n = step == TU_HITS || step == TU_LEAN ? TU_TURNS : step == TU_FILL ? 2 : 3;
     if (!playing())
         return TU_TAP(B_PLAY);
     if (bg.set.rhythm < 0)                           /* (one's own beat: a ready one first) */
         return tu_say(TU_ENC, EN_K1, 0, 0, n);
-    if (tu.step == TU_KEEP)
+    if (step >= TU_END)
+        return TU_DONE;
+    if (step == TU_KEEP)
         return bg_pending() ? TU_TAP(B_SEL) : TU_DONE;
-    return tu.count < n ? tu_say(TU_ENC, EN_K1 + tu.step - TU_RHYTHM, 0, tu.count, n) : TU_DONE;
-}
-static tu_hint_t tu_next_fx(void)
-{
-    const int at = tu_place(), kind = fx_kind(fx.v);
-    const int n = !at ? 3 : at == 2 && fx_kinds[kind].list ? 2 : TU_TURNS;
-    if (!playing() && home_filled(1u << BLACK_K[sel_trk()]))
-        return TU_TAP(B_PLAY);                       /* (an empty track plays a few notes by itself: au_start) */
-    if (!kind)
-        return tu_say(TU_ENC, EN_K1, 0, at ? 0 : tu.count, 3);
-    if (at == TU_KEEP - TU_RHYTHM)
-        return fx_pending() ? TU_TAP(B_SEL) : TU_DONE;
-    return tu.count < n ? tu_say(TU_ENC, EN_K1 + at, 0, tu.count, n) : TU_DONE;
+    return tu.count < n ? tu_say(TU_ENC, EN_K1 + step - TU_RHYTHM, 0, tu.count, n) : TU_DONE;
 }
 static tu_hint_t tu_next(void)
 {
     const int step = tu.step;
     if (tu_chapter())
-        return tu_chapter() == 2 ? tu_next_fx() : tu_next_groove();
+        return tu_next_lesson();
     if (seq_writing() && step != TU_BASS && step != TU_AGAIN && step != TU_TUNE)
         return TU_TAP(B_REC);
     if (!playing() && (step == TU_TEMPO || step == TU_CHORD || (step >= TU_SOUND && step <= TU_MUTE)))
         return TU_TAP(B_PLAY);                       /* (what these do can only be heard while it plays) */
+    const int m = tu_mod();
+    if (m >= 0) {                                    /* a module: its key, then its lesson */
+        if (tu_mods[m].first + tu.sub >= tu_mods[m].end)
+            return TU_DONE;
+        return tu_lesson() ? tu_next_lesson() : tu_mods[m].module == 9 ? TU_TAP(B_FX)
+                                              : TU_HOME(WHITE_K[tu_mods[m].module - 1]);
+    }
     switch (step) {
     case TU_DRUM: return tu.count < 3 ? TU_AT(BLACK_K[tu.count]) : TU_DONE;
     case TU_KICK: {                                  /* one, hear it go round, then the others while it plays */
@@ -186,7 +226,9 @@ static int tu_free_btn(int b)
     case B_PLAY: return tu.step > TU_KICK;
     case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
     case B_REC: return tu.step > TU_AGAIN && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
-    case B_SEL: return tu.step > TU_CHORD && bk.module == 2 && bh_pending();
+    case B_SEL: return (tu.step > TU_CHORD && bk.module == 2 && bh_pending()) || (tu.step > TU_GROOVE && bg_pending()) ||
+                       (tu.step > TU_FX && fx_pending());
+    case B_FX: return tu.step > TU_FX && tu.step < TU_SAVE;
     case B_OCTDN: case B_OCTUP: return tu.step > TU_TUNE;
     case B_EDIT: return tu.step > TU_SOUND && tu.step < TU_SAVE;
     case B_GLO: return tu.step > TU_MUTE && tu.step < TU_SAVE;
@@ -206,20 +248,21 @@ static int tu_free_key(int k)
     case BK_HOME:
         if (b >= 0)
             return b < (tu.step > TU_TUNE ? NTRK : tu.step > TU_BASS ? 2 : 0);
-        return w == 1 && tu.step > TU_CHORD;
+        return (w == 0 && tu.step > TU_GROOVE) || (w == 1 && tu.step > TU_CHORD);
     default: return 0;
     }
 }
 static int tu_free_enc(int i)
 {
-    if (tu_chapter())
-        return i == EN_K1 || (i > EN_K1 && i - EN_K1 <= tu_place() && (tu_chapter() == 2 ? fx_kind(fx.v) != 0 : bg.set.rhythm >= 0));
+    if (tu_lesson())
+        return i == EN_K1 || (i > EN_K1 && i - EN_K1 <= tu_lesson() - tu_mods[tu_line(tu_lesson())].first &&
+                              (bk.module == 9 ? fx_kind(fx.v) != FX_NONE : bg.set.rhythm >= 0));
     if (i == EN_PRESET)
         return tu.step > TU_KIT;
     if (i < EN_K1)
         return 0;
     if (bk.module)
-        return bk.module == 2 && tu.step > TU_CHORD && i != EN_K4;
+        return bk.module == 1 ? tu.step > TU_GROOVE : bk.module == 9 ? tu.step > TU_FX : bk.module == 2 && tu.step > TU_CHORD && i != EN_K4;
     if (bk.page == BK_SOUND)
         return i - EN_K1 <= tu.step - TU_SOUND;
     return bk.page == BK_OVERVIEW && i == EN_K1 && tu.step > TU_TEMPO;
@@ -258,7 +301,7 @@ static int tu_enc_ok(int i)
 static void tu_enc_done(int i, int e)
 {
     const int n = e < 0 ? -e : e;
-    if (tu.on != TU_ON || tu.h.kind != TU_ENC || tu_party())
+    if (tu.on != TU_ON || tu.h.kind != TU_ENC || tu_party() || tu_rest())
         return;
     if (tu.h.id == i)
         tu.count = (uint8_t)clampi(tu.count + n, 0, 200);
@@ -295,8 +338,8 @@ static void tu_start(void)                           /* the last project was ope
 }
 static void tu_open(void)                            /* a module is open, and what plays is none of its own yet */
 {
-    const int fx_one = bk.module == 9;
-    if (tu.on || tu_known >> fx_one & 1u || (fx_one ? fx_kind(fx.was) != FX_NONE : bg.was.rhythm >= 0))
+    const int line = bk.module == 9;
+    if (tu.on || tu_known >> line & 1u || (line ? fx_kind(fx.was) != FX_NONE : bg.was.rhythm >= 0))
         return;
     const uint32_t block = tu.block, kblock = tu.kblock;
     memset(&tu, 0, sizeof tu);
@@ -304,8 +347,8 @@ static void tu_open(void)                            /* a module is open, and wh
     tu.kblock = kblock;
     tu.slot = NPROJ;
     tu.on = TU_ON;
-    tu.step = fx_one ? TU_WHICH : TU_RHYTHM;
-    tu_known |= (uint8_t)(1u << fx_one);
+    tu.step = tu_mods[line].first;
+    tu_known |= (uint8_t)(1u << line);
     tu.h = tu_next();
 }
 static void tu_leave(void)
@@ -417,31 +460,31 @@ static void tu_show(void)
     engine_key(0, 1, 0, 0);
 }
 /* A knob's step starts where turning it up is heard: few hits, no swing, no fill. (Tried out like any turn: not written.) */
-static void tu_low(void)
+static void tu_low(int step)
 {
-    if (tu_chapter() == 2) {
-        const int kind = fx_kind(fx.v), at = tu_place();
-        if (!kind || at > 3)
+    if (step > TU_WHICH) {
+        const int kind = fx_kind(fx.v);
+        if (!kind || step > TU_THAT)
             return;
-        if (at == 1)
+        if (step == TU_MUCH)
             fx.v[SL_MIX] = 20;
         else {
             if (fx.v[SL_MIX] < 70)
                 fx.v[SL_MIX] = 70;                   /* (enough of it to hear the other two) */
             if (kind != FX_OWN)
-                fx.v[at == 2 ? fx_kinds[kind].a : fx_kinds[kind].b] = at == 2 ? fx_kinds[kind].lo_a : fx_kinds[kind].lo_b;
+                fx.v[step == TU_THIS ? fx_kinds[kind].a : fx_kinds[kind].b] = step == TU_THIS ? fx_kinds[kind].lo_a : fx_kinds[kind].lo_b;
         }
         fx.draft = 1;
         fx_send(fx.v);
         return;
     }
-    if (tu.step == TU_HITS)
+    if (step == TU_HITS)
         bg.set.more = 0;
-    else if (tu.step == TU_LEAN) {
+    else if (step == TU_LEAN) {
         bg.set.swing = 0;
         if (bg.set.more < 3)
             bg.set.more = 3;                         /* (the hits between the eighths are the ones that lean) */
-    } else if (tu.step == TU_FILL)
+    } else if (step == TU_FILL)
         bg.set.fill = 0;
     else
         return;
@@ -451,7 +494,7 @@ static void tu_low(void)
 static void tu_tick_chapter(void)
 {
     bk.pinned = bk.menu = 0;
-    if (bk.module != (tu_chapter() == 2 ? 9 : 1) || ui.ask || (ui.msg_no && bk_saying())) {   /* out by HOME, or something to answer or be told */
+    if (bk.module != tu_mods[tu_line(tu.step)].module || ui.ask || (ui.msg_no && bk_saying())) {   /* out by HOME, or something to answer or be told */
         const uint32_t until = ui.msg_until;
         tu_leave();
         ui.msg_until = until;
@@ -462,7 +505,7 @@ static void tu_tick_chapter(void)
         return;
     }
     tu.party = 0;
-    if (tu_place() == TU_END - TU_RHYTHM) {          /* it is theirs now: the module's own page */
+    if (tu.step == tu_mods[tu_line(tu.step)].end) {  /* it is theirs now: the module's own page */
         tu_leave();
         return;
     }
@@ -471,8 +514,7 @@ static void tu_tick_chapter(void)
         return;
     tu.party = plat_ms() | 1u;
     tu.count = 0;
-    tu.step++;
-    tu_low();
+    tu_low(++tu.step);
 }
 static void tu_tick(void)
 {
@@ -498,6 +540,11 @@ static void tu_tick(void)
         return;
     }
     tu.party = 0;
+    if (tu_rest()) {
+        tu.h = TU_DONE;
+        return;
+    }
+    tu.rest = 0;
     if (tu.step == TU_SAVE && ui.msg_no && (int32_t)(ui.msg_until - plat_ms()) > 0 &&
         (tu_said("NOT SAVED") || tu_said("CARD NEEDED"))) {
         const uint32_t until = ui.msg_until;         /* no use asking again: everything unlocked, and it says why */
@@ -508,6 +555,19 @@ static void tu_tick(void)
     tu.h = tu_next();
     if (tu.h.kind != TU_NONE)
         return;
+    const int m = tu_mod();
+    if (m >= 0 && tu_mods[m].first + tu.sub < tu_mods[m].end) {   /* a part of its lesson: the mushroom comes at the end */
+        const int part = tu_mods[m].first + ++tu.sub;
+        tu.count = 0;
+        if (part < tu_mods[m].end) {
+            tu.rest = plat_ms() | 1u;
+            tu_low(part);
+            return;
+        }
+    }
+    if (m >= 0)
+        tu_known |= (uint8_t)(1u << m);
+    tu.sub = 0;
     tu.party = plat_ms() | 1u;                       /* a mushroom more */
     tu.count = 0;
     if ((tu.step >= TU_HAT && (tu.step < TU_SOUND || tu.step >= TU_SPACE)) || tu.step == TU_DRUM)

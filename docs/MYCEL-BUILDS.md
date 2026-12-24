@@ -31,3 +31,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.3.0 | FM-1_1090000300 | 3EA9DE7B | 8d0316af46134d620ddca545a78270134d01e56a | Standard | Teststand · Gerätetest offen |
 | 0.3.1 | FM-1_1690000301 | 74B3D12F | 62f80d6ba028ec6f600eaeb9f18f488a9d08663b | m-card | Teststand · Groove mit eigenem kleinen Kapitel beim ersten Öffnen · Gerätetest offen |
 | 0.3.1 | FM-1_1090000301 | 74B3D12F | 62f80d6ba028ec6f600eaeb9f18f488a9d08663b | Standard | Teststand · Gerätetest offen |
+| 0.3.2 | FM-1_1690000302 | 782A8EE0 | 245c521b55154af96a5ad3eb3ff7ef209748f0b9 | m-card | Teststand · Groove als Schritt im Start-Tutorial · Gerätetest offen |
+| 0.3.2 | FM-1_1090000302 | 782A8EE0 | 245c521b55154af96a5ad3eb3ff7ef209748f0b9 | Standard | Teststand · Gerätetest offen |

@@ -135,6 +135,51 @@ expect rec 0
 wait 1700
 expect tustep 9
 expect nsteps 2 2
+expect tuhint 2
+press HOME
+wait 400
+shot 20a-groove.png
+tapkey w0
+release HOME
+expect bkmodule 1
+expect tuchapter 0
+expect tustep 9
+expect tuid 3
+wait 300
+shot 20b-rhythm.png
+turn K1 3
+wait 300
+shot 20c-tick.png
+expect tuhint 0
+wait 900
+expect tuid 4
+turn K2 4
+wait 1200
+expect tuid 5
+# out by HOME in the middle: the way back in is shown, and it goes on where it was
+tap HOME
+tap HOME
+expect bkmodule 0
+expect tuhint 2
+press HOME
+tapkey w0
+release HOME
+expect bkmodule 1
+turn K1 2
+expect tuid 5
+turn K3 4
+wait 1200
+expect tuid 6
+turn K4 2
+wait 1200
+expect tuid 1
+shot 20d-keep.png
+expect tustep 9
+tap SEL
+wait 1700
+expect tustep 10
+expect bkmodule 0
+expect bgpat 2
 press HOME
 wait 400
 shot 21-chord.png
@@ -149,7 +194,7 @@ shot 23-sel.png
 tap SEL
 wait 1700
 expect bkmodule 0
-expect tustep 10
+expect tustep 11
 press HOME
 wait 100
 tapkey b4
@@ -165,7 +210,7 @@ tapkey w8
 wait 200
 tap REC
 wait 1700
-expect tustep 11
+expect tustep 12
 # the way back is one step deep, and another take is always possible
 press HOME
 tap REC
@@ -180,7 +225,7 @@ wait 200
 tap REC
 expect rec 0
 expect nsteps 5 2
-expect tustep 11
+expect tustep 12
 shot 24-edit.png
 tap EDIT
 wait 200
@@ -189,7 +234,7 @@ turn K1 4
 wait 100
 shot 26-open.png
 wait 1700
-expect tustep 12
+expect tustep 13
 expect bkpage 3
 turn K2 1
 wait 200
@@ -198,20 +243,60 @@ turn K2 3
 wait 100
 shot 26b-long.png
 wait 1700
-expect tustep 13
+expect tustep 14
 turn K3 2
 wait 200
 shot 26c-wave.png
 turn K3 2
 wait 1700
-expect tustep 14
+expect tustep 15
 turn K4 3
 wait 200
 shot 26d-space.png
 turn K4 1
 wait 1700
-expect tustep 15
+expect tustep 16
 expect bkpage 1
+wait 300
+shot 26e-fx.png
+expect tuhint 1
+expect tuid 0
+tap FX
+expect bkmodule 9
+expect tuchapter 0
+expect trk 5
+wait 300
+shot 26f-which.png
+turn K1 3
+wait 300
+shot 26g-tick.png
+wait 900
+expect tuid 4
+expect fxmix 20
+turn K2 4
+wait 1200
+expect tuid 5
+# out in the middle: the way back in is shown, and it goes on where it was
+tap HOME
+tap HOME
+expect bkmodule 0
+expect tuid 0
+tap FX
+expect bkmodule 9
+turn K1 3
+expect tuid 5
+turn K3 4
+wait 1200
+expect tuid 6
+turn K4 4
+wait 1200
+expect tuid 1
+wait 100
+shot 26h-keep.png
+tap SEL
+wait 1700
+expect bkmodule 0
+expect tustep 17
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -224,7 +309,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 16
+expect tustep 18
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png
@@ -246,7 +331,7 @@ wait 1500
 shot 35-end.png
 tapkey w0
 expect tutor 0
-expect nsteps 1 8
+expect nsteps 1 26
 expect bkpage 1
 wait 500
 shot 36-open.png

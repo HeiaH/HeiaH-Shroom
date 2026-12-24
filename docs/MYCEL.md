@@ -80,7 +80,7 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 ### Tutorial ohne Lesen
 
-- MYCEL startet mit 16 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+- MYCEL startet mit 17 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
   Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
   und `app/baukasten_tutor_view.c` (Bilder und Lichter).
 - Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
@@ -247,6 +247,22 @@ Groove erklärt sich selbst. HeiaH am 24.12.2026: „ach ist das tutorial auch e
 - Tests: `tests/baukasten/groove_first.xy`, `groove_out.xy`, `tests/baukasten/tutor/groove.mjs`.
 - Gemessen gegen 0.3.0: m-card 1344 B, Standard 1292 B Flash mehr, kein RAM.
 - Offen: Test mit jemandem, der MYCEL nicht kennt.
+
+## 0.3.2
+
+Das Start-Tutorial wächst mit den Bausteinen mit. HeiaH am 24.12.2026: „erweitere auch das schrittweise tutorial
+entsprechend“.
+
+- Neuer Schritt 9 von 17, zwischen „wegwerfen und neu“ und den Akkorden: HOME und die 1. weiße Taste, dann die Lektion
+  aus 0.3.1 (K1 bis K4, SEL). Es ist dieselbe, nichts ist doppelt gebaut. Für alles zusammen gibt es einen Pilz; zwischen
+  den Reglern steht nur eine Sekunde ein Haken, damit es kurz bleibt.
+- Der eigene Beat aus dem Raster bleibt in seinem Pattern, der fertige kommt in ein freies.
+- Wer Groove hier hatte, bekommt es beim Öffnen nicht noch einmal erklärt (`tu_known`). Wer das Tutorial überspringt,
+  schon.
+- HOME mitten in der Lektion führt hinaus; gezeigt wird dann der Weg zurück, und es geht an derselben Stelle weiter.
+- Weitere Bausteine einhängen: ihr Schritt in die Reihenfolge vor `TU_N`, eine Zeile in `tu_mods`, die Lektion selbst in
+  `tu_next_lesson`, `tu_low` und `tu_middle_lesson`, ein Bild in `tu_picture`, frei danach in `tu_free_btn`,
+  `tu_free_key` und `tu_free_enc`.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 

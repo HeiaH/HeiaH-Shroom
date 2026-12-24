@@ -78,6 +78,20 @@ tap REC
 wait 1700
 expect tustep 9
 press HOME
+tapkey w0
+release HOME
+turn K1 3
+wait 1100
+turn K2 4
+wait 1100
+turn K3 4
+wait 1100
+turn K4 2
+wait 1100
+tap SEL
+wait 1700
+expect tustep 10
+press HOME
 wait 400
 tapkey w1
 release HOME
@@ -86,7 +100,7 @@ turn K2 3
 wait 200
 tap SEL
 wait 1700
-expect tustep 10
+expect tustep 11
 press HOME
 wait 100
 tapkey b4
@@ -97,19 +111,31 @@ tapkey w4
 wait 200
 tap REC
 wait 1700
-expect tustep 11
+expect tustep 12
 tap EDIT
 wait 200
 turn K1 4
 wait 1700
-expect tustep 12
+expect tustep 13
 turn K2 4
 wait 1700
 turn K3 4
 wait 1700
 turn K4 4
 wait 1700
-expect tustep 15
+expect tustep 16
+tap FX
+turn K1 3
+wait 1200
+turn K2 4
+wait 1200
+turn K3 4
+wait 1200
+turn K4 4
+wait 1200
+tap SEL
+wait 1700
+expect tustep 17
 tap GLO
 tap GLO
 wait 200
@@ -119,7 +145,7 @@ wait 200
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 16
+expect tustep 18
 expect openslot 0
 tap PLAY
 wait 200
@@ -132,5 +158,5 @@ tap SEL
 wait 100
 expect tutor 0
 expect dirty 1
-expect nsteps 1 8
+expect nsteps 1 32
 shot nosave.png
