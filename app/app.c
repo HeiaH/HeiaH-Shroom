@@ -179,7 +179,7 @@ void app_panic(void)
 static int tutor_on(void)                           /* MYCEL's tutorial plays: its project stays (baukasten_tutor.c) */
 {
 #if SHROOM_BAUKASTEN
-    return tu.on;
+    return tu.on && !tu_chapter();                  /* (a module's own chapter plays in the open one) */
 #else
     return 0;
 #endif
@@ -828,6 +828,8 @@ void app_backup_restored(void)
     memset(stored_known, 0, sizeof stored_known);  /* (what project.c knew of the flash is stale) */
     slot_known = 0;
 #if SHROOM_BAUKASTEN
+    if (tu_chapter())
+        tu_leave();
     if (tu.on) {                                    /* the tutorial gives way: the project that would open at power-on */
         tu_leave();
         proj_slot = project_last_slot();

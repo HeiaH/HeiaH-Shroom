@@ -7,9 +7,14 @@
  *
  * It plays in a project of its own that has no slot: saved projects are neither open nor written. Every power-on starts
  * at the first mushroom. OCT- OCT+ GLO EDIT together open the last project with everything unlocked. (Pressed once the
- * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.) */
+ * picture is there: fm1-base takes OCT- OCT+ held AT power-on as its hardware calibration.)
+ *
+ * A module has a short chapter of its own, in the same signs, the first time it is opened after a power-on (tu_open):
+ * Groove's knobs one after the other, then SEL. That one runs in the open project, nothing in it changes before SEL, and
+ * HOME is the way out at any time. */
 enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_AGAIN, TU_CHORD, TU_TUNE, TU_SOUND, TU_TAIL,
-       TU_SHAPE, TU_SPACE, TU_MUTE, TU_SAVE, TU_N };
+       TU_SHAPE, TU_SPACE, TU_MUTE, TU_SAVE, TU_N,
+       TU_RHYTHM, TU_HITS, TU_LEAN, TU_FILL, TU_KEEP, TU_END };   /* Groove's chapter */
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC };
 enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_SKIP (1u << B_OCTDN | 1u << B_OCTUP | 1u << B_GLO | 1u << B_EDIT)
@@ -29,6 +34,8 @@ static struct {
     uint8_t shown;                                  /* its beats heard so far */
     tu_hint_t h;
 } tu;
+static uint8_t tu_known;                             /* bit 0: Groove's chapter has been shown */
+static int tu_chapter(void) { return tu.on == TU_ON && tu.step >= TU_RHYTHM; }
 
 /* ms since a stamp (plat_ms | 1: never 0, but up to 1 ms ahead, and the input runs many times a millisecond) */
 static int tu_since(uint32_t stamp) { const int32_t d = (int32_t)(plat_ms() - stamp); return d > 0 ? d : 0; }
@@ -78,9 +85,22 @@ static tu_hint_t tu_take(int trk)
         return tu.count ? TU_DONE : bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
     return tu.count && !ui.keys && tu_since(tu.played) > (int)TU_PAUSE_MS ? TU_TAP(B_REC) : tu_say(TU_WHITE, 0, 0, tu.count, 0);
 }
+static tu_hint_t tu_next_groove(void)
+{
+    const int n = tu.step == TU_HITS || tu.step == TU_LEAN ? TU_TURNS : tu.step == TU_FILL ? 2 : 3;
+    if (!playing())
+        return TU_TAP(B_PLAY);
+    if (bg.set.rhythm < 0)                           /* (one's own beat: a ready one first) */
+        return tu_say(TU_ENC, EN_K1, 0, 0, n);
+    if (tu.step == TU_KEEP)
+        return bg_pending() ? TU_TAP(B_SEL) : TU_DONE;
+    return tu.count < n ? tu_say(TU_ENC, EN_K1 + tu.step - TU_RHYTHM, 0, tu.count, n) : TU_DONE;
+}
 static tu_hint_t tu_next(void)
 {
     const int step = tu.step;
+    if (tu_chapter())
+        return tu_next_groove();
     if (seq_writing() && step != TU_BASS && step != TU_AGAIN && step != TU_TUNE)
         return TU_TAP(B_REC);
     if (!playing() && (step == TU_TEMPO || step == TU_CHORD || (step >= TU_SOUND && step <= TU_MUTE)))
@@ -142,6 +162,8 @@ static tu_hint_t tu_next(void)
 /* ---- what is unlocked: a chapter's control stays after it */
 static int tu_free_btn(int b)
 {
+    if (tu_chapter())
+        return b == B_HOME || b == B_PLAY;
     switch (b) {
     case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE;
     case B_PLAY: return tu.step > TU_KICK;
@@ -157,6 +179,8 @@ static int tu_free_btn(int b)
 static int tu_free_key(int k)
 {
     const int b = ordinal(BLACK_K, 11, k), w = ordinal(WHITE_K, 16, k);
+    if (tu_chapter())                                /* (the drums over it) */
+        return bk_mode() == BK_PLAY;
     switch (bk_mode()) {
     case BK_PLAY: return tu.step > TU_DRUM && bk_fits(sel_trk(), k);
     case BK_STEPS: return tu.step > TU_HAT;
@@ -171,6 +195,8 @@ static int tu_free_key(int k)
 }
 static int tu_free_enc(int i)
 {
+    if (tu_chapter())
+        return i == EN_K1 || (i > EN_K1 && i - EN_K1 <= tu.step - TU_RHYTHM && bg.set.rhythm >= 0);
     if (i == EN_PRESET)
         return tu.step > TU_KIT;
     if (i < EN_K1)
@@ -236,6 +262,7 @@ static void tu_reset(void) { memset(&tu, 0, sizeof tu); }
 static void tu_start(void)                           /* the last project was opened as ever; set it aside, unwritten */
 {
     memset(&tu, 0, sizeof tu);
+    tu_known = 0;
     engine_transport(0);
     engine_panic();
     project_defaults();
@@ -247,6 +274,20 @@ static void tu_start(void)                           /* the last project was ope
     tu.slot = NPROJ;
     bk_page(BK_OVERVIEW);
     seq.rec_target = proj.trk_sel;
+    tu.h = tu_next();
+}
+static void tu_open(void)                            /* Groove is open, and what plays is none of its own yet */
+{
+    if (tu.on || tu_known & 1u || bg.was.rhythm >= 0)
+        return;
+    const uint32_t block = tu.block, kblock = tu.kblock;
+    memset(&tu, 0, sizeof tu);
+    tu.block = block;
+    tu.kblock = kblock;
+    tu.slot = NPROJ;
+    tu.on = TU_ON;
+    tu.step = TU_RHYTHM;
+    tu_known |= 1u;
     tu.h = tu_next();
 }
 static void tu_leave(void)
@@ -282,7 +323,10 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
     tu.kblock &= k;
     if (tu.on) {
         if ((b & TU_SKIP) == TU_SKIP) {
-            tu_skip();
+            if (tu_chapter())
+                tu_leave();
+            else
+                tu_skip();
             tu.block = b;
             tu.kblock = k;
         } else {
@@ -298,6 +342,8 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
                 if (nk >> i & 1u && !tu_key_ok(i))
                     tu.kblock |= 1u << i, tu.nope = now;
             ui.btn = was;
+            if (tu_chapter() && b & HOME_BIT && ((nb & ~HOME_BIT) | nk))
+                bk.used = 1;                         /* (HOME with something else: not the way out) */
             if (was & HOME_BIT && !(b & HOME_BIT) && tu.h.hold)
                 tu.nope = now;                       /* let go too early: it has to stay down */
             if (tu.on == TU_FINALE && (nb || nk) && tu_since(tu.party) > 1200)
@@ -352,12 +398,58 @@ static void tu_show(void)
     engine_key(0, 1, 1, 110);
     engine_key(0, 1, 0, 0);
 }
+/* A knob's step starts where turning it up is heard: few hits, no swing, no fill. (Tried out like any turn: not written.) */
+static void tu_low(void)
+{
+    if (tu.step == TU_HITS)
+        bg.set.more = 0;
+    else if (tu.step == TU_LEAN) {
+        bg.set.swing = 0;
+        if (bg.set.more < 3)
+            bg.set.more = 3;                         /* (the hits between the eighths are the ones that lean) */
+    } else if (tu.step == TU_FILL)
+        bg.set.fill = 0;
+    else
+        return;
+    bg.draft = 1;
+    bg_publish(0);
+}
+static void tu_tick_groove(void)
+{
+    bk.pinned = bk.menu = 0;
+    if (bk.module != 1 || ui.ask || (ui.msg_no && bk_saying())) {   /* out by HOME, or something to answer or be told */
+        const uint32_t until = ui.msg_until;
+        tu_leave();
+        ui.msg_until = until;
+        return;
+    }
+    if (tu_party()) {
+        tu.h = TU_DONE;
+        return;
+    }
+    tu.party = 0;
+    if (tu.step >= TU_END) {                         /* it is theirs now: Groove's own page */
+        tu_leave();
+        return;
+    }
+    tu.h = tu_next();
+    if (tu.h.kind != TU_NONE)
+        return;
+    tu.party = plat_ms() | 1u;
+    tu.count = 0;
+    tu.step++;
+    tu_low();
+}
 static void tu_tick(void)
 {
     if (tu.on == TU_FINALE && tu_since(tu.party) > (int)TU_FINALE_MS)
         tu_leave();
     if (tu.on != TU_ON)
         return;
+    if (tu_chapter()) {
+        tu_tick_groove();
+        return;
+    }
     bk.pinned = 0;                                   /* (HOME's card shows more than is unlocked) */
     if (ui.ask)
         ask_end(0);

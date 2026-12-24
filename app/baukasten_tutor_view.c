@@ -93,6 +93,73 @@ static void tu_picture(int step, int x, int y)
     }
 }
 
+static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
+/* ---- Groove's chapter */
+static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x 74: what a knob adds or moves is seen in it */
+{
+    const bg_set_t *s = &bg.set;
+    int now;
+    const int fill = bg_bar_shown(&now), from = bg_fills[s->rhythm < 0 ? 1 : bg_styles[s->rhythm].fill].at;
+    unsigned used = 0;
+    if (s->rhythm >= 0)
+        for (int k = 0; k < BG_LAYERS; k++)
+            if (bg_styles[s->rhythm].layer[k].hits)
+                used |= 1u << bg_styles[s->rhythm].layer[k].sound;
+    const int rows = clampi(__builtin_popcount(used), 1, 6), high = 66 / rows;
+    round_box(x, y, 92, 74, 8, BK_WELL);
+    for (int i = 0; i < 16; i++) {
+        const step_t st = bg_step(s, i, fill, bg_pat());
+        const int late = i & 1 ? s->swing / 16 : 0, extra = fill && i >= from;
+        const unsigned m = kit_mask(&st);
+        const int cx = x + 6 + 5 * i + late;
+        if (i == now)
+            cv_rect(cx - 1, y + 3, 5, 68, BK_EDGE);
+        if (extra)                                   /* the fill: four voices of its own */
+            for (int r = 0, d = 0; d < NDRUM; d++) {
+                if (m >> d & 1u && r < 4)
+                    cv_rect(cx, y + 8 + 16 * r++, 4, 12, cap_ink[3]);
+            }
+        else {
+            unsigned u = used;
+            for (int r = 0; r < 6 && u; r++, u &= u - 1)
+                if (m >> __builtin_ctz(u) & 1u)
+                    cv_rect(cx, y + 5 + high * r, 4, high - 3, i == now ? BK_INK : c);
+        }
+    }
+}
+static void tu_middle_groove(void)
+{
+    const tu_hint_t *h = &tu.h;
+    const int down = tu_down();
+    if (h->kind == TU_BTN && h->id == B_PLAY) {      /* let it run: then every turn is heard */
+        bg_glyph(bg.set.rhythm < 0 ? BG_N : bg.set.rhythm, 50, 78, 4, TU_PINK);
+        tu_button(146, 58, h->id, down);
+        tu_poke(146, 82);
+        tu_word(182, 105, "PRESS");
+        return;
+    }
+    if (h->kind == TU_ENC && h->id == EN_K1) {       /* the rhythms there are, the one that plays, and it again, big */
+        const int own = bg.was.rhythm == BG_OWN, n = BG_N + own, w = 240 / n;
+        for (int i = 0; i < n; i++) {
+            const int id = i - own, on = id == bg.set.rhythm, x = w * i + w / 2;
+            if (on)
+                round_box(x - 12, 28, 25, 19, 6, TU_PINK);
+            bg_glyph(id < 0 ? BG_N : id, x, 37, 1, on ? BK_BG : BK_MID);
+        }
+        bg_glyph(bg.set.rhythm < 0 ? BG_N : bg.set.rhythm, 50, 86, 4, TU_PINK);
+        tu_knob(146, 89, h->id, h->n, h->of);
+        return;
+    }
+    tu_beat_now(5, 41, tu.step == TU_HITS ? cap_ink[1] : tu.step == TU_LEAN ? cap_ink[2] : TU_PINK);
+    if (h->kind == TU_ENC) {
+        tu_knob(146, TU_MID - 2, h->id, h->n, h->of);
+        return;
+    }
+    tu_button(146, 58, h->id, down);                 /* SEL: it is mine */
+    tu_poke(146, 82);
+    sg_tick(212, 70, 14, TU_GREEN);
+}
+
 /* ---- the middle */
 static void tu_band(int x, int y, int w, int h, int ry, uint16_t c)   /* a drum's shell: w each way, h high, round below */
 {
@@ -217,7 +284,6 @@ static void tu_row(unsigned set, int at)             /* one drum's bar: a light 
             cv_rect(x + 2, 39, 7, 7, TU_PINK);
     }
 }
-static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
 /* into the grid: above what it is for, below the button */
 static void tu_first(const tu_hint_t *h, int down)
 {
@@ -241,6 +307,10 @@ static int tu_is_first(const tu_hint_t *h)
 static void tu_middle(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_chapter()) {
+        tu_middle_groove();
+        return;
+    }
     const int down = tu_down(), grid = tu.step == TU_KICK || tu.step == TU_SNARE || tu.step == TU_HAT;
     if (grid && h->kind == TU_KEY && !h->hold) {
         tu_grid();
@@ -385,11 +455,12 @@ static void tu_map(void)
 }
 static void tu_garden(void)                          /* what is learnt, along the thread they grow from */
 {
-    const int n = tu.slot >= NPROJ && tu.step >= TU_N ? TU_SAVE : TU_N;
+    const int from = tu_chapter() ? TU_RHYTHM : 0;
+    const int n = from ? TU_END - TU_RHYTHM : tu.slot >= NPROJ && tu.step >= TU_N ? TU_SAVE : TU_N;
     cv_rect(4, 22, 232, 1, TU_PINK_DIM);
     for (int i = 0; i < n; i++) {
-        const int x = 120 + (2 * i + 1 - n) * 236 / (2 * n), now = i == tu.step && !tu_party();
-        if (i < tu.step)
+        const int x = 120 + (2 * i + 1 - n) * 236 / (2 * n), now = i + from == tu.step && !tu_party();
+        if (i + from < tu.step)
             tu_shroom(x, 22, 6, TU_PINK, TU_CREAM);
         else
             tu_oval(x, 22, now && tu_down() ? 4 : 2, now && tu_down() ? 4 : 2, 0, now ? BK_INK : TU_PINK_DIM);
@@ -478,6 +549,8 @@ static void tu_draw(void)
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
+    if (tu_chapter())
+        sig = hash_u(sig, (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)
         return;
     ui.sig[y / CV_ROWS] = sig;

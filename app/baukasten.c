@@ -135,6 +135,9 @@ static void bk_leave(void)
     if(back)bk_track(back,0);
     bk_exit();
 }
+static void tu_open(void);
+static int tu_chapter(void);
+static int bk_saying(void);
 static void bk_enter(int n)
 {
     if(bk.page==BK_START) bk_page(BK_OVERVIEW);
@@ -159,6 +162,7 @@ static void bk_enter(int n)
         bg.back=(uint8_t)sel_trk();
         if(sel_trk())bk_track(0,0);                /* (the keys play the drums over it) */
         bg_heard_open();
+        tu_open();                                 /* (the first time: its own short chapter) */
     }
 }
 static void bk_back(void)
@@ -170,6 +174,7 @@ static void bk_back(void)
         return;
     }
     if(bk.menu){bk.menu=0;return;}
+    if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
     if(bk.module){
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
         if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}
@@ -503,6 +508,7 @@ static void bk_turn(int k,int delta,int reset)
             const int base=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
             if(by<base)by=base;
         }
+        if(tu_chapter() && k==2)by=2;              /* (four clicks of swing are heard) */
         delta*=by;
         if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
             int max;char name[32]={0};
@@ -590,7 +596,7 @@ static void bk_encoder(int i,int e)
 static int tu_teaching(void) {return tu.on;}
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
 /* a child's tap on HOME is longer than 180 ms */
-static int tu_home_tap(void) {return tu.on && tu.h.kind==TU_BTN && tu.h.id==B_HOME;}
+static int tu_home_tap(void) {return tu.on && ((tu.h.kind==TU_BTN && tu.h.id==B_HOME) || tu_chapter());}
 static void bk_input(void)
 {
     uint32_t buttons=plat_buttons(),keys=tk_keys;

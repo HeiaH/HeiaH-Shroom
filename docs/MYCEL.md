@@ -232,7 +232,20 @@ HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/bauka
 - Tests: `tests/baukasten/groove.xy`, `groove_own.xy`. Seite: `./build.sh --mycel --web && python3 tools/groove_page.py`.
 - Gemessen gegen 0.2.9 mit derselben Werkzeugkette: m-card 5912 B Flash und 2160 B RAM mehr, Standard 5924 B und
   2152 B. Frei bleiben m-card 148452 B Flash und 27304 B RAM, Standard 136404 B und 27280 B.
-- Offen: eigenes kurzes Kapitel im Tutorial, Test mit jemandem, der MYCEL nicht kennt.
+
+## 0.3.1
+
+Groove erklärt sich selbst. HeiaH am 24.12.2026: „ach ist das tutorial auch entsprechend erweitert?“
+
+- Beim ersten Öffnen von Groove startet ein eigenes kleines Kapitel in den Zeichen des Tutorials: PLAY, dann K1 bis K4
+  je ein Schritt, dann SEL. Das Tutorial beim Einschalten bleibt, wie es ist (`tu_open`, `tu_next_groove`).
+- Jeder Schritt fängt dort an, wo das Aufdrehen am deutlichsten zu hören ist: wenige Schläge, kein Swing, kein Fill.
+  Links steht der laufende Takt: Neue Schläge erscheinen, der Swing schiebt sie, der Fill ist orange.
+- Es läuft im offenen Projekt. Vor SEL ändert sich darin nichts, HOME führt jederzeit hinaus und verwirft.
+- Es kommt einmal je Einschalten und nur, wenn noch kein fertiger Rhythmus läuft. Dauerhaft gemerkt wird es nicht,
+  das Tutorial beginnt ja auch bei jedem Einschalten neu.
+- Tests: `tests/baukasten/groove_first.xy`, `groove_out.xy`, `tests/baukasten/tutor/groove.mjs`.
+- Offen: Test mit jemandem, der MYCEL nicht kennt.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 

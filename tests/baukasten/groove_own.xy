@@ -10,6 +10,11 @@ expect trk 3
 press HOME
 tapkey w0
 release HOME
+# (its chapter for the first time: groove_first.xy)
+tap HOME
+press HOME
+tapkey w0
+release HOME
 expect bgrhythm -1
 expect trk 1
 expect bgpending 0

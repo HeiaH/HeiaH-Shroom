@@ -25,8 +25,8 @@ put(r'<meta name="claude:search" content="[^"]*">',
     'FM-1: acht fertige Rhythmen, mehr oder weniger Schläge, Swing und Fills, auf einem gezeichneten FM-1.">', True)
 put("<h1>MYCEL</h1>", "<h1>MYCEL Groove</h1>")
 put(r' <h2>Für die Großen</h2>.*?</ol>\n', """ <h2>So kommst du zu Groove</h2>
- <ol class="way"><li>Tipp auf den Pilz.</li><li>Tipp auf HOME. Die Karte mit allen Bausteinen geht auf.</li><li>Tipp auf die erste weiße Taste. Der erste Rhythmus spielt.</li></ol>
- <p>Dann dreh am blauen Regler. Mit PLAY läuft der Rhythmus durch. Regler ziehst du mit dem Finger, am Computer geht auch das Mausrad.</p>
+ <ol class="way"><li>Tipp auf den Pilz.</li><li>Tipp auf HOME. Die Karte mit allen Bausteinen geht auf.</li><li>Tipp auf die erste weiße Taste. Beim ersten Mal startet das kleine Kapitel.</li></ol>
+ <p>Mach einfach, was blinkt: PLAY, dann ein Regler nach dem anderen, am Ende SEL. HOME führt jederzeit hinaus. Regler ziehst du mit dem Finger, am Computer geht auch das Mausrad.</p>
  <h2>Die vier Regler</h2>
  <ul><li><b>Blau:</b> welcher Rhythmus</li><li><b>Grün:</b> wenige oder viele Schläge</li><li><b>Gelb:</b> Swing, für alle Spuren</li><li><b>Orange:</b> Fill nie, jeden vierten, jeden zweiten oder jeden Takt</li></ul>
  <p>SEL behält den Rhythmus, HOME verwirft ihn. Ein selbst gebauter Beat bleibt erhalten, der neue kommt auf einen freien Platz daneben.</p>
