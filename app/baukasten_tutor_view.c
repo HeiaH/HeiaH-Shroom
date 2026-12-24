@@ -28,6 +28,14 @@ static void tu_picture(int step, int x, int y)
             cv_rect(x - 6 + 6 * i, y + 14, 2, 12, BK_BG);
         cv_rect(x - 15, y + 7, 31, 3, BK_INK);
         break;
+    case TU_GROOVE:                                  /* a beat, ready made: it runs */
+        for (int r = 0; r < 3; r++)
+            for (int i = 0; i < 4; i++) {
+                static const uint8_t on[3] = {5, 15, 10};
+                const int lit = i == (int)(tu_ph / 4u);
+                cv_round(x - 22 + 12 * i, y - 14 + 12 * r, 10, 10, 2, !(on[r] >> i & 1) ? BK_WELL : lit ? BK_INK : cap_ink[r]);
+            }
+        break;
     case TU_CHORD:                                   /* three at once */
         tu_shroom(x - 14, y + 18 - hop, 10, cap_ink[0], TU_CREAM);
         tu_shroom(x + 14, y + 18 - hop, 10, cap_ink[1], TU_CREAM);
@@ -127,10 +135,10 @@ static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x
         }
     }
 }
-static void tu_middle_groove(void)
+static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
-    const int down = tu_down();
+    const int down = tu_down(), step = tu_lesson() - tu_rest();   /* (while it rests: what has just been done) */
     if (h->kind == TU_BTN && h->id == B_PLAY) {      /* let it run: then every turn is heard */
         bg_glyph(bg.set.rhythm < 0 ? BG_N : bg.set.rhythm, 50, 78, 4, TU_PINK);
         tu_button(146, 58, h->id, down);
@@ -150,7 +158,11 @@ static void tu_middle_groove(void)
         tu_knob(146, 89, h->id, h->n, h->of);
         return;
     }
-    tu_beat_now(5, 41, tu.step == TU_HITS ? cap_ink[1] : tu.step == TU_LEAN ? cap_ink[2] : TU_PINK);
+    tu_beat_now(5, 41, step == TU_HITS ? cap_ink[1] : step == TU_LEAN ? cap_ink[2] : TU_PINK);
+    if (tu_rest()) {                                 /* that was it: hear it */
+        sg_tick(162, 78, 26, TU_GREEN);
+        return;
+    }
     if (h->kind == TU_ENC) {
         tu_knob(146, TU_MID - 2, h->id, h->n, h->of);
         return;
@@ -307,8 +319,8 @@ static int tu_is_first(const tu_hint_t *h)
 static void tu_middle(void)
 {
     const tu_hint_t *h = &tu.h;
-    if (tu_chapter()) {
-        tu_middle_groove();
+    if (tu_lesson() && !tu.h.hold) {
+        tu_middle_lesson();
         return;
     }
     const int down = tu_down(), grid = tu.step == TU_KICK || tu.step == TU_SNARE || tu.step == TU_HAT;
@@ -549,8 +561,8 @@ static void tu_draw(void)
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
-    if (tu_chapter())
-        sig = hash_u(sig, (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
+    if (tu_lesson())
+        sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest(), (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)
         return;
     ui.sig[y / CV_ROWS] = sig;

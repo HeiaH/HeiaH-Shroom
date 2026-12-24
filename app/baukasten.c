@@ -137,6 +137,7 @@ static void bk_leave(void)
 }
 static void tu_open(void);
 static int tu_chapter(void);
+static int tu_lesson(void);
 static int bk_saying(void);
 static void bk_enter(int n)
 {
@@ -508,7 +509,7 @@ static void bk_turn(int k,int delta,int reset)
             const int base=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
             if(by<base)by=base;
         }
-        if(tu_chapter() && k==2)by=2;              /* (four clicks of swing are heard) */
+        if(tu_lesson() && k==2)by=2;              /* (four clicks of swing are heard) */
         delta*=by;
         if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
             int max;char name[32]={0};

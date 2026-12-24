@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 const [file, first = '1', count = '20'] = process.argv.slice(2)
 const mod = await WebAssembly.compile(fs.readFileSync(file))
-const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = 17
+const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = 18
 const fail = (t) => { console.log('FAIL', t); process.exit(1) }
 let seed = 1
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) / 0x800000 }
@@ -51,9 +51,9 @@ for (let s = +first; s < +first + +count; s++) {
     if (n > 600) fail(`seed ${s}: stuck, ${JSON.stringify(d.hint())}`)
     if (rnd() < (s % 3 ? .3 : .5)) for (let i = rnd() * 12; i > 0; i--) wild(d, left)
     d.set(0, 0); d.run(40)
-    if (d.hint().on === 1) { if (!left && d.hint().step >= 23) fail('past the end'); d.last = d.hint().step; follow(d) }
+    if (d.hint().on === 1) { if (!left && d.hint().step >= 24) fail('past the end'); d.last = d.hint().step; follow(d) }
   }
-  if (!left && d.last < 21) fail(`seed ${s}: over in step ${d.last}`)
+  if (!left && d.last < 22) fail(`seed ${s}: over in step ${d.last}`)
   if (d.hint().on) fail(`seed ${s}: a finale`)
   if (left) out++
   if (d.x.web_store_writes() !== writes) fail(`seed ${s}: something was saved`)
