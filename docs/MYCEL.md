@@ -230,6 +230,8 @@ HOME und die 1. weiße Taste. Code: `app/baukasten_groove.c`, Bilder: `app/bauka
   Pattern. Ist keins frei, wird gefragt.
 - Kein neues Feld im Projekt: Welcher Rhythmus läuft, wird aus den Schritten gelesen (`bg_read`).
 - Tests: `tests/baukasten/groove.xy`, `groove_own.xy`. Seite: `./build.sh --mycel --web && python3 tools/groove_page.py`.
+- Gemessen gegen 0.2.9 mit derselben Werkzeugkette: m-card 5912 B Flash und 2160 B RAM mehr, Standard 5924 B und
+  2152 B. Frei bleiben m-card 148452 B Flash und 27304 B RAM, Standard 136404 B und 27280 B.
 - Offen: eigenes kurzes Kapitel im Tutorial, Test mit jemandem, der MYCEL nicht kennt.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
