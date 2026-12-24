@@ -879,7 +879,7 @@ static void build_write(int n,hm_block_t phrase)
 #include "shroom_song.c"
 #if SHROOM_BAUKASTEN
 enum { U_BK = U_SONG_BUILD + 1 };
-static uint8_t bh_old_out, bh_old_bass;
+static uint8_t bh_old_out, bh_old_bass, bh_old_keys;
 #endif
 static void do_undo(int redo)
 {
@@ -901,6 +901,11 @@ static void do_undo(int redo)
     case U_BK:
         swap_bytes(&proj.hm_out,&bh_old_out,1);
         swap_bytes(&proj.band.bass,&bh_old_bass,1);
+        {                                                 /* (its other bits are not this step's) */
+            const uint8_t was=proj.rsv[3];
+            proj.rsv[3]=(uint8_t)((was&~BK_KEYS)|(bh_old_keys&BK_KEYS));
+            bh_old_keys=was;
+        }
         harmony_publish();
         /* fall through: the scene and routing share one undo */
 #endif

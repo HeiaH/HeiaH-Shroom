@@ -3,7 +3,8 @@ turn K4 1
 press HOME
 tapkey w1
 release HOME
-turn K4 1
+turn SELECT 1
+tap SEL
 tap HOME
 tap SAVE
 expect dirty 0
@@ -17,7 +18,7 @@ tapkey w1
 release HOME
 tap SEL
 expect bkmenu 5
-turn SELECT 1
+turn SELECT 2
 shot remove.png
 tap SEL
 expect bkdegree 0

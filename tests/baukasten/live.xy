@@ -5,7 +5,8 @@ tap PLAY
 press HOME
 tapkey w1
 release HOME
-turn K4 1
+turn SELECT 1
+tap SEL
 wait 2150
 expect bkvoices 1
 expect bkroot 36
@@ -28,7 +29,6 @@ release HOME
 turn K1 12
 turn K2 1
 turn K3 1
-turn K4 1
 press HOME
 tapkey w1
 release HOME

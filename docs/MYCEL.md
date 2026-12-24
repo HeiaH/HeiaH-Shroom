@@ -203,6 +203,18 @@ Aus HeiaHs Urteil zu 0.2.6 am echten FM-1 („schon ganz gut“). Danach soll am
   Swing, Länge, Stärke, Chance). Listen (Muster, Teiler, Tonart, Akkordfolge) und die Tonhöhe eines Schritts bleiben bei
   einem Schritt je Klick (`bk_span`).
 
+## 0.2.9
+
+Tonart, Tonleiter und Akkorde liegen jetzt zusammen in Harmony (HOME und die zweite weiße Taste), HeiaH hat das am
+24.12.2026 so entschieden.
+
+- K4 in Harmony ist die Tonleiter: fünf Töne, die ganze Tonart, alle zwölf. Als Bild eine Treppe mit so vielen Stufen.
+  Beim Drehen spielt die Leiter einmal von Grundton zu Grundton, und die passenden Tasten leuchten sofort mit.
+- Es gilt dasselbe wie für die Akkorde: erst ausprobieren, SEL behält, HOME verwirft, HOME und REC nimmt zurück.
+- Das letzte Feld im SEL-Menü (Klaviatur) gibt es nicht mehr.
+- Der mitlaufende Bass saß vorher auf K4. Er ist jetzt das erste Feld, wenn man in Harmony SEL drückt (Bass mit Plus,
+  oder durchgestrichen, wenn er schon mitläuft).
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

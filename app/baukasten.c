@@ -32,15 +32,23 @@ static int bk_mode(void)
     return bk.page==BK_GRID ? BK_STEPS : bk.page==BK_MIX ? BK_MUTES :
            bk.page==BK_PROJECT ? BK_PLACES : BK_PLAY;
 }
+/* Which keys fit: the choice being tried in Harmony, else the song's */
+static unsigned bk_keys_now(void) {return bk.module==2 ? bh.keys : proj.rsv[3]&BK_KEYS;}
 /* The key the song is in: its chords', else the brain's, else C. */
 static void bk_song_key(int *key,int *scale)
 {
     hm_block_t b=bk.module==2 ? bh.edit : scene_harmony(cur_scene());
     *key=b.root%12;
-    const int five=(proj.rsv[3]&BK_KEYS)==BK_KEYS_FIVE;
+    const int five=bk_keys_now()==BK_KEYS_FIVE;
     *scale=hm_moves[b.move].minor ? (five ? BS_PENTA_MIN : BS_MINOR) : five ? BS_PENTA : BS_MAJOR;
 }
-static int bk_in_key(int t) {return (proj.rsv[3]&BK_KEYS) && !is_drum(t) && !is_midi(t);}
+static int bk_in_key(int t) {return bk_keys_now() && !is_drum(t) && !is_midi(t);}
+static int bk_scale_has(int note)
+{
+    int key,scale;
+    bk_song_key(&key,&scale);
+    return !bk_keys_now() || scale_snap(note,key,scale)==note;
+}
 /* What a key plays. A key outside the song's key plays its neighbour in it: nothing sounds wrong, no key is dead. */
 static int bk_note(int t,int k)
 {
@@ -190,9 +198,9 @@ static int bk_rows(void)
     switch(bk.menu){
     case BK_SLOT:return 2;
     case BK_MODULES:return 1;
-    case BK_DETAILS:return bk.module==2 && proj.local[bh.scene].degrees ? 2 : 1;
+    case BK_DETAILS:return bk.module==2 ? proj.local[bh.scene].degrees ? 3 : 2 : 1;
     case BK_ADD:return 1;
-    default:return 6;
+    default:return 5;
     }
 }
 static void bk_select(void)
@@ -206,7 +214,8 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
-        if(i && bk.module==2){bh_remove();return;}
+        if(bk.module==2 && !i){bh_bass();return;}
+        if(bk.module==2 && i==2){bh_remove();return;}
         bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
         bk_exit();return;
     }
@@ -232,11 +241,6 @@ static void bk_select(void)
         if(i==4){
             if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
             else quick_edit(QE_CLEAR);
-        }
-        if(i==5){                                  /* the five that always fit, the whole key, every note */
-            const unsigned was=proj.rsv[3]&BK_KEYS;
-            proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|(was==BK_KEYS_FIVE?BK_KEYS_SCALE:was?0u:BK_KEYS_FIVE));
-            mark_dirty();
         }
         return;
     }
@@ -587,7 +591,7 @@ static void bk_input(void)
     tu_pressed(kch&keys);
     if(bk.module==2){
         if(bh.scene!=cur_scene()){if(ui.ask)ask_end(0);bk_exit();say("SCENE CHANGED",0);}
-        else if(!bh.held && bh.heard && (int32_t)(plat_ms()-bh.until)>=0)bh_off();
+        else bh_tick();
     }
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();

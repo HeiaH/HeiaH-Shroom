@@ -8,6 +8,7 @@ tap SEL
 wait 1500
 expect bkdegree 1
 tap SEL
+turn SELECT 1
 tap SEL
 expect bkmodule 0
 expect bkpage 3

@@ -6,7 +6,7 @@ static const char *const bk_controls[][4]={
     {"Beat","Bass","Melody","Harmony"},{"Tempo","Length","Swing","Level"},
     {"Pattern","Length","Divide","Swing"},{"Filter","Release","Shape","Space"},
     {"Pan","Space","Send 1","Level"},{"","","",""},
-    {"Key","Phrase","Color","Bass"},{"Force","Length","Chance","Pitch"}
+    {"Key","Phrase","Color","Scale"},{"Force","Length","Chance","Pitch"}
 };
 static void bk_num(int x,int y,int n,uint16_t c)
 {
@@ -207,12 +207,12 @@ static void bk_tiles(void)
     static const char *const label[][4]={
         {"","","",""},{"Tempo","Length","Swing","Level"},{"Pattern","Length","Speed","Swing"},
         {"Filter","Release","Shape","Space"},{"Pan","Space","Echo","Level"},{"","","",""},
-        {"Key","Phrase","Notes","Bass"},{"Force","Length","Chance","Pitch"}
+        {"Key","Phrase","Notes","Scale"},{"Force","Length","Chance","Pitch"}
     };
     static const uint8_t sign[][4]={
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_TEMPO,SG_LENGTH,SG_SWING,SG_LEVEL},
         {SG_PATTERN,SG_LENGTH,SG_DIVIDE,SG_SWING},{SG_FILTER,SG_TAIL,SG_WAVE,SG_SPACE},{SG_PAN,SG_SPACE,SG_ECHO,SG_LEVEL},
-        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_BASS},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH}
+        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_SCALE},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH}
     };
     int t=sel_trk(),row=bk.module==2?6:bk.module?5:ui.held?7:bk.page;
     if(bk.menu||ui.ask||bk_map())row=BK_PROJECT;           /* (the knobs do nothing there) */
@@ -250,7 +250,7 @@ static void bk_tiles(void)
             if(!i){v=bh.edit.root+12*hm_moves[bh.edit.move].minor;max=23;s_cat(s_cat(a,NOTE_NAME[v%12]),v>=12?"m":"");}
             if(i==1){v=bh.phrase;max=5;value=bh_names[v];}
             if(i==2){v=bh.edit.color;max=5;value=bh_colors[v];}
-            if(i==3){v=bh.bass;max=2;value=v?"T2":"Off";}
+            if(i==3){v=bh.keys==BK_KEYS_FIVE?5:bh.keys?7:12;max=12;}
         }else if(row==7)v=bk_step_value(i,&max,a);
         if(!a[0]&&value==a)num_i(v,a);
         arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH&&row!=7?clampi((v+3)/4,1,64):v;
@@ -384,7 +384,11 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choos
         tu_shroom(x,y+(i?12:-4),9,TU_PINK,TU_CREAM);
         sg_arrow(x+28,y,i?1:-1,c);                         /* in, or out */
     }else if(bk.menu==BK_DETAILS){
-        if(i){                                             /* away with it */
+        if(bk.module==2&&!i){                              /* the bass along with the chords, or no more */
+            start_icon(1,x-19,y-13,c,2);
+            if(bh.bass)cv_linef(x-20,y+13,x+8,y-15,BK_RED,4.0f);
+            else{cv_rect(x+13,y-2,17,5,BK_GREEN);cv_rect(x+19,y-8,5,17,BK_GREEN);}
+        }else if(i==2){                                    /* away with it */
             sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_RED);
         }else sg_sleep(x-6,y+14,12);
     }else switch(i){
@@ -392,10 +396,6 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choos
     case 1:sg_button(x,y,B_SEQ,c);break;
     case 2:sg_button(x,y,B_EDIT,c);break;
     case 3:sg_button(x,y,B_GLO,c);break;
-    case 5:                                                /* the keys: five notes, all of the key, or every one (the black ones light) */
-        for(int j=0;j<4;j++)cv_round(x-15+8*j,y-13,7,27,2,(proj.rsv[3]&BK_KEYS)==BK_KEYS_FIVE&&j==2?BK_DIM:c);
-        for(int j=0;j<3;j++)cv_round(x-10+8*j,y-15,5,17,2,proj.rsv[3]&BK_KEYS?BK_BG:cap_ink[j]);
-        break;
     default:                                               /* this bar swept empty */
         cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
         for(int j=0;j<4;j++)cv_linef(x-3,y+2,x-13+4*j,y+11,c,2.0f);
@@ -585,7 +585,7 @@ static void bk_draw(void)
     uint32_t key=0, tiles=hash_u(sig,turned);
     if(bk_saying() || (bk.page==BK_GRID && pat_none(sel_trk())))sig=hash_u(sig,plat_ms()/200u);
     if(playing())sig=hash_u(sig,eng_step[0]/4 | seq.bar16/4<<8);
-    sig=hash_u(sig,proj.rsv[3]&BK_KEYS);
+    sig=hash_u(sig,bk_keys_now());
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
     if(!bk.module && bk.page==BK_OVERVIEW)
         for(int i=0;i<NTRK;i++)sig=hash_u(sig,eng_step[i]);
