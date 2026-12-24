@@ -434,9 +434,9 @@ static void bk_chords(void)                                /* eight places on th
         hm_block_t b=bh.edit;b.color=1;
         const uint8_t ch=hm_chord(b,i);
         const int y=112-10*(deg-1);
-        round_box(x+2,y,23,24,2,bk_degree[deg]);
+        round_box(x+1,y,25,24,2,bk_degree[deg]);
         s_cat(s_cat(a,NOTE_NAME[ch&15]),(ch>>4)==13?"o":ui_label(hm_suffix,ch>>4));
-        bk_fit_xs(x+13,y+5,a,23,LS_HOLE);
+        bk_fit_xs(x+13,y+5,a,22,LS_HOLE);
     }
 }
 static void ls_beat(int x,int y,uint16_t c)                /* Groove's sign on a key, 13 wide */

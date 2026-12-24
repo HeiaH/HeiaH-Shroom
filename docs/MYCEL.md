@@ -373,7 +373,7 @@ Tutorial schon beim Antippen weiter, bei den Akkordfolgen genauso, und jede Ansi
   zählt (`tu_pick`).
 - **Akkordfolgen:** Die erste läuft vier Takte, dann zwei weitere mit je vier Takten. Groß im Bild: welcher Akkord gerade
   klingt und welchen Ton der Bass dazu spielt. „Bass geht mit“ läuft je drei Takte, die stumme Trommel einen.
-- **Jede Ansicht hat ihre Farbe** (`bk_colour`), in ganz MYCEL und im Tutorial. Kalte Farben: Die Tasten spielen Töne
+- **Jede Ansicht hat ihre Farbe** (`bk_colour`, in 0.7.0 ersetzt), in ganz MYCEL und im Tutorial. Kalte Farben: Die Tasten spielen Töne
   (Übersicht blau, Raster grün, Klang indigo, Mixer petrol, Harmony violett, Groove oliv, ARP türkis, FX stahlblau, Projekt
   grau). Warme Farben: Die Tasten tun jetzt etwas anderes (HOME zweimal oder gehalten: beere, SEQ zweimal: orange, GLO
   zweimal: rot, Plätze und Akkorde auf den Tasten: gold).
@@ -381,6 +381,26 @@ Tutorial schon beim Antippen weiter, bei den Akkordfolgen genauso, und jede Ansi
 Durch das Zuhören dauert das Tutorial rund zwei bis drei Minuten länger als in 0.6.0.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
+
+## 0.7.0
+
+Eigener Branch `claude/mycel-lochstreifen`, abgezweigt von 0.6.1. HeiaH fand die Farben je Ansicht aus 0.6.1 schlecht, wollte
+den Entwurf von ChatGPT haben und hat daraus „Lochstreifen“ in dunkel gewählt (24.12.).
+
+- **Alles ist ein Lochstreifen.** Die acht Spuren sind acht Streifen, ihre Schritte die Löcher, ein heller Balken liest sie
+  ab. Raster, Akkorde, Groove, Mixer, Speicherplätze und das Tutorial sehen genauso aus. Die Farbe je Ansicht
+  (`bk_colour`) ist weg.
+- **Zweiter Druck von HOME, SEQ oder GLO:** Die kleine Tastatur und die Streifen verschwinden, große Tasten füllen das Bild,
+  und auf jeder steht, was sie jetzt tut. Oben liegt der Knopf doppelt.
+- **Eine Farbe, eine Bedeutung:** Flieder ist gewählt, Creme klingt oder ist gesetzt, Rot nimmt auf, Grün spielt oder heißt
+  Ja, Blau, Mint, Gelb und Orange sind die vier Regler. Jede Akkordstufe hat ihre eigene Farbe.
+- **Neue Zeichen** für die acht Spuren (15 x 15 Punkte, `sg_role`) und ein eigenes für Harmony. Die Trommelzeichen bleiben.
+- **Grundton tauschen:** `MYCEL_TONE` in `app/baukasten_signs.c`: 1 Anthrazit, 2 Blaugrau (Standard), 3 Tannengrün.
+
+Ablauf und Länge des Tutorials sind wie in 0.6.1. ChatGPTs Bilder für die übrigen Ansichten (Runde 2) lagen beim Bau noch
+nicht vor; diese Ansichten sind nach den Bildern für HOME und SEQ weitergebaut.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gesehen.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
