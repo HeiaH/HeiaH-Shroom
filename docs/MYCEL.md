@@ -264,6 +264,42 @@ entsprechend“.
   `tu_next_lesson`, `tu_low` und `tu_middle_lesson`, ein Bild in `tu_picture`, frei danach in `tu_free_btn`,
   `tu_free_key` und `tu_free_enc`.
 
+## 0.4.0
+
+FX ist wach. HeiaH am 24.12.2026: „am ende wollen wir ja dahinkommen dass alle funktionen die in shroom zur verfügung
+standen auch am ende verfügbar sein werden, nur halt mit einer intuitieren ui und ux“. Gebaut ist die erste Ebene aus dem
+Plan: ein Effekt je Spur, mit Bild und vier Reglern.
+
+- FX öffnet die Seite für die gewählte Spur (HOME und FX auch). Eine schwarze Taste mit HOME wechselt die Spur, FX bleibt
+  offen.
+- K1 der Effekt, oben als Reihe von Bildern: aus, Raum, Roboter, Echo, Zittern, Schere, Wirbel, Chor, Feuer. K2 wie viel.
+  K3 und K4 sagen bei jedem Effekt etwas Eigenes, immer mit Bild:
+
+  | Effekt | K3 | K4 |
+  | --- | --- | --- |
+  | Raum | Größe | Nachklang |
+  | Roboter | grobe Punkte | Körnung |
+  | Echo | Zeit, im Takt | wie oft |
+  | Zittern | Tempo | links und rechts |
+  | Schere | Muster, im Takt | wie weit offen |
+  | Wirbel | Tempo | Kraft |
+  | Chor | Tempo | wie viele |
+  | Feuer | Hitze | hell |
+
+- Drehen probiert nur, SEL behält, HOME verwirft, HOME und REC nimmt zurück. Im Projekt steht bis SEL der alte Klang.
+- Steht das Gerät oder ist die Spur leer, spielt FX beim Drehen selbst ein paar Töne auf ihr. So ist jeder Dreh zu hören.
+- Der Effekt liegt im zweiten Platz der Spur; im ersten bringen Werksklänge ihren eigenen mit. Bringt ein Klang auch im
+  zweiten einen mit, den es hier nicht als Bild gibt, bleibt er stehen und heißt „eigener“. Ein anderer Klang mit PRESETS
+  lässt den Effekt der Spur, wie er ist, außer er bringt selbst einen mit.
+- Was nicht mehr in den Effektspeicher passt, steht nicht zur Wahl: Die m-card hat dafür 69 Blöcke, Standard 78. Räume und
+  Echozeiten werden dann kürzer statt stumm.
+- Lektion wie bei Groove (K1 bis K4 je ein Schritt, jeder fängt niedrig an, dann SEL): im Start-Tutorial Schritt 16 von
+  18, nach den vier Klangreglern, sonst beim ersten Öffnen.
+- Noch nicht vorn: die übrigen elf Effekte von SHROOM, der erste Platz, Feinwerte, gemeinsames Echo und gemeinsamer Raum.
+  Sie kommen auf die tiefere Ebene, weggelassen wird nichts.
+- Dateien: `app/baukasten_fx.c`, `app/baukasten_fx_view.c`. Tests: `fx.xy`, `fx_first.xy`,
+  `tests/baukasten/tutor/groove.mjs app.wasm 1 20 fx`. Probierseite: `tools/groove_page.py fx`.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
