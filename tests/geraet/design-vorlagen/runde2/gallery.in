@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYCEL · Faden | FM-1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c2227;--dim:#586162;--edge:#d7d9d4;--surface:#f6f6f2;--violet:#5a4481;--lilac:#dcd0ef;color:var(--ink);background:var(--surface);font:16px/1.5 system-ui,sans-serif}
+body,h1,h2,p,figure{margin:0}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:none;padding:0}
+button,select,input{touch-action:manipulation}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #6552be;outline-offset:3px}
+header,main,footer{max-width:1350px;width:92%;margin:auto}
+header,.bar,nav,.row,.brand,.controls,.actions,.meta,.modes,.top,.kicker,.thumb-line,footer{display:flex;align-items:center}
+header,.bar,.row,.top,.meta,.thumb-line,footer{justify-content:space-between}
+header{gap:24px;padding:22px 0;border-bottom:1px solid var(--edge)}
+.brand{font-weight:850;font-size:1.45rem;letter-spacing:-.06em;gap:9px}
+.brand small{border-left:1px solid #b5bab7;padding-left:12px;margin-left:6px}
+small,.kicker,.meta,.index,.code{font:600 12px/1.3 ui-monospace,monospace;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+nav,.controls,.actions{gap:8px}
+nav button,.chip,select,.export{border-radius:9px;font-weight:600;font-size:14px;padding:10px 16px}
+nav button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:white}
+nav button:not([aria-pressed=true]):hover,.chip:not([aria-pressed=true]):hover{background:#ebece8}
+.export{border:1px solid #adb5b0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.export:disabled{opacity:.55}
+.bar{gap:20px;margin:30px 0 22px;flex-wrap:wrap}
+.kicker{gap:10px}.kicker:before{content:"";width:8px;height:8px;border-radius:8px;background:var(--violet)}
+h1{font-size:clamp(32px,3.6vw,55px);letter-spacing:-.06em;font-weight:610;line-height:1.12;margin-top:6px}
+.controls{gap:24px}
+select{border:1px solid var(--edge);padding:8px 10px;background:#fff}
+label{font-size:14px;display:flex;align-items:center;gap:8px;font-weight:550;cursor:pointer}
+input{width:17px;height:17px;accent-color:var(--ink)}
+.modes{gap:4px;border:1px solid var(--edge);padding:5px;border-radius:14px;background:#eeefeb;flex-wrap:wrap}
+.modes .chip{flex:auto}
+.stage{margin:25px auto 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(30px,6vw,92px);align-items:center;max-width:1180px}
+.device{padding:5%;background:#191d21;border-radius:7%;box-shadow:0 14px 24px -11px #11181e66,inset 0 1px 1px 1px #4b5055;position:relative}
+canvas{width:100%;display:block;aspect-ratio:1;image-rendering:pixelated}
+.mono canvas{filter:grayscale(1)}
+.fade canvas{animation:move .16s ease-out}
+@keyframes move{from{transform:translateY(5px)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.fade canvas{animation:none}}
+#demo{width:100%;max-width:536px;justify-self:end;cursor:zoom-in}
+.panel{max-width:470px;padding:10px 0}
+.meta{font-size:13px}
+.index{padding:6px 10px;color:#4e376f;background:#e9e2f3;border-radius:5px}
+h2{letter-spacing:-.05em;line-height:1.09;font-size:clamp(27px,2.6vw,41px);font-weight:630;margin:12px 0}
+#explain{max-width:42ch;font-size:clamp(16px,1.3vw,19px);line-height:1.48;min-height:4.5em;color:#3e474c}
+#hit{background:#242a32;color:#fffdf9;width:100%;border:1px solid #12171a;border-radius:16px;margin:20px 0 12px;box-shadow:inset 0 -5px 0 #0f151a;display:flex;align-items:center;justify-content:space-between;padding:19px 22px 22px}
+#hit strong{font-size:1.35rem;letter-spacing:.02em}
+#hit span{font-size:14px;color:#e1d4f6}
+#hit:active{transform:translateY(3px);box-shadow:none}
+.thumbs{display:flex;gap:14px;margin:18px 0}
+.mini{display:flex;align-items:center;gap:14px;flex:1;border:2px solid var(--edge);border-radius:12px;padding:10px;text-align:left;font-weight:600;font-size:14px}
+.mini canvas{max-width:68px;border-radius:4px}
+.mini[aria-pressed=true]{border-color:var(--violet);background:#eee9f6}
+.mini small{display:block;margin-bottom:4px}
+#note{font-size:14px;color:var(--dim);line-height:1.5}
+#wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 21px;margin:25px 0}
+.tile{display:block;width:100%;cursor:zoom-in;text-align:left;align-self:start}
+.tile canvas{border-radius:10px;box-shadow:0 0 0 1px #17231a24}
+.tile span{display:block;font-size:1rem;font-weight:630;letter-spacing:-.02em;line-height:1.3;margin:6px 0 0}
+.thumb-line{margin-top:12px}
+.actions{flex-wrap:wrap}
+#shade{padding:18px 20px;border-radius:12px;background:#e9ebe8;display:flex;justify-content:space-between;gap:18px;align-items:center;font-size:15px;color:#48514e}
+#shade button{font-size:14px;font-weight:650;text-decoration:underline;white-space:nowrap}
+footer{border-top:1px solid var(--edge);margin:36px auto 24px;padding-top:18px;color:var(--dim);font-size:14px;gap:15px;flex-wrap:wrap}
+footer button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+dialog{border:0;width:min(96vw,calc(100dvh - 185px),764px);max-height:96dvh;padding:18px;background:var(--surface);border-radius:19px;color:var(--ink)}
+dialog::backdrop{background:#11161be6}
+body:has(dialog[open]){overflow:hidden}
+dialog .row{gap:6px;flex-wrap:wrap;margin-bottom:12px}
+dialog .row:last-child{margin:15px 0 0}
+dialog .chip{background:#e2e3de;padding:9px 14px}
+#zoom{border-radius:6px;overflow:hidden}
+#hint{font-size:14px;margin:10px 0;line-height:1.35}
+#caption{font-weight:640;font-size:1rem;letter-spacing:-.02em}
+#modalSwitch{background:#252b30;color:white}
+@media(max-width:1000px){
+header{flex-wrap:wrap;gap:12px}nav{order:3;flex-basis:100%}
+.stage{gap:24px}.mini{gap:8px;padding:7px}.mini canvas{max-width:44px}
+#wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+header{padding:14px 0;gap:12px}.brand small{display:none}
+nav{justify-content:space-between;gap:2px}
+nav button,.export,.modes .chip{padding:10px 9px;font-size:13px}
+.bar{margin:16px 0;gap:14px}.controls{justify-content:space-between;width:100%}
+.kicker{font-size:11px}.brand{font-size:1.28rem}
+.modes{padding:4px;display:grid;grid-template-columns:repeat(6,1fr)}.modes .chip{grid-column:span 2;padding:8px 2px}.modes .chip:nth-child(n+4){grid-column:span 3} .controls{gap:6px;flex-wrap:wrap}.controls label{font-size:13px;gap:4px}.controls select{font-size:13px;padding:7px 4px}
+.modes .chip{white-space:nowrap}
+.stage{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+#demo{width:min(100%,43dvh,420px)}.panel{display:flex;flex-direction:column;width:100%;padding:0;max-width:460px}
+#hit{order:-1;margin:3px 0 16px;padding:12px 18px 16px;position:sticky;top:6px;z-index:1}
+#hit strong{font-size:1.1rem}#explain{min-height:0}
+h2{margin:9px 0}.mini{font-size:13px}.thumbs{gap:8px;margin:14px 0}
+#wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.tile span{font-size:14px}.meta{font-size:12px}
+dialog{width:96vw;padding:12px}#caption{font-size:14px;max-width:82%}
+dialog .chip{padding:10px 12px;font-size:13px}
+#shade{display:block}#shade button{margin-top:8px}
+}
+@media(max-width:370px){nav button{padding:8px 4px;font-size:12px}.modes .chip{font-size:12px}.mini{gap:5px;padding:4px}.mini canvas{max-width:36px}#hit strong{font-size:16px}#hit span{font-size:12px}}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><path fill="currentColor" d="M0 13a14 13 0 0 1 28 0v2H0zM9 17h10l1 7H8z"/><g fill="#f6f6f2"><circle cx="6" cy="10" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="20" cy="9" r="3"/></g><path d="M14 20 4 27m10-7v8m0-8 10 7" stroke="currentColor" stroke-width="2"/></svg>MYCEL <small>Faden</small></div>
+<nav id="nav"><button>Tastenwechsel</button><button>Ansichten · 28</button><button>Tutorial · 12</button></nav>
+<button class="export" id="zip">↓ &nbsp; PNG-Paket</button>
+</header>
+<main>
+<div class="bar"><div><div class="kicker">FM-1 &nbsp; / &nbsp; Designstudie 02</div><h1 id="title">Eine Taste, zwei Ansichten</h1></div>
+<div class="controls"><label>Theme <select id="theme"><option>Dämmerung</option><option>Moos</option><option>Kalk</option></select></label><label><input type="checkbox" id="mono"> Graustufen</label></div></div>
+<div id="probe">
+<div class="modes" id="modes"></div>
+<section class="stage">
+<button class="device" id="demo" aria-label="Display vergrößern"></button>
+<div class="panel">
+<div class="meta"><span id="badge" class="index"></span><span id="num"></span></div>
+<div aria-live="polite"><h2 id="section"></h2><p id="explain"></p></div>
+<button id="hit"><strong id="action"></strong><span>Drücken &nbsp; ↔</span></button>
+<div class="thumbs" id="thumbs"></div>
+<div id="note"></div>
+</div></section>
+</div>
+<div id="archive" hidden><div id="shade"><p id="intro"></p><button id="start">Einzelansicht ↗</button></div><section id="wall"></section></div>
+</main>
+<footer><span>MYCEL · 240 × 240 px · RGB565 &nbsp; / &nbsp; Offline-Bildstudie</span><div class="actions"><button id="guide">Stilregeln ↓</button> &nbsp; <button id="source">Zeichencode ↓</button></div></footer>
+<dialog id="dlg" aria-labelledby="caption"><div class="row"><span id="caption"></span><button class="chip" id="close" aria-label="Schließen">✕</button></div>
+<div id="zoom"></div><p id="hint"></p>
+<div class="row"><button class="chip" id="prev" aria-label="Zurück">←</button><button id="modalSwitch" class="chip"></button><button class="chip" id="png">PNG ↓</button><button class="chip" id="next" aria-label="Weiter">→</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), palettes=%%COLORS%%;
+const decode=async s=>new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+const data='%%IMAGES%%',code='%%SOURCE%%',spec='%%GUIDE%%';
+const names='Start|Spuren im Überblick|Spur wählen|Werkzeuge im Raster|Drums spielen|Schritte setzen|Tonspur spielen|Tonspur bearbeiten|Pegel mischen|Stumm schalten|Klang formen|Release ändern|Preset wechseln|Harmonie hören|Akkorde einsetzen|Harmonie prüfen|Groove wählen|Groove prüfen|Effekte auswählen|Echo prüfen|Arpeggiator|Abwärts prüfen|Spurmenü|Harmoniemenü|Projektplätze|Öffnen oder speichern|Änderung prüfen|Auf den ersten Ton warten|Erste Taste|SEQ zweimal|Kick setzen|Hi-Hat ergänzen|Tempo drehen|Bassspur wählen|Bass setzen|Groove wechseln|Akkorde und Bass|Melodie aufnehmen|Drums stumm schalten|Geschafft'.split('|');
+const help=[
+'Mit SELECT einen Einstieg wählen und mit SEL öffnen. Die vier farbigen Regler führen direkt zu Beat, Bass, Melodie und Akkorden.',
+'Die Hand neben der Klaviatur bedeutet Spielen. Acht Spuren sind mit dem Pilz verbunden. T1 mit dem Schlagzeug ist ausgewählt.',
+'Schwarz wählt eine Spur, Weiß öffnet ein Werkzeug. B1 bis B8 stehen für die acht Spuren. W1 öffnet Groove, W2 die Harmonie.',
+'Im Raster HOME halten. B9 kopiert, B10 fügt ein und B11 verdoppelt. Eine leere Zwischenablage ist abgeblendet.',
+'Die Kick läuft einmal im Kreis. Die sechs Reihen rechts zeigen die Klänge. Auf der Klaviatur kannst du direkt spielen.',
+'Die elf schwarzen Tasten wählen den Klang. Die 16 weißen setzen oder entfernen Schritte. Hier ist W1 gehalten. Die Regler zeigen seine Werte.',
+'Das leere Raster läuft mit. Die hellen Tasten helfen beim Spielen. Die Klaviatur bleibt frei für deine Töne.',
+'Die weißen Tasten stehen jetzt für 16 Schritte. Die beiden Blöcke im Raster und die Markierungen auf den Tasten zeigen dieselben Positionen.',
+'Die acht Säulen zeigen die Pegel. Die Hand unten bedeutet, dass du auf der Klaviatur weiterspielen kannst.',
+'Die schwarzen Tasten B1 bis B8 schalten Spuren aus und wieder ein. Der Strich durch die erste Trommel zeigt, dass T1 bereits stumm ist.',
+'EDIT zeigt die Hüllkurve. Der Pilz sitzt dort, wo die Lautstärke ihren höchsten Punkt erreicht.',
+'K2 verändert das Ausklingen. Die kräftige Flanke und die Zahl im zweiten Feld gehören zusammen.',
+'PRESETS drehen. Der gewählte Klang steht direkt unter dem großen Instrumentensymbol.',
+'Die acht Plätze zeigen die Folge. Die ersten vier sind belegt. Die Tasten spielen frei. Für die Stufenwahl HOME halten und die zweite weiße Taste drücken.',
+'W1 bis W8 wählen einen Akkord. Halte die Stufe und tippe mit W9 bis W16 auf den gewünschten Platz. HOME + W2 führt zurück zum Spielen.',
+'Die neue Folge ist vorgemerkt. HOME mit Kreuz verwirft, SEL mit Haken übernimmt.',
+'HOME + W1 öffnet Groove. Der erste Eintrag mit Hand zeigt deinen eigenen Beat.',
+'K1 hat eine Variante ausgewählt. HOME verwirft den Versuch, SEL übernimmt den Groove.',
+'FX öffnen und am blauen Regler K1 einen Effekt wählen. Solange der Effekt aus ist, sind die übrigen Regler inaktiv.',
+'Die Wiederholungen werden leiser. K2 bis K4 steuern Anteil, Zeit und Rückkopplung. Vor dem Übernehmen kannst du vergleichen.',
+'ARP öffnen und mit K1 eine Form wählen. Der durchgestrichene Ring steht für Aus.',
+'Die treppenförmigen Punkte zeigen die Richtung. Mit HOME verwerfen oder mit SEL übernehmen.',
+'SEL öffnet die Auswahl. Mit SELECT drehen, mit SEL bestätigen. Der Besen betrifft den Takt im Raster.',
+'In Harmony öffnet SEL die Optionen, sobald keine Vorschau aussteht. Links kannst du den Bass zuschalten, daneben das Modul ausblenden oder entfernen.',
+'Der zweite Druck auf SAVE öffnet die Plätze W1 bis W3. Achtung am Gerät, schon der erste Druck kann speichern. In dieser Galerie werden keine Projekte verändert.',
+'Mit SELECT zwischen Öffnen und Speichern wählen. Der Pfeil nach unten zeigt das Speichern in den Platz an. SEL bestätigt.',
+'Vergleiche oben und unten. HOME links verwirft, SEL rechts bestätigt.',
+'REC wartet auf den ersten gespielten Ton. Der ausgefüllte Kreis oben rechts unterscheidet diesen Zustand vom ausgeschalteten REC.',
+'Die erste schwarze Taste ist markiert. Probiere die Trommel aus.',
+'Drücke SEQ zweimal. Beim zweiten Mal erscheint die Lasche mit den Schritten.',
+'Tippe die erste weiße Taste. Die umrandeten Felder sind die weiteren Ziele der Übung.',
+'In der dritten Zeile fehlen noch zwei Treffer. Der Finger zeigt auf W11.',
+'Drehe den hellblauen Regler K1. Hase und Schildkröte zeigen schneller und langsamer.',
+'Halte HOME und tippe B2, die zweite schwarze Taste. Beide Stellen am Gerät sind markiert.',
+'Die untere Reihe zeigt jetzt den Bass. Der nächste markierte Schritt ist W7.',
+'Mit dem ersten Regler durch die Rhythmen drehen. Die Hand steht für das eigene Muster.',
+'Die oberen Blöcke zeigen den Akkordwechsel. Darunter siehst du, wie sich der Bass mitbewegt.',
+'Die hellen, markierten weißen Tasten passen zur Tonart. REC ist aktiv.',
+'Im zweiten GLO-Modus schaltet B1 die Drums stumm. Noch einmal B1 holt sie zurück.',
+'Die gezeigten Übungen sind abgeschlossen. Probiere die Werkzeuge jetzt frei aus.'
+];
+const pairs=[
+['HOME','HOME',2,3,'Spielen','Spurwahl','HOME öffnet die Übersicht. Ein weiterer Druck öffnet die Karte. HOME halten im Raster zeigt zusätzliche Werkzeuge auf A04.'],
+['SEQ · Drums','SEQ',5,6,'Spielen','Schritte','A06 zeigt zusätzlich einen gehaltenen Schritt bei gestopptem Transport. Der Tastendruck allein stoppt die Wiedergabe nicht.'],
+['SEQ · Tonspur','SEQ',7,8,'Spielen','Schritte','Die zwei Noten auf A08 sind bereits gesetzt. SEQ wechselt nur die Tastenbelegung.'],
+['GLO','GLO',9,10,'Pegel','Stumm','Zum Stummschalten nach dem Umschalten B1 tippen. GLO allein lässt die Lautstärke unverändert.'],
+['Harmony','HOME + W2',14,15,'Spielen','Akkorde','In Harmony den ganzen Griff wiederholen. HOME allein führt zurück oder verwirft eine Vorschau.']
+];
+
+let tab=0,mode=0,phase=0,now=2,theme=0,frames=[],raw;
+const dlg=$("dlg");
+function id(n){return (n<=28?"A":"T")+String(n<=28?n:n-28).padStart(2,'0')}
+function set(el,i){[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+function build(){
+ const palette=palettes[theme];
+ frames=Array.from({length:40},(_,i)=>{
+  let canvas=document.createElement('canvas');canvas.width=canvas.height=240;canvas.setAttribute('aria-label',names[i]);canvas.setAttribute('role','img');
+  const ctx=canvas.getContext('2d'),im=ctx.createImageData(240,240);
+  for(let j=0;j<57600;j++){
+   let k=palette[raw[i*57600+j]];
+   im.data[4*j]=k[0];im.data[4*j+1]=k[1];im.data[4*j+2]=k[2];im.data[4*j+3]=255;
+  }
+  ctx.putImageData(im,0,0);return canvas
+ })
+}
+function copy(n){
+ let c=frames[n-1].cloneNode();c.getContext('2d').drawImage(frames[n-1],0,0);return c
+}
+function showDemo(animate=false){
+ const pair=pairs[mode];now=pair[2+phase];
+ set($('modes'),mode);$('demo').replaceChildren(copy(now));$('demo').classList.toggle('fade',animate);
+ $('section').textContent=names[now-1];$('explain').textContent=help[now-1];
+ $('action').textContent=pair[1];$('num').textContent=id(now)+'   /   240 × 240';
+ $('badge').textContent=phase?'Zweite Ebene':'Erste Ebene';$('note').textContent=pair[6];
+ $('thumbs').replaceChildren();
+ for(let j=0;j<2;j++){
+  const b=document.createElement('button');b.className='mini';b.append(copy(pair[j+2]));
+  b.insertAdjacentHTML('beforeend','<span><small>'+id(pair[j+2])+'</small>'+pair[4+j]+'</span>');
+  b.onclick=()=>{phase=j;showDemo(true)};$('thumbs').append(b)
+ }
+ set($('thumbs'),phase)
+}
+function render(){
+ set($('nav'),tab);$('title').textContent=['Eine Taste, zwei Ansichten','Die 28 Ansichten','Die 12 Tutorialbilder'][tab];
+ $('probe').hidden=tab!==0;$('archive').hidden=!tab;
+ if(!tab){showDemo();return}
+ $('intro').textContent=tab===1?'Tippe auf ein Display für die große Ansicht. Bei zusammengehörigen Bildern kannst du direkt die Belegung wechseln.':'Die zwölf ausgewählten Übungen aus der Vorlage. Unten im Bild zeigt der FM-1, wo du drücken oder drehen sollst.';
+ $('wall').replaceChildren();
+ for(let n=tab===1?1:29;n<=(tab===1?28:40);n++){
+  const b=document.createElement('button');b.className='tile';b.append(copy(n));
+  b.insertAdjacentHTML('beforeend','<div class="thumb-line"><small>'+id(n)+'</small><small>↗</small></div><span>'+names[n-1]+'</span>');
+  b.onclick=()=>open(n);$('wall').append(b)
+ }
+}
+function open(n){
+ now=n;$('zoom').replaceChildren(copy(n));$('hint').textContent=help[n-1];$('caption').textContent=id(n)+' · '+names[n-1];
+ let p=pairs.find(a=>a[2]===n||a[3]===n);
+ $('modalSwitch').hidden=!p;
+ if(p){$('modalSwitch').textContent=p[1]+' ↔';$('modalSwitch').onclick=()=>open(p[2]===n?p[3]:p[2])}
+ if(!dlg.open)dlg.showModal()
+}
+function step(d){
+ if(dlg.open){const a=now<=28?1:29,l=a===1?28:12;open(a+(now-a+d+l)%l)}
+ else if(!tab){phase=1-phase;showDemo(true)}
+}
+function save(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function png(c){return new Promise(resolve=>c.toBlob(resolve,'image/png'))}
+const filename=()=>'MYCEL-'+['Daemmerung','Moos','Kalk'][theme];
+function bytes(...fields){return Uint8Array.from(fields.flatMap(([v,n])=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255)))}
+function checksum(a){
+ let v=-1;
+ for(const x of a){v^=x;for(let i=0;i<8;i++)v=v&1?(v>>>1)^0xedb88320:v>>>1}
+ return ~v>>>0
+}
+async function bundle(){
+ const btn=$('zip'),text=btn.textContent,files=frames.slice(),prefix=filename();
+ btn.disabled=true;btn.textContent="Paket entsteht …";
+ try{
+ const d=[],central=[];let offset=0,cdsize=0;
+ async function put(name,ab){
+ const a=new Uint8Array(ab),f=new TextEncoder().encode(name);
+ const fields=bytes([20,2],[0,2],[0,2],[0,2],[33,2],[checksum(a),4],[a.length,4],[a.length,4],[f.length,2],[0,2]);
+ d.push(bytes([0x04034b50,4]),fields,f,a);
+ central.push(bytes([0x02014b50,4],[20,2]),fields,bytes([0,2],[0,2],[0,2],[0,4],[offset,4]),f);
+ offset+=30+f.length+a.length;cdsize+=46+f.length;
+ }
+ for(let i=0;i<40;i++)await put(id(i+1)+'.png',await (await png(files[i])).arrayBuffer());
+ await put('runde2.py',await decode(code));await put('Stilregeln.md',await decode(spec));
+ save(new Blob([...d,...central,bytes([0x06054b50,4],[0,4],[42,2],[42,2],[cdsize,4],[offset,4],[0,2])],{type:'application/zip'}),prefix+'.zip')
+ }finally{btn.disabled=false;btn.textContent=text}
+}
+async function init(){
+ const pack=await decode(data);raw=new Uint8Array(40*57600);let j=0;
+ for(let i=0;i<pack.length;i++){
+  const token=pack[i],k=token>>4,len=k===15?16+pack[++i]:1+k;
+  raw.fill(token&15,j,j+len);j+=len;
+ }
+ if(j!==raw.length)throw Error('Ungültige Bilddaten');
+ pairs.forEach((p,i)=>{
+  const b=document.createElement('button');b.textContent=p[0];b.className='chip';b.onclick=()=>{mode=i;phase=0;showDemo()};$('modes').append(b)
+ });
+ [...$('nav').children].forEach((b,i)=>b.onclick=()=>{tab=i;render()});
+ $('theme').onchange=()=>{theme=$('theme').selectedIndex;build();render()};
+ $('mono').onchange=()=>document.body.classList.toggle('mono',$('mono').checked);
+ $('demo').onclick=()=>open(now);$('hit').onclick=()=>step(1);
+ $('start').onclick=()=>open(tab===1?1:29);
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+ $('close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+ dlg.onclose=()=>{if(!tab){const i=pairs.findIndex(a=>a[2]===now||a[3]===now);if(i>=0){mode=i;phase=now===pairs[mode][3]?1:0}showDemo()}};
+ document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1)};
+ $('png').onclick=async()=>{const n=now;save(await png(frames[n-1]),filename()+'-'+id(n)+'.png')};
+ $('source').onclick=async()=>save(new Blob([await decode(code)]),'runde2.py');
+ $('guide').onclick=async()=>save(new Blob([await decode(spec)]),'Stilregeln.md');
+ $('zip').onclick=bundle;
+ build();render()
+}
+init().catch(e=>{$("section").textContent="Bitte in einer aktuellen Chrome-Version öffnen.";console.error(e)});
+</script></html>

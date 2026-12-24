@@ -1,0 +1,155 @@
+<!doctype html><html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYCEL · Displaystudien für den FM-1</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f5f1;--fg:#18191b;--muted:#616360;--line:#d6d6d0}
+body{margin:0;color:var(--fg);background:var(--paper);font:16px/1.5 system-ui,sans-serif;letter-spacing:-.015em}
+body:has(dialog[open]){overflow:hidden}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{padding:0;background:none;border:none;text-align:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #6e4ae0;outline-offset:3px}
+header,main,footer{margin:auto;width:min(1544px,93vw)}
+header,nav,.row,.meta,.detail,.titlebar,.tools,.toolbar,.brand{display:flex;align-items:center}
+header,.row,footer,.detail,.titlebar,.toolbar{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:-.06em;font-size:1.4rem;gap:9px}
+.brand span{font:500 12px ui-monospace,monospace;color:var(--muted);border-left:1px solid #aaa;padding-left:14px;margin-left:6px;letter-spacing:.08em}
+nav{gap:6px;flex-wrap:wrap}
+nav button,.tools button,.back,.dlg-btn{font-size:14px;font-weight:590;line-height:1.2;padding:11px 15px;border-radius:100px}
+nav button[aria-pressed=true],.tools button[aria-pressed=true],.dlg-btn{background:var(--fg);color:white}
+button[aria-pressed=false]:hover,.back:hover{background:#e6e5e1}
+.top{margin:36px 0 22px;align-items:end;gap:22px;flex-wrap:wrap}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(2rem,4.5vw,4.8rem);line-height:1.04;font-weight:620;letter-spacing:-.065em}
+h2{font-size:clamp(1.35rem,2vw,2.25rem);font-weight:620;letter-spacing:-.05em}
+h3{font-size:1.04rem;line-height:1.25;letter-spacing:-.018em;margin:0 0 5px}
+.meta,.id,small{font:550 12px/1.4 ui-monospace,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.045em}
+.meta{gap:10px;margin-bottom:11px}
+.tools,.toolbar{gap:6px;flex-wrap:wrap}
+.tools{background:#e8e7e2;padding:4px;border-radius:12px}
+.tools button{border-radius:8px;letter-spacing:.015em}
+.toolbar{border-bottom:1px solid var(--line);padding:0 0 24px;gap:15px}
+#cue{max-width:650px;color:#444641;font-size:1rem}
+label{font-size:.88rem;font-weight:550;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+input{accent-color:var(--fg);width:18px;height:18px}
+#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,42px);margin-top:24px}
+.panel{min-width:0}body:not(.legacy) .panel{display:flex;flex-direction:column}body:not(.legacy) .copy{flex:1}
+.titlebar{gap:12px;margin-bottom:12px}
+.idx{display:inline-flex;width:10px;height:10px;margin-right:10px;border-radius:8px}
+.display{position:relative;display:block;width:100%;aspect-ratio:1;background:#191b20;border-radius:5%;padding:4%;box-shadow:inset 0 1px 0 1px #35363a,0 5px 12px #29283212,0 2px 3px #29283222;cursor:zoom-in}
+.display:hover{background:#292a2d}
+img,canvas{width:100%;display:block;image-rendering:pixelated;aspect-ratio:1}
+.bw img,.bw canvas{filter:grayscale(1)}
+.copy{font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.45;letter-spacing:-.012em;margin-top:18px;max-width:52ch}
+.detail{gap:6px;margin-top:16px}
+.detail a,dialog a{font-size:.86rem;font-weight:550;text-underline-offset:4px}
+.legacy #gallery{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:32px}
+.legacy #gallery .display{padding:0;background:none;border-radius:0;box-shadow:none;margin:7px 0 12px}
+.legacy .toolbar{padding-bottom:16px}
+footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);border-top:1px solid var(--line);margin:44px auto 24px;padding:16px 0;font-size:.85rem}
+dialog{background:var(--paper);color:var(--fg);border:0;padding:18px;border-radius:19px;width:min(95vw,calc(100dvh - 125px),756px);overflow:auto;max-height:97dvh}
+dialog::backdrop{background:#101017d9}
+dialog .row{gap:8px;flex-wrap:wrap}
+dialog .row:first-child{margin-bottom:13px}
+dialog .row:last-child{margin-top:14px}
+dialog .dlg-btn{font-size:18px;padding:5px 14px}
+#big{display:block;aspect-ratio:1}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.legacy #gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+header,main,footer{width:94vw}
+.top{margin:25px auto 17px}}
+@media(max-width:740px){
+header{padding:14px 0}
+header,main,footer{width:91vw}
+nav{width:100%;justify-content:space-between;gap:0}
+.top:has(.tools:not([hidden])){position:sticky;top:0;background:var(--paper);padding:10px 0;margin-top:12px;z-index:2;gap:12px}.top:has(.tools:not([hidden])) .meta{display:none}nav button,.tools button{font-size:13px;padding:10px 9px}
+.tools{width:100%;justify-content:space-between;gap:0}
+#gallery{grid-template-columns:minmax(0,1fr);gap:32px}
+.legacy #gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+.toolbar{padding-bottom:16px}
+#cue{font-size:.95rem}
+dialog{padding:12px}
+dialog h3{font-size:.95rem}
+h3{font-size:.92rem}.detail{margin-top:10px}
+.copy{margin-top:15px}
+}
+</style>
+<header><div class="brand"><svg width="28" height="27" viewBox="0 0 28 27" aria-hidden="true"><path fill="currentColor" d="M0 13a14 13 0 0 1 28 0v3H0zM9 18h10l2 8H7z"/><g fill="#f6f5f1"><circle cx="6" cy="10" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="20" cy="9" r="3"/></g></svg>MYCEL<span>FM-1</span></div>
+<nav id="nav" aria-label="Galerie"><button>Entwürfe · 12</button><button>Ansichten · 28</button><button>Tutorial · 12</button></nav></header>
+<main><div class="row top"><div><div class="meta" id="meta"></div><h1 id="heading"></h1></div>
+<div id="tools" class="tools" aria-label="Ansicht"><button>HOME</button><button>HOME ×2</button><button>SEQ</button><button>SEQ ×2</button></div></div>
+<div class="toolbar"><p id="cue" aria-live="polite"></p><label><input id="bw" type="checkbox">Graustufen</label></div>
+<section id="gallery" aria-label="Bildauswahl"></section></main>
+<footer><span>MYCEL &nbsp; / &nbsp; Displaystudie &nbsp; · &nbsp; Bilder zum Vergrößern antippen</span><small>← → &nbsp; Blättern &nbsp; · &nbsp; Esc &nbsp; Schließen</small></footer>
+<dialog id="zoom" aria-labelledby="name"><div class="row"><h3 id="name"></h3><button id="close" class="dlg-btn" aria-label="Schließen">×</button></div><div id="big"></div><div class="row"><button id="prev" class="dlg-btn" aria-label="Zurück">←</button><a id="save">PNG laden</a><button id="next" class="dlg-btn" aria-label="Weiter">→</button></div></dialog>
+<script>
+const $=s=>document.getElementById(s), nav=$("nav"), tools=$("tools"), dlg=$("zoom");
+const imgs=%%IMAGES%%, originals=%%REFS%%;
+const titles=["Kiesel","Sporen","Faltwerk"], hues=["#006756","#a34bc9","#4331b9"], views=["A02","A03","A05","A06"];
+const state=["HOME · Spielen","HOME · Spurwahl","SEQ · Spielen","SEQ · Schritte"];
+const notes=[
+"Die Tasten spielen. Wechsle zu HOME ×2 und schau, woran du die Spurwahl erkennst.",
+"Die ersten acht schwarzen Tasten wählen die Spur. Die ersten zwei weißen öffnen Groove und Harmonie.",
+"Das Raster läuft. Die Tasten spielen weiterhin Töne. Mit SEQ ×2 wechselt die Belegung.",
+"Schwarze Tasten wählen den Klang, weiße setzen oder löschen Schritte. Hier ist Schritt 1 gehalten."
+];
+const copy=[
+["Links spielt der Pilz das gewählte Instrument. Rechts stehen alle acht Spuren.","Die Schilder sitzen direkt an den schwarzen Tasten. Zwei kurze Linien führen von den weißen Tasten zu Groove und Harmonie.","Die Kick liegt in der hervorgehobenen Zeile. Ein Pfeil zeigt die laufende Position.","Die vier Kick-Schläge tauchen auf den weißen Tasten wieder auf. Die Kreise unten zeigen die Werte von Schritt 1."],
+["Der Pilz verbindet acht Spuren. Die aktive Spur ist hell gefüllt.","Aus den acht Ästen werden Wegweiser zu den schwarzen Tasten. Den Anfang markiert das Trommelsymbol.","Eine Runde entspricht sechzehn Schritten. Oben beginnt der Takt, rechts stehen die sechs sichtbaren Schlagzeugzeilen.","Der Kreis öffnet sich zum Raster. Elf Symbole stehen über der Tastatur, jedes zeigt auf seinen Klang."],
+["Die Spurordnung bleibt von links nach rechts lesbar. Die Spitze unter dem ersten Register zeigt die Auswahl.","Oben stehen die drei Gerätetasten. Darunter sitzen die acht Instrumente direkt an ihren schwarzen Tasten.","Sechs Linien trennen die Klänge. Blöcke zeigen die Treffer, die senkrechte Linie markiert die Spielposition.","Die Tastatur klappt über das Raster. Die vier farbigen Felder zeigen unten die Werte des gehaltenen Schritts."]
+];
+const names=[
+"Einschalten|HOME|HOME · zweiter Druck|HOME im Raster|SEQ · Schlagzeug|SEQ · zweiter Druck|SEQ · Melodiespur|SEQ zweimal · Melodie|GLO · Mischpult|GLO · zweiter Druck|EDIT · Klangform|EDIT · Wertanzeige|PRESETS · Klangwahl|Harmonie|Harmonie · HOME zweimal|Harmonie ausprobieren|Groove|Groove ausprobieren|FX aus|FX · Echo|ARP aus|ARP · abwärts|Menü nach SEL|Harmoniemenü|SAVE · zweiter Druck|Speichern oder öffnen|Rückfrage|REC".split("|"),
+"Erste Taste|SEQ zweimal|Schritte setzen|Dritte Zeile|Regler drehen|Halten und Taste|Bass setzen|Groove|Akkorde|Melodie aufnehmen|Stumm schalten|Geschafft".split("|")];
+let tab=0,v=0,current=0,epoch=0;
+function select(group,n){[...group.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===n))}
+function code(i){return (tab===1?"A":"T")+String(i+1).padStart(2,"0")}
+function uri(raw){return "data:image/png;base64,"+raw}
+function design(i,j){
+ const image=new Image();image.src=uri(imgs[i*4+j]);image.alt=titles[i]+" · "+state[j];return image
+}
+function update(){
+ const own=++epoch;
+ document.body.classList.toggle("legacy",tab>0);select(nav,tab);select(tools,v);
+ $("meta").textContent=tab?"MYCEL 0.6.1  /  Originale":"Runde 01  /  240 × 240  /  RGB565";
+ $("heading").textContent=tab?tab===1?"Alle Ansichten":"Tutorial":state[v];
+ tools.hidden=tab>0;
+ $("cue").textContent=tab?tab===1?"Die 28 bisherigen Bildschirme aus dem Briefing.":"Die zwölf bisherigen Tutorialbilder aus dem Briefing. Unten ist jeweils das Gerät zu sehen.":notes[v];
+ const root=$("gallery"); root.replaceChildren();
+ if(!tab){
+ titles.forEach((title,i)=>{
+ const item=document.createElement("article");item.className="panel";
+ item.innerHTML='<div class="titlebar"><h2><span class="idx" style="background:'+hues[i]+'"></span>'+title+'</h2><span class="id">0'+(i+1)+' / '+views[v]+'</span></div><button class="display"></button><p class="copy">'+copy[i][v]+'</p><div class="detail"><small>240 × 240</small><a>PNG laden</a></div>';
+ const b=item.querySelector("button"),im=design(i,v),a=item.querySelector("a");b.append(im);b.onclick=()=>openAt(i*4+v);a.href=im.src;a.download="r"+(i+1)+"-"+views[v]+".png";root.append(item)
+ });return}
+ const ref=new Image();ref.onload=()=>{if(epoch!==own)return;
+ names[tab-1].forEach((title,i)=>{
+ const item=document.createElement("article");item.className="panel";
+ const c=document.createElement("canvas");c.width=c.height=360;c.getContext("2d").drawImage(ref,24+384*(i%4),132+444*Math.floor(i/4),360,360,0,0,360,360);
+ const b=document.createElement("button");b.className="display";b.setAttribute("aria-label",title);b.onclick=()=>openAt(i);b.append(c);item.innerHTML='<div class="id">'+code(i)+'</div>';item.append(b);
+ const t=document.createElement("h3");t.textContent=title;item.append(t);root.append(item)
+ })};ref.src=uri(originals[tab-1])
+}
+function openAt(n){
+ const len=tab?names[tab-1].length:12;
+ current=(n+len)%len;
+ const i=Math.floor(current/4),j=current%4;
+ const image=tab?new Image():design(i,j);
+ if(tab)image.src=$("gallery").querySelectorAll("canvas")[current].toDataURL();
+ const text=tab?code(current)+" · "+names[tab-1][current]:titles[i]+" / "+state[j];
+ $("name").textContent=text;image.alt=text;
+ $("save").href=image.src;$("save").download=tab?"MYCEL-0.6.1-"+code(current)+".png":"r"+(i+1)+"-"+views[j]+".png";
+ $("big").replaceChildren(image);if(!dlg.open)dlg.showModal()
+}
+[...nav.children].forEach((el,i)=>el.onclick=()=>{tab=i;update()});
+[...tools.children].forEach((el,i)=>el.onclick=()=>{v=i;update()});
+$("bw").onchange=()=>document.body.classList.toggle("bw",$("bw").checked);
+$("prev").onclick=()=>openAt(current-1);$("next").onclick=()=>openAt(current+1);$("close").onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+document.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+ const dx=e.key==="ArrowRight"?1:-1;if(dlg.open)openAt(current+dx);else if(!tab){v=(v+dx+4)%4;update()}
+}};
+update();
+</script></html>
