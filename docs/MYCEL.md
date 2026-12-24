@@ -324,6 +324,7 @@ tutorial auf den fm1“.
   FX, sonst beim ersten Öffnen.
 - Noch nicht vorn: wie gespielt, Hügel mit doppelten Enden, Stil, Glide, Stereo, Halten, Rhythmus, eigene Akkorde lernen,
   der Zufallsspieler. Bringt ein Projekt so etwas mit, bleibt es stehen und heißt „eigener“.
+- Größe: 4,7 KB Flash und 64 Byte RAM mehr als 0.4.0. Frei auf der m-card 134.860 Byte Flash und 27.208 Byte RAM.
 - Dateien: `app/baukasten_arp.c`, `app/baukasten_arp_view.c`. Tests: `arp.xy`, `arp_first.xy`, `groove.mjs app.wasm 1 20
   arp`.
 
