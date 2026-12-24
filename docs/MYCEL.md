@@ -245,6 +245,7 @@ Groove erklärt sich selbst. HeiaH am 24.12.2026: „ach ist das tutorial auch e
 - Es kommt einmal je Einschalten und nur, wenn noch kein fertiger Rhythmus läuft. Dauerhaft gemerkt wird es nicht,
   das Tutorial beginnt ja auch bei jedem Einschalten neu.
 - Tests: `tests/baukasten/groove_first.xy`, `groove_out.xy`, `tests/baukasten/tutor/groove.mjs`.
+- Gemessen gegen 0.3.0: m-card 1344 B, Standard 1292 B Flash mehr, kein RAM.
 - Offen: Test mit jemandem, der MYCEL nicht kennt.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
