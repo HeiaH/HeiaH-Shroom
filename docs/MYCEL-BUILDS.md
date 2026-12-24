@@ -29,3 +29,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.9 | FM-1_1090000209 | 01A20FC0 | 00f27e1c9c78f083434c96589be2c8069a2f15ba | Standard | Teststand · Gerätetest offen |
 | 0.3.0 | FM-1_1690000300 | 3EA9DE7B | 8d0316af46134d620ddca545a78270134d01e56a | m-card | Teststand · Groove: acht Rhythmen als zweiter Baustein · Gerätetest offen |
 | 0.3.0 | FM-1_1090000300 | 3EA9DE7B | 8d0316af46134d620ddca545a78270134d01e56a | Standard | Teststand · Gerätetest offen |
+| 0.3.1 | FM-1_1690000301 | 74B3D12F | 62f80d6ba028ec6f600eaeb9f18f488a9d08663b | m-card | Teststand · Groove mit eigenem kleinen Kapitel beim ersten Öffnen · Gerätetest offen |
+| 0.3.1 | FM-1_1090000301 | 74B3D12F | 62f80d6ba028ec6f600eaeb9f18f488a9d08663b | Standard | Teststand · Gerätetest offen |
