@@ -100,9 +100,57 @@ uint8_t hm_chord(hm_block_t b, unsigned index)
 /* KQ_PREVIEW owns 0x500. A Step/Learn preview can share the chord's track and pitch. */
 #define TAG_HM 0x700u
 #define TAG_BASS 0x600u
+static void arp_stop(seq_t *s, int t, const seq_sink_t *o);
+static void step_arp_end(seq_t *s, int t, const seq_sink_t *o);
+static void sounding_off(seq_t *s, int t, const seq_sink_t *o);
+static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out);
+/* MYCEL: a track's arp or strum plays the scene's chords too, not only its keys and steps. The notes stay with the
+ * player till hm_take. Returns the player, PL_OFF: play them yourself */
+static int hm_player(const seq_t *s, int t)
+{
+#if SHROOM_BAUKASTEN
+    const int p = s->par[t][TP_PLAYER];
+    return p == PL_ARP || p == PL_STRUM ? p : PL_OFF;
+#else
+    (void)s; (void)t;
+    return PL_OFF;
+#endif
+}
+static int hm_give(seq_t *s, int t, uint32_t w, int vel, const seq_sink_t *o)
+{
+    const int p = hm_player(s,t);
+    player_t *pl = &s->player[t];
+    uint8_t nt[SN*2];
+    int n = 0;
+    for (; w; w >>= 8) nt[n++] = (uint8_t)w;
+    if (p == PL_ARP) {
+        if (!pl->nheld) pl->arp_to_next = NEVER;
+        step_arp(s,t,nt,n,vel,NEVER);
+    } else if (p == PL_STRUM) {
+        const int pat = s->par[t][TP_P2];
+        sounding_off(s,t,o);
+        if (n == 1 && pl->grip_mode) n = chord_at(s,pl,nt[0],nt);
+        const int down = pat == 1 || (pat == 2 && !(pl->arp_dir ^= 1)) || (pat == 3 && (rng_next(&s->rng) & 1u));
+        for (int i=0; i<n; i++) pl->roll[i] = nt[down ? n-1-i : i];
+        pl->nroll = (uint8_t)n;
+        pl->roll_i = 0;
+        pl->roll_vel = (uint8_t)vel;
+        pl->roll_to_next = 0;
+    }
+    return p;
+}
+static void hm_take(seq_t *s, int t, int how, const seq_sink_t *o)
+{
+    if (how == PL_ARP) step_arp_end(s,t,o);
+    if (how == PL_STRUM) sounding_off(s,t,o);
+}
 static void hm_bass_off(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
+    if (h->bass_how) {
+        hm_take(s,h->bass_track,h->bass_how,o);
+        h->bass_how = h->bass_note = 0;
+    }
     if (h->bass_note) {
         player_note_off(s,h->bass_track,h->bass_note,TAG_BASS | h->bass_note,o);
         h->bass_note = 0;
@@ -111,6 +159,11 @@ static void hm_bass_off(seq_t *s, const seq_sink_t *o)
 static void hm_chords_off(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
+    if (h->how) {
+        hm_take(s,h->track,h->how,o);
+        h->how = 0;
+        h->sounding = 0;
+    }
     for (uint32_t w = h->sounding; w; w >>= 8) {
         int n = (int)(w & 255);
         player_note_off(s, h->track, n, TAG_HM | (unsigned)n, o);
@@ -174,6 +227,41 @@ static int hm_audible(const seq_t *s,int t)
     return t>=0 && t<NTRK && !is_drum(s,t) && s->par[t][TP_ENGINE]!=EG_MIDI &&
         s->par[t][TP_ENGINE]!=EG_SLICE && !trk_off(s,t) && !(s->mute >> t & 1u) && !punch_muted(s,t);
 }
+static void hm_bass_on(seq_t *s, const seq_sink_t *o)
+{
+    hm_state_t *h = &s->hm;
+    h->bass_how = (uint8_t)hm_give(s,h->bass_track,h->bass_note,90,o);
+    if (!h->bass_how) player_note_on(s,h->bass_track,h->bass_note,90,0,TAG_BASS | h->bass_note,o);
+}
+static void hm_chords_on(seq_t *s, const seq_sink_t *o)
+{
+    hm_state_t *h = &s->hm;
+    h->how = (uint8_t)hm_give(s,h->track,h->sounding,86,o);
+    if (h->how) return;
+    for (uint32_t w=h->sounding; w; w >>= 8) {
+        int n = (int)(w & 255);
+        player_note_on(s,h->track,n,86,0,TAG_HM | (unsigned)n,o);
+    }
+}
+#if SHROOM_BAUKASTEN
+/* the track's player was changed under a sounding chord: it goes on through the new one */
+static void hm_follow(seq_t *s, const seq_sink_t *o)
+{
+    hm_state_t *h = &s->hm;
+    if (h->sounding && h->how != hm_player(s,h->track)) {
+        const uint32_t w = h->sounding;
+        hm_chords_off(s,o);
+        h->sounding = w;
+        hm_chords_on(s,o);
+    }
+    if (h->bass_note && h->bass_how != hm_player(s,h->bass_track)) {
+        const uint8_t n = h->bass_note;
+        hm_bass_off(s,o);
+        h->bass_note = n;
+        hm_bass_on(s,o);
+    }
+}
+#endif
 static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
@@ -198,16 +286,13 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     if (bass != h->out-1 && hm_audible(s,bass)) {
         h->bass_note = (uint8_t)(36+(chord&15));
         h->bass_track = (uint8_t)bass;
-        player_note_on(s,bass,h->bass_note,90,0,TAG_BASS | h->bass_note,o);
+        hm_bass_on(s,o);
     }
     int t = h->out - 1;
     if (!hm_audible(s,t)) return;
     h->track = (uint8_t)t;
     h->sounding = voiced;
-    for (uint32_t w=h->sounding; w; w >>= 8) {
-        int n = (int)(w & 255);
-        player_note_on(s,t,n,86,0,TAG_HM | (unsigned)n,o);
-    }
+    hm_chords_on(s,o);
 }
 /* Advance even under a hold. -1 means no new score event (C is zero). */
 static int hm_advance(seq_t *s, const seq_sink_t *o)

@@ -1113,6 +1113,7 @@ static uint32_t len_of(uint32_t L, int len)   /* a step's len in samples Q8 (sto
     return l4 && q > 0xF0000000u / l4 ? 0xF0000000u : l4 * q;
 }
 static void step_arp(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint32_t len_q8);
+static uint32_t arp_period(const seq_t *s, int t);
 static void step_strum(seq_t *s, int t, const uint8_t *nt, int n, int vel, uint32_t len_q8, uint32_t tag,
                        const seq_sink_t *o);
 /* the step's notes (synth) or hits (drums), with the components in tr->act; ratchet = the hit's index */
@@ -1235,6 +1236,14 @@ static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int
     if (n && !ratchet && t == brain_src(s))   /* the FOLLOW track: its notes set the chord */
         brain_set_near_notes(s, tr->last_note, n);
     pl = grip_player(s,t);
+#if SHROOM_BAUKASTEN
+    if (n && pl == PL_ARP && s->player[t].grip_mode == GR_AUTO && !s->player[t].nheld) {
+        /* MYCEL: a step is a key: its figure starts with it, and runs for four notes at least, till the next step */
+        const uint32_t four = arp_period(s, t) * 4u;
+        if (len_q8 < four) len_q8 = four;
+        s->player[t].arp_to_next = NEVER;
+    }
+#endif
     if (n && pl == PL_ARP)
         step_arp(s, t, tr->last_note, n, vel, len_q8);
     else if (n && pl == PL_STRUM)
@@ -3218,6 +3227,13 @@ static int chord_at(const seq_t *s, const player_t *pl, int key, uint8_t *out)
         }
     }
     if (mode>=GR_AUTO) {
+#if SHROOM_BAUKASTEN
+        if (mode == GR_AUTO && s->hm.local && s->scene < NSCENE && s->hm.local[s->scene].degrees) {   /* MYCEL: the song's key
+                                               * is its chords' */
+            k = s->hm.local[s->scene].root;
+            sc = hm_moves[s->hm.local[s->scene].move].minor ? BS_MINOR : BS_MAJOR;
+        }
+#endif
         if (key>115) key-=12;
         out[0]=(uint8_t)key;
         out[1]=(uint8_t)clamp_note(mode==GR_FIXED ? key+4 : scale_step(key,k,sc,2));
@@ -4640,7 +4656,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     if (s->playing && seq_bk_bass(s,1)) {
         /* End long pattern gates already in flight, never the player's keys. */
         if (s->t[1].off_mask) cancel_offs(s,1,o);
-        if (s->player[1].nsq) step_arp_end(s,1,o);
+        if (s->player[1].nsq && !s->hm.bass_how) step_arp_end(s,1,o);
     }
 #endif
     if (s->req_scene != 0xFF) {       /* a scene now */
@@ -4671,6 +4687,9 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         mod_hands(s, o);
     punch_update(s, o);
     players_follow_par(s, o);
+#if SHROOM_BAUKASTEN
+    hm_follow(s, o);
+#endif
     keys_play(s, o);
     punch_update(s, o);               /* the keys just played may have started a loop or a fill */
     if (s->playing)                   /* a scale or length changed: back in phase */

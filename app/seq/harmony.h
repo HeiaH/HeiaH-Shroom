@@ -57,4 +57,5 @@ typedef struct {
      * Snapshot the actual chord too: a scene can change key during a hold. */
     volatile uint8_t live, cue, held_chord, cue_chord;
     uint8_t score;
+    uint8_t how, bass_how;     /* MYCEL: the player the chord, the bass went through (hm_give) */
 } hm_state_t;

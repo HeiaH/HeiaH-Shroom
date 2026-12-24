@@ -32,7 +32,11 @@ static struct {
 static struct { uint8_t on,at,trk,hold,n,note[4]; uint32_t t; } au;
 static void au_off(void)
 {
-    for(int i=0;i<au.n;i++)engine_key(au.trk,au.note[i],0,0);
+    for(int i=0;i<au.n;i++){
+        int k=0;                                           /* (a key down on the same note has it now) */
+        while(k<NKEYS&&!(ui.kmode[k]==KM_PLAY&&ui.owner[k]==au.trk&&ui.knote[k]==au.note[i]))k++;
+        if(k==NKEYS)engine_key(au.trk,au.note[i],0,0);
+    }
     au.n=0;
 }
 static void au_stop(void) {au_off();au.on=0;}
@@ -49,13 +53,14 @@ static int au_note(int t,int i)                            /* the key's chord, o
     bk_song_key(&key,&scale);
     return scale_snap((role_at(t)==ROLE_BASS?36:60)+key+up[i&3],key,scale);
 }
-static void au_start(int t,int hold)                       /* four eighths, the last one held (hold), then room to ring */
+static void au_start(int t,int hold)                       /* four eighths, the last one held (1), then room to ring; 2: one
+                                                            * key held for all of it */
 {
     if(au.on&&au.trk==t)return;
     if(au_heard(t)||seq_writing()||ui.keys)return;
     au_stop();
     au.on=1;au.at=0;au.trk=(uint8_t)t;au.hold=(uint8_t)hold;
-    au.t=plat_ms();
+    au.t=plat_ms()+(hold==2?40:0);                         /* (the sequencer drops the old player's keys first) */
 }
 static void au_tick(void)
 {
@@ -64,9 +69,9 @@ static void au_tick(void)
     const int eighth=300000/(proj.tempo_x10?proj.tempo_x10:1200);
     if((int32_t)(plat_ms()-au.t)<eighth*au.at)return;
     const int i=au.at++;
-    if(i==4&&au.hold)return;
+    if(au.hold==2?i&&i<7:i==4&&au.hold)return;
     if(i<=4||i==7)au_off();
-    if(i<4){
+    if(i<(au.hold==2?1:4)){
         static const uint8_t kit[4]={1,3,2,3};             /* kick, hat, snare, hat */
         au.note[0]=is_drum(au.trk)?kit[i]:(uint8_t)au_note(au.trk,i);
         au.n=1;

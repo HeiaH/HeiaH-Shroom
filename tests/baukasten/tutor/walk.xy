@@ -297,6 +297,39 @@ tap SEL
 wait 1700
 expect bkmodule 0
 expect tustep 17
+wait 300
+shot 26i-arp.png
+expect tuhint 1
+expect tuid 8
+tap ARP
+expect bkmodule 8
+expect tuchapter 0
+wait 300
+shot 26j-shape.png
+turn K1 2
+expect arkind 2
+wait 1200
+expect tuid 4
+expect arspeed 0
+shot 26k-fast.png
+turn K2 2
+wait 1200
+expect tuid 5
+turn K3 2
+expect arrange 3
+wait 1200
+expect tuid 6
+expect argate 12
+turn K4 3
+wait 1200
+expect tuid 1
+wait 100
+shot 26l-keep.png
+tap SEL
+expect arkept 1
+wait 1700
+expect bkmodule 0
+expect tustep 18
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -309,7 +342,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 18
+expect tustep 19
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png

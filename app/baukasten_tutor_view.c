@@ -36,6 +36,9 @@ static void tu_picture(int step, int x, int y)
                 cv_round(x - 22 + 12 * i, y - 14 + 12 * r, 10, 10, 2, !(on[r] >> i & 1) ? BK_WELL : lit ? BK_INK : cap_ink[r]);
             }
         break;
+    case TU_ARP:                                     /* one key, and its notes run */
+        ar_glyph(1 + (int)(tu_now / 800u % (AR_N - 1)), x, y, 3, cap_ink[tu_now / 800u & 3u]);
+        break;
     case TU_FX:                                      /* one after the other: what a sound can become */
         fx_glyph(1 + (int)(tu_now / 800u % (FX_N - 1)), x, y, 3, cap_ink[tu_now / 800u & 3u]);
         break;
@@ -166,9 +169,40 @@ static void tu_middle_fx(void)
     tu_poke(146, 96);
     sg_tick(212, 84, 14, TU_GREEN);
 }
+static void tu_middle_arp(void)                      /* ARP's, the same */
+{
+    const tu_hint_t *h = &tu.h;
+    const int down = tu_down(), kind = ar_kind(ar.v), step = tu_lesson() - tu_rest();
+    ar_row(kind, 37);
+    if (h->kind == TU_BTN && h->id == B_PLAY) {
+        ar_glyph(AR_UP, 50, 86, 4, TU_PINK);
+        tu_button(146, 72, h->id, down);
+        tu_poke(146, 96);
+        return;
+    }
+    if (step == TU_SHAPED || !kind)
+        ar_glyph(kind, 50, 88, 4, kind ? TU_PINK : TU_OFFC);
+    else
+        ar_wave(4, 53, 94, 72, cap_ink[step < TU_ARKEEP ? step - TU_SHAPED : 0]);
+    if (tu_rest()) {
+        sg_tick(162, 86, 26, TU_GREEN);
+        return;
+    }
+    if (h->kind == TU_ENC) {
+        tu_knob(146, 89, h->id, h->n, h->of);
+        return;
+    }
+    tu_button(146, 72, h->id, down);
+    tu_poke(146, 96);
+    sg_tick(212, 84, 14, TU_GREEN);
+}
 static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_lesson() >= TU_SHAPED) {
+        tu_middle_arp();
+        return;
+    }
     if (tu_lesson() >= TU_WHICH) {
         tu_middle_fx();
         return;
@@ -596,8 +630,9 @@ static void tu_draw(void)
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
-    if (tu_lesson() >= TU_WHICH || tu.step == TU_FX)
-        sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u, fx_sig());
+    if (tu_lesson() >= TU_WHICH || tu.step == TU_FX || tu.step == TU_ARP)
+        sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
+                     hash_u(fx_sig(), ar_sig()));
     else if (tu_lesson())
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest(), (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)

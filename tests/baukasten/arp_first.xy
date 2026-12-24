@@ -1,0 +1,62 @@
+# ARP opened for the first time: its own short chapter, on the melody. From the drums it goes there by itself.
+wait 350
+tap SEL
+expect trk 1
+tap ARP
+expect bkmodule 8
+expect trk 5
+expect tuchapter 1
+expect tustep 33
+expect tuhint 4
+expect tuid 3
+wait 300
+shot 01-shape.png
+turn K2 3
+tap SEL
+expect arpending 0
+turn K1 1
+expect arkind 1
+expect fxphrase 1
+turn K1 1
+expect arkind 2
+wait 1500
+expect tustep 34
+expect tuid 4
+expect arspeed 0
+shot 02-fast.png
+turn K2 2
+expect arspeed 2
+wait 1500
+expect tustep 35
+expect tuid 5
+turn K3 1
+wait 100
+shot 03-high.png
+turn K3 1
+expect arrange 3
+wait 1500
+expect tustep 36
+expect tuid 6
+expect argate 12
+turn K4 3
+expect argate 84
+wait 1500
+expect tustep 37
+expect tuid 1
+expect arkept 0
+wait 100
+shot 04-keep.png
+tap SEL
+expect arkept 1
+expect arpending 0
+wait 1700
+expect tutor 0
+expect bkmodule 8
+wait 300
+shot 05-after.png
+tap HOME
+expect bkmodule 0
+tap ARP
+expect tutor 0
+wait 3000
+expect keysheld 0

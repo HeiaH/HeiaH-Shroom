@@ -9,7 +9,7 @@ tapkey w0
 release HOME
 expect bkmodule 1
 expect tuchapter 1
-expect tustep 20
+expect tustep 21
 # stopped: PLAY first, only what is asked for does something
 expect tuhint 1
 expect tuid 10
@@ -40,7 +40,7 @@ shot 03-rhythm2.png
 turn K1 1
 wait 300
 shot 04-reward.png
-expect tustep 21
+expect tustep 22
 expect bgmore 0
 wait 1500
 expect tuid 4
@@ -54,7 +54,7 @@ expect bgmore 4
 wait 100
 shot 05b-hits.png
 wait 1600
-expect tustep 22
+expect tustep 23
 expect tuid 5
 expect bgswing 0
 turn K3 2
@@ -65,7 +65,7 @@ turn K3 2
 expect bgswing 48
 expect bghear 3
 wait 1700
-expect tustep 23
+expect tustep 24
 expect tuid 6
 turn K4 1
 expect bgfill 1
@@ -75,7 +75,7 @@ turn K4 1
 expect bgfill 2
 wait 1700
 # nothing is written yet; what was learnt stays free, SEL keeps it
-expect tustep 24
+expect tustep 25
 expect tuid 1
 expect nsteps 1 4
 expect bgpat 1

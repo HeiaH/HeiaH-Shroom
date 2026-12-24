@@ -302,6 +302,31 @@ Plan: ein Effekt je Spur, mit Bild und vier Reglern.
 - Dateien: `app/baukasten_fx.c`, `app/baukasten_fx_view.c`. Tests: `fx.xy`, `fx_first.xy`,
   `tests/baukasten/tutor/groove.mjs app.wasm 1 20 fx`. Probierseite: `tools/groove_page.py fx`.
 
+## 0.5.0
+
+ARP ist wach, gebaut wie FX. HeiaH am 24.12.2026: „ach mach arp auch noch fertig und dann pack es mit dem aktualisierten
+tutorial auf den fm1“.
+
+- ARP öffnet die Seite für die gewählte Spur (HOME und ARP auch). Auf dem Schlagzeug gibt es nichts zu arpeggieren, von
+  dort geht es zur Melodie.
+- K1 die Form, oben als Reihe von Bildern: aus, hoch, runter, Hügel (hoch und wieder runter), Würfel, Gitarre (der Akkord
+  gestrichen). K2 wie schnell, K3 wie hoch es klettert (1 bis 4 Oktaven), K4 wie lang jeder Ton ist. Bei der Gitarre: K2
+  wie schnell gestrichen, K3 in welche Richtung, K4 nichts.
+- Eine Taste genügt: Sie bringt ihren Akkord mit, passend zur Tonart des Songs und zum Akkord, der gerade läuft.
+- Die Akkorde aus Harmony laufen durch ARP, wenn es auf ihrer Spur (T3) an ist, ebenso der Bass, der ihnen folgt (T2). Das
+  ist neu in der Engine und gilt nur für MYCEL (`hm_give` in `app/seq/harmony.c`).
+- Kurze Schritte im Raster sind wie kurz gehaltene Tasten: Die Figur beginnt mit dem Schritt und läuft mindestens vier
+  Töne lang, bis zum nächsten. Sonst wäre auf kurzen Schritten kein ARP zu hören. Auch das nur in MYCEL und nur, wenn eine
+  Taste ihren Akkord mitbringt. Ein SHROOM-Projekt mit ARP KEYS „chords“ klingt hier deshalb etwas dichter.
+- Drehen probiert, SEL behält, HOME verwirft, HOME und REC nimmt zurück; ein anderer Klang mit PRESETS lässt ARP an. Wo
+  gerade nichts klingt, hält die Seite beim Drehen selbst eine Taste.
+- Lektion kürzer als die anderen (zwei Klicks je Regler, der letzte drei): im Start-Tutorial Schritt 17 von 19, direkt nach
+  FX, sonst beim ersten Öffnen.
+- Noch nicht vorn: wie gespielt, Hügel mit doppelten Enden, Stil, Glide, Stereo, Halten, Rhythmus, eigene Akkorde lernen,
+  der Zufallsspieler. Bringt ein Projekt so etwas mit, bleibt es stehen und heißt „eigener“.
+- Dateien: `app/baukasten_arp.c`, `app/baukasten_arp_view.c`. Tests: `arp.xy`, `arp_first.xy`, `groove.mjs app.wasm 1 20
+  arp`.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

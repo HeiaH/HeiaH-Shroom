@@ -136,6 +136,18 @@ wait 1200
 tap SEL
 wait 1700
 expect tustep 17
+tap ARP
+turn K1 2
+wait 1200
+turn K2 2
+wait 1200
+turn K3 2
+wait 1200
+turn K4 3
+wait 1200
+tap SEL
+wait 1700
+expect tustep 18
 tap GLO
 tap GLO
 wait 200
@@ -145,7 +157,7 @@ wait 200
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 18
+expect tustep 19
 expect openslot 0
 tap PLAY
 wait 200
