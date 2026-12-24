@@ -68,46 +68,112 @@ wait 200
 shot 15-add.png
 tap SEL
 wait 200
-shot 16-chords.png
+shot 16-taken.png
+wait 1600
+shot 16a-chords.png
+tap HOME
+tap HOME
 press HOME
 tapkey w1
 release HOME
-wait 200
+wait 100
+tap HOME
+expect bkmodule 0
+# the chords on the keys
+press HOME
+tapkey w1
+release HOME
+expect bkmodule 2
+press HOME
+tapkey w1
+release HOME
+wait 300
 shot 17-chord-keys.png
 key w3 down
 wait 200
 shot 18-chord-held.png
 key w3 up
-tap SEL
-wait 200
-shot 19-taken.png
+wait 1600
+turn K1 1
 wait 1500
+shot 18a-pending.png
+tap HOME
+wait 200
 tap SEL
 wait 200
-shot 20-hide.png
+shot 20-menu-chords.png
 tap HOME
 tap HOME
 tap HOME
+expect bkmodule 0
+# Groove: its own chapter first, HOME leaves it
 press HOME
 tapkey w0
 release HOME
 wait 100
-shot 21-sleeps.png
-wait 2200
+tap HOME
+wait 100
+press HOME
+tapkey w0
+release HOME
+wait 300
+expect tutor 0
+expect bkmodule 1
+shot 21-groove.png
+tap PLAY
+wait 900
+shot 21a-groove-plays.png
+turn K1 2
+wait 1700
+shot 21b-groove-try.png
+tap PLAY
+tap HOME
+tap HOME
+tap FX
+wait 100
+tap HOME
+tap FX
+wait 300
+expect tutor 0
+shot 21c-fx.png
+turn K1 3
+wait 1500
+shot 21d-fx-try.png
+tap HOME
+tap HOME
+tap ARP
+wait 100
+tap HOME
+tap ARP
+wait 300
+expect tutor 0
+shot 21e-arp.png
+turn K1 2
+wait 1500
+shot 21f-arp-try.png
+tap HOME
+tap HOME
+wait 1500
 tap SAVE
 wait 200
+shot 21g-first-save.png
+tap SAVE
+wait 300
 shot 22-places.png
-tapkey w0
+tapkey w1
 wait 200
 shot 23-place.png
-turn SELECT 1
 tap SEL
-wait 100
+wait 200
+shot 23a-save-or-open.png
+tap SEL
+wait 200
 shot 24-saved.png
-wait 1500
+wait 1600
 press HOME
 tapkey b2
 release HOME
+wait 100
 tap REC
 wait 200
 shot 25-rec.png
@@ -123,11 +189,30 @@ wait 1500
 tap PLAY
 wait 700
 shot 28-playing.png
+tap SEQ
+wait 1500
+shot 28a-grid-plays.png
+tap SEQ
+wait 1500
+shot 28b-steps-play.png
+tapkey w3
+wait 100
+tapkey w8
+wait 1500
+shot 28c-steps-notes.png
+press HOME
+tapkey b0
+release HOME
+tap SEQ
+tap SEQ
+wait 1500
+shot 28d-kit-plays.png
 tap PLAY
 wait 300
 tap SAVE
 tap SAVE
-wait 1500
-shot 29-three.png
+wait 300
+shot 29-places-two.png
+wait 2000
 expect tkmiss 0
 expect keysheld 0
