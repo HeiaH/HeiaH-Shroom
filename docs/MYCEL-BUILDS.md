@@ -27,3 +27,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.8 | FM-1_1090000208 | 37B7CA3E | a7ba9c2aeb30ad97b79be00c17a559872d9f8dce | Standard | Teststand · Gerätetest offen |
 | 0.2.9 | FM-1_1690000209 | 01A20FC0 | 00f27e1c9c78f083434c96589be2c8069a2f15ba | m-card | Teststand · Tonart, Tonleiter und Akkorde zusammen in Harmony · Gerätetest offen |
 | 0.2.9 | FM-1_1090000209 | 01A20FC0 | 00f27e1c9c78f083434c96589be2c8069a2f15ba | Standard | Teststand · Gerätetest offen |
+| 0.3.0 | FM-1_1690000300 | 3EA9DE7B | 8d0316af46134d620ddca545a78270134d01e56a | m-card | Teststand · Groove: acht Rhythmen als zweiter Baustein · Gerätetest offen |
+| 0.3.0 | FM-1_1090000300 | 3EA9DE7B | 8d0316af46134d620ddca545a78270134d01e56a | Standard | Teststand · Gerätetest offen |
