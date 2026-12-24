@@ -41,3 +41,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.6.0 | FM-1_1090000600 | 038A63A9 | b575bac27308d76735c08abf2ee4f615fecb93d4 | Standard | Teststand · Gerätetest offen |
 | 0.6.1 | FM-1_1690000601 | 7177CEED | 04024f5f631c1fd38c38836df822c72583dc907b | m-card | Teststand · Tutorial ohne Hektik, Farben je Ansicht · Gerätetest offen |
 | 0.6.1 | FM-1_1090000601 | 7177CEED | 04024f5f631c1fd38c38836df822c72583dc907b | Standard | Teststand · Gerätetest offen |
+| 0.7.0 | FM-1_1690000700 | C73F7C31 | 001de2a45a6f2f6bd21d0be828b54d8627985062 | m-card | Teststand · Lochstreifen dunkel, Grundton Blaugrau · Gerätetest offen |
+| 0.7.0 | FM-1_1090000700 | C73F7C31 | 001de2a45a6f2f6bd21d0be828b54d8627985062 | Standard | Teststand · Gerätetest offen |
