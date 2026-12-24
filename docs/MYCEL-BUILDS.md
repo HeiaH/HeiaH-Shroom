@@ -39,3 +39,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.5.0 | FM-1_1090000500 | 0BA68BE7 | f00e9b9a72db94b42d52b0cdc0a00c835206463d | Standard | Teststand · Gerätetest offen |
 | 0.6.0 | FM-1_1690000600 | 038A63A9 | b575bac27308d76735c08abf2ee4f615fecb93d4 | m-card | Teststand · Bass im Raster, Bass und Akkorde, zwei Patterns im Wechsel · Gerätetest offen |
 | 0.6.0 | FM-1_1090000600 | 038A63A9 | b575bac27308d76735c08abf2ee4f615fecb93d4 | Standard | Teststand · Gerätetest offen |
+| 0.6.1 | FM-1_1690000601 | 7177CEED | 04024f5f631c1fd38c38836df822c72583dc907b | m-card | Teststand · Tutorial ohne Hektik, Farben je Ansicht · Gerätetest offen |
+| 0.6.1 | FM-1_1090000601 | 7177CEED | 04024f5f631c1fd38c38836df822c72583dc907b | Standard | Teststand · Gerätetest offen |
