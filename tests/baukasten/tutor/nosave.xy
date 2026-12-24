@@ -49,11 +49,17 @@ tapkey w14
 wait 1700
 expect tustep 5
 expect nsteps 1 8
-turn PRESET 3
-wait 1700
+turn PRESET 1
+wait 2200
+turn PRESET 1
+wait 2200
+turn PRESET 1
+wait 3900
 expect tustep 6
-turn K1 4
-wait 1700
+turn K1 14
+wait 2200
+turn K1 -14
+wait 5000
 expect tustep 7
 press HOME
 wait 400
@@ -70,14 +76,22 @@ expect tustep 8
 press HOME
 tapkey w0
 release HOME
-turn K1 2
-wait 1100
-turn K2 2
-wait 1100
-turn K3 3
-wait 1100
-turn K4 2
-wait 1100
+turn K1 1
+wait 2200
+turn K1 1
+wait 3300
+turn K2 4
+wait 2200
+turn K2 -4
+wait 3300
+turn K3 11
+wait 2200
+turn K3 -11
+wait 3300
+turn K4 3
+wait 2200
+turn K4 -3
+wait 3300
 tap SEL
 wait 1700
 expect tustep 9
@@ -86,15 +100,18 @@ wait 400
 tapkey w1
 release HOME
 expect bkmodule 2
-turn K2 3
-wait 200
+wait 8100
+turn K2 1
+wait 9100
+turn K2 1
+wait 9200
 tap SEL
 wait 1700
 expect tustep 10
-wait 3600
+wait 6000
 turn SELECT 1
 tap SEL
-wait 3600
+wait 6200
 tap SEL
 wait 1700
 expect tustep 11
@@ -131,39 +148,64 @@ tap REC
 turn K1 1
 wait 6800
 expect tustep 14
+wait 700
 tap EDIT
 wait 200
-turn K1 4
-wait 1700
+turn K1 16
+wait 4200
+turn K1 -16
+wait 5900
 expect tustep 15
-turn K2 4
-wait 1700
-turn K3 4
-wait 1700
-turn K4 4
-wait 1700
+turn K2 16
+wait 4200
+turn K2 -16
+wait 5900
+turn K3 16
+wait 4200
+turn K3 -16
+wait 5900
+turn K4 16
+wait 4200
+turn K4 -16
+wait 5900
 expect tustep 18
 tap FX
-turn K1 2
-wait 1200
-turn K2 2
-wait 1200
-turn K3 2
-wait 1200
-turn K4 2
-wait 1200
+turn K1 1
+wait 4200
+turn K1 1
+wait 5300
+turn K2 16
+wait 4200
+turn K2 -16
+wait 5300
+turn K3 16
+wait 4200
+turn K3 -16
+wait 5300
+turn K4 16
+wait 4200
+turn K4 -16
+wait 5300
 tap SEL
 wait 1700
 expect tustep 19
 tap ARP
-turn K1 2
-wait 1200
-turn K2 2
-wait 1200
-turn K3 2
-wait 1200
-turn K4 3
-wait 1200
+turn K1 1
+wait 4200
+turn K1 1
+wait 5300
+turn K2 5
+wait 4200
+turn K2 -5
+wait 5300
+turn K3 3
+wait 4200
+turn K3 -3
+wait 5300
+turn K4 16
+wait 4200
+turn K4 -16
+wait 5300
 tap SEL
 wait 1700
 expect tustep 20
@@ -172,7 +214,7 @@ tap GLO
 wait 200
 tapkey b0
 expect mute 1
-wait 200
+wait 2200
 tapkey b0
 expect mute 0
 wait 1700
@@ -189,5 +231,5 @@ tap SEL
 wait 100
 expect tutor 0
 expect dirty 1
-expect nsteps 1 26
+expect nsteps 1 50
 shot nosave.png

@@ -20,7 +20,7 @@ async function chapter() {                           // past the tutorial, the m
     set(btn, keys) { d.btn = btn; d.keys = keys; x.web_buttons(btn); x.web_keys(keys) },
     tap(btn, keys = 0, ms = 90) { d.set(btn, keys); d.run(ms); d.set(0, 0); d.run(60) },
     open() { if (which !== 'groove') return d.tap(which === 'fx' ? 1 : 1 << 8); d.set(HOME, 0); d.run(300); d.set(HOME, 1); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(90) },
-    hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255 } } }
+    hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255, way: v >> 25 & 1 ? -1 : 1 } } }
   d.run(700); d.set(SKIP, 0); d.run(250); d.set(0, 0); d.run(150); d.tap(2)
   if (d.hint().on) fail('the tutorial was not skipped')
   d.open()
@@ -30,7 +30,7 @@ async function chapter() {                           // past the tutorial, the m
 function follow(d) {
   const h = d.hint()
   if (h.kind === 1) d.tap(1 << h.id, 0, 260)
-  else if (h.kind === 4) { d.x.web_enc(h.id, 1); d.run(60) }
+  else if (h.kind === 4) { d.x.web_enc(h.id, h.way); d.run(60) }
   else d.run(200)
 }
 function wild(d, home) {
@@ -54,7 +54,7 @@ for (let s = +first; s < +first + +count; s++) {
   const writes = d.x.web_store_writes(), left = s % 3 === 0      // every third: HOME among the wild presses
   let n = 0
   for (; d.hint().on === 1; n++) {
-    if (n > 600) fail(`seed ${s}: stuck, ${JSON.stringify(d.hint())}`)
+    if (n > 1500) fail(`seed ${s}: stuck, ${JSON.stringify(d.hint())}`)
     if (rnd() < (s % 3 ? .3 : .5)) for (let i = rnd() * 12; i > 0 && mine(d); i--) wild(d, left)
     if (!mine(d)) break                            // (it was over, and the wild presses opened another module's)
     d.set(0, 0); d.run(40)

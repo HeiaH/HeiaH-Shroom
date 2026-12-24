@@ -358,9 +358,32 @@ Dafür neu in MYCEL selbst:
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
 
+## 0.6.1
+
+Rückmeldung von HeiaH (24.12., nachdem mehrere Personen 0.6.0 am FM-1 gespielt hatten): Bei den bunten Reglern sprang das
+Tutorial schon beim Antippen weiter, bei den Akkordfolgen genauso, und jede Ansicht hatte denselben Hintergrund.
+
+- **Jeder Regler hat zwei Enden, und beide werden gehört.** Zuerst ganz nach oben, einen Takt hören, dann ganz nach unten,
+  einen Takt hören (bei einer Melodie über zwei Takte beide). Erst dann kommt der nächste. Das Ziel am Rand des Reglers
+  ist groß, das Licht läuft dorthin, zwei Pilze wachsen beim Zuhören, links für unten, rechts für oben. Solange man hört,
+  tut der Regler nichts. Danach geht der Wert auf seinen guten Ausgangswert zurück. Das gilt für die vier Klang-Regler, für
+  das Tempo (Hase 160, Schildkröte 80) und für K2 bis K4 von Groove, FX und ARP, auch in deren eigenen Lektionen
+  (`tu_sweep`, `tu_at`). Der Filter geht dort nur bis 20 zu, weil darunter nichts mehr zu hören ist (`BK_DULL`).
+- **Listen Klick für Klick:** Drum-Kits, Rhythmen, Effekte und ARP-Formen laufen je einen Takt, bevor der nächste Klick
+  zählt (`tu_pick`).
+- **Akkordfolgen:** Die erste läuft vier Takte, dann zwei weitere mit je vier Takten. Groß im Bild: welcher Akkord gerade
+  klingt und welchen Ton der Bass dazu spielt. „Bass geht mit“ läuft je drei Takte, die stumme Trommel einen.
+- **Jede Ansicht hat ihre Farbe** (`bk_colour`), in ganz MYCEL und im Tutorial. Kalte Farben: Die Tasten spielen Töne
+  (Übersicht blau, Raster grün, Klang indigo, Mixer petrol, Harmony violett, Groove oliv, ARP türkis, FX stahlblau, Projekt
+  grau). Warme Farben: Die Tasten tun jetzt etwas anderes (HOME zweimal oder gehalten: beere, SEQ zweimal: orange, GLO
+  zweimal: rot, Plätze und Akkorde auf den Tasten: gold).
+
+Durch das Zuhören dauert das Tutorial rund zwei bis drei Minuten länger als in 0.6.0.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
-- Regler: Wie weit drehen, war für GPT weiter unklar.
 - Rückgängig mit mehr als einem Schritt.

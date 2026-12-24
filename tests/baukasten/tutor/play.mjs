@@ -24,7 +24,7 @@ async function power(store = {}) {
     run(ms) { for (let n = Math.round(ms * 44.1); n > 0; n -= 1024) x.web_render(Math.min(n, 1024)) },
     set(btn, keys) { d.btn = btn; d.keys = keys; x.web_buttons(btn); x.web_keys(keys) },
     tap(btn, keys = 0, ms = 90) { d.set(btn, keys); d.run(ms); d.set(0, 0); d.run(60) },
-    hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255, hold: v >> 24 & 1 } },
+    hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255, hold: v >> 24 & 1, way: v >> 25 & 1 ? -1 : 1 } },
     store() { const s = {}; for (let o = 0; o < x.web_nobj(); o++) { const n = x.web_store_len(o); if (n >= 0) s[o] = new Uint8Array(x.memory.buffer, x.web_store(o), n).slice() } return s } }
   d.run(600)
   return d
@@ -33,7 +33,7 @@ function follow(d) {                                 // one press of what the tu
   const h = d.hint()
   if (h.kind === 1 && h.hold) { d.set(HOME, 0); d.run(420); d.set(HOME | 1 << h.id, 0); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(60) }
   else if (h.kind === 1) d.tap(1 << h.id, 0, 260)         // (a child's slow finger)
-  else if (h.kind === 4) { d.x.web_enc(h.id, 1); d.run(60) }
+  else if (h.kind === 4) { d.x.web_enc(h.id, h.way); d.run(60) }
   else if (h.kind === 3) { d.tap(0, 1 << WHITE[Math.floor(rnd() * 16)]); if (rnd() < .3) d.run(2700) }   // (then REC offers the end)
   else if (h.kind === 2 && !h.hold) d.tap(0, 1 << h.id)
   else if (h.kind === 2) { d.set(HOME, 0); d.run(420); d.set(HOME, 1 << h.id); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(60) }
@@ -59,7 +59,7 @@ function finish(d, mess, note) {
     const step = d.hint().step
     stuck = step === last ? stuck + 1 : 0
     last = step
-    if (++presses > 3000 || stuck > 700) fail(`${note}: stuck in chapter ${step + 1}, hint ${JSON.stringify(d.hint())}`)
+    if (++presses > 3000 || stuck > 1200) fail(`${note}: stuck in chapter ${step + 1}, hint ${JSON.stringify(d.hint())}`)
   }
   if (d.hint().on !== 2) fail(note + ': no finale')
   return presses

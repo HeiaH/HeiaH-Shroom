@@ -567,6 +567,7 @@ static void bk_turns_send(void)
         if(bk_pair(t)&&!(t==sel_trk()&&(recording()||(bk.loan&&!bk.module&&bk.page==BK_GRID))))m|=1u<<t;
     seq.pair=(uint8_t)m;
 }
+#define BK_DULL 20                                         /* the filter shut as far as a melody is still heard: the tutorial's low end */
 static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
@@ -574,11 +575,10 @@ static void bk_turn(int k,int delta,int reset)
         const int most=bk_span(k)/9,speed=bk_speed(k,delta);
         int by=clampi(speed,1,most>1?most:1);
         if(tu_teaching() && !bk.module){           /* (a child turns a little: let it be heard) */
-            const int base=bk.page==BK_SOUND ? (k ? 24 : 12) : 6;
+            const int base=bk.page==BK_SOUND ? 8 : 6;
             if(by<base)by=base;
         }
-        if(tu_lesson() && bk.module==1 && k==2)by=2;           /* (four clicks of swing are heard) */
-        if(tu_lesson() && bk.module>7 && bk_span(k)>9 && by<24)by=24;
+        if(tu_lesson() && bk.module>7 && bk_span(k)>9 && by<8)by=8;
         delta*=by;
         if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
             int max;char name[32]={0};
@@ -627,6 +627,7 @@ static void bk_turn(int k,int delta,int reset)
     int value=reset ? info->def : par[p]+delta;
     if(reset&&is_drum(t)&&bk.page==BK_SOUND)
         value=DM_DEFAULT[par[TP_DRUM(sel_dsound(),DP_MODEL)]%NDM][k];
+    if(tu_teaching()&&p==TP_CUT&&value<BK_DULL)value=BK_DULL;
     cc_hand=1;
     set_tp(t,p,value);
     cc_hand=0;
@@ -690,7 +691,7 @@ static void bk_input(void)
     for(int i=0;i<NE;i++){
         int e=plat_enc(i);
         if(e && !tu_enc_ok(i))tu.nope=plat_ms()|1u;
-        else if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);tu_enc_done(i,e);}
+        else if(e){sp_in_t=ui.act_t=plat_ms();bk_encoder(i,e);tu_enc_done(i);}
     }
     tu_pressed(kch&keys);
     if(bk.module==2){

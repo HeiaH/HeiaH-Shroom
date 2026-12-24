@@ -138,12 +138,29 @@ static void bk_lights(uint8_t *level)
     loom_lights(bright,masks[3],0,masks[1]|masks[2],proj.lights!=0,seqlevel,guide);
     plat_lights_mid(seqlevel==2?1u<<B_SEQ:0,masks[2]);
 }
+/* Every view has a paper of its own, so that one sees at once that it is another one. Cold colours: the keys play. Warm ones:
+ * the keys do something else now (HOME twice: the map, SEQ twice: steps, GLO twice: mutes, SAVE: places, Harmony: chords). */
+static void bk_colour(void)
+{
+    static const uint16_t warm[][2]={                      /* paper, bars: -, steps, mutes, places, chords, HOME's map */
+        {0,0},{RGB(92,42,0),RGB(150,74,6)},{RGB(96,14,20),RGB(158,32,38)},{RGB(74,56,0),RGB(124,96,8)},
+        {RGB(74,56,0),RGB(124,96,8)},{RGB(88,10,64),RGB(146,26,108)}},
+        cold[][2]={                                        /* start, overview, grid, sound, mixer, project */
+        {RGB(8,13,19),RGB(22,29,39)},{RGB(8,30,70),RGB(20,58,122)},{RGB(4,50,30),RGB(10,88,54)},
+        {RGB(24,28,84),RGB(48,56,142)},{RGB(8,46,44),RGB(20,84,80)},{RGB(48,46,44),RGB(84,80,76)}},
+        module[][2]={                                      /* Groove, Harmony, ARP, FX */
+        {RGB(34,58,4),RGB(62,102,12)},{RGB(50,16,86),RGB(88,34,144)},{RGB(0,70,96),RGB(6,114,152)},{RGB(32,48,68),RGB(62,92,126)}};
+    const int mode=bk_map()?BK_HOME:!bk.loan||ui.ask||bk.menu?BK_PLAY:bk.module?bk.module==2?BK_DEGREES:BK_PLAY:   /* (a tap on HOME: no other view yet) */
+                   bk.page==BK_GRID?BK_STEPS:bk.page==BK_MIX?BK_MUTES:bk.page==BK_PROJECT?BK_PLACES:BK_PLAY;
+    const uint16_t *c=mode!=BK_PLAY?warm[mode]:!bk.module?cold[bk.page]:module[bk.module==1?0:bk.module==2?1:bk.module==8?2:3];
+    bk_paper=c[0];bk_strip=c[1];
+}
 /* B1..B11's middles, at a white key's width w from x (their left one's edge) */
 static int bk_black(int i,int x,int w) {return x+w*(BLACK_K[i]-i);}
 static void bk_keys(const uint8_t *level)
 {
-    static const uint16_t led[]={BK_BG,RGB(90,103,117),BK_MID,BK_INK};
-    cv_rect(0,144,240,36,BK_WELL);
+    const uint16_t led[]={BK_BG,RGB(90,103,117),BK_MID,BK_INK};
+    cv_rect(0,144,240,36,bk_strip);
     int mode=bk_mode();
     if(bk.module!=2&&bk_pending()&&mode==BK_PLAY&&!ui.ask){   /* a groove, an effect tried out: keep it, or not */
         sg_button(52,162,B_SEL,BK_INK);sg_tick(86,161,8,BK_GREEN);
@@ -536,7 +553,7 @@ static void bk_main(void)
 {
     int t=sel_trk(),map=bk_map(),saying=bk_saying();
     char a[32];
-    cv_rect(0,0,240,26,BK_WELL);
+    cv_rect(0,0,240,26,bk_strip);
     if(bk.page){
         round_box(6,2,24,22,6,TU_PINK);sg_track(t,18,13,BK_BG);   /* who plays, on pink as on HOME's keys */
         bk_page_sign();
@@ -616,9 +633,10 @@ static void tu_draw(void);
 static void bk_draw(void)
 {
     if(tu.on){tu_draw();return;}
+    bk_colour();
     uint8_t levels[NKEYS];
     bk_lights(levels);
-    uint32_t sig=hash_pair(sp_in_t,ui.act_t);
+    uint32_t sig=hash_u(hash_pair(sp_in_t,ui.act_t),bk_paper);
     sig=hash_u(sig,sel_trk() | (ui.btn<<4));
     sig=hash_u(sig,ui.msg_until);
     sig=hash_u(sig,ui.dirty | (seq_bk_bass(&seq,1)<<1));

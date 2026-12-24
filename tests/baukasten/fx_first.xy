@@ -25,22 +25,39 @@ wait 300
 shot 02-which.png
 turn K1 1
 expect fxkind 1
-wait 500
+# heard for a bar before the next one
+wait 300
+expect tuhint 5
+turn K1 1
+expect fxkind 1
+wait 2000
 turn K1 1
 wait 500
 shot 03-which.png
 turn K1 1
-expect fxkind 3
+expect fxkind 2
+wait 1700
 expect tustep 30
 expect fxmix 20
 wait 1700
 expect tuid 4
+turn K1 1
+expect fxkind 3
+expect fxmix 20
 shot 04-much.png
-turn K2 2
+turn K2 14
+expect fxmix 127
+wait 2200
+expect tuleg 2
+turn K2 -8
 wait 100
-# (20 and twice 24, then the next knob starts: enough of it to hear that one)
-expect fxmix 70
 shot 05-much.png
+expect tuleg 2
+turn K2 -8
+expect fxmix 4
+wait 2200
+# (both ends heard: back to what the effect begins with, enough of it to hear the next knob)
+expect fxmix 76
 wait 1700
 expect tustep 31
 expect tuid 5
@@ -48,15 +65,24 @@ expect fxa 45
 turn K3 1
 wait 100
 shot 06-this.png
-turn K3 1
+turn K3 3
+expect fxa 118
+wait 2200
+turn K3 -4
+expect fxa 45
+wait 2200
 expect fxa 84
 wait 1700
 expect tustep 32
 expect tuid 6
 expect fxb 10
-turn K4 4
-expect fxb 106
-wait 1700
+turn K4 16
+expect fxb 112
+wait 2200
+turn K4 -16
+expect fxb 0
+wait 3900
+expect fxb 70
 expect tustep 33
 expect tuid 1
 expect fxkept 0

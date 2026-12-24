@@ -115,6 +115,7 @@ static void tu_picture(int step, int x, int y)
     }
 }
 
+static int tu_turns(const tu_hint_t *h) { return h->kind == TU_ENC || (h->kind == TU_HEAR && h->of); }   /* a knob, turned or heard */
 static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
 /* ---- Groove's chapter */
 static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x 74: what a knob adds or moves is seen in it */
@@ -169,8 +170,8 @@ static void tu_middle_fx(void)
         sg_tick(162, 86, 26, TU_GREEN);
         return;
     }
-    if (h->kind == TU_ENC) {
-        tu_knob(146, 89, h->id, h->n, h->of);
+    if (tu_turns(h)) {
+        tu_knob(146, 87, h);
         return;
     }
     tu_button(146, 72, h->id, down);
@@ -196,8 +197,8 @@ static void tu_middle_arp(void)                      /* ARP's, the same */
         sg_tick(162, 86, 26, TU_GREEN);
         return;
     }
-    if (h->kind == TU_ENC) {
-        tu_knob(146, 89, h->id, h->n, h->of);
+    if (tu_turns(h)) {
+        tu_knob(146, 87, h);
         return;
     }
     tu_button(146, 72, h->id, down);
@@ -223,7 +224,7 @@ static void tu_middle_lesson(void)
         tu_word(182, 105, "PRESS");
         return;
     }
-    if (h->kind == TU_ENC && h->id == EN_K1) {       /* the rhythms there are, the one that plays, and it again, big */
+    if (tu_turns(h) && h->id == EN_K1) {             /* the rhythms there are, the one that plays, and it again, big */
         const int own = bg.was.rhythm == BG_OWN, n = BG_N + own, w = 240 / n;
         for (int i = 0; i < n; i++) {
             const int id = i - own, on = id == bg.set.rhythm, x = w * i + w / 2;
@@ -232,7 +233,7 @@ static void tu_middle_lesson(void)
             bg_glyph(id < 0 ? BG_N : id, x, 37, 1, on ? BK_BG : BK_MID);
         }
         bg_glyph(bg.set.rhythm < 0 ? BG_N : bg.set.rhythm, 50, 86, 4, TU_PINK);
-        tu_knob(146, 89, h->id, h->n, h->of);
+        tu_knob(146, 87, h);
         return;
     }
     tu_beat_now(5, 41, step == TU_HITS ? cap_ink[1] : step == TU_LEAN ? cap_ink[2] : TU_PINK);
@@ -240,8 +241,8 @@ static void tu_middle_lesson(void)
         sg_tick(162, 78, 26, TU_GREEN);
         return;
     }
-    if (h->kind == TU_ENC) {
-        tu_knob(146, TU_MID - 2, h->id, h->n, h->of);
+    if (tu_turns(h)) {
+        tu_knob(146, TU_MID - 2, h);
         return;
     }
     tu_button(146, 58, h->id, down);                 /* SEL: it is mine */
@@ -472,8 +473,8 @@ static void tu_middle(void)
             return;
         }
         tu_along(4, 41, 92, 74);
-        if (h->kind == TU_ENC) {
-            tu_knob(146, 86, h->id, h->n, h->of);
+        if (tu_turns(h)) {
+            tu_knob(146, 86, h);
             text_c(210, 34, &FONT_XS, "SELECT", BK_INK);
             return;
         }
@@ -495,7 +496,7 @@ static void tu_middle(void)
         }
         for (int i = 0; i < 2; i++)                  /* lit: what the click leads to */
             tu_page(i, 4, 32 + 43 * i, 92, 40, two || at == 1 ? 1 : i == 1 && down);
-        tu_knob(146, 86, h->id, h->n, h->of);
+        tu_knob(146, 86, h);
         return;
     }
     if (seq_writing() && tu.count && h->kind == TU_BTN) {   /* enough? so many notes, and REC ends it */
@@ -506,12 +507,21 @@ static void tu_middle(void)
         tu_poke(130, 104);
         return;
     }
+    if (tu.step == TU_CHORD && h->kind == TU_HEAR) {   /* a progression, whole: which chord is it now */
+        tu_along(4, 30, 232, 84);
+        return;
+    }
+    if (tu.step == TU_MUTE && h->kind == TU_HEAR) {  /* a bar without */
+        tu_bigdrum(120, 76, 0, 0);
+        cv_linef(86, 42, 154, 110, BK_RED, 7.0f);
+        return;
+    }
     tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_TUNE : tu.step, 29, TU_MID - 4);
     if (tu.step == TU_CHORD && bk.module == 2 && !h->hold) {   /* the eight chords by their colours, the one that sounds */
         for (int i = 0, at = bk_slot(); i < 8; i++)
             round_box(8 + 29 * i, i == at ? 26 : 28, 24, i == at ? 17 : 13, 4, bk_degree[clampi((int)bh_at(i), 0, 8)]);
-        if (h->kind == TU_ENC)
-            tu_knob(146, 86, h->id, h->n, h->of);
+        if (tu_turns(h))
+            tu_knob(146, 86, h);
         else {
             tu_button(146, 76, h->id, down);
             tu_poke(146, 100);
@@ -538,8 +548,10 @@ static void tu_middle(void)
         tu_poke(146, 82);
         tu_word(182, 105, "PRESS");
         break;
-    case TU_ENC:
-        tu_knob(146, TU_MID - 6, h->id, h->n, h->of);
+    case TU_ENC: case TU_HEAR:
+        if (!h->of)
+            break;
+        tu_knob(146, TU_MID - 6, h);
         if (h->id < EN_K1)                           /* (its name as printed over it) */
             text_c(210, 34, &FONT_XS, h->id == EN_SELECT ? "SELECT" : "PRESETS", BK_INK);
         break;
@@ -704,6 +716,7 @@ static void tu_draw(void)
     mkey &= ~key;
     plat_lights(btn, key, dbtn & ~btn, dkey & ~key & ~mkey, 1);
     plat_lights_mid(0, mkey);
+    bk_colour();
     /* one quarter of the screen a frame: it moves all the time, and the sound comes first */
     const int y = (int)(ui.frame % (240 / CV_ROWS)) * CV_ROWS;
     uint32_t sig = hash_pair(0x54555430u + tu_ph + (h->hold ? tu_now / 100u % 28u << 4 : 0u), tu.step | tu.count << 8 | (uint32_t)tu.on << 16 | (uint32_t)held << 20);
@@ -713,6 +726,9 @@ static void tu_draw(void)
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
+    sig = hash_u(sig, (uint32_t)bk_paper | (uint32_t)h->of << 16 | (uint32_t)(h->way + 1) << 24 | (uint32_t)tu.leg << 26);
+    if (tu.step == TU_CHORD)
+        sig = hash_u(sig, (uint32_t)bk_slot());
     if (tu_lesson() >= TU_WHICH || tu.step == TU_FX || tu.step == TU_ARP)
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
                      hash_u(fx_sig(), ar_sig()));

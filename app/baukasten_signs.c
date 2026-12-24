@@ -3,7 +3,8 @@
  *   a dark button with white letters is that button on the FM-1, a round knob in its colour is that knob,
  *   a hand shows what to press, a mushroom is a sound that is set, seven colours are the seven chords.
  * On the panel dark means not there, a glow means ready, bright means chosen, blinking means this one next. */
-#define BK_BG RGB(8,13,19)
+static uint16_t bk_paper = RGB(8,13,19), bk_strip = RGB(22,29,39);   /* the view's own colour, and its bars' (bk_colour) */
+#define BK_BG bk_paper
 #define BK_WELL RGB(22,29,39)
 #define BK_INK RGB(234,242,239)
 #define BK_MID RGB(163,178,188)
@@ -78,19 +79,55 @@ static void tu_button(int cx, int cy, int b, int down)
         text_c(cx, y + (big ? 3 : 9), big ? &FONT_L : &FONT_B, tu_label[b], b == B_REC ? BK_RED : BK_INK);
     }
 }
-static void tu_knob(int cx, int cy, int enc, int n, int of)
+static void sg_speaker(int x,int y,int n,uint16_t c);
+/* a knob from end to end: the way it stands is lit, the end to go to is big, the light runs there; two mushrooms, one for each
+ * end, grow while it is heard (tu_sweep) */
+static void tu_ends(int cx, int cy, const tu_hint_t *h)
 {
+    static const int8_t arc[11][2] = {{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9},{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9}};
+    const uint16_t cap = cap_ink[h->id - EN_K1];
+    const int at = h->n * 10 / 16, goal = h->way > 0 ? 10 : 0, far = h->way > 0 ? 10 - at : at, hear = h->kind == TU_HEAR;
+    const int run = at + h->way * (int)(tu_ph % (unsigned)(far + 2));
+    for (int i = 0; i < 11; i++) {
+        const int lead = !hear && i == run, big = i == goal;
+        const int r = big ? (hear || tu_ph & 4u ? 7 : 5) : lead ? 5 : i <= at ? 3 : 2;
+        tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, r, r, 0, lead || big ? BK_INK : i <= at ? cap : TU_OFFC);
+    }
+    const int ground = cy + 38 < 120 ? cy + 38 : 120;
+    for (int i = 0; i < 2; i++) {                    /* left the low end, right the high one, as on the knob */
+        const int mine = i ? 1 : 3, x = 201 + 25 * i, grown = tu.leg > mine ? 16 : tu.leg == mine ? tu_heard(tu_ear()) : 0;
+        cv_rect(x - 9, ground, 19, 2, tu.leg / 2 == !i ? BK_INK : TU_PINK_DIM);
+        if (grown)
+            tu_shroom(x, ground, 3 + grown * 9 / 16, TU_PINK, TU_CREAM);
+    }
+    if (hear)
+        sg_speaker(214, cy - 20, 1 + (int)(tu_ph / 2u % 3u), BK_INK);
+    tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
+    tu_oval(cx, cy, 27, 27, 0, cap);
+    for (int i = 5; i < 10; i++)
+        tu_oval(cx + arc[at][0] * i / 4, cy + arc[at][1] * i / 4, 2, 2, 0, TU_CAP);
+}
+static void tu_knob(int cx, int cy, const tu_hint_t *h)
+{
+    if (h->way) {
+        tu_ends(cx, cy, h);
+        return;
+    }
+    const int enc = h->id, n = h->n, of = h->of, hear = h->kind == TU_HEAR;
     static const int8_t arc[12][2] = {{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9},{0,10},{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9}};
     const uint16_t cap = enc >= EN_K1 ? cap_ink[enc - EN_K1] : RGB(74,80,92);
-    const int a = tu_ph % 12u;
+    const int a = hear ? 0 : tu_ph % 12u;
     for (int i = 0; i < 12; i++) {                   /* light that runs clockwise: turn it */
-        const int lead = (a + 12 - i) % 12, r = lead < 3 ? 5 - lead : 2;
+        const int lead = hear ? 3 : (a + 12 - i) % 12, r = lead < 3 ? 5 - lead : 2;
         tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, r, r, 0, lead < 3 ? BK_INK : TU_OFFC);
     }
+    if (hear)                                        /* (it waits: listen) */
+        sg_speaker(216, cy - 20, 1 + (int)(tu_ph / 2u % 3u), BK_INK);
     if (of > 1) {                                    /* and every click lets a mushroom grow, up to its line */
-        cv_rect(cx + 52, cy + 2, 36, 2, TU_OFFC);
-        cv_rect(cx + 52, cy + 42, 36, 2, TU_PINK_DIM);
-        tu_shroom(cx + 70, cy + 42, 5 + 16 * n / of, TU_PINK, TU_CREAM);
+        const int ground = cy + 42 < 120 ? cy + 42 : 120;
+        cv_rect(cx + 52, ground - 40, 36, 2, TU_OFFC);
+        cv_rect(cx + 52, ground, 36, 2, TU_PINK_DIM);
+        tu_shroom(cx + 70, ground, 5 + 16 * n / of, TU_PINK, TU_CREAM);
     }
     tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
     tu_oval(cx, cy, 27, 27, 0, cap);

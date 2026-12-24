@@ -33,54 +33,76 @@ turn K1 1
 expect bgrhythm 0
 expect tucount 1
 expect bghear 3
+# heard for a bar before the next one
 wait 400
+expect tuhint 5
 turn K1 1
+expect bgrhythm 0
+wait 1800
+turn K1 1
+expect bgrhythm 1
 wait 500
 shot 03-rhythm2.png
-turn K1 1
-wait 300
+wait 1900
 shot 04-reward.png
 expect tustep 24
 expect bgmore 0
-wait 1500
+wait 1300
 expect tuid 4
 wait 300
 shot 05-hits.png
 turn K2 1
 wait 300
 expect bgmore 1
-turn K2 1
-# (enough of them for the swing that comes next)
-expect bgmore 3
+expect tuleg 0
+turn K2 3
+expect bgmore 4
+wait 2200
+expect tuleg 2
+turn K2 -3
+expect tuleg 2
 wait 100
 shot 05b-hits.png
-wait 1600
+turn K2 -1
+expect bgmore 0
+wait 2300
+# (both ends heard: enough of them for the swing that comes next)
+expect bgmore 3
+wait 1500
 expect tustep 25
 expect tuid 5
 expect bgswing 0
-turn K3 2
+turn K3 4
 expect bgswing 24
 wait 300
 shot 06-swing.png
-turn K3 2
-expect bgswing 48
+turn K3 7
+expect bgswing 66
 expect bghear 3
-wait 1700
+wait 2200
+turn K3 -11
+expect bgswing 0
+wait 3900
 expect tustep 26
 expect tuid 6
 turn K4 1
 expect bgfill 1
 wait 1600
 shot 07-fill.png
-turn K4 1
-expect bgfill 2
-wait 1700
+turn K4 2
+expect bgfill 3
+wait 2200
+turn K4 -3
+expect bgfill 0
+wait 3900
+# (one now and then)
+expect bgfill 1
 # nothing is written yet; what was learnt stays free, SEL keeps it
 expect tustep 27
 expect tuid 1
 expect nsteps 1 4
 expect bgpat 1
-turn K1 1
+turn K1 2
 expect bgrhythm 3
 wait 200
 shot 08-keep.png
