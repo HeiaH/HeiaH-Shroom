@@ -21,3 +21,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.2.5 | FM-1_1090000205 | 168BE19E | 142ee13d94951140171ae5e7f960c2cff78ecdac | Standard | Teststand · Gerätetest offen |
 | 0.2.6 | FM-1_1690000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | m-card | Teststand · zweiter Live-Test eingearbeitet: kürzere zweite Hälfte, Mülleimer, Pentatonik · Gerätetest offen |
 | 0.2.6 | FM-1_1090000206 | 9EC2A6C7 | 4c91d144c5c2ba06f8305fd3146ea986d5aa9553 | Standard | Teststand · Gerätetest offen |
+| 0.2.7 | FM-1_1690000207 | B71C54DA | 14dbb23437a99d968fb78a1a5dbe46fb0893abc8 | m-card | Teststand · Raster mit Vierecken und Klangzeichen, vier Regler im Tutorial · Gerätetest offen |
+| 0.2.7 | FM-1_1090000207 | B71C54DA | 14dbb23437a99d968fb78a1a5dbe46fb0893abc8 | Standard | Teststand · Gerätetest offen |
