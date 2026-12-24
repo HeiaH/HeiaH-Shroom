@@ -96,6 +96,7 @@ turn K1 -3
 turn SELECT 1
 tap SEL
 tap HOME
+tap HOME
 tap PLAY
 wait 2100
 tap PLAY

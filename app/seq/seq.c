@@ -706,14 +706,20 @@ static int brain_note(const seq_t *s, int t, int note)
     if (!mode || is_drum(s,t))
         return note;
     if (s->hm.word && mode < BM_HARMONY) {
-        int root = s->hm.chord & 15;
-        int offset = mod12(root - s->brain_key + 6) - 6;
+        int root = s->hm.chord & 15, home = s->brain_key, scale = s->brain_scale;
+#if SHROOM_BAUKASTEN
+        if (s->hm.slot < HM_SLOTS && s->hm.run.block[s->hm.slot].degrees) {   /* MYCEL: the song's key is its chords' */
+            home = s->hm.run.block[s->hm.slot].root % 12;
+            scale = hm_moves[s->hm.run.block[s->hm.slot].move].minor ? BS_MINOR : BS_MAJOR;
+        }
+#endif
+        int offset = mod12(root - home + 6) - 6;
         if (mode == BM_TRANSPOSE) return clamp_note(note + offset);
         /* Keep the phrase's scale degrees, but map them into this chord's mode.
          * The tonic follows even an accidental secondary dominant exactly. */
         int minor = (s->hm.word >> 8 & 255) == (s->hm.word & 255) + 3;
-        int k = s->brain_key, a = 60+k;
-        uint16_t src = scale_mask(s->brain_scale), dst = scale_mask(minor ? BS_MINOR : BS_MAJOR);
+        int k = home, a = 60+k;
+        uint16_t src = scale_mask(scale), dst = scale_mask(minor ? BS_MINOR : BS_MAJOR);
         int start = note_to_deg(a,k,src), degree = note_to_deg(note,k,src);
         int accidental = s->par[AUX_BRAIN][TP_BSNAP] & 1 ? 0 : note - deg_to_note(degree,k,src);
         int len = mask_len(src), delta = degree - start;
@@ -1169,6 +1175,19 @@ static int drum_at(const seq_t *s, int t, int i, int *len)
     }
     return -1;
 }
+#if SHROOM_BAUKASTEN
+/* a bar line: the tracks whose two patterns take turns, and whose one is through: the other is next */
+static void bk_turns(seq_t *s)
+{
+    for (int t = 0; t < NTRK && s->pair; t++) {
+        const tpat_t *tp = tpat(s, t);
+        const uint32_t round = ((uint32_t)ts_halves(tp) << 8) * (uint32_t)loop_len(tp);
+        if (s->pair >> t & 1u && s->pcue[t] >= NPATT && !trk_off(s, t) &&
+            ((s->step_tick << 9) - s->t[t].origin_h8 + 64u) % round < 128u)
+            s->pcue[t] = (uint8_t)((s->ppat[t] ^ 1u) % NPATT);
+    }
+}
+#endif
 static void fire_notes(seq_t *s, int t, const step_t *st, int p, uint32_t L, int ratchet, const seq_sink_t *o)
 {
     if (seq_bk_bass(s,t)) return;   /* also covers ratchets and flams */
@@ -2073,6 +2092,11 @@ static uint32_t bar_end(seq_t *s, int start, const seq_sink_t *o, int *end)
         if (o->scene)
             o->scene(o->ctx, scene_now);
     }
+#if SHROOM_BAUKASTEN
+    for (t = 0; t < NTRK && start; t++)              /* (a pair: from its first) */
+        if (s->pair >> t & 1u)
+            next[t] &= 0xFEu;
+#endif
     for (t = 0; t < NSEQT; t++)
         if (s->pcue[t] < NPATT) {
             next[t] = s->pcue[t];
@@ -4378,6 +4402,10 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
     if (s->bar_six >= s->bar_len)
         s->bar_six = 0;
     {
+#if SHROOM_BAUKASTEN
+        if (line && !s->bar_fresh)
+            bk_turns(s);
+#endif
         int top = s->bar_six == 0 && !s->bar_fresh;           /* track 1's span came round */
         int grid = s->cue < NSCENE && s->cue_end != 1 && !song_plays(s);
         int due = grid && (s->cue_end == 0 ? line : s->step_tick && !grid_left(s));

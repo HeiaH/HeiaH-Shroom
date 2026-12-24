@@ -254,9 +254,11 @@ static void bk_tiles(void)
             v=i==0?proj.tempo_x10/10:i==1?tp_len(tp):i==2?tp->groove:p[TP_LEVEL];
             max=i==0?220:i==1?256:i==2?99:127;
         }else if(row==BK_GRID){
-            v=!i?cued_pat(t)+1:i==1?tp_len(tp):i==2?tp->scale:tp->groove;
+            const int two=bk_pair(t),first=pats.scene[cur_scene()].pat[t]+1;
+            v=!i?(two?first+16:cued_pat(t)+1):i==1?tp_len(tp):i==2?tp->scale:tp->groove;
             max=!i?8:i==1?256:i==2?NTS-1:99;
             if(i==2){static const char *const divs[NTS]={"1/32","1/16","1/8","3/16","1/4","5/16","3/8","1/2","1 bar"};value=divs[tp->scale%NTS];}
+            if(!i&&two)num_i(first+1,s_chr(num_s((uint32_t)first,a),'+'));
             if(pat_none(t)){value="-";if(!i)v=0;}
         }else if(row==6){
             if(!i){v=bh.edit.root+12*hm_moves[bh.edit.move].minor;max=23;s_cat(s_cat(a,NOTE_NAME[v%12]),v>=12?"m":"");}
@@ -371,9 +373,14 @@ static void bk_grid_view(void)
         return;
     }
     for(int i=0;i<bars&&i<16;i++)cv_round(5+9*i,31,7,7,2,i==ui.bar?BK_INK:BK_EDGE);   /* this bar of so many */
+    if(bk_pair(t))for(int i=0;i<2;i++){                    /* the two that take turns, the one it is now */
+        const int x=164+22*i,on=(cur_pat(t)&1)==i;
+        cv_round(x,29,18,11,3,on?TU_PINK:BK_EDGE);
+        for(int j=0;j<=i;j++)cv_rect(x+(i?5:8)+6*j,33,3,3,on?BK_BG:BK_MID);
+    }
     if(kit){                                               /* a line for each sound: its sign, its sixteen boxes */
         const int me=sel_dsound(),first=clampi(me-2,0,NDRUM-BK_LINES);
-        text_r(236,29,&FONT_XS,sel_dsound_name(),BK_INK);
+        if(!bk_pair(t))text_r(236,29,&FONT_XS,sel_dsound_name(),BK_INK);
         for(int r=0;r<BK_LINES;r++){
             const int d=first+r,y=44+16*r,mine=d==me;
             if(mine)round_box(0,y-1,240,15,3,BK_EDGE);
@@ -423,7 +430,7 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c)     /* one thing to choos
     }else if(bk.menu==BK_DETAILS){
         if(bk.module==2&&!i){                              /* the bass along with the chords, or no more */
             start_icon(1,x-19,y-13,c,2);
-            if(bh.bass)cv_linef(x-20,y+13,x+8,y-15,BK_RED,4.0f);
+            if(bh_along())cv_linef(x-20,y+13,x+8,y-15,BK_RED,4.0f);
             else{cv_rect(x+13,y-2,17,5,BK_GREEN);cv_rect(x+19,y-8,5,17,BK_GREEN);}
         }else if(i==2){                                    /* away with it */
             sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_RED);

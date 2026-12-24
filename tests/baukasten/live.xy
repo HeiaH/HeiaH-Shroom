@@ -7,6 +7,7 @@ tapkey w1
 release HOME
 turn SELECT 1
 tap SEL
+tap HOME
 wait 2150
 expect bkvoices 1
 expect bkroot 36

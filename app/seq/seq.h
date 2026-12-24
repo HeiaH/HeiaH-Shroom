@@ -409,17 +409,24 @@ typedef struct {
     uint16_t mod_tgt[NMODL], mod_hq[4], mod_epoch;
     const uint8_t *mst;
     hm_state_t hm;
+    volatile uint8_t pair;            /* MYCEL (the UI): a bit a track whose pattern takes turns with its neighbour, 1 2 1 2 */
 } seq_t;
 
-/* Only the Baukasten lends T2 to the current phrase. The sequencer
- * keeps advancing the pattern and its locks, even when its notes rest. */
+/* MYCEL: the bass goes with the chords. A line of its own keeps its rhythm and moves along, as every track that follows
+ * (seq.c brain_note); without one T2 is lent to the phrase and holds each chord's root (seq_bk_bass). */
+static inline int seq_bk_line(const seq_t *s)             /* T2's pattern has notes */
+{
+    const tpat_t *p=&s->P->pat[1][s->ppat[1]<NPATT ? s->ppat[1] : 0];
+    for (int i=0,n=tp_len(p);i<n;i++) if (pat_st(s->P,p,i)->note[0]) return 1;
+    return 0;
+}
 static inline int seq_bk_bass(const seq_t *s, int t)
 {
 #if SHROOM_BAUKASTEN
     const hm_state_t *h=&s->hm;
     if (t!=1 || h->band.bass!=2 || h->out!=3) return 0;
     int engine=s->par[1][TP_ENGINE];
-    return eg_synth(engine) && engine!=EG_SLICE &&
+    return eg_synth(engine) && engine!=EG_SLICE && !seq_bk_line(s) &&
            (h->bass_note || h->try_scene==s->scene+1 ||
             (h->local && s->scene<NSCENE && h->local[s->scene].degrees));
 #else

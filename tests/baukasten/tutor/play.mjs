@@ -78,13 +78,13 @@ function finish(d, mess, note) {
   finish(d, 0, 'an unreadable slot')
   if (d.x.mycel_slot() !== 1) fail(`an unreadable slot: saved in ${d.x.mycel_slot()}`)
   // the keys lent out while it records: nothing counts, and the way back is shown
-  d = await power(); until(d, 6); follow(d); while (d.hint().kind !== 3) follow(d)
+  d = await power(); until(d, 10); follow(d); while (d.hint().kind !== 3) follow(d)
   for (let n = 0; n < 2 && d.hint().kind === 3; n++) d.tap(1 << 9, 0, 80)
   const h = d.hint()
   if (h.kind !== 1 || h.id !== 9) fail(`keys lent out while recording: ${JSON.stringify(h)}`)
   finish(d, 0, 'after lending the keys')
   // HOME and another button in one pass: only HOME
-  d = await power(); until(d, 11); d.set(0, 0); d.run(300)
+  d = await power(); until(d, 13); d.set(0, 0); d.run(300)
   const dirty = JSON.stringify(d.hint())
   d.set(HOME | 1 << 11, 0); d.run(60); d.set(0, 0); d.run(1700)
   if (d.x.web_lit_buttons() >> 11 & 1 && d.hint().id !== 11) fail('HOME+REC in one pass recorded')

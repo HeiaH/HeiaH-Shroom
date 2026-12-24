@@ -95,6 +95,7 @@ static void bk_hear(int k,int t,const uint8_t *note,int n)
 }
 static int tu_key_route(int k);
 static int tu_teaching(void);
+static int tu_two_now(void);
 static int bk_step_value(int i,int *max,char *name);
 static void bk_predict(void)
 {
@@ -129,7 +130,9 @@ static void bk_track(int t,int browse)
         bk_drop_step();
         proj.trk_sel=ui.last_inst=(uint8_t)t;
         ui.bar=ui.oct=ui.dsound=ui.nchord=0;
-        ui.rem[0]=60;ui.nrem=1;
+        int key,scale;
+        bk_song_key(&key,&scale);
+        ui.rem[0]=(uint8_t)(key+(t==1?48:60));ui.nrem=1;   /* what a step gets before a key was played: the song's home */
         seq.rec_target=(uint8_t)t;
     }
     bk.menu=bk.pinned=0;
@@ -252,7 +255,11 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
-        if(bk.module==2 && !i){bh_bass();return;}
+        if(bk.module==2 && !i){                    /* (on, off: the box stays open, one hears which it is) */
+            bh_bass();
+            if(!ui.ask)bk.menu=BK_DETAILS;
+            return;
+        }
         if(bk.module==2 && i==2){bh_remove();return;}
         bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
         bk_exit();return;
@@ -377,6 +384,7 @@ static void bk_shortcut(int b,int w)
 {
     bk.used=1;bk.pinned=0;
     if(ui.ask)return;
+    bk.menu=0;
     if(b>=0 && b<NTRK){
         bk_track(b,0);
         if(tu_teaching() && b && !recording()){    /* another instrument: it says its name */
@@ -529,6 +537,36 @@ static int bk_span(int k)
     if(bk.page==BK_GRID)return k==1?60:k==3?99:1;
     return tp_info_par(bk.page==BK_OVERVIEW?TP_LEVEL:bk_param(k),proj.trk[t].par)->hi;
 }
+/* The grid's K1: 1, 2, both by turns, 3, 4, both by turns ... -1: no pattern */
+static int bk_pair(int t) {return t<NTRK && proj.trk[t].rsv[2]&BK_PAIR;}
+static int bk_pat_at(int t)
+{
+    const int p=bk_pair(t)?pats.scene[cur_scene()].pat[t]:cued_pat(t);
+    return pat_none(t)?-1:p/2*3+(bk_pair(t)?2:p&1);
+}
+static void bk_pattern(int t,int at)
+{
+    if(at<0){
+        if(!pat_none(t)){proj.trk[t].rsv[2]&=(uint8_t)~BK_PAIR;pattern_pick(t,0);pattern_step(t,-1);}
+        return;
+    }
+    if(pat_none(t)){pattern_step(t,1);return;}
+    if(at>=NPATT/2*3)at=NPATT/2*3-1;
+    const int two=at%3==2,p=at/3*2+(at%3==1);
+    if(at==bk_pat_at(t))return;
+    proj.trk[t].rsv[2]=(uint8_t)((proj.trk[t].rsv[2]&~BK_PAIR)|(two?BK_PAIR:0));
+    if(!two||cued_pat(t)/2!=p/2)pattern_pick(t,p);
+    pats.scene[cur_scene()].pat[t]=(uint8_t)p;
+    mark_dirty();
+}
+/* Who takes turns now: not the one whose steps the keys write, nor the one recorded, so that it stays while one works on it */
+static void bk_turns_send(void)
+{
+    unsigned m=0;
+    for(int t=0;t<NTRK;t++)
+        if(bk_pair(t)&&!(t==sel_trk()&&(recording()||(bk.loan&&!bk.module&&bk.page==BK_GRID))))m|=1u<<t;
+    seq.pair=(uint8_t)m;
+}
 static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
@@ -577,9 +615,10 @@ static void bk_turn(int k,int delta,int reset)
         if(bk.page==BK_OVERVIEW&&k==2)k=3;
         if(reset){
             tpat_t *tp=tpat(t);
-            if(!k){pattern_pick(t,0);return;}
+            if(!k){bk_pattern(t,0);return;}
             delta=k==1?16-tp_len(tp):k==2?TS_1-tp->scale:-tp->groove;
         }
+        if(!k){bk_pattern(t,bk_pat_at(t)+(tu_two_now()?1:delta));return;}
         steps_knob(k,delta);return;
     }
     int p=bk.page==BK_OVERVIEW ? TP_LEVEL : bk_param(k);
@@ -629,6 +668,7 @@ static void bk_encoder(int i,int e)
 }
 #include "baukasten_tutor.c"
 static int tu_teaching(void) {return tu.on;}
+static int tu_two_now(void) {return tu.on && tu.step==TU_PAIR;}   /* (there K1 goes on, whichever way) */
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
 /* a child's tap on HOME is longer than 180 ms */
 static int tu_home_tap(void) {return tu.on && ((tu.h.kind==TU_BTN && tu.h.id==B_HOME) || tu_chapter());}
@@ -663,6 +703,7 @@ static void bk_input(void)
         if((bk.module==8&&is_drum(sel_trk()))||!bk_open())bk_exit();
     }   /* (another track: what is on that one) */
     au_tick();
+    bk_turns_send();
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
     tu_show();

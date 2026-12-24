@@ -80,7 +80,7 @@ node tests/baukasten/page.mjs docs/mycel/index.html docs/mycel/mycel-card-0.1.fw
 
 ### Tutorial ohne Lesen
 
-- MYCEL startet mit 17 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
+- MYCEL startet mit 21 Schritten nur aus Bildern, Farben und Lichtern. Dunkel = gesperrt, schwaches Licht = frei,
   Blinken = jetzt drücken. Jeder Schritt schaltet weitere Bedienelemente frei. Code: `app/baukasten_tutor.c` (Ablauf)
   und `app/baukasten_tutor_view.c` (Bilder und Lichter).
 - Nach jedem Einschalten beginnt es von vorn. OCT-, OCT+, GLO und EDIT zusammen öffnen das letzte Projekt sofort. Erst
@@ -326,6 +326,37 @@ tutorial auf den fm1“.
   der Zufallsspieler. Bringt ein Projekt so etwas mit, bleibt es stehen und heißt „eigener“.
 - Dateien: `app/baukasten_arp.c`, `app/baukasten_arp_view.c`. Tests: `arp.xy`, `arp_first.xy`, `groove.mjs app.wasm 1 20
   arp`.
+
+## 0.6.0
+
+Der Bass wird geführt gelernt (HeiaH, 24.12., nach dem Versuch einer Person, die MYCEL zum ersten Mal sah: beim Einspielen
+des Basses per REC war nicht zu verstehen, dass nur vier Schläge kreisen).
+
+- **Bass im Raster, ohne REC.** HOME + Bass, SEQ, SEQ, dann blinken vier feste Kästchen: Schritt 1, 4, 7, 11, alle auf dem
+  Grundton. Kick und Snare stehen darüber, das Licht läuft über alle drei Zeilen: Man sieht, dass 16 Kästchen ein Takt sind,
+  der wiederkommt. Danach ist eine Runde lang nichts zu drücken, nur zu hören. Andere Kästchen bleiben in diesem Schritt zu.
+- **Akkorde, dann der Bass dazu** (neuer Schritt). Nach SEL bleibt Harmony offen. Das Bild zeigt die Akkorde in ihren Farben
+  und darunter den Bass, der mitgeht. SELECT öffnet das Kästchen, SEL lässt den Bass stehen, SEL lässt ihn wieder mitgehen;
+  dazwischen sind jeweils zwei Akkorde zu hören.
+- **REC kommt erst bei der Melodie**, ebenso das Verwerfen mit HOME + REC.
+- **Zwei Melodien im Wechsel** (neuer Schritt): SEQ, K1 ein Klick (Pattern 2), REC, zweite Melodie, REC, K1 noch ein Klick:
+  beide abwechselnd. Es sind jetzt 21 Schritte, aber nicht mehr Eingaben als vorher (rund 325 statt 333, beides mit zufällig
+  spielendem Kind gezählt), weil die Lektionen von Groove und FX mit zwei bis drei Klicks je Regler auskommen.
+
+Dafür neu in MYCEL selbst:
+
+- **K1 im Raster: 1, 2, 1+2, 3, 4, 3+4 …** „1+2“ heißt: Die beiden Patterns wechseln sich ab, jedes läuft einmal ganz durch,
+  am Taktstrich geht es weiter. PLAY beginnt mit dem ersten. Solange man an der Spur arbeitet (Tasten im Raster geliehen oder
+  Aufnahme), bleibt das Pattern stehen, das gerade läuft. Zwei kleine Felder oben zeigen, welches dran ist. Gespeichert im
+  Projekt je Spur (`trk_t.rsv[2]` Bit 7, `BK_PAIR`); Taktwechsel in `seq.c` `bk_turns`.
+- **Der Bass und die Akkorde:** Das Kästchen in Harmony (SELECT, SEL) gilt jetzt auch für eine eigene Basslinie: mitgehen oder
+  stehen bleiben (`TP_BRAIN` von T2, ohne Rückfrage). Vorher legte es die eigene Linie still und hielt nur den Grundton. Das
+  geschieht nun nur noch, wenn das Bass-Pattern leer ist. Das Kästchen bleibt nach SEL offen, so hört man den Unterschied.
+- **Tonart:** Spuren, die mitgehen, rechnen vom Grundton der Akkorde aus. Vorher war es immer C, in jeder anderen Tonart lagen
+  sie daneben.
+- **Bass im Raster** bekommt ohne gespielte Taste das C eine Oktave tiefer (48 statt 60).
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gehört.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 

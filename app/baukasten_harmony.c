@@ -63,7 +63,7 @@ static void bh_hear(void)
     bh.heard=same ? 0 : d==8 ? hm_upper(notes) : notes;
     if(!(seq.mute&4))
         for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,1);
-    if(bh.bass && !(seq.mute&2) && !(same && seq.hm.bass_note)){
+    if(bh.bass && !(playing() && seq_bk_line(&seq)) && !(seq.mute&2) && !(same && seq.hm.bass_note)){
         bh.root=36+(c&15);
         seq_preview(&seq,1,bh.root,1);
     }
@@ -108,6 +108,7 @@ static int bh_open(void)
     bh_hear();
     return 1;
 }
+static void set_tp(int trk,int p,int v);
 static void bh_accept(void);
 static void bh_change(int k,int delta,int reset)
 {
@@ -134,9 +135,15 @@ static void bh_change(int k,int delta,int reset)
     if(k==3)bh_run(0);
     else bh_hear();
 }
-/* T2 plays the chords' lowest notes, or not (SEL's first box) */
-static void bh_bass(void)
+/* T2 goes with the chords, or stays where it is: a line of its own moves along, an empty one plays their lowest notes */
+static int bh_along(void) {return seq_bk_line(&seq) ? proj.trk[1].par[TP_BRAIN]!=0 : bh.bass==2;}
+static void bh_bass(void)                                   /* (SEL's first box) */
 {
+    if(seq_bk_line(&seq)){
+        if(recording()){say_no("STOP REC",0);return;}
+        set_tp(1,TP_BRAIN,!bh_along());
+        return;
+    }
     if(!bh.bass&&!harmony_voice(1)){say_no("T2 NEEDS SYNTH",0);return;}
     if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
     bh.bass=bh.bass?0:2;
@@ -193,7 +200,7 @@ static void bh_accept(void)
     /* HC02 is local. The output and bass of the existing Band are global.
      * Never silently redirect a different part or a preconfigured bass. */
     if(proj.hm_out!=3 || proj.band.bass!=bh.bass){
-        if(bh_other() || (proj.band.bass && proj.band.bass!=bh.bass)){
+        if(bh_other() || (proj.band.bass && proj.band.bass!=2)){
             ask(bh.bass?"ALL PARTS: T3 + T2?":"ALL PARTS: T3, BASS OFF?",bh_take);
             return;
         }

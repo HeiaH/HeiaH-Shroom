@@ -1,32 +1,91 @@
-# A real T2 pattern. Count its actual synth triggers, not just UI flags.
+# The bass and the chords: a line of its own keeps its steps and moves with them, or stays; an empty T2 holds each root.
 wait 350
-hits 2 1 1 x...x...x...x...
+bpm 120
+press HOME
+tapkey b1
+release HOME
+expect bkgiven 48
+tap SEQ
+tap SEQ
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
 expect nsteps 2 4
-turn K4 1
 tap EDIT
+press HOME
+tapkey w1
+release HOME
+tap SEL
+expect bkdegree 1
+expect bkband 0
+expect bkalong 1
+# Pop: C G Am F, a bar each
+tap PLAY
+wait 1000
+expect bkline 48
+expect bkroot 0
+wait 2000
+expect bkline 43
+expect bkroot 0
+wait 2000
+expect bkline 45
+wait 2000
+expect bkline 53
+# off, in the open box: it stays
+turn SELECT 1
+tap SEL
+expect ask 0
+expect bkalong 0
+wait 4000
+expect bkline 48
+tap SEL
+expect bkalong 1
+wait 2000
+expect bkline 45
+tap PLAY
+# in another key too the line's home is the chords' home
+turn K1 2
+tap SEL
+expect bkmodule 2
+tap PLAY
+wait 1000
+expect bkline 48
+tap PLAY
+turn K1 -2
+tap SEL
+tap HOME
+expect bkmodule 0
+expect nsteps 2 4
+# without a line: the root held
+tap SEQ
+turn K1 1
+expect bkpat 2
+expect nsteps 2 0
+expect bkalong 0
 press HOME
 tapkey w1
 release HOME
 turn SELECT 1
 tap SEL
-tap HOME
+expect ask 0
 expect bkband 2
-expect bkdegree 1
+expect bkalong 1
 expect bkowns 1
+tap HOME
+tap HOME
 press HOME
 tap REC
 release HOME
-expect bkdegree 0
 expect bkband 0
 press HOME
 tap PLAY
 release HOME
-expect bkdegree 1
 expect bkband 2
 tap PLAY
 wait 2350
 expect bkroot 43
-expect bksteps 0
+expect bksteps 30
 press HOME
 tapkey b1
 release HOME
@@ -40,23 +99,16 @@ shot t2-grid.png
 tap EDIT
 wait 1500
 shot t2-sound.png
-expect bksteps 0
-expect nsteps 2 4
 tap PLAY
-wait 350
-press HOME
-tapkey w1
-release HOME
-turn SELECT 1
-tap SEL
-expect ask 1
-tap SEL
-expect bkband 0
+# its line again: the held root makes room
+tap SEQ
+turn K1 -1
+expect bkpat 1
 expect bkowns 0
-tap HOME
 tap PLAY
-wait 250
-expect bksteps 1
+wait 2350
+expect bkroot 0
+expect bkline 43
 tap PLAY
 wait 1000
 expect nsteps 2 4

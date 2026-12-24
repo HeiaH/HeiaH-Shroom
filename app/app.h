@@ -388,6 +388,7 @@ enum { MIX_ON, MIX_MUTE, MIX_WET };
 #define BK_KEYS 24u                     /* proj.rsv[3], MYCEL, what the keys play: 0 every note, */
 #define BK_KEYS_SCALE 8u                /* the song's key, */
 #define BK_KEYS_FIVE 16u                /* its five notes that go with everything (every new project) */
+#define BK_PAIR 128u                    /* trk_t rsv[2], MYCEL: the track's pattern and its neighbour take turns */
 #define RSV_SCENES 8                    /* proj.rsv[RSV_SCENES]: the scenes used when saved (0: saved before 0.15) */
 
 typedef struct {

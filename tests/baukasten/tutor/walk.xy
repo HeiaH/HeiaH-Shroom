@@ -83,59 +83,33 @@ shot 14-homekey.png
 tapkey b1
 release HOME
 expect trk 2
+expect bkgiven 48
 wait 200
-shot 15-rec.png
+# the bass goes into the grid, on the four boxes that blink: no recording yet
+expect tuid 9
 tap REC
+expect rec 0
+tap SEQ
+tap SEQ
+expect bkmode 1
 wait 200
-# F is none of the five notes: its key is dark and does nothing
+shot 15-bass.png
+# another field stays shut
+tapkey w1
+expect nsteps 2 0
 tapkey w0
-wait 100
-expect nsteps 2 0
-tapkey w4
-wait 400
-tapkey w4
+tapkey w3
 wait 200
-shot 16-notes.png
-wait 400
-tapkey w8
-# three notes are enough: a moment's rest, and REC offers the end
-wait 2000
-expect tuhint 3
-wait 700
-expect tuhint 1
-expect tuid 11
-shot 17-enough.png
-tapkey w4
-expect tuhint 3
-wait 2700
-tap REC
-expect rec 0
-wait 1700
+shot 16-bass2.png
+tapkey w6
+tapkey w10
+expect nsteps 2 4
+# one bar to hear it go round
+wait 200
+expect tuhint 5
+shot 17-round.png
+wait 3600
 expect tustep 8
-expect nsteps 2 3
-shot 18-bin.png
-press HOME
-wait 1000
-shot 19-bin2.png
-tap REC
-wait 60
-expect nsteps 2 0
-release HOME
-wait 300
-shot 20-again.png
-tap REC
-wait 200
-tapkey w5
-wait 300
-tapkey w5
-wait 100
-# done before it asks
-tap REC
-expect rec 0
-wait 1700
-expect tustep 9
-expect nsteps 2 2
-expect tuhint 2
 press HOME
 wait 400
 shot 20a-groove.png
@@ -143,17 +117,17 @@ tapkey w0
 release HOME
 expect bkmodule 1
 expect tuchapter 0
-expect tustep 9
+expect tustep 8
 expect tuid 3
 wait 300
 shot 20b-rhythm.png
-turn K1 3
+turn K1 2
 wait 300
 shot 20c-tick.png
 expect tuhint 0
 wait 900
 expect tuid 4
-turn K2 4
+turn K2 2
 wait 1200
 expect tuid 5
 # out by HOME in the middle: the way back in is shown, and it goes on where it was
@@ -167,17 +141,17 @@ release HOME
 expect bkmodule 1
 turn K1 2
 expect tuid 5
-turn K3 4
+turn K3 3
 wait 1200
 expect tuid 6
 turn K4 2
 wait 1200
 expect tuid 1
 shot 20d-keep.png
-expect tustep 9
+expect tustep 8
 tap SEL
 wait 1700
-expect tustep 10
+expect tustep 9
 expect bkmodule 0
 expect bgpat 2
 press HOME
@@ -193,6 +167,32 @@ wait 200
 shot 23-sel.png
 tap SEL
 wait 1700
+# still in Harmony: the bass goes along by itself; let it stay, let it go along again
+expect bkmodule 2
+expect tustep 10
+expect bkalong 1
+expect tuhint 5
+shot 23a-along.png
+wait 4000
+expect tuid 0
+expect tuhint 4
+shot 23b-select.png
+turn SELECT 1
+wait 200
+expect tuid 1
+shot 23c-off.png
+tap SEL
+expect bkalong 0
+expect tuhint 5
+wait 1500
+shot 23d-still.png
+expect bkline 48
+wait 2500
+expect tuid 1
+shot 23e-on.png
+tap SEL
+expect bkalong 1
+wait 1700
 expect bkmodule 0
 expect tustep 11
 press HOME
@@ -200,32 +200,92 @@ wait 100
 tapkey b4
 release HOME
 expect trk 5
+shot 23f-rec.png
 tap REC
 wait 200
+# F is none of the five notes: its key is dark and does nothing
+tapkey w0
+wait 100
+expect nsteps 5 0
 tapkey w4
+wait 400
+tapkey w5
+wait 200
+shot 23g-notes.png
+wait 400
+tapkey w8
+# enough? a moment's rest, and REC offers the end
+wait 2000
+expect tuhint 3
+wait 700
+expect tuhint 1
+expect tuid 11
+shot 23h-enough.png
+tapkey w4
+expect tuhint 3
+wait 2700
+tap REC
+expect rec 0
+wait 1700
+expect tustep 12
+expect nsteps 5 3
+shot 23i-bin.png
+press HOME
+wait 1000
+shot 23j-bin2.png
+tap REC
+wait 60
+expect nsteps 5 0
+release HOME
 wait 300
+shot 23k-again.png
+tap REC
+wait 200
 tapkey w5
 wait 300
 tapkey w8
-wait 200
-tap REC
-wait 1700
-expect tustep 12
-# the way back is one step deep, and another take is always possible
-press HOME
-tap REC
-release HOME
-expect nsteps 5 0
-tap REC
-wait 200
-tapkey w4
-wait 300
-tapkey w8
-wait 200
+wait 100
+# done before it asks
 tap REC
 expect rec 0
+wait 1700
+expect tustep 13
 expect nsteps 5 2
-expect tustep 12
+# a second one on the next page, then both by turns
+expect tuid 9
+shot 23l-grid.png
+tap SEQ
+expect bkpage 2
+wait 200
+shot 23m-page.png
+turn K1 1
+expect bkpair 0
+wait 2100
+expect bkpat 2
+expect tuid 11
+shot 23n-rec2.png
+tap REC
+wait 200
+tapkey w8
+wait 300
+tapkey w6
+wait 200
+shot 23o-notes2.png
+tap REC
+expect nsteps 5 2
+wait 200
+expect tuid 3
+shot 23p-both.png
+turn K1 1
+expect bkpair 1
+expect tuhint 5
+wait 200
+shot 23q-turns.png
+wait 2000
+shot 23r-turns2.png
+wait 5700
+expect tustep 14
+expect bkpair 1
 shot 24-edit.png
 tap EDIT
 wait 200
@@ -234,7 +294,7 @@ turn K1 4
 wait 100
 shot 26-open.png
 wait 1700
-expect tustep 13
+expect tustep 15
 expect bkpage 3
 turn K2 1
 wait 200
@@ -243,19 +303,19 @@ turn K2 3
 wait 100
 shot 26b-long.png
 wait 1700
-expect tustep 14
+expect tustep 16
 turn K3 2
 wait 200
 shot 26c-wave.png
 turn K3 2
 wait 1700
-expect tustep 15
+expect tustep 17
 turn K4 3
 wait 200
 shot 26d-space.png
 turn K4 1
 wait 1700
-expect tustep 16
+expect tustep 18
 expect bkpage 1
 wait 300
 shot 26e-fx.png
@@ -267,13 +327,13 @@ expect tuchapter 0
 expect trk 5
 wait 300
 shot 26f-which.png
-turn K1 3
+turn K1 2
 wait 300
 shot 26g-tick.png
 wait 900
 expect tuid 4
 expect fxmix 20
-turn K2 4
+turn K2 2
 wait 1200
 expect tuid 5
 # out in the middle: the way back in is shown, and it goes on where it was
@@ -285,10 +345,10 @@ tap FX
 expect bkmodule 9
 turn K1 3
 expect tuid 5
-turn K3 4
+turn K3 2
 wait 1200
 expect tuid 6
-turn K4 4
+turn K4 2
 wait 1200
 expect tuid 1
 wait 100
@@ -296,7 +356,7 @@ shot 26h-keep.png
 tap SEL
 wait 1700
 expect bkmodule 0
-expect tustep 17
+expect tustep 19
 wait 300
 shot 26i-arp.png
 expect tuhint 1
@@ -329,7 +389,7 @@ tap SEL
 expect arkept 1
 wait 1700
 expect bkmodule 0
-expect tustep 18
+expect tustep 20
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -342,7 +402,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 19
+expect tustep 21
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png

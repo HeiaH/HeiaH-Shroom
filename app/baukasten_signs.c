@@ -240,7 +240,7 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
         break;
     case SG_LEVEL:sg_speaker(x,y,v?1+q/6:0,c);break;
     case SG_PATTERN:                                        /* eight pages, one is open */
-        for(int i=0;i<8;i++)cv_round(x-17+9*(i%4),y-9+10*(i/4),7,8,2,i==v-1?c:BK_DIM);
+        for(int i=0;i<8;i++)cv_round(x-17+9*(i%4),y-9+10*(i/4),7,8,2,i==(v&15)-1||(v>15&&i==(v&15))?c:BK_DIM);   /* (16: two) */
         break;
     case SG_DIVIDE:                                         /* many quick ones, or few slow ones */
         for(int n=8-(v>6?6:v),i=0;i<n;i++)cv_round(x-17+35*i/n,y-9,35/n-1>1?35/n-1:1,18,35/n>6?3:0,c);

@@ -283,6 +283,9 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     s->brain_hit++;
     /* Dedicated root in C2..B2, independent of the inversion and Follow. */
     int bass = h->band.bass - 1;
+#if SHROOM_BAUKASTEN
+    if (bass==1 && h->out==3 && seq_bk_line(s)) bass=-1;     /* (its own line goes with the chord: seq.c brain_note) */
+#endif
     if (bass != h->out-1 && hm_audible(s,bass)) {
         h->bass_note = (uint8_t)(36+(chord&15));
         h->bass_track = (uint8_t)bass;
@@ -435,5 +438,9 @@ static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
     }
     if (h->sounding && (h->out != h->track+1 || !hm_audible(s,h->track))) hm_chords_off(s,o);
     if (h->bass_note && (h->band.bass != h->bass_track+1 || h->band.bass==h->out ||
-        !hm_audible(s,h->bass_track))) hm_bass_off(s,o);
+        !hm_audible(s,h->bass_track)
+#if SHROOM_BAUKASTEN
+        || (h->bass_track==1 && h->out==3 && s->playing && seq_bk_line(s))
+#endif
+        )) hm_bass_off(s,o);
 }

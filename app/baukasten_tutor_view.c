@@ -19,6 +19,14 @@ static void tu_picture(int step, int x, int y)
     case TU_BASS:                                    /* low: one big one */
         tu_shroom(x, y + 20 - hop, 22, TU_PINK, TU_CREAM);
         break;
+    case TU_PAIR:                                    /* two pages, the one that is meant */
+        for (int i = 0; i < 2; i++) {
+            const int on = bk_pair(4) || i == (tu.count || cur_pat(4) == 1);
+            cv_round(x - 24 + 26 * i, y - 14, 22, 34, 5, on ? TU_PINK : BK_EDGE);
+            for (int j = 0; j <= i; j++)
+                tu_oval(x - 13 + 26 * i + 8 * j - 4 * i, y + 3, 3, 3, 0, on ? BK_BG : BK_MID);
+        }
+        break;
     case TU_AGAIN:                                   /* into the bin with it */
         tu_shroom(x, y - 16 + (int)(tu_ph % 8u) * 3, 9, TU_PINK, TU_CREAM);
         cv_rect(x - 13, y + 8, 27, 24, BK_BG);
@@ -241,6 +249,45 @@ static void tu_middle_lesson(void)
     sg_tick(212, 70, 14, TU_GREEN);
 }
 
+/* the eight chords by their colours, and the bass under them: it goes up and down with them, or stays where it is */
+static void tu_along(int x, int y, int w, int h)
+{
+    int n = 8;
+    while (n > 1 && !bh_at(n - 1))
+        n--;
+    const int along = bh_along(), now = bk_slot(), wide = w / n, low = h - 20;
+    round_box(x, y, w, h, 8, BK_WELL);
+    for (int i = 0; i < n; i++) {
+        const int d = (int)bh_at(i), cx = x + wide * i + wide / 2;
+        if (!d)
+            continue;
+        int by = ((bh_chord(d) & 15) + 12 - bh.edit.root % 12) % 12;
+        by = !along ? 0 : by >= 6 ? by - 12 : by;
+        cv_round(cx - wide / 2 + 1, y + 4, wide - 2, i == now ? 14 : 9, 3, bk_degree[d]);
+        cv_round(cx - wide * 3 / 8, y + 14 + low / 2 - by * (low - 14) / 12, wide * 3 / 4, 9, 3, i == now ? BK_INK : cap_ink[1]);
+    }
+}
+/* the two melodies, a page each; the one that sounds is lit */
+static void tu_page(int p, int x, int y, int w, int h, int lit)
+{
+    const tpat_t *tp = &pats.pat[4][p];
+    int lo = 127, hi = 0;
+    for (int i = 0; i < 16; i++) {
+        const int n = ui_step(tp, i)->note[0];
+        if (n)
+            lo = n < lo ? n : lo, hi = n > hi ? n : hi;
+    }
+    round_box(x, y, w, h, 8, lit ? TU_PINK : BK_EDGE);
+    round_box(x + 3, y + 3, w - 6, h - 6, 6, BK_WELL);
+    for (int j = 0; j <= p; j++)
+        tu_oval(x + 12 + 9 * j, y + 11, 3, 3, 0, lit ? TU_PINK : BK_MID);
+    for (int i = 0; i < 16; i++) {
+        const int n = ui_step(tp, i)->note[0], cx = x + 7 + (w - 14) * i / 16;
+        if (n)
+            cv_round(cx, hi > lo ? y + h - 13 - (h - 32) * (n - lo) / (hi - lo) : y + h / 2 + 2, (w - 14) / 16 + 1, 7, 2,
+                     lit && playing() && (eng_step[4] & 15) == i ? BK_INK : lit ? TU_PINK : BK_MID);
+    }
+}
 /* ---- the middle */
 static void tu_band(int x, int y, int w, int h, int ry, uint16_t c)   /* a drum's shell: w each way, h high, round below */
 {
@@ -300,15 +347,19 @@ static void tu_thread(int k)
 static void tu_grid(void)                            /* three drums, sixteen boxes: fill the ones that blink */
 {
     static const uint16_t want[] = {0x1111, 0x1010, 0x4444};
-    const int now = tu.step == TU_KICK ? 0 : tu.step == TU_SNARE ? 1 : 2, at = playing() ? eng_step[0] & 15 : -1;
+    const int bass = tu.step == TU_BASS;             /* (its line takes the hats' place under the drums) */
+    const int now = tu.step == TU_KICK ? 0 : tu.step == TU_SNARE ? 1 : 2, at = playing() ? eng_step[bass] & 15 : -1;
     for (int r = 0; r < 3; r++) {
         const int y = 27 + 33 * r, mine = r == now;
         round_box(0, y, 240, 29, 6, mine ? BK_EDGE : BK_WELL);   /* a line of its own for each drum */
-        sg_kit(r, 16, y + 14 - (mine && ui.dsound != r && tu_down() ? 1 : 0), 2, r > now ? TU_OFFC : r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70));
+        if (bass && mine)
+            start_icon(1, 3, y + 1, cap_ink[1], 2);
+        else
+            sg_kit(r, 16, y + 14 - (mine && ui.dsound != r && tu_down() ? 1 : 0), 2, r > now ? TU_OFFC : r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70));
         for (int i = 0; i < 16; i++) {
-            const int x = 34 + 12 * i + i / 4 * 4, set = kit_has(ui_step(tpat(0), i), r + 1);
-            const int ask = mine && !set && want[r] >> i & 1u, next = ask && tu.h.kind == TU_KEY && tu.h.id == WHITE_K[i];
-            const uint16_t ink = r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : RGB(255,200,70);
+            const int x = 34 + 12 * i + i / 4 * 4, set = bass && mine ? !step_empty(ui_step(tpat(1), i)) : kit_has(ui_step(tpat(0), i), r + 1);
+            const int ask = mine && !set && (bass ? TU_BASSLINE : want[r]) >> i & 1u, next = ask && tu.h.kind == TU_KEY && tu.h.id == WHITE_K[i];
+            const uint16_t ink = r == 0 ? TU_PINK : r == 1 ? cap_ink[0] : bass ? cap_ink[1] : RGB(255,200,70);
             cv_round(x, y + 9, 11, 11, 2, set ? (i == at ? BK_INK : ink) : i == at || (next && tu_down()) ? BK_INK : ask ? ink : BK_BG);
             if (ask && !(next && tu_down()) && i != at)
                 cv_rect(x + 2, y + 11, 7, 7, BK_BG);
@@ -392,8 +443,8 @@ static void tu_middle(void)
         tu_middle_lesson();
         return;
     }
-    const int down = tu_down(), grid = tu.step == TU_KICK || tu.step == TU_SNARE || tu.step == TU_HAT;
-    if (grid && h->kind == TU_KEY && !h->hold) {
+    const int down = tu_down(), grid = tu.step == TU_KICK || tu.step == TU_SNARE || tu.step == TU_HAT || tu.step == TU_BASS;
+    if (grid && (h->kind == TU_KEY || h->kind == TU_HEAR) && !h->hold) {
         tu_grid();
         return;
     }
@@ -415,6 +466,38 @@ static void tu_middle(void)
         tu_first(h, down);
         return;
     }
+    if (tu.step == TU_FOLLOW && bk.module == 2) {
+        if (h->kind == TU_HEAR) {
+            tu_along(4, 30, 232, 84);
+            return;
+        }
+        tu_along(4, 41, 92, 74);
+        if (h->kind == TU_ENC) {
+            tu_knob(146, 86, h->id, h->n, h->of);
+            text_c(210, 34, &FONT_XS, "SELECT", BK_INK);
+            return;
+        }
+        tu_button(146, 72, h->id, down);
+        tu_poke(146, 96);
+        start_icon(1, 194, 66, BK_INK, 2);           /* what SEL makes of it: along, or no more */
+        if (bh_along())
+            cv_linef(192, 94, 222, 64, BK_RED, 4.0f);
+        else
+            sg_tick(207, 104, 9, TU_GREEN);
+        return;
+    }
+    if (tu.step == TU_PAIR && (h->kind == TU_ENC || h->kind == TU_HEAR)) {
+        const int two = bk_pair(4), at = cur_pat(4);
+        if (h->kind == TU_HEAR) {
+            for (int i = 0; i < 2; i++)
+                tu_page(i, 2 + 120 * i, 32, 116, 82, i == at);
+            return;
+        }
+        for (int i = 0; i < 2; i++)                  /* lit: what the click leads to */
+            tu_page(i, 4, 32 + 43 * i, 92, 40, two || at == 1 ? 1 : i == 1 && down);
+        tu_knob(146, 86, h->id, h->n, h->of);
+        return;
+    }
     if (seq_writing() && tu.count && h->kind == TU_BTN) {   /* enough? so many notes, and REC ends it */
         for (int i = 0; i < tu.count && i < 8; i++)
             tu_shroom(16 + 28 * i, 46, 9, TU_PINK, TU_CREAM);
@@ -423,7 +506,7 @@ static void tu_middle(void)
         tu_poke(130, 104);
         return;
     }
-    tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_BASS : tu.step, 29, TU_MID - 4);
+    tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_TUNE : tu.step, 29, TU_MID - 4);
     if (tu.step == TU_CHORD && bk.module == 2 && !h->hold) {   /* the eight chords by their colours, the one that sounds */
         for (int i = 0, at = bk_slot(); i < 8; i++)
             round_box(8 + 29 * i, i == at ? 26 : 28, 24, i == at ? 17 : 13, 4, bk_degree[clampi((int)bh_at(i), 0, 8)]);

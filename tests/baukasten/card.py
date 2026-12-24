@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as folder:
     play(classic, clean+'''projnew
 bpm 111
 wait 200
-hits 2 1 1 x...x...x...x...
+hits 4 1 1 x...x...x...x...
 projsave 1
 wait 1000
 bpm 112
@@ -52,13 +52,14 @@ storesave shroom.bin''')
     # From the browser: SHROOM's open project is still in the flash.
     over = lambda store: f'sd card.img\nstoreload {store}\nreboot\nwait 1500\nexpect sd_present 1\n'
     play(kit, over('shroom.bin')+'''expect bktempo 1110
-expect nsteps 2 4
+expect nsteps 4 4
 turn K4 1
 press HOME
 tapkey w1
 release HOME
 turn SELECT 1
 tap SEL
+tap HOME
 tap HOME
 expect bkdegree 1
 expect bkband 2
@@ -74,6 +75,7 @@ release HOME
 turn SELECT 1
 tap SEL
 tap HOME
+tap HOME
 tap SAVE
 wait 5000
 expect dirty 0
@@ -83,11 +85,11 @@ wait 1500
 expect bktempo 1300
 expect bkband 2
 expect bkdegree 1
-expect nsteps 2 4''')
+expect nsteps 4 4''')
     assert slot('MYCEL',1)[4:8] == b'MYCL' and shroom() == before
     print('PASS SAVE goes to /FM1/MYCEL alone')
     play(classic, over('mycel.bin')+'''expect tempo 111
-expect nsteps 2 4
+expect nsteps 4 4
 expect hbtrack 0
 bpm 115
 wait 200
@@ -103,7 +105,7 @@ storesave shroom.bin''')
     assert after[0] != before[0] and mine[4:8] == b'MYCL'
     print('PASS back to SHROOM from the browser: its own projects, MYCEL\'s not written over them')
     for store in ('shroom.bin', None):
-        play(kit, (over(store) if store else clean)+'expect bktempo 1300\nexpect bkband 2\nexpect nsteps 2 4\nprojload 2\nwait 500\nexpect bktempo 1120\nprojload 1\nwait 500\nexpect bktempo 1300')
+        play(kit, (over(store) if store else clean)+'expect bktempo 1300\nexpect bkband 2\nexpect nsteps 4 4\nprojload 2\nwait 500\nexpect bktempo 1120\nprojload 1\nwait 500\nexpect bktempo 1300')
         now = slot('MYCEL',1)             # (opening a project counts it as the last one: bytes 40 on, and the CRC)
         assert now[4:40]+now[44:] == mine[4:40]+mine[44:] and shroom() == after
     play(classic, clean+'expect tempo 115')
@@ -114,7 +116,7 @@ wait 800
 expect sd_present 0
 expect bkdegree 1
 expect bkband 2
-expect nsteps 2 4''')
+expect nsteps 4 4''')
     print('PASS no card, internal project still loads')
     factory = (root/'tests/card/factory.xy').read_text().split('wavstop')[0]+'wavstop\n'
     play(kit, factory.replace('build/gen/card.img','card.img').replace('cardcheck','cardin').replace('spin ALGO 2',

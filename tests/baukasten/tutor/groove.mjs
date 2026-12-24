@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 const [file, first = '1', count = '20', which = 'groove'] = process.argv.slice(2)
 const mod = await WebAssembly.compile(fs.readFileSync(file))
-const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 20, fx: 26, arp: 32 })[which]   // (six steps, the last one is over at once)
+const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 22, fx: 28, arp: 34 })[which]   // (six steps, the last one is over at once)
 const fail = (t) => { console.log('FAIL', t); process.exit(1) }
 let seed = 1
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) / 0x800000 }
@@ -42,6 +42,12 @@ function wild(d, home) {
   d.run(20 + rnd() * 200)
 }
 let out = 0
+function mine(d) {                                   // still in this chapter
+  const h = d.hint()
+  if (h.on !== 1 || h.step < STEP || h.step > STEP + 5) return false
+  d.last = h.step
+  return true
+}
 for (let s = +first; s < +first + +count; s++) {
   seed = s * 7919
   let d = await chapter()
@@ -49,12 +55,13 @@ for (let s = +first; s < +first + +count; s++) {
   let n = 0
   for (; d.hint().on === 1; n++) {
     if (n > 600) fail(`seed ${s}: stuck, ${JSON.stringify(d.hint())}`)
-    if (rnd() < (s % 3 ? .3 : .5)) for (let i = rnd() * 12; i > 0; i--) wild(d, left)
+    if (rnd() < (s % 3 ? .3 : .5)) for (let i = rnd() * 12; i > 0 && mine(d); i--) wild(d, left)
+    if (!mine(d)) break                            // (it was over, and the wild presses opened another module's)
     d.set(0, 0); d.run(40)
-    if (d.hint().on === 1) { if (!left && d.hint().step >= STEP + 6) fail('past the end'); d.last = d.hint().step; follow(d) }
+    if (d.hint().on === 1) follow(d)
   }
   if (!left && d.last < STEP + 4) fail(`seed ${s}: over in step ${d.last}`)
-  if (d.hint().on) fail(`seed ${s}: a finale`)
+  if (d.hint().on === 2) fail(`seed ${s}: a finale`)
   if (left) out++
   if (d.x.web_store_writes() !== writes) fail(`seed ${s}: something was saved`)
   for (let i = 0; i < 5; i++) d.tap(HOME)

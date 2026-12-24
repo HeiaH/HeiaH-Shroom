@@ -1,0 +1,72 @@
+# Two patterns by turns: the grid's K1 goes 1, 2, both, 3 ... The pair starts with its first; it waits while one of the
+# two is worked on, and it is saved with the song.
+wait 350
+hits 5 1 1 x...............
+hits 5 2 1 ....x...x.......
+bpm 120
+press HOME
+tapkey b4
+release HOME
+tap SEQ
+expect bkmode 0
+expect bkpat 1
+turn K1 1
+expect bkpat 2
+expect bkpair 0
+turn K1 1
+expect bkpair 1
+shot pair.png
+tap PLAY
+wait 1000
+expect bkpat 1
+wait 2000
+expect bkpat 2
+wait 2000
+expect bkpat 1
+wait 2000
+expect bkpat 2
+# the keys write its steps: it stays
+tap SEQ
+expect bkmode 1
+wait 2000
+expect bkpat 2
+wait 2000
+expect bkpat 2
+tapkey w1
+expect nsteps 5 3
+tap SEQ
+wait 2000
+expect bkpat 1
+# one of them alone
+turn K1 -1
+wait 2100
+expect bkpair 0
+expect bkpat 2
+wait 2000
+expect bkpat 2
+turn K1 1
+expect bkpair 1
+tap PLAY
+wait 300
+projsave 1
+wait 300
+turn K1 -2
+expect bkpair 0
+expect bkpat 1
+projload 1
+wait 300
+expect bkpair 1
+tap PLAY
+wait 1000
+expect bkpat 1
+wait 2000
+expect bkpat 2
+tap PLAY
+# below the first: no pattern, and back
+turn K1 -3
+expect bkpair 0
+turn K1 -1
+turn K1 1
+expect bkpat 1
+expect nsteps 5 1
+expect keysheld 0

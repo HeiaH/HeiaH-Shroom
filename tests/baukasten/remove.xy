@@ -6,6 +6,7 @@ release HOME
 turn SELECT 1
 tap SEL
 tap HOME
+tap HOME
 tap SAVE
 expect dirty 0
 reboot
