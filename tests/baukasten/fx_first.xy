@@ -1,0 +1,81 @@
+# FX opened for the first time: its own short chapter. One knob after the other, heard at once, then SEL.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+tap FX
+expect bkmodule 9
+expect tuchapter 2
+expect tustep 24
+expect tuhint 1
+expect tuid 10
+wait 300
+shot 01-play.png
+turn K2 3
+turn PRESET 1
+tap SEL
+tap REC
+expect rec 0
+expect fxpending 0
+tap PLAY
+wait 200
+expect tuhint 4
+expect tuid 3
+wait 300
+shot 02-which.png
+turn K1 1
+expect fxkind 1
+wait 500
+turn K1 1
+wait 500
+shot 03-which.png
+turn K1 1
+expect fxkind 3
+expect tustep 25
+expect fxmix 20
+wait 1700
+expect tuid 4
+shot 04-much.png
+turn K2 2
+wait 100
+expect fxmix 68
+shot 05-much.png
+turn K2 2
+expect fxmix 116
+wait 1700
+expect tustep 26
+expect tuid 5
+expect fxa 45
+turn K3 1
+wait 100
+shot 06-this.png
+turn K3 1
+expect fxa 84
+wait 1700
+expect tustep 27
+expect tuid 6
+expect fxb 10
+turn K4 4
+expect fxb 106
+wait 1700
+expect tustep 28
+expect tuid 1
+expect fxkept 0
+wait 200
+shot 07-keep.png
+tap SEL
+wait 200
+expect fxkept 16
+expect fxpending 0
+wait 1700
+expect tutor 0
+expect bkmodule 9
+wait 300
+shot 08-after.png
+# on an empty track it plays a few notes by itself, stopped or not; HOME is always the way out
+tap HOME
+tap PLAY
+tap FX
+expect tutor 0
+wait 1000
+expect keysheld 0

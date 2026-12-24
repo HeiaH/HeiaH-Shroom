@@ -127,6 +127,30 @@ static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x
         }
     }
 }
+/* ---- FX's: the effects there are, what the chosen one does, the knob */
+static void tu_middle_fx(void)
+{
+    const tu_hint_t *h = &tu.h;
+    const int down = tu_down(), kind = fx_kind(fx.v);
+    fx_row(kind, 37);
+    if (h->kind == TU_BTN && h->id == B_PLAY) {
+        fx_glyph(FX_ECHO, 50, 86, 4, TU_PINK);
+        tu_button(146, 72, h->id, down);
+        tu_poke(146, 96);
+        return;
+    }
+    if (h->kind == TU_ENC && h->id == EN_K1)
+        fx_glyph(kind, 50, 88, 4, kind ? TU_PINK : TU_OFFC);
+    else
+        fx_wave(4, 53, 94, 72, cap_ink[h->kind == TU_ENC ? h->id - EN_K1 : 0]);
+    if (h->kind == TU_ENC) {
+        tu_knob(146, 89, h->id, h->n, h->of);
+        return;
+    }
+    tu_button(146, 72, h->id, down);
+    tu_poke(146, 96);
+    sg_tick(212, 84, 14, TU_GREEN);
+}
 static void tu_middle_groove(void)
 {
     const tu_hint_t *h = &tu.h;
@@ -307,6 +331,10 @@ static int tu_is_first(const tu_hint_t *h)
 static void tu_middle(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_chapter() == 2) {
+        tu_middle_fx();
+        return;
+    }
     if (tu_chapter()) {
         tu_middle_groove();
         return;
@@ -455,7 +483,7 @@ static void tu_map(void)
 }
 static void tu_garden(void)                          /* what is learnt, along the thread they grow from */
 {
-    const int from = tu_chapter() ? TU_RHYTHM : 0;
+    const int from = tu_chapter() ? tu.step - tu_place() : 0;
     const int n = from ? TU_END - TU_RHYTHM : tu.slot >= NPROJ && tu.step >= TU_N ? TU_SAVE : TU_N;
     cv_rect(4, 22, 232, 1, TU_PINK_DIM);
     for (int i = 0; i < n; i++) {
@@ -549,7 +577,9 @@ static void tu_draw(void)
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
         sig = hash_u(sig, tu_now);
-    if (tu_chapter())
+    if (tu_chapter() == 2)
+        sig = hash_u(sig, fx_sig());
+    else if (tu_chapter())
         sig = hash_u(sig, (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)
         return;

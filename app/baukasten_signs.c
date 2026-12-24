@@ -168,7 +168,7 @@ static void tu_hare(int x, int y)
 #define BK_GREEN TU_GREEN
 #define BK_DIM RGB(46,56,68)
 enum { SG_TEMPO, SG_LENGTH, SG_SWING, SG_LEVEL, SG_PATTERN, SG_DIVIDE, SG_FILTER, SG_TAIL, SG_WAVE, SG_SPACE, SG_ECHO,
-       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_NONE };
+       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_FX, SG_NONE };
 /* the seven chords of the key, one colour each (their boxes, their keys); the eighth is the first, higher */
 static const uint16_t bk_degree[9]={RGB(46,56,68),RGB(255,92,92),RGB(255,160,60),RGB(255,224,80),RGB(120,220,110),
                                     RGB(80,200,220),RGB(130,140,255),RGB(220,120,230),RGB(255,150,150)};
