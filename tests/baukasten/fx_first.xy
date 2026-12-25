@@ -6,7 +6,7 @@ hits 1 1 2 ....x.......x...
 tap FX
 expect bkmodule 9
 expect tuchapter 1
-expect tustep 31
+expect tustep 33
 expect tuhint 1
 expect tuid 10
 wait 300
@@ -37,7 +37,7 @@ shot 03-which.png
 turn K1 1
 expect fxkind 2
 wait 1700
-expect tustep 32
+expect tustep 34
 expect fxmix 20
 wait 1700
 expect tuid 4
@@ -59,7 +59,7 @@ wait 2200
 # (both ends heard: back to what the effect begins with, enough of it to hear the next knob)
 expect fxmix 76
 wait 1700
-expect tustep 33
+expect tustep 35
 expect tuid 5
 expect fxa 45
 turn K3 1
@@ -73,7 +73,7 @@ expect fxa 45
 wait 2200
 expect fxa 84
 wait 1700
-expect tustep 34
+expect tustep 36
 expect tuid 6
 expect fxb 10
 turn K4 48
@@ -83,7 +83,7 @@ turn K4 -48
 expect fxb 0
 wait 3900
 expect fxb 70
-expect tustep 35
+expect tustep 37
 expect tuid 1
 expect fxkept 0
 wait 200

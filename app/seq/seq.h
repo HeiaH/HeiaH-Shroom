@@ -272,6 +272,10 @@ typedef struct {
     };
 } rh_plan_t;
 
+#if SHROOM_BAUKASTEN
+enum { SG_STAY, SG_QUIET, SG_FULL, SG_LEAD };   /* sg_jump: the quiet part from here, the whole loop, the quiet part's last bar next */
+enum { LV_KINDS = 5, BK_MFILT = 23 };           /* (fx.h MS_MFILT) */
+#endif
 typedef struct {
     const rh_plan_t *volatile rh_next, *volatile rh_play;
     volatile uint8_t rh_copy;         /* printed tracks still waiting for the next bar */
@@ -415,6 +419,17 @@ typedef struct {
     struct { uint8_t trk, note, left; } rec_later[8];
     volatile uint8_t phase;           /* MYCEL (the UI): a bit a track whose length changed: bar 1 with the first chord */
     volatile uint8_t pair;            /* MYCEL (the UI): a bit a track whose pattern takes turns with its neighbour, 1 2 1 2 */
+#if SHROOM_BAUKASTEN
+    /* MYCEL's song and Live (bk_song.c). The UI sets: what is silent in the quiet part, the bars of it (0: no song) and of
+     * the whole loop, what leads back (bits: a roll, a riser), hold: the whole loop stays, jump: SG_* now */
+    volatile uint8_t sg_mute, sg_kit, sg_soft, sg_full, sg_lead, sg_hold, sg_jump;
+    volatile uint8_t sg_part, sg_left;   /* 1 in the quiet part; its bars to come */
+    /* Live: the tension 0..100, its kind, beats of silence before the drop; arm: it lands with that many bar lines */
+    volatile uint8_t lv_tense, lv_kind, lv_rest, lv_arm;
+    volatile uint8_t lv_drops;        /* landed so far */
+    uint8_t lv_tail, lv_filter;
+    uint32_t bk_fx;                   /* throws of theirs (bits as punch_keys) */
+#endif
 } seq_t;
 
 /* MYCEL: the bass goes with the chords. A line of its own keeps its rhythm and moves along, as every track that follows

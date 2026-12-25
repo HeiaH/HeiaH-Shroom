@@ -54,6 +54,15 @@ static void tu_picture(int step, int x, int y)
         cv_rect(x - 26, y + 22, 53, 3, BK_MID);
         break;
     }
+    case TU_SONG:                                    /* low, high, low, high */
+        for (int i = 0; i < 4; i++) {
+            const int h = i & 1 ? 44 : 16, on = i == (int)(tu_ph / 4u);
+            cv_round(x - 27 + 14 * i, y + 26 - h, 12, h, 2, on ? BK_LIGHT : TU_PINK);
+        }
+        break;
+    case TU_LIVE:                                    /* down onto the one */
+        sg_drop(x, y + (tu_ph < 8u ? -12 + (int)tu_ph * 2 : 4), 4, tu_ph < 8u ? BK_MID : TU_PINK);
+        break;
     case TU_ARP:                                     /* one key, and its notes run */
         ar_glyph(1 + (int)(tu_now / 800u % (AR_N - 1)), x, y, 3, cap_ink[tu_now / 800u & 3u]);
         break;
@@ -232,9 +241,58 @@ static void tu_middle_arp(void)                      /* ARP's, the same */
         ar_wave(4, 53, 94, 72, cap_ink[step < TU_ARKEEP ? step - TU_SHAPED : 0]);
     tu_beside();
 }
+static void tu_middle_song(void)
+{
+    const tu_hint_t *h = &tu.h;
+    const int step = tu_lesson() - tu_rest(), k = step - TU_QUIET;
+    so_row(37);
+    if (!so.v[0] || (h->kind == TU_BTN && h->id == B_PLAY)) {
+        so_glyph(so.v[0], 50, 88, 4, TU_OFFC);
+        tu_beside();
+        return;
+    }
+    if (h->kind == TU_HEAR && !h->of && !tu_rest()) {    /* and now all of it: from one into the other */
+        so_strip(22, 50, 212, 72, 1);
+        return;
+    }
+    if (k > 0 && k < 4) {
+        so_sign(k, 50, 61, cap_ink[k]);
+        so_strip(4, 76, 94, 48, 0);
+    } else
+        so_strip(4, 53, 94, 72, 0);
+    tu_beside();
+}
+static void tu_middle_live(void)
+{
+    const tu_hint_t *h = &tu.h;
+    const int k = tu_lesson() - tu_rest() - TU_TENSE;
+    lv_row(37);
+    if (h->kind == TU_HEAR && !h->of && !tu_rest()) {    /* on its way */
+        lv_big(50, 74);
+        return;
+    }
+    if (k > 1 && k < 4) {
+        lv_sign(k, 50, 61, cap_ink[k]);
+        lv_slope(4, 76, 94, 48);
+    } else
+        lv_slope(4, 53, 94, 72);
+    if (h->kind == TU_BTN && h->id == B_SEL && !tu_rest()) {   /* let it fall */
+        tu_button(146, 72, h->id, tu_down());
+        tu_poke(146, 96);
+        sg_drop(208, 84, 3, TU_GREEN);
+    } else
+        tu_beside();
+}
 static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_lesson() >= TU_QUIET) {
+        if (tu_lesson() >= TU_TENSE)
+            tu_middle_live();
+        else
+            tu_middle_song();
+        return;
+    }
     if (tu_lesson() >= TU_SOFT) {
         tu_middle_mo();
         return;
@@ -485,6 +543,10 @@ static void tu_hold(const tu_hint_t *h)
             sg_role(SG_HARMONY, 116, 94, 15, BK_LIGHT, LS_BED);
         else if (tu.step == TU_GROOVE)
             bg_icon(116, 94, BK_LIGHT);
+        else if (tu.step == TU_SONG)
+            sg_song(116, 94, BK_LIGHT);
+        else if (tu.step == TU_LIVE)
+            sg_drop(116, 94, 1, BK_LIGHT);
         tu_keys(181, h->id, 50, 1, tu_down());
         return;
     }
@@ -729,12 +791,12 @@ static void tu_map(void)
 static void tu_garden(void)                          /* what is learnt, along the thread they grow from */
 {
     const int from = tu_chapter() ? tu_mods[tu_line(tu.step)].first : 0;
-    const int n = from ? TU_END - TU_RHYTHM : tu.slot >= NPROJ && tu.step >= TU_N ? TU_SAVE : TU_N;
+    const int n = from ? TU_END - TU_RHYTHM : TU_N;
     cv_rect(0, 4, 240, 20, LS_PANEL);                /* a tape as well: a hole for each thing to learn, and what grows from it */
     cv_rect(0, 23, 240, 1, LS_RAIL);
     for (int i = 0; i < n; i++) {
         const int x = 120 + (2 * i + 1 - n) * 236 / (2 * n), now = i + from == tu.step && !tu_party();
-        if (i + from < tu.step)
+        if (i + from < tu.step && (from || i != TU_SAVE || tu.slot < NPROJ))   /* (no room to save: no mushroom for it) */
             tu_shroom(x, 22, 6, TU_PINK, TU_CREAM);
         else
             cv_round(x - (now && tu_down() ? 4 : 2), now && tu_down() ? 9 : 12, now && tu_down() ? 9 : 5, now && tu_down() ? 10 : 6, 1, now ? BK_INK : LS_LIP);
@@ -831,7 +893,7 @@ static void tu_draw(void)
         sig = hash_u(sig, (uint32_t)bk_slot());
     if (tu_lesson() >= TU_WHICH || (tu.step >= TU_ENV && tu.step <= TU_ARP))
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
-                     hash_u(fx_sig(), ar_sig() + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));
+                     hash_u(fx_sig(), so_sig() + lv_sig() + (bk.module == 4 ? so_live() : bk.module == 5 ? lv_live() : 0u) + ar_sig() + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));
     else if (tu_lesson())
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest(), (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)

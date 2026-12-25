@@ -6,7 +6,7 @@ tap ARP
 expect bkmodule 8
 expect trk 5
 expect tuchapter 1
-expect tustep 37
+expect tustep 39
 expect tuhint 4
 expect tuid 3
 wait 300
@@ -25,7 +25,7 @@ wait 2000
 turn K1 1
 expect arkind 2
 wait 3700
-expect tustep 38
+expect tustep 40
 expect tuid 4
 expect arspeed 0
 shot 02-fast.png
@@ -36,7 +36,7 @@ turn K2 -5
 expect arspeed 0
 wait 3700
 expect arspeed 3
-expect tustep 39
+expect tustep 41
 expect tuid 5
 turn K3 1
 wait 100
@@ -47,7 +47,7 @@ wait 2200
 turn K3 -3
 expect arrange 1
 wait 3700
-expect tustep 40
+expect tustep 42
 expect tuid 6
 expect argate 12
 turn K4 45
@@ -57,7 +57,7 @@ turn K4 -45
 expect argate 8
 wait 3700
 expect argate 64
-expect tustep 41
+expect tustep 43
 expect tuid 1
 expect arkept 0
 wait 100

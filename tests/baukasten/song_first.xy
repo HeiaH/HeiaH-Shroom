@@ -1,0 +1,70 @@
+# Song opened for the first time: its own short chapter, all four knobs, then SEL and once over.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+notes 2 1 1 2 100 36
+notes 5 1 1 2 100 72
+press HOME
+tapkey w3
+release HOME
+expect tuchapter 1
+expect tustep 57
+expect tuid 10
+wait 200
+shot 01-play.png
+tap PLAY
+turn K1 1
+expect sgkind 1
+wait 2200
+turn K1 1
+expect sgkind 2
+wait 3900
+expect tustep 58
+expect tuid 4
+expect sgsoft 1
+turn K2 3
+wait 200
+expect sgsoft 8
+shot 02-long.png
+wait 2100
+turn K2 -3
+wait 200
+expect sgsoft 1
+wait 3700
+expect sgsoft 4
+expect tustep 59
+expect tuid 5
+expect sgfull 1
+wait 100
+shot 03-whole.png
+turn K3 3
+expect sgfull 8
+wait 2300
+turn K3 -3
+wait 3900
+expect tustep 60
+expect tuid 6
+expect sglead 0
+turn K4 3
+expect sglead 3
+wait 3000
+shot 04-lead.png
+wait 3300
+turn K4 -3
+wait 7900
+expect tustep 61
+expect sglead 1
+expect tuid 1
+tap SEL
+expect sgkept 2
+wait 200
+expect tuhint 5
+wait 6700
+expect tutor 0
+expect bkmodule 4
+tap HOME
+expect bkmodule 0
+tap PLAY
+wait 3000
+expect keysheld 0

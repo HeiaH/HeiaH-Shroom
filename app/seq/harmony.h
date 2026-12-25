@@ -72,6 +72,9 @@ typedef struct {
     volatile uint32_t ref; /* silent Builder / Live reference, never serialized */
     uint32_t sounding, remaining, prior;
     uint8_t track, left;
+#if SHROOM_BAUKASTEN
+    uint8_t again;             /* its track was silent and is heard again: the chord that runs, now */
+#endif
     /* Volatile performance layer. Degrees 1..8, cue 9 returns to the score.
      * Snapshot the actual chord too: a scene can change key during a hold. */
     volatile uint8_t live, cue, held_chord, cue_chord;

@@ -1,0 +1,156 @@
+# Song: a quiet part and the whole loop by turns. Trying changes nothing in the project; SEL keeps, HOME lets go, HOME + REC back.
+wait 350
+tap SEL
+bpm 160
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+notes 5 1 1 2 100 72
+notes 5 1 5 2 100 76
+notes 5 1 9 4 100 79
+press HOME
+wait 300
+shot 01-home.png
+tapkey w1
+release HOME
+turn K2 1
+tap SEL
+wait 100
+tap HOME
+wait 100
+press HOME
+tapkey w3
+release HOME
+expect bkmodule 4
+expect tuchapter 1
+tap HOME
+expect bkmodule 0
+press HOME
+tapkey w3
+release HOME
+expect bkmodule 4
+expect tutor 0
+expect sgkind 0
+wait 100
+shot 02-off.png
+expect playing 0
+turn K1 1
+expect sgkind 1
+expect sgpending 1
+wait 100
+shot 03-nokick.png
+expect dirty 1
+tap PLAY
+wait 100
+expect sgpart 1
+expect kitpreview 1
+expect songpreview 0
+expect sgsoft 4
+expect sgfull 8
+# the drums gone: there at once, in the middle of a bar
+wait 300
+turn K1 1
+expect sgkind 2
+wait 120
+expect songpreview 1
+wait 200
+shot 04-nodrums.png
+turn K1 1
+expect sgkind 3
+wait 200
+expect songpreview 211
+expect chordtone 1
+turn K1 1
+expect sgkind 4
+wait 200
+shot 05-tune.png
+expect songpreview 47
+expect chordtone 0
+turn K1 1
+expect sgkind 5
+wait 200
+expect songpreview 254
+turn K1 -3
+expect sgkind 2
+# K3: the whole loop, now; the chords that were silent come in at once
+wait 100
+turn K3 -9
+expect sgfull 1
+wait 100
+expect sgpart 0
+expect songpreview 0
+expect chordtone 1
+turn K2 -9
+expect sgsoft 1
+wait 100
+expect sgpart 1
+wait 100
+shot 06-short.png
+turn K3 1
+turn K2 1
+turn K4 9
+expect sglead 3
+wait 2900
+turn K4 -9
+expect sglead 0
+turn K4 1
+expect sglead 1
+wait 1600
+tap SEL
+expect sgpending 0
+expect sgkept 2
+wait 1600
+shot 07-lead.png
+tap HOME
+expect bkmodule 0
+wait 200
+shot 08-overview.png
+# working on what the quiet part leaves out: the whole loop stays
+tap SEQ
+press HOME
+tapkey b0
+release HOME
+wait 2000
+expect sgpart 0
+wait 2000
+expect sgpart 0
+tap HOME
+wait 100
+press HOME
+wait 100
+tap REC
+release HOME
+wait 100
+expect sgkept 0
+press HOME
+wait 100
+tap PLAY
+release HOME
+wait 100
+expect sgkept 2
+tap PLAY
+wait 200
+expect songpreview 0
+# HOME lets go what is only tried
+press HOME
+tapkey w3
+release HOME
+turn K1 2
+expect sgpending 1
+tap HOME
+expect sgpending 0
+expect sgkind 2
+tap HOME
+expect bkmodule 0
+# saved and opened again
+projsave 2
+wait 500
+projnew
+wait 200
+expect sgkept 0
+projload 2
+wait 600
+expect sgkept 2
+expect sgsoft 2
+expect sgfull 2
+wait 1500
+expect keysheld 0

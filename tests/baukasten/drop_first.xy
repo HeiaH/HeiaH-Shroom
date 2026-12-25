@@ -1,0 +1,62 @@
+# Live opened for the first time: tight, how, when, how silent, and the drop.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+notes 5 1 1 2 100 72
+press HOME
+tapkey w4
+release HOME
+expect tustep 63
+expect tuid 10
+tap PLAY
+wait 100
+expect tuid 3
+turn K1 60
+expect lvtense 100
+wait 3900
+expect tustep 64
+expect tuid 4
+wait 100
+shot 01-how.png
+turn K2 1
+wait 2200
+turn K2 1
+wait 2200
+turn K2 1
+wait 2200
+turn K2 1
+wait 3900
+expect lvkind 4
+expect tustep 65
+expect tuid 5
+expect lvahead 1
+wait 100
+shot 02-when.png
+turn K3 2
+expect lvahead 4
+wait 3900
+expect tustep 66
+expect tuid 6
+expect lvrest 0
+turn K4 2
+wait 100
+shot 03-rest.png
+wait 3900
+expect tustep 67
+expect tuid 1
+tap SEL
+expect lvarm 4
+wait 200
+expect tuhint 5
+shot 04-falling.png
+wait 8000
+expect lvdrops 1
+wait 3000
+expect tutor 0
+expect bkmodule 5
+wait 100
+shot 05-after.png
+tap HOME
+expect bkmodule 0
+wait 3000
+expect keysheld 0

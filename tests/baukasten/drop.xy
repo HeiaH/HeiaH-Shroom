@@ -1,0 +1,148 @@
+# Live: K1 pulls tighter, SEL lets it fall onto the next one, HOME lets it go. Nothing of it is in the project.
+wait 350
+tap SEL
+bpm 120
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+notes 2 1 1 2 100 36
+notes 5 1 1 2 100 72
+notes 5 1 5 2 100 76
+notes 5 1 9 4 100 79
+press HOME
+tapkey w4
+release HOME
+expect bkmodule 5
+expect tuchapter 1
+tap HOME
+expect bkmodule 0
+press HOME
+tapkey w4
+release HOME
+expect tutor 0
+expect bkmodule 5
+wait 100
+shot 01-still.png
+# nothing plays: PLAY first
+turn K1 10
+expect lvtense 0
+wait 100
+shot 02-play.png
+tap PLAY
+wait 100
+turn K1 10
+expect lvtense 20
+wait 100
+shot 03-some.png
+turn K1 40
+expect lvtense 100
+expect rise 1
+expect mlive.mfilt 112
+wait 60
+expect sgfills 1
+expect kitpreview 1
+wait 100
+shot 04-full.png
+expect lvarm 0
+# SEL: on its way; it lands on the bar line, all of it back at once
+tap SEL
+expect lvarm 1
+expect beat 2
+wait 100
+shot 05-falling.png
+turn K1 -2
+expect lvtense 100
+wait 900
+# the last beat before it is silent
+expect beat 4
+expect songpreview 255
+wait 400
+expect lvdrops 1
+expect lvtense 0
+expect lvarm 0
+expect songpreview 0
+expect kitpreview 0
+expect mlive.mfilt -1
+expect rise 2
+shot 06-landed.png
+wait 2100
+expect rise 0
+# the kinds
+turn K1 60
+turn K2 1
+expect lvkind 1
+wait 100
+expect mlive.mfilt 14
+shot 07-dive.png
+turn K2 1
+wait 150
+expect sgfills 1
+shot 08-roll.png
+turn K2 1
+wait 150
+expect sgfills 1
+turn K2 1
+wait 150
+expect songpreview 3
+shot 09-empty.png
+# HOME: gone, without a drop
+tap HOME
+expect bkmodule 5
+expect lvtense 0
+wait 150
+expect songpreview 0
+expect mlive.mfilt -1
+expect lvdrops 1
+# in two bars, without silence; leaving calls it off
+turn K3 1
+expect lvahead 2
+turn K4 -1
+expect lvrest 0
+turn K1 40
+tap SEL
+expect lvarm 2
+wait 200
+shot 10-two.png
+wait 2000
+expect lvarm 1
+expect songpreview 3
+wait 2000
+expect lvdrops 2
+turn K1 40
+tap SEL
+tap HOME
+expect lvarm 0
+tap HOME
+expect bkmodule 0
+# STOP ends it as well
+press HOME
+tapkey w4
+release HOME
+turn K1 40
+wait 100
+tap PLAY
+wait 100
+expect lvtense 0
+expect rise 0
+expect mlive.mfilt -1
+# with a song: Live has the whole loop, the drop begins it
+tap HOME
+press HOME
+tapkey w3
+release HOME
+tap HOME
+press HOME
+tapkey w3
+release HOME
+turn K1 2
+tap SEL
+tap HOME
+tap PLAY
+wait 200
+expect sgpart 1
+press HOME
+tapkey w4
+release HOME
+wait 200
+expect sgpart 0
+wait 3000
+expect keysheld 0

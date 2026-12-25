@@ -403,6 +403,10 @@ static int fx_on(const seq_t *s, int t, int px)
     b = 1u << bit;
     if (s->punch_seq & b)
         return 1;
+#if SHROOM_BAUKASTEN
+    if (s->bk_fx & b)
+        return 1;
+#endif
     if (!(s->punch_keys & b))
         return 0;
     return s->punch_tgt[bit] == 0xFF || s->punch_tgt[bit] == t;
@@ -4139,7 +4143,12 @@ static void loop_release(seq_t *s, int t)
 /* the punch state: the engine's masks, and the loops and fills starting or ending on each track */
 static void punch_update(seq_t *s, const seq_sink_t *o)
 {
-    uint32_t u = s->punch_keys | s->punch_seq, d = u & 0xFFFu, m = u >> 16 & 0xFFFu;
+#if SHROOM_BAUKASTEN
+    const uint32_t u = s->punch_keys | s->punch_seq | s->bk_fx;
+#else
+    const uint32_t u = s->punch_keys | s->punch_seq;
+#endif
+    const uint32_t d = u & 0xFFFu, m = u >> 16 & 0xFFFu;
     int t;
     if (d != s->punch_sent_d || m != s->punch_sent_m) {
         s->punch_sent_d = d;
@@ -4147,7 +4156,7 @@ static void punch_update(seq_t *s, const seq_sink_t *o)
         if (o->punch)
             o->punch(o->ctx, d, m);
     }
-    if (!s->punch_keys && !s->punch_seq) {   /* no throw at all (fx_on is 0 for every one): what the loop would do */
+    if (!u) {   /* no throw at all (fx_on is 0 for every one): what the loop would do */
         for (t = 0; t < NTRK; t++) {
             if (s->t[t].loop_on) {
                 s->t[t].loop_on = 0;
@@ -4191,6 +4200,9 @@ static void punch_update(seq_t *s, const seq_sink_t *o)
     }
 }
 
+#if SHROOM_BAUKASTEN
+#include "bk_song.c"
+#endif
 static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
 {
     int t;
@@ -4344,6 +4356,10 @@ static void do_stop(seq_t *s, const seq_sink_t *o)
     for (t = 0; t < 8; t++)
         s->rec_note[t] = 0;
     s->punch_seq = 0;
+#if SHROOM_BAUKASTEN
+    bk_song_stop(s);
+    bk_live_filter(s, o);
+#endif
     punch_update(s, o);
     s->mod_own = s->mod_held = s->mod_n = 0;   /* (the MOD lanes let go with the locks: the knobs' values back) */
     s->mod_pat = 0xFF;
@@ -4551,6 +4567,9 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
         s->to_change = (uint16_t)(tc > 0xFFFFu ? 0xFFFFu : tc);
     }
     riser_plan(s);
+#if SHROOM_BAUKASTEN
+    bk_song_tick(s, line, o);
+#endif
     mod_tick(s, line, o);
     s->bar_fresh = 0;
     s->bar16 = s->in_bar;
@@ -4791,6 +4810,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
     hm_poll(s,k,o);
 #if SHROOM_BAUKASTEN
+    bk_live_filter(s, o);
     if (s->playing && seq_bk_bass(s,1)) {
         /* End long pattern gates already in flight, never the player's keys. */
         if (s->t[1].off_mask) cancel_offs(s,1,o);

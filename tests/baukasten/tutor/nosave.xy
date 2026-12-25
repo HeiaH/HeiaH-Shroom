@@ -272,6 +272,17 @@ tapkey b0
 expect mute 0
 wait 1700
 expect tustep 23
+press HOME
+wait 100
+tapkey w3
+release HOME
+turn K1 1
+wait 4100
+turn K1 1
+wait 5200
+tap SEL
+wait 7000
+expect tustep 24
 expect openslot 0
 tap PLAY
 wait 200

@@ -21,11 +21,14 @@ static uint8_t tu_pending;                          /* this power-on starts the 
 #include "baukasten_fx.c"
 #include "baukasten_arp.c"
 #include "baukasten_env.c"
+#include "baukasten_song.c"
+#include "baukasten_live.c"
 #include "baukasten_tape.c"
 /* something is being tried out: SEL keeps it, HOME lets it go */
 static int bk_pending(void)
 {
-    return bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() : bg_pending();
+    return bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
+           bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
 }
 /* ENV, LFO, ARP and FX (6..9): a button of their own, a place on every track that has notes, a sound */
 static const uint8_t bk_buttons[4]={B_ENV,B_LFO,B_ARP,B_FX};
@@ -150,6 +153,8 @@ static void bk_exit(void)
 {
     if(bk.module==2) bh_close();
     if(bk.module==1) bg_close();
+    if(bk.module==4) so_close();
+    if(bk.module==5) lv_close();
     bk_close();
     bk.module=bk.loan=bk.menu=bk.pinned=0;
     ta.on=0;
@@ -202,7 +207,7 @@ static void bk_enter(int n)
         else bk_leave();
         return;
     }
-    if(n>2&&n<6){say_no("SLEEPS",0);return;}      /* (not built yet: its key stays dark) */
+    if(n==3){say_no("SLEEPS",0);return;}      /* (not built yet: its key stays dark) */
     bk_exit();
     if(n<3 && bk.hidden>>(n-1)&1u){                /* (FX has a button of its own: always there) */
         bk.pending=n;bk.menu=BK_ADD;bk.row=0;
@@ -210,6 +215,8 @@ static void bk_enter(int n)
     }
     if(n==2 && !bh_open())return;
     if(n==1 && !bg_open())return;
+    if(n==4 && !so_open())return;
+    if(n==5 && !lv_open())return;
     if(n>5 && !bk_can(n))return;
     bk.module=n;
     if(n==6||n==7)mo_begin();
@@ -235,6 +242,8 @@ static void bk_back(void)
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
         if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}
         if(bk.module>5 && bk_pending()){bk_close();return;}
+        if(bk.module==4 && so_pending()){so_close();return;}
+        if(bk.module==5 && lv_pending()){lv_close();return;}
         bk_leave();return;
     }
     if(bk.page==BK_OVERVIEW)bk.pinned^=1;
@@ -248,6 +257,7 @@ static void bk_init(void)
     memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
     bg_quiet();memset(&bg,0,sizeof bg);
     memset(&fx,0,sizeof fx);memset(&ar,0,sizeof ar);memset(&mo,0,sizeof mo);memset(&au,0,sizeof au);memset(&ta,0,sizeof ta);
+    memset(&so,0,sizeof so);memset(&lv,0,sizeof lv);seq.lv_rest=1;so_begin();
     bk.hidden=0x3c;
     bk.focus=4;
     if(sel_trk()>=NTRK)proj.trk_sel=0;
@@ -264,6 +274,7 @@ static void bk_load(void)
     if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
     bk_exit();
     do_load_proj();
+    so_begin();
     memset(bk.last,0,sizeof bk.last);
     if(sel_trk()>=NTRK)proj.trk_sel=0;
     bk_page(BK_OVERVIEW);
@@ -334,8 +345,8 @@ static void bk_select(void)
     if(bk.page==BK_START){
         if(bk.focus<4)bk_track(bk_entry[bk.focus],0);
         else bk_page(BK_OVERVIEW);
-    }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else bg_take();}
-    else if(bk.module>5)return;                    /* (all of it is there already) */
+    }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else if(bk.module==4)so_take();else if(bk.module==5)lv_drop();else bg_take();}
+    else if(bk.module>3)return;                    /* (all of it is there already) */
     else if(bk.module)bk.menu=BK_DETAILS;
     else if(bk.page==BK_PROJECT)bk.menu=BK_SLOT;
     else bk.menu=BK_MENU;
@@ -373,9 +384,12 @@ static void bk_history(int redo)
     if(!undo.valid || !!undo.redo!=redo){say("EMPTY",0);return;}
     if(bk.module==2)bh_close();
     if(bk.module==1)bg_close();
+    if(bk.module==4)so_close();
+    if(bk.module==5)lv_close();
     bk_close();
     bk_drop_step();
     do_undo(redo);
+    so_begin();
     if((bk.module==2&&!bh_open())||(bk.module==1&&!bg_open())||(bk.module>5&&!bk_open()))bk_exit();
     if(bk.module==1)bg_heard_open();
 }
@@ -590,6 +604,7 @@ static int bk_span(int k)
     if(bk.module==9)return fx_span(k);
     if(bk.module==8)return ar_span(k);
     if(bk.module>5)return mo_span(k);
+    if(bk.module==5)return lv_span(k);
     if(bk.module==1)return k==2?BG_SWING/2:1;
     if(bk.module||bk.page==BK_START||bk.page==BK_PROJECT)return 1;
     if(bk.page==BK_GRID&&ui.held)return k==3?1:k==1?60:127;
@@ -650,6 +665,8 @@ static void bk_turn(int k,int delta,int reset)
         if(bk.module==9)fx_change(k,delta,reset);
         if(bk.module==8)ar_change(k,delta,reset);
         if(bk.module==6||bk.module==7)mo_change(k,delta,reset);
+        if(bk.module==4)so_change(k,delta,reset);
+        if(bk.module==5)lv_change(k,delta,reset);
         return;
     }
     if(bk.page==BK_START){
@@ -709,7 +726,7 @@ static void bk_encoder(int i,int e)
     if(ta_on()&&(i==EN_SELECT||i==EN_ALGO))return;
     if(i==EN_SELECT){
         if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
-        else if(bk.module>5)return;
+        else if(bk.module>3)return;
         else if(bk.module){if(!(bk.module==2 ? bh.draft : bg_pending()))bk.menu=BK_DETAILS;}
         else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
         else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
@@ -765,6 +782,8 @@ static void bk_input(void)
     au_tick();
     ta_tick();
     bk_turns_send();
+    lv_tick();
+    so_tick();
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
     tu_show();
@@ -775,5 +794,7 @@ static void bk_input(void)
 #include "baukasten_fx_view.c"
 #include "baukasten_arp_view.c"
 #include "baukasten_env_view.c"
+#include "baukasten_song_view.c"
+#include "baukasten_live_view.c"
 #include "baukasten_view.c"
 #include "baukasten_tutor_view.c"

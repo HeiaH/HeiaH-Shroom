@@ -467,10 +467,17 @@ static void hm_tick(seq_t *s, const seq_sink_t *o)
             h->live=0;
             if (h->active==HM_IDLE) { hm_end(s,o); return; }
         } else h->held_chord=h->cue_chord;
-    } else if (h->live ? h->word!=0 : event<0) {
+    }
+#if SHROOM_BAUKASTEN
+    else if (h->again && h->word) { }
+#endif
+    else if (h->live ? h->word!=0 : event<0) {
         /* After STOP the held degree survives but its audio word is empty. */
         return;
     }
+#if SHROOM_BAUKASTEN
+    h->again=0;
+#endif
     hm_sound(s,h->live ? h->held_chord : h->score,o);
 }
 static void hm_poll(seq_t *s, uint32_t samples, const seq_sink_t *o)
