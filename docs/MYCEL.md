@@ -443,6 +443,34 @@ Lichter leuchten, wenn der Akkord wechselt“.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
 
+## Nach 0.7.1: Melodien über alle Takte aufnehmen
+
+Noch ohne eigene Version. HeiaH am 25.12.2026: Beim Aufnehmen soll man Quantisierung ein- und ausschalten können, auch Raster
+und Stärke, und man soll merken, dass der Clip der Melodie so lang sein muss wie die ganze Akkordfolge.
+
+- **Aufnahme-Bild** (`app/baukasten_tape_view.c`): Bei REC zeigt der Bildschirm alle Takte nebeneinander, jeder mit Farbe und
+  Namen seines Akkords, dazu Takt „3/4“, Schläge, Abspielstrich und Noten. Läuft der Streifen ein zweites Mal über Noten,
+  erscheinen rechts oben Lagen. Takte, in denen die Akkorde weitergehen, das Band aber nicht, sind leer, mit K3 darin.
+- **Regler dabei:** K1 Raster (Free, 1/4, 1/8, 1/8T, 1/16, 1/16T), K2 wie weit die Note zum Raster gezogen wird (0 bis 100 %),
+  K3 Takte, K4 Pegel. HOME und Regler stellt zurück, bei K3 auf die Länge der Akkorde. HOME oder SEQ schließt das Bild,
+  die Aufnahme läuft weiter. K3 kürzt nicht, wo Noten stehen.
+- **Länge von selbst:** Ist die Spur leer und kürzer als die Akkordfolge, macht REC sie so lang. HOME und REC nimmt auch die
+  Länge zurück.
+- **Angebot in Harmony:** Nach SEL fragt ein Bild „ein Takt immer wieder“ (HOME) oder „so lang wie die Akkorde“ (SEL). SEL
+  verlängert die Spuren 2 bis 8 und wiederholt, was schon da ist, es klingt also wie vorher. HOME gilt auch für REC, bis K3
+  die Länge der Akkorde wieder erreicht. Gefragt wird nur, wenn sich die Zahl der Takte ändert.
+- **Gleicher Takt, gleicher Akkord** (`bk_phase` in `app/seq/seq.c`): Akkorde, die beim Spielen gewählt werden, beginnen auf
+  irgendeinem Takt. Spuren mit mehreren Takten beginnen jetzt mit ihnen, auch nach STOP und PLAY.
+- **Bass über alle Akkorde aufgenommen:** Er bleibt, wie er gespielt wurde (`TP_BRAIN` 0). Ein einzelner Takt geht weiter mit.
+- **1/16T** braucht sechs Plätze je Schlag. Die Spur bekommt dafür halb so lange Schritte (höchstens 8 Takte). Hat sie
+  Regler-Bewegungen auf Schritten, bleibt sie, und die Triolen liegen über den Versatz nur ungefähr.
+- **Tutorial:** Im Melodie-Schritt steht oben ein Streifen mit einem Feld je Akkord. Hört das Kind nach einem Takt auf, spielen
+  die übrigen Takte dasselbe (`ta_fill`), keiner bleibt stumm. Bei zwei Mustern im Wechsel hört es länger zu.
+- Gespeichert in `proj.swing` (Byte ohne Aufgabe seit den Grooves): 0 bedeutet 1/16 und 100 %, wie bisher.
+- Tests: `tests/baukasten/tape*.xy`. Gemessen gegen 35f735a: rund 7,7 KB Flash, rund 100 B RAM mehr.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test), Firmware-Bau. Auf dem FM-1 noch nicht.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Schon im Branch: der Bass (T2, neue Projekte und Tutorial) spielt eine Oktave höher, eine zweite Säge eine Oktave darüber,
