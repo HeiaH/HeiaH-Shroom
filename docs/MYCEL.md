@@ -439,6 +439,9 @@ Lichter leuchten, wenn der Akkord wechselt“.
   bleibt es, wie es war, sonst klänge die Aufnahme anders.
 - Neues Feld im Projekt: keins. `band.voice` bekommt Werte ab `HV_COUNT`; ältere MYCEL lesen sie als Mitte.
 - Tests: `tests/baukasten/voicing.sh` (alle Tonarten, Farben, Lagen), `tests/baukasten/melody.xy`.
+- Gemessen gegen 2df1e7b: m-card 2168 B, Standard 2200 B Flash mehr, kein RAM.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
