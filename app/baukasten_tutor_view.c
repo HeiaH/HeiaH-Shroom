@@ -116,7 +116,7 @@ static void tu_picture(int step, int x, int y)
 }
 
 static int tu_turns(const tu_hint_t *h) { return h->kind == TU_ENC || (h->kind == TU_HEAR && h->of); }   /* a knob, turned or heard */
-static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_MID); }
+static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_LIGHT); }
 /* ---- Groove's chapter */
 static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x 74: what a knob adds or moves is seen in it */
 {

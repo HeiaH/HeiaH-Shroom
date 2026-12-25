@@ -415,10 +415,12 @@ HeiaH (25.12.): Viele verstehen im Tutorial nicht, dass HOME unten bleiben muss 
 - **Zu früh losgelassen** (`tu.slip`): Der Finger ist ab, der Streifen bleibt rot stehen, daneben ein Kreuz, dann von vorn.
   Wer nur die zweite Taste drückt, sieht HOME wackeln.
 
-Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gesehen.
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 seit 25.12., 12:48, der erste
+Bildschirm ist in Ordnung.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
+- Schon im Branch: das kleine PRESS im Tutorial ist creme statt graublau, am FM-1 war es kaum zu lesen.
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
 - Rückgängig mit mehr als einem Schritt.
