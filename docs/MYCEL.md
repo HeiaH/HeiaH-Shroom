@@ -652,7 +652,7 @@ Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 12 Zufallsfolgen), 
 - mehr als zwei Teile, eigene Reihenfolge, Anfang und Schluss
 - weitere Würfe in Live, gespeicherte Live-Einstellungen
 
-## Nach 0.10.0: Song aus Teilen
+## 0.11.0: Song aus Teilen
 
 HeiaH am 25.12.2026: aus dem fertigen Loop (Patterns und Akkordfolge) soll eine Seite Vorschläge für Build, Drop, Climax,
 Interlude, Intro machen, die man auswählt und aneinanderkettet. Sie ersetzt den Wechsel aus ruhig und voll von 0.10.0.

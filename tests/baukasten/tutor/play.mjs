@@ -52,7 +52,8 @@ const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (see
 function finish(d, mess, note) {
   let presses = 0, last = 0, stuck = 0
   while (d.hint().on === 1) {
-    if (rnd() < mess) for (let n = rnd() * 12; n > 0; n--) wild(d)
+    if (rnd() < mess) for (let n = rnd() * 12; n > 0 && d.hint().on === 1; n--) wild(d)   // (the drop falls by itself: the finale may come right then)
+    if (d.hint().on === 2) break
     d.set(0, 0); d.run(40)
     if (d.hint().on !== 1) break
     follow(d)
