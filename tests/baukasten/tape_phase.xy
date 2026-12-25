@@ -1,0 +1,28 @@
+# Chords chosen while it plays begin on whatever bar it is: tracks as long as they are begin with them.
+wait 350
+bpm 120
+notes 5 1 1 0 100 60
+notes 6 1 1 0 100 60
+turn K4 1
+tap EDIT
+tap PLAY
+wait 2300
+press HOME
+tapkey w1
+release HOME
+turn K2 1
+tap SEL
+expect tapeask 1
+tap SEL
+wait 9000
+expect tapesame 1
+wait 2000
+expect tapesame 1
+wait 6100
+expect tapesame 1
+tap PLAY
+tap PLAY
+wait 2300
+expect tapesame 1
+wait 4000
+expect tapesame 1

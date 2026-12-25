@@ -1,0 +1,27 @@
+# A key drawn to a place still to come sounds once, now, and not again when that place comes; the round after it does.
+wait 350
+bpm 120
+turn K3 1
+tap REC
+turn K1 -3
+wait 700
+key w2 down
+wait 60
+key w2 up
+# 1780 ms: the last quarter is over by more than half, so it is the next round's first
+wait 1480
+expect arnotes 1
+wait 240
+key w5 down
+wait 60
+key w5 up
+expect arnotes 2
+wait 300
+# the first note came round, the new one not a second time
+expect arnotes 3
+expect nsteps 5 1
+wait 2000
+expect arnotes 5
+expect tapeturn 2
+expect keysheld 0
+expect tkmiss 0

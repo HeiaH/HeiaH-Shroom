@@ -66,27 +66,31 @@ static int ta_degree(hm_block_t b,int bar)                 /* the chord a bar be
     for(uint32_t d=b.degrees;d;d>>=4)if(d&15u)seen|=(d&15u)<<4*n++;
     return n?(int)(seen>>4*(bar*(int)seq_bar_six(&pats)/ta_six(b)%n)&15u):0;
 }
+/* A step as another one is, with what the knobs do on it; from < 0: empty (left over from a longer time) */
+static void ta_step(int t,int pt,int i,int from)
+{
+    tpat_t *tp=&pats.pat[t][pt];
+    step_t st;
+    memset(&st,0,sizeof st);
+    if(from>=0)st=*ui_step(tp,from);
+    if(!step_empty(&st)||(pat_has(tp,i)&&!step_empty(ui_step(tp,i))))*pat_stw(&pats,tp,i)=st;
+    for(int k=0;k<NLANE;k++){
+        lane_t *l=&pats.lane[k];
+        if(lane_on(l,i)&&l->trk==t&&l->pat==pt&&!lane_is_pool(l->param))l->val[LV(i)]=LOCK_NONE;
+    }
+    for(int k=0;k<NLANE&&from>=0;k++){
+        const lane_t *l=&pats.lane[k];
+        if(!lane_on(l,from)||l->trk!=t||l->pat!=pt||lane_is_pool(l->param)||l->val[LV(from)]==LOCK_NONE)continue;
+        const int to=lane_alloc(pats.lane,t,pt,l->param,i);
+        if(to>=0)pats.lane[to].val[LV(i)]=l->val[LV(from)];
+    }
+}
 /* A pattern becomes longer: the rest empty, or what there is again and again, so that it sounds as before */
 static void ta_put(int t,int pt,int bars,int again)
 {
     tpat_t *tp=&pats.pat[t][pt];
     const int was=tp_len(tp),n=bars*ta_per(tp);
-    for(int i=was;i<n&&n<=NSTEP;i++){
-        step_t st;
-        memset(&st,0,sizeof st);
-        if(again)st=*ui_step(tp,i%was);
-        if(!step_empty(&st)||(pat_has(tp,i)&&!step_empty(ui_step(tp,i))))*pat_stw(&pats,tp,i)=st;
-        for(int k=0;k<NLANE;k++){                          /* (left over from a longer time) */
-            lane_t *l=&pats.lane[k];
-            if(lane_on(l,i)&&l->trk==t&&l->pat==pt&&!lane_is_pool(l->param))l->val[LV(i)]=LOCK_NONE;
-        }
-        for(int k=0;k<NLANE&&again;k++){                   /* (what its knobs do on that step) */
-            const lane_t *l=&pats.lane[k];
-            if(!lane_on(l,i%was)||l->trk!=t||l->pat!=pt||lane_is_pool(l->param)||l->val[LV(i%was)]==LOCK_NONE)continue;
-            const int to=lane_alloc(pats.lane,t,pt,l->param,i);
-            if(to>=0)pats.lane[to].val[LV(i)]=l->val[LV(i%was)];
-        }
-    }
+    for(int i=was;i<n&&n<=NSTEP;i++)ta_step(t,pt,i,again?i%was:-1);
     const uint32_t f=plat_lock();
     if(n>0&&n<=NSTEP)tp_len_set(tp,n);
     if(playing())seq.phase|=(uint8_t)(1u<<t);
@@ -131,17 +135,25 @@ static void ta_begin(int t)                                /* (the take's undo h
     ta.turn=ta.at=0;
     if(!(proj.swing&TA_SHORT)&&ta_shorter(t,cur_pat(t),bars)&&!ta_filled(tpat(t)))ta_put(t,cur_pat(t),bars,0);
 }
-/* the tutorial's take: a child plays three notes and stops. What there is fills the rest, no bar stays silent */
+/* the tutorial's take: a child plays three notes, in whichever bar, and stops. The others play them too, none stays silent */
 static void ta_fill(int t)
 {
-    tpat_t *tp=tpat(t);
-    const int bars=ta_long(t,cur_pat(t)),per=ta_per(tp),used=bars?(ta_filled(tp)+per-1)/per:0;
-    int n=1;
-    if(!used)return;
-    while(n<used||bars%n)n++;
-    if(n>=bars)return;
-    tp_len_set(tp,n*per);                                  /* (put back at once: nothing sounds in between) */
-    ta_put(t,cur_pat(t),bars,1);
+    const int pt=cur_pat(t),bars=ta_long(t,pt),per=ta_per(tpat(t));
+    uint32_t full=0;
+    for(int i=0;i<bars*per&&bars<=32;i++)if(!step_empty(ui_step(tpat(t),i)))full|=1u<<i/per;
+    for(int n=1;full&&n<bars;n++){                         /* every n bars again: if no two that were played fall on one */
+        int8_t from[32];
+        int ok=bars%n==0;
+        memset(from,-1,sizeof from);
+        for(int i=0;i<bars;i++)if(full>>i&1u){ok&=from[i%n]<0;from[i%n]=(int8_t)i;}
+        if(!ok)continue;
+        for(int i=0;i<bars*per;i++){
+            const int b=from[i/per%n];
+            if(b>=0&&b!=i/per)ta_step(t,pt,i,b*per+i%per);
+        }
+        mark_dirty();
+        return;
+    }
 }
 /* Triplets of sixteenths: six to a beat don't fit on its four steps, on eight they do. The same notes on steps half as long */
 static void ta_fine(int t)

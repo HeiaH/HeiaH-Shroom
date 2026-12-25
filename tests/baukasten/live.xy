@@ -7,6 +7,8 @@ tapkey w1
 release HOME
 turn SELECT 1
 tap SEL
+expect tapeask 1
+tap HOME
 tap HOME
 wait 2150
 expect bkvoices 1

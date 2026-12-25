@@ -604,7 +604,9 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(taperound,ta_round(ta_chords()))
     BK_EXPECT(tapeturn,ta.turn)
     BK_EXPECT(tapeask,ta_asked())
-    BK_EXPECT(tapechord,(int)(seq.hm.pos))
+    BK_EXPECT(tapechord,seq.hm.pos)
+    BK_EXPECT(tapesame,(unsigned)eng_step[sel_trk()]/16u==seq.hm.pos)
+    BK_EXPECT(bkloan,bk.loan)
     BK_EXPECT(tapebar,eng_step[sel_trk()]/(ta_per(tpat(sel_trk())) ? ta_per(tpat(sel_trk())) : 16))
 #undef BK_EXPECT
 #endif

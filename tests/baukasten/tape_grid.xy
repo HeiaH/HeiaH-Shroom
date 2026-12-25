@@ -1,0 +1,242 @@
+# REC's grid (K1) and how far it draws (K2): the same second key, 620 ms after the first at 120, lands on six places.
+wait 350
+bpm 120
+turn K3 1
+expect trk 5
+# 1/16 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 0
+turn K2 0
+wait 700
+expect tapegrid 4
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 6 0
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# 1/4 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 -3
+turn K2 0
+wait 700
+expect tapegrid 1
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 5 0
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# 1/8 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 1
+turn K2 0
+wait 700
+expect tapegrid 2
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 5 0
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# 1/8T 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 1
+turn K2 0
+wait 700
+expect tapegrid 3
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 6 8
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# Free 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 -3
+turn K2 0
+wait 700
+expect tapegrid 0
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 6 -2
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# 1/4 50 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 1
+turn K2 -5
+wait 700
+expect tapegrid 1
+expect tapepull 50
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 5 11
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# 1/16 0 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 3
+turn K2 -5
+wait 700
+expect tapegrid 4
+expect tapepull 0
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 16
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 6 -2
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+# back to the start by HOME and the knob: sixteenths, all the way
+tap REC
+turn K1 -2
+press HOME
+turn K1 1
+turn K2 1
+release HOME
+expect tapegrid 4
+expect tapepull 100
+tap REC
+wait 100
+# triplets of sixteenths: the steps become half as long, and after an undo they are whole again
+# 1/16T 100 %
+tap REC
+expect tapeon 1
+expect bkwait 1
+turn K1 1
+turn K2 0
+wait 700
+expect tapegrid 5
+expect tapepull 100
+key w2 down
+wait 100
+key w2 up
+wait 520
+key w4 down
+wait 100
+key w4 up
+wait 700
+tap REC
+expect tapeon 0
+expect tapesteps 32
+expect nsteps 5 2
+expect snudge 5 1 0
+expect snudge 5 10 8
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect nsteps 5 0
+expect tapesteps 16

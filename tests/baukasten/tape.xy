@@ -1,0 +1,100 @@
+# Chords that go round in four bars, and tracks as long as they are.
+wait 350
+bpm 120
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 60
+turn K4 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+turn K2 1
+tap SEL
+expect taperound 4
+expect tapeask 1
+shot 1-ask.png
+tap SEL
+expect tapeask 0
+wait 100
+shot 2-said.png
+# the third track is empty, the fifth plays its bar four times
+expect tapebars 4
+tap HOME
+press HOME
+tapkey b4
+release HOME
+expect trk 5
+expect tapebars 4
+expect nsteps 5 8
+# one undo takes the chords and the lengths back, a redo brings both
+press HOME
+tap REC
+release HOME
+expect tapebars 1
+expect bkdegree 0
+press HOME
+tap PLAY
+release HOME
+expect tapebars 4
+expect nsteps 5 8
+# the same chords again, another key: not asked twice
+press HOME
+tapkey w1
+release HOME
+turn K1 2
+tap SEL
+expect ask 0
+tap HOME
+# REC on it: the picture, all four bars, nothing starts before the first key
+press HOME
+tapkey b5
+release HOME
+expect trk 6
+expect tapebars 4
+tap REC
+expect tapeon 1
+expect bkwait 1
+wait 300
+shot 3-wait.png
+key w2 down
+wait 130
+key w2 up
+expect tapebar 0
+wait 3900
+expect tapebar 2
+expect tapechord 2
+key w4 down
+wait 200
+key w4 up
+shot 4-third.png
+wait 4000
+expect tapebar 0
+expect tapeturn 1
+expect tapechord 0
+expect nsteps 6 2
+# shorter: not where notes are; longer: so many times the chords
+turn K3 -1
+expect tapebars 4
+turn K3 1
+expect tapebars 8
+shot 5-eight.png
+turn K3 -1
+expect tapebars 4
+# HOME closes the picture, REC goes on; so does SEQ, and it lends no keys: the first press leads to the page
+tap HOME
+expect tapeon 0
+expect rec 1
+tap REC
+tap REC
+expect tapeon 1
+tap SEQ
+expect bkpage 2
+expect bkloan 0
+expect tapeon 0
+expect rec 1
+tap REC
+tap PLAY
+wait 800
+expect keysheld 0
+expect wireon 0
+expect tkmiss 0

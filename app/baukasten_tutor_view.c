@@ -385,19 +385,19 @@ static void tu_notes(int n)                  /* any white key: a mushroom for ev
     static const uint8_t any[] = {3, 0, 4, 1};       /* here, there: whichever you like, so all of them light */
     const int hop = any[(tu_ph / 4u) % 4u];
     const int bars = ta_long(sel_trk(), cur_pat(sel_trk()));
-    const int low = bars > 1 ? 6 : 0;
+    const int low = bars > 1 ? 4 : 0;
     if (low) {                                       /* so many bars for the melody, one a chord, and where in them we are */
         const hm_block_t b = ta_chords();
         const int w = 146 / bars, per = tp_len(tpat(sel_trk())) / bars, at = playing() && !seq.rec_wait ? eng_step[sel_trk()] : -1;
         for (int i = 0; i < bars; i++) {
             const int x = 60 + w * i, now = at >= 0 && at / per == i;
-            cv_rect(x, now ? 25 : 28, w - 2, now ? 12 : 6, bk_degree[ta_degree(b, i)]);
+            cv_rect(x, now ? 25 : 27, w - 2, now ? 10 : 6, bk_degree[ta_degree(b, i)]);
             if (now)
-                cv_rect(x + (w - 5) * (at % per) / per, 25, 3, 12, BK_INK);
+                cv_rect(x + (w - 5) * (at % per) / per, 25, 3, 10, BK_INK);
         }
     }
     for (int i = 0; i < 4 && playing(); i++)         /* the bar, for the click: ONE, two, three, four */
-        sg_beat(76 + 36 * i, 41 + low, i, (seq.bar16 / 4 & 3) == i, i ? 5 : low ? 7 : 8);
+        sg_beat(76 + 36 * i, 41 + low, i, (seq.bar16 / 4 & 3) == i, i ? 5 : low ? 6 : 8);
     round_box(58, 71, 178, 47, 12, TU_TRAY);
     for (int i = 0; i < 6; i++)
         round_box(65 + 28 * i, 75, 24, 39, 11, tu_down() ? BK_LIGHT : TU_PINK);

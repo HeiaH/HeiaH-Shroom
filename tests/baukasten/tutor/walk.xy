@@ -308,7 +308,9 @@ tap REC
 expect rec 0
 wait 1700
 expect tustep 12
-expect nsteps 5 3
+# four chords, four bars: the last one came in the third, so nothing is said twice
+expect tapesteps 64
+expect nsteps 5 4
 shot 23i-bin.png
 press HOME
 wait 1000
@@ -330,7 +332,8 @@ tap REC
 expect rec 0
 wait 1700
 expect tustep 13
-expect nsteps 5 2
+# two notes in the first bar: the other three play them too
+expect nsteps 5 8
 # a second one on the next page, then both by turns
 expect tuid 9
 shot 23l-grid.png
@@ -352,7 +355,7 @@ tapkey w6
 wait 200
 shot 23o-notes2.png
 tap REC
-expect nsteps 5 2
+expect nsteps 5 8
 wait 200
 expect tuid 3
 shot 23p-both.png
@@ -363,7 +366,7 @@ wait 200
 shot 23q-turns.png
 wait 2200
 shot 23r-turns2.png
-wait 5700
+wait 9700
 expect tustep 14
 expect bkpair 1
 shot 24-edit.png
