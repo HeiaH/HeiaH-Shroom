@@ -8,11 +8,12 @@ static struct {
     hm_block_t edit;
     uint8_t scene, degree, held, slot, bass, phrase, draft, root;
     uint8_t keys, run;                              /* which keys fit (BK_KEYS); the scale's next note heard, + 1 */
+    uint8_t voice;                                  /* where the chords lie (harmony.h HP_LOW): OCT- OCT+, SEL's second box */
     uint32_t heard, until;
 } bh;
 static int bh_pending(void)
 {
-    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass || (proj.rsv[3]&BK_KEYS)!=bh.keys ||
+    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass || proj.band.voice!=bh.voice || (proj.rsv[3]&BK_KEYS)!=bh.keys ||
            memcmp(&proj.local[bh.scene],&bh.edit,sizeof bh.edit);
 }
 static unsigned bh_at(int i) {return bh.edit.degrees>>(4*i)&15;}
@@ -57,7 +58,7 @@ static void bh_hear(void)
     int d=bh.held ? bh.degree : bh_at(slot);
     if(!d)return;
     uint8_t c=bh_chord(d);
-    uint32_t notes=hm_voicing(c,0,proj.band.voice);
+    uint32_t notes=hm_placed(c,bh.edit,bh.voice);
     /* Do not stack an identical monitor chord over the running Band. */
     int same=!bh.held && playing() && seq.hm.sounding && seq.hm.track==2 && seq.hm.chord==c;
     bh.heard=same ? 0 : d==8 ? hm_upper(notes) : notes;
@@ -78,6 +79,7 @@ static void bh_publish(int trial)
     h->try_steps=0;
     h->out=trial ? 3 : proj.hm_out;
     h->band.bass=trial ? bh.bass : proj.band.bass;
+    h->band.voice=trial ? bh.voice : proj.band.voice;
     if(playing() && cur_scene()==bh.scene){
         if(!trial && !proj.local[bh.scene].degrees && proj.band.link[bh.scene]==HL_KEEP && h->from_scene)
             h->request=HM_OFF;
@@ -90,7 +92,7 @@ static void bh_close(void)
 {
     bh_off();
     if(seq.hm.try_scene)bh_publish(0);
-    else seq.hm.band.bass=proj.band.bass;
+    else{seq.hm.band.bass=proj.band.bass;seq.hm.band.voice=proj.band.voice;}
     bh.held=bh.draft=0;
 }
 static int bh_open(void)
@@ -100,6 +102,7 @@ static int bh_open(void)
     bh.scene=cur_scene();
     bh.edit=scene_harmony(bh.scene);
     bh.keys=proj.rsv[3]&BK_KEYS;
+    bh.voice=proj.band.voice;
     if(!bh.edit.degrees)bh.edit.degrees=bh_phrases[0];
     while(bh.slot<7 && !bh_at(bh.slot))bh.slot++;
     while(bh.phrase<5 && bh.edit.degrees!=bh_phrases[bh.phrase])bh.phrase++;
@@ -135,9 +138,29 @@ static void bh_change(int k,int delta,int reset)
     if(k==3)bh_run(0);
     else bh_hear();
 }
+/* The next inversion lower, higher: heard at once (seq/harmony.c hm_follow), no chord waits for its bar */
+static void bh_place(int d)
+{
+    const int at=clampi(hm_place(bh.voice)+d,-HP_LOW,HP_N-1-HP_LOW);
+    if(at==hm_place(bh.voice))return;
+    bh.voice=hm_voice(at,hm_wide(bh.voice));
+    bh.draft=1;
+    seq.hm.band.voice=bh.voice;
+    bh_hear();
+}
+static void bh_accept(void);
+static int ta_asked(void);
+static void bh_spread(void)                                 /* (SEL's second box: close together, wide apart) */
+{
+    if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+    bh.voice=hm_voice(hm_place(bh.voice),!hm_wide(bh.voice));
+    bh.draft=1;
+    seq.hm.band.voice=bh.voice;
+    bh_accept();
+    if(!ui.ask||ta_asked())bh_hear();
+}
 /* T2 goes with the chords, or stays where it is: a line of its own moves along, an empty one plays their lowest notes */
 static int bh_along(void) {return seq_bk_line(&seq) ? proj.trk[1].par[TP_BRAIN]!=0 : bh.bass==2;}
-static int ta_asked(void);
 static void bh_bass(void)                                   /* (SEL's first box) */
 {
     if(seq_bk_line(&seq)){
@@ -177,7 +200,7 @@ static void bh_snapshot(void)
 {
     undo_run(U_BK,0,bh.scene,0,0);
     undo.u.a.local[0]=proj.local[bh.scene];
-    bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;bh_old_keys=proj.rsv[3];
+    bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;bh_old_keys=proj.rsv[3];bh_old_voice=proj.band.voice;
     memset(ta_grown,0,sizeof ta_grown);
 }
 static int ta_round(hm_block_t b);
@@ -187,7 +210,7 @@ static void bh_take(void)
     if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
     const int before=ta_round(proj.local[bh.scene]);
     bh_snapshot();
-    proj.hm_out=3;proj.band.bass=bh.bass;
+    proj.hm_out=3;proj.band.bass=bh.bass;proj.band.voice=bh.voice;
     proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|bh.keys);
     build_write(bh.scene,bh.edit);
     bh_publish(0);

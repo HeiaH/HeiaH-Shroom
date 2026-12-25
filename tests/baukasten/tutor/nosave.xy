@@ -146,7 +146,7 @@ tapkey w5
 wait 200
 tap REC
 turn K1 1
-wait 6800
+wait 10800
 expect tustep 14
 wait 700
 tap EDIT

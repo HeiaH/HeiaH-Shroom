@@ -418,6 +418,31 @@ HeiaH (25.12.): Viele verstehen im Tutorial nicht, dass HOME unten bleiben muss 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 seit 25.12., 12:48, der erste
 Bildschirm ist in Ordnung.
 
+## Nach 0.7.1: Akkorde und Melodie ohne Sprünge
+
+Noch ohne eigene Version, der Faden „MYCEL ohne Lesen bedienbar machen“ setzt sie. HeiaH am 25.12.2026: Akkorde hüpfen beim
+Wechsel als ganzer Block, die Umkehrung soll einstellbar sein, und die Melodietasten sollen liegen bleiben, während „andere
+Lichter leuchten, wenn der Akkord wechselt“.
+
+- **Akkorde:** Jeder Ton der Tonart hat einen festen Platz, alle Akkorde benutzen dieselben Plätze (`hm_placed` in
+  `app/seq/harmony.c`). Gemeinsame Töne bleiben also liegen, die übrigen gehen höchstens vier Halbtöne weit. Vorher suchte
+  jeder Akkord die nächste Lage nur nach oben: Pop blieb ruhig, Soul und Turn stiegen Akkord für Akkord und fielen dann zurück.
+- **OCT− und OCT+ in Harmony** drehen alle Akkorde um eine Umkehrung tiefer oder höher (zwei unter der Mitte, drei darüber).
+  Man hört es sofort, auch mitten im Akkord. Wie immer: SEL behält, HOME verwirft, HOME und REC nimmt zurück.
+- **Eng oder weit** ist das zweite Feld im SEL-Menü von Harmony. Die beiden alten Felder dahinter rücken eins weiter.
+- **Das Bild** zeigt je Akkord seine Töne, je höher, desto weiter oben. Bleibt ein Ton im nächsten Akkord, geht ein heller
+  Strich hinüber. Die Mitte bleibt die alte: vorhandene Songs klingen ohne Zutun ruhiger, ihre Töne sind dieselben.
+- **Melodie:** Die Spuren 3 bis 8 laufen den Akkorden nicht mehr nach (`TP_BRAIN` 0 in neuen Songs, nur der Bass geht mit).
+  Laufen Akkorde, spielt jede weiße Taste der Tonart immer ihren eigenen Ton. Hell leuchten die Töne des Akkords, schwach
+  die übrigen der fünf, die zu ihm passen; dunkle Tasten der Tonart klingen trotzdem, auch im Tutorial.
+- **Alte Songs:** Wo auf einer Melodiespur noch nichts steht, gilt das neue Verhalten ab dem Öffnen. Wo schon Noten stehen,
+  bleibt es, wie es war, sonst klänge die Aufnahme anders.
+- Neues Feld im Projekt: keins. `band.voice` bekommt Werte ab `HV_COUNT`; ältere MYCEL lesen sie als Mitte.
+- Tests: `tests/baukasten/voicing.sh` (alle Tonarten, Farben, Lagen), `tests/baukasten/melody.xy`.
+- Gemessen gegen 2df1e7b: m-card 2168 B, Standard 2200 B Flash mehr, kein RAM.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Schon im Branch: der Bass (T2, neue Projekte und Tutorial) spielt eine Oktave höher, eine zweite Säge eine Oktave darüber,

@@ -13,7 +13,7 @@ enum { TA_FREE, TA_4, TA_8, TA_8T, TA_16, TA_16T, TA_GRIDS };
 static const uint8_t ta_grids[TA_GRIDS]={0,192,96,64,48,32};       /* in 1/48 of a sixteenth (seq.rec_grid) */
 static const char *const ta_names[TA_GRIDS]={"Free","1/4","1/8","1/8T","1/16","1/16T"};
 static struct {
-    uint8_t on, turn, at;                                  /* the picture is shown; so many times round; the step seen last */
+    uint8_t on, turn, at, stay;                                  /* the picture is shown; so many times round; the step seen last; the bass no longer goes along */
 } ta;
 static int tu_teaching(void);
 
@@ -134,6 +134,11 @@ static void ta_begin(int t)                                /* (the take's undo h
     const int bars=ta_round(ta_chords());
     ta.turn=ta.at=0;
     if(!(proj.swing&TA_SHORT)&&ta_shorter(t,cur_pat(t),bars)&&!ta_filled(tpat(t)))ta_put(t,cur_pat(t),bars,0);
+    /* a bass played over all the chords is right as it is: they don't move it once more. A bar of it they do */
+    if(t==1&&bars>1&&ta_long(t,cur_pat(t))>=bars&&!ta_filled(tpat(t))&&proj.trk[1].par[TP_BRAIN]){
+        set_tp(1,TP_BRAIN,0);
+        ta.stay=1;
+    }
 }
 /* the tutorial's take: a child plays three notes, in whichever bar, and stops. The others play them too, none stays silent */
 static void ta_fill(int t)
@@ -220,7 +225,11 @@ static void ta_tick(void)
 {
     seq.rec_grid=ta_grids[ta_grid()];
     seq.rec_pull=(uint8_t)ta_pull();
-    if(!seq_writing()){ta.on=0;return;}
+    if(!seq_writing()){
+        if(ta.stay&&!seq_bk_line(&seq))set_tp(1,TP_BRAIN,1);   /* (nothing came: as before) */
+        ta.on=ta.stay=0;
+        return;
+    }
     if(seq.rec_wait||!playing())return;
     const int t=sel_trk(),at=eng_step[t];
     if(at<ta.at&&!pat_none(t)&&ta_filled(tpat(t))&&ta.turn<9)ta.turn++;   /* round again: from here on it comes on top */

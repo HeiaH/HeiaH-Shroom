@@ -27,6 +27,11 @@ extern const char hm_style[];
 extern const char hm_suffix[];
 uint8_t hm_chord(hm_block_t block, unsigned index);
 uint32_t hm_voicing(uint8_t chord, uint32_t prev, int voice);
+#if SHROOM_BAUKASTEN
+uint32_t hm_placed(uint8_t chord, hm_block_t key, int voice);   /* the chord in its key's places */
+unsigned hm_tones(uint8_t chord);                               /* its pitch classes, a bit each */
+unsigned hm_fives(uint8_t chord);                               /* they, and the five notes that go with it */
+#endif
 static inline int hm_valid(hm_block_t b)
 {
     for (uint32_t d=b.degrees;d;d>>=4) if ((d&15)>8) return 0;
@@ -34,6 +39,20 @@ static inline int hm_valid(hm_block_t b)
 }
 /* HB01 follows HC01. Fixed IDs for the project file. */
 enum { HV_AUTO, HV_CLOSE, HV_OPEN, HV_DROP2, HV_INV1, HV_INV2, HV_COUNT };
+#if SHROOM_BAUKASTEN
+/* MYCEL: every tone of the key has one place, and all the chords use it: a tone two chords share stays where it is, none
+ * jumps as a block. Which places: so many inversions lower or higher, close or wide. hm_band_t voice from HV_COUNT on;
+ * HV_AUTO is the middle one, close. (A reader that does not know them falls back to HV_AUTO.) */
+enum { HP_LOW = 2, HP_N = 6, HV_ALL = HV_COUNT + 2 * HP_N };   /* two below the middle, three above */
+static inline int hm_place(int voice) { return voice < HV_COUNT ? 0 : (voice - HV_COUNT) % HP_N - HP_LOW; }
+static inline int hm_wide(int voice) { return voice >= HV_COUNT + HP_N; }
+static inline uint8_t hm_voice(int place, int wide)
+{
+    return (uint8_t)(!place && !wide ? HV_AUTO : HV_COUNT + (wide ? HP_N : 0) + place + HP_LOW);
+}
+#else
+enum { HV_ALL = HV_COUNT };
+#endif
 enum { HL_KEEP, HL_FIRST, HL_CHAIN=HM_SLOTS+1, HL_STOP };
 typedef struct { uint8_t bass, voice, link[NSCENE]; } hm_band_t;
 enum { HM_IDLE, HM_MOVE, HM_CHAIN, HM_PREVIEW, HM_OFF, HM_PATCH, HM_TRY };
@@ -58,5 +77,6 @@ typedef struct {
     volatile uint8_t live, cue, held_chord, cue_chord;
     uint8_t score;
     uint8_t how, bass_how;     /* MYCEL: the player the chord, the bass went through (hm_give) */
+    uint8_t voiced;            /* MYCEL: the band.voice the sounding chord was placed by (hm_follow) */
     uint32_t from;             /* MYCEL: the sixteenth its scene's phrase last began on (seq.c bk_apart) */
 } hm_state_t;

@@ -57,6 +57,21 @@ static void bk_song_key(int *key,int *scale)
     *scale=hm_moves[b.move].minor ? (five ? BS_PENTA_MIN : BS_MINOR) : five ? BS_PENTA : BS_MAJOR;
 }
 static int bk_in_key(int t) {return bk_keys_now() && !is_drum(t) && !is_midi(t);}
+/* Chords play, and this track does not go along with them: its keys stay where they are. Each plays its own note of the
+ * whole key whatever chord it is; the lights go along instead, so one sees which notes stay and where the others move. */
+static int bk_stays(int t)
+{
+    return bk_in_key(t) && !proj.trk[t].par[TP_BRAIN] && (bk.module==2||proj.local[cur_scene()].degrees);
+}
+static int bk_slot(void);
+static uint8_t bk_chord_now(void)                   /* the one that sounds; stopped: the one PLAY begins with, or the one looked at */
+{
+    if(playing()&&seq.hm.word)return seq.hm.chord;
+    hm_block_t b=bk.module==2 ? bh.edit : scene_harmony(cur_scene());
+    int i=bk.module==2 ? bk_slot() : 0;
+    while(i<7&&!(b.degrees>>(4*i)&15u))i++;
+    return hm_chord(b,(unsigned)i);
+}
 static int bk_scale_has(int note)
 {
     int key,scale;
@@ -70,16 +85,28 @@ static int bk_note(int t,int k)
     int note=key_note(k),key,scale;
     if(!bk_in_key(t))return note;
     bk_song_key(&key,&scale);
+    if(bk_stays(t)){
+        if(hm_tones(bk_chord_now())>>note%12&1u)return note;   /* (a chord's own note, even from outside the key) */
+        scale=scale==BS_PENTA_MIN?BS_MINOR:scale==BS_PENTA?BS_MAJOR:scale;
+    }
     return scale_snap(note,key,scale);
 }
-/* A key on a melodic track: 0 not in the key, 1 in it, 2 where it is at home */
+/* A key on a melodic track: 0 not in the key, 1 in it, 2 where it is at home, or a note of the chord that sounds */
 static int bk_fits(int t,int k)
 {
     if(is_drum(t)||is_midi(t))return 1;
     int key,scale,note=key_note(k);
     bk_song_key(&key,&scale);
+    if((bk.module==2||proj.local[cur_scene()].degrees) && !proj.trk[t].par[TP_BRAIN]){
+        const uint8_t c=bk_chord_now();
+        if(hm_tones(c)>>note%12&1u)return 2;
+        if(bk_keys_now()==BK_KEYS_FIVE)return hm_fives(c)>>note%12&1u;
+        return !bk_keys_now()||scale_snap(note,key,scale)==note;
+    }
     return note%12==key ? 2 : !bk_in_key(t)||scale_snap(note,key,scale)==note;
 }
+/* It may be pressed, lit or not: the tutorial takes no key away because a chord has changed */
+static int bk_free(int t,int k) {return bk_fits(t,k)||(bk_stays(t)&&bk_note(t,k)==key_note(k));}
 static void bk_hush(void)
 {
     for(int i=0;i<bk.aud_n;i++)engine_key(bk.aud_trk,bk.aud[i],0,0);
@@ -244,7 +271,7 @@ static int bk_rows(void)
     switch(bk.menu){
     case BK_SLOT:return 2;
     case BK_MODULES:return 2;
-    case BK_DETAILS:return bk.module==2 ? proj.local[bh.scene].degrees ? 3 : 2 : 1;
+    case BK_DETAILS:return bk.module==2 ? proj.local[bh.scene].degrees ? 4 : 3 : 1;
     case BK_ADD:return 1;
     default:return 5;
     }
@@ -261,12 +288,12 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
-        if(bk.module==2 && !i){                    /* (on, off: the box stays open, one hears which it is) */
-            bh_bass();
-            if(!ui.ask||ta_asked())bk.menu=BK_DETAILS;
+        if(bk.module==2 && i<2){                   /* (on, off: the box stays open, one hears which it is) */
+            if(i)bh_spread();else bh_bass();
+            if(!ui.ask||ta_asked()){bk.menu=BK_DETAILS;bk.row=(uint8_t)i;}
             return;
         }
-        if(bk.module==2 && i==2){bh_remove();return;}
+        if(bk.module==2 && i==3){bh_remove();return;}
         bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
         bk_exit();return;
     }
@@ -383,7 +410,8 @@ static void bk_button(int b)
     }else if(b==B_EDIT)bk_page(BK_SOUND);
     else if(b==B_OCTUP||b==B_OCTDN){
         int d=b==B_OCTUP?1:-1;
-        if(bk_mode()==BK_STEPS){
+        if(bk.module==2)bh_place(d);               /* (its keys, its picture: the chords) */
+        else if(bk_mode()==BK_STEPS){
             bk_drop_step();
             ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());
         }else ui.oct=(int8_t)clampi(ui.oct+d,-3,3);

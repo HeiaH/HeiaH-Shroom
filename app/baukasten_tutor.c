@@ -429,7 +429,7 @@ static int tu_free_key(int k)
     if (tu_chapter())                                /* (the drums over it) */
         return bk_mode() == BK_PLAY;
     switch (bk_mode()) {
-    case BK_PLAY: return tu.step > TU_DRUM && bk_fits(sel_trk(), k);
+    case BK_PLAY: return tu.step > TU_DRUM && bk_free(sel_trk(), k);
     case BK_STEPS: return tu.step > TU_HAT && tu.step != TU_BASS;
     case BK_MUTES: return tu.step > TU_MUTE;
     case BK_DEGREES: return w >= 0;
@@ -440,6 +440,7 @@ static int tu_free_key(int k)
     default: return 0;
     }
 }
+static int tu_lit_key(int k) { return tu_free_key(k) && (bk_mode() != BK_PLAY || bk_fits(sel_trk(), k)); }   /* (and it goes with the chord) */
 static int tu_free_enc(int i)
 {
     if (tu_lesson())
@@ -476,7 +477,7 @@ static int tu_key_ok(int k)
         return 0;
     if (tu.h.kind == TU_KEY && tu.h.id == k && tu.h.hold == !!(ui.btn & HOME_BIT))
         return 1;
-    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k))
+    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && bk_mode() == BK_PLAY && bk_free(sel_trk(), k))
         return 1;
     return tu_free_key(k);
 }

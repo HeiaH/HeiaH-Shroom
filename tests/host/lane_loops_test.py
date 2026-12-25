@@ -17,6 +17,9 @@ REVIEWED = {
     # Only checks ownership (instrument track and pattern). Never reads val or
     # indexes by lane.trk. shroom_rhythm.xy keeps a custom slice lane intact.
     "app/shroom_rhythm.c": {"rh_slot": 1, "rhythm_make": 1},
+    # A pattern's own lanes: trk is compared with a track 0..7 (never cuts), pools and kit lengths are left out of the
+    # steps' copy; ta_fine only asks whether there are any, then it changes nothing. tape.xy
+    "app/baukasten_tape.c": {"ta_step": 2, "ta_fine": 1},
     "app/cuts.c": {"engine_cuts_room": 1},                       # (a count)
     "app/lcard.c": {"app_card_used": 1},                              # (a track's locks of a sample knob: trk < NTRK and param
                                                                  # < NTP, never cuts (trk past NTRK, param LANE_CUT); lib.xy)

@@ -591,6 +591,7 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(bkheard,bk.aud_n ? bk.aud[0] : 0)
     BK_EXPECT(bkplays,ui.keys ? ui.knote[__builtin_ctz(ui.keys)]-key_note(0) : -1)
     BK_EXPECT(bkcut,proj.trk[2].par[TP_CUT])
+    BK_EXPECT(bkgoes,proj.trk[1].par[TP_BRAIN])
     BK_EXPECT(bktempo,proj.tempo_x10)
     BK_EXPECT(bkroute,seq.hm.out)
     BK_EXPECT(bkvoices,seq.hm.sounding!=0)
@@ -608,6 +609,17 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(tapesame,(unsigned)eng_step[sel_trk()]/16u==seq.hm.pos)
     BK_EXPECT(bkloan,bk.loan)
     BK_EXPECT(tapebar,eng_step[sel_trk()]/(ta_per(tpat(sel_trk())) ? ta_per(tpat(sel_trk())) : 16))
+    BK_EXPECT(bklow,seq.hm.sounding&255)                    /* the chord that sounds: its lowest note, the next, all of them */
+    BK_EXPECT(bksecond,seq.hm.sounding>>8&255)
+    BK_EXPECT(bkthird,seq.hm.sounding>>16&255)
+    BK_EXPECT(bktried,bh.heard&255)
+    BK_EXPECT(bkplace,hm_place(proj.band.voice))
+    BK_EXPECT(bkwide,hm_wide(proj.band.voice))
+    if(!strcmp(what,"bkfit")||!strcmp(what,"bkchordkeys")){  /* the lit keys, a bit for each pitch class; the bright ones */
+        *got=0;
+        for(int k=0;k<NKEYS;k++)if(bk_fits(sel_trk(),k)>(what[2]=='c'))*got|=1<<key_note(k)%12;
+        return 1;
+    }
 #undef BK_EXPECT
 #endif
     sl_t slv;

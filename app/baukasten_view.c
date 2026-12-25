@@ -117,6 +117,7 @@ static void bk_lights(uint8_t *level)
         masks[level[i]]|=1u<<i;
     }
     unsigned guide=(playing()?0:1u<<B_PLAY)|HOME_BIT|1u<<B_EDIT|1u<<B_SEL|1u<<B_GLO|1u<<B_SEQ|1u<<B_REC|1u<<B_FX|1u<<B_ARP;
+    if(bk.module==2)guide|=1u<<B_OCTDN|1u<<B_OCTUP;        /* (the chords lower, higher) */
     unsigned bright=ui.btn | (pulse&&playing()?1u<<B_PLAY:0) | (ui.dirty?1u<<B_SAVE:0);
     if(seq.rec && (!seq.rec_wait||pulse))bright|=1u<<B_REC;
     /* (stopped, PLAY only glows: what blinks on this panel is always what to press next) */
@@ -431,11 +432,26 @@ static void bk_tiles(void)
         if(part)cv_rect(x+9,233,clampi(39*part/max,3,39),2,c);
     }
 }
-static void bk_chords(void)                                /* eight places on the tape; the higher the chord, the higher its hole */
+static uint32_t bk_placed(int i)                           /* the notes of the song's chord there, 0 none */
+{
+    return bh_at(i)?bh_at(i)==8?hm_upper(hm_placed(hm_chord(bh.edit,i),bh.edit,bh.voice)):hm_placed(hm_chord(bh.edit,i),bh.edit,bh.voice):0;
+}
+/* Eight places on the tape, each with its chord's notes: the higher the note, the higher up. A note the next chord has as
+ * well goes on into it. OCT- and OCT+ turn them all over, one inversion at a time. */
+static void bk_chords(void)
 {
     const int pos=bk_slot();
     char a[32];
-    for(int i=0;i<8;i++){
+    int base=48,lo=127,hi=0;
+    for(int i=0;i<8;i++)for(uint32_t w=bk_placed(i);w;w>>=8){
+        const int n=(int)(w&255);
+        if(n<lo)lo=n;
+        if(n>hi)hi=n;
+    }
+    if(hi>base+26)base=hi-26;
+    if(lo<base)base=lo;
+    const int four=!(bh.edit.degrees>>16);
+    for(int i=0;i<(four?4:8);i++){
         const int x=5+29*i,deg=bh_at(i),on=i==pos;
         if(on)round_box(x-2,32,31,114,3,TU_PINK);
         round_box(x,34,27,110,2,on?LS_BED:i/4?LS_TAPE:LS_RAIL);
@@ -443,11 +459,28 @@ static void bk_chords(void)                                /* eight places on th
         if(!deg){ls_hole(x+9,84,9,10,LS_LIP);continue;}
         hm_block_t b=bh.edit;b.color=1;
         const uint8_t ch=hm_chord(b,i);
-        const int y=112-10*(deg-1);
-        round_box(x+1,y,25,24,2,bk_degree[deg]);
+        const uint32_t next=i<7?bk_placed(i+1):0;
+        for(int n=base;n<=base+26;n++)if(n%12==0)cv_rect(x+2,113-(n-base)*27/10,23,1,LS_LIP);   /* (every C) */
+        for(uint32_t w=bk_placed(i);w;w>>=8){
+            const int n=(int)(w&255),ny=111-(n-base)*27/10;
+            int stays=0;
+            for(uint32_t v=next;v;v>>=8)stays|=(int)(v&255)==n;
+            cv_rect(x+3,ny,21,5,bk_degree[deg]);
+            if(stays)cv_rect(x+24,ny+1,8,3,BK_LIGHT);
+        }
+        const int y=119;
+        round_box(x+1,y,25,19,2,bk_degree[deg]);
         s_cat(s_cat(a,NOTE_NAME[ch&15]),(ch>>4)==13?"o":ui_label(hm_suffix,ch>>4));
-        bk_fit_xs(x+13,y+5,a,22,LS_HOLE);
+        bk_fit_xs(x+13,y+3,a,22,LS_HOLE);
     }
+    if(!four)return;
+    round_box(124,34,111,110,2,LS_PANEL);                  /* (room beside four chords: what turns them over, where they are) */
+    for(int i=0;i<2;i++){
+        const int y=71+36*i,at=hm_place(bh.voice)+HP_LOW,ok=i?at>0:at<HP_N-1;
+        sg_cap(157,y,i?B_OCTDN:B_OCTUP,48,24,LS_LINE);
+        for(int j=0;j<7;j++)cv_rect(195-j,i?y+4-j:y-4+j,2*j+1,1,ok?BK_LIGHT:LS_LIP);
+    }
+    for(int i=0;i<HP_N;i++)cv_rect(214,113-10*i,11,5,i==hm_place(bh.voice)+HP_LOW?TU_PINK:LS_LIP);
 }
 static void ls_beat(int x,int y,int p,uint16_t c)          /* Groove's sign on a key, 2p+3 wide */
 {
@@ -576,7 +609,10 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thin
             sg_role(ROLE_BASS,x-6,y,28,c,on);
             if(bh_along())sg_slash(x-6,y,14,on);
             else{const uint16_t g=on==TU_PINK?BK_BLACK:BK_GREEN;cv_rect(x+13,y-2,17,5,g);cv_rect(x+19,y-8,5,17,g);}
-        }else if(i==2){                                    /* away with it */
+        }else if(bk.module==2&&i==1){                      /* its notes close together, or wide apart */
+            const int wide=!hm_wide(bh.voice);
+            for(int j=0;j<3;j++)cv_round(x-13,y-2+(j-1)*(wide?16:8),27,wide?6:5,2,c);
+        }else if(i==3){                                    /* away with it */
             sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_NO);
         }else sg_sleep(x-6,y+14,12);
     }else switch(i){
@@ -821,6 +857,7 @@ static void bk_draw(void)
     if(bk_saying() || (bk.page==BK_GRID && pat_none(sel_trk())))sig=hash_u(sig,plat_ms()/200u);
     if(playing())sig=hash_u(sig,eng_step[0]/4 | seq.bar16/4<<8);
     sig=hash_u(sig,bk_keys_now());
+    if(bk.module==2)sig=hash_u(sig,bh.voice|bh.edit.root<<8|bh.edit.move<<16|bh.edit.color<<24);
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
     if(!bk.module && bk.page==BK_OVERVIEW)
         for(int i=0;i<NTRK;i++)sig=hash_u(sig,eng_step[i]);
