@@ -588,6 +588,70 @@ Die vier Regler kommen im eigenen Kapitel beim ersten Öffnen danach.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
 
+## Nach 0.9.0: Song und Live
+
+HeiaH am 25.12.2026 („Ok gut weiter“): aus dem Loop soll ein Song werden, und Live baut Spannung auf, die auf der Eins fällt.
+Beides gehört mit eigenen Schritten ins Tutorial, Live ist dessen Finale.
+
+### Song: ruhig und voll im Wechsel
+
+HOME und die vierte weiße Taste. Der Loop bleibt einer: Ein ruhiger Teil, in dem manches schweigt, und der ganze Loop
+wechseln sich von selbst ab. Was man am Loop ändert, gilt in beiden Teilen.
+
+| Regler | Auswahl |
+|---|---|
+| K1 | aus, ohne Kick, ohne Schlagzeug, nur Akkorde, nur Melodie, nur Schlagzeug |
+| K2 Quiet | 1, 2, 4, 8 oder 16 Takte ruhig |
+| K3 Whole | 1, 2, 4, 8 oder 16 Takte voll |
+| K4 Into it | was hinüberführt: nichts, Wirbel, Rauschen, beides |
+
+- Jeder Dreh ist sofort dort zu hören, wo er etwas ändert. SEL behält und spielt gleich den Übergang vor, HOME verwirft, HOME und
+  REC nimmt zurück.
+- K1 überspringt ruhige Teile, die es in diesem Loop nicht gibt (es bliebe nichts übrig oder es fehlte nichts).
+- Beim Aufnehmen, in Live und wenn man an etwas arbeitet, das im ruhigen Teil schweigt, bleibt der ganze Loop an.
+- Die Übersicht zeigt schweigende Spuren dunkel. Oben steht das Song-Zeichen, sobald der Loop ein Song ist.
+- Gespeichert in zwei freien Bytes des Projekts (`pats.weave[0].rsv[0..1]`, beide 0: kein Song). Alte Projekte klingen wie vorher.
+
+### Live: Spannung und Drop
+
+HOME und die fünfte weiße Taste. K1 zieht an, SEL lässt fallen: Auf der nächsten Eins ist alles auf einmal wieder da, mit Kick
+und offener Hi-Hat. HOME lässt ohne Drop los.
+
+| Regler | Auswahl |
+|---|---|
+| K1 Tension | 0 bis 100 |
+| K2 How | Rise (dünner, Rauschen), Dive (dumpf), Roll (Wirbel), Stuck (hängt, erst Schläge, dann Achtel), Empty (eins nach dem anderen geht) |
+| K3 Drop in | in 1, 2 oder 4 Takten |
+| K4 Silence | 0, 1 oder 2 Schläge Stille davor |
+
+- Der Drop liegt im Sequencer (`app/seq/bk_song.c`), nicht in der Anzeige, und trifft das Sechzehntel genau.
+- Wer erst im letzten Augenblick drückt, bekommt den Drop trotzdem auf dieser Eins, dann ohne die Stille.
+- Im Projekt steht davon nichts.
+- Nachgemessen (Simulator, 120 BPM, Standard): Einsatz genau auf der Eins, davor knapp ein Schlag Stille. Rise, Stuck und Empty
+  sind auf der Eins vorher 8 bis 13 dB leiser als beim Drop, Dive und Roll fast gleich laut: dort macht es der Klang.
+
+### Im Tutorial
+
+Jetzt 26 Schritte. Song kommt vor dem Speichern: HOME und Taste, zwei ruhige Teile hören, SEL, einmal den Übergang hören. Live
+kommt zuletzt: PLAY, anziehen, SEL, und der Drop geht ins Fest über. Ohne freien Platz entfällt nur das Speichern. Die übrigen
+Regler kommen im eigenen Kapitel beim ersten Öffnen danach.
+
+### Größe und Tests
+
+- Gegen 139198b: 9.676 Byte Flash (m-card) und 9.584 Byte (Standard), 64 und 32 Byte RAM. Danach frei: m-card 91.444 Byte Flash und
+  26.952 Byte RAM, Standard 79.436 und 26.920.
+- Dateien: `app/seq/bk_song.c`, `app/baukasten_song.c`, `app/baukasten_song_view.c`, `app/baukasten_live.c`, `app/baukasten_live_view.c`.
+- Tests: `song.xy`, `song_first.xy`, `drop.xy`, `drop_first.xy`, im Tutorial `walk.xy` und `nosave.xy`, dazu
+  `groove.mjs app.wasm 1 20 song` und `live`.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 12 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
+
+### Noch nicht vorn
+
+- selbst wählen, welche Spuren im ruhigen Teil schweigen
+- mehr als zwei Teile, eigene Reihenfolge, Anfang und Schluss
+- weitere Würfe in Live, gespeicherte Live-Einstellungen
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
