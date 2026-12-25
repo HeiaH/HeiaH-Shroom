@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
-// A module's own chapter (Groove's, FX's, ARP's, ENV's, LFO's, Song's or Live's) played by a child: the real firmware (./build.sh --mycel --web), pressing wildly, then what blinks.
-//   node tests/baukasten/tutor/groove.mjs app/build/emu/app.wasm [first seed] [seeds] [groove|fx|arp|env|lfo|song|live]
+// A module's own chapter (Groove's, FX's, ARP's, ENV's, LFO's, Melody's, Song's or Live's) played by a child: the real firmware (./build.sh --mycel --web), pressing wildly, then what blinks.
+//   node tests/baukasten/tutor/groove.mjs app/build/emu/app.wasm [first seed] [seeds] [groove|fx|arp|env|lfo|melody|song|live]
 // Checks: from an empty kit it can always be finished; pressed wildly it never hangs, and HOME is always the way out;
 // it comes once per power-on; it saves nothing.
 import fs from 'node:fs'
 const [file, first = '1', count = '20', which = 'groove'] = process.argv.slice(2)
 const mod = await WebAssembly.compile(fs.readFileSync(file))
-const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 26, fx: 32, arp: 38, env: 44, lfo: 50, song: 56, live: 62 })[which]   // (six steps, the last one is over at once)
-const KEY = { groove: 1, song: 1 << 6, live: 1 << 7 }   // (HOME's: W1, W4, W5)
+const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 27, fx: 33, arp: 39, env: 45, lfo: 51, melody: 57, song: 63, live: 69 })[which]   // (six steps, the last one is over at once)
+const KEY = { groove: 1, melody: 1 << 4, song: 1 << 6, live: 1 << 7 }   // (HOME's: W1, W3, W4, W5)
 const OPEN = { fx: 0, env: 2, lfo: 3, arp: 8 }
 const fail = (t) => { console.log('FAIL', t); process.exit(1) }
 let seed = 1
@@ -31,6 +31,10 @@ async function chapter() {                           // past the tutorial, the m
     d.tap(HOME); d.tap(1 << 5); d.tap(1 << 5); d.tap(0, 1); d.tap(0, 1 << 14); d.tap(HOME)
     d.set(HOME, 0); d.run(300); d.set(HOME, 1 << 3); d.run(90); d.set(0, 0); d.run(90)   // (and a bass, so that something is left)
     d.tap(1 << 9); d.tap(1 << 9); d.tap(0, 1); d.tap(HOME); d.tap(HOME)
+  }
+  if (which === 'melody') {                          // there has to be one: track 5, three notes recorded
+    d.set(HOME, 0); d.run(300); d.set(HOME, 1 << 10); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(200)
+    d.tap(1 << 11); d.run(200); for (const k of [7, 11, 14]) { d.tap(0, 1 << k); d.run(300) } d.tap(1 << 11); d.run(200)
   }
   d.open()
   if (d.hint().on !== 1 || d.hint().step !== STEP) fail(`no chapter: ${JSON.stringify(d.hint())}`)

@@ -9,7 +9,7 @@ press HOME
 tapkey w3
 release HOME
 expect tuchapter 1
-expect tustep 57
+expect tustep 64
 expect tuid 10
 wait 200
 shot 01-play.png
@@ -20,7 +20,7 @@ wait 2200
 turn K1 1
 expect sgkind 2
 wait 3900
-expect tustep 58
+expect tustep 65
 expect tuid 4
 expect sgsoft 1
 turn K2 3
@@ -33,7 +33,7 @@ wait 200
 expect sgsoft 1
 wait 3700
 expect sgsoft 4
-expect tustep 59
+expect tustep 66
 expect tuid 5
 expect sgfull 1
 wait 100
@@ -43,7 +43,7 @@ expect sgfull 8
 wait 2300
 turn K3 -3
 wait 3900
-expect tustep 60
+expect tustep 67
 expect tuid 6
 expect sglead 0
 turn K4 3
@@ -53,7 +53,7 @@ shot 04-lead.png
 wait 3300
 turn K4 -3
 wait 7900
-expect tustep 61
+expect tustep 68
 expect sglead 1
 expect tuid 1
 tap SEL

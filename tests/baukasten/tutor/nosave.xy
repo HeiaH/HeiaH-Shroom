@@ -137,6 +137,21 @@ wait 200
 tap REC
 wait 1700
 expect tustep 13
+# how it goes on, heard and not wanted: HOME is an answer too
+press HOME
+tapkey w2
+release HOME
+expect mlpending 1
+expect mltotal 4
+wait 11600
+expect tuid 1
+expect tuhint 1
+tap HOME
+expect mlpending 0
+expect nsteps 5 4
+wait 1700
+expect bkmodule 0
+expect tustep 14
 tap SEQ
 turn K1 1
 wait 1800
@@ -147,7 +162,7 @@ wait 200
 tap REC
 turn K1 1
 wait 10800
-expect tustep 14
+expect tustep 15
 wait 700
 tap EDIT
 wait 200
@@ -155,7 +170,7 @@ turn K1 48
 wait 4200
 turn K1 -48
 wait 5900
-expect tustep 15
+expect tustep 16
 turn K2 48
 wait 4200
 turn K2 -48
@@ -168,7 +183,7 @@ turn K4 48
 wait 4200
 turn K4 -48
 wait 5900
-expect tustep 18
+expect tustep 19
 expect bkpage 1
 wait 300
 expect tuhint 1
@@ -194,7 +209,7 @@ tap SEL
 expect envstart 58
 wait 1700
 expect bkmodule 0
-expect tustep 19
+expect tustep 20
 wait 300
 expect tuid 3
 tap LFO
@@ -221,7 +236,7 @@ tap SEL
 expect lfotype 1
 wait 1700
 expect bkmodule 0
-expect tustep 20
+expect tustep 21
 tap FX
 turn K1 1
 wait 4200
@@ -241,7 +256,7 @@ turn K4 -48
 wait 5300
 tap SEL
 wait 1700
-expect tustep 21
+expect tustep 22
 tap ARP
 turn K1 1
 wait 4200
@@ -261,7 +276,7 @@ turn K4 -48
 wait 5300
 tap SEL
 wait 1700
-expect tustep 22
+expect tustep 23
 tap GLO
 tap GLO
 wait 200
@@ -271,7 +286,7 @@ wait 2200
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 23
+expect tustep 24
 press HOME
 wait 100
 tapkey w3
@@ -282,7 +297,7 @@ turn K1 1
 wait 5200
 tap SEL
 wait 7000
-expect tustep 24
+expect tustep 25
 expect openslot 0
 tap PLAY
 wait 200

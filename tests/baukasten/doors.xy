@@ -38,9 +38,9 @@ tapkey w1
 release HOME
 turn K3 1
 press HOME
-tapkey w2
+tapkey w5
 release HOME
-# not built yet: its key is dark, the open preview stays
+# no module on that key: it is dark, the open preview stays
 expect bkmenu 0
 expect bkmodule 2
 tap HOME

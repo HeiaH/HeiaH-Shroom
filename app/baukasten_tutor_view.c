@@ -36,6 +36,9 @@ static void tu_picture(int step, int x, int y)
             cv_rect(x - 6 + 6 * i, y + 14, 2, 12, BK_BG);
         cv_rect(x - 15, y + 7, 31, 3, BK_INK);
         break;
+    case TU_MORE:                                    /* mine, and how it goes on */
+        ml_icon(x, y, 4, tu_ph & 8u ? TU_PINK : TU_PINK_DIM, BK_INK);
+        break;
     case TU_GROOVE:                                  /* a beat, ready made: it runs */
         for (int r = 0; r < 3; r++)
             for (int i = 0; i < 4; i++) {
@@ -293,6 +296,10 @@ static void tu_middle_lesson(void)
             tu_middle_song();
         return;
     }
+    if (tu_lesson() >= TU_IDEA) {
+        tu_middle_ml();
+        return;
+    }
     if (tu_lesson() >= TU_SOFT) {
         tu_middle_mo();
         return;
@@ -543,6 +550,8 @@ static void tu_hold(const tu_hint_t *h)
             sg_role(SG_HARMONY, 116, 94, 15, BK_LIGHT, LS_BED);
         else if (tu.step == TU_GROOVE)
             bg_icon(116, 94, BK_LIGHT);
+        else if (tu.step == TU_MORE)
+            ml_icon(116, 94, 1, TU_PINK, BK_LIGHT);
         else if (tu.step == TU_SONG)
             sg_song(116, 94, BK_LIGHT);
         else if (tu.step == TU_LIVE)
@@ -762,7 +771,7 @@ static void tu_map(void)
         for (int b = 0; b < NB; b++) {
             const int oct = b >= B_OCTDN, col = b % 6;
             const int x = oct ? b == B_OCTDN ? 27 : 51 : 146 + 15 * col, y = y0 + (oct ? 49 : b < 6 ? 33 : 44);
-            const int target = (h->kind == TU_BTN && h->id == b && !wait) || (h->hold && b == B_HOME);
+            const int target = (h->kind == TU_BTN && h->id == b && !wait) || (b == B_HOME && tu_either()) || (h->hold && b == B_HOME);
             if (target != pass)
                 continue;
             if (target)
@@ -855,7 +864,7 @@ static void tu_draw(void)
             dbtn = dkey = mkey = 0;
         if (wait) {                                  /* HOME alone: the other one lights up once it is down */
         } else if (h->kind == TU_BTN)
-            tb = 1u << h->id;
+            tb = 1u << h->id | (tu_either() ? HOME_BIT : 0u);
         else if (h->kind == TU_KEY)
             tk = 1u << h->id;
         else if (h->kind == TU_WHITE)
@@ -891,6 +900,8 @@ static void tu_draw(void)
     sig = hash_u(sig, (uint32_t)bk_second | (uint32_t)h->of << 16 | (uint32_t)(h->way + 1) << 24 | (uint32_t)tu.leg << 26);
     if (tu.step == TU_CHORD)
         sig = hash_u(sig, (uint32_t)bk_slot());
+    if (bk.module == 3)
+        sig = hash_u(sig, ml_sig() + ml_live());
     if (tu_lesson() >= TU_WHICH || (tu.step >= TU_ENV && tu.step <= TU_ARP))
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
                      hash_u(fx_sig(), so_sig() + lv_sig() + (bk.module == 4 ? so_live() : bk.module == 5 ? lv_live() : 0u) + ar_sig() + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));

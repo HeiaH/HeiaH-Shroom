@@ -24,23 +24,25 @@ static uint8_t tu_pending;                          /* this power-on starts the 
 #include "baukasten_song.c"
 #include "baukasten_live.c"
 #include "baukasten_tape.c"
+#include "baukasten_melody.c"
 /* something is being tried out: SEL keeps it, HOME lets it go */
 static int bk_pending(void)
 {
     return bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
-           bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
+           bk.module==3 ? ml_pending() : bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
 }
 /* ENV, LFO, ARP and FX (6..9): a button of their own, a place on every track that has notes, a sound */
 static const uint8_t bk_buttons[4]={B_ENV,B_LFO,B_ARP,B_FX};
-static int bk_can(int n) {return n==9 ? fx_open() : n==8 ? ar_open() : mo_open();}
+static int bk_tries(int n) {return n==3||n>5;}             /* Melody and those four: opened on a track, all of it tried */
+static int bk_can(int n) {return n==3 ? ml_open() : n==9 ? fx_open() : n==8 ? ar_open() : mo_open();}
 static int bk_open(void)
 {
     if(!bk_can(bk.module))return 0;
-    if(bk.module<8)mo_begin();
+    if(bk.module==6||bk.module==7)mo_begin();
     return 1;
 }
-static void bk_close(void) {if(bk.module==9)fx_close();else if(bk.module==8)ar_close();else if(bk.module>5)mo_close();}
-static int bk_open_on(void) {return bk.module==9 ? fx.trk : bk.module==8 ? ar.trk : mo.trk;}   /* the track it is on */
+static void bk_close(void) {if(bk.module==9)fx_close();else if(bk.module==8)ar_close();else if(bk.module>5)mo_close();else if(bk.module==3)ml_close();}
+static int bk_open_on(void) {return bk.module==9 ? fx.trk : bk.module==8 ? ar.trk : bk.module==3 ? mel.trk : mo.trk;}   /* the track it is on */
 
 static int bk_map(void)
 {
@@ -207,7 +209,6 @@ static void bk_enter(int n)
         else bk_leave();
         return;
     }
-    if(n==3){say_no("SLEEPS",0);return;}      /* (not built yet: its key stays dark) */
     bk_exit();
     if(n<3 && bk.hidden>>(n-1)&1u){                /* (FX has a button of its own: always there) */
         bk.pending=n;bk.menu=BK_ADD;bk.row=0;
@@ -217,8 +218,9 @@ static void bk_enter(int n)
     if(n==1 && !bg_open())return;
     if(n==4 && !so_open())return;
     if(n==5 && !lv_open())return;
-    if(n>5 && !bk_can(n))return;
+    if(bk_tries(n) && !bk_can(n))return;
     bk.module=n;
+    if(n==3)ml_start(ML_UP);                       /* (it answers at once) */
     if(n==6||n==7)mo_begin();
     if(n==1){
         bg.back=(uint8_t)sel_trk();
@@ -241,7 +243,7 @@ static void bk_back(void)
     if(bk.module){
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
         if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}
-        if(bk.module>5 && bk_pending()){bk_close();return;}
+        if(bk_tries(bk.module) && bk_pending()){bk_close();return;}
         if(bk.module==4 && so_pending()){so_close();return;}
         if(bk.module==5 && lv_pending()){lv_close();return;}
         bk_leave();return;
@@ -256,7 +258,7 @@ static void bk_init(void)
     tu_reset();                                    /* (after a restore: the restored project, no tutorial over it) */
     memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
     bg_quiet();memset(&bg,0,sizeof bg);
-    memset(&fx,0,sizeof fx);memset(&ar,0,sizeof ar);memset(&mo,0,sizeof mo);memset(&au,0,sizeof au);memset(&ta,0,sizeof ta);
+    memset(&fx,0,sizeof fx);memset(&ar,0,sizeof ar);memset(&mo,0,sizeof mo);memset(&au,0,sizeof au);memset(&ta,0,sizeof ta);memset(&mel,0,sizeof mel);
     memset(&so,0,sizeof so);memset(&lv,0,sizeof lv);seq.lv_rest=1;so_begin();
     bk.hidden=0x3c;
     bk.focus=4;
@@ -345,8 +347,8 @@ static void bk_select(void)
     if(bk.page==BK_START){
         if(bk.focus<4)bk_track(bk_entry[bk.focus],0);
         else bk_page(BK_OVERVIEW);
-    }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else if(bk.module==4)so_take();else if(bk.module==5)lv_drop();else bg_take();}
-    else if(bk.module>3)return;                    /* (all of it is there already) */
+    }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else if(bk.module==3)ml_take();else if(bk.module==4)so_take();else if(bk.module==5)lv_drop();else bg_take();}
+    else if(bk.module>2)return;                    /* (all of it is there already) */
     else if(bk.module)bk.menu=BK_DETAILS;
     else if(bk.page==BK_PROJECT)bk.menu=BK_SLOT;
     else bk.menu=BK_MENU;
@@ -390,7 +392,7 @@ static void bk_history(int redo)
     bk_drop_step();
     do_undo(redo);
     so_begin();
-    if((bk.module==2&&!bh_open())||(bk.module==1&&!bg_open())||(bk.module>5&&!bk_open()))bk_exit();
+    if((bk.module==2&&!bh_open())||(bk.module==1&&!bg_open())||(bk_tries(bk.module)&&!bk_open()))bk_exit();
     if(bk.module==1)bg_heard_open();
 }
 static void bk_button(int b)
@@ -639,7 +641,7 @@ static void bk_turns_send(void)
 {
     unsigned m=0;
     for(int t=0;t<NTRK;t++)
-        if(bk_pair(t)&&!(t==sel_trk()&&(recording()||(bk.loan&&!bk.module&&bk.page==BK_GRID))))m|=1u<<t;
+        if(bk_pair(t)&&!(t==sel_trk()&&(recording()||bk.module==3||(bk.loan&&!bk.module&&bk.page==BK_GRID))))m|=1u<<t;
     seq.pair=(uint8_t)m;
 }
 #define BK_DULL 20                                         /* the filter shut as far as a melody is still heard: the tutorial's low end */
@@ -662,6 +664,7 @@ static void bk_turn(int k,int delta,int reset)
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
         if(bk.module==1)bg_change(k,delta,reset);
+        if(bk.module==3)ml_change(k,delta,reset);
         if(bk.module==9)fx_change(k,delta,reset);
         if(bk.module==8)ar_change(k,delta,reset);
         if(bk.module==6||bk.module==7)mo_change(k,delta,reset);
@@ -726,7 +729,7 @@ static void bk_encoder(int i,int e)
     if(ta_on()&&(i==EN_SELECT||i==EN_ALGO))return;
     if(i==EN_SELECT){
         if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
-        else if(bk.module>3)return;
+        else if(bk.module>2)return;
         else if(bk.module){if(!(bk.module==2 ? bh.draft : bg_pending()))bk.menu=BK_DETAILS;}
         else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
         else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
@@ -748,7 +751,7 @@ static int tu_teaching(void) {return tu.on;}
 static int tu_two_now(void) {return tu.on && tu.step==TU_PAIR;}   /* (there K1 goes on, whichever way) */
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
 /* a child's tap on HOME is longer than 180 ms */
-static int tu_home_tap(void) {return tu.on && ((tu.h.kind==TU_BTN && tu.h.id==B_HOME) || tu_chapter());}
+static int tu_home_tap(void) {return tu.on && ((tu.h.kind==TU_BTN && tu.h.id==B_HOME) || tu_chapter() || tu_either());}
 static void bk_input(void)
 {
     uint32_t buttons=plat_buttons(),keys=tk_keys;
@@ -775,12 +778,13 @@ static void bk_input(void)
         else bh_tick();
     }
     bg_tick();
-    if(bk.module>5 && bk_open_on()!=sel_trk()){   /* (only FX has something on the drums) */
+    if(bk_tries(bk.module) && bk_open_on()!=sel_trk()){   /* (only FX has something on the drums) */
         bk_close();
         if((bk.module!=9&&is_drum(sel_trk()))||!bk_open())bk_exit();
     }   /* (another track: what is on that one) */
     au_tick();
     ta_tick();
+    ml_tick();
     bk_turns_send();
     lv_tick();
     so_tick();
@@ -794,6 +798,7 @@ static void bk_input(void)
 #include "baukasten_fx_view.c"
 #include "baukasten_arp_view.c"
 #include "baukasten_env_view.c"
+#include "baukasten_melody_view.c"
 #include "baukasten_song_view.c"
 #include "baukasten_live_view.c"
 #include "baukasten_view.c"

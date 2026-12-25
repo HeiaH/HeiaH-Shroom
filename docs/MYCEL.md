@@ -555,6 +555,39 @@ Regler kommen im eigenen Kapitel beim ersten Öffnen nach dem Tutorial, das dort
 - Dateien: `app/baukasten_env.c`, `app/baukasten_env_view.c`. Tests: `env.xy`, `env_first.xy`, `lfo.xy`, `lfo_first.xy`,
   `groove.mjs app.wasm 1 20 env` und `lfo`.
 
+## Nach 0.9.0: Melodie geht weiter
+
+Wunsch von HeiaH (24.12.2026): Nach der aufgenommenen Melodie schlägt MYCEL vor, wie sie weitergehen könnte. SEL behält, HOME
+verwirft. Zusage zum Bau am 25.12.2026 („Ok gut weiter“). Der Baustein liegt auf HOME und der dritten weißen Taste.
+
+Das Gespielte ist die Frage und bleibt, wie es ist. Dahinter war bisher nichts oder nur seine Wiederholung. Dort steht jetzt die
+Antwort, sofort zu hören und zu sehen. Ein Takt über vier Akkorde wird Frage, Antwort, Frage, Antwort. Ist kein Platz mehr, wird
+die Spur doppelt so lang (höchstens 16 Takte).
+
+| Regler | Bild | Auswahl |
+|---|---|---|
+| K1 Idea | kleine Tonfolgen | aus, hinauf, hinab, umgedreht, Echo, Würfel (jeder Klick eine neue) |
+| K2 Bars | helle und farbige Kästen | wie viele Takte |
+| K3 New | Balken | nur der Schluss, die Hälfte oder alles ist neu |
+| K4 Rhythm | Striche | weniger Töne, gleich, später, mehr |
+
+- Creme ist gespielt, Lila ist vorgeschlagen, darüber die Farbe des Akkords in diesem Takt.
+- Auf den starken Zählzeiten stehen Töne des Akkords, dazwischen Töne, die dazu passen. Die letzte Antwort endet auf dem Grundton.
+- SEL behält, HOME+REC nimmt auch das noch zurück. HOME stellt genau das Gespielte wieder her. Speichern geht erst nach der Antwort.
+- Ohne laufenden Song spielt der letzte gespielte Takt mit der Antwort einmal von selbst.
+- Auf einer leeren Spur kommt ein Bild: erst spielen. Vom Schlagzeug geht es zur Melodiespur.
+- Eine noch nicht behaltene Vorschau in einem anderen Baustein geht beim Öffnen verloren, wie bei FX, ARP, ENV und LFO.
+
+Im Tutorial ein Schritt direkt nach der Melodie-Aufnahme (jetzt 24): HOME festhalten, dritte weiße Taste, Frage und Antwort einmal
+anhören, dann HOME mit Kreuz oder SEL mit Haken. Beide blinken, beide gelten. Gibt es nichts zu beantworten, entfällt der Schritt.
+Die vier Regler kommen im eigenen Kapitel beim ersten Öffnen danach.
+
+- Größe mit Tutorial: Flash 6.888 Byte (m-card) und 7.008 Byte (Standard), kein RAM. Geplant waren 5 KB. Danach frei: m-card 101.208 Byte Flash, 27.016 Byte RAM.
+- Dateien: `app/baukasten_melody.c`, `app/baukasten_melody_view.c`. Tests: `melody_more.xy`, `melody_first.xy`,
+  `groove.mjs app.wasm 1 20 melody`, im Tutorial `walk.xy` (SEL) und `nosave.xy` (HOME).
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

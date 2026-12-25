@@ -6,7 +6,7 @@ notes 5 1 1 2 100 72
 press HOME
 tapkey w4
 release HOME
-expect tustep 63
+expect tustep 70
 expect tuid 10
 tap PLAY
 wait 100
@@ -14,7 +14,7 @@ expect tuid 3
 turn K1 60
 expect lvtense 100
 wait 3900
-expect tustep 64
+expect tustep 71
 expect tuid 4
 wait 100
 shot 01-how.png
@@ -27,7 +27,7 @@ wait 2200
 turn K2 1
 wait 3900
 expect lvkind 4
-expect tustep 65
+expect tustep 72
 expect tuid 5
 expect lvahead 1
 wait 100
@@ -35,14 +35,14 @@ shot 02-when.png
 turn K3 2
 expect lvahead 4
 wait 3900
-expect tustep 66
+expect tustep 73
 expect tuid 6
 expect lvrest 0
 turn K4 2
 wait 100
 shot 03-rest.png
 wait 3900
-expect tustep 67
+expect tustep 74
 expect tuid 1
 tap SEL
 expect lvarm 4

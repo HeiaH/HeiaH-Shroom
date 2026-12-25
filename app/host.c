@@ -599,7 +599,18 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(argrip,seq.player[sel_trk()].grip_mode)
     BK_EXPECT(arnotes,(int)host_note_ons)
     BK_EXPECT(bglean2,tpat(1)->groove)
+    BK_EXPECT(mlkind,mel.kind)
+    BK_EXPECT(mlpending,ml_pending())
+    BK_EXPECT(mlown,mel.own)
+    BK_EXPECT(mltotal,mel.total)
+    BK_EXPECT(mlpart,mel.part)
+    BK_EXPECT(mlbeat,mel.beat)
+    BK_EXPECT(mlheard,mel.aud)
     BK_EXPECT(bktrial,seq.hm.try_scene)
+    if (!strncmp(what,"stepnote",8)) {             /* a step's lowest note on the track (1.. as the grid counts) */
+        *got=ui_step(tpat(sel_trk()),atoi(what+8)-1)->note[0];
+        return 1;
+    }
     BK_EXPECT(bkheld,bh.held)
     BK_EXPECT(bkdegree,proj.local[cur_scene()].degrees&15)
     BK_EXPECT(bklast,proj.local[cur_scene()].degrees>>28)
