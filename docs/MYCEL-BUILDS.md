@@ -47,3 +47,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.7.1 | FM-1_1090000701 | 399FB605 | bad1d9b7e898fd5b47ce9c6600fc4127d4661efb | Standard | Teststand · Gerätetest offen |
 | 0.8.0 | FM-1_1690000800 | 3173F3F2 | 337ec4e81e43e473f4e0d2e42a96aaa2f4625537 | m-card | Teststand · Akkorde und Melodie ohne Sprünge, Aufnahme über alle Takte, Bass höher, Regler feiner · Gerätetest offen |
 | 0.8.0 | FM-1_1090000800 | 3173F3F2 | 337ec4e81e43e473f4e0d2e42a96aaa2f4625537 | Standard | Teststand · Gerätetest offen |
+| 0.9.0 | FM-1_1690000900 | C84E2BD2 | a4acf5a056ce489dd45369ea677131c053e0b5a3 | m-card | Teststand · 0.9.0 klarere Zeichen, ENV und LFO · Gerätetest offen |
+| 0.9.0 | FM-1_1090000900 | C84E2BD2 | a4acf5a056ce489dd45369ea677131c053e0b5a3 | Standard | Teststand · Gerätetest offen |
