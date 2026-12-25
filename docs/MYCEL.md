@@ -652,6 +652,67 @@ Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 12 Zufallsfolgen), 
 - mehr als zwei Teile, eigene Reihenfolge, Anfang und Schluss
 - weitere Würfe in Live, gespeicherte Live-Einstellungen
 
+## Nach 0.10.0: Song aus Teilen
+
+HeiaH am 25.12.2026: aus dem fertigen Loop (Patterns und Akkordfolge) soll eine Seite Vorschläge für Build, Drop, Climax,
+Interlude, Intro machen, die man auswählt und aneinanderkettet. Sie ersetzt den Wechsel aus ruhig und voll von 0.10.0.
+
+### Bedienung (HOME und vierte weiße Taste)
+
+- Beim ersten Öffnen steht schon ein ganzer Song da. Wie in FX und ARP ist alles sofort zu hören, SEL behält, HOME verwirft.
+- Jeder Teil hat ein Zeichen und eine Form, deren Höhe die Energie zeigt. Beides ist überall dasselbe: Bild, Leiste, Tutorial,
+  Kopfzeile der Übersicht (dort steht der Teil, der gerade läuft).
+
+| Griff | Wirkung |
+|---|---|
+| Weiße Taste 1 bis 8 halten | Intro, Loop, Build, Drop, Break, Interlude, Climax, Outro anhören; noch einmal: andere Fassung |
+| dazu weiße Taste 9 bis 16 | setzt ihn auf diesen Platz (nie mit Lücke) |
+| Weiße Taste 9 bis 16 allein | springt dorthin; steht alles still, beginnt PLAY dort |
+| Schwarze Taste 1 bis 8 | Instrument in diesem Teil aus oder an, das letzte bleibt (LAST ONE) |
+| K1 | Song: aus, eigener, fünf fertige, Würfel |
+| K2 | Fassung des Teils, bis zu fünf; was der Loop nicht hergibt, fehlt |
+| K3 | 1, 2, 4, 8, 16 Takte; darunter fällt der Teil weg |
+| K4 | Übergang: nichts, Wirbel, Anstieg, beides, Stille |
+
+- Der Teil, an dem man dreht, wiederholt sich, bis vier Sekunden Ruhe ist. Bei K4 hört man stattdessen sein Ende.
+- Build zieht von selbst an (die Spannung aus Live), Drop und Climax landen mit Kick und offener Hi-Hat. Ein Outro am Ende hält
+  den Song an, sonst geht er von vorn los.
+- Der Loop bleibt einer: Wer eine Spur ändert, ändert sie in allen Teilen. Beim Aufnehmen, in Live und an einer Spur, die in
+  einem Teil schweigt, läuft der ganze Loop.
+
+### Gespeichert
+
+- Drei Bytes je Teil in `pats.weave[0..7].rsv[0..2]`: 0x80 und Art und Fassung, Takte und Übergang, eigene Spuren (ein Bit je
+  Spur). Erstes Byte 0: hier endet der Song.
+- Der Song aus 0.10.0 (erstes Byte unter 0x80) wird beim Lesen zu Break und Loop. Fünf davon, gespeichert mit 0.10.0: als WAV Byte
+  für Byte gleich.
+- **Rückweg:** 0.10.0 liest die neuen Teile falsch. Der Loop ist davon nicht betroffen, der Song ist dort neu zu wählen.
+
+### Im Tutorial
+
+Der Song-Schritt bleibt einer: HOME und Taste, den Vorschlag hören, SEL. Es sind weiter 26 Schritte. Das eigene Kapitel zeigt
+danach: anderer Song (K1), an einen Platz springen, andere Fassung (K2), Stern halten und auf einen Platz setzen, SEL.
+
+Auf der Probier-Seite bleiben mit der Maus die ersten acht weißen Tasten in Harmony und Song unten, bis die nächste kommt
+(`mycel_hold()` in `app/web.c`).
+
+### Größe und Tests
+
+- Gegen 44e9dc7: 5.616 Byte Flash (m-card), 5.640 Byte (Standard), je 192 Byte RAM. Danach frei: m-card 85.828 Byte Flash und
+  26.760 Byte RAM, Standard 73.796 und 26.728.
+- Dateien: `app/seq/bk_song.c`, `app/baukasten_song.c`, `app/baukasten_song_view.c`.
+- Tests: `song.xy`, `song_first.xy`, `drop.xy` (Song und Live zusammen), `tutor/walk.xy`, `tutor/nosave.xy`, `groove.mjs app.wasm 1 20 song`.
+  `expect` kennt jetzt sgkind1..8, sgway1..8, sgbars1..8, sglead1..8, sgn, sgat, sgkept, sgpending; sgpart, sgsoft, sgfull und
+  sgkind, sglead ohne Nummer gibt es nicht mehr.
+- Die Firmware hat kein `memmove`; nur der Bau für das Gerät merkt das.
+
+Geprüft: Simulator Standard und m-card, WASM mit Kind-Test, Firmware-Bau. Auf dem FM-1 noch nicht gehört.
+
+### Noch nicht vorn
+
+- einen Teil dazwischenschieben oder verschieben (setzen ersetzt)
+- mehr als acht Teile, andere Patterns je Teil
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
