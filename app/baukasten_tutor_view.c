@@ -45,7 +45,7 @@ static void tu_picture(int step, int x, int y)
             }
         break;
     case TU_ENV:                                     /* the same note, all at once and little by little */
-        mo_hill(x - 30, y - 16, 61, 36, (const uint8_t[4]){(uint8_t)(4 + (int)(tu_ph < 8u ? tu_ph : 15u - tu_ph) * 14), 60, 80, 70}, 0);
+        mo_hill(x - 25, y - 16, 56, 36, (const uint8_t[4]){(uint8_t)(4 + (int)(tu_ph < 8u ? tu_ph : 15u - tu_ph) * 14), 60, 80, 70}, 0);
         break;
     case TU_LFO: {                                   /* it moves by itself */
         static const int8_t at[8] = {0, 8, 11, 8, 0, -8, -11, -8};
