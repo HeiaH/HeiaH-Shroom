@@ -1,0 +1,200 @@
+# Melody (HOME + the third white key): how a tune goes on. SEL keeps it, HOME drops it, HOME+REC takes it back.
+wait 350
+bpm 120
+turn K4 1
+tap EDIT
+press HOME
+tapkey w1
+release HOME
+turn K2 1
+tap SEL
+expect taperound 4
+tap SEL
+tap HOME
+press HOME
+tapkey b4
+release HOME
+expect trk 5
+expect tapebars 4
+# nothing there yet: it says so, and stays out
+press HOME
+tapkey w2
+release HOME
+expect bkmodule 0
+wait 200
+shot 0-empty.png
+wait 2000
+# one bar played, the other three play it too: those are the ones it fills
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 64
+notes 5 1 9 0 100 67
+notes 5 1 13 0 100 64
+expect nsteps 5 4
+wait 100
+# (its short chapter, the first time: HOME leads out)
+press HOME
+tapkey w2
+release HOME
+expect tuchapter 1
+expect mlpending 1
+tap HOME
+expect tutor 0
+expect bkmodule 0
+expect nsteps 5 4
+expect tapebars 4
+press HOME
+wait 300
+shot 1-home.png
+tapkey w2
+release HOME
+expect bkmodule 3
+expect mlpending 1
+expect mlkind 1
+expect mlown 1
+expect mltotal 4
+expect tapebars 4
+expect nsteps 5 16
+wait 60
+expect mlheard 1
+wait 300
+shot 2-up.png
+# the call is as it was, and it comes back in the third bar
+expect stepnote1 60
+expect stepnote5 64
+expect stepnote13 64
+expect stepnote33 60
+expect stepnote45 64
+expect stepnote17 60
+# while it is tried it is not saved
+tap SAVE
+wait 100
+shot 3-first-sel.png
+wait 2000
+# HOME: gone, one's own tune is there again, note for note
+tap HOME
+expect bkmodule 3
+expect mlpending 0
+expect nsteps 5 4
+expect tapebars 4
+expect stepnote17 0
+wait 200
+shot 4-dropped.png
+# each of them
+turn K1 1
+expect mlkind 1
+turn K1 1
+expect mlkind 2
+wait 200
+shot 5-down.png
+turn K1 1
+expect mlkind 3
+wait 200
+shot 6-turned.png
+turn K1 1
+expect mlkind 4
+wait 200
+shot 7-echo.png
+turn K1 1
+expect mlkind 5
+wait 200
+shot 8-dice.png
+turn K1 1
+expect mlkind 5
+wait 200
+shot 9-dice2.png
+# how much of it is new, its rhythm, its length
+turn K1 -4
+expect mlkind 1
+turn K3 1
+expect mlpart 2
+turn K4 -1
+expect mlbeat 0
+expect nsteps 5 14
+turn K4 3
+expect mlbeat 3
+expect nsteps 5 23
+wait 200
+shot 10-more.png
+turn K4 -1
+expect mlbeat 2
+expect nsteps 5 16
+turn K2 1
+expect mltotal 8
+expect tapebars 8
+wait 200
+shot 11-eight.png
+turn K2 -1
+expect mltotal 4
+turn K2 -1
+expect mltotal 4
+# PLAY: heard where it is; SEL keeps it
+tap PLAY
+wait 2300
+expect mlheard 0
+shot 12-plays.png
+tap SEL
+expect mlpending 0
+expect tapebars 4
+expect nsteps 5 16
+wait 2000
+shot 13-kept.png
+# back, and forth
+press HOME
+tap REC
+release HOME
+expect nsteps 5 4
+expect stepnote1 60
+expect stepnote13 64
+press HOME
+tap PLAY
+release HOME
+expect nsteps 5 16
+expect tapebars 4
+# all four bars full now: the next answer comes after them
+turn K1 1
+expect mlown 4
+expect mltotal 8
+expect tapebars 8
+wait 200
+shot 14-longer.png
+# out by another button: dropped
+tap SEQ
+expect bkmodule 0
+expect tapebars 4
+expect nsteps 5 16
+# another track while it is tried: dropped here, nothing there
+press HOME
+tapkey w2
+release HOME
+expect tapebars 8
+notes 6 1 1 0 100 72
+press HOME
+tapkey b5
+release HOME
+expect trk 6
+expect bkmodule 3
+expect mlpending 0
+press HOME
+tapkey b4
+release HOME
+expect tapebars 4
+expect nsteps 5 16
+# from the drums: to the melody
+tap HOME
+press HOME
+tapkey b0
+release HOME
+press HOME
+tapkey w2
+release HOME
+expect trk 5
+expect mlpending 1
+tap HOME
+tap HOME
+expect bkmodule 0
+expect tapebars 4
+tap PLAY
+wait 1500
+expect keysheld 0
+expect wireon 0
+expect tkmiss 0

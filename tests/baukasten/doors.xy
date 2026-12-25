@@ -38,7 +38,7 @@ tapkey w1
 release HOME
 turn K3 1
 press HOME
-tapkey w2
+tapkey w3
 release HOME
 # not built yet: its key is dark, the open preview stays
 expect bkmenu 0

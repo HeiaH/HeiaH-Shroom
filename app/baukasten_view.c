@@ -44,7 +44,7 @@ static int bk_in_use(void)
 enum { MS_NO, MS_YES, MS_WAY, MS_BOX, MS_HAND, MS_SLEEP, MS_REC, MS_UNDO, MS_REDO, MS_TRASH, MS_COPY, MS_SOUND,
        MS_KNOB, MS_EMPTY, MS_CARD };
 static const struct { const char *text; uint8_t sign, button; } bk_msgs[]={
-    {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"TURN EFFECT",MS_KNOB,EN_K1},{"TURN SHAPE",MS_KNOB,EN_K1},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
+    {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"TURN EFFECT",MS_KNOB,EN_K1},{"TURN SHAPE",MS_KNOB,EN_K1},{"TURN IDEA",MS_KNOB,EN_K1},{"LENGTH",MS_KNOB,EN_K2},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
     {"CARD NEEDED",MS_CARD,NB},{"NOT SAVED",MS_NO,NB},{"STOP /",MS_WAY,B_PLAY},{"CHECK",MS_WAY,B_REC},{"OPEN GRID",MS_WAY,B_SEQ},
     {"USE GRID",MS_WAY,B_SEQ},{"PREVIEW",MS_WAY,B_SEL},{"RETURN KEYS",MS_WAY,B_HOME},{"RELEASE",MS_HAND,NB},
     {"HOLD W1",MS_HAND,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SLEEPS",MS_SLEEP,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
@@ -83,6 +83,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         if(b>=0 && b<NTRK)return b==sel_trk()?3:(filled>>k&1u)?2:1;
         if(b>=8)return b==9&&!quick_clip.kind?0:1;
         if(!w)return bk.module==1?3:(filled>>BLACK_K[0]&1u)?2:1;
+        if(w==2)return bk.module==3?3:1;
         if(w!=1)return 0;                                /* (the others aren't built yet) */
         return bk.module==2?3:bk_in_use()?2:1;
     }
@@ -125,6 +126,7 @@ static void bk_lights(uint8_t *level)
         bright|=1u<<bk_buttons[bk.module-6];
         if(!bk_pending())guide&=~(1u<<B_SEL);
     }
+    if(bk.module==3&&!bk_pending())guide&=~(1u<<B_SEL);
     if(bk_map())bright|=HOME_BIT;
     else if(ui.ask||bk.menu||bk_pending())bright|=1u<<B_SEL;
     else if(!bk.module){
@@ -344,16 +346,17 @@ static void bk_tiles(void)
         {"","","",""},{"Tempo","Length","Swing","Level"},{"Pattern","Length","Speed","Swing"},
         {"Filter","Release","Shape","Space"},{"Pan","Space","Echo","Level"},{"","","",""},
         {"Key","Phrase","Notes","Scale"},{"Force","Length","Chance","Pitch"},
-        {"Rhythm","More","Swing","Fill"},{"","","",""},{"","","",""},{"Grid","Pull","Bars","Level"},{"","","",""}
+        {"Rhythm","More","Swing","Fill"},{"","","",""},{"","","",""},{"Grid","Pull","Bars","Level"},{"","","",""},{"","","",""}
     };
     static const uint8_t sign[][4]={
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_TEMPO,SG_LENGTH,SG_SWING,SG_LEVEL},
         {SG_PATTERN,SG_LENGTH,SG_DIVIDE,SG_SWING},{SG_FILTER,SG_TAIL,SG_WAVE,SG_SPACE},{SG_PAN,SG_SPACE,SG_ECHO,SG_LEVEL},
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_SCALE},{SG_FORCE,SG_GATE,SG_CHANCE,SG_PITCH},
         {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE},{SG_FX,SG_FX,SG_FX,SG_FX},{SG_ARP,SG_ARP,SG_ARP,SG_ARP},
-        {SG_REC,SG_REC,SG_REC,SG_LEVEL},{SG_MOVE,SG_MOVE,SG_MOVE,SG_MOVE}
+        {SG_REC,SG_REC,SG_REC,SG_LEVEL},{SG_MOVE,SG_MOVE,SG_MOVE,SG_MOVE},
+        {SG_TUNE,SG_TUNE,SG_TUNE,SG_TUNE}
     };
-    int t=sel_trk(),row=ta_on()?11:bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module>5?12:bk.module?8:ui.held?7:bk.page;
+    int t=sel_trk(),row=ta_on()?11:bk.module==2?6:bk.module==3?13:bk.module==9?9:bk.module==8?10:bk.module>5?12:bk.module?8:ui.held?7:bk.page;
     static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
     if(ui.ask||bk.menu||bk_map()||row==BK_PROJECT)return;  /* (the knobs do nothing there) */
     if(bk_second&&bk_pending()){bk_yes_no(210);return;}
@@ -364,7 +367,7 @@ static void bk_tiles(void)
         int x=2+60*i,cx=x+28,v=0,max=127,id=sign[row][i],arg;
         const char *name=label[row][i],*value=a;
         uint16_t c=cap_ink[i];
-        if(i&&((row==9&&!fx_kind(fx.v))||(row==10&&!ar_kind(ar.v))||(row==12&&mo_lfo()&&!lf_kind(mo.v))))continue;   /* (switched off: one knob is enough) */
+        if(i&&((row==9&&!fx_kind(fx.v))||(row==10&&!ar_kind(ar.v))||(row==12&&mo_lfo()&&!lf_kind(mo.v))||(row==13&&!mel.kind)))continue;   /* (switched off: one knob is enough) */
         round_box(x,184,56,54,4,LS_PANEL);
         if(row==BK_START){
             sg_knob(cx,220,13,c,8,16);
@@ -412,6 +415,9 @@ static void bk_tiles(void)
         }else if(row==12){
             name=mo_word(i);v=mo_at(i);max=mo_top(i);
             if(mo_value(i))value=mo_value(i);
+        }else if(row==13){
+            name=ml_word(i);v=ml_number(i);max=ml_max(i);
+            if(ml_value(i))value=ml_value(i);
         }else if(row==11){
             if(!i){value=ta_names[ta_grid()];v=ta_grid();max=TA_GRIDS-1;}
             if(i==1){if(!ta_grid())name="-";v=ta_pull();max=100;}
@@ -426,6 +432,7 @@ static void bk_tiles(void)
         else if(id==SG_FX)fx_sign(i,cx,201,c);
         else if(id==SG_ARP)ar_sign(i,cx,201,c);
         else if(id==SG_MOVE)mo_sign(i,cx,201,c);
+        else if(id==SG_TUNE)ml_sign(i,cx,200,c);
         else if(id==SG_REC)ta_sign(i,cx,200,c);
         else sg_draw(id,cx,id==SG_TEMPO?206:201,arg,id==SG_LENGTH?clampi(arg,16,64):max,c);
         if(id!=SG_TEMPO){                                  /* (hare or turtle fill it; the number is up in the header) */
@@ -496,11 +503,12 @@ static void ls_beat(int x,int y,int p,uint16_t c)          /* Groove's sign on a
 static void bk_map_view(void)                              /* HOME twice, or held: what each key opens */
 {
     const int all=bk.page==BK_GRID&&!bk.module;            /* (in the grid the last upper keys do something as well) */
-    if(all)for(int i=0;i<16;i++)ls_key(15*i,76,15,236,i<2?LS_KEY:LS_TAPE);
-    else ls_long_keys(76,236,3);
-    for(int i=0;i<2;i++){
+    if(all)for(int i=0;i<16;i++)ls_key(15*i,76,15,236,i<3?LS_KEY:LS_TAPE);
+    else ls_long_keys(76,236,7);
+    for(int i=0;i<3;i++){
         const int w=all?15:21,x=i*(all?15:22),on=bk.module==i+1;
         if(on)cv_round(x+1,180,w-1,32,2,TU_PINK);
+        if(i==2){ml_glyph(ML_UP,x+w/2+(all?0:1),196,1,on?LS_HOLE:TU_PINK,on?LS_HOLE:BK_LIGHT);continue;}
         if(i&&all){                                        /* (Harmony's three rings, as small as they go) */
             static const uint16_t rows[11]={0x70,0x88,0x88,0x88,0x70,0x0,0x38e,0x451,0x451,0x451,0x38e};
             sg_bits(rows,11,11,x+7,196,1,on?LS_HOLE:BK_LIGHT);
@@ -509,7 +517,7 @@ static void bk_map_view(void)                              /* HOME twice, or hel
         else if(all)ls_beat(9,196,4,on?LS_HOLE:BK_LIGHT);
         else bg_icon(x+w/2+1,196,on?LS_HOLE:BK_LIGHT);
     }
-    if(all)cv_rect(15,146,1,72,LS_HOLE);                   /* (two signs close together) */
+    if(all)for(int i=1;i<3;i++)cv_rect(15*i,146,1,72,LS_HOLE);   /* (signs close together) */
     for(int i=0;i<(all?11:NTRK);i++){
         const int x=all?bk_fan[i]:ls_wide_tab(i),on=i<NTRK&&i==sel_trk();
         const uint16_t c=on?LS_HOLE:i<NTRK&&(seq.mute>>i&1u||pat_none(i))?LS_LIP:BK_LIGHT;
@@ -747,6 +755,7 @@ static void bk_head(void)                                  /* who plays, where o
         }else sg_button(57,14,b,LS_LINE);
         if(!map&&bk.module==2)sg_role(SG_HARMONY,94,14,15,BK_INK,LS_PANEL);
         else if(!map&&bk.module==1)bg_icon(94,14,BK_INK);
+        else if(!map&&bk.module==3)ml_glyph(ML_UP,94,14,1,TU_PINK,BK_INK);
         else if(two)for(int j=0;j<2;j++)for(int i=0;i<11;i++)cv_rect(85+7*j+5-(i<5?5-i:i-5),9+i,3,1,BK_INK);
     }else cv_text(8,6,&FONT_B,"MYCEL",BK_INK);
     num_s(proj.tempo_x10/10,a);
@@ -820,6 +829,7 @@ static void bk_main(void)
     else if(ta_on())ta_view();
     else if(bk.module==2){if(bk_second)bk_degrees_view();else bk_chords();}
     else if(bk.module==1)bg_view();
+    else if(bk.module==3)ml_view();
     else if(bk.module==9)fx_view();
     else if(bk.module==8)ar_view();
     else if(bk.module>5)mo_view();
@@ -874,6 +884,10 @@ static void bk_draw(void)
         sig=hash_u(sig,(unsigned)(at+1)|(unsigned)(uint8_t)bg.set.rhythm<<8|(unsigned)bg.set.more<<16|(unsigned)bg.set.fill<<20|(unsigned)bg_pending()<<24);
         tiles=hash_u(tiles,hash_pair((uint32_t)bg.set.swing,(uint32_t)(uint8_t)bg.set.rhythm|(uint32_t)bg.set.more<<8|(uint32_t)bg.set.fill<<12));
         if(!bg.learnt)tiles=hash_u(tiles,plat_ms()/200u);
+    }
+    if(bk.module==3){
+        sig=hash_u(sig,ml_sig()+ml_live());tiles=hash_u(tiles,ml_sig());
+        if(!mel.learnt)tiles=hash_u(tiles,plat_ms()/200u);
     }
     if(bk.module==9){
         sig=hash_u(sig,fx_sig());tiles=hash_u(tiles,fx_sig());

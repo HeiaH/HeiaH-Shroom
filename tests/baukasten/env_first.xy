@@ -6,7 +6,7 @@ tap ENV
 expect bkmodule 6
 expect trk 5
 expect tuchapter 1
-expect tustep 43
+expect tustep 44
 expect tuhint 4
 expect tuid 3
 wait 300
@@ -28,7 +28,7 @@ wait 200
 expect moat1 0
 wait 3700
 expect moat1 40
-expect tustep 44
+expect tustep 45
 expect tuid 4
 wait 100
 shot 03-fall.png
@@ -38,7 +38,7 @@ wait 2200
 turn K2 -48
 wait 200
 wait 3700
-expect tustep 45
+expect tustep 46
 expect tuid 5
 turn K3 48
 wait 300
@@ -48,7 +48,7 @@ turn K3 -48
 wait 200
 expect moat3 0
 wait 3700
-expect tustep 46
+expect tustep 47
 expect tuid 6
 turn K4 60
 wait 300
@@ -58,7 +58,7 @@ turn K4 -60
 wait 200
 expect moat4 0
 wait 3700
-expect tustep 47
+expect tustep 48
 expect moat1 58
 expect moat4 84
 expect tuid 1

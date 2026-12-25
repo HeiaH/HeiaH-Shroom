@@ -60,13 +60,14 @@ static int ta_round(hm_block_t b)                          /* they go round in s
     const int bar=(int)seq_bar_six(&pats);
     return (n*ta_six(b)+bar-1)/bar;
 }
-static int ta_degree(hm_block_t b,int bar)                 /* the chord a bar begins with */
+static int ta_degree_at(hm_block_t b,int six)              /* the chord there, so many sixteenths on */
 {
     int n=0;
     uint32_t seen=0;
     for(uint32_t d=b.degrees;d;d>>=4)if(d&15u)seen|=(d&15u)<<4*n++;
-    return n?(int)(seen>>4*(bar*(int)seq_bar_six(&pats)/ta_six(b)%n)&15u):0;
+    return n?(int)(seen>>4*(six/ta_six(b)%n)&15u):0;
 }
+static int ta_degree(hm_block_t b,int bar) {return ta_degree_at(b,bar*(int)seq_bar_six(&pats));}   /* the one a bar begins with */
 /* A step as another one is, with what the knobs do on it; from < 0: empty (left over from a longer time) */
 static void ta_step(int t,int pt,int i,int from)
 {

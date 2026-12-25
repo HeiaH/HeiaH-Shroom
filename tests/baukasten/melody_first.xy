@@ -1,0 +1,75 @@
+# Melody opened for the first time: its own short chapter. Two ideas heard, then the three knobs, then keep it or not.
+wait 350
+tap SEL
+bpm 120
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 64
+notes 5 1 9 0 100 67
+notes 5 1 13 0 100 64
+press HOME
+tapkey b4
+wait 100
+tapkey w2
+release HOME
+expect bkmodule 3
+expect trk 5
+expect tuchapter 1
+expect tustep 56
+expect mlkind 1
+expect mlpending 1
+# (it stands still: PLAY first)
+expect tuhint 1
+expect tuid 10
+tap PLAY
+wait 200
+expect tuhint 4
+expect tuid 3
+shot 01-idea.png
+turn K1 1
+expect mlkind 2
+wait 100
+expect tuhint 5
+wait 12000
+expect tuhint 4
+turn K1 1
+expect mlkind 3
+wait 12000
+expect tustep 57
+expect tuid 4
+shot 02-longer.png
+turn K2 5
+wait 12000
+turn K2 -9
+wait 12000
+expect tustep 58
+expect tuid 5
+shot 03-new.png
+turn K3 5
+wait 12000
+turn K3 -5
+wait 12000
+expect tustep 59
+expect tuid 6
+shot 04-beat.png
+turn K4 5
+wait 12000
+turn K4 -5
+wait 12000
+expect tustep 60
+expect mlpending 1
+wait 100
+shot 05-keep.png
+tap SEL
+expect mlpending 0
+wait 1700
+expect tutor 0
+wait 200
+shot 06-after.png
+tap HOME
+press HOME
+tapkey w2
+release HOME
+expect tutor 0
+tap PLAY
+wait 3000
+expect keysheld 0

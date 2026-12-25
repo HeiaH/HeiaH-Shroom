@@ -84,7 +84,7 @@ function finish(d, mess, note) {
   if (h.kind !== 1 || h.id !== 9) fail(`keys lent out while recording: ${JSON.stringify(h)}`)
   finish(d, 0, 'after lending the keys')
   // HOME and another button in one pass: only HOME
-  d = await power(); until(d, 13); d.set(0, 0); d.run(300)
+  d = await power(); until(d, 14); d.set(0, 0); d.run(300)
   const dirty = JSON.stringify(d.hint())
   d.set(HOME | 1 << 11, 0); d.run(60); d.set(0, 0); d.run(1700)
   if (d.x.web_lit_buttons() >> 11 & 1 && d.hint().id !== 11) fail('HOME+REC in one pass recorded')

@@ -335,6 +335,39 @@ wait 1700
 expect tustep 13
 # two notes in the first bar: the other three play them too
 expect nsteps 5 8
+# how it goes on: HOME and the third white key, heard once through, then keep it or not
+expect tuid 4
+expect tuhint 2
+wait 200
+shot 23k1-more.png
+press HOME
+wait 400
+shot 23k2-key.png
+tapkey w2
+release HOME
+expect bkmodule 3
+expect tuchapter 0
+expect mlkind 1
+expect mltotal 4
+expect tuhint 5
+# the other knobs are for later
+turn K2 1
+expect mltotal 4
+wait 2600
+shot 23k3-hear.png
+wait 8900
+expect tuhint 1
+expect tuid 1
+expect mlpending 1
+wait 200
+shot 23k4-keep.png
+wait 800
+shot 23k5-keep2.png
+tap SEL
+expect mlpending 0
+wait 1700
+expect bkmodule 0
+expect tustep 14
 # a second one on the next page, then both by turns
 expect tuid 9
 shot 23l-grid.png
@@ -368,7 +401,7 @@ shot 23q-turns.png
 wait 2200
 shot 23r-turns2.png
 wait 9700
-expect tustep 14
+expect tustep 15
 expect bkpair 1
 shot 24-edit.png
 tap EDIT
@@ -390,7 +423,7 @@ turn K1 -24
 wait 100
 expect tuleg 3
 wait 5800
-expect tustep 15
+expect tustep 16
 expect bkpage 3
 turn K2 42
 wait 200
@@ -400,7 +433,7 @@ turn K2 -48
 wait 200
 shot 26a-tail.png
 wait 5700
-expect tustep 16
+expect tustep 17
 turn K3 27
 wait 200
 shot 26c-wave.png
@@ -408,7 +441,7 @@ turn K3 21
 wait 4200
 turn K3 -48
 wait 5800
-expect tustep 17
+expect tustep 18
 turn K4 48
 wait 200
 shot 26d-space.png
@@ -416,7 +449,7 @@ wait 4200
 turn K4 -48
 wait 4200
 wait 1700
-expect tustep 18
+expect tustep 19
 expect bkpage 1
 wait 300
 shot 26e-env.png
@@ -446,7 +479,7 @@ tap SEL
 expect envstart 58
 wait 1700
 expect bkmodule 0
-expect tustep 19
+expect tustep 20
 wait 300
 shot 26i-lfo.png
 expect tuid 3
@@ -476,7 +509,7 @@ tap SEL
 expect lfotype 1
 wait 1700
 expect bkmodule 0
-expect tustep 20
+expect tustep 21
 expect bkpage 1
 wait 300
 shot 26m-fx.png
@@ -527,7 +560,7 @@ shot 26p-keep.png
 tap SEL
 wait 1700
 expect bkmodule 0
-expect tustep 21
+expect tustep 22
 wait 300
 shot 26q-arp.png
 expect tuhint 1
@@ -571,7 +604,7 @@ tap SEL
 expect arkept 1
 wait 1700
 expect bkmodule 0
-expect tustep 22
+expect tustep 23
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -586,7 +619,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 23
+expect tustep 24
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png
@@ -619,7 +652,7 @@ tapkey b4
 release HOME
 tap ENV
 expect tuchapter 1
-expect tustep 44
+expect tustep 45
 expect tuid 4
 expect moat2 40
 wait 200
@@ -629,7 +662,7 @@ expect tutor 0
 expect bkmodule 0
 tap LFO
 expect tuchapter 1
-expect tustep 51
+expect tustep 52
 expect tuid 5
 expect moat3 0
 wait 200
