@@ -1,0 +1,71 @@
+# LFO: what moves, how far, how fast, in which shape. SEL keeps, HOME lets go.
+wait 350
+tap SEL
+press HOME
+tapkey b4
+release HOME
+tap LFO
+expect tutor 1
+tap HOME
+tap LFO
+expect tutor 0
+expect moat1 0
+turn K2 1
+wait 100
+shot 01-off.png
+wait 2100
+turn K1 1
+expect moat1 1
+expect mopending 1
+expect lfotype 0
+expect lfoheard 1
+wait 300
+shot 02-filter.png
+turn K1 1
+wait 200
+shot 03-pitch.png
+turn K1 1
+wait 200
+shot 04-loud.png
+turn K1 1
+expect moat1 4
+wait 200
+shot 05-sides.png
+turn K2 60
+expect moat2 63
+turn K3 9
+expect moat3 5
+wait 100
+shot 06-fast.png
+turn K3 -9
+expect moat3 0
+turn K4 9
+expect moat4 4
+wait 400
+shot 07-dice.png
+turn K4 -3
+expect moat4 1
+turn K1 1
+expect moat1 5
+wait 200
+shot 08-wave.png
+turn K1 1
+expect moat1 5
+tap SEL
+expect mopending 0
+expect lfotype 1
+tap HOME
+tap LFO
+expect moat1 5
+turn K1 -9
+expect moat1 0
+expect lfoheard 0
+tap HOME
+expect lfoheard 1
+press HOME
+tap REC
+release HOME
+expect lfotype 0
+expect lfoheard 0
+wait 2500
+expect keysheld 0

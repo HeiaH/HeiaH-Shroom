@@ -419,7 +419,67 @@ wait 1700
 expect tustep 18
 expect bkpage 1
 wait 300
-shot 26e-fx.png
+shot 26e-env.png
+expect tuhint 1
+expect tuid 2
+tap ENV
+expect bkmodule 6
+expect tuchapter 0
+expect trk 5
+wait 300
+shot 26f-start.png
+turn K2 5
+expect mopending 0
+turn K1 40
+expect moat1 78
+wait 1000
+shot 26g-soft.png
+wait 3200
+turn K1 -40
+expect moat1 0
+wait 5300
+expect moat1 58
+expect tuid 1
+wait 100
+shot 26h-keep.png
+tap SEL
+expect envstart 58
+wait 1700
+expect bkmodule 0
+expect tustep 19
+wait 300
+shot 26i-lfo.png
+expect tuid 3
+tap LFO
+expect bkmodule 7
+expect tuchapter 0
+wait 300
+shot 26j-moves.png
+turn K1 1
+wait 4100
+turn K1 1
+expect moat1 2
+wait 5200
+expect tuid 4
+expect moat2 0
+turn K2 24
+expect moat2 24
+wait 1000
+shot 26k-far.png
+wait 3200
+turn K2 -24
+expect moat2 0
+wait 5300
+expect moat2 3
+expect tuid 1
+tap SEL
+expect lfotype 1
+wait 1700
+expect bkmodule 0
+expect tustep 20
+expect bkpage 1
+wait 300
+shot 26m-fx.png
 expect tuhint 1
 expect tuid 0
 tap FX
@@ -427,12 +487,12 @@ expect bkmodule 9
 expect tuchapter 0
 expect trk 5
 wait 300
-shot 26f-which.png
+shot 26n-which.png
 turn K1 1
 wait 4100
 turn K1 1
 wait 4300
-shot 26g-tick.png
+shot 26o-tick.png
 wait 900
 expect tuid 4
 expect fxmix 20
@@ -463,20 +523,20 @@ turn K4 -48
 wait 5300
 expect tuid 1
 wait 100
-shot 26h-keep.png
+shot 26p-keep.png
 tap SEL
 wait 1700
 expect bkmodule 0
-expect tustep 19
+expect tustep 21
 wait 300
-shot 26i-arp.png
+shot 26q-arp.png
 expect tuhint 1
 expect tuid 8
 tap ARP
 expect bkmodule 8
 expect tuchapter 0
 wait 300
-shot 26j-shape.png
+shot 26r-shape.png
 turn K1 1
 wait 4100
 turn K1 1
@@ -484,7 +544,7 @@ expect arkind 2
 wait 5200
 expect tuid 4
 expect arspeed 0
-shot 26k-fast.png
+shot 26s-fast.png
 turn K2 5
 expect arspeed 5
 wait 4200
@@ -506,12 +566,12 @@ wait 5300
 expect argate 64
 expect tuid 1
 wait 100
-shot 26l-keep.png
+shot 26t-keep.png
 tap SEL
 expect arkept 1
 wait 1700
 expect bkmodule 0
-expect tustep 20
+expect tustep 22
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -526,7 +586,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 21
+expect tustep 23
 expect bkmode 0
 expect openslot 0
 shot 30-stop.png
@@ -553,6 +613,31 @@ expect bkpage 1
 wait 500
 shot 36-open.png
 expect tkmiss 0
+# their own chapters go on where the tutorial stopped: ENV at its second knob, LFO at its third
+press HOME
+tapkey b4
+release HOME
+tap ENV
+expect tuchapter 1
+expect tustep 44
+expect tuid 4
+expect moat2 40
+wait 200
+shot 37-env-rest.png
+tap HOME
+expect tutor 0
+expect bkmodule 0
+tap LFO
+expect tuchapter 1
+expect tustep 51
+expect tuid 5
+expect moat3 0
+wait 200
+shot 38-lfo-rest.png
+tap HOME
+expect tutor 0
+expect bkmodule 0
+expect dirty 0
 tap PLAY
 wait 3000
 expect keysheld 0

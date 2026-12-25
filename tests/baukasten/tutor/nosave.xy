@@ -169,6 +169,59 @@ wait 4200
 turn K4 -48
 wait 5900
 expect tustep 18
+expect bkpage 1
+wait 300
+expect tuhint 1
+expect tuid 2
+tap ENV
+expect bkmodule 6
+expect tuchapter 0
+expect trk 5
+wait 300
+turn K2 5
+expect mopending 0
+turn K1 40
+expect moat1 78
+wait 1000
+wait 3200
+turn K1 -40
+expect moat1 0
+wait 5300
+expect moat1 58
+expect tuid 1
+wait 100
+tap SEL
+expect envstart 58
+wait 1700
+expect bkmodule 0
+expect tustep 19
+wait 300
+expect tuid 3
+tap LFO
+expect bkmodule 7
+expect tuchapter 0
+wait 300
+turn K1 1
+wait 4100
+turn K1 1
+expect moat1 2
+wait 5200
+expect tuid 4
+expect moat2 0
+turn K2 24
+expect moat2 24
+wait 1000
+wait 3200
+turn K2 -24
+expect moat2 0
+wait 5300
+expect moat2 3
+expect tuid 1
+tap SEL
+expect lfotype 1
+wait 1700
+expect bkmodule 0
+expect tustep 20
 tap FX
 turn K1 1
 wait 4200
@@ -188,7 +241,7 @@ turn K4 -48
 wait 5300
 tap SEL
 wait 1700
-expect tustep 19
+expect tustep 21
 tap ARP
 turn K1 1
 wait 4200
@@ -208,7 +261,7 @@ turn K4 -48
 wait 5300
 tap SEL
 wait 1700
-expect tustep 20
+expect tustep 22
 tap GLO
 tap GLO
 wait 200
@@ -218,7 +271,7 @@ wait 2200
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 21
+expect tustep 23
 expect openslot 0
 tap PLAY
 wait 200

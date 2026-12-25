@@ -509,6 +509,51 @@ Behalten sind Hase und Schildkröte fürs Tempo (sie wechseln mit dem Tempo und 
 
 Das Tutorial zeigt dieselben Zeichen: Groove und Harmonie stehen beim Festhalten von HOME neben der Taste, die drei Regler im Groove-Kapitel haben ihr Reglerzeichen über dem Takt, Stummschalten zeigt den Lautsprecher, Speichern den Pfeil in die Ablage.
 
+### ENV: wie ein Ton anfängt und aufhört
+
+Die Taste ENV öffnet den Verlauf der gewählten Spur als Bild. Jeder Regler hat darin seinen Teil in seiner Farbe:
+
+| Regler | Bild | Was man hört |
+|---|---|---|
+| K1 Start | blaue Wand oder Schräge | sofort da oder weich herein |
+| K2 Fall | grüner Bogen | kurz gezupft oder langsam leiser |
+| K3 Hold | gelbe Höhe | so laut bleibt er, solange die Taste unten ist |
+| K4 Release | oranges Dreieck | hört gleich auf oder klingt nach |
+
+Der lila Balken darunter ist die gedrückte Taste. Klingt ein Ton, läuft ein heller Punkt auf der Kurve mit.
+
+### LFO: was sich von selbst bewegt
+
+| Regler | Bild | Auswahl |
+|---|---|---|
+| K1 Moves | Zeichenreihe oben | aus, Filter, Tonhöhe, Lautstärke, links und rechts, Wellenform |
+| K2 How far | drei Punkte rücken auseinander | wie weit |
+| K3 Speed | Balken wie bei ARP | ein Takt bis 1/32, im Tempo des Songs |
+| K4 Shape | die Welle selbst | rund, an und aus, hinauf, hinab, Würfel |
+
+Das gewählte Zeichen bewegt sich im Bild so, wie es sich im Klang bewegt.
+
+### Für beide
+
+- Drehen ist Ausprobieren: Nur die Klangerzeugung hört es, das Projekt ändert sich erst mit SEL. HOME verwirft, HOME+REC nimmt
+  den letzten Schritt zurück. Ohne laufenden Song spielt ein kurzer Ton von selbst.
+- Sie gehören zum Klang: Ein Druck auf PRESETS bringt den Verlauf und die Bewegung des neuen Klangs mit.
+- Auf dem Schlagzeug gehen sie zur Melodie (jede Trommel hat ihren eigenen Verlauf, der kommt mit der zweiten Ebene). MIDI-Spuren haben keinen.
+- Eine Bewegung, die ein Werksklang schon hat und die nicht in die fünf Ziele passt, bleibt als „Mine“ am Anfang der Reihe stehen.
+- Der 303-Klang hat keinen Hold, dort ist K3 leer.
+- Noch nicht vorn, geplant für die zweite Ebene: Filterverlauf, Verlauf je Trommel, die beiden freien Verläufe, Drift, der gemeinsame LFO.
+
+### Im Tutorial
+
+Zwei kurze Schritte nach den vier Klangreglern, vor FX (jetzt 23 Schritte): ENV drücken, K1 bis zum weichen Start und zurück, SEL;
+LFO drücken, zwei Bewegungen anhören, K2 weit und wieder still, SEL. Beide Enden werden gehört, bevor es weitergeht. Die übrigen
+Regler kommen im eigenen Kapitel beim ersten Öffnen nach dem Tutorial, das dort weitermacht, wo der Schritt aufgehört hat
+(`knobs` in `tu_mods`, `tu_half`). Wer das Tutorial überspringt, bekommt dort alle vier. Der Start dreht im Tutorial nur bis 78
+(rund 0,3 s) und Fall nur bis 40 herab: Darüber und darunter ist von einem kurzen Ton kaum etwas zu hören.
+
+- Dateien: `app/baukasten_env.c`, `app/baukasten_env_view.c`. Tests: `env.xy`, `env_first.xy`, `lfo.xy`, `lfo_first.xy`,
+  `groove.mjs app.wasm 1 20 env` und `lfo`.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

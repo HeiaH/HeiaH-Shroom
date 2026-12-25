@@ -1,0 +1,73 @@
+# LFO opened for the first time: its own short chapter. Two of what can move, then the three knobs.
+wait 350
+tap SEL
+tap LFO
+expect bkmodule 7
+expect trk 5
+expect tuchapter 1
+expect tustep 49
+expect tuhint 4
+expect tuid 3
+wait 300
+shot 01-moves.png
+turn K2 3
+tap SEL
+expect mopending 0
+turn K1 1
+expect moat1 1
+expect fxphrase 1
+wait 100
+expect tuhint 5
+turn K1 1
+expect moat1 1
+wait 2100
+shot 02-filter.png
+turn K1 1
+expect moat1 2
+wait 3700
+expect tustep 50
+expect tuid 4
+expect moat2 0
+shot 03-far.png
+turn K2 24
+expect moat2 24
+wait 2200
+turn K2 -24
+expect moat2 0
+wait 3700
+expect moat2 16
+expect tustep 51
+expect tuid 5
+expect moat3 0
+turn K3 5
+wait 200
+shot 04-quick.png
+wait 2200
+turn K3 -5
+wait 3700
+expect tustep 52
+expect tuid 6
+turn K4 4
+expect moat4 4
+wait 2200
+shot 05-form.png
+turn K4 -4
+wait 3700
+expect moat4 0
+expect tustep 53
+expect tuid 1
+wait 100
+shot 06-keep.png
+expect lfotype 0
+tap SEL
+expect lfotype 1
+wait 1700
+expect tutor 0
+expect bkmodule 7
+wait 200
+shot 07-after.png
+tap HOME
+tap LFO
+expect tutor 0
+wait 3000
+expect keysheld 0

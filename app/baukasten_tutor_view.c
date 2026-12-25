@@ -44,6 +44,16 @@ static void tu_picture(int step, int x, int y)
                 cv_round(x - 22 + 12 * i, y - 14 + 12 * r, 10, 10, 2, !(on[r] >> i & 1) ? BK_WELL : lit ? BK_INK : TU_PINK);
             }
         break;
+    case TU_ENV:                                     /* the same note, all at once and little by little */
+        mo_hill(x - 30, y - 16, 61, 36, (const uint8_t[4]){(uint8_t)(4 + (int)(tu_ph < 8u ? tu_ph : 15u - tu_ph) * 14), 60, 80, 70}, 0);
+        break;
+    case TU_LFO: {                                   /* it moves by itself */
+        static const int8_t at[8] = {0, 8, 11, 8, 0, -8, -11, -8};
+        lf_glyph(1 + (int)(tu_now / 1600u % LF_LOUD), x, y + at[tu_ph / 2u], 2, TU_PINK);
+        cv_rect(x - 26, y - 24, 53, 3, BK_MID);
+        cv_rect(x - 26, y + 22, 53, 3, BK_MID);
+        break;
+    }
     case TU_ARP:                                     /* one key, and its notes run */
         ar_glyph(1 + (int)(tu_now / 800u % (AR_N - 1)), x, y, 3, cap_ink[tu_now / 800u & 3u]);
         break;
@@ -153,6 +163,40 @@ static void tu_beat_now(int x, int y, uint16_t c)    /* the bar that plays, 92 x
         }
     }
 }
+static void tu_beside(void)                          /* right of a module's picture: done, or the knob, or the button */
+{
+    const tu_hint_t *h = &tu.h;
+    if (tu_rest())
+        sg_tick(162, 86, 26, TU_GREEN);
+    else if (tu_turns(h))
+        tu_knob(146, 87, h);
+    else {
+        tu_button(146, 72, h->id, tu_down());
+        tu_poke(146, 96);
+        if (h->id != B_PLAY)
+            sg_tick(212, 84, 14, TU_GREEN);
+    }
+}
+/* ---- ENV's and LFO's: the knob's sign as on its tile, and below it what it does to the note */
+static void tu_middle_mo(void)
+{
+    const int step = tu_lesson() - tu_rest(), lfo = mo_lfo(), k = step - (lfo ? TU_MOVED : TU_SOFT), kind = lf_kind(mo.v);
+    const uint16_t c = cap_ink[clampi(k, 0, 4) & 3];
+    if (lfo)
+        lf_row(kind, 37);
+    if (lfo && (!k || !kind))
+        lf_glyph(kind, 50, 88, 4, kind ? TU_PINK : TU_OFFC);
+    else if (lfo) {
+        if (k < 4)
+            mo_sign(k, 50, 64, c);
+        lf_wave(4, k < 4 ? 79 : 53, 94, k < 4 ? 46 : 72, c);
+    } else {
+        if (k < 4)
+            mo_sign(k, 50, 40, c);
+        mo_env(4, k < 4 ? 55 : 41, 94, k < 4 ? 70 : 84);
+    }
+    tu_beside();
+}
 /* ---- FX's: the effects there are, what the chosen one does, the knob */
 static void tu_middle_fx(void)
 {
@@ -169,17 +213,7 @@ static void tu_middle_fx(void)
         fx_glyph(kind, 50, 88, 4, kind ? TU_PINK : TU_OFFC);
     else
         fx_wave(4, 53, 94, 72, cap_ink[step < TU_FXKEEP ? step - TU_WHICH : 0]);
-    if (tu_rest()) {
-        sg_tick(162, 86, 26, TU_GREEN);
-        return;
-    }
-    if (tu_turns(h)) {
-        tu_knob(146, 87, h);
-        return;
-    }
-    tu_button(146, 72, h->id, down);
-    tu_poke(146, 96);
-    sg_tick(212, 84, 14, TU_GREEN);
+    tu_beside();
 }
 static void tu_middle_arp(void)                      /* ARP's, the same */
 {
@@ -196,21 +230,15 @@ static void tu_middle_arp(void)                      /* ARP's, the same */
         ar_glyph(kind, 50, 88, 4, kind ? TU_PINK : TU_OFFC);
     else
         ar_wave(4, 53, 94, 72, cap_ink[step < TU_ARKEEP ? step - TU_SHAPED : 0]);
-    if (tu_rest()) {
-        sg_tick(162, 86, 26, TU_GREEN);
-        return;
-    }
-    if (tu_turns(h)) {
-        tu_knob(146, 87, h);
-        return;
-    }
-    tu_button(146, 72, h->id, down);
-    tu_poke(146, 96);
-    sg_tick(212, 84, 14, TU_GREEN);
+    tu_beside();
 }
 static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_lesson() >= TU_SOFT) {
+        tu_middle_mo();
+        return;
+    }
     if (tu_lesson() >= TU_SHAPED) {
         tu_middle_arp();
         return;
@@ -732,6 +760,7 @@ static void tu_draw(void)
     const uint32_t now = plat_ms(), all = (1u << NKEYS) - 1u;
     if (ui.frame % (240 / CV_ROWS) == 0) {
         tu_now = now;
+        mo_watch();
         tu_dance = playing() ? eng_step[0] / 2 & 1 : now / 400u & 1u;
     }
     tu_ph = tu_now / 100u & 15u;
@@ -800,9 +829,9 @@ static void tu_draw(void)
     sig = hash_u(sig, (uint32_t)bk_second | (uint32_t)h->of << 16 | (uint32_t)(h->way + 1) << 24 | (uint32_t)tu.leg << 26);
     if (tu.step == TU_CHORD)
         sig = hash_u(sig, (uint32_t)bk_slot());
-    if (tu_lesson() >= TU_WHICH || tu.step == TU_FX || tu.step == TU_ARP)
+    if (tu_lesson() >= TU_WHICH || (tu.step >= TU_ENV && tu.step <= TU_ARP))
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
-                     hash_u(fx_sig(), ar_sig()));
+                     hash_u(fx_sig(), ar_sig() + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));
     else if (tu_lesson())
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest(), (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)

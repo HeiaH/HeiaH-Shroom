@@ -54,13 +54,13 @@ static int au_note(int t,int i)                            /* the key's chord, o
     return scale_snap((role_at(t)==ROLE_BASS?36:60)+key+up[i&3],key,scale);
 }
 static void au_start(int t,int hold)                       /* four eighths, the last one held (1), then room to ring; 2: one
-                                                            * key held for all of it */
+                                                            * key held for all of it; 3: one key, held and let go, twice */
 {
     if(au.on&&au.trk==t)return;
     if(au_heard(t)||seq_writing()||ui.keys)return;
     au_stop();
     au.on=1;au.at=0;au.trk=(uint8_t)t;au.hold=(uint8_t)hold;
-    au.t=plat_ms()+(hold==2?40:0);                         /* (the sequencer drops the old player's keys first) */
+    au.t=plat_ms()+(hold>1?40:0);                         /* (the sequencer drops the old player's keys first) */
 }
 static void au_tick(void)
 {
@@ -69,6 +69,16 @@ static void au_tick(void)
     const int eighth=300000/(proj.tempo_x10?proj.tempo_x10:1200);
     if((int32_t)(plat_ms()-au.t)<eighth*au.at)return;
     const int i=au.at++;
+    if(au.hold==3){
+        if(i%6==4)au_off();
+        if(i==12)au.on=0;
+        else if(i%6==0){
+            au.note[0]=(uint8_t)au_note(au.trk,0);
+            au.n=1;
+            engine_key(au.trk,au.note[0],1,108);
+        }
+        return;
+    }
     if(au.hold==2?i&&i<7:i==4&&au.hold)return;
     if(i<=4||i==7)au_off();
     if(i<(au.hold==2?1:4)){

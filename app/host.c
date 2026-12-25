@@ -562,6 +562,16 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(fxkept,proj.trk[sel_trk()].par[TP_ITYPE])
     BK_EXPECT(fxheard,proj_par[sel_trk()][TP_ITYPE])
     BK_EXPECT(fxphrase,au.on)
+    if(!strncmp(what,"moat",4) && what[4]>='1' && what[4]<='4' && !what[5]){     /* ENV, LFO: K1..K4 as tried */
+        *got=mo_at(what[4]-'1');return 1;
+    }
+    BK_EXPECT(mopending,mo_pending())
+    BK_EXPECT(envstart,proj.trk[sel_trk()].par[TP_A])
+    BK_EXPECT(envheard,proj_par[sel_trk()][TP_A])
+    BK_EXPECT(lfotype,proj.trk[sel_trk()].par[TP_LTYPE])
+    BK_EXPECT(lfoheard,proj_par[sel_trk()][TP_LTYPE])
+    BK_EXPECT(lfodest,proj_par[sel_trk()][TP_LDEST]*16+proj_par[sel_trk()][TP_LX])
+    BK_EXPECT(lfofar,proj_par[sel_trk()][TP_LAMT])
     BK_EXPECT(arkind,ar_kind(ar.v))
     BK_EXPECT(arspeed,ar_speed())
     BK_EXPECT(arrange,ar.v[AV_RANGE])

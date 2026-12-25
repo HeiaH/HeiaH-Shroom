@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
-// A module's own chapter (Groove's, FX's or ARP's) played by a child: the real firmware (./build.sh --mycel --web), pressing wildly, then what blinks.
-//   node tests/baukasten/tutor/groove.mjs app/build/emu/app.wasm [first seed] [seeds] [groove|fx|arp]
+// A module's own chapter (Groove's, FX's, ARP's, ENV's or LFO's) played by a child: the real firmware (./build.sh --mycel --web), pressing wildly, then what blinks.
+//   node tests/baukasten/tutor/groove.mjs app/build/emu/app.wasm [first seed] [seeds] [groove|fx|arp|env|lfo]
 // Checks: from an empty kit it can always be finished; pressed wildly it never hangs, and HOME is always the way out;
 // it comes once per power-on; it saves nothing.
 import fs from 'node:fs'
 const [file, first = '1', count = '20', which = 'groove'] = process.argv.slice(2)
 const mod = await WebAssembly.compile(fs.readFileSync(file))
-const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 22, fx: 28, arp: 34 })[which]   // (six steps, the last one is over at once)
+const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 24, fx: 30, arp: 36, env: 42, lfo: 48 })[which]   // (six steps, the last one is over at once)
+const OPEN = { fx: 0, env: 2, lfo: 3, arp: 8 }
 const fail = (t) => { console.log('FAIL', t); process.exit(1) }
 let seed = 1
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) / 0x800000 }
@@ -19,7 +20,7 @@ async function chapter() {                           // past the tutorial, the m
     run(ms) { for (let n = Math.round(ms * 44.1); n > 0; n -= 1024) x.web_render(Math.min(n, 1024)) },
     set(btn, keys) { d.btn = btn; d.keys = keys; x.web_buttons(btn); x.web_keys(keys) },
     tap(btn, keys = 0, ms = 90) { d.set(btn, keys); d.run(ms); d.set(0, 0); d.run(60) },
-    open() { if (which !== 'groove') return d.tap(which === 'fx' ? 1 : 1 << 8); d.set(HOME, 0); d.run(300); d.set(HOME, 1); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(90) },
+    open() { if (which !== 'groove') return d.tap(1 << OPEN[which]); d.set(HOME, 0); d.run(300); d.set(HOME, 1); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(90) },
     hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255, way: v >> 25 & 1 ? -1 : 1 } } }
   d.run(700); d.set(SKIP, 0); d.run(250); d.set(0, 0); d.run(150); d.tap(2)
   if (d.hint().on) fail('the tutorial was not skipped')
