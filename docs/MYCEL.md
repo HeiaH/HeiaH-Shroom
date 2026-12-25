@@ -551,6 +551,7 @@ Regler kommen im eigenen Kapitel beim ersten Öffnen nach dem Tutorial, das dort
 (`knobs` in `tu_mods`, `tu_half`). Wer das Tutorial überspringt, bekommt dort alle vier. Der Start dreht im Tutorial nur bis 78
 (rund 0,3 s) und Fall nur bis 40 herab: Darüber und darunter ist von einem kurzen Ton kaum etwas zu hören.
 
+- Größe beider Module mit Tutorial: 7,1 KB Flash, 80 Byte RAM (geplant waren 13 KB). Danach frei: m-card 108.108 Byte Flash, 27.016 Byte RAM.
 - Dateien: `app/baukasten_env.c`, `app/baukasten_env_view.c`. Tests: `env.xy`, `env_first.xy`, `lfo.xy`, `lfo_first.xy`,
   `groove.mjs app.wasm 1 20 env` und `lfo`.
 
