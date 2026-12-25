@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from PIL import Image, ImageChops
+
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--host', type=Path, default=ROOT/'app/build/host/mycel_host')
@@ -38,8 +40,10 @@ for path in sorted(Path(__file__).parent.glob('*.xy')):
     run(path.stem, path.read_text())
 run('f2', (ROOT/'docs/auftraege/012-probe/haengende-note.xy').read_text())
 sound = out/'harmony'
-assert (sound/'03-sound.png').read_bytes() == (sound/'06-back.png').read_bytes()
-print('Sound page before and after preview: identical PNG')
+before, after = (Image.open(sound/n).convert('RGB') for n in ('03-sound.png', '06-back.png'))
+changed = ImageChops.difference(before, after).getbbox()
+assert changed is None or (changed[1] >= 146 and changed[3] <= 180), changed   # (the small keyboard shows the chord's keys now)
+print('Sound page before and after preview: identical but for the keys that fit')
 
 shortcut = 'press HOME\ntapkey w1\nrelease HOME\n'
 trial = ['wait 350','turn K4 1','tap EDIT',shortcut,shortcut,'expect bkmode 4']

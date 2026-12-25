@@ -547,8 +547,13 @@ void project_defaults(void)
         }
 #endif
         tr->par[TP_ENGINE] = ORDER[t];                    /* (a preset carries its engine; the kit keeps its own) */
+#if SHROOM_BAUKASTEN
+        tr->par[TP_BRAIN] = t == 1;                       /* only the bass goes along with the chords: a melody stays
+                                                           * where it was played */
+#else
         tr->par[TP_BRAIN] = t ? 1 : 0;                    /* the melodic tracks follow the brain from the start
                                                            * (the notebook: "several tracks are routed by default") */
+#endif
         tr->par[TP_CHAN] = 1;                             /* MIDI OUT on: track N's notes on channel N
                                                            * (with Setup's NOTES) */
     }
@@ -1214,7 +1219,7 @@ static int settings_unpack(int n)
                                 end+=sizeof(hm_block_t);
                             }
                         }
-                        if (proj.band.voice>=HV_COUNT) proj.band.voice=HV_AUTO;
+                        if (proj.band.voice>=HV_ALL) proj.band.voice=HV_AUTO;
                         if (proj.band.bass>NTRK || proj.band.bass==proj.hm_out) proj.band.bass=0;
                         for (int j=0;j<NSCENE;j++) {
                             int l=proj.band.link[j];
@@ -2027,9 +2032,28 @@ static void harmony_publish(void)
     seq.hm.band=proj.band;
     plat_unlock(flags);
 }
+#if SHROOM_BAUKASTEN
+/* A project from before melodies stayed put: where nothing has been played yet they do now; what is there goes on as heard */
+static void melody_stays(void)
+{
+    for (int t = 2; t < NTRK; t++) {
+        int some = 0;
+        for (int p = 0; p < NPATT && !some; p++) {
+            const tpat_t *tp = &pats.pat[t][p];
+            for (int i = 0, n = tp_len(tp); i < n && !some; i++)
+                some = !step_empty(pat_st(&pats, tp, i));
+        }
+        if (!some)
+            proj.trk[t].par[TP_BRAIN] = 0;
+    }
+}
+#endif
 void project_apply(void)
 {
     int t, k;
+#if SHROOM_BAUKASTEN
+    melody_stays();
+#endif
     harmony_publish();
     uint32_t flags=plat_lock();
     seq.hm.ref=0;

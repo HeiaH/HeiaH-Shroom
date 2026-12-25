@@ -1,0 +1,131 @@
+# Chords turn over with OCT and stay in one place as the song goes round; a melody's keys keep their notes, the lights go along.
+wait 350
+bpm 240
+press HOME
+tapkey b4
+release HOME
+expect trk 5
+tap EDIT
+# no chords yet: the song's five
+expect bkfit 661
+key w0 down
+wait 20
+expect bkplays -1
+key w0 up
+wait 100
+press HOME
+tapkey w1
+release HOME
+# Turn (C Am Dm G), which used to climb with every chord
+turn K2 2
+tap SEL
+tap HOME
+expect bkmodule 0
+tap PLAY
+bars 0.5
+expect bklow 55
+expect bkfit 661
+expect bkchordkeys 145
+key w4 down
+wait 30
+expect sounding 60
+expect bkplays 7
+key w4 up
+bars 1
+expect bklow 57
+expect bksecond 60
+expect bkchordkeys 529
+key w4 down
+wait 30
+expect sounding 60
+key w4 up
+bars 1
+# Dm: F and A light up, C is still C, F is F
+expect bklow 57
+expect bksecond 62
+expect bkfit 677
+expect bkchordkeys 548
+key w4 down
+wait 30
+expect sounding 60
+key w4 up
+key w0 down
+wait 20
+expect bkplays 0
+key w0 up
+bars 1
+expect bklow 55
+expect bksecond 59
+expect bkfit 2708
+expect bkchordkeys 2180
+key w4 down
+wait 30
+expect sounding 60
+key w4 up
+# four rounds on: nothing has climbed
+bars 16
+expect bklow 55
+expect bksecond 59
+bars 1
+expect bklow 55
+expect bksecond 60
+# the next inversion at once, in the middle of the chord; HOME lets it go, SEL keeps it
+press HOME
+tapkey w1
+release HOME
+expect bklow 55
+tap OCT+
+wait 30
+expect bklow 60
+expect bksecond 64
+expect bkplace 0
+tap HOME
+wait 30
+expect bkmodule 2
+expect bklow 55
+tap PLAY
+wait 300
+tap OCT+
+expect bktried 60
+tap OCT+
+expect bktried 64
+tap OCT+
+tap OCT+
+tap OCT+
+expect bktried 67
+tap OCT-
+tap OCT-
+tap SEL
+expect bkplace 1
+# wide apart: SEL's second box
+wait 1500
+tap SEL
+turn SELECT 1
+tap SEL
+expect ask 0
+expect bkwide 1
+expect bkmenu 5
+tap HOME
+tap PLAY
+wait 500
+expect bklow 60
+expect bksecond 67
+expect bkthird 76
+tap PLAY
+press HOME
+tap REC
+release HOME
+expect bkwide 0
+expect bkplace 1
+tap HOME
+tap HOME
+# saved with the song
+projsave 1
+wait 300
+projnew
+expect bkplace 0
+projload 1
+wait 300
+expect bkplace 1
+expect keysheld 0
+expect wireon 0

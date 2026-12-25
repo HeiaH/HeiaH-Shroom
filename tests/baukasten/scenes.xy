@@ -29,7 +29,7 @@ expect bkdegree 1
 expect bkband 2
 tap SEL
 expect bkmenu 5
-turn SELECT 2
+turn SELECT 3
 tap SEL
 expect bkdegree 0
 expect bkband 2

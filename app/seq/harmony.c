@@ -222,6 +222,47 @@ uint32_t hm_voicing(uint8_t chord, uint32_t prev, int voice)
     }
     return best;
 }
+#if SHROOM_BAUKASTEN
+/* The twelve places begin at the key's fifth, or just under its root or its third: so the chord of home lies in one of
+ * its three inversions, and what leads to it comes from next door. */
+uint32_t hm_placed(uint8_t chord, hm_block_t key, int voice)
+{
+    if (voice != HV_AUTO && voice < HV_COUNT) return hm_voicing(chord,0,voice);   /* (chosen in classic SHROOM) */
+    const int minor = hm_moves[key.move].minor;
+    const unsigned starts = 1u << (key.root+7)%12 | 1u << (key.root+2)%12 | 1u << (key.root+(minor ? 10 : 11))%12;
+    int from = 56, place = hm_place(voice);
+    while (!(starts >> from%12 & 1u)) from--;
+    for (; place > 0; place--) do from++; while (!(starts >> from%12 & 1u));
+    for (; place < 0; place++) do from--; while (!(starts >> from%12 & 1u));
+    uint8_t note[4];
+    int count = 0;
+    for (int i=0; i<4; i++) {
+        const int n = hm_shape[chord >> 4][i];
+        if (i && !n) break;
+        note[count++] = (uint8_t)(from + ((chord & 15) + n + 120 - from) % 12);
+    }
+    uint32_t w = chord_word(note,count);
+    if (hm_wide(voice)) {                             /* every second one an octave up */
+        count = 0;
+        for (; w; w >>= 8, count++) note[count] = (uint8_t)((w & 255) + (count & 1 ? 12 : 0));
+        w = chord_word(note,count);
+    }
+    return w;
+}
+unsigned hm_tones(uint8_t chord)
+{
+    unsigned m = 0;
+    for (int i=0; i<4; i++) if (!i || hm_shape[chord >> 4][i]) m |= 1u << ((chord & 15) + hm_shape[chord >> 4][i])%12;
+    return m;
+}
+unsigned hm_fives(uint8_t chord)
+{
+    const uint8_t *shape = hm_shape[chord >> 4];
+    const unsigned five = shape[1] != 3 ? 0x295u : shape[2] == 6 ? 0x469u : 0x4a9u;   /* 0 2 4 7 9; 0 3 5 6 10; 0 3 5 7 10 */
+    const unsigned r = chord & 15;
+    return ((five << r | five >> (12-r)) & 0xfffu) | hm_tones(chord);
+}
+#endif
 static int hm_audible(const seq_t *s,int t)
 {
     return t>=0 && t<NTRK && !is_drum(s,t) && s->par[t][TP_ENGINE]!=EG_MIDI &&
@@ -248,6 +289,15 @@ static void hm_chords_on(seq_t *s, const seq_sink_t *o)
 static void hm_follow(seq_t *s, const seq_sink_t *o)
 {
     hm_state_t *h = &s->hm;
+    if (h->sounding && h->voiced != h->band.voice) {  /* other places: heard at once */
+        const uint32_t was = h->sounding & 0xffu, old = hm_placed(h->chord,h->run.block[h->slot],h->voiced);
+        const uint32_t now = hm_placed(h->chord,h->run.block[h->slot],h->band.voice);
+        hm_chords_off(s,o);
+        h->sounding = was > (old & 0xffu) ? hm_upper(now) : now;   /* (the upper I stays the upper one) */
+        h->prior = now;
+        h->voiced = h->band.voice;
+        hm_chords_on(s,o);
+    }
     if (h->sounding && h->how != hm_player(s,h->track)) {
         const uint32_t w = h->sounding;
         hm_chords_off(s,o);
@@ -267,7 +317,12 @@ static void hm_sound(seq_t *s, uint8_t chord, const seq_sink_t *o)
     hm_state_t *h = &s->hm;
     hm_release(s,o);
     h->chord = chord;
+#if SHROOM_BAUKASTEN
+    uint32_t voiced = hm_placed(chord,h->run.block[h->slot],h->band.voice);
+    h->voiced = h->band.voice;
+#else
     uint32_t voiced = hm_voicing(chord,h->prior,h->band.voice);
+#endif
     h->prior = voiced;
     /* W8 puts the tonic an octave higher without pulling the next
      * automatic inversion or the separate bass up with it. */

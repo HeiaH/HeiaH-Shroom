@@ -596,6 +596,17 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(bkvoices,seq.hm.sounding!=0)
     BK_EXPECT(bkroot,seq.hm.bass_note)
     BK_EXPECT(bkactive,seq.hm.active)
+    BK_EXPECT(bklow,seq.hm.sounding&255)                    /* the chord that sounds: its lowest note, the next, all of them */
+    BK_EXPECT(bksecond,seq.hm.sounding>>8&255)
+    BK_EXPECT(bkthird,seq.hm.sounding>>16&255)
+    BK_EXPECT(bktried,bh.heard&255)
+    BK_EXPECT(bkplace,hm_place(proj.band.voice))
+    BK_EXPECT(bkwide,hm_wide(proj.band.voice))
+    if(!strcmp(what,"bkfit")||!strcmp(what,"bkchordkeys")){  /* the lit keys, a bit for each pitch class; the bright ones */
+        *got=0;
+        for(int k=0;k<NKEYS;k++)if(bk_fits(sel_trk(),k)>(what[2]=='c'))*got|=1<<key_note(k)%12;
+        return 1;
+    }
 #undef BK_EXPECT
 #endif
     sl_t slv;

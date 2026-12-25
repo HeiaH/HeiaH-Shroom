@@ -283,8 +283,8 @@ expect trk 5
 shot 23f-rec.png
 tap REC
 wait 200
-# F is none of the five notes: its key is dark and does nothing
-tapkey w0
+# F sharp is not in the key: dark, and does nothing. (A white key that is dark because another chord sounds plays its own note.)
+tapkey b0
 wait 100
 expect nsteps 5 0
 tapkey w4

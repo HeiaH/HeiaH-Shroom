@@ -19,7 +19,7 @@ tapkey w1
 release HOME
 tap SEL
 expect bkmenu 5
-turn SELECT 2
+turn SELECT 3
 shot remove.png
 tap SEL
 expect bkdegree 0

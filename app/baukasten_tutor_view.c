@@ -660,7 +660,7 @@ static void tu_map(void)
                 continue;
             if (target && h->kind == TU_KEY)
                 tu_ring(x, y0 + (w ? 90 : 68), 5, w ? 11 : 7);
-            uint16_t c = tu_shade(ui.keys >> k & 1u, !h->hold && tu_free_key(k), target);
+            uint16_t c = tu_shade(ui.keys >> k & 1u, !h->hold && tu_lit_key(k), target);
             if (c == TU_FREE && !sel_drum() && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k) == 2)
                 c = BK_LIGHT;                       /* home */
             round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, c);
@@ -720,7 +720,7 @@ static void tu_draw(void)
             if (tu_free_btn(b))
                 dbtn |= 1u << b;
         for (int k = 0; k < NKEYS; k++)
-            if (tu_free_key(k)) {
+            if (tu_lit_key(k)) {
                 dkey |= 1u << k;
                 if (!sel_drum() && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k) == 2)
                     mkey |= 1u << k;                 /* where the key is at home: a little brighter */
