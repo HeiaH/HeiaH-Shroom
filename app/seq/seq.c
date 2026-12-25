@@ -2213,6 +2213,11 @@ static void track_reset(seq_t *s, int t)
 {
     seq_trk_t *tr = &s->t[t];
     int k;
+#if SHROOM_BAUKASTEN
+    for (k = 0; k < 8; k++)
+        if (s->rec_later[k].trk == t)
+            s->rec_later[k].left = 0;
+#endif
     tr->started = 0;
     tr->start_at = 0;
     tr->pos = 0;
@@ -2670,6 +2675,11 @@ static void fire_step(seq_t *s, int t, const seq_sink_t *o)
     }
     if (tr->skip_pos != p)
         skip_clear(tr);
+#if SHROOM_BAUKASTEN
+    for (int i = 0; i < 8; i++)       /* (a key written here from further back: heard already) */
+        if (s->rec_later[i].left && s->rec_later[i].trk == t && !--s->rec_later[i].left)
+            skip_add(tr, p, s->rec_later[i].note, drum);
+#endif
     tr->pos = (uint8_t)p;
     tr->grid_h = (uint8_t)ts_halves(tp);
     tr->grid_len = (uint8_t)(loop_len(tp) - 1);
@@ -3571,6 +3581,27 @@ static void rec_hold(seq_t *s, int t, int note, int step)
         }
 }
 
+#if SHROOM_BAUKASTEN
+/* Where a key goes that comes age (samples Q8) after step p: drawn to the grid as far as asked. Returns the steps from p
+ * to its own and its nudge there. The grid counts from the pattern's first step, in 1/48 sixteenths as h, so triplets
+ * land exactly (a third of a beat is a step and a nudge) */
+static int rec_snap(const seq_t *s, const tpat_t *tp, int p, int32_t age, uint32_t L, int32_t *ticks)
+{
+    const int32_t h = ts_halves(tp), step = 24 * h, grid = s->rec_grid, k0 = p - loop_from(tp);
+    const int32_t l = (int32_t)(L >> 8) > 0 ? (int32_t)(L >> 8) : 1;
+    int32_t at = k0 * step + (age >> 8) * step / l, k;
+    if (grid)
+        at += ((at + grid / 2) / grid * grid - at) * (s->rec_pull > 100 ? 100 : s->rec_pull) / 100;
+    k = (at + step / 2) / step;
+    *ticks = (at - k * step) / h;
+    return (int)(k - k0);
+}
+static void rec_later_clear(seq_t *s)
+{
+    for (int i = 0; i < 8; i++)
+        s->rec_later[i].left = 0;
+}
+#endif
 /* live recording: the key into the track's pattern at the quantised step */
 static void rec_key_on(seq_t *s, int t, int note, int vel)
 {
@@ -3585,6 +3616,9 @@ static void rec_key_on(seq_t *s, int t, int note, int vel)
     int32_t age = (int32_t)(tr->age > L ? L : tr->age) - (int32_t)s->ahead, ticks;
     int early = 0, own = 0, own_p = -1;
     step_t *st;
+#if SHROOM_BAUKASTEN
+    int rel = 0;                      /* its step, counted from the one the track is on */
+#endif
     if (!tr->started)
         return;
     if (age < 0) {                    /* (the look-ahead: this step has not sounded yet; the key came in the one
@@ -3593,7 +3627,29 @@ static void rec_key_on(seq_t *s, int t, int note, int vel)
         age += (int32_t)L;
         if (age < 0)
             age = 0;
+#if SHROOM_BAUKASTEN
+        rel = -1;
+#endif
     }
+#if SHROOM_BAUKASTEN
+    (void)q;
+    {
+        const int d = rec_snap(s, tp, p, age, L, &ticks);
+        for (i = 0; i < d; i++)
+            p = loop_after(tp, p, 0);
+        for (i = 0; i > d; i--)
+            p = loop_before(tp, p);
+        rel += d;
+        early = rel == 1;
+        for (i = 0; rel > 1 && i < 8; i++)
+            if (!s->rec_later[i].left) {
+                s->rec_later[i].trk = (uint8_t)t;
+                s->rec_later[i].note = (uint8_t)note;
+                s->rec_later[i].left = (uint8_t)rel;
+                break;
+            }
+    }
+#else
     if ((uint32_t)age > L / 2u) {     /* nearer the next step */
         p = loop_after(tp, p, 0);
         age -= (int32_t)L;
@@ -3601,11 +3657,16 @@ static void rec_key_on(seq_t *s, int t, int note, int vel)
     }
     ticks = age * PPS / (int32_t)L;
     ticks = ticks * (100 - q) / 100;
+#endif
     ticks = ticks < -12 ? -12 : ticks > 12 ? 12 : ticks;
     if (is_drum(s, t)) {              /* (a drum with a length of its own: the step of its own that plays then) */
         const int at = drum_at(s, t, note - 1, &own);
         if (at >= 0)
+#if SHROOM_BAUKASTEN
+            own_p = ((at + rel) % own + own) % own;
+#else
             own_p = (at + (p == tr->pos ? 0 : early ? 1 : own - 1)) % own;
+#endif
     }
     if (early && t < NTRK)            /* (the key sounds now: the step, still to come, leaves it out) */
         skip_add(tr, p, note, is_drum(s, t));
@@ -4249,6 +4310,9 @@ static void ext_trim(seq_t *s)
 static void do_stop(seq_t *s, const seq_sink_t *o)
 {
     s->rh_copy=0;
+#if SHROOM_BAUKASTEN
+    rec_later_clear(s);
+#endif
     int t;
     if (s->hm.live) s->hm.ref=s->hm.word;
     hm_end(s,o);
@@ -4305,6 +4369,43 @@ static void stop_now(seq_t *s, const seq_sink_t *o)
             keys_all_off(s, t, o);
 }
 
+#if SHROOM_BAUKASTEN
+/* The scene's chords go round in so many bars, a longer melody in as many (or half, or twice). Chosen while it plays, the
+ * chords began on any bar: bar 3 of the melody has to come with the chord it was played to all the same, as it will
+ * after the next PLAY. 1: this track counts its bars from somewhere else (one of a single bar never does) */
+static int bk_apart(const seq_t *s, int t)
+{
+    const hm_state_t *h = &s->hm;
+    const hm_block_t *b = &h->run.block[0];
+    const int32_t bar = (int32_t)bar_now(s), len = loop_len(tpat(s, t)) * ts_halves(tpat(s, t)) << 8;
+    int32_t round = 0, r;
+    if (!h->from_scene || h->active != HM_MOVE)
+        return 0;
+    for (uint32_t d = b->degrees; d; d >>= 4)
+        round += d & 15u ? (b->time < 2 ? 4 << b->time : bar << (b->time - 2)) << 9 : 0;
+    if (!round || len <= bar << 9 || (len % round && round % len))
+        return 0;
+    if (len < round)
+        round = len;
+    r = (int32_t)((h->from << 9) - s->t[t].origin_h8) % round;
+    if (r < 0)
+        r += round;
+    return r > 64 && r < round - 64;
+}
+/* the UI made a track longer, or its steps finer: into the chords' round at once, not only when that begins again */
+static void bk_phase(seq_t *s)
+{
+    const unsigned m = s->phase;
+    if (!m)
+        return;
+    s->phase = 0;
+    for (int t = 1; t < NTRK; t++)
+        if (m >> t & 1u && s->t[t].started && bk_apart(s, t)) {
+            s->t[t].origin_h8 = s->hm.from << 9;
+            s->t[t].grid_len ^= 0xFFu;       /* (resync, right after this, finds its step) */
+        }
+}
+#endif
 /* the sixteenth: the metronome, the count-in, the bar, the fills */
 /* the WEAVE track, a sixteenth: its step's tracks weave for the step's length (wv_rec); recording, what is held or
  * latched (wv_live) is written: a weave starting marks this step, one going on lengthens the step it started on */
@@ -4456,6 +4557,15 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
     if (click && s->bar16 % beat == 0 && o->metro)
         o->metro(o->ctx, s->bar16 == 0);
     hm_tick(s,o);
+#if SHROOM_BAUKASTEN
+    if (s->hm.from == s->step_tick && s->step_tick) {     /* the chords begin here: what is as long as they are, too */
+        uint32_t m = 0;
+        for (int t = 1; t < NTRK; t++)
+            if (s->t[t].started && bk_apart(s, t))
+                m |= 1u << t;
+        restart(s, m);
+    }
+#endif
     fire_fills(s, o);
     weave_tick(s);
     s->bar_six++;
@@ -4720,6 +4830,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
 #endif
     keys_play(s, o);
     punch_update(s, o);               /* the keys just played may have started a loop or a fill */
+#if SHROOM_BAUKASTEN
+    if (s->playing && !s->count_in && !s->rec_wait)
+        bk_phase(s);
+#endif
     if (s->playing)                   /* a scale or length changed: back in phase */
         for (t = 0; t < NSEQT; t++)
             resync(s, t);

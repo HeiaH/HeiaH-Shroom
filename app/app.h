@@ -355,7 +355,7 @@ typedef struct {
     char name[NAME_LEN];                /* (unused since projects lost their names: a project is its slot, "Proj 2";
                                          * kept, so format 10's projects load) */
     uint16_t tempo_x10;                 /* 400..3000 */
-    uint8_t swing;                      /* unused since the grooves (a reserved byte; the UI may still write it) */
+    uint8_t swing;                      /* unused since the grooves; MYCEL: REC's grid and pull (baukasten_tape.c), 0 as before */
     uint8_t groove;                     /* the project's groove type (pattern.h GR_*); each track has its amount */
     uint8_t metronome;                  /* 0 off, 1 while recording, 2 on */
     uint8_t lights;                     /* 0 off, 1 keys and glow, 2 keys only */

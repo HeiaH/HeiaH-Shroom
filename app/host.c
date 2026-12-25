@@ -596,6 +596,16 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(bkvoices,seq.hm.sounding!=0)
     BK_EXPECT(bkroot,seq.hm.bass_note)
     BK_EXPECT(bkactive,seq.hm.active)
+    BK_EXPECT(tapeon,ta_on())
+    BK_EXPECT(tapegrid,ta_grid())
+    BK_EXPECT(tapepull,ta_pull())
+    BK_EXPECT(tapebars,ta_long(sel_trk(),cur_pat(sel_trk())))
+    BK_EXPECT(tapesteps,tp_len(tpat(sel_trk())))
+    BK_EXPECT(taperound,ta_round(ta_chords()))
+    BK_EXPECT(tapeturn,ta.turn)
+    BK_EXPECT(tapeask,ui.ask && ui.ask_yes==ta_yes)
+    BK_EXPECT(tapechord,(int)(seq.hm.pos))
+    BK_EXPECT(tapebar,eng_step[sel_trk()]/(ta_per(tpat(sel_trk())) ? ta_per(tpat(sel_trk())) : 16))
 #undef BK_EXPECT
 #endif
     sl_t slv;

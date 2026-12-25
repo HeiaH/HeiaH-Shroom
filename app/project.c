@@ -504,7 +504,7 @@ void project_defaults(void)
     };
     memcpy(proj.routes, defaults, sizeof defaults);
     proj.hm_out = 4;
-    proj.swing = 0;                                       /* unused (a reserved byte) */
+    proj.swing = 0;                                       /* unused (a reserved byte; MYCEL: REC's grid) */
     proj.groove = GR_SWING;                               /* the project's groove type; each track's amount is 0 */
     proj.metronome = 1;                                   /* while recording */
     proj.lights = 1;

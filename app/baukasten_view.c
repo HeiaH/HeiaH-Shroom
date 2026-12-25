@@ -49,7 +49,7 @@ static const struct { const char *text; uint8_t sign, button; } bk_msgs[]={
     {"USE GRID",MS_WAY,B_SEQ},{"PREVIEW",MS_WAY,B_SEL},{"RETURN KEYS",MS_WAY,B_HOME},{"RELEASE",MS_HAND,NB},
     {"HOLD W1",MS_HAND,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SLEEPS",MS_SLEEP,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
     {"UNDO",MS_UNDO,NB},{"REDO",MS_REDO,NB},{"REMOVED",MS_TRASH,NB},{"CLEARED",MS_TRASH,NB},{"COPIED",MS_COPY,NB},
-    {"TAKEN",MS_YES,NB},{"PASTED",MS_YES,NB},{"DUP",MS_YES,NB},{"DOUBLED",MS_YES,NB},{"REC OFF",MS_YES,NB}
+    {"TAKEN",MS_YES,NB},{"ALL BARS",MS_YES,NB},{"NOTES THERE",MS_NO,NB},{"PASTED",MS_YES,NB},{"DUP",MS_YES,NB},{"DOUBLED",MS_YES,NB},{"REC OFF",MS_YES,NB}
 };
 static int bk_saying(void) {return (int32_t)(ui.msg_until-plat_ms())>0;}
 static int bk_msg(int *button)                             /* its sign */
@@ -334,21 +334,25 @@ static int bk_sound_sign(const char *s)
         if((s[0]&~32)==by[i].a&&(s[1]|32)==by[i].b)return by[i].sign;
     return SG_WAVE;
 }
+static void ta_sign(int i,int x,int y,uint16_t c);
+static void ta_view(void);
+static void ta_ask_view(void);
 static void bk_tiles(void)
 {
     static const char *const label[][4]={
         {"","","",""},{"Tempo","Length","Swing","Level"},{"Pattern","Length","Speed","Swing"},
         {"Filter","Release","Shape","Space"},{"Pan","Space","Echo","Level"},{"","","",""},
         {"Key","Phrase","Notes","Scale"},{"Force","Length","Chance","Pitch"},
-        {"Rhythm","More","Swing","Fill"},{"","","",""},{"","","",""}
+        {"Rhythm","More","Swing","Fill"},{"","","",""},{"","","",""},{"Grid","Pull","Bars","Level"}
     };
     static const uint8_t sign[][4]={
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_TEMPO,SG_LENGTH,SG_SWING,SG_LEVEL},
         {SG_PATTERN,SG_LENGTH,SG_DIVIDE,SG_SWING},{SG_FILTER,SG_TAIL,SG_WAVE,SG_SPACE},{SG_PAN,SG_SPACE,SG_ECHO,SG_LEVEL},
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_SCALE},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH},
-        {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE},{SG_FX,SG_FX,SG_FX,SG_FX},{SG_ARP,SG_ARP,SG_ARP,SG_ARP}
+        {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE},{SG_FX,SG_FX,SG_FX,SG_FX},{SG_ARP,SG_ARP,SG_ARP,SG_ARP},
+        {SG_REC,SG_REC,SG_REC,SG_LEVEL}
     };
-    int t=sel_trk(),row=bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module?8:ui.held?7:bk.page;
+    int t=sel_trk(),row=ta_on()?11:bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module?8:ui.held?7:bk.page;
     static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
     if(ui.ask||bk.menu||bk_map()||row==BK_PROJECT)return;  /* (the knobs do nothing there) */
     if(bk_second&&bk_pending()){bk_yes_no(210);return;}
@@ -404,6 +408,11 @@ static void bk_tiles(void)
             name=ar_word(i);
             v=ar_number(i);
             if(ar_value(i))value=ar_value(i);
+        }else if(row==11){
+            if(!i){value=ta_names[ta_grid()];v=ta_grid();max=TA_GRIDS-1;}
+            if(i==1){if(!ta_grid())name="-";v=ta_pull();max=100;}
+            if(i==2){v=ta_long(t,cur_pat(t));max=16;if(!v)name="-";}
+            if(i==3)v=p[TP_LEVEL];
         }
         if(!a[0]&&value==a)num_i(v,a);
         arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH&&row!=7?clampi((v+3)/4,1,64):v;
@@ -412,9 +421,10 @@ static void bk_tiles(void)
         if(id==SG_GROOVE)bg_sign(i,cx,201,c);
         else if(id==SG_FX)fx_sign(i,cx,201,c);
         else if(id==SG_ARP)ar_sign(i,cx,201,c);
+        else if(id==SG_REC)ta_sign(i,cx,200,c);
         else sg_draw(id,cx,id==SG_TEMPO?206:201,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
         if(id!=SG_TEMPO){                                  /* (hare or turtle fill it; the number is up in the header) */
-            if(bk_showing(i)||ui.held)bk_fit(cx,214,value,50,BK_LIGHT);
+            if(bk_showing(i)||ui.held||(row==11&&i<3))bk_fit(cx,214,value,50,BK_LIGHT);
             else bk_fit_xs(cx,215,name,50,LS_LINE);
         }
         cv_rect(x+9,233,39,2,LS_KEY);                   /* how far it is turned */
@@ -594,6 +604,8 @@ static void bk_menu_view(void)
         }else if(ui.ask_yes==bk_load){                     /* what isn't saved is lost */
             sg_box(120,92,20,BK_INK);tu_shroom(120,80,11,TU_PINK,TU_CREAM);sg_arrow(160,62,1,BK_NO);
             tu_shroom(192,90,9,TU_PINK_DIM,BK_EDGE);
+        }else if(ui.ask_yes==ta_yes){
+            ta_ask_view();
         }else if(ui.ask_yes==bh_take){
             sg_role(SG_HARMONY,100,66,40,BK_INK,BK_BG);sg_draw(SG_BASS,160,72,bh.bass,2,BK_INK);
         }else{                                             /* one mushroom takes the other's box */
@@ -764,6 +776,7 @@ static void bk_main(void)
     if(bk_map())bk_map_view();
     else if(ui.ask||(bk.menu&&!bk_saying())){cv_oy+=26;bk_menu_view();cv_oy-=26;}
     else if(bk_saying()){const int o=bk_wide()?26:8;cv_oy+=o;bk_say_view();cv_oy-=o;}
+    else if(ta_on())ta_view();
     else if(bk.module==2){if(bk_second)bk_degrees_view();else bk_chords();}
     else if(bk.module==1)bg_view();
     else if(bk.module==9)fx_view();
@@ -779,6 +792,7 @@ static void bk_main(void)
     else bk_home_view();
     bk_head();
 }
+#include "baukasten_tape_view.c"
 static void tu_draw(void);
 static void bk_draw(void)
 {
@@ -797,6 +811,10 @@ static void bk_draw(void)
     sig=hash_u(sig,seq.mute);sig=hash_u(sig,proj.tempo_x10);sig=hash_u(sig,cur_scene());
     sig=hash_u(sig,bk.module | (bk.page<<8) | (bk.menu<<12));
     sig=hash_u(sig,bk.row | bk.place<<4 | bk.focus<<8 | bh.held<<12 | bh.degree<<16 | undo.valid<<20 | !!undo.redo<<21);
+    if(ta_on()){
+        sig=hash_u(sig,0x4d540000u|(uint32_t)ta.turn<<8|(uint32_t)seq.rec_wait);
+        sig=hash_u(sig,proj.swing|(uint32_t)tpat(sel_trk())->nst<<8|(uint32_t)tpat(sel_trk())->scale<<16|(uint32_t)proj.trk[sel_trk()].par[TP_LEVEL]<<24);
+    }
     int turned=0;
     for(int i=0;i<4;i++)turned|=bk_showing(i)<<i;
     uint32_t key=0, tiles=hash_u(sig,turned);
@@ -823,7 +841,10 @@ static void bk_draw(void)
         if(!ar.learnt)tiles=hash_u(tiles,plat_ms()/200u);
         if(!ar_kind(ar.v))sig=hash_u(sig,plat_ms()/200u);
     }
-    if(!bk.module && bk.page==BK_GRID) sig=hash_u(sig,eng_step[sel_trk()]);
+    if(ta_on()){
+        sig=hash_u(sig,eng_step[sel_trk()]);
+        if(seq.rec_wait||ta_round(ta_chords())>ta_long(sel_trk(),cur_pat(sel_trk())))sig=hash_u(sig,plat_ms()/200u);
+    }else if(!bk.module && bk.page==BK_GRID) sig=hash_u(sig,eng_step[sel_trk()]);
     /* Keyboard and knobs use different strips. Avoid a full LCD transfer
      * on every sequencer tick, especially on PLAY over a held chord. */
     for(int y=0;y<240;y+=CV_ROWS){

@@ -887,6 +887,7 @@ static void build_write(int n,hm_block_t phrase)
 enum { U_BK = U_SONG_BUILD + 1, U_LEAN };         /* (U_LEAN: MYCEL's Groove, the tracks' swing alone) */
 static void bg_swap(void);
 static uint8_t bh_old_out, bh_old_bass, bh_old_keys;
+static uint8_t ta_lens[NTRK][NPATT], ta_grown[NTRK];   /* patterns made as long as the chords with them: the lengths before (a bit each) */
 #endif
 static void do_undo(int redo)
 {
@@ -913,6 +914,11 @@ static void do_undo(int redo)
             proj.rsv[3]=(uint8_t)((was&~BK_KEYS)|(bh_old_keys&BK_KEYS));
             bh_old_keys=was;
         }
+        for (int i=0;i<NTRK;i++) for (int k=0;k<NPATT;k++)
+            if (ta_grown[i]>>k&1u) {
+                swap_bytes(&pats.pat[i][k].nst,&ta_lens[i][k],1);
+                seq.phase|=(uint8_t)(1u<<i);
+            }
         harmony_publish();
         /* fall through: the scene and routing share one undo */
 #endif

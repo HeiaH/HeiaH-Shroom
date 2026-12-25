@@ -58,4 +58,5 @@ typedef struct {
     volatile uint8_t live, cue, held_chord, cue_chord;
     uint8_t score;
     uint8_t how, bass_how;     /* MYCEL: the player the chord, the bass went through (hm_give) */
+    uint32_t from;             /* MYCEL: the sixteenth its scene's phrase last began on (seq.c bk_apart) */
 } hm_state_t;

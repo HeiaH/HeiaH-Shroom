@@ -409,6 +409,11 @@ typedef struct {
     uint16_t mod_tgt[NMODL], mod_hq[4], mod_epoch;
     const uint8_t *mst;
     hm_state_t hm;
+    /* MYCEL's REC (the UI: baukasten_tape.c): the grid the keys are drawn to, in 1/48 sixteenths (0: none), and how far,
+     * 0..100 %; keys written more than a step ahead, for so many steps of their track to come: those leave them out */
+    volatile uint8_t rec_grid, rec_pull;
+    struct { uint8_t trk, note, left; } rec_later[8];
+    volatile uint8_t phase;           /* MYCEL (the UI): a bit a track whose length changed: bar 1 with the first chord */
     volatile uint8_t pair;            /* MYCEL (the UI): a bit a track whose pattern takes turns with its neighbour, 1 2 1 2 */
 } seq_t;
 

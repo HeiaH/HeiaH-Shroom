@@ -177,10 +177,14 @@ static void bh_snapshot(void)
     undo_run(U_BK,0,bh.scene,0,0);
     undo.u.a.local[0]=proj.local[bh.scene];
     bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;bh_old_keys=proj.rsv[3];
+    memset(ta_grown,0,sizeof ta_grown);
 }
+static int ta_round(hm_block_t b);
+static void ta_offer(int before);
 static void bh_take(void)
 {
     if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+    const int before=ta_round(proj.local[bh.scene]);
     bh_snapshot();
     proj.hm_out=3;proj.band.bass=bh.bass;
     proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|bh.keys);
@@ -188,6 +192,7 @@ static void bh_take(void)
     bh_publish(0);
     mark_dirty();bh.draft=0;
     say("TAKEN","HOME+REC UNDO");
+    ta_offer(before);
 }
 static int bh_other(void)
 {

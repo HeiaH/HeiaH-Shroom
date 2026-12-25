@@ -386,6 +386,7 @@ static int hm_advance(seq_t *s, const seq_sink_t *o)
         b=h->run.block[h->slot];
     }
     h->left = (uint8_t)(b.time < 2 ? 4u << b.time : bar_now(s) << (b.time-2));
+    if (h->from_scene && !h->slot && !(b.degrees & ((1u << (4*h->pos)) - 1u))) h->from = s->step_tick;
     unsigned x=scene?0:h->tension;
     uint8_t chord=hm_chord(b,h->pos);
     if (x>=75) {

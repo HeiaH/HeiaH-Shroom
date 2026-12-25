@@ -20,6 +20,7 @@ static uint8_t tu_pending;                          /* this power-on starts the 
 #include "baukasten_groove.c"
 #include "baukasten_fx.c"
 #include "baukasten_arp.c"
+#include "baukasten_tape.c"
 /* something is being tried out: SEL keeps it, HOME lets it go */
 static int bk_pending(void)
 {
@@ -115,6 +116,7 @@ static void bk_exit(void)
     if(bk.module==1) bg_close();
     bk_close();
     bk.module=bk.loan=bk.menu=bk.pinned=0;
+    ta.on=0;
     bk_drop_step();
 }
 static void bk_page(int n)
@@ -191,6 +193,7 @@ static void bk_back(void)
         return;
     }
     if(bk.menu){bk.menu=0;return;}
+    if(ta_on()){ta.on=0;return;}                   /* (REC goes on, under it is the page) */
     if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
     if(bk.module){
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
@@ -208,7 +211,7 @@ static void bk_init(void)
     tu_reset();                                    /* (after a restore: the restored project, no tutorial over it) */
     memset(&bk,0,sizeof bk);memset(&bh,0,sizeof bh);
     bg_quiet();memset(&bg,0,sizeof bg);
-    memset(&fx,0,sizeof fx);memset(&ar,0,sizeof ar);memset(&au,0,sizeof au);
+    memset(&fx,0,sizeof fx);memset(&ar,0,sizeof ar);memset(&au,0,sizeof au);memset(&ta,0,sizeof ta);
     bk.hidden=0x3c;
     bk.focus=4;
     if(sel_trk()>=NTRK)proj.trk_sel=0;
@@ -249,6 +252,7 @@ static int bk_rows(void)
 static void bk_select(void)
 {
     if(ui.ask){ask_end(1);return;}
+    if(ta_on())return;                             /* (nothing to choose on it) */
     int m=bk.menu,i=bk.row;
     bk.menu=bk.row=0;
     if(m==BK_ADD){
@@ -305,6 +309,7 @@ static void bk_record(void)
     if(seq_writing()){
         int wait=seq.rec_wait;
         rec_off();
+        if(tu_teaching())ta_fill(sel_trk());
         if(wait)engine_transport(0);
         say("REC OFF",0);return;
     }
@@ -318,10 +323,13 @@ static void bk_record(void)
     undo_pat(sel_trk(),sel_pat(),0);
     if(!undo.valid){say_no("NO UNDO SPACE",0);return;}
     int start=!playing();
+    ta_begin(sel_trk());
     seq_rec(&seq,start?2:1);
     ui.rec_latched=1;
     if(start){seq.count_in=0;seq.song_on=0;engine_transport(3);}
-    say(start?"PLAY FIRST NOTE":"REC ON",0);
+    ta.on=!tu_teaching();                          /* (the tape itself says it: how long, and where it starts) */
+    if(ta.on)ui.msg_until=plat_ms();
+    else say(start?"PLAY FIRST NOTE":"REC ON",0);
 }
 static void bk_history(int redo)
 {
@@ -370,7 +378,7 @@ static void bk_button(int b)
         }else{bk_save();bk.save=!seq_writing() && !bk_pending();}
     }else if(b==B_SEQ||b==B_GLO){
         int p=b==B_SEQ?BK_GRID:BK_MIX;
-        if(!bk.module&&p==bk.page){bk_drop_step();bk.loan^=1;}
+        if(!bk.module&&p==bk.page&&!ta_on()){bk_drop_step();bk.loan^=1;}
         else bk_page(p);
     }else if(b==B_EDIT)bk_page(BK_SOUND);
     else if(b==B_OCTUP||b==B_OCTDN){
@@ -531,6 +539,7 @@ static int bk_speed(int k,int e)
 static int bk_span(int k)
 {
     const int t=sel_trk();
+    if(ta_on())return ta_span(k);
     if(bk.module==9)return fx_span(k);
     if(bk.module==8)return ar_span(k);
     if(bk.module||bk.page==BK_START||bk.page==BK_PROJECT)return 1;
@@ -582,13 +591,14 @@ static void bk_turn(int k,int delta,int reset)
         }
         if(tu_lesson() && bk.module>7 && bk_span(k)>9 && by<8)by=8;
         delta*=by;
-        if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
+        if(!ta_on()&&bk.page==BK_GRID&&ui.held&&k==2){   /* the chance: every hundredth, then a list of its own */
             int max;char name[32]={0};
             const int v=bk_step_value(2,&max,name);
             delta=v>=100?(delta>0?1:-1):v+delta>99&&by>1?99-v:delta;   /* (a flick ends at 99) */
         }
     }
     bk.turned=k+1;bk.turned_at=plat_ms();
+    if(ta_on()){ta_turn(k,delta,reset);return;}
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
         if(bk.module==1)bg_change(k,delta,reset);
@@ -650,6 +660,7 @@ static void bk_encoder(int i,int e)
         if(i==EN_SELECT)bk.row=(bk.row+n+d)%n;
         return;
     }
+    if(ta_on()&&(i==EN_SELECT||i==EN_ALGO))return;
     if(i==EN_SELECT){
         if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
         else if(bk.module>7)return;
@@ -706,6 +717,7 @@ static void bk_input(void)
         if((bk.module==8&&is_drum(sel_trk()))||!bk_open())bk_exit();
     }   /* (another track: what is on that one) */
     au_tick();
+    ta_tick();
     bk_turns_send();
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
