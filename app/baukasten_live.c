@@ -21,7 +21,7 @@ static void lv_change(int k,int delta,int reset)
     const int d=delta>0?1:-1;
     if(seq_writing()){say_no("STOP REC",0);return;}
     if(!k){
-        if(!playing()){say_no("PRESS PLAY",0);return;}
+        if(!playing()){if(!tu_teaching())say_no("PRESS PLAY",0);return;}   /* (in a lesson PLAY blinks already) */
         if(seq.lv_arm)return;                              /* (it is on its way) */
         lv.learnt=1;lv.fell=0;
         seq.lv_tense=(uint8_t)(reset?0:clampi(seq.lv_tense+2*delta,0,100));
