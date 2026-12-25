@@ -85,6 +85,14 @@ static void tu_hand(int x, int y)
     for (int i = 0; i < 3; i++)
         cv_rect(x - 4 + 6 * i, y + 21, 1, 7, RGB(196,150,120));
 }
+/* HOME is held: a frame round everything, there as long as the finger is */
+static void sg_frame(int w)
+{
+    cv_rect(0, 0, w, 240, TU_PINK);
+    cv_rect(240 - w, 0, w, 240, TU_PINK);
+    cv_rect(0, 0, 240, w, TU_PINK);
+    cv_rect(0, 240 - w, 240, w, TU_PINK);
+}
 static int tu_down(void) { return (tu_ph & 7u) >= 4u; }   /* the hand presses */
 static void tu_poke(int x, int y) { tu_hand(x, y + (tu_down() ? 0 : 9)); }
 

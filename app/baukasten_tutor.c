@@ -43,6 +43,7 @@ static struct {
     uint32_t played;                                /* the last note recorded, or since when one listens (plat_ms | 1) */
     uint32_t block, kblock;                         /* pressed while locked: unseen until released */
     uint32_t party, nope;                           /* plat_ms | 1 */
+    uint32_t slip;                                  /* HOME let go before the other key came (plat_ms | 1) */
     uint32_t show;                                  /* since when the bar is shown (plat_ms | 1) */
     uint8_t shown;                                  /* its beats heard so far */
     tu_hint_t h;
@@ -619,8 +620,10 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
             ui.btn = was;
             if (tu_chapter() && b & HOME_BIT && ((nb & ~HOME_BIT) | nk))
                 bk.used = 1;                         /* (HOME with something else: not the way out) */
-            if (was & HOME_BIT && !(b & HOME_BIT) && tu.h.hold)
-                tu.nope = now;                       /* let go too early: it has to stay down */
+            if (was & HOME_BIT && !(b & HOME_BIT) && tu.h.hold && !bk.used)
+                tu.slip = tu.nope = now;             /* let go too early: it has to stay down */
+            if (b & HOME_BIT)
+                tu.slip = 0;
             if (tu.on == TU_FINALE && (nb || nk) && tu_since(tu.party) > 1200)
                 tu_leave();
         }

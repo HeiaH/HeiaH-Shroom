@@ -402,6 +402,21 @@ nicht vor; diese Ansichten sind nach den Bildern für HOME und SEQ weitergebaut.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gesehen.
 
+## 0.7.1
+
+HeiaH (25.12.): Viele verstehen im Tutorial nicht, dass HOME unten bleiben muss und erst währenddessen die zweite Taste kommt.
+
+- **Halten ist überall zu sehen** (`bk_held`, `sg_frame`): Solange der Finger auf HOME liegt (ab 180 ms, ein kurzer Druck
+  zählt nicht), liegt ein Rahmen in Flieder um das ganze Bild. Oben steht statt Tempo und Takt: HOME mit Finger, Plus, Taste.
+  Beim Loslassen ist er sofort weg. HOME zweimal gedrückt bleibt ohne Rahmen, mit doppeltem Knopf.
+- **Tutorial in zwei Bildern statt einem** (`tu_hold`): Zuerst nur HOME, der Finger bleibt darauf und ein Streifen läuft mit;
+  auch am Gerät leuchtet nur HOME. Liegt der Finger darauf, wird das Bild lila, und erst jetzt erscheint und blinkt die zweite
+  Taste.
+- **Zu früh losgelassen** (`tu.slip`): Der Finger ist ab, der Streifen bleibt rot stehen, daneben ein Kreuz, dann von vorn.
+  Wer nur die zweite Taste drückt, sieht HOME wackeln.
+
+Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 noch nicht gesehen.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

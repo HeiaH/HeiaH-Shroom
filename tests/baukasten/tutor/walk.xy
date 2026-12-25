@@ -115,6 +115,18 @@ expect bktempo 1200
 wait 1700
 expect tustep 7
 shot 13-home.png
+wait 1100
+shot 13a-home-down.png
+# let go before the other key came, or the other key alone: nothing happens but the picture that says so
+press HOME
+wait 500
+release HOME
+wait 200
+shot 13b-let-go.png
+tapkey b1
+expect trk 1
+expect tustep 7
+wait 1600
 press HOME
 wait 400
 shot 14-homekey.png

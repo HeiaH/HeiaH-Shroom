@@ -33,6 +33,8 @@ static int bk_map(void)
 {
     return bk.pinned || ((ui.btn & HOME_BIT) && !bk.used && plat_ms()-bk.since>=HOME_OPEN_MS);
 }
+/* HOME stays down (a short tap is none): the picture says so for as long, whatever is on it */
+static int bk_held(void) {return ui.btn&HOME_BIT && plat_ms()-bk.since>=HOME_OPEN_MS;}
 /* The same mode gates the interrupt prediction, key dispatch and both
  * displays. Never infer release ownership from the current page. */
 static int bk_mode(void)
