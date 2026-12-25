@@ -70,7 +70,10 @@ tap SEL
 wait 200
 shot 16-taken.png
 wait 1600
-shot 16a-chords.png
+shot 16a-as-long.png
+tap HOME
+wait 200
+shot 16b-chords.png
 tap HOME
 tap HOME
 press HOME

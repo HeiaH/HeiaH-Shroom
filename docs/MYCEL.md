@@ -485,6 +485,30 @@ und Stärke, und man soll merken, dass der Clip der Melodie so lang sein muss wi
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test), Firmware-Bau. Auf dem FM-1 noch nicht.
 
+## Stand 0.9.0
+
+Wunsch von HeiaH (25.12.2026, 17:52): die klareren Zeichen aus ChatGPTs zweiter Runde übernehmen, dazu ENV und LFO, das Tutorial passend dazu.
+
+### Klarere Zeichen
+
+Verglichen wurden ChatGPTs 40 Ansichten mit dem Stand 0.8.0. Übernommen ist, was ohne Lesen leichter zu verstehen ist:
+
+| Wo | Bisher | Jetzt |
+|---|---|---|
+| Harmonie (Taste, Kopfzeile, Menü, Tutorial) | drei Stufen, fast gleich wie ARP | drei Ringe: drei Töne zugleich |
+| Swing | vier versetzte Kugeln | eine Schaukel, sie schwingt weiter, je mehr Swing |
+| Anschlagstärke eines Schritts | wachsender Pilz | vier steigende Balken |
+| Länge eines Schritts | graues Lineal | ein Ton zwischen zwei Wänden, er füllt den Platz |
+| Hi-Hat zu und offen | kaum zu unterscheiden | Deckel liegt auf, Deckel steht schräg offen |
+| Stumme Spur (GLO zweimal) | Schrägstrich | durchgestrichener Lautsprecher |
+| Kopieren, Einfügen, Verdoppeln | graue Vierecke | zwei Blätter, Pfeil in die Ablage, zwei gleiche Blöcke |
+| Speichern und Öffnen | kleiner Pfeil | großer Pfeil hinein oder heraus |
+| Papierkorb, schlafendes Modul, Bass mit den Akkorden | ragten über ihre Karte | passen auf die Karte, Plus als eigenes Zeichen |
+
+Behalten sind Hase und Schildkröte fürs Tempo (sie wechseln mit dem Tempo und kommen im Tutorial vor), die Balken für die Geschwindigkeit (ein Doppelpfeil heißt schon „zweiter Druck") und HeiaHs übrige Schlagzeugzeichen.
+
+Das Tutorial zeigt dieselben Zeichen: Groove und Harmonie stehen beim Festhalten von HOME neben der Taste, die drei Regler im Groove-Kapitel haben ihr Reglerzeichen über dem Takt, Stummschalten zeigt den Lautsprecher, Speichern den Pfeil in die Ablage.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

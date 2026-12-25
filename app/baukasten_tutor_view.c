@@ -51,9 +51,11 @@ static void tu_picture(int step, int x, int y)
         fx_glyph(1 + (int)(tu_now / 800u % (FX_N - 1)), x, y, 3, cap_ink[tu_now / 800u & 3u]);
         break;
     case TU_CHORD:                                   /* three at once */
-        tu_shroom(x - 14, y + 18 - hop, 10, cap_ink[0], TU_CREAM);
-        tu_shroom(x + 14, y + 18 - hop, 10, cap_ink[1], TU_CREAM);
-        tu_shroom(x, y + 6 - hop, 10, cap_ink[2], TU_CREAM);
+        for (int i = 0; i < 3; i++) {                /* (Harmony's sign, as on its key) */
+            const int a = i < 2 ? x - 13 + 26 * i : x, b = y + (i < 2 ? 17 : -5);
+            tu_oval(a, b, 11, 11, 0, TU_PINK);
+            tu_oval(a, b, 5, 5, 0, BK_BG);
+        }
         break;
     case TU_TUNE:                                    /* one after the other, up */
         for (int i = 0; i < 3; i++)
@@ -98,9 +100,9 @@ static void tu_picture(int step, int x, int y)
         tu_hare(x, y - 8 - (playing() && !(seq.bar16 & 2u) ? 5 : 0));   /* it hops in time */
         break;
     case TU_MUTE:
-        sg_kit(0, x, y, 2, BK_INK);                    /* what comes next: silent, or heard again */
+        sg_kit(0, x, y - (tu.count ? 0 : 16), 2, tu.count ? BK_INK : BK_MID);   /* what comes next: silent, or heard again */
         if (!tu.count)
-            sg_slash(x, y, 15, BK_BLACK);
+            sg_silent(x, y + 19, 2, BK_INK);
         else
             for (int i = 0; i < 2 && tu_down(); i++) {
                 cv_linef(x - 16 - 5 * i, y - 7 - 3 * i, x - 16 - 5 * i, y + 7 + 3 * i, BK_INK, 2.0f);
@@ -112,6 +114,7 @@ static void tu_picture(int step, int x, int y)
         cv_rect(x - 18, y + 6, 4, 20, BK_INK);
         cv_rect(x + 15, y + 6, 4, 20, BK_INK);
         cv_rect(x - 18, y + 24, 37, 4, BK_INK);
+        sg_arrow(x + 34, y + 12, 2, BK_INK);
     }
 }
 
@@ -236,7 +239,10 @@ static void tu_middle_lesson(void)
         tu_knob(146, 87, h);
         return;
     }
-    tu_beat_now(5, 41, step == TU_HITS ? cap_ink[1] : step == TU_LEAN ? cap_ink[2] : TU_PINK);
+    const int knob = tu_turns(h) && !tu_rest() && h->id > EN_K1 && h->id <= EN_K4;
+    if (knob)                                        /* the sign on its tile, moving along */
+        bg_sign(h->id - EN_K1, 51, 38, cap_ink[h->id - EN_K1]);
+    tu_beat_now(5, knob ? 51 : 41, step == TU_HITS ? cap_ink[1] : step == TU_LEAN ? cap_ink[2] : TU_PINK);
     if (tu_rest()) {                                 /* that was it: hear it */
         sg_tick(162, 78, 26, TU_GREEN);
         return;
@@ -447,6 +453,10 @@ static void tu_hold(const tu_hint_t *h)
     cv_rect(107, 64, 18, 5, BK_LIGHT);
     cv_rect(113, 57, 6, 19, BK_LIGHT);
     if (h->kind == TU_KEY) {
+        if (tu.step == TU_CHORD)                     /* (the sign that is on this key ever after) */
+            sg_role(SG_HARMONY, 116, 94, 15, BK_LIGHT, LS_BED);
+        else if (tu.step == TU_GROOVE)
+            bg_icon(116, 94, BK_LIGHT);
         tu_keys(181, h->id, 50, 1, tu_down());
         return;
     }
@@ -509,10 +519,11 @@ static void tu_middle(void)
         if (tu.step == TU_MUTE) {                    /* what the next press makes of it: silent, then heard again */
             tu_bigdrum(120, 76, 0, tu.count);
             if (!tu.count)
-                sg_slash(120, 76, 34, BK_LIGHT);
+                sg_silent(202, 72, 3, BK_LIGHT);
         } else if (tu.step == TU_SAVE) {
             sg_box(120, 112, 34, BK_INK);
             tu_shroom(120, down ? 104 : 84, 24, TU_PINK, TU_CREAM);
+            sg_arrow(178, 88, 2, BK_INK);                 /* (as on its card) */
         } else
             tu_bigdrum(120, 76, clampi(tu.count, 0, 2), 1);
         if (tu.step != TU_SAVE)
@@ -536,11 +547,7 @@ static void tu_middle(void)
         }
         tu_button(146, 72, h->id, down);
         tu_poke(146, 96);
-        sg_role(ROLE_BASS, 207, 79, 26, BK_INK, BK_BG);           /* what SEL makes of it: along, or no more */
-        if (bh_along())
-            sg_slash(207, 79, 16, BK_BLACK);
-        else
-            sg_tick(207, 104, 9, TU_GREEN);
+        sg_bass_too(207, 79, bh_along(), BK_INK, BK_BG);          /* what SEL makes of it: the sign on its card */
         return;
     }
     if (tu.step == TU_PAIR && (h->kind == TU_ENC || h->kind == TU_HEAR)) {
@@ -569,7 +576,7 @@ static void tu_middle(void)
     }
     if (tu.step == TU_MUTE && h->kind == TU_HEAR) {  /* a bar without */
         tu_bigdrum(120, 76, 0, 0);
-        sg_slash(120, 76, 34, BK_LIGHT);
+        sg_silent(202, 72, 3, BK_LIGHT);
         return;
     }
     if (h->hold && ui.btn & HOME_BIT) {              /* (it is down: only the other one counts now) */

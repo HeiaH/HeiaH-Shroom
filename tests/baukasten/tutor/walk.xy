@@ -217,6 +217,7 @@ wait 1700
 expect tustep 9
 expect bkmodule 0
 expect bgpat 2
+shot 21-before.png
 press HOME
 wait 400
 shot 21-chord.png

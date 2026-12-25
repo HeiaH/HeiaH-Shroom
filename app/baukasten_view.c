@@ -258,7 +258,7 @@ static void bk_mutes_view(void)                            /* GLO twice: a key e
         if(seq.mute>>i&1u){
             ls_tab(x,32,124,LS_CASE);
             sg_role(sg_role_of(i),x,126,15,LS_LIP,LS_CASE);
-            cv_linef(x-6,46,x+6,102,BK_LIGHT,3.0f);
+            sg_silent(x,74,1,BK_LIGHT);
             continue;
         }
         const uint16_t c=on?LS_HOLE:BK_LIGHT;
@@ -349,7 +349,7 @@ static void bk_tiles(void)
     static const uint8_t sign[][4]={
         {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_TEMPO,SG_LENGTH,SG_SWING,SG_LEVEL},
         {SG_PATTERN,SG_LENGTH,SG_DIVIDE,SG_SWING},{SG_FILTER,SG_TAIL,SG_WAVE,SG_SPACE},{SG_PAN,SG_SPACE,SG_ECHO,SG_LEVEL},
-        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_SCALE},{SG_FORCE,SG_LENGTH,SG_CHANCE,SG_PITCH},
+        {SG_NONE,SG_NONE,SG_NONE,SG_NONE},{SG_KEY,SG_PHRASE,SG_COLOR,SG_SCALE},{SG_FORCE,SG_GATE,SG_CHANCE,SG_PITCH},
         {SG_GROOVE,SG_GROOVE,SG_GROOVE,SG_GROOVE},{SG_FX,SG_FX,SG_FX,SG_FX},{SG_ARP,SG_ARP,SG_ARP,SG_ARP},
         {SG_REC,SG_REC,SG_REC,SG_LEVEL}
     };
@@ -416,14 +416,14 @@ static void bk_tiles(void)
             if(i==3)v=p[TP_LEVEL];
         }
         if(!a[0]&&value==a)num_i(v,a);
-        arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH&&row!=7?clampi((v+3)/4,1,64):v;
+        arg=id==SG_PHRASE?(int)(bh.edit.degrees&0x7fffffff):id==SG_LENGTH?clampi((v+3)/4,1,64):v;
         const int part=max>0?clampi(v,0,max):0;
         if(name[0]=='-')continue;                          /* (nothing to turn there) */
         if(id==SG_GROOVE)bg_sign(i,cx,201,c);
         else if(id==SG_FX)fx_sign(i,cx,201,c);
         else if(id==SG_ARP)ar_sign(i,cx,201,c);
         else if(id==SG_REC)ta_sign(i,cx,200,c);
-        else sg_draw(id,cx,id==SG_TEMPO?206:201,arg,id==SG_LENGTH&&row!=7?clampi(arg,16,64):max,c);
+        else sg_draw(id,cx,id==SG_TEMPO?206:201,arg,id==SG_LENGTH?clampi(arg,16,64):max,c);
         if(id!=SG_TEMPO){                                  /* (hare or turtle fill it; the number is up in the header) */
             if(bk_showing(i)||ui.held||(row==11&&i<3))bk_fit(cx,214,value,50,BK_LIGHT);
             else bk_fit_xs(cx,215,name,50,LS_LINE);
@@ -497,7 +497,10 @@ static void bk_map_view(void)                              /* HOME twice, or hel
     for(int i=0;i<2;i++){
         const int w=all?15:21,x=i*(all?15:22),on=bk.module==i+1;
         if(on)cv_round(x+1,180,w-1,32,2,TU_PINK);
-        if(i&&all)for(int j=0;j<3;j++)cv_rect(x+2+4*j,199-6*j,3,7,on?LS_HOLE:BK_LIGHT);
+        if(i&&all){                                        /* (Harmony's three rings, as small as they go) */
+            static const uint16_t rows[11]={0x70,0x88,0x88,0x88,0x70,0x0,0x38e,0x451,0x451,0x451,0x38e};
+            sg_bits(rows,11,11,x+7,196,1,on?LS_HOLE:BK_LIGHT);
+        }
         else if(i)sg_role(SG_HARMONY,x+w/2+(all?0:1),196,15,on?LS_HOLE:BK_LIGHT,LS_KEY);
         else if(all)ls_beat(9,196,4,on?LS_HOLE:BK_LIGHT);
         else bg_icon(x+w/2+1,196,on?LS_HOLE:BK_LIGHT);
@@ -510,10 +513,7 @@ static void bk_map_view(void)                              /* HOME twice, or hel
         if(on)tu_shroom(x,98,7,LS_HOLE,LS_HOLE);
         else cv_round(x-4,84,9,4,1,LS_LIP);
         if(i<NTRK){sg_role(sg_role_of(i),x,122,15,c,LS_HOLE);continue;}
-        const uint16_t k=i==9&&!quick_clip.kind?LS_LIP:BK_LIGHT;   /* copy, put down, twice as long */
-        if(i==8){cv_rect(x-6,114,9,11,LS_QUIET);cv_rect(x-3,118,9,12,LS_HOLE);cv_rect(x-2,119,8,11,k);}
-        if(i==9){cv_rect(x-3,113,8,4,LS_QUIET);cv_rect(x-5,118,11,12,k);}
-        if(i==10){cv_rect(x-7,116,6,13,k);cv_rect(x+1,116,6,13,TU_PINK);}
+        sg_page(i-8,x,122,i==9&&!quick_clip.kind?LS_LIP:BK_LIGHT);
     }
     const int n=undo.valid?4:3,w=240/n;                    /* the buttons that do something with HOME */
     int x=n>3?20:28;
@@ -603,18 +603,16 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thin
     }else if(bk.menu==BK_SLOT){
         sg_box(x,y+20,16,c);
         tu_shroom(x,y+(i?12:-4),9,on==TU_PINK?BK_BLACK:TU_PINK,TU_CREAM);
-        sg_arrow(x+28,y,i?1:-1,c);                         /* in, or out */
+        sg_arrow(x+28,y,i?2:-2,c);                         /* in, or out */
     }else if(bk.menu==BK_DETAILS){
         if(bk.module==2&&!i){                              /* the bass along with the chords, or no more */
-            sg_role(ROLE_BASS,x-6,y,28,c,on);
-            if(bh_along())sg_slash(x-6,y,14,on);
-            else{const uint16_t g=on==TU_PINK?BK_BLACK:BK_GREEN;cv_rect(x+13,y-2,17,5,g);cv_rect(x+19,y-8,5,17,g);}
+            sg_bass_too(x,y,bh_along(),c,on);
         }else if(bk.module==2&&i==1){                      /* its notes close together, or wide apart */
             const int wide=!hm_wide(bh.voice);
             for(int j=0;j<3;j++)cv_round(x-13,y-2+(j-1)*(wide?16:8),27,wide?6:5,2,c);
         }else if(i==3){                                    /* away with it */
-            sg_box(x,y+18,11,c);cv_rect(x-14,y-1,29,3,c);cv_rect(x-4,y-5,9,3,c);sg_cross(x,y+9,4,BK_NO);
-        }else sg_sleep(x-6,y+14,12);
+            sg_trash(x,y,2,c);
+        }else sg_sleep(x-7,y+16,12);
     }else switch(i){
     case 0:sg_role(SG_HARMONY,x,y,18,c,on);break;
     case 1:sg_button(x,y,B_SEQ,on);break;
@@ -698,7 +696,7 @@ static void bk_say_view(void)
     case MS_UNDO:case MS_REDO:
         for(int i=0;i<3;i++)sg_back(94+26*i,72,id==MS_UNDO?1:-1,i==(id==MS_UNDO?0:2)?BK_INK:BK_MID);
         break;
-    case MS_TRASH:sg_box(120,104,20,BK_INK);cv_rect(94,62,53,5,BK_INK);cv_rect(112,55,17,5,BK_INK);break;
+    case MS_TRASH:sg_trash(120,78,4,BK_INK);break;
     case MS_COPY:cv_round(92,44,36,44,5,BK_MID);cv_frame(110,56,36,44,5,BK_BG,BK_INK);tu_shroom(128,88,10,TU_PINK,TU_CREAM);break;
     case MS_SOUND:                                         /* another sound: its instrument and its name */
         sg_role(sg_role_of(sel_trk()),120,72,56,TU_PINK,BK_BG);

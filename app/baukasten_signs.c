@@ -189,13 +189,25 @@ static void tu_keys(int cx, int k, int reach, int hand, int down)   /* the targe
 }
 
 /* the kit's eleven sounds as drum machines and scores draw them, 13 x 13 (scale 1), the middle at x, y */
+/* n rows of w bits, k times as big, the middle at x, y */
+static void sg_bits(const uint16_t *row, int w, int n, int x, int y, int k, uint16_t c)
+{
+    for (int r = 0; r < n; r++)
+        for (int i = 0, m; i < w; i += m) {          /* (a run at a time) */
+            for (m = 0; i + m < w && row[r] >> (w - 1 - i - m) & 1; m++) { }
+            if (m)
+                cv_rect(x + k * (i - w / 2) - k / 2, y + k * (r - n / 2) - k / 2, k * m, k, c);
+            else
+                m = 1;
+        }
+}
 static void sg_kit(int sound, int x, int y, int scale, uint16_t c)
 {
     static const uint16_t rows[NDRUM][13] = {
         {0x1f0,0x60c,0x802,0x9f2,0x1209,0x1209,0x1209,0x1209,0x9f2,0x802,0x60c,0xbfa,0x1803}, /* kick */
         {0x1001,0x802,0x60c,0x110,0xffe,0x1001,0x1fff,0x1495,0x12a5,0x1495,0x1fff,0xffe,0x0}, /* snare */
-        {0x40,0x40,0xe0,0x7fc,0x1fff,0x40,0x1fff,0x7fc,0x40,0x40,0xa0,0x110,0x208}, /* hat closed */
-        {0xe0,0x7fc,0x1fff,0x40,0x40,0x40,0x1fff,0x7fc,0x40,0x40,0xa0,0x110,0x208}, /* hat open */
+        {0x0,0x40,0xe0,0x7fc,0x1fff,0x0,0x1fff,0x7fc,0x40,0x40,0xa0,0x110,0x208}, /* hat closed: lid on */
+        {0xe,0x7e,0x3f8,0xfc0,0x1e00,0x0,0x0,0x1fff,0x7fc,0x40,0xa0,0x110,0x208}, /* hat open: lid up */
         {0x1110,0x920,0x0,0x150,0x154,0xd54,0x5f4,0x7fc,0x3fc,0x3fc,0x1f8,0x1f8,0x0}, /* clap */
         {0x7fc,0x802,0x1001,0x1803,0x17fd,0x1001,0x1001,0x1001,0x1001,0x1001,0x802,0xffe,0x802}, /* low tom */
         {0x0,0x0,0x7fc,0x802,0x1803,0x17fd,0x1001,0x1001,0x802,0x7fc,0x0,0x0,0x0}, /* high tom */
@@ -204,14 +216,7 @@ static void sg_kit(int sound, int x, int y, int scale, uint16_t c)
         {0x1803,0x1803,0x1903,0x1a83,0x1c47,0x182b,0x1813,0x1803,0x1803,0x1fff,0x1fff,0xc06,0x0}, /* string */
         {0xe0,0xa0,0xe0,0x1f0,0x110,0x318,0x208,0x208,0x60c,0x404,0x404,0xc06,0xffe}, /* fm */
     };
-    for (int r = 0; r < 13; r++)
-        for (int i = 0, n; i < 13; i += n) {         /* (a run at a time) */
-            for (n = 0; i + n < 13 && rows[sound][r] >> (12 - i - n) & 1; n++) { }
-            if (n)
-                cv_rect(x + scale * (i - 6) - scale / 2, y + scale * (r - 6) - scale / 2, scale * n, scale, c);
-            else
-                n = 1;
-        }
+    sg_bits(rows[sound], 13, 13, x, y, scale, c);
 }
 static void tu_turtle(int x, int y)
 {
@@ -239,7 +244,7 @@ static void tu_hare(int x, int y)
  * with its knob */
 #define BK_GREEN TU_GREEN
 enum { SG_TEMPO, SG_LENGTH, SG_SWING, SG_LEVEL, SG_PATTERN, SG_DIVIDE, SG_FILTER, SG_TAIL, SG_WAVE, SG_SPACE, SG_ECHO,
-       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_FX, SG_ARP, SG_REC, SG_NONE };
+       SG_PAN, SG_KEY, SG_PHRASE, SG_COLOR, SG_BASS, SG_FORCE, SG_CHANCE, SG_PITCH, SG_SCALE, SG_GROOVE, SG_FX, SG_ARP, SG_REC, SG_NONE, SG_GATE };
 /* the seven chords of the key, one colour each (their boxes, their keys); the eighth is the first, higher */
 static const uint16_t bk_degree[9]={RGB(50,67,86),RGB(255,150,132),RGB(255,190,115),RGB(239,235,132),RGB(173,219,99),
                                     RGB(66,215,206),RGB(115,154,255),RGB(255,146,189),RGB(255,150,132)};
@@ -267,7 +272,8 @@ static void sg_cross(int x,int y,int r,uint16_t c)
 }
 static void sg_arrow(int x,int y,int d,uint16_t c)          /* d<0 up, d>0 down */
 {
-    cv_linef(x,y-6*d,x,y+6*d,c,3.0f);cv_linef(x-5,y+d,x,y+6*d,c,3.0f);cv_linef(x+5,y+d,x,y+6*d,c,3.0f);
+    const int w=2+3*(d<0?-d:d);                              /* (+-2: twice as big) */
+    cv_linef(x,y-6*d,x,y+6*d,c,3.0f);cv_linef(x-w,y+(d>1?4:d<-1?-4:d),x,y+6*d,c,3.0f);cv_linef(x+w,y+(d>1?4:d<-1?-4:d),x,y+6*d,c,3.0f);
 }
 static void sg_back(int x,int y,int d,uint16_t c)           /* one step back (d -1), or forth again */
 {
@@ -308,9 +314,13 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
         for(int i=0;i<4;i++)cv_round(x-17+9*i,y-5,8,11,2,i*max<v*4?c:BK_DIM);
         cv_linef(x-16,y+11,x+16,y+11,c,2.0f);
         break;
-    case SG_SWING:                                          /* every second ball later */
-        for(int i=0;i<4;i++)tu_oval(x-15+10*i+(i&1?q/4:0),i&1?y+4:y-4,4,4,0,i&1?c:BK_MID);
+    case SG_SWING:{                                         /* a swing: hangs still, or goes far to both sides */
+        const int far=q?4+11*q/16:0,up=q*q/32;
+        cv_rect(x-17,y-11,35,2,BK_MID);
+        if(q){cv_linef(x,y-9,x-far,y+7-up,BK_DIM,2.0f);tu_oval(x-far,y+7-up,4,4,0,BK_DIM);}
+        cv_linef(x,y-9,x+far,y+7-up,c,2.0f);tu_oval(x+far,y+7-up,4,4,0,c);
         break;
+    }
     case SG_LEVEL:sg_speaker(x,y,v?1+q/6:0,c);break;
     case SG_PATTERN:                                        /* eight pages, one is open */
         for(int i=0;i<8;i++)cv_round(x-17+9*(i%4),y-9+10*(i/4),7,8,2,i==(v&15)-1||(v>15&&i==(v&15))?c:BK_DIM);   /* (16: two) */
@@ -369,7 +379,14 @@ static void sg_draw(int id,int x,int y,int v,int max,uint16_t c)
         for(int i=0,n=3+(v>1)+(v>2);i<n;i++)tu_shroom(x+(i<3?10*i-10:10*i-35),y+(i<3?11:0),5,c,TU_CREAM);
         break;
     case SG_BASS:tu_shroom(x,y+12,13,v?c:BK_DIM,v?TU_CREAM:BK_EDGE);break;
-    case SG_FORCE:tu_shroom(x,y+11,4+q/2,c,TU_CREAM);break;
+    case SG_FORCE:                                          /* soft, or hard: four bars, each higher */
+        for(int i=0;i<4;i++)cv_round(x-17+9*i,y+4-5*i,7,6+5*i,1,q>4*i?c:BK_DIM);
+        break;
+    case SG_GATE:                                           /* one note from here to there: short, or as long as it goes */
+        cv_rect(x-15,y-1,31,3,BK_DIM);
+        cv_rect(x-17,y-8,2,17,BK_MID);cv_rect(x+16,y-8,2,17,BK_MID);
+        cv_round(x-15,y-5,4+27*q/16,11,2,c);
+        break;
     case SG_CHANCE:                                         /* a die: six eyes always, one hardly ever */
         cv_round(x-11,y-11,22,22,5,c);
         for(int i=0,n=1+q*5/16;i<n;i++)tu_oval(x-5+10*(i&1),y-6+6*(i/2),2,2,0,BK_BLACK);
@@ -407,15 +424,11 @@ static void sg_role(int role,int x,int y,int s,uint16_t c,uint16_t on)
         {0x1,0x400f,0x7fff,0x7fff,0x76db,0x76da,0x76de,0x76dc,0x76dc,0x76f8,0x76e0,0x77c0,0x7700,0x7e00,0x7800},
         {0x20c,0x23f,0x73f,0x70c,0x70c,0xf80,0xf80,0x1fe0,0x7ffc,0x1fe0,0xf80,0x700,0x700,0x200,0x200},
         {0x6003,0x7007,0x380e,0x1c1c,0x1ffc,0x3ffe,0x6003,0x6003,0x7fff,0x7fff,0x6f7b,0x7497,0x7bef,0x3ffe,0x1ffc},
-        {0xf,0xf,0xf,0xf,0x3ef,0x3ef,0x3ef,0x3e0,0x7be0,0x7be0,0x7be0,0x7800,0x7800,0x7800,0x7800}
+        {0x1c0,0x3e0,0x630,0x630,0x630,0x3e0,0x1c0,0x0,0x1c1c,0x3e3e,0x6363,0x6363,0x6363,0x3e3e,0x1c1c}   /* three rings: three notes at once */
     };
     const int k=s<23?1:s<39?2:s<53?3:4;
     (void)on;
-    for(int r=0;r<15;r++)for(int i=0,n;i<15;i+=n){         /* (a run at a time) */
-        for(n=0;i+n<15&&rows[role][r]>>(14-i-n)&1;n++){}
-        if(n)cv_rect(x+k*(i-7)-k/2,y+k*(r-7)-k/2,k*n,k,c);
-        else n=1;
-    }
+    sg_bits(rows[role],15,15,x,y,k,c);
 }
 /* something switched off: struck through */
 static void sg_slash(int x,int y,int r,uint16_t on)
@@ -423,14 +436,42 @@ static void sg_slash(int x,int y,int r,uint16_t on)
     const float w=r>20?7.0f:3.0f;
     cv_linef(x-r,y-r,x+r,y+r,on==BK_LIGHT?BK_LIGHT:BK_BLACK,w+4.0f);cv_linef(x-r,y-r,x+r,y+r,on==BK_LIGHT?BK_BLACK:BK_LIGHT,w);
 }
+/* silent: the loudspeaker crossed out, by ChatGPT */
+static void sg_silent(int x,int y,int k,uint16_t c)
+{
+    static const uint16_t rows[15]={0x6000,0x3080,0x1984,0xc82,0x1692,0x7b09,0x7d89,0x7ec9,0x7f69,0x7fb1,0xf9a,0x78c,0x386,0x183,0x81};
+    sg_bits(rows,15,15,x,y,k,c);
+}
+/* what the last three upper keys do with a page, by ChatGPT: take a copy, put it down, twice as long */
+static void sg_page(int i,int x,int y,uint16_t c)
+{
+    static const uint16_t rows[3][13]={
+        {0x7f8,0x408,0x408,0x4ff,0x4ff,0x4ff,0x4ff,0x4ff,0x4ff,0x4ff,0x6ff,0xff,0xff},
+        {0x70,0x70,0x272,0x3fe,0x1fc,0xf8,0x70,0x20,0x0,0x603,0x603,0x7ff,0x3fe},
+        {0x0,0x7df,0x7df,0x7df,0x7df,0x7df,0x7df,0x7df,0x7df,0x7df,0x7df,0x0,0x0}
+    };
+    sg_bits(rows[i],11,13,x,y,1,c);
+}
+static void sg_trash(int x,int y,int k,uint16_t c)
+{
+    static const uint16_t rows[12]={0x1f0,0x1fff,0x1fff,0x0,0xffe,0xc06,0xd56,0xd56,0xd56,0xd56,0xc06,0xffe};
+    sg_bits(rows,13,12,x,y,k,c);
+}
 /* a track's instrument */
 static int sg_role_of(int t) {return t==1&&seq_bk_bass(&seq,t)?ROLE_CHORD:is_drum(t)?ROLE_KIT:role_at(t);}
 static void sg_track(int t,int x,int y,uint16_t c) {sg_role(sg_role_of(t),x,y,16,c,c==BK_BLACK?TU_PINK:BK_BG);}
+static void sg_bass_too(int x,int y,int along,uint16_t c,uint16_t on)   /* what a press makes of it: with the chords, or no more */
+{
+    sg_role(ROLE_BASS,x,y,28,c,on);
+    if(along){sg_slash(x,y,14,on);return;}
+    const uint16_t g=on==TU_PINK?BK_BLACK:BK_GREEN;
+    cv_rect(x+3,y+5,17,15,on);cv_rect(x+5,y+11,13,4,g);cv_rect(x+10,y+6,4,14,g);
+}
 static void sg_sleep(int x,int y,int r)                     /* not there yet: it is asleep */
 {
     tu_shroom(x,y,r,BK_EDGE,BK_MID);
     if(r<9)return;
-    for(int i=0;i<3;i++){
+    for(int i=0;i<(r<13?2:3);i++){                         /* (on a card: two) */
         int s=3+i*2,a=x+r+1+i*8,b=y-r-6-i*9;
         cv_linef(a,b,a+s,b,BK_MID,2.0f);cv_linef(a+s,b,a,b+s,BK_MID,2.0f);cv_linef(a,b+s,a+s,b+s,BK_MID,2.0f);
     }
