@@ -33,7 +33,7 @@ function follow(d) {                                 // one press of what the tu
   const h = d.hint()
   if (h.kind === 1 && h.hold) { d.set(HOME, 0); d.run(420); d.set(HOME | 1 << h.id, 0); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(60) }
   else if (h.kind === 1) d.tap(1 << h.id, 0, 260)         // (a child's slow finger)
-  else if (h.kind === 4) { d.x.web_enc(h.id, h.way); d.run(60) }
+  else if (h.kind === 4) { for (let n = 0; n < 4 && d.hint().kind === 4; n++) { d.x.web_enc(h.id, h.way); d.run(60) } }   // (a hand turns, it does not click)
   else if (h.kind === 3) { d.tap(0, 1 << WHITE[Math.floor(rnd() * 16)]); if (rnd() < .3) d.run(2700) }   // (then REC offers the end)
   else if (h.kind === 2 && !h.hold) d.tap(0, 1 << h.id)
   else if (h.kind === 2) { d.set(HOME, 0); d.run(420); d.set(HOME, 1 << h.id); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(60) }

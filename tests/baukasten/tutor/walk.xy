@@ -88,25 +88,25 @@ shot 12-tempo.png
 # fast, a bar of it, slow, a bar of it: a click alone is nothing
 turn K1 2
 expect tuleg 0
-expect bktempo 1320
+expect bktempo 1240
 wait 300
 shot 12a-up.png
-turn K1 5
-expect bktempo 1620
+turn K1 15
+expect bktempo 1610
 wait 100
 expect tuleg 1
 expect tuhint 5
 turn K1 -3
-expect bktempo 1620
+expect bktempo 1610
 wait 700
 shot 12b-hare.png
 wait 1200
 expect tuleg 2
 expect tuhint 4
-turn K1 -8
+turn K1 -14
 wait 100
 shot 12c-down.png
-turn K1 -6
+turn K1 -20
 expect tuleg 3
 wait 1500
 shot 12d-turtle.png
@@ -198,11 +198,11 @@ release HOME
 expect bkmodule 1
 turn K1 2
 expect tuid 5
-turn K3 11
+turn K3 33
 wait 100
 expect bgswing 66
 wait 2100
-turn K3 -11
+turn K3 -33
 wait 3300
 expect tuid 6
 turn K4 3
@@ -370,46 +370,46 @@ shot 24-edit.png
 tap EDIT
 wait 200
 shot 25-k1.png
-turn K1 5
+turn K1 15
 wait 200
 shot 26-open.png
 expect tuleg 0
-turn K1 8
+turn K1 33
 wait 100
 expect tuleg 1
 wait 4100
 expect tuleg 2
-turn K1 -8
+turn K1 -24
 wait 100
 shot 26-shut.png
-turn K1 -8
+turn K1 -24
 wait 100
 expect tuleg 3
 wait 5800
 expect tustep 15
 expect bkpage 3
-turn K2 14
+turn K2 42
 wait 200
 shot 26b-long.png
 wait 4200
-turn K2 -16
+turn K2 -48
 wait 200
 shot 26a-tail.png
 wait 5700
 expect tustep 16
-turn K3 9
+turn K3 27
 wait 200
 shot 26c-wave.png
-turn K3 7
+turn K3 21
 wait 4200
-turn K3 -16
+turn K3 -48
 wait 5800
 expect tustep 17
-turn K4 16
+turn K4 48
 wait 200
 shot 26d-space.png
 wait 4200
-turn K4 -16
+turn K4 -48
 wait 4200
 wait 1700
 expect tustep 18
@@ -432,10 +432,10 @@ shot 26g-tick.png
 wait 900
 expect tuid 4
 expect fxmix 20
-turn K2 14
+turn K2 42
 expect fxmix 127
 wait 4200
-turn K2 -16
+turn K2 -48
 expect fxmix 4
 wait 5300
 expect tuid 5
@@ -448,14 +448,14 @@ tap FX
 expect bkmodule 9
 turn K1 3
 expect tuid 5
-turn K3 16
+turn K3 48
 wait 4200
-turn K3 -16
+turn K3 -48
 wait 5300
 expect tuid 6
-turn K4 16
+turn K4 48
 wait 4200
-turn K4 -16
+turn K4 -48
 wait 5300
 expect tuid 1
 wait 100
@@ -494,10 +494,10 @@ turn K3 -3
 wait 5300
 expect tuid 6
 expect argate 12
-turn K4 15
+turn K4 45
 expect argate 127
 wait 4200
-turn K4 -15
+turn K4 -45
 wait 5300
 expect argate 64
 expect tuid 1

@@ -50,10 +50,10 @@ wait 3700
 expect tustep 38
 expect tuid 6
 expect argate 12
-turn K4 15
+turn K4 45
 expect argate 127
 wait 2200
-turn K4 -15
+turn K4 -45
 expect argate 8
 wait 3700
 expect argate 64
