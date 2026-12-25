@@ -34,6 +34,7 @@ static int ta_per(const tpat_t *tp)                        /* a bar in its steps
 }
 static int ta_long(int t,int pt)                           /* so many bars; 0: not in whole ones */
 {
+    if(t<0||t>=NTRK)return 0;
     const tpat_t *tp=&pats.pat[t][pt];
     const int per=ta_per(tp);
     return per&&tp_len(tp)%per==0?tp_len(tp)/per:0;

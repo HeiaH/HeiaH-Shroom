@@ -418,9 +418,23 @@ HeiaH (25.12.): Viele verstehen im Tutorial nicht, dass HOME unten bleiben muss 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Browser-Seite. Auf dem FM-1 seit 25.12., 12:48, der erste
 Bildschirm ist in Ordnung.
 
-## Nach 0.7.1: Akkorde und Melodie ohne Sprünge
+## 0.8.0
 
-Noch ohne eigene Version, der Faden „MYCEL ohne Lesen bedienbar machen“ setzt sie. HeiaH am 25.12.2026: Akkorde hüpfen beim
+HeiaHs Rückmeldung vom 25.12.2026 zu 0.7.1, drei Teile in einer Version: Bass und Regler (hier), „Akkorde und Melodie ohne
+Sprünge“ und „Melodien über alle Takte aufnehmen“ (die beiden nächsten Abschnitte).
+
+- **Bass** (T2, neue Projekte und Tutorial): er spielt eine Oktave höher, eine zweite Säge eine Oktave darüber,
+  weniger Sub, Filter offen. Vorher: C bei 33 Hz mit Sinus bei 16 Hz. Zwischen 120 und 600 Hz sind es 7 bis 9 dB mehr. Auch
+  jedes andere Bass-Preset kommt mit PRESETS eine Oktave höher. Vorhandene Projekte klingen wie bisher.
+- **Regler** feiner (`bk_speed`). Ruhig gedreht ist ein Klick ein Schritt, schnell bis 21. Im Tutorial 2 bis 3
+  statt 6 bis 8 Schritte je Klick. Swing in Groove in Zweier- statt Sechserschritten.
+- **Tutorial:** Das kleine PRESS im Tutorial ist creme statt graublau, am FM-1 war es kaum zu lesen.
+- **Tutorial:** Beim Einspielen haben die Tasten die Farbe des laufenden Akkords, dieselbe wie sein Feld oben, und wechseln
+  mit ihm (`tu_chord_ink`).
+
+### Akkorde und Melodie ohne Sprünge
+
+HeiaH am 25.12.2026: Akkorde hüpfen beim
 Wechsel als ganzer Block, die Umkehrung soll einstellbar sein, und die Melodietasten sollen liegen bleiben, während „andere
 Lichter leuchten, wenn der Akkord wechselt“.
 
@@ -443,9 +457,9 @@ Lichter leuchten, wenn der Akkord wechselt“.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
 
-## Nach 0.7.1: Melodien über alle Takte aufnehmen
+### Melodien über alle Takte aufnehmen
 
-Noch ohne eigene Version. HeiaH am 25.12.2026: Beim Aufnehmen soll man Quantisierung ein- und ausschalten können, auch Raster
+HeiaH am 25.12.2026: Beim Aufnehmen soll man Quantisierung ein- und ausschalten können, auch Raster
 und Stärke, und man soll merken, dass der Clip der Melodie so lang sein muss wie die ganze Akkordfolge.
 
 - **Aufnahme-Bild** (`app/baukasten_tape_view.c`): Bei REC zeigt der Bildschirm alle Takte nebeneinander, jeder mit Farbe und
@@ -473,12 +487,6 @@ Geprüft: Simulator Standard und m-card, WASM (Kind-Test), Firmware-Bau. Auf dem
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
-- Schon im Branch: der Bass (T2, neue Projekte und Tutorial) spielt eine Oktave höher, eine zweite Säge eine Oktave darüber,
-  weniger Sub, Filter offen. Vorher: C bei 33 Hz mit Sinus bei 16 Hz. Zwischen 120 und 600 Hz sind es 7 bis 9 dB mehr. Auch
-  jedes andere Bass-Preset kommt mit PRESETS eine Oktave höher. Vorhandene Projekte klingen wie bisher.
-- Schon im Branch: Regler feiner (`bk_speed`). Ruhig gedreht ist ein Klick ein Schritt, schnell bis 21. Im Tutorial 2 bis 3
-  statt 6 bis 8 Schritte je Klick. Swing in Groove in Zweier- statt Sechserschritten.
-- Schon im Branch: das kleine PRESS im Tutorial ist creme statt graublau, am FM-1 war es kaum zu lesen.
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
 - Rückgängig mit mehr als einem Schritt.

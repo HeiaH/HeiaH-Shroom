@@ -380,6 +380,14 @@ static void tu_grid(void)                            /* three drums, sixteen box
         }
     }
 }
+/* which colour the keys have that fit now: the running chord's, as on its place on the tape; so they go along with it */
+static uint16_t tu_chord_ink(void)
+{
+    const int t = sel_trk(), bars = ta_long(t, cur_pat(t));
+    if (bars < 2 || !playing() || seq.rec_wait)
+        return TU_PINK;
+    return bk_degree[ta_degree(ta_chords(), clampi(eng_step[t] * bars / tp_len(tpat(t)), 0, bars - 1))];
+}
 static void tu_notes(int n)                  /* any white key: a mushroom for every note played */
 {
     static const uint8_t any[] = {3, 0, 4, 1};       /* here, there: whichever you like, so all of them light */
@@ -400,7 +408,7 @@ static void tu_notes(int n)                  /* any white key: a mushroom for ev
         sg_beat(76 + 36 * i, 41 + low, i, (seq.bar16 / 4 & 3) == i, i ? 5 : low ? 6 : 8);
     round_box(58, 71, 178, 47, 12, TU_TRAY);
     for (int i = 0; i < 6; i++)
-        round_box(65 + 28 * i, 75, 24, 39, 11, tu_down() ? BK_LIGHT : TU_PINK);
+        round_box(65 + 28 * i, 75, 24, 39, 11, tu_down() ? BK_LIGHT : tu_chord_ink());
     for (int i = 0; i < n && i < 7; i++)
         tu_shroom(74 + 24 * i, 67, 8, TU_PINK, TU_CREAM);
     if (seq_writing())
@@ -673,6 +681,8 @@ static void tu_map(void)
             if (target && h->kind == TU_KEY)
                 tu_ring(x, y0 + (w ? 90 : 68), 5, w ? 11 : 7);
             uint16_t c = tu_shade(ui.keys >> k & 1u, !h->hold && tu_lit_key(k), target);
+            if (target && c == TU_PINK && h->kind == TU_WHITE)
+                c = tu_chord_ink();
             if (c == TU_FREE && !sel_drum() && bk_mode() == BK_PLAY && bk_fits(sel_trk(), k) == 2)
                 c = BK_LIGHT;                       /* home */
             round_box(x - 5, y0 + (w ? 79 : 61), 11, w ? 22 : 14, 5, c);

@@ -136,6 +136,7 @@ turn K1 -3
 {shortcut}
 turn SELECT 1
 tap SEL
+tap HOME
 {shortcut}
 key w1 down
 tapkey w8
