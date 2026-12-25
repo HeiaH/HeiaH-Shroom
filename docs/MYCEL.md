@@ -485,7 +485,7 @@ und Stärke, und man soll merken, dass der Clip der Melodie so lang sein muss wi
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test), Firmware-Bau. Auf dem FM-1 noch nicht.
 
-## Stand 0.9.0
+## 0.9.0
 
 Wunsch von HeiaH (25.12.2026, 17:52): die klareren Zeichen aus ChatGPTs zweiter Runde übernehmen, dazu ENV und LFO, das Tutorial passend dazu.
 
