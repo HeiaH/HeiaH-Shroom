@@ -56,9 +56,9 @@ wait 2200
 turn PRESET 1
 wait 3900
 expect tustep 6
-turn K1 14
+turn K1 30
 wait 2200
-turn K1 -14
+turn K1 -60
 wait 5000
 expect tustep 7
 press HOME
@@ -84,9 +84,9 @@ turn K2 4
 wait 2200
 turn K2 -4
 wait 3300
-turn K3 11
+turn K3 33
 wait 2200
-turn K3 -11
+turn K3 -33
 wait 3300
 turn K4 3
 wait 2200
@@ -151,22 +151,22 @@ expect tustep 14
 wait 700
 tap EDIT
 wait 200
-turn K1 16
+turn K1 48
 wait 4200
-turn K1 -16
+turn K1 -48
 wait 5900
 expect tustep 15
-turn K2 16
+turn K2 48
 wait 4200
-turn K2 -16
+turn K2 -48
 wait 5900
-turn K3 16
+turn K3 48
 wait 4200
-turn K3 -16
+turn K3 -48
 wait 5900
-turn K4 16
+turn K4 48
 wait 4200
-turn K4 -16
+turn K4 -48
 wait 5900
 expect tustep 18
 tap FX
@@ -174,17 +174,17 @@ turn K1 1
 wait 4200
 turn K1 1
 wait 5300
-turn K2 16
+turn K2 48
 wait 4200
-turn K2 -16
+turn K2 -48
 wait 5300
-turn K3 16
+turn K3 48
 wait 4200
-turn K3 -16
+turn K3 -48
 wait 5300
-turn K4 16
+turn K4 48
 wait 4200
-turn K4 -16
+turn K4 -48
 wait 5300
 tap SEL
 wait 1700
@@ -202,9 +202,9 @@ turn K3 3
 wait 4200
 turn K3 -3
 wait 5300
-turn K4 16
+turn K4 48
 wait 4200
-turn K4 -16
+turn K4 -48
 wait 5300
 tap SEL
 wait 1700

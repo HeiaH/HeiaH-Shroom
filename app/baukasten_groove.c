@@ -6,7 +6,7 @@
 #define BG_N 8
 #define BG_LAYERS 8
 #define BG_MORE 5                                          /* K2's steps: a layer sounds from its own on */
-#define BG_SWING 66                                        /* triplets; K3 goes there in clicks of 6 */
+#define BG_SWING 66                                        /* triplets; K3 goes there in clicks of 2 */
 enum { BG_OWN=-1, BG_EMPTY=-2 };
 typedef struct { uint16_t hits; uint8_t sound, from; } bg_layer_t;      /* bit 0: the ONE */
 static const struct { char name[8]; uint8_t fill; bg_layer_t layer[BG_LAYERS]; } bg_styles[BG_N]={
@@ -167,7 +167,7 @@ static void bg_change(int k,int delta,int reset)
     }else if(k==1){
         if(s->rhythm<0){say_no("TURN RHYTHM",0);return;}
         s->more=(uint8_t)(reset?2:clampi(s->more+d,0,BG_MORE-1));
-    }else if(k==2)s->swing=(int8_t)(reset?0:clampi((s->swing/6+delta)*6,0,BG_SWING));
+    }else if(k==2)s->swing=(int8_t)(reset?0:clampi(s->swing+2*delta,0,BG_SWING));
     else{
         if(s->rhythm<0&&!bg.plain){say_no("TURN RHYTHM",0);return;}
         s->fill=(uint8_t)(reset?0:clampi(s->fill+d,0,3));

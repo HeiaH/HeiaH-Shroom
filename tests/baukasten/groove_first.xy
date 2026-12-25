@@ -73,14 +73,14 @@ expect tustep 25
 expect tuid 5
 expect bgswing 0
 turn K3 4
-expect bgswing 24
+expect bgswing 20
 wait 300
 shot 06-swing.png
-turn K3 7
+turn K3 21
 expect bgswing 66
 expect bghear 3
 wait 2200
-turn K3 -11
+turn K3 -33
 expect bgswing 0
 wait 3900
 expect tustep 26

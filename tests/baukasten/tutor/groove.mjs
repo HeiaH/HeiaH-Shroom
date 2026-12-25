@@ -30,7 +30,7 @@ async function chapter() {                           // past the tutorial, the m
 function follow(d) {
   const h = d.hint()
   if (h.kind === 1) d.tap(1 << h.id, 0, 260)
-  else if (h.kind === 4) { d.x.web_enc(h.id, h.way); d.run(60) }
+  else if (h.kind === 4) { for (let n = 0; n < 4 && d.hint().kind === 4; n++) { d.x.web_enc(h.id, h.way); d.run(60) } }   // (a hand turns, it does not click)
   else d.run(200)
 }
 function wild(d, home) {

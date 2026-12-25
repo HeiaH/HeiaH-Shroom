@@ -45,15 +45,15 @@ turn K1 1
 expect fxkind 3
 expect fxmix 20
 shot 04-much.png
-turn K2 14
+turn K2 45
 expect fxmix 127
 wait 2200
 expect tuleg 2
-turn K2 -8
+turn K2 -24
 wait 100
 shot 05-much.png
 expect tuleg 2
-turn K2 -8
+turn K2 -27
 expect fxmix 4
 wait 2200
 # (both ends heard: back to what the effect begins with, enough of it to hear the next knob)
@@ -76,10 +76,10 @@ wait 1700
 expect tustep 32
 expect tuid 6
 expect fxb 10
-turn K4 16
+turn K4 48
 expect fxb 112
 wait 2200
-turn K4 -16
+turn K4 -48
 expect fxb 0
 wait 3900
 expect fxb 70

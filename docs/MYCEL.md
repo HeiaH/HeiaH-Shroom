@@ -420,6 +420,11 @@ Bildschirm ist in Ordnung.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
+- Schon im Branch: der Bass (T2, neue Projekte und Tutorial) spielt eine Oktave höher, eine zweite Säge eine Oktave darüber,
+  weniger Sub, Filter offen. Vorher: C bei 33 Hz mit Sinus bei 16 Hz. Zwischen 120 und 600 Hz sind es 7 bis 9 dB mehr. Auch
+  jedes andere Bass-Preset kommt mit PRESETS eine Oktave höher. Vorhandene Projekte klingen wie bisher.
+- Schon im Branch: Regler feiner (`bk_speed`). Ruhig gedreht ist ein Klick ein Schritt, schnell bis 21. Im Tutorial 2 bis 3
+  statt 6 bis 8 Schritte je Klick. Swing in Groove in Zweier- statt Sechserschritten.
 - Schon im Branch: das kleine PRESS im Tutorial ist creme statt graublau, am FM-1 war es kaum zu lesen.
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.

@@ -541,9 +541,13 @@ void project_defaults(void)
         if (!tr->name[0])
             set_name(tr, ui_label(EG_NAME, ORDER[t]));
 #if SHROOM_BAUKASTEN
-        if (t == 1) {                                     /* (the bass was lost beside the drums on the FM-1: */
-            tr->par[TP_LEVEL] = 114;                      /* +3.4 dB, and open enough for its small speaker) */
-            tr->par[TP_CUT] = (uint8_t)(tr->par[TP_CUT] < 87 ? tr->par[TP_CUT] + 40 : 127);
+        if (t == 1) {                                     /* (two octaves down, C was 33 Hz with a sine at 16 under it: a hum */
+            tr->par[TP_OCT] = 1;                          /* on the FM-1's small speaker. One octave down now, a second saw */
+            tr->par[TP_X1] = 64 + 12;                     /* an octave over it, less of the sine, the filter open: 7 dB */
+            tr->par[TP_X2] = 100;                         /* more where that speaker plays, 120 to 600 Hz) */
+            tr->par[TP_X3] = 20;
+            tr->par[TP_CUT] = 100;
+            tr->par[TP_LEVEL] = 114;
         }
 #endif
         tr->par[TP_ENGINE] = ORDER[t];                    /* (a preset carries its engine; the kit keeps its own) */
