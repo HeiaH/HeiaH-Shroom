@@ -533,14 +533,22 @@ int app_expect(const char *what, int *got)
         *got=proj.trk[sel_trk()].par[bk_param(what[5]-'1')];return 1;
     }
     BK_EXPECT(tutor,tu.on)
-    BK_EXPECT(sgkind,so.v[0])
-    BK_EXPECT(sgsoft,so_bars(SV_SOFT))
-    BK_EXPECT(sgfull,so_bars(SV_FULL))
-    BK_EXPECT(sglead,so.v[SV_LEAD])
-    BK_EXPECT(sgkept,so.was[0])
+    if(!strncmp(what,"sgkind",6) && what[6]>='1' && what[6]<='8' && !what[7]){   /* the part there + 1, 0 none; its way; its bars */
+        *got=so_on(so.v.p[what[6]-'1'])?so_kind(so.v.p[what[6]-'1'])+1:0;return 1;
+    }
+    if(!strncmp(what,"sgway",5) && what[5]>='1' && what[5]<='8' && !what[6]){*got=so_way(so.v.p[what[5]-'1']);return 1;}
+    if(!strncmp(what,"sgbars",6) && what[6]>='1' && what[6]<='8' && !what[7]){*got=so_bars(so.v.p[what[6]-'1']);return 1;}
+    if(!strncmp(what,"sglead",6) && what[6]>='1' && what[6]<='8' && !what[7]){*got=so_lead(so.v.p[what[6]-'1']);return 1;}
+    BK_EXPECT(sgn,so_n())
+    BK_EXPECT(sgsong,so.song)
+    BK_EXPECT(sgkept,so_count(&so.was))
     BK_EXPECT(sgpending,so_pending())
-    BK_EXPECT(sgpart,seq.sg_part)
+    BK_EXPECT(sgcur,so_cur()+1)
+    BK_EXPECT(sgat,seq.sg_n?seq.sg_at+1:0)
     BK_EXPECT(sgleft,seq.sg_left)
+    BK_EXPECT(sgheld,so.held)
+    BK_EXPECT(sgtense,seq.sg_tense)
+    BK_EXPECT(sgtouch,so_fresh())
     BK_EXPECT(sgfills,seq.bk_fx!=0)
     BK_EXPECT(beat,seq.bar16/4+1)
     BK_EXPECT(lvtense,seq.lv_tense)

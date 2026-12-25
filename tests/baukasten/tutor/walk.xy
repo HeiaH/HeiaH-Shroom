@@ -623,7 +623,7 @@ expect tustep 24
 expect bkmode 0
 expect openslot 0
 shot 29a-song.png
-# the song: HOME and its key, two quiet parts, each heard; SEL, and it goes over into the whole loop
+# the song: HOME and its key, and there it is: its parts one after the other, then SEL
 press HOME
 wait 400
 shot 29b-key.png
@@ -631,29 +631,27 @@ tapkey w3
 release HOME
 expect bkmodule 4
 expect tuchapter 0
-expect tuid 3
-wait 200
-shot 29c-which.png
-turn K1 1
-expect sgkind 1
-expect tuhint 5
-wait 4100
-turn K1 1
-expect sgkind 2
-wait 300
-shot 29d-quiet.png
-turn K2 1
-expect sgsoft 4
-wait 5200
-expect tuid 1
-wait 100
-shot 29e-keep.png
-tap SEL
-expect sgkept 2
+expect sgn 4
+expect sgkind1 1
+expect sgkind2 3
+expect sgkind3 4
+expect sgkind4 8
+expect sgbars1 2
 expect tuhint 5
 wait 2500
-shot 29f-over.png
-wait 2700
+shot 29c-intro.png
+wait 3000
+expect sgat 2
+shot 29d-build.png
+wait 3000
+expect sgat 3
+shot 29e-drop.png
+wait 4600
+expect tuid 1
+wait 100
+shot 29f-keep.png
+tap SEL
+expect sgkept 4
 wait 1700
 expect tustep 25
 expect bkmodule 0

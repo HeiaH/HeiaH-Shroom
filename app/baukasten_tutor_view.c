@@ -247,22 +247,38 @@ static void tu_middle_arp(void)                      /* ARP's, the same */
 static void tu_middle_song(void)
 {
     const tu_hint_t *h = &tu.h;
-    const int step = tu_lesson() - tu_rest(), k = step - TU_QUIET;
-    so_row(37);
-    if (!so.v[0] || (h->kind == TU_BTN && h->id == B_PLAY)) {
-        so_glyph(so.v[0], 50, 88, 4, TU_OFFC);
-        tu_beside();
+    const int step = tu_lesson() - tu_rest(), joins = step == TU_JOIN && !tu_rest() && h->kind == TU_KEY;
+    if (h->kind == TU_HEAR && !h->of && !tu_rest()) {    /* the parts go by, and it is in one of them */
+        so_sky(4, 30, 232, 94, 1);
         return;
     }
-    if (h->kind == TU_HEAR && !h->of && !tu_rest()) {    /* and now all of it: from one into the other */
-        so_strip(22, 50, 212, 72, 1);
+    if (h->kind == TU_KEY && !tu_rest()) {
+        if (joins) {                                 /* the star, held down, and where it goes */
+            round_box(8, 36 + (so.held ? 4 : 0), 56, 74, 5, so.held ? TU_PINK : LS_KEY);
+            so_glyph(SK_CLIMAX, 36, 72 + (so.held ? 4 : 0), 3, so.held ? LS_HOLE : BK_LIGHT);
+            if (so.held)
+                for (int i = 0; i < 9; i++)
+                    cv_rect(70 + i, 64 + i, 1, 19 - 2 * i, BK_LIGHT);
+            so_sky(84, 36, 152, 74, 0);
+            text_c(36, 111, &FONT_XS, "HOLD", so.held ? BK_INK : LS_QUIET);
+        } else
+            so_sky(4, 30, 232, 78, 1);
+        const int n = so_n(), at = tu_song_place();
+        if (!joins || so.held) {                     /* (that one) */
+            int all = 0, from = 0, x = joins ? 87 : 7, w = joins ? 146 : 226;
+            for (int i = 0; i < n; i++)
+                all += so_bars(so.v.p[i]), from += i < at ? so_bars(so.v.p[i]) : 0;
+            if (all && tu_down())
+                cv_rect(x + w * from / all, joins ? 104 : 102, w * so_bars(so.v.p[at]) / all, 4, BK_LIGHT);
+        }
+        tu_word(212, 112, "PRESS");
         return;
     }
-    if (k > 0 && k < 4) {
-        so_sign(k, 50, 61, cap_ink[k]);
-        so_strip(4, 76, 94, 48, 0);
+    if (step == TU_WAY) {                            /* who plays in it */
+        so_sign(1, 50, 52, cap_ink[1]);
+        so_sky(4, 76, 94, 48, 0);
     } else
-        so_strip(4, 53, 94, 72, 0);
+        so_sky(4, 34, 94, 88, 0);
     tu_beside();
 }
 static void tu_middle_live(void)
@@ -289,7 +305,7 @@ static void tu_middle_live(void)
 static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
-    if (tu_lesson() >= TU_QUIET) {
+    if (tu_lesson() >= TU_SONGS) {
         if (tu_lesson() >= TU_TENSE)
             tu_middle_live();
         else

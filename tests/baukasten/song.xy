@@ -1,15 +1,37 @@
-# Song: a quiet part and the whole loop by turns. Trying changes nothing in the project; SEL keeps, HOME lets go, HOME + REC back.
+# Song: MYCEL makes a whole song out of the loop. Trying changes nothing in the project; SEL keeps, HOME lets go, HOME + REC back.
 wait 350
 tap SEL
 bpm 160
+press HOME
+tapkey w3
+release HOME
+expect tuchapter 1
+tap HOME
+expect bkmodule 0
+# nothing in the loop: nothing to make parts of
+press HOME
+tapkey w3
+release HOME
+expect bkmodule 4
+expect sgn 0
+turn K1 1
+expect sgn 0
+tapkey w2
+expect sgheld 0
+wait 100
+shot 01-empty.png
+tap HOME
 hits 1 1 1 x...x...x...x...
 hits 1 1 2 ....x.......x...
+hits 1 1 3 x.x.x.x.x.x.x.x.
+notes 2 1 1 2 100 36
+notes 2 1 9 2 100 36
 notes 5 1 1 2 100 72
 notes 5 1 5 2 100 76
 notes 5 1 9 4 100 79
 press HOME
 wait 300
-shot 01-home.png
+shot 02-home.png
 tapkey w1
 release HOME
 turn K2 1
@@ -17,128 +39,223 @@ tap SEL
 wait 100
 tap HOME
 wait 100
+# opened: a whole song is there at once, and tried only
 press HOME
 tapkey w3
 release HOME
-expect bkmodule 4
-expect tuchapter 1
-tap HOME
-expect bkmodule 0
-press HOME
-tapkey w3
-release HOME
-expect bkmodule 4
 expect tutor 0
-expect sgkind 0
-wait 100
-shot 02-off.png
-expect playing 0
-turn K1 1
-expect sgkind 1
+expect bkmodule 4
+expect sgsong 2
+expect sgn 7
+expect sgkept 0
 expect sgpending 1
+expect sgkind1 1
+expect sgkind2 3
+expect sgkind3 4
+expect sgkind4 5
+expect sgkind7 8
+expect sgkind8 0
+expect sgbars1 4
+expect sgbars3 8
+expect playing 0
 wait 100
-shot 03-nokick.png
-expect dirty 1
+shot 03-song.png
+# the parts one after the other
 tap PLAY
 wait 100
-expect sgpart 1
-expect kitpreview 1
-expect songpreview 0
-expect sgsoft 4
-expect sgfull 8
-# the drums gone: there at once, in the middle of a bar
-wait 300
-turn K1 1
-expect sgkind 2
-wait 120
-expect songpreview 1
-wait 200
-shot 04-nodrums.png
-turn K1 1
-expect sgkind 3
-wait 200
+expect sgat 1
+expect sgleft 4
+expect sgtense 0
 expect songpreview 211
-expect chordtone 1
-turn K1 1
-expect sgkind 4
-wait 200
-shot 05-tune.png
-expect songpreview 47
-expect chordtone 0
-turn K1 1
-expect sgkind 5
-wait 200
-expect songpreview 254
-turn K1 -3
-expect sgkind 2
-# K3: the whole loop, now; the chords that were silent come in at once
-wait 100
-turn K3 -9
-expect sgfull 1
-wait 100
-expect sgpart 0
+wait 3200
+expect kitpreview 1
+wait 2800
+expect sgat 2
+expect sgtense 14
+expect kitpreview 0
+wait 5000
+expect kitpreview 1
+expect sgfills 1
+wait 800
+shot 04-build.png
+# its last beat is silent, and it lands
+expect songpreview 255
+wait 350
+expect sgat 3
+expect sgtense 0
 expect songpreview 0
-expect chordtone 1
-turn K2 -9
-expect sgsoft 1
+expect rise 2
 wait 100
-expect sgpart 1
+shot 05-drop.png
+# a part held down is heard over the song, and goes to the place pressed with it
+key w4 down
+expect sgheld 5
+wait 200
+expect songpreview 1
+shot 06-held.png
+key w4 up
+expect sgheld 0
+wait 200
+expect songpreview 0
+# the same one again: another way
+key w4 down
 wait 100
-shot 06-short.png
-turn K3 1
+expect songpreview 211
+tapkey w9
+key w4 up
+expect sgkind2 5
+expect sgway2 1
+expect sgsong 1
+expect sgcur 2
+wait 100
+expect sgat 2
+expect songpreview 211
+# no gaps: what goes behind the last one goes right behind it
+key w5 down
+tapkey w15
+key w5 up
+expect sgn 8
+expect sgkind8 6
+# there by its key, and it goes on from there
+tapkey w10
+wait 100
+expect sgat 3
+expect sgcur 3
+# K2 who plays, K3 how long, K4 what leads on
 turn K2 1
-turn K4 9
-expect sglead 3
-wait 2900
-turn K4 -9
-expect sglead 0
+expect sgway3 1
+wait 200
+shot 07-way.png
+turn K2 1
+expect sgway3 2
+turn K2 -9
+expect sgway3 0
+turn K3 1
+expect sgbars3 16
+turn K3 -4
+expect sgbars3 1
+expect sgcur 3
+# worked on, it goes round
+wait 3200
+expect sgat 3
 turn K4 1
-expect sglead 1
+expect sglead3 1
 wait 1600
+expect sgcur 3
+turn K4 9
+expect sglead3 4
+# its bars down to none: it is gone, the next one stays however fast one turns
+turn K3 -1
+expect sgn 7
+expect sgkind3 5
+turn K3 -3
+expect sgn 7
+expect sgbars3 4
+wait 4500
+# the black keys: an instrument out of the part, and in again; the last one stays
+expect sgtouch 0
+tapkey w10
+wait 200
+expect sgkind3 5
+expect songpreview 1
+tapkey b1
+wait 100
+expect songpreview 3
+wait 100
+shot 08-out.png
+tapkey b4
+wait 100
+expect songpreview 19
+tapkey b2
+wait 100
+expect songpreview 19
+tapkey b1
+wait 100
+expect songpreview 17
+tapkey b0
+wait 100
+expect songpreview 16
+tapkey b0
+# keep it, take it back, and again
 tap SEL
 expect sgpending 0
-expect sgkept 2
+expect sgkept 7
 wait 1600
-shot 07-lead.png
+shot 09-kept.png
 tap HOME
 expect bkmodule 0
 wait 200
-shot 08-overview.png
-# working on what the quiet part leaves out: the whole loop stays
-tap SEQ
-press HOME
-tapkey b0
-release HOME
-wait 2000
-expect sgpart 0
-wait 2000
-expect sgpart 0
-tap HOME
-wait 100
+shot 10-overview.png
 press HOME
 wait 100
 tap REC
 release HOME
 wait 100
 expect sgkept 0
+expect sgat 0
 press HOME
 wait 100
 tap PLAY
 release HOME
 wait 100
-expect sgkept 2
-tap PLAY
-wait 200
+expect sgkept 7
+# working on what a part leaves out: the whole loop stays
+tap SEQ
+press HOME
+tapkey b0
+release HOME
+wait 6500
 expect songpreview 0
-# HOME lets go what is only tried
+tap HOME
+tap PLAY
+wait 300
+expect songpreview 0
+# stopped: PLAY begins at the part chosen here, next time at the start
 press HOME
 tapkey w3
 release HOME
+expect sgsong 1
+tapkey w13
+expect sgcur 6
+tap PLAY
+wait 100
+expect sgat 6
+tap PLAY
+wait 200
+expect sgcur 1
+# an outro at the end: then it is over
+tapkey w14
+expect sgcur 7
 turn K1 2
+expect sgsong 3
+expect sgn 4
+expect sgkind4 8
+tapkey w11
+tap PLAY
+wait 5000
+expect playing 1
+expect sgat 4
+wait 1500
+expect playing 0
+expect sgcur 1
+# HOME lets go what is only tried
 expect sgpending 1
 tap HOME
 expect sgpending 0
-expect sgkind 2
+expect sgn 7
+expect sgsong 1
+# the dice, and nothing at all
+turn K1 9
+expect sgsong 7
+wait 100
+shot 11-dice.png
+turn K1 -9
+expect sgsong 0
+expect sgn 0
+wait 100
+shot 12-off.png
+tap HOME
+expect sgn 7
 tap HOME
 expect bkmodule 0
 # saved and opened again
@@ -149,8 +266,9 @@ wait 200
 expect sgkept 0
 projload 2
 wait 600
-expect sgkept 2
-expect sgsoft 2
-expect sgfull 2
+expect sgkept 7
+expect sgkind2 5
+expect sgway2 1
+expect sglead7 2
 wait 1500
 expect keysheld 0

@@ -1,4 +1,5 @@
-# Song opened for the first time: its own short chapter, all four knobs, then SEL and once over.
+# Song opened for the first time: its own short chapter. Two other songs, a part by its key, two other ways of it, the star
+# held down and put in, SEL.
 wait 350
 tap SEL
 hits 1 1 1 x...x...x...x...
@@ -15,52 +16,62 @@ wait 200
 shot 01-play.png
 tap PLAY
 turn K1 1
-expect sgkind 1
-wait 2200
+expect sgsong 3
+wait 4300
 turn K1 1
-expect sgkind 2
-wait 3900
+expect sgsong 4
+wait 200
+shot 02-another.png
+wait 5700
 expect tustep 65
-expect tuid 4
-expect sgsoft 1
-turn K2 3
+expect tuhint 2
+expect tuid 18
 wait 200
-expect sgsoft 8
-shot 02-long.png
-wait 2100
-turn K2 -3
-wait 200
-expect sgsoft 1
-wait 3700
-expect sgsoft 4
-expect tustep 66
-expect tuid 5
-expect sgfull 1
-wait 100
-shot 03-whole.png
-turn K3 3
-expect sgfull 8
-wait 2300
-turn K3 -3
-wait 3900
-expect tustep 67
-expect tuid 6
-expect sglead 0
-turn K4 3
-expect sglead 3
-wait 3000
-shot 04-lead.png
-wait 3300
-turn K4 -3
-wait 7900
-expect tustep 68
-expect sglead 1
-expect tuid 1
-tap SEL
-expect sgkept 2
-wait 200
+shot 03-place.png
+tapkey w10
+wait 60
+expect sgat 3
 expect tuhint 5
-wait 6700
+wait 300
+shot 04-there.png
+wait 5800
+expect tustep 66
+expect tuid 4
+expect sgcur 3
+turn K2 1
+wait 4300
+expect sgcur 3
+turn K2 -1
+wait 200
+shot 05-way.png
+wait 5800
+expect tustep 67
+expect tuhint 2
+wait 400
+shot 06-star.png
+# held, let go, held again: the way is always shown
+key w6 down
+wait 200
+expect tuid 18
+shot 07-star-held.png
+key w6 up
+wait 100
+expect tuhint 2
+key w6 down
+wait 100
+tapkey w10
+key w6 up
+wait 100
+expect sgkind3 7
+expect tuhint 5
+wait 6000
+expect tustep 68
+expect tuid 1
+wait 200
+shot 08-keep.png
+tap SEL
+expect sgkept 8
+wait 2000
 expect tutor 0
 expect bkmodule 4
 tap HOME

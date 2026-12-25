@@ -291,12 +291,9 @@ press HOME
 wait 100
 tapkey w3
 release HOME
-turn K1 1
-wait 4100
-turn K1 1
-wait 5200
+wait 13300
 tap SEL
-wait 7000
+wait 1700
 expect tustep 25
 expect openslot 0
 tap PLAY

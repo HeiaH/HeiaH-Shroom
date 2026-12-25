@@ -133,16 +133,17 @@ tap HOME
 press HOME
 tapkey w3
 release HOME
-turn K1 2
 tap SEL
 tap HOME
 tap PLAY
 wait 200
-expect sgpart 1
+expect sgat 1
+expect kitpreview 0
+expect songpreview 3
 press HOME
 tapkey w4
 release HOME
 wait 200
-expect sgpart 0
+expect songpreview 0
 wait 3000
 expect keysheld 0

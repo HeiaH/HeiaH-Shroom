@@ -47,7 +47,7 @@ static const struct { const char *text; uint8_t sign, button; } bk_msgs[]={
     {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"TURN EFFECT",MS_KNOB,EN_K1},{"TURN SHAPE",MS_KNOB,EN_K1},{"TURN SONG",MS_KNOB,EN_K1},{"TURN IDEA",MS_KNOB,EN_K1},{"LENGTH",MS_KNOB,EN_K2},{"PRESS PLAY",MS_WAY,B_PLAY},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
     {"CARD NEEDED",MS_CARD,NB},{"NOT SAVED",MS_NO,NB},{"STOP /",MS_WAY,B_PLAY},{"CHECK",MS_WAY,B_REC},{"OPEN GRID",MS_WAY,B_SEQ},
     {"USE GRID",MS_WAY,B_SEQ},{"PREVIEW",MS_WAY,B_SEL},{"RETURN KEYS",MS_WAY,B_HOME},{"RELEASE",MS_HAND,NB},
-    {"HOLD W1",MS_HAND,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
+    {"HOLD W1",MS_HAND,NB},{"LAST ONE",MS_NO,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
     {"UNDO",MS_UNDO,NB},{"REDO",MS_REDO,NB},{"REMOVED",MS_TRASH,NB},{"CLEARED",MS_TRASH,NB},{"COPIED",MS_COPY,NB},
     {"TAKEN",MS_YES,NB},{"ALL BARS",MS_YES,NB},{"NOTES THERE",MS_NO,NB},{"PASTED",MS_YES,NB},{"DUP",MS_YES,NB},{"DOUBLED",MS_YES,NB},{"REC OFF",MS_YES,NB}
 };
@@ -70,7 +70,7 @@ static int bk_msg(int *button)                             /* its sign */
 /* Nothing touched for a while, and nothing sounds: the light offers one thing to go on with. */
 static int bk_offer(void)
 {
-    if(bk.module==4&&so.v[0]&&!playing()&&!bk_saying()&&!bk_map())return B_PLAY;   /* (else there is nothing to hear) */
+    if(bk.module==4&&so_n()&&!playing()&&!bk_saying()&&!bk_map())return B_PLAY;   /* (else there is nothing to hear) */
     if(bk.module==5&&!bk_saying()&&!bk_map())return !playing()?B_PLAY:seq.lv_tense>=50&&!seq.lv_arm?B_SEL:NB;
     if(playing()||ui.btn||ui.keys||bk.menu||ui.ask||bk.module>1||bg_pending()||bk.loan||bk_map()||bk_saying())return NB;
     if(plat_ms()-ui.act_t<6000||bk.page==BK_START||bk.page==BK_PROJECT)return NB;
@@ -86,7 +86,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         if(b>=8)return b==9&&!quick_clip.kind?0:1;
         if(!w)return bk.module==1?3:(filled>>BLACK_K[0]&1u)?2:1;
         if(w==2)return bk.module==3?3:1;
-        if(w==3)return bk.module==4?3:so.was[0]?2:1;
+        if(w==3)return bk.module==4?3:so_had()?2:1;
         if(w==4)return bk.module==5?3:1;
         if(w!=1)return 0;                                /* (the others aren't built yet) */
         return bk.module==2?3:bk_in_use()?2:1;
@@ -97,6 +97,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         if(w<8)return (unsigned)(w+1)==(bh.held?bh.degree:bh_at(pos))?3:1;
         return w-8==pos?3:bh_at(w-8)?2:1;
     }
+    if(mode==BK_PARTS)return so_light(w,b);
     if(mode==BK_MUTES)return b<0||b>=NTRK?0:(seq.mute>>b&1u)?1:3;
     if(mode==BK_PLACES)return w<0||w>=NPROJ?0:w==bk.place?3:project_exists(w)?2:1;
     if(mode==BK_STEPS){
@@ -157,7 +158,7 @@ static void bk_lights(uint8_t *level)
 static void bk_stage(void)
 {
     const int loan=bk.loan&&!ui.ask&&!bk.menu;             /* (a tap on HOME: not yet) */
-    bk_second=bk_map()||(loan&&(bk.module?bk.module==2:bk.page==BK_GRID||bk.page==BK_MIX||bk.page==BK_PROJECT));
+    bk_second=bk_map()||bk_mode()==BK_PARTS||(loan&&(bk.module?bk.module==2:bk.page==BK_GRID||bk.page==BK_MIX||bk.page==BK_PROJECT));
 }
 static int bk_wide(void) {return bk_second||ui.ask||bk.menu;}   /* (no room for the small keyboard) */
 static int bk_showing(int i) {return bk.turned==i+1&&plat_ms()-bk.turned_at<1200;}
@@ -209,8 +210,6 @@ static void bk_keys(const uint8_t *level)
         if(v==1)cv_rect(x-2,153,4,2,LS_LIP);
     }
 }
-/* the upper keys' middles where all of them have to fit: fanned out a little, same order, same groups */
-static const uint8_t bk_fan[11]={11,31,51,75,95,119,139,159,183,203,227};
 static void bk_steps_view(void)                            /* SEQ twice: sixteen keys are the sixteen steps */
 {
     const int t=sel_trk(),kit=sel_drum(),top=kit?106:50;
@@ -364,7 +363,7 @@ static void bk_tiles(void)
     int t=sel_trk(),row=ta_on()?11:bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module>5?12:bk.module==3?13:bk.module==4?14:bk.module==5?15:bk.module?8:ui.held?7:bk.page;
     static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
     if(ui.ask||bk.menu||bk_map()||row==BK_PROJECT)return;  /* (the knobs do nothing there) */
-    if(bk_second&&bk_pending()){bk_yes_no(210);return;}
+    if(bk_second&&bk.module!=4&&bk_pending()){bk_yes_no(210);return;}
     const uint8_t *p=proj.trk[t].par;
     tpat_t *tp=tpat(t);
     for(int i=0;i<4;i++){
@@ -372,7 +371,7 @@ static void bk_tiles(void)
         int x=2+60*i,cx=x+28,v=0,max=127,id=sign[row][i],arg;
         const char *name=label[row][i],*value=a;
         uint16_t c=cap_ink[i];
-        if(i&&((row==9&&!fx_kind(fx.v))||(row==10&&!ar_kind(ar.v))||(row==12&&mo_lfo()&&!lf_kind(mo.v))||(row==13&&!mel.kind)||(row==14&&!so.v[0])))continue;   /* (switched off: one knob is enough) */
+        if(i&&((row==9&&!fx_kind(fx.v))||(row==10&&!ar_kind(ar.v))||(row==12&&mo_lfo()&&!lf_kind(mo.v))||(row==13&&!mel.kind)||(row==14&&!so_n())))continue;   /* (switched off: one knob is enough) */
         round_box(x,184,56,54,4,LS_PANEL);
         if(row==BK_START){
             sg_knob(cx,220,13,c,8,16);
@@ -424,7 +423,7 @@ static void bk_tiles(void)
             name=ml_word(i);v=ml_number(i);max=ml_max(i);
             if(ml_value(i))value=ml_value(i);
         }else if(row==14){
-            name=so_word(i);v=so.v[i];max=i?so_top(i):SQ_N-1;value=so_value(i);
+            name=so_word(i);v=so_at(i);max=so_top(i);value=so_value(i);
         }else if(row==15){
             name=lv_word(i);v=lv_at(i);max=lv_top(i);
             if(lv_value(i))value=lv_value(i);
@@ -743,7 +742,7 @@ static void bk_name(int x,int y,const char *s,int width)   /* a sound's, as big 
 }
 static void bk_head(void)                                  /* who plays, where one is; tempo, beat, play, record */
 {
-    const int map=bk_map(),t=sel_trk(),two=bk_second&&(map||bk.page!=BK_PROJECT||bk.module);
+    const int map=bk_map(),t=sel_trk(),two=bk_second&&(map||bk.module!=4)&&(map||bk.page!=BK_PROJECT||bk.module);
     char a[16];
     int b=bk.page==BK_GRID?B_SEQ:bk.page==BK_SOUND?B_EDIT:bk.page==BK_MIX?B_GLO:bk.page==BK_PROJECT?B_SAVE:B_HOME;
     if(bk.module||map)b=map||bk.module<6?B_HOME:bk_buttons[bk.module-6];
@@ -769,7 +768,7 @@ static void bk_head(void)                                  /* who plays, where o
         else if(!map&&bk.module==1)bg_icon(94,14,BK_INK);
         else if(!map&&bk.module==3)ml_icon(94,14,1,TU_PINK,BK_INK);
         else if(!map&&bk.module==5)lv_mark(94,14,BK_INK);
-        else if(!map&&(bk.module==4||(!bk.module&&!two&&so.was[0])))sg_song(94,14,seq.sg_part?BK_MID:BK_INK);   /* (the loop is a song) */
+        else if(!map&&(bk.module==4||(!bk.module&&!two&&so_had()))){if(playing()&&!bk.module)so_glyph(so_kind(so.v.p[seq.sg_at%SG_PARTS]),94,14,1,BK_INK);else sg_song(94,14,BK_INK);}   /* (the loop is a song: the part it is in) */
         else if(two)for(int j=0;j<2;j++)for(int i=0;i<11;i++)cv_rect(85+7*j+5-(i<5?5-i:i-5),9+i,3,1,BK_INK);
     }else cv_text(8,6,&FONT_B,"MYCEL",BK_INK);
     num_s(proj.tempo_x10/10,a);
@@ -920,11 +919,11 @@ static void bk_draw(void)
         if(mo_lfo()&&!mo.learnt)tiles=hash_u(tiles,plat_ms()/200u);
         if(mo_lfo()&&!lf_kind(mo.v))sig=hash_u(sig,plat_ms()/200u);
     }
-    sig=hash_u(sig,(uint32_t)seq.sb_mute|(uint32_t)seq.sg_part<<8|(uint32_t)so.was[0]<<12);
+    sig=hash_u(sig,(uint32_t)seq.sb_mute|(uint32_t)seq.sg_at<<8|(uint32_t)so_had()<<12);
     if(bk.module==4){
         sig=hash_u(sig,so_sig()+so_live());tiles=hash_u(tiles,so_sig());
         if(!so.learnt)tiles=hash_u(tiles,plat_ms()/200u);
-        if(!so.v[0])sig=hash_u(sig,plat_ms()/200u);
+        if(!so_n())sig=hash_u(sig,plat_ms()/200u);
     }
     if(bk.module==5){
         sig=hash_u(sig,lv_sig()+lv_live());tiles=hash_u(tiles,lv_sig());

@@ -161,5 +161,6 @@ WEB_EXPORT uint32_t mycel_tutor(void)
 {
     return tu.on | (uint32_t)tu.step << 4 | (uint32_t)tu.h.kind << 12 | (uint32_t)tu.h.id << 16 | (uint32_t)tu.h.hold << 24 | (uint32_t)(tu.h.way < 0) << 25;
 }
+WEB_EXPORT int mycel_hold(void) { return bk_mode() == BK_DEGREES || bk_mode() == BK_PARTS; }   /* a white key 1..8 stays down for the second one */
 WEB_EXPORT int mycel_slot(void) { return proj_slot < NPROJ ? proj_slot : -1; }
 #endif

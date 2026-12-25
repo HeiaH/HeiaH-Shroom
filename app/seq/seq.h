@@ -273,7 +273,13 @@ typedef struct {
 } rh_plan_t;
 
 #if SHROOM_BAUKASTEN
-enum { SG_STAY, SG_QUIET, SG_FULL, SG_LEAD };   /* sg_jump: the quiet part from here, the whole loop, the quiet part's last bar next */
+/* a part of MYCEL's song (bk_song.c): what is silent in its first half and in its second (tracks; the kits' sounds), its
+ * bars, what leads out of it (SG_ROLL and SG_RISE as bits, or SG_REST: a beat of silence), and x: how it gets tight by
+ * itself (lv_kinds + 1) and SX_*. The song is up to SG_PARTS of them; the one after those is only tried (sg_try) */
+enum { SG_PARTS = 8, SG_ROLL = 1, SG_RISE = 2, SG_REST = 4 };
+enum { SX_TIGHT = 7, SX_LAND = 8, SX_HATS = 16, SX_FLOOR = 32, SX_END = 64 };   /* it lands; open hats; a kick on every beat; after it all is over */
+enum { SG_LAST = 16 };                          /* sg_jump: a part + 1 from here on; with SG_LAST its last bar next */
+typedef struct { uint8_t mute[2], kit[2], bars, lead, x; } sg_part_t;
 enum { LV_KINDS = 5, BK_MFILT = 23 };           /* (fx.h MS_MFILT) */
 #endif
 typedef struct {
@@ -420,10 +426,13 @@ typedef struct {
     volatile uint8_t phase;           /* MYCEL (the UI): a bit a track whose length changed: bar 1 with the first chord */
     volatile uint8_t pair;            /* MYCEL (the UI): a bit a track whose pattern takes turns with its neighbour, 1 2 1 2 */
 #if SHROOM_BAUKASTEN
-    /* MYCEL's song and Live (bk_song.c). The UI sets: what is silent in the quiet part, the bars of it (0: no song) and of
-     * the whole loop, what leads back (bits: a roll, a riser), hold: the whole loop stays, jump: SG_* now */
-    volatile uint8_t sg_mute, sg_kit, sg_soft, sg_full, sg_lead, sg_hold, sg_jump;
-    volatile uint8_t sg_part, sg_left;   /* 1 in the quiet part; its bars to come */
+    /* MYCEL's song and Live (bk_song.c). The UI sets: the parts, how many (0: no song), after how many bars the chords come
+     * round; from: PLAY begins there; hold: the whole loop stays; stay: this part again and again; try: the one after the
+     * last, over the song; jump */
+    sg_part_t sg[SG_PARTS + 1];
+    volatile uint8_t sg_n, sg_round, sg_from, sg_hold, sg_stay, sg_try, sg_jump;
+    volatile uint8_t sg_at, sg_left;  /* the part it is in, its bars to come, this one counted */
+    uint8_t sg_tense, sg_tail;        /* the part's own tension; a riser led into this one */
     /* Live: the tension 0..100, its kind, beats of silence before the drop; arm: it lands with that many bar lines */
     volatile uint8_t lv_tense, lv_kind, lv_rest, lv_arm;
     volatile uint8_t lv_drops;        /* landed so far */

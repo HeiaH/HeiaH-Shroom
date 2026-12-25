@@ -70,7 +70,7 @@ li{break-inside:avoid;margin-bottom:4px}
  <p>Tipp auf den Pilz und dann immer auf das, was blinkt. Am Handy das Gerät quer halten. Regler ziehst du mit dem Finger, am Computer geht auch das Mausrad.</p>
  <div class="acts"><button id="skip">OCT- OCT+ GLO EDIT drücken</button><button id="cycle">Aus und wieder ein</button></div>
  <p id="msg" role="status"></p>
- <p>Hier läuft die echte MYCEL-Firmware. Zwei Dinge sind anders als am FM-1: Mit einem Finger bleibt HOME gedrückt, bis du die zweite Taste antippst. Und gespeicherte Songs sind weg, wenn du die Seite neu lädst.</p>
+ <p>Hier läuft die echte MYCEL-Firmware. Zwei Dinge sind anders als am FM-1: Mit einem Finger bleibt HOME gedrückt, bis du die zweite Taste antippst. Mit der Maus gilt das auch für die ersten acht weißen Tasten in Harmony und Song. Und gespeicherte Songs sind weg, wenn du die Seite neu lädst.</p>
  <p><b>Danach geht es ohne Lesen weiter:</b></p>
  <ul><li>Ein schwarzer Knopf mit weißer Schrift ist genau dieser Knopf am Gerät.</li><li>Die vier Farben unten sind die vier Regler. Das Bild ändert sich beim Drehen.</li><li>Halte HOME: Die Instrumente liegen auf den Tasten, mit denen du sie wählst.</li><li>Geht etwas nicht, zeigt das Bild den richtigen Knopf, und er blinkt.</li><li>Nach sechs Sekunden Pause blinkt PLAY oder REC als Vorschlag.</li><li>Pilz mit Zzz: Das gibt es noch nicht.</li></ul>
  <p>Die Pilze der Reihe nach:</p>
@@ -115,7 +115,7 @@ function makeFm1(post) {
       }
       if ((n += l.length) < 1470) return
       n = 0
-      const s = { b: x.web_lit_buttons(), k: x.web_lit_keys(), db: x.web_dim_buttons(), dk: x.web_dim_keys(), tu: x.mycel_tutor() >>> 0, slot: x.mycel_slot() }
+      const s = { b: x.web_lit_buttons(), k: x.web_lit_keys(), db: x.web_dim_buttons(), dk: x.web_dim_keys(), tu: x.mycel_tutor() >>> 0, slot: x.mycel_slot(), two: x.mycel_hold() }
       if (x.web_blits() !== blits) { blits = x.web_blits(); s.fb = new Uint16Array(x.memory.buffer, x.web_fb(), 57600).slice() }
       if (x.web_store_writes() !== writes) {
         writes = x.web_store_writes(); s.store = {}
@@ -162,6 +162,7 @@ function off() { on = false; $('power').classList.add('off'); held.clear(); stic
 // ---- fingers
 const held = new Map()                               // pointer -> ['b' | 'k', number]
 let stick = false                                    // HOME stays down for the second finger a mouse does not have
+const FIRST8 = [0, 2, 4, 6, 7, 9, 11, 12]            // and so do these, in Harmony and Song: chord or part, then its place
 function input(extra = 0) {
   let b = extra | (stick ? 1 << HOME : 0), k = 0
   for (const [kind, i] of held.values()) kind === 'b' ? b |= 1 << i : k |= 1 << i
@@ -181,16 +182,20 @@ function hit(c, name, cls) {
 function press(c, kind, i) {
   const d = hit(c, c.name)
   const down = (id) => {
+    const kept = held.get('kept')
+    if (kept && !(kind === 'k' && state.two && !FIRST8.includes(i))) { held.delete('kept'); input() }
     if (kind === 'b' && i === HOME) stick = !stick && (state.tu >>> 24 & 1) === 1   // (the tutorial wants HOME and a key)
     held.set(id, [kind, i]); input()
   }
-  const up = (id) => {
+  const up = (id, mouse) => {
     if (!held.delete(id)) return
+    if (mouse && state.two && kind === 'k' && FIRST8.includes(i)) held.set('kept', [kind, i])
+    else held.delete('kept')
     input()
     if (stick && !(kind === 'b' && i === HOME)) setTimeout(() => { stick = false; input() }, 60)
   }
   d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); down(e.pointerId) })
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(t, (e) => up(e.pointerId))
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(t, (e) => up(e.pointerId, e.pointerType === 'mouse'))
   d.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down('key') } })
   d.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') up('key') })
   d.addEventListener('blur', () => up('key'))

@@ -4544,6 +4544,9 @@ static void six_tick(seq_t *s, const seq_sink_t *o)
                     }
                     s->pcue[t] = 0xFF;
                 }
+#if SHROOM_BAUKASTEN
+        end |= line && bk_song_over(s);
+#endif
         if (end) {                    /* the song's over: stopped at its bar line, before this sixteenth's steps (the
                                        * sixteenth first in seq_advance) and its clock */
             stop_now(s, o);

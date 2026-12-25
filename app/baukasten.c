@@ -2,7 +2,7 @@
 /* MYCEL (the kit of SHROOM 012), Standard and card. One instrument, one underlying core page.
  * No second sequencer, project copy or framebuffer. */
 enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
-enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME };
+enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS };
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
@@ -55,6 +55,7 @@ static int bk_held(void) {return ui.btn&HOME_BIT && plat_ms()-bk.since>=HOME_OPE
 static int bk_mode(void)
 {
     if (bk.pinned || ui.btn & HOME_BIT) return BK_HOME;
+    if (bk.module==4 && !ui.ask && !bk.menu) return BK_PARTS;
     if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
     if (bk.module) return bk.module==2 ? BK_DEGREES : BK_PLAY;
     return bk.page==BK_GRID ? BK_STEPS : bk.page==BK_MIX ? BK_MUTES :
@@ -484,6 +485,7 @@ static void bk_key(int k,int down)
             ui.kmode[k]=KM_NONE;
             if(ui.owner[k]==t&&!is_drum(t))chord_del(ui.knote[k]);
         }else if(kind==BK_DEGREES && bk.module==2)bh_key(w,0);
+        else if(kind==BK_PARTS)so_key(w,b,0);
         else if(kind==BK_STEPS && w>=0 && (ui.held>>w&1u)){
             if(!ui.held_used && !ui.ask && !recording() && bk.writing==cur_pat(t)+1 && !pat_none(t))
                 step_toggle(w);
@@ -497,6 +499,7 @@ static void bk_key(int k,int down)
     bk.save=0;bk.hand[k]=mode;
     if(mode==BK_HOME){bk_shortcut(b,w);return;}
     if(mode==BK_DEGREES){bh_key(w,1);return;}
+    if(mode==BK_PARTS){so_key(w,b,1);return;}
     if(mode==BK_STEPS){
         if(!pat_none(t) && w>=0 && step_shown(w)>=tp_len(tpat(t))){say_no("PAST END","K2 LENGTH");return;}
         if(recording()||pat_none(t)){say_no("CHECK REC / PAT",0);return;}
@@ -748,6 +751,7 @@ static void bk_encoder(int i,int e)
 }
 #include "baukasten_tutor.c"
 static int tu_teaching(void) {return tu.on;}
+static int tu_dancing(void) {return tu.on==TU_FINALE;}
 static int tu_two_now(void) {return tu.on && tu.step==TU_PAIR;}   /* (there K1 goes on, whichever way) */
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
 /* a child's tap on HOME is longer than 180 ms */
