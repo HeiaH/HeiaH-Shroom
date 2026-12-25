@@ -45,3 +45,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.7.0 | FM-1_1090000700 | C73F7C31 | 001de2a45a6f2f6bd21d0be828b54d8627985062 | Standard | Teststand · Gerätetest offen |
 | 0.7.1 | FM-1_1690000701 | 399FB605 | bad1d9b7e898fd5b47ce9c6600fc4127d4661efb | m-card | Teststand · HOME halten sichtbar, Tutorial in zwei Schritten · Gerätetest offen |
 | 0.7.1 | FM-1_1090000701 | 399FB605 | bad1d9b7e898fd5b47ce9c6600fc4127d4661efb | Standard | Teststand · Gerätetest offen |
+| 0.8.0 | FM-1_1690000800 | 3173F3F2 | 337ec4e81e43e473f4e0d2e42a96aaa2f4625537 | m-card | Teststand · Akkorde und Melodie ohne Sprünge, Aufnahme über alle Takte, Bass höher, Regler feiner · Gerätetest offen |
+| 0.8.0 | FM-1_1090000800 | 3173F3F2 | 337ec4e81e43e473f4e0d2e42a96aaa2f4625537 | Standard | Teststand · Gerätetest offen |
