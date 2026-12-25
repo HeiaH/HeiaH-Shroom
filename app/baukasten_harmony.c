@@ -137,6 +137,7 @@ static void bh_change(int k,int delta,int reset)
 }
 /* T2 goes with the chords, or stays where it is: a line of its own moves along, an empty one plays their lowest notes */
 static int bh_along(void) {return seq_bk_line(&seq) ? proj.trk[1].par[TP_BRAIN]!=0 : bh.bass==2;}
+static int ta_asked(void);
 static void bh_bass(void)                                   /* (SEL's first box) */
 {
     if(seq_bk_line(&seq)){
@@ -149,7 +150,7 @@ static void bh_bass(void)                                   /* (SEL's first box)
     bh.bass=bh.bass?0:2;
     bh.draft=1; /* HOME can still cancel a routing question. */
     bh_accept();
-    if(!ui.ask)bh_hear();
+    if(!ui.ask||ta_asked())bh_hear();
 }
 static void bh_key(int w,int on)
 {

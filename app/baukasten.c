@@ -263,7 +263,7 @@ static void bk_select(void)
     if(m==BK_DETAILS){
         if(bk.module==2 && !i){                    /* (on, off: the box stays open, one hears which it is) */
             bh_bass();
-            if(!ui.ask)bk.menu=BK_DETAILS;
+            if(!ui.ask||ta_asked())bk.menu=BK_DETAILS;
             return;
         }
         if(bk.module==2 && i==2){bh_remove();return;}
@@ -708,7 +708,7 @@ static void bk_input(void)
     }
     tu_pressed(kch&keys);
     if(bk.module==2){
-        if(bh.scene!=cur_scene()){if(ui.ask)ask_end(0);bk_exit();say("SCENE CHANGED",0);}
+        if(bh.scene!=cur_scene()){if(ui.ask){ui.ask_no=0;ask_end(0);}bk_exit();say("SCENE CHANGED",0);}
         else bh_tick();
     }
     bg_tick();

@@ -262,7 +262,7 @@ static tu_hint_t tu_two(void)
             return TU_TAP(B_PLAY);
         if (!tu.played)
             tu.played = plat_ms() | 1u;
-        return tu_since(tu.played) < 3 * tu_bars() ? TU_LISTEN : TU_DONE;
+        return tu_since(tu.played) < clampi(ta_long(4, cur_pat(4)) + 1, 3, 9) * tu_bars() ? TU_LISTEN : TU_DONE;
     }
     if (bk_pat_at(4) == 1) {
         if (cur_pat(4) != 1)                         /* (it comes with the next bar) */

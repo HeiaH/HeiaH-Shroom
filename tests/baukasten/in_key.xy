@@ -33,6 +33,9 @@ tapkey w1
 release HOME
 turn K4 1
 tap SEL
+# as long as the chords? HOME: it stays as it is (the offer: tape.xy)
+expect tapeask 1
+tap HOME
 expect bkinkey 1
 press HOME
 tap REC

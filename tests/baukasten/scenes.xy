@@ -25,6 +25,9 @@ turn SELECT 1
 tap SEL
 expect ask 1
 tap SEL
+# as long as the chords? HOME: it stays as it is (the offer: tape.xy)
+expect tapeask 1
+tap HOME
 expect bkdegree 1
 expect bkband 2
 tap SEL

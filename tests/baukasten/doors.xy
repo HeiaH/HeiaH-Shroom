@@ -5,6 +5,9 @@ press HOME
 tapkey w1
 release HOME
 tap SEL
+# as long as the chords? HOME: it stays as it is (the offer: tape.xy)
+expect tapeask 1
+tap HOME
 wait 1500
 expect bkdegree 1
 tap SEL

@@ -23,6 +23,9 @@ expect bkbass 0
 shot 04-chord.png
 turn SELECT 1
 tap SEL
+# as long as the chords? HOME: it stays as it is (the offer: tape.xy)
+expect tapeask 1
+tap HOME
 expect bkbass 36
 tap HOME
 expect bkband 2

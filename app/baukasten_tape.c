@@ -113,6 +113,7 @@ static void ta_yes(void)
     say("ALL BARS",0);
 }
 static void ta_no(void) {proj.swing|=TA_SHORT;mark_dirty();}
+static int ta_asked(void) {return ui.ask&&ui.ask_yes==ta_yes;}
 static void ta_offer(int before)                           /* before: the bars the chords took until now */
 {
     const int bars=ta_round(proj.local[cur_scene()]);
