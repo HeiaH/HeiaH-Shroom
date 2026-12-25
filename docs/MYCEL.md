@@ -555,7 +555,7 @@ Regler kommen im eigenen Kapitel beim ersten Öffnen nach dem Tutorial, das dort
 - Dateien: `app/baukasten_env.c`, `app/baukasten_env_view.c`. Tests: `env.xy`, `env_first.xy`, `lfo.xy`, `lfo_first.xy`,
   `groove.mjs app.wasm 1 20 env` und `lfo`.
 
-## Nach 0.9.0: Melodie geht weiter
+## 0.10.0: Melodie geht weiter
 
 Wunsch von HeiaH (24.12.2026): Nach der aufgenommenen Melodie schlägt MYCEL vor, wie sie weitergehen könnte. SEL behält, HOME
 verwirft. Zusage zum Bau am 25.12.2026 („Ok gut weiter“). Der Baustein liegt auf HOME und der dritten weißen Taste.
@@ -588,7 +588,7 @@ Die vier Regler kommen im eigenen Kapitel beim ersten Öffnen danach.
 
 Geprüft: Simulator Standard und m-card, WASM (Kind-Test mit 14 Zufallsfolgen), Firmware-Bau. Auf dem FM-1 noch nicht gehört.
 
-## Nach 0.9.0: Song und Live
+## 0.10.0: Song und Live
 
 HeiaH am 25.12.2026 („Ok gut weiter“): aus dem Loop soll ein Song werden, und Live baut Spannung auf, die auf der Eins fällt.
 Beides gehört mit eigenen Schritten ins Tutorial, Live ist dessen Finale.
