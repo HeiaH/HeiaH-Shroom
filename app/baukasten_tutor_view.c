@@ -37,7 +37,7 @@ static void tu_picture(int step, int x, int y)
         cv_rect(x - 15, y + 7, 31, 3, BK_INK);
         break;
     case TU_MORE:                                    /* mine, and how it goes on */
-        ml_glyph(ML_UP, x, y, 4, tu_ph & 8u ? TU_PINK : TU_PINK_DIM, BK_INK);
+        ml_icon(x, y, 4, tu_ph & 8u ? TU_PINK : TU_PINK_DIM, BK_INK);
         break;
     case TU_GROOVE:                                  /* a beat, ready made: it runs */
         for (int r = 0; r < 3; r++)
@@ -493,7 +493,7 @@ static void tu_hold(const tu_hint_t *h)
         else if (tu.step == TU_GROOVE)
             bg_icon(116, 94, BK_LIGHT);
         else if (tu.step == TU_MORE)
-            ml_glyph(ML_UP, 116, 94, 1, TU_PINK, BK_LIGHT);
+            ml_icon(116, 94, 1, TU_PINK, BK_LIGHT);
         tu_keys(181, h->id, 50, 1, tu_down());
         return;
     }

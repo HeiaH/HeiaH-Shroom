@@ -508,7 +508,7 @@ static void bk_map_view(void)                              /* HOME twice, or hel
     for(int i=0;i<3;i++){
         const int w=all?15:21,x=i*(all?15:22),on=bk.module==i+1;
         if(on)cv_round(x+1,180,w-1,32,2,TU_PINK);
-        if(i==2){ml_glyph(ML_UP,x+w/2+(all?0:1),196,1,on?LS_HOLE:TU_PINK,on?LS_HOLE:BK_LIGHT);continue;}
+        if(i==2){ml_icon(x+w/2+(all?0:1),196,1,on?LS_HOLE:TU_PINK,on?LS_HOLE:BK_LIGHT);continue;}
         if(i&&all){                                        /* (Harmony's three rings, as small as they go) */
             static const uint16_t rows[11]={0x70,0x88,0x88,0x88,0x70,0x0,0x38e,0x451,0x451,0x451,0x38e};
             sg_bits(rows,11,11,x+7,196,1,on?LS_HOLE:BK_LIGHT);
@@ -755,7 +755,7 @@ static void bk_head(void)                                  /* who plays, where o
         }else sg_button(57,14,b,LS_LINE);
         if(!map&&bk.module==2)sg_role(SG_HARMONY,94,14,15,BK_INK,LS_PANEL);
         else if(!map&&bk.module==1)bg_icon(94,14,BK_INK);
-        else if(!map&&bk.module==3)ml_glyph(ML_UP,94,14,1,TU_PINK,BK_INK);
+        else if(!map&&bk.module==3)ml_icon(94,14,1,TU_PINK,BK_INK);
         else if(two)for(int j=0;j<2;j++)for(int i=0;i<11;i++)cv_rect(85+7*j+5-(i<5?5-i:i-5),9+i,3,1,BK_INK);
     }else cv_text(8,6,&FONT_B,"MYCEL",BK_INK);
     num_s(proj.tempo_x10/10,a);

@@ -10,6 +10,14 @@ static void ml_glyph(int kind,int x,int y,int k,uint16_t c,uint16_t mine)   /* 1
         cv_rect(x+k*(i*3+(i>1)-6)+small*k/2,y+k*(row-6)+small*k/2,small?2*k:3*k,small?2*k:3*k,i<2?mine:c);
     }
 }
+static void ml_icon(int x,int y,int k,uint16_t plus,uint16_t note)   /* the module's: a tune, and more of it (stairs would be ARP) */
+{
+    static const uint16_t rows[2][13]={
+        {0x300,0x380,0x3c0,0x360,0x320,0x300,0x300,0x300,0xf00,0x1f00,0x1f00,0xe00,0x0},
+        {0x0,0x0,0x0,0x0,0x0,0xc,0xc,0x3f,0x3f,0xc,0xc,0x0,0x0}
+    };
+    sg_bits(rows[0],13,13,x,y,k,note);sg_bits(rows[1],13,13,x,y,k,plus);
+}
 static void ml_row(int kind,int y)                         /* all there are; the pink one is heard */
 {
     const int w=240/ML_N;
