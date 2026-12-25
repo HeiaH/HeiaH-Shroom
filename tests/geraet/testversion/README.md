@@ -1,6 +1,6 @@
-MYCEL 0.7.0, m-card, Testversion mit Display-Übertragung und ohne Bluetooth, nur für den Prüfstand (docs/GERAETETEST.md).
-Gebaut aus 001de2a4, Build C73F7C31.
+MYCEL 0.7.1, m-card, Testversion mit Display-Übertragung und ohne Bluetooth, nur für den Prüfstand (docs/GERAETETEST.md).
+Gebaut aus bad1d9b7, Build 399FB605.
 
-    22cbe9ad6f620963a8e4458d2ff0d89c5b2ecab384e39716da568b1487928445  mycel-card-usb-0.7.0.fwsc
+    e68b5ca46778ae269990cf43a1abe3b75d715010b2578a6a64354623b0558f3a  mycel-card-usb-0.7.1.fwsc
 
 Die beiden Schriftdateien sind für den Simulator auf einem Mac ohne FriBiDi.
