@@ -483,6 +483,7 @@ static void bk_preset_step(int d)
     else{
         int j=role_index(bass.pos);
         if(!preset_apply(t,j))return;
+        if(bass.role==ROLE_BASS&&j<NPRESETS&&!proj.trk[t].par[TP_OCT])set_tp(t,TP_OCT,1);   /* (an octave up: project_defaults) */
         role_set(t,bass.role);
         ui.preset_i=ui.pick_preset=(uint16_t)j;
         say(candidate_name(),ui_label(role_title,bass.role));
@@ -515,6 +516,7 @@ static int bk_param(int k)
 }
 /* K1..K4: turned slowly a click is one step, the faster the bigger, so a quick flick crosses the whole range. The speed is
  * taken over two clicks: one that comes a little early is no jump, nor is the first one the other way. */
+static int bk_calm;                                        /* (very slowly: one after the other) */
 static int bk_speed(int k,int e)
 {
     static struct { uint32_t at; uint16_t gap; int8_t k,way; } was;
@@ -524,8 +526,12 @@ static int bk_speed(int k,int e)
     if(was.k==k&&was.way==way&&now-was.at<200u)gap=(int)(now-was.at)/(n?n:1);
     const int mean=(gap+(gap<200?was.gap:200))/2;
     was.at=now;was.gap=(uint16_t)gap;was.k=(int8_t)k;was.way=(int8_t)way;
+    bk_calm=mean>=110;
     if(ACCEL_OFF)return 1;
-    return mean>=70?1:mean>=50?2:mean>=36?4:mean>=24?7:mean>=14?10:13;
+    /* how long a click takes, the steps it makes: calmly turned every value comes, then it grows without a jump */
+    static const uint8_t way_ms[]={58,48,40,33,27,22,18,14,10},way_by[]={1,2,3,4,6,8,11,14,17};
+    for(int i=0;i<9;i++)if(mean>=way_ms[i])return way_by[i];
+    return 21;
 }
 /* what the knob turns now, how many values it has (a list to choose from: 1, never skipped) */
 static int bk_span(int k)
@@ -533,6 +539,7 @@ static int bk_span(int k)
     const int t=sel_trk();
     if(bk.module==9)return fx_span(k);
     if(bk.module==8)return ar_span(k);
+    if(bk.module==1)return k==2?BG_SWING/2:1;
     if(bk.module||bk.page==BK_START||bk.page==BK_PROJECT)return 1;
     if(bk.page==BK_GRID&&ui.held)return k==3?1:k==1?60:127;
     if(bk.page==BK_OVERVIEW&&k<3)return k==1?60:k?99:200;
@@ -574,13 +581,9 @@ static void bk_turn(int k,int delta,int reset)
 {
     int t=sel_trk();
     if(!reset){
-        const int most=bk_span(k)/9,speed=bk_speed(k,delta);
+        const int most=bk_span(k)/6,speed=bk_speed(k,delta);
         int by=clampi(speed,1,most>1?most:1);
-        if(tu_teaching() && !bk.module){           /* (a child turns a little: let it be heard) */
-            const int base=bk.page==BK_SOUND ? 8 : 6;
-            if(by<base)by=base;
-        }
-        if(tu_lesson() && bk.module>7 && bk_span(k)>9 && by<8)by=8;
+        if(tu_teaching() && bk_span(k)>9)by=clampi(speed>1?2*speed:bk_calm?2:3,1,most);   /* (from end to end and back: twice as far, and still fine) */
         delta*=by;
         if(bk.page==BK_GRID&&ui.held&&k==2){       /* the chance: every hundredth, then a list of its own */
             int max;char name[32]={0};

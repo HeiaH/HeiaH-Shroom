@@ -47,3 +47,11 @@ wait 300
 # the first click the other way is one step
 turn K1 -1
 expect bkval1 126
+# calm turning is one step a click, whatever the knob; the same way twice as fast is further
+wait 300
+turn K1 -40 90
+expect bkval1 86
+wait 300
+turn K1 20 45
+wait 300
+expect bkval1 >118

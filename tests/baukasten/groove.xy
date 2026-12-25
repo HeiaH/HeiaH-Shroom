@@ -72,7 +72,7 @@ expect bgrhythm 2
 expect bgpending 0
 expect bghear 0
 # swing leans every track, one undo for all of it
-turn K3 4
+turn K3 12
 expect bgswing 24
 expect bghear 2
 expect bglean2 0
@@ -92,7 +92,7 @@ expect bglean2 24
 expect bgswing 24
 # rhythm and swing together, taken over a groove: the same pattern, one undo
 turn K1 2
-turn K3 -2
+turn K3 -6
 tap SEL
 expect bgpat 1
 expect bgrhythm 4
