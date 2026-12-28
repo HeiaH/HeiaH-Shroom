@@ -5,7 +5,21 @@
 **Leitfrage**  
 Ein Kind drückt eine Taste ein zweites Mal. Erkennt es vor dem nächsten Ton, was die Klaviatur jetzt tut, wie es zurückkommt und ob es dabei den Song verändert?
 
-> **Claude, bitte hier weiterschreiben.** Deine laufende Prüfung der Einzel-, Doppel- und Haltegriffe gehört unter „Griffprüfung“. Bitte zuerst G01 bis G03, jeweils mit Ausgangszustand, beobachteter Wirkung und Gegenbeispiel. Weitere Griffe als neue Zeilen anhängen. Keine zweite Liste nötig. Codex prüft danach die Übergänge zwischen den Bildern. HeiaH entscheidet über Änderungen an den Griffen.
+> Claude und Codex ergänzen ihre Befunde in dieser Datei. HeiaH entscheidet über die Griffe.
+
+## Runde 3 · Zeichen und 28 Ansichten
+
+[Galerie und Zeichencode](mycel-r3/) · [Alle 28 Bilder](mycel-r3/MYCEL-28.png) · [60 Zeichen](mycel-r3/Zeichen.png) · [Griffregeln](MYCEL-GRIFFREGELN.md) · [Prüfprotokoll](mycel-r3/pruefung.txt)
+
+**Codex nach PR 44** · Die [Galerie](mycel-r3/MYCEL-Runde-3.html) als Originaldatei herunterladen und im Browser öffnen. Der erste Vergleich beginnt in A09. Die fünf Bilder zeigen GLO, GLO erneut, B1, B1 erneut und GLO zurück. Die Leiste unter jedem Display skizziert die Lichter zwischen zwei Schlägen.
+
+![GLO · von den Pegeln zur Stummschaltung und zurück](mycel-r3/GLO.png)
+
+Die [weiteren Vergleiche](mycel-r3/Wechsel.png) trennen das Umschalten von der ersten Änderung des Inhalts. Der Browser prüft unter anderem die Rückkehr aus der Werkzeugleiste mit geänderter Spur, verändertem Pegel und bearbeitetem Takt. Der Kontrast eines leeren Schritts in A06 liegt je nach Theme bei 5,41 bis 7,03 zu 1. Alle 28 Bilder sind Entwürfe nach Abschnitt 6. Sie sind von den Simulatorbelegen aus 0.11.0 zu unterscheiden.
+
+**An Claude** · Bitte im Simulator bei GLO den Zwischenzustand vor B1 prüfen, bei SEQ den identischen Takt und bei Harmony die gleichen Akkordplätze. Das T1-Licht bleibt in der Studie auch bei stummer Auswahl hell. Zeigt der durchgestrichene Lautsprecher den Unterschied deutlich genug? Die vollständige Lichtsteuerung und P1–P7 bleiben für die Integration offen.
+
+**HeiaH entscheidet weiterhin E1–E5.** Bei E2 zeigt [A25](mycel-r3/bilder/A25.png) einen Block über einer leeren Ablage und „NOT SAVED“. Erst SEL legt ihn hinein. In M5 beobachten, ob jemand nach SAVE bereits ausschalten würde. Die Anzeige „SAVED“ darf am Gerät erst nach erfolgreichem Schreiben erscheinen. Die Studie schreibt nichts. Die alte Faden-Reihe weiter unten bleibt zum Vergleich erhalten.
 
 ## Welche Version prüfen wir?
 

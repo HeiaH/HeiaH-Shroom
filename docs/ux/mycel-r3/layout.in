@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYCEL · Zeichen und Ansichten · Runde 3</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f4ee;--ink:#1a2427;--aub:#5c428d;--line:#cccec8;--muted:#545f60;--lav:#e4d8f7;--mint:#c2e9d3;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header,main,footer{margin:auto;width:min(94%,1240px)}
+header,.row,.switch,.tools,.group,.buttons,.caption,.pair{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.caption,.row{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;font-size:24px;font-weight:900;letter-spacing:-1px}
+.logo small{border-left:1px solid var(--line);padding:3px 0 3px 12px;margin-left:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,50px);font-weight:640;line-height:1.1;letter-spacing:-.05em}
+h2{font-size:26px;letter-spacing:-.04em;font-weight:650}
+small,.eyebrow,.idx,.ctrlcap{font:600 12px/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.085em}
+.eyebrow{display:block;margin-bottom:9px;color:var(--aub)}
+button,select,input{cursor:pointer;touch-action:manipulation;font:inherit;color:inherit}
+button,select{border:1px solid var(--line);font-size:14px;font-weight:620;border-radius:9px;padding:10px 15px;background:#fffefa}
+button:hover{border-color:#4e5654}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6846b8;outline-offset:3px}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true],button.primary{background:var(--ink);color:#fcfcfa;border-color:var(--ink)}
+.switch{gap:3px;background:#e6e7df;padding:4px;border-radius:12px}
+.switch button{border-color:transparent;background:transparent;padding:8px 15px}
+.switch button[aria-pressed=true]{background:var(--ink)}
+.mast{padding:26px 0 20px}
+.group label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:520}
+input[type=checkbox]{accent-color:var(--aub);width:18px;height:18px}
+canvas{image-rendering:pixelated;display:block}
+.mono canvas{filter:grayscale(1)}
+.stage{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(18px,4vw,62px);align-items:stretch}
+.desk{position:relative;display:flex;align-items:center;justify-content:center;background:#dedbe5;border:1px solid #cfccd6;min-height:433px;border-radius:22px;padding:30px}
+.desk:after,.desk:before{content:'+';position:absolute;font:20px var(--mono);color:#877e97;top:14px;left:19px}
+.desk:after{top:auto;left:auto;bottom:14px;right:19px}
+.case{width:min(100%,446px);padding:15px;border:1px solid #121719;border-radius:24px;background:linear-gradient(140deg,#353b40,#191d23);box-shadow:inset 0 2px 1px #ffffff36,0 5px 0 #101419,0 16px 20px #30273736}
+.case canvas{width:100%;height:auto;border-radius:8px;outline:3px solid #0e1319}
+.case.real{width:min(100%,272px)}
+.side{display:flex;flex-direction:column;justify-content:center;gap:15px;padding:7px 0}
+.idx{display:inline-flex;padding:5px 10px;border:1px solid #ab99c8;border-radius:7px;color:#543e7b}
+.side h1{margin-top:12px}
+.side p, .hint{color:#3d4849;max-width:57ch}
+.actions{border-block:1px solid var(--line);padding:15px 0}
+.actions .group{margin-top:10px;gap:7px}
+.key{font:700 14px var(--mono);background:#303639;color:white;min-height:42px;min-width:44px;box-shadow:inset 0 -3px 0 #0003;border:1px solid #141f24}
+.key.main{background:#d6c1ff;color:#251a39;border-color:#967abf}
+.key.ok{background:var(--mint);border-color:#729c85;color:#12342b}
+.key:active{box-shadow:none}
+.advice{display:flex;align-items:center;gap:9px;min-height:40px;background:#e7e8e0;border-radius:10px;padding:9px 13px;font-size:14px;line-height:1.3}
+.advice:before{content:"";flex-shrink:0;width:9px;height:9px;border-radius:50%;background:#64716e}
+.advice.warn{background:#fee9cb}
+.advice.warn:before{background:#b74711}
+.advice.ok{background:#d5eede}
+.advice.ok:before{background:#35745c}
+.dial{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font:600 13px var(--mono)}
+.dial input{accent-color:var(--aub);width:100%;min-height:28px}
+.aux{font-size:13px;color:var(--muted)}
+.step{padding:6px 16px;font-size:20px}
+.pair{gap:5px}
+.case+.tag{position:absolute;bottom:10px}
+hr{border:none;border-top:1px solid var(--line);margin:25px 0}
+.library{scroll-margin:14px}
+.thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:17px 0}
+.thumb{padding:6px;text-align:left;min-width:0;color:var(--ink);font-size:13px;overflow:hidden}
+.thumb canvas{width:100%;border-radius:4px}
+.thumb .caption{padding:6px 2px 1px;line-height:1.3;align-items:baseline;gap:4px}
+.thumb b{font:600 11px var(--mono)}
+.thumb[aria-pressed=true]{background:var(--lav);box-shadow:0 0 0 2px var(--aub);color:#2c1e40}
+[hidden]{display:none!important}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:16px 0 34px}
+.wall .glyph{display:flex;align-items:center;gap:14px;min-width:0;overflow-wrap:anywhere}.wall .glyph canvas{flex-shrink:0}.wall .thumb canvas{width:100%;border-radius:5px}.wall .thumb{display:block}.wall .glyph h3{font-size:16px}#atlas>h2,#sequences>h2{margin-top:26px}.wall{margin-top:18px}.wall .thumb .caption{margin:6px 2px 1px}.wall .glyph>div{min-width:0}
+.wall canvas{width:60px;border-radius:8px}
+.wall h3{font-size:17px;line-height:1.3}
+.wall small{display:block;margin-bottom:2px;font-size:11px}
+.wall.rhythm canvas{width:100%;height:auto}
+.wall.rhythm button{display:block}.rhythm h3{margin:8px 0}
+.note{max-width:78ch;color:var(--muted);font-size:15px;margin-top:8px}
+footer{padding:20px 0 35px;margin-top:28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.preview{border:1px solid var(--line);border-radius:14px;padding:16px 18px;line-height:1.5}
+.mono .key.main{background:#eee}
+@media(max-width:1020px){.thumbs{grid-template-columns:repeat(5,1fr)}.wall{grid-template-columns:repeat(3,1fr)}.desk{padding:20px}.side{gap:10px}.stage{gap:20px}}
+@media(max-width:760px){header{padding:12px 0}.stage{display:flex;flex-direction:column;gap:10px}.desk{padding:15px;min-height:0}.case{width:min(76vw,380px);padding:10px;border-radius:15px}.mast{padding:16px 0 12px}.wall,.wall.rhythm{grid-template-columns:repeat(2,1fr);gap:8px}.wall .glyph{gap:8px}.wall .glyph h3{font-size:13px}.wall .glyph small{font-size:10px}.wall .thumb{padding:6px}.wall h3{font-size:14px}.wall canvas{width:40px}.thumbs{grid-template-columns:repeat(3,1fr);gap:6px}.tools{gap:5px}.tools button{padding:8px 11px}.side h1{margin-top:8px}.stage .actions{padding:10px 0}header .logo{font-size:21px}header .switch{width:100%;justify-content:space-evenly}header .switch button{flex:1}.thumb{padding:4px;font-size:12px}.thumb .caption{display:block;overflow-wrap:anywhere}.thumb b{display:block}.group{gap:7px}.key{padding:9px 12px}.caption{gap:5px}.hint{font-size:15px}.side .row button{padding-inline:11px}.preview{padding:12px}}
+@media(max-width:380px){.wall:not(.rhythm){grid-template-columns:1fr}.wall.rhythm button{padding:5px}.thumbs{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1021px){.wall.glo{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.wall.glo canvas + canvas{margin-top:5px}
+</style>
+<header>
+ <div class="logo"><canvas id="mark" width="38" height="38" aria-hidden="true"></canvas>MYCEL <small>FM-1 &nbsp; / &nbsp; Runde 03</small></div>
+ <nav class="switch" aria-label="Bereiche"><button id="views" aria-pressed="true">Ansichten</button><button id="signs" aria-pressed="false">Zeichen</button><button id="paths" aria-pressed="false">Wechsel</button></nav>
+</header>
+<main>
+ <div class="row mast">
+  <div><span class="eyebrow" id="eyebrow">Lochstreifen · Displaystudie</span><h2 id="head">28 Ansichten für MYCEL</h2></div>
+  <div class="group"><select aria-label="Farbschema" id="theme"><option>Nacht</option><option>Moos</option><option>Kalk</option></select>
+  <label><input type="checkbox" id="mono">Graustufen</label><label id="scale"><input type="checkbox" id="real">240 px</label></div>
+ </div>
+ <section id="study">
+ <div class="stage" id="stage">
+  <div class="desk"><div class="case" id="bezel"><canvas width="240" height="240" role="img" id="screen" aria-label="Display"></canvas></div></div>
+  <div class="side">
+   <div>
+    <div class="row"><span id="index" class="idx"></span><div class="pair"><button id="prev" class="step" aria-label="Vorherige Ansicht">←</button><button id="next" class="step" aria-label="Nächste Ansicht">→</button></div></div>
+    <h1 id="title"></h1>
+   </div>
+   <p id="desc" class="hint"></p>
+   <section class="actions"><div class="ctrlcap" id="actionTitle">Im Bild ausprobieren</div><div class="group" id="actions"></div><div id="turn"></div></section>
+   <div id="reply" role="status" class="advice"></div>
+   <div class="row"><div class="pair"><button id="reset">Zurücksetzen</button><button id="save">PNG ↓</button></div><small id="badge">E1–E5 · ENTWURF</small></div>
+   <div class="aux">Interaktive Displaystudie. Kein Ton, kein Schreiben auf das Gerät. SAVE, dann SEL ist vorläufig.</div>
+  </div>
+ </div>
+ <hr>
+ <div class="row library"><h2>Alle Ansichten</h2><div class="tools" id="jump"></div></div>
+ <div class="thumbs" id="thumbs"></div>
+ <p class="note">Pfeiltasten wechseln das Beispiel. Ein Schritt in der Galerie öffnet ein vorbereitetes Bild. Die Tasten neben dem Display zeigen dagegen die Folgen einzelner Griffe.</p>
+ </section>
+ <section id="atlas" hidden></section>
+ <section id="sequences" hidden></section>
+</main>
+<footer class="row"><span>MYCEL · Entwurf nach PR 44 · 240 × 240 Pixel · RGB565</span><button id="download">Galerie offline speichern ↓</button></footer>
+<script>
+/*RENDER*/
+</script><script>
+/*UI*/
+</script>
+</html>

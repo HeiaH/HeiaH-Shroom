@@ -1,0 +1,6 @@
+Nacht: empty step A06 6.48 / minimum tested palette pairs 4.52
+Moos: empty step A06 7.03 / minimum tested palette pairs 4.92
+Kalk: empty step A06 5.41 / minimum tested palette pairs 4.24
+618 renders. 28 base views. 60 unique 15x15 bit masks. OK.
+GLO schematic keyboard: 8 selected tracks x 256 mute masks OK.
+Chromium 156.0.8078.79 OK. Widths 360/390/768/1280, 84 theme thumbnails, GLO, SEQ, TRY, SAVE, SONG, REC, tools, HOME paths, edit retention, offline export. No network requests.
