@@ -1,0 +1,123 @@
+# Wie sich 0.11.0 heute verhaelt (docs/ux/MYCEL-GRIFFREGELN.md, Abschnitt 2).
+# SHROOM_START=1 app/build/host/mycel_host docs/ux/mycel-griffe/griffe-probe.xy ORDNER
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+# SEQ und GLO zum zweiten Mal: nur die Tasten wechseln, weder Transport noch Stummschaltung
+tap SEQ
+tap SEQ
+expect bkmode 1
+expect playing 0
+tap GLO
+tap GLO
+expect bkmode 2
+expect mute 0
+# F1: eine Vorschau in Song, dann SEQ: verworfen
+press HOME
+tapkey w3
+release HOME
+wait 100
+tap HOME
+press HOME
+tapkey w3
+release HOME
+wait 300
+expect bkmodule 4
+# F4: in Song sind die Tasten schon beim ersten Oeffnen verliehen
+expect bkmode 6
+turn K1 2
+wait 300
+expect sgpending 1
+tap SEQ
+expect bkmodule 0
+expect sgkept 0
+# F1: eine Vorschau in FX, dann FX, dann eine andere Spur: beide Male verworfen
+tap HOME
+press HOME
+tapkey b1
+release HOME
+tap FX
+wait 100
+tap HOME
+tap FX
+wait 200
+turn K1 3
+wait 300
+expect fxpending 1
+tap FX
+expect bkmodule 0
+tap FX
+wait 200
+expect fxkind 0
+turn K1 3
+wait 300
+expect fxpending 1
+press HOME
+tapkey b2
+release HOME
+wait 100
+expect fxpending 0
+tap HOME
+wait 200
+# F3: Kopieren von der offenen HOME-Karte aus: "USE GRID"
+tap SEQ
+tap HOME
+expect bkpage 1
+tap HOME
+expect bkmode 5
+tapkey b8
+wait 100
+shot kopieren-von-der-karte.png
+wait 1500
+# F2: der erste Druck auf SAVE speichert, die Seite mit den Plaetzen kommt nicht
+tap SAVE
+wait 200
+expect bkpage 1
+shot save-erster-druck.png
+wait 1500
+# F5: HOME, HOME, SEL zeigt Groove; SEL blendet ihn aus, statt ihn zu oeffnen
+tap HOME
+wait 200
+expect bkmode 5
+tap SEL
+expect bkmenu 4
+tap SEL
+wait 200
+press HOME
+tapkey w0
+release HOME
+wait 200
+expect bkmodule 0
+expect bkmenu 3
+# F6: HOME 250 ms gedrueckt und losgelassen: weder zurueck noch Karte
+tap HOME
+tap SEQ
+expect bkpage 2
+press HOME
+wait 250
+release HOME
+wait 100
+expect bkpage 2
+expect bkmode 0
+# dasselbe mit 100 ms: zurueck
+press HOME
+wait 100
+release HOME
+wait 100
+expect bkpage 1
+# G06: in Harmony darf ein Akkord hinter eine Luecke
+press HOME
+tapkey w1
+release HOME
+wait 200
+press HOME
+tapkey w1
+release HOME
+wait 200
+expect bkmode 4
+key w1 down
+wait 100
+tapkey w15
+key w1 up
+expect bkpos5 0
+expect bkpos8 2
