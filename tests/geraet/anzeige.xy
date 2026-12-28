@@ -1,0 +1,19 @@
+# The main pages, one picture each: what is drawn, before and after a change. Nothing plays, nothing is saved.
+wait 1500
+shot uebersicht
+press HOME
+wait 500
+shot karte
+release HOME
+wait 300
+tap EDIT
+wait 300
+shot sound
+tap SEQ
+wait 300
+shot raster
+tap SEQ
+wait 300
+tap HOME
+wait 300
+shot zurueck
