@@ -70,9 +70,9 @@ li{break-inside:avoid;margin-bottom:4px}
  <p>Tipp auf den Pilz und dann immer auf das, was blinkt. Am Handy das Gerät quer halten. Regler ziehst du mit dem Finger, am Computer geht auch das Mausrad.</p>
  <div class="acts"><button id="skip">OCT- OCT+ GLO EDIT drücken</button><button id="cycle">Aus und wieder ein</button></div>
  <p id="msg" role="status"></p>
- <p>Hier läuft die echte MYCEL-Firmware. Zwei Dinge sind anders als am FM-1: Mit einem Finger bleibt HOME gedrückt, bis du die zweite Taste antippst. Mit der Maus gilt das auch für die ersten acht weißen Tasten in Harmony und Song. Und gespeicherte Songs sind weg, wenn du die Seite neu lädst.</p>
+ <p>Hier läuft die echte MYCEL-Firmware. Zwei Dinge sind anders als am FM-1: Mit der Maus bleiben die ersten acht weißen Tasten in Harmony und Song gedrückt, bis du die zweite Taste antippst. Und gespeicherte Songs sind weg, wenn du die Seite neu lädst.</p>
  <p><b>Danach geht es ohne Lesen weiter:</b></p>
- <ul><li>Ein schwarzer Knopf mit weißer Schrift ist genau dieser Knopf am Gerät.</li><li>Die vier Farben unten sind die vier Regler. Das Bild ändert sich beim Drehen.</li><li>Halte HOME: Die Instrumente liegen auf den Tasten, mit denen du sie wählst.</li><li>Geht etwas nicht, zeigt das Bild den richtigen Knopf, und er blinkt.</li><li>Nach sechs Sekunden Pause blinkt PLAY oder REC als Vorschlag.</li><li>Pilz mit Zzz: Das gibt es noch nicht.</li></ul>
+ <ul><li>Ein schwarzer Knopf mit weißer Schrift ist genau dieser Knopf am Gerät.</li><li>Die vier Farben unten sind die vier Regler. Das Bild ändert sich beim Drehen.</li><li>Tipp HOME an: Die Instrumente liegen auf den Tasten, mit denen du sie wählst. Die Karte bleibt offen, bis du etwas wählst. HOME noch einmal führt ganz nach vorn.</li><li>Geht etwas nicht, zeigt das Bild den richtigen Knopf, und er blinkt.</li><li>Nach sechs Sekunden Pause blinkt PLAY oder REC als Vorschlag.</li><li>Pilz mit Zzz: Das gibt es noch nicht.</li></ul>
  <p>Die Pilze der Reihe nach:</p>
  <ol><li>Drei Trommeln spielen</li><li>Die große Trommel malen</li><li>Abspielen</li><li>Die kleine Trommel malen</li><li>Das Becken malen</li><li>Anderes Schlagzeug</li><li>Bass aufnehmen</li><li>Akkorde aussuchen</li><li>Melodie aufnehmen</li><li>Hoch und tief</li><li>Klang drehen</li><li>Schneller und langsamer</li><li>Schlagzeug stumm und wieder an</li><li>Song speichern, nur auf einen leeren Platz</li></ol>
 </section>
@@ -157,14 +157,13 @@ function frame(s) {
   }
 }
 function boot() { on = true; $('power').classList.remove('off'); send({ t: 'boot', wasm, store, master }) }
-function off() { on = false; $('power').classList.add('off'); held.clear(); stick = false; input(); send({ t: 'off' }) }
+function off() { on = false; $('power').classList.add('off'); held.clear(); input(); send({ t: 'off' }) }
 
 // ---- fingers
 const held = new Map()                               // pointer -> ['b' | 'k', number]
-let stick = false                                    // HOME stays down for the second finger a mouse does not have
-const FIRST8 = [0, 2, 4, 6, 7, 9, 11, 12]            // and so do these, in Harmony and Song: chord or part, then its place
+const FIRST8 = [0, 2, 4, 6, 7, 9, 11, 12]            // these stay down for the second finger a mouse does not have, in Harmony and Song: chord or part, then its place
 function input(extra = 0) {
-  let b = extra | (stick ? 1 << HOME : 0), k = 0
+  let b = extra, k = 0
   for (const [kind, i] of held.values()) kind === 'b' ? b |= 1 << i : k |= 1 << i
   panel.buttons.forEach((x) => x.g.classList.toggle('held', !!(b >> x.bit & 1)))
   panel.keys.forEach((x, i) => x.g.classList.toggle('held', !!(k >> i & 1)))
@@ -184,7 +183,6 @@ function press(c, kind, i) {
   const down = (id) => {
     const kept = held.get('kept')
     if (kept && !(kind === 'k' && state.two && !FIRST8.includes(i))) { held.delete('kept'); input() }
-    if (kind === 'b' && i === HOME) stick = !stick && (state.tu >>> 24 & 1) === 1   // (the tutorial wants HOME and a key)
     held.set(id, [kind, i]); input()
   }
   const up = (id, mouse) => {
@@ -192,7 +190,6 @@ function press(c, kind, i) {
     if (mouse && state.two && kind === 'k' && FIRST8.includes(i)) held.set('kept', [kind, i])
     else held.delete('kept')
     input()
-    if (stick && !(kind === 'b' && i === HOME)) setTimeout(() => { stick = false; input() }, 60)
   }
   d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); down(e.pointerId) })
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(t, (e) => up(e.pointerId, e.pointerType === 'mouse'))
@@ -241,7 +238,7 @@ $('skip').onclick = async () => {
   $('msg').textContent = state.tu & 15 ? 'Das hat nicht geklappt. Bitte noch einmal.' : 'Alles ist frei. Mit „Aus und wieder ein“ geht es von vorn los.'
 }
 for (const t of ['touchend', 'pointerup']) addEventListener(t, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume() }, true)
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { held.clear(); stick = false; input(); ac.suspend() } else ac.resume() })
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { held.clear(); input(); ac.suspend() } else ac.resume() })
 window.mycelTest = () => ({ ...state, fb: undefined, on, audio: ac && ac.state })
 }
 </script>

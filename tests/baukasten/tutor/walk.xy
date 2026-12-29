@@ -117,21 +117,19 @@ expect tustep 7
 shot 13-home.png
 wait 1100
 shot 13a-home-down.png
-# let go before the other key came, or the other key alone: nothing happens but the picture that says so
-press HOME
-wait 500
-release HOME
-wait 200
-shot 13b-let-go.png
+# the other key alone: nothing happens. HOME tapped: its card stays open and waits, however long
 tapkey b1
 expect trk 1
 expect tustep 7
 wait 1600
 press HOME
-wait 400
+wait 1200
+release HOME
+wait 5000
+expect homecard 1
 shot 14-homekey.png
 tapkey b1
-release HOME
+expect homecard 0
 expect trk 2
 expect bkgiven 48
 wait 200
@@ -187,7 +185,8 @@ shot 20c1-less.png
 turn K2 -2
 wait 3300
 expect tuid 5
-# out by HOME in the middle: the way back in is shown, and it goes on where it was
+# out by HOME in the middle (no to it, the card, the front): the way back in is shown, and it goes on where it was
+tap HOME
 tap HOME
 tap HOME
 expect bkmodule 0
@@ -467,6 +466,10 @@ expect tuhint 1
 expect tuid 6
 shot 26dc-back.png
 tap HOME
+wait 500
+expect tuid 6
+shot 26dd-again.png
+tap HOME
 expect bkmodule 0
 wait 1700
 expect tustep 20
@@ -557,6 +560,7 @@ expect fxmix 4
 wait 5300
 expect tuid 5
 # out in the middle: the way back in is shown, and it goes on where it was
+tap HOME
 tap HOME
 tap HOME
 expect bkmodule 0

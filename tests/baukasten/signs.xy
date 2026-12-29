@@ -31,6 +31,7 @@ release HOME
 wait 300
 shot 07-ask.png
 tap HOME
+tap HOME
 wait 200
 tap SEQ
 press HOME
@@ -81,6 +82,7 @@ tapkey w1
 release HOME
 wait 100
 tap HOME
+tap HOME
 expect bkmodule 0
 # the chords on the keys
 press HOME
@@ -115,6 +117,7 @@ tapkey w0
 release HOME
 wait 100
 tap HOME
+tap HOME
 wait 100
 press HOME
 tapkey w0
@@ -144,6 +147,7 @@ wait 1500
 shot 21d-fx-try.png
 tap HOME
 tap HOME
+tap HOME
 tap ARP
 wait 100
 tap HOME
@@ -154,6 +158,7 @@ shot 21e-arp.png
 turn K1 2
 wait 1500
 shot 21f-arp-try.png
+tap HOME
 tap HOME
 tap HOME
 wait 1500

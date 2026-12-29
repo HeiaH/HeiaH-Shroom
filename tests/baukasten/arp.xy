@@ -72,6 +72,7 @@ tap SEL
 expect arkept 1
 expect arpending 0
 tap HOME
+tap HOME
 expect bkmodule 0
 expect arheard 1
 press HOME
@@ -104,10 +105,11 @@ key w4 down
 wait 100
 expect fxphrase 0
 wait 900
-expect arnotes 118
+expect arnotes 119
 key w4 up
 wait 300
 expect keysheld 0
+tap HOME
 tap HOME
 tap HOME
 # the drums have none: there it closes

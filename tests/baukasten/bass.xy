@@ -58,6 +58,7 @@ tap PLAY
 turn K1 -2
 tap SEL
 tap HOME
+tap HOME
 expect bkmodule 0
 expect nsteps 2 4
 # without a line: the root held
@@ -77,6 +78,7 @@ expect bkalong 1
 expect bkowns 1
 tap HOME
 tap HOME
+tap HOME
 press HOME
 tap REC
 release HOME
@@ -92,6 +94,7 @@ expect bksteps 30
 press HOME
 tapkey b1
 release HOME
+tap HOME
 tap HOME
 expect bkpage 1
 wait 1500

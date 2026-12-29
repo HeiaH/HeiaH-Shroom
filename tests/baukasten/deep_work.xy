@@ -8,6 +8,7 @@ tap SEQ
 tap SEQ
 tapkey w0
 tap HOME
+tap HOME
 expect bkpage 1
 tap SEL
 turn SELECT -1
@@ -31,6 +32,7 @@ turn K1 5
 turn SELECT -1
 turn K2 1
 expect dpval2 1
+tap HOME
 tap HOME
 expect bkpage 1
 # one bar's count, then it records

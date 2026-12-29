@@ -13,6 +13,7 @@ tap HOME
 expect ask 0
 expect bkmodule 2
 tap HOME
+tap HOME
 expect tapebars 1
 tap REC
 expect tapeon 1

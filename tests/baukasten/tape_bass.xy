@@ -11,6 +11,7 @@ tap SEL
 expect tapeask 1
 tap SEL
 tap HOME
+tap HOME
 press HOME
 tapkey b1
 release HOME

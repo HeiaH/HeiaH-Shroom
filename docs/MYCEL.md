@@ -792,6 +792,52 @@ weiter der Browser.
 Geprüft: Simulator Standard und m-card, Zufallsdrücken mit Speicherprüfung (ASAN), WASM mit Kind-Test, Stapeltiefe,
 Firmware-Bau. **Auf dem FM-1 noch nicht gelaufen**, auch 0.11.1 und 0.11.2 nicht.
 
+## 0.13.0: HOME wird nur noch getippt, der Pfeil zeigt die Richtung
+
+Testversion, aufgesetzt auf 0.12.0. HeiaH am 29.12.2026: „das tutorial zeigt zu ungenau in welche richtung ein regler gedreht
+werden soll … lieber ein pfeil der länger wird und sich dessen kopf in die richtung wächst“ und „home gedrückt halten plus was
+anderes ist ein sehr schlechter shortcut, wir braucgen was anderes“. HeiaH hat keinen Ersatz genannt, dieser hier ist ein
+Vorschlag und noch nicht bestätigt.
+
+**Regler im Tutorial:** Ein Pfeil läuft am Regler entlang, wird länger und sein Kopf größer, in die Richtung, in die man dreht.
+Er beginnt dort, wo der Regler gerade steht, und endet, wo es hingehen soll. Die weißen Punkte sind weg.
+
+**HOME:** nie mehr halten, immer eins nach dem anderen und ohne Zeitlimit.
+
+| Tippen | Wirkung |
+|---|---|
+| HOME | Die HOME-Karte öffnet sich über der Seite und bleibt offen |
+| dann eine Taste, einen Knopf oder einen Regler | wie bisher HOME + diese Taste: Spur, Modul, Raster, Mixer, ENV/LFO/ARP/FX, REC = zurück, PLAY = wieder vor, im Raster kopieren/einfügen/verdoppeln, Regler auf Anfang. Danach ist die Karte zu |
+| dann noch einmal HOME | ganz nach vorn in die Übersicht |
+| HOME, solange etwas offen ist (Vorschlag, Frage, Liste, Kapitel) | nein: nur das wird geschlossen |
+
+Lange gedrückt halten schadet nicht, es ist dasselbe wie antippen. Wer aus Gewohnheit HOME hält und die Taste dazu drückt,
+bekommt dasselbe wie vorher.
+
+Abgleich mit unseren Regeln (`docs/ux/MYCEL-GRIFFREGELN.md`, Branch `mycel`):
+
+| Regel | Ergebnis |
+|---|---|
+| Tasten spielen; tun sie etwas anderes, füllen sie das Bild | passt, die Karte füllt das Bild |
+| HOME = zurück | passt mit Abstrich: von einer Seite nach vorn sind es zwei Tipps statt einem |
+| Derselbe Knopf noch einmal ändert nur, was die Tasten tun | HOME ist die eine Ausnahme: noch einmal führt nach vorn |
+| Ein Vorschlag geht nur durch HOME verloren | passt. Dadurch gibt es die Karte erst, wenn der Vorschlag angenommen oder verworfen ist |
+| HOME + Taste ist nur eine Abkürzung (Regel 6) | überholt, Halten gibt es nicht mehr |
+| Was blinkt, ist der nächste Druck; ruhig leuchten = halten, blinken = tippen | einfacher: HOME blinkt immer |
+
+Folgen:
+
+- Einen einzelnen Regler auf Anfang stellen, während ein Vorschlag offen ist, geht nicht mehr: HOME verwirft den ganzen Vorschlag.
+- In Harmony wählt man die Akkordtasten (HOME, W1 ein zweites Mal), bevor man an den Reglern dreht, oder nach SEL.
+- Aus einem Modul führt HOME, HOME in die Übersicht, nicht mehr auf die Seite, von der man kam.
+- Bei der Aufnahme liegt die Karte über dem Band. HOME, HOME führt nach vorn, REC läuft weiter.
+- Weiter gehalten wird nur, was man dabei bearbeitet: ein Schritt im Raster (mit K1 bis K4, SELECT), ein Akkord oder Songteil,
+  der auf seinen Platz soll.
+- EDIT-Tasten B9 bis B11 sind auf der Karte dunkel, wenn man nicht im Raster ist.
+
+Tests: `tests/baukasten/home_grip.xy` (neuer Griff), alle anderen Abläufe auf Tippen umgestellt. Nur im Simulator und im Browser
+geprüft, auf keinem echten FM-1.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

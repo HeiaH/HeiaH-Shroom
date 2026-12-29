@@ -8,9 +8,10 @@ notes 5 1 9 0 100 67
 notes 5 1 13 0 100 64
 press HOME
 tapkey b4
-wait 100
-tapkey w2
 release HOME
+wait 100
+tap HOME
+tapkey w2
 expect bkmodule 3
 expect trk 5
 expect tuchapter 1

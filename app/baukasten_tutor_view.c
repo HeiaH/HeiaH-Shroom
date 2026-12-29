@@ -564,53 +564,40 @@ static void tu_notes(int n)                  /* any white key: a mushroom for ev
         tu_oval(224, 36, 7, 7, 0, tu_ph & 4u ? BK_RED : RGB(132,33,41));
     tu_hand(77 + 28 * (hop + 1), 90 + (tu_down() ? 0 : 8));
 }
-/* HOME stays down, and only then the other hand comes. Two pictures, never both at once: first HOME alone, the finger that
- * stays on it and a tape that runs on as long; once it is down, all of it lilac, HOME kept at the left, plus the one to press.
- * Let go too early, the finger is off, the tape torn, a cross: and from the start. */
-static int tu_slipped(void) { return tu.slip && tu.h.hold && !(ui.btn & HOME_BIT) && tu_since(tu.slip) < 1500; }
-static void tu_hold(const tu_hint_t *h)
+/* HOME, and then a key from its card. One finger, one after the other, never both at once: first HOME alone, a tap; once its
+ * card is open HOME has its tick, and the arrow leads to the one to press now. */
+static void tu_then(const tu_hint_t *h)
 {
-    if (!(ui.btn & HOME_BIT)) {
-        const int off = tu_slipped(), t = (int)(tu_now / 100u % 30u), on = !off && t >= 5, n = off ? 4 : on ? (t - 4) / 2 : 0;
-        const int dx = !off && tu.nope && tu_since(tu.nope) < 500 ? (tu_ph & 1u ? 4 : -4) : 0;   /* (the other key alone: HOME first) */
-        for (int i = 0; i < 12; i++) {               /* so long, and longer */
-            const int x = 62 + 10 * i;
-            cv_rect(x, 28, 8, 7, i < n ? off ? BK_NO : TU_PINK : LS_RAIL);
-        }
-        if (on)
-            round_box(120 - 48 + dx, 38, 96, 68, 9, TU_PINK);
-        tu_button(120 + dx, 66, B_HOME, on);
-        if (off) {
-            sg_cross(204, 66, 17, BK_NO);
-            tu_hand(120, 100);
-        } else {
-            tu_hand(120 + dx, 90 + (on ? 0 : 12));
-            text_c(190, 101, &FONT_B, "HOLD", on ? BK_INK : TU_OFFC);
-        }
+    const int open = bk.pinned, down = tu_down();
+    for (int i = 0; i < 2; i++)                      /* the first of two, the second */
+        cv_round(i ? 122 : 106, 28, 12, 7, 2, i == open ? BK_INK : i < open ? TU_PINK : LS_RAIL);
+    if (!open) {
+        const int dx = tu.nope && tu_since(tu.nope) < 500 ? (tu_ph & 1u ? 4 : -4) : 0;   /* (the other key first: no, HOME) */
+        tu_button(120 + dx, 66, B_HOME, down);
+        tu_poke(120 + dx, 90);
         return;
     }
-    cv_rect(0, 24, 240, TU_MAP_Y - 24, LS_BED);
-    round_box(5, 38, 96, 68, 9, TU_PINK);
-    tu_button(53, 66, B_HOME, 1);
-    tu_hand(53, 90);
-    cv_rect(107, 64, 18, 5, BK_LIGHT);
-    cv_rect(113, 57, 6, 19, BK_LIGHT);
+    tu_button(48, 66, B_HOME, 0);
+    sg_tick(48, 78, 16, TU_GREEN);
+    cv_rect(101, 70, 20, 5, BK_INK);
+    for (int i = 0; i < 9; i++)
+        cv_rect(117 + i, 64 + i, 1, 17 - 2 * i, BK_INK);
     if (h->kind == TU_KEY) {
         if (tu.step == TU_CHORD)                     /* (the sign that is on this key ever after) */
-            sg_role(SG_HARMONY, 116, 94, 15, BK_LIGHT, LS_BED);
+            sg_role(SG_HARMONY, 112, 98, 15, BK_LIGHT, LS_BED);
         else if (tu.step == TU_GROOVE)
-            bg_icon(116, 94, BK_LIGHT);
+            bg_icon(112, 98, BK_LIGHT);
         else if (tu.step == TU_MORE)
-            ml_icon(116, 94, 1, TU_PINK, BK_LIGHT);
+            ml_icon(112, 98, 1, TU_PINK, BK_LIGHT);
         else if (tu.step == TU_SONG)
-            sg_song(116, 94, BK_LIGHT);
+            sg_song(112, 98, BK_LIGHT);
         else if (tu.step == TU_LIVE)
-            sg_drop(116, 94, 1, BK_LIGHT);
-        tu_keys(181, h->id, 50, 1, tu_down());
+            sg_drop(112, 98, 1, BK_LIGHT);
+        tu_keys(182, h->id, 50, 1, down);
         return;
     }
-    tu_button(181, 66, h->id, tu_down());
-    tu_hand(181, 90 + (tu_down() ? 0 : 9));
+    tu_button(182, 66, h->id, down);
+    tu_poke(182, 90);
 }
 static void tu_row(unsigned set, int at)             /* one drum's bar: a light runs over it, and where it meets a mushroom it sounds */
 {
@@ -728,12 +715,14 @@ static void tu_middle(void)
         sg_silent(202, 72, 3, BK_LIGHT);
         return;
     }
-    if (h->hold && ui.btn & HOME_BIT) {              /* (it is down: only the other one counts now) */
-        tu_hold(h);
+    if (h->hold && bk.pinned) {                      /* (the card is open: only the other one counts now) */
+        tu_then(h);
         return;
     }
-    if (tu.step == TU_DEEPER && !h->hold)
-        tu_pages(38, TU_MID - 4);
+    if (tu.step == TU_DEEPER && !h->hold) {
+        if (h->of < 2 || h->kind != TU_BTN)          /* (HOME, HOME: the two of them need the room) */
+            tu_pages(38, TU_MID - 4);
+    }
     else
         tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_TUNE : tu.step, 29, TU_MID - 4);
     if (tu.step == TU_CHORD && bk.module == 2 && !h->hold) {   /* the eight chords by their colours, the one that sounds */
@@ -749,7 +738,7 @@ static void tu_middle(void)
         return;
     }
     if (h->hold) {
-        tu_hold(h);
+        tu_then(h);
         return;
     }
     switch (h->kind) {
@@ -804,7 +793,7 @@ static void tu_ring(int cx, int cy, int rx, int ry)
 static void tu_map(void)
 {
     const tu_hint_t *h = &tu.h;
-    const int held = (ui.btn & HOME_BIT) != 0, y0 = TU_MAP_Y, wait = h->hold && !held;   /* (first HOME, the other one after it) */
+    const int y0 = TU_MAP_Y, wait = h->hold && !bk.pinned;   /* (first HOME, the other one after it) */
     round_box(0, y0, 240, 111, 11, TU_BODY);
     round_box(72, y0 + 7, 57, 41, 6, BK_BLACK);
     tu_shroom(100, y0 + 38, 11, TU_PINK_DIM, TU_OFFC);
@@ -824,13 +813,13 @@ static void tu_map(void)
         for (int b = 0; b < NB; b++) {
             const int oct = b >= B_OCTDN, col = b % 6;
             const int x = oct ? b == B_OCTDN ? 27 : 51 : 146 + 15 * col, y = y0 + (oct ? 49 : b < 6 ? 33 : 44);
-            const int target = (h->kind == TU_BTN && h->id == b && !wait) || (b == B_HOME && tu_either()) || (h->hold && b == B_HOME);
+            const int target = (h->kind == TU_BTN && h->id == b && !wait) || (b == B_HOME && tu_either()) || (wait && b == B_HOME);
             if (target != pass)
                 continue;
             if (target)
                 tu_ring(x, y, oct ? 10 : 7, 4);
             round_box(x - (oct ? 10 : 6), y - 4, oct ? 20 : 13, 8, 2,
-                      target && b == B_HOME && held ? BK_LIGHT : tu_shade(ui.btn >> b & 1u, !h->hold && tu_free_btn(b), target));
+                      tu_shade(ui.btn >> b & 1u, !h->hold && tu_free_btn(b), target));
         }
         for (int k = 0; k < NKEYS; k++) {
             const int w = ordinal(WHITE_K, 16, k) >= 0, x = 12 + tu_key_x(k) * 27 / 4;
@@ -890,8 +879,7 @@ static void tu_draw(void)
     tu_ph = tu_now / 100u & 15u;
     /* the lights: the next control blinks, what is unlocked glows, the rest is dark */
     const tu_hint_t *h = &tu.h;
-    const int blink = now % 600u < 380u, held = (ui.btn & HOME_BIT) != 0, wait = h->hold && !held;
-    const int stay = now % 2000u < 1700u;            /* (HOME to hold: on and on, not the blink of a tap) */
+    const int blink = now % 600u < 380u, wait = h->hold && !bk.pinned;
     uint32_t btn = ui.btn, key = ui.keys, dbtn = 0, dkey = 0, mkey = 0, tb = 0, tk = 0;
     if (tu.on == TU_FINALE) {
         key = btn = 0;                               /* everything glows, nothing moves: all of it is open now, */
@@ -913,10 +901,11 @@ static void tu_draw(void)
                 if (sel_drum() ? kit_has(st, sel_dsound() + 1) : !step_empty(st))
                     mkey |= 1u << WHITE_K[i];
             }
-        if (h->hold)                                 /* only the two that belong together: HOME shines on, the other blinks */
+        if (h->hold)                                 /* only the two that belong together, first HOME, then the other */
             dbtn = dkey = mkey = 0;
-        if (wait) {                                  /* HOME alone: the other one lights up once it is down */
-        } else if (h->kind == TU_BTN)
+        if (wait)                                    /* HOME alone: the other one lights up once its card is open */
+            tb = HOME_BIT;
+        else if (h->kind == TU_BTN)
             tb = 1u << h->id | (tu_either() ? HOME_BIT : 0u);
         else if (h->kind == TU_KEY)
             tk = 1u << h->id;
@@ -925,7 +914,7 @@ static void tu_draw(void)
                 tk |= (uint32_t)!!bk_fits(sel_trk(), k) << k;
         if (seq.rec)
             btn |= 1u << B_REC;
-        if (wait && stay)
+        if (bk.pinned)
             btn |= HOME_BIT;
         if (blink)
             btn |= tb, key |= tk;
@@ -943,9 +932,9 @@ static void tu_draw(void)
     bk_stage();
     /* one quarter of the screen a frame: it moves all the time, and the sound comes first */
     const int y = (int)(ui.frame % (240 / CV_ROWS)) * CV_ROWS;
-    uint32_t sig = hash_pair(0x54555430u + tu_ph + (h->hold ? tu_now / 100u % 30u << 4 : 0u), tu.step | tu.count << 8 | (uint32_t)tu.on << 16 | (uint32_t)held << 20);
+    uint32_t sig = hash_pair(0x54555430u + tu_ph + 0u, tu.step | tu.count << 8 | (uint32_t)tu.on << 16 | (uint32_t)bk.pinned << 20);
     sig = hash_u(sig, h->kind | h->id << 8 | h->hold << 16 | h->n << 20 | (uint32_t)tu_party() << 28);
-    sig = hash_u(sig, ui.keys + (uint32_t)tu_slipped());
+    sig = hash_u(sig, ui.keys);
     sig = hash_u(sig, ui.btn);
     sig = hash_u(sig, tu.on == TU_FINALE ? tu_dance : (uint32_t)eng_step[0] | (uint32_t)seq.bar16 << 16 | (uint32_t)(tu_show_at(tu_now) + 1) << 24);
     if (tu_party())
@@ -981,8 +970,6 @@ static void tu_draw(void)
             tu_poke(h->id == B_PLAY ? 130 : h->n ? 168 : 72, 107);
         if (y + CV_ROWS > 100 && !tu_party() && h->kind == TU_KEY && !h->hold && tu.step != TU_KICK && tu.step != TU_SNARE && tu.step != TU_HAT)
             tu_thread(h->id);
-        if (held)
-            sg_frame(4);
     }
     cv_blit(0, y);
 }

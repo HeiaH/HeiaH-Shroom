@@ -12,16 +12,10 @@ expect tuchapter 1
 tap PLAY
 turn K1 2
 expect bgpending 1
-# the drums play over it, HOME with a key does nothing here
+# the drums play over it, HOME leaves at once
 tapkey b1
-press HOME
-wait 300
-tapkey w1
-tap REC
-release HOME
-expect bkmodule 1
-expect tuchapter 1
 tap HOME
+wait 300
 expect tutor 0
 expect bkmodule 0
 expect trk 3

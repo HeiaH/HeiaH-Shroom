@@ -82,14 +82,6 @@ static void tu_hand(int x, int y)
     for (int i = 0; i < 3; i++)
         cv_rect(x - 4 + 6 * i, y + 21, 1, 7, RGB(196,150,120));
 }
-/* HOME is held: a frame round everything, there as long as the finger is */
-static void sg_frame(int w)
-{
-    cv_rect(0, 0, w, 240, TU_PINK);
-    cv_rect(240 - w, 0, w, 240, TU_PINK);
-    cv_rect(0, 0, 240, w, TU_PINK);
-    cv_rect(0, 240 - w, 240, w, TU_PINK);
-}
 static int tu_down(void) { return (tu_ph & 7u) >= 4u; }   /* the hand presses */
 static void tu_poke(int x, int y) { tu_hand(x, y + (tu_down() ? 0 : 9)); }
 
@@ -112,32 +104,64 @@ static void tu_button(int cx, int cy, int b, int down)
     }
 }
 static void sg_speaker(int x,int y,int n,uint16_t c);
-/* a knob from end to end: the way it stands is lit, the end to go to is big, the light runs there; two mushrooms, one for each
- * end, grow while it is heard (tu_sweep) */
+/* A knob to turn: an arrow round it that grows the way to turn, its head with it, holds, and starts again. In degrees, 0 is
+ * up, clockwise. */
+static float tu_dx(int deg)                          /* its sine */
+{
+    static const uint8_t tab[7] = {0, 66, 128, 181, 222, 247, 255};   /* (every 15 degrees) */
+    deg = ((deg % 360) + 360) % 360;
+    const int neg = deg >= 180, d = neg ? deg - 180 : deg, a = d > 90 ? 180 - d : d, i = a / 15;
+    const float v = ((float)tab[i] + (a % 15 ? (float)((tab[i + 1] - tab[i]) * (a % 15)) / 15.0f : 0.0f)) / 255.0f;
+    return neg ? -v : v;
+}
+static void tu_arc(int cx, int cy, float r, int from, int to, uint16_t c, float w)
+{
+    const int way = to > from ? 1 : -1;
+    for (int a = from; a != to;) {
+        const int left = (to - a) * way, b = a + way * (left < 12 ? left : 12);
+        cv_linef((float)cx + r * tu_dx(a), (float)cy - r * tu_dx(a + 90), (float)cx + r * tu_dx(b), (float)cy - r * tu_dx(b + 90), c, w);
+        a = b;
+    }
+}
+static void tu_arrow(int cx, int cy, int from, int to)
+{
+    const int way = to > from ? 1 : -1, p = clampi((int)tu_ph + 1, 1, 11), span = (to - from) * way;
+    const int len = clampi(span * p / 11, 14, 360), tip = from + way * len, back = tip - way * (9 + p);
+    const float size = 7.0f + 0.7f * (float)p, r = 40.0f;   /* the head: across, and it lies along the way */
+    tu_arc(cx, cy, r, from, back, BK_INK, 8.0f);
+    const float tx = (float)cx + r * tu_dx(tip), ty = (float)cy - r * tu_dx(tip + 90);
+    const float ox = tu_dx(back), oy = -tu_dx(back + 90);
+    for (float q = -size; q <= size; q += 1.0f)      /* (from the tip to its broad end) */
+        cv_linef(tx, ty, (float)cx + (r + q) * ox, (float)cy + (r + q) * oy, BK_INK, 2.0f);
+}
+static void sg_speaker(int x,int y,int n,uint16_t c);
+static void tu_cap(int cx, int cy, int deg, uint16_t cap, uint16_t mark)   /* the knob itself, as it stands */
+{
+    tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
+    tu_oval(cx, cy, 27, 27, 0, cap);
+    cv_linef((float)cx + 12.0f * tu_dx(deg), (float)cy - 12.0f * tu_dx(deg + 90), (float)cx + 23.0f * tu_dx(deg), (float)cy - 23.0f * tu_dx(deg + 90), mark, 5.0f);
+}
+/* a knob from end to end: how far it is turned is lit, the arrow goes from there to the end; two mushrooms, one for each end,
+ * grow while it is heard (tu_sweep) */
 static void tu_ends(int cx, int cy, const tu_hint_t *h)
 {
-    static const int8_t arc[11][2] = {{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9},{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9}};
     const uint16_t cap = cap_ink[h->id - EN_K1];
-    const int at = h->n * 10 / 16, goal = h->way > 0 ? 10 : 0, far = h->way > 0 ? 10 - at : at, hear = h->kind == TU_HEAR;
-    const int run = at + h->way * (int)(tu_ph % (unsigned)(far + 2));
-    for (int i = 0; i < 11; i++) {
-        const int lead = !hear && i == run, big = i == goal;
-        const int r = big ? (hear || tu_ph & 4u ? 7 : 5) : lead ? 5 : i <= at ? 3 : 2;
-        tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, r, r, 0, lead || big ? BK_INK : i <= at ? cap : TU_OFFC);
-    }
+    const int at = -140 + 280 * h->n / 16, end = h->way > 0 ? 140 : -140;
+    tu_arc(cx, cy, 40.0f, -140, 140, TU_OFFC, 4.0f);
+    if (at > -140)
+        tu_arc(cx, cy, 40.0f, -140, at, cap, 4.0f);
+    if (h->kind == TU_HEAR)
+        sg_speaker(214, cy - 20, 1 + (int)(tu_ph / 2u % 3u), BK_INK);
+    else                                             /* (near the end: still long enough to be seen as an arrow) */
+        tu_arrow(cx, cy, h->way > 0 ? clampi(at, -140, 80) : clampi(at, -80, 140), end);
     const int ground = cy + 38 < 120 ? cy + 38 : 120;
     for (int i = 0; i < 2; i++) {                    /* left the low end, right the high one, as on the knob */
-        const int mine = i ? 1 : 3, x = 201 + 25 * i, grown = tu.leg > mine ? 16 : tu.leg == mine ? tu_heard(tu_ear()) : 0;
+        const int mine = i ? 1 : 3, x = 205 + 23 * i, grown = tu.leg > mine ? 16 : tu.leg == mine ? tu_heard(tu_ear()) : 0;
         cv_rect(x - 9, ground, 19, 2, tu.leg / 2 == !i ? BK_INK : TU_PINK_DIM);
         if (grown)
             tu_shroom(x, ground, 3 + grown * 9 / 16, TU_PINK, TU_CREAM);
     }
-    if (hear)
-        sg_speaker(214, cy - 20, 1 + (int)(tu_ph / 2u % 3u), BK_INK);
-    tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
-    tu_oval(cx, cy, 27, 27, 0, cap);
-    for (int i = 5; i < 10; i++)
-        tu_oval(cx + arc[at][0] * i / 4, cy + arc[at][1] * i / 4, 2, 2, 0, TU_CAP);
+    tu_cap(cx, cy, at, cap, TU_CAP);
 }
 static void tu_knob(int cx, int cy, const tu_hint_t *h)
 {
@@ -146,25 +170,18 @@ static void tu_knob(int cx, int cy, const tu_hint_t *h)
         return;
     }
     const int enc = h->id, n = h->n, of = h->of, hear = h->kind == TU_HEAR;
-    static const int8_t arc[12][2] = {{0,-10},{5,-9},{9,-5},{10,0},{9,5},{5,9},{0,10},{-5,9},{-9,5},{-10,0},{-9,-5},{-5,-9}};
     const uint16_t cap = enc >= EN_K1 ? cap_ink[enc - EN_K1] : BK_EDGE;
-    const int a = hear ? 0 : tu_ph % 12u;
-    for (int i = 0; i < 12; i++) {                   /* light that runs clockwise: turn it */
-        const int lead = hear ? 3 : (a + 12 - i) % 12, r = lead < 3 ? 5 - lead : 2;
-        tu_oval(cx + arc[i][0] * 39 / 10, cy + arc[i][1] * 39 / 10, r, r, 0, lead < 3 ? BK_INK : TU_OFFC);
-    }
     if (hear)                                        /* (it waits: listen) */
         sg_speaker(216, cy - 20, 1 + (int)(tu_ph / 2u % 3u), BK_INK);
+    else
+        tu_arrow(cx, cy, -100, 100);
     if (of > 1) {                                    /* and every click lets a mushroom grow, up to its line */
         const int ground = cy + 42 < 120 ? cy + 42 : 120;
-        cv_rect(cx + 52, ground - 40, 36, 2, TU_OFFC);
-        cv_rect(cx + 52, ground, 36, 2, TU_PINK_DIM);
-        tu_shroom(cx + 70, ground, 5 + 16 * n / of, TU_PINK, TU_CREAM);
+        cv_rect(cx + 54, ground - 40, 36, 2, TU_OFFC);
+        cv_rect(cx + 54, ground, 36, 2, TU_PINK_DIM);
+        tu_shroom(cx + 72, ground, 5 + 16 * n / of, TU_PINK, TU_CREAM);
     }
-    tu_oval(cx, cy, 30, 30, 0, TU_TRAY);
-    tu_oval(cx, cy, 27, 27, 0, cap);
-    for (int i = 5; i < 10; i++)
-        tu_oval(cx + arc[a][0] * i / 4, cy + arc[a][1] * i / 4, 2, 2, 0, enc >= EN_K1 ? BK_BLACK : BK_LIGHT);
+    tu_cap(cx, cy, hear ? 0 : -60 + 120 * clampi((int)tu_ph + 1, 1, 11) / 11, cap, enc >= EN_K1 ? BK_BLACK : BK_LIGHT);
 }
 static int tu_key_x(int k)                           /* a key's middle, in half white keys */
 {

@@ -21,19 +21,19 @@ async function chapter() {                           // past the tutorial, the m
     run(ms) { for (let n = Math.round(ms * 44.1); n > 0; n -= 1024) x.web_render(Math.min(n, 1024)) },
     set(btn, keys) { d.btn = btn; d.keys = keys; x.web_buttons(btn); x.web_keys(keys) },
     tap(btn, keys = 0, ms = 90) { d.set(btn, keys); d.run(ms); d.set(0, 0); d.run(60) },
-    open() { if (!KEY[which]) return d.tap(1 << OPEN[which]); d.set(HOME, 0); d.run(300); d.set(HOME, KEY[which]); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(90) },
+    open() { if (!KEY[which]) return d.tap(1 << OPEN[which]); d.tap(HOME); d.run(200); d.tap(0, KEY[which]); d.run(90) },
     hint() { const v = x.mycel_tutor() >>> 0; return { on: v & 15, step: v >> 4 & 255, kind: v >> 12 & 15, id: v >> 16 & 255, way: v >> 25 & 1 ? -1 : 1 } } }
   d.run(700); d.set(SKIP, 0); d.run(250); d.set(0, 0); d.run(150); d.tap(2)
   if (d.hint().on) fail('the tutorial was not skipped')
   if (which === 'song') {                            // (a loop first: Groove's, by its own chapter)
-    d.set(HOME, 0); d.run(300); d.set(HOME, 1); d.run(90); d.set(0, 0); d.run(90)
+    d.tap(HOME); d.run(200); d.tap(0, 1); d.run(90)
     for (let n = 0; d.hint().on === 1 && n < 400; n++) follow(d)
-    d.tap(HOME); d.tap(1 << 5); d.tap(1 << 5); d.tap(0, 1); d.tap(0, 1 << 14); d.tap(HOME)
-    d.set(HOME, 0); d.run(300); d.set(HOME, 1 << 3); d.run(90); d.set(0, 0); d.run(90)   // (and a bass, so that something is left)
+    d.tap(HOME); d.tap(1 << 5); d.tap(1 << 5); d.tap(0, 1); d.tap(0, 1 << 14)
+    d.tap(HOME); d.run(200); d.tap(0, 1 << 3); d.run(90)   // (and a bass, so that something is left)
     d.tap(1 << 9); d.tap(1 << 9); d.tap(0, 1); d.tap(HOME); d.tap(HOME)
   }
   if (which === 'melody') {                          // there has to be one: track 5, three notes recorded
-    d.set(HOME, 0); d.run(300); d.set(HOME, 1 << 10); d.run(90); d.set(HOME, 0); d.run(60); d.set(0, 0); d.run(200)
+    d.tap(HOME); d.run(200); d.tap(0, 1 << 10); d.run(200)
     d.tap(1 << 11); d.run(200); for (const k of [7, 11, 14]) { d.tap(0, 1 << k); d.run(300) } d.tap(1 << 11); d.run(200)
   }
   d.open()
@@ -83,6 +83,7 @@ for (let s = +first; s < +first + +count; s++) {
   if (left) out++
   if (d.x.web_store_writes() !== writes) fail(`seed ${s}: something was saved`)
   for (let i = 0; i < 5; i++) d.tap(HOME)
+  d.tap(1 << 9)                                       // (whatever was open: the steps)
   d.open()
   if (d.hint().on) fail(`seed ${s}: the chapter a second time`)
   // out by one tap, from any step

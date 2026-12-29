@@ -99,6 +99,7 @@ wait 300
 shot 08-after.png
 # on an empty track it plays a few notes by itself, stopped or not; HOME is always the way out
 tap HOME
+tap HOME
 tap PLAY
 tap FX
 expect tutor 0

@@ -26,7 +26,6 @@ wait 1500
 expect bkchord 0
 tap HOME
 expect bkscale 2
-tap HOME
 expect bkinkey 2
 press HOME
 tapkey w1
@@ -41,10 +40,13 @@ press HOME
 tap REC
 release HOME
 expect bkinkey 2
+# HOME: the chord that is tried again is let go; then its card, and PLAY = forth
+tap HOME
 press HOME
 tap PLAY
 release HOME
 expect bkinkey 1
+tap HOME
 tap HOME
 expect bkmodule 0
 wait 100
@@ -65,6 +67,7 @@ release HOME
 turn K4 1
 tap SEL
 tap HOME
+tap HOME
 wait 100
 expect bkinkey 0
 key b0 down
@@ -77,7 +80,6 @@ tapkey w1
 release HOME
 turn K4 -5
 tap SEL
-tap HOME
 wait 100
 # another key (the chords' K1: D): C is not in it
 press HOME
@@ -85,6 +87,7 @@ tapkey w1
 release HOME
 turn K1 2
 tap SEL
+tap HOME
 tap HOME
 wait 100
 expect bkinkey 2
@@ -100,6 +103,7 @@ release HOME
 turn K4 1
 tap SEL
 tap HOME
+tap HOME
 wait 100
 expect bkinkey 1
 press HOME
@@ -107,6 +111,7 @@ tapkey w1
 release HOME
 turn K4 1
 tap SEL
+tap HOME
 tap HOME
 wait 100
 expect bkinkey 0

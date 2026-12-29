@@ -46,12 +46,13 @@ assert changed is None or (changed[1] >= 146 and changed[3] <= 180), changed   #
 print('Sound page before and after preview: identical but for the keys that fit')
 
 shortcut = 'press HOME\ntapkey w1\nrelease HOME\n'
-trial = ['wait 350','turn K4 1','tap EDIT',shortcut,shortcut,'expect bkmode 4']
+taken = shortcut+'tap SEL\ntap HOME\nwait 1500\n'+shortcut      # (HOME lets a proposal go: taken first, then the keys lent)
+trial = ['wait 350','turn K4 1','tap EDIT',taken,'expect bkmode 4']
 for degree in range(1,9):
     for slot in range(1,9):
         trial.extend([f'key w{degree-1} down',f'tapkey w{slot+7}',f'key w{degree-1} up',
-                      f'expect bkpos{slot} {degree}','expect bkdegree 0','expect bkheld 0'])
-trial.extend(['tap HOME','tap HOME','tap HOME','expect bkpage 1','expect bkdegree 0',
+                      f'expect bkpos{slot} {degree}','expect bkdegree 1','expect bkheld 0'])
+trial.extend(['tap HOME','tap HOME','tap HOME','expect bkpage 1','expect bkdegree 1',
               'expect bktrial 0','expect nsteps 3 0','expect tkmiss 0','wait 1200','expect keysheld 0'])
 run('degree-slot-64','\n'.join(trial))
 
@@ -62,11 +63,11 @@ for track in range(8):
     for route in ['tap EDIT','tap SEQ','tap GLO',shortcut]:
         paths.extend([route,'expect bkmode 0',f'expect trk {track+1}'])
         paths.extend('tapkey '+k for k in keys)
-        paths.extend(['tap HOME',f'expect nsteps {track+1} 0','expect bktrial 0'])
+        paths.extend(['tap HOME']*(1 if route==shortcut else 2)+['expect homecard 0','expect bkpage 1',f'expect nsteps {track+1} 0','expect bktrial 0'])
 paths.extend(['wait 1500','expect keysheld 0','expect wireon 0','expect tkmiss 0'])
 run('play-8x4x27','\n'.join(paths))
 
-variants = ['wait 350','turn K4 1','tap EDIT',shortcut,shortcut]
+variants = ['wait 350','turn K4 1','tap EDIT',taken]
 for key in range(24):
     if key:
         variants.append('turn K1 1')
@@ -75,7 +76,7 @@ for key in range(24):
             variants.append('turn K3 1')
         variants.extend(f'tapkey w{i}' for i in range(8))
     variants.append('turn K3 -4')
-variants.extend(['tap HOME','tap HOME','expect bktrial 0','expect bkdegree 0','wait 1200',
+variants.extend(['tap HOME','tap HOME','expect bktrial 0','expect bkdegree 1','wait 1200',
                  'expect tkmiss 0','expect keysheld 0'])
 run('chord-labels-24x5x8','\n'.join(variants))
 

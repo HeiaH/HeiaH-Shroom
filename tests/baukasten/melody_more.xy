@@ -11,6 +11,7 @@ tap SEL
 expect taperound 4
 tap SEL
 tap HOME
+tap HOME
 press HOME
 tapkey b4
 release HOME
@@ -168,6 +169,7 @@ tapkey w2
 release HOME
 expect tapebars 8
 notes 6 1 1 0 100 72
+tap HOME
 press HOME
 tapkey b5
 release HOME
@@ -181,6 +183,7 @@ expect tapebars 4
 expect nsteps 5 16
 # from the drums: to the melody
 tap HOME
+tap HOME
 press HOME
 tapkey b0
 release HOME
@@ -189,6 +192,7 @@ tapkey w2
 release HOME
 expect trk 5
 expect mlpending 1
+tap HOME
 tap HOME
 tap HOME
 expect bkmodule 0

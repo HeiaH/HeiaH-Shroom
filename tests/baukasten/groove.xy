@@ -55,6 +55,7 @@ shot 08-taken.png
 expect bghear 0
 # opened again it is known, and going out keeps it
 tap HOME
+tap HOME
 expect bkmodule 0
 press HOME
 tapkey w0
@@ -104,6 +105,7 @@ expect bgrhythm 2
 expect bgfill 1
 expect bglean2 24
 tap PLAY
+tap HOME
 tap HOME
 wait 1000
 expect keysheld 0

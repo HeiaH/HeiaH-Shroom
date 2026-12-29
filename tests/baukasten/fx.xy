@@ -79,6 +79,7 @@ expect bkmodule 9
 expect fxkind 0
 expect fxheard 0
 tap HOME
+tap HOME
 expect bkmodule 0
 # SEL keeps
 tap FX
@@ -130,6 +131,8 @@ expect bkmodule 9
 expect fxkind 0
 turn K1 2
 expect fxkind 2
+# HOME: no to it; HOME and the track
+tap HOME
 press HOME
 tapkey b4
 release HOME

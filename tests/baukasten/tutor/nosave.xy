@@ -198,6 +198,8 @@ wait 200
 expect tuhint 1
 expect tuid 6
 tap HOME
+wait 300
+tap HOME
 expect bkmodule 0
 wait 1700
 expect tustep 20

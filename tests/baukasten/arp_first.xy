@@ -71,6 +71,7 @@ expect bkmodule 8
 wait 300
 shot 05-after.png
 tap HOME
+tap HOME
 expect bkmodule 0
 tap ARP
 expect tutor 0

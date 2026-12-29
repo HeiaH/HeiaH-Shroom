@@ -20,6 +20,7 @@ shot 2-said.png
 # the third track is empty, the fifth plays its bar four times
 expect tapebars 4
 tap HOME
+tap HOME
 press HOME
 tapkey b4
 release HOME
@@ -44,6 +45,7 @@ release HOME
 turn K1 2
 tap SEL
 expect ask 0
+tap HOME
 tap HOME
 # REC on it: the picture, all four bars, nothing starts before the first key
 press HOME
@@ -80,7 +82,10 @@ expect tapebars 8
 shot 5-eight.png
 turn K3 -1
 expect tapebars 4
-# HOME closes the picture, REC goes on; so does SEQ, and it lends no keys: the first press leads to the page
+# HOME: its card over the tape; HOME again leads to the front, REC goes on. So does SEQ, and it lends no keys: the first press leads to the page
+tap HOME
+expect tapeon 1
+expect homecard 1
 tap HOME
 expect tapeon 0
 expect rec 1

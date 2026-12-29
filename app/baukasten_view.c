@@ -83,7 +83,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
     if(ui.keys>>k&1u)return 3;
     if(mode==BK_HOME){
         if(b>=0 && b<NTRK)return b==sel_trk()?3:(filled>>k&1u)?2:1;
-        if(b>=8)return b==9&&!quick_clip.kind?0:1;
+        if(b>=8)return bk.page!=BK_GRID||bk.module||(b==9&&!quick_clip.kind)?0:1;
         if(!w)return bk.module==1?3:(filled>>BLACK_K[0]&1u)?2:1;
         if(w==2)return bk.module==3?3:1;
         if(w==3)return bk.module==4?3:so_had()?2:1;
@@ -530,7 +530,7 @@ static void ls_beat(int x,int y,int p,uint16_t c)          /* Groove's sign on a
         else cv_rect(x-1+(i-1)*p,y-1+(r-1)*p,3,3,c);
     }
 }
-static void bk_map_view(void)                              /* HOME twice, or held: what each key opens */
+static void bk_map_view(void)                              /* HOME: what each key opens */
 {
     const int all=bk.page==BK_GRID&&!bk.module;            /* (in the grid the last upper keys do something as well) */
     if(all)for(int i=0;i<16;i++)ls_key(15*i,76,15,236,i<5?LS_KEY:LS_TAPE);
@@ -558,13 +558,15 @@ static void bk_map_view(void)                              /* HOME twice, or hel
         if(i<NTRK){sg_role(sg_role_of(i),x,122,15,c,LS_HOLE);continue;}
         sg_page(i-8,x,122,i==9&&!quick_clip.kind?LS_LIP:BK_LIGHT);
     }
-    int x=undo.valid?46:92;                                /* the buttons that do something with HOME: SEL, a step back or forth, */
+    int x=undo.valid?24:46;                                /* the buttons that do something here: SEL, a step back or forth, */
     if(undo.valid){
         const int redo=!!undo.redo;
-        sg_cap(x,41,redo?B_PLAY:B_REC,40,18,LS_LINE);sg_back(x+36,42,redo?-1:1,BK_INK);x+=92;
+        sg_cap(x,41,redo?B_PLAY:B_REC,40,18,LS_LINE);sg_back(x+34,42,redo?-1:1,BK_INK);x+=74;
     }
     sg_cap(x,41,B_SEL,40,18,LS_LINE);
     for(int i=0;i<3;i++)cv_rect(x+28+6*i,40,3,3,BK_INK);   /* (there is more) */
+    for(int i=0;i<4;i++)tu_oval(152+15*i,41,5,5,0,cap_ink[i]);   /* the knobs: back to where they began */
+    sg_back(216,42,1,BK_INK);
     for(int i=0;i<4;i++){                                  /* and what is done to a track's sound */
         const int at=24+56*i,g=at+28;
         sg_cap(at,63,bk_buttons[i],36,18,LS_LINE);
@@ -778,16 +780,6 @@ static void bk_head(void)                                  /* who plays, where o
     int b=bk.page==BK_GRID?B_SEQ:bk.page==BK_SOUND?B_EDIT:bk.page==BK_MIX?B_GLO:bk.page==BK_PROJECT?B_SAVE:B_HOME;
     if(bk.module||map)b=map||bk.module<6?B_HOME:dp_deep()?(dp.front==DF_SOUND?B_EDIT:dp.front==DF_MIX?B_GLO:dp.front>=DF_ENV&&dp.front<=DF_FX?bk_buttons[dp.front-DF_ENV]:B_HOME):bk_buttons[bk.module-6];
     const int mod=dp_deep()?dp.back:bk.module;             /* (behind a page: still its sign) */
-    if(bk_held()){                                         /* a finger on HOME, and a key with it: nothing else matters now */
-        cv_rect(0,0,240,30,TU_PINK);
-        round_box(8,3,72,25,3,LS_HOLE);text_c(37,7,&FONT_B,"HOME",BK_LIGHT);
-        cv_round(66,8,11,22,5,BK_LIGHT);cv_rect(69,11,5,4,LS_LINE);
-        cv_rect(92,13,14,4,LS_HOLE);cv_rect(97,8,4,14,LS_HOLE);
-        for(int i=0;i<8;i++)cv_round(118+14*i,4,13,23,2,LS_HOLE);
-        for(int i=0;i<8;i++)cv_rect(120+14*i,6,9,19,i==4?BK_LIGHT:LS_KEY);
-        for(int i=0;i<7;i++)if(i!=2&&i!=6)cv_rect(127+14*i,4,8,12,LS_HOLE);
-        return;
-    }
     cv_rect(0,0,240,29,LS_PANEL);cv_rect(0,29,240,1,LS_RAIL);
     if(bk.page){
         round_box(4,3,27,23,2,TU_PINK);sg_role(sg_role_of(t),17,14,15,LS_HOLE,TU_PINK);
@@ -916,7 +908,7 @@ static void bk_draw(void)
     sig=hash_u(sig,ui.dirty | (seq_bk_bass(&seq,1)<<1));
     if(!bk.module && (bk.page==BK_SOUND || bk.page==BK_MIX))
         for(int k=0;k<4;k++)sig=hash_u(sig,proj.trk[sel_trk()].par[bk_param(k)]);
-    sig=hash_u(sig,playing() | (seq.rec<<1) | (bk_map()<<2) | (bk_held()<<13) | (seq.hm.pos<<3) |
+    sig=hash_u(sig,playing() | (seq.rec<<1) | (bk_map()<<2) | (seq.hm.pos<<3) |
                     (bk_mode()<<8) | ((unsigned)((int32_t)(ui.msg_until-plat_ms())>0)<<12));
     sig=hash_u(sig,seq.mute);sig=hash_u(sig,proj.tempo_x10);sig=hash_u(sig,cur_scene());
     sig=hash_u(sig,bk.module | (bk.page<<8) | (bk.menu<<12));
@@ -991,7 +983,6 @@ static void bk_draw(void)
         if(y<148||bk_wide())bk_main(levels);
         if(!bk_wide()&&y+CV_ROWS>148&&y<180)bk_keys(levels);
         if(y+CV_ROWS>180)bk_tiles();
-        if(bk_held())sg_frame(3);
         cv_blit(0,y);
     }
 }

@@ -55,6 +55,7 @@ tap SEL
 expect mopending 0
 expect lfotype 1
 tap HOME
+tap HOME
 tap LFO
 expect moat1 5
 turn K1 -9

@@ -29,25 +29,27 @@ turn K1 1
 tap HOME
 expect bkmodule 2
 tap HOME
-expect bkpage 3
 tap HOME
+expect bkpage 1
 expect bkpage 1
 tap EDIT
 press HOME
 tapkey w1
 release HOME
 turn K3 1
+# HOME: no to the preview; then its card: no module on that key, it is dark
+tap HOME
 press HOME
 tapkey w5
 release HOME
-# no module on that key: it is dark, the open preview stays
+# the module stays
 expect bkmenu 0
-expect bkmodule 2
-tap HOME
+# (nothing is tried any more)
 expect bktrial 0
 expect bkmodule 2
 tap HOME
-expect bkpage 3
+tap HOME
+expect bkpage 1
 expect bkmodule 0
 expect trk 3
 wait 850

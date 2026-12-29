@@ -163,5 +163,6 @@ expect dpthrows 1
 shot 05-throws.png
 tap HOME
 tap HOME
+tap HOME
 expect deepin 0
 expect keysheld 0

@@ -52,8 +52,9 @@ expect bkpage 3
 turn SELECT 1
 turn SELECT 1
 tap HOME
+tap HOME
 expect dpfront 0
-expect bkpage 3
+expect bkpage 1
 # the mixer: solo ends with its page
 tap GLO
 turn SELECT 1
@@ -72,6 +73,7 @@ turn SELECT 1
 expect dpat 4
 turn SELECT 1
 expect dpat 4
+tap HOME
 tap HOME
 # the effects: all of them, both places
 tap FX
@@ -96,6 +98,7 @@ release HOME
 tap FX
 expect bkmodule 9
 tap HOME
+tap HOME
 expect deepin 0
 # something tried is decided on first
 tap ENV
@@ -110,6 +113,7 @@ expect mopending 0
 wait 1000
 turn SELECT 1
 expect dpfront 3
+tap HOME
 tap HOME
 tap HOME
 expect bkmodule 0

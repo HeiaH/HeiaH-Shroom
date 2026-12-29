@@ -57,6 +57,7 @@ expect bkmodule 5
 wait 100
 shot 05-after.png
 tap HOME
+tap HOME
 expect bkmodule 0
 wait 3000
 expect keysheld 0

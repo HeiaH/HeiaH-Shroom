@@ -44,6 +44,7 @@ expect bgrhythm -1
 expect bgfill 2
 expect bgpending 0
 tap HOME
+tap HOME
 expect trk 3
 press HOME
 tapkey w0
@@ -77,6 +78,7 @@ release HOME
 expect bgrhythm -1
 # no pattern free: it asks, HOME says no, SEL yes, HOME + REC gives it back
 tap PLAY
+tap HOME
 tap HOME
 hits 1 4 1 x..............x
 hits 1 3 1 x..............x

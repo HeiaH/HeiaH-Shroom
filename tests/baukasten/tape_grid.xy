@@ -204,8 +204,10 @@ tap REC
 turn K1 -2
 press HOME
 turn K1 1
-turn K2 1
 release HOME
+tap HOME
+turn K2 1
+expect homecard 0
 expect tapegrid 4
 expect tapepull 100
 tap REC

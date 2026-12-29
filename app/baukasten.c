@@ -6,7 +6,7 @@ enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS, BK
 #define BKM_DEEP 10                                 /* bk.module: the pages behind a page (baukasten_deep.c) */
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
-    uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
+    uint8_t page, last[NTRK], module, loan, pinned, menu, row, place;
     uint8_t hidden, save, guard, writing;
     uint8_t hand[NKEYS], focus, pending, turned;    /* turned: the knob whose number shows, 1..4 */
     uint32_t since, turn_at, turned_at;
@@ -47,17 +47,13 @@ static int bk_open(void)
 static void bk_close(void) {if(bk.module==BKM_DEEP)dp_close();else if(bk.module==9)fx_close();else if(bk.module==8)ar_close();else if(bk.module>5)mo_close();else if(bk.module==3)ml_close();}
 static int bk_open_on(void) {return bk.module==9 ? fx.trk : bk.module==8 ? ar.trk : bk.module==3 ? mel.trk : mo.trk;}   /* the track it is on */
 
-static int bk_map(void)
-{
-    return bk.pinned || ((ui.btn & HOME_BIT) && !bk.used && plat_ms()-bk.since>=HOME_OPEN_MS);
-}
-/* HOME stays down (a short tap is none): the picture says so for as long, whatever is on it */
-static int bk_held(void) {return ui.btn&HOME_BIT && plat_ms()-bk.since>=HOME_OPEN_MS;}
+/* HOME opens the card and it stays open, the finger comes off: the next key or button is taken from it. Nothing is held. */
+static int bk_map(void) {return bk.pinned;}
 /* The same mode gates the interrupt prediction, key dispatch and both
  * displays. Never infer release ownership from the current page. */
 static int bk_mode(void)
 {
-    if (bk.pinned || ui.btn & HOME_BIT) return BK_HOME;
+    if (bk.pinned) return BK_HOME;
     if (!ui.ask && !bk.menu && !lst.open && dp_keys_own()) return BK_DEEP;
     if (bk.module==4 && !ui.ask && !bk.menu) return BK_PARTS;
     if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
@@ -237,31 +233,45 @@ static void bk_enter(int n)
     }
     if(n!=2)tu_open();                             /* (the first time: its own short chapter) */
 }
-static void bk_back(void)
+/* HOME. Something open or asked: no to it, and that is all. Else the card, over the page one is on; HOME once more: all the
+ * way to the front (the overview, nothing open) */
+static int bk_dismiss(void)
 {
-    ui.msg_until=0;
     if(ui.ask){
-        if(dp_deep()){dp_ask_end(0);return;}
+        if(dp_deep()){dp_ask_end(0);return 1;}
         ask_end(0);
         if(bk.module==2 && bh.draft){bh_close();bh_open();}
+        return 1;
+    }
+    if(bk.menu){bk.menu=0;return 1;}
+    if(dp_list_back())return 1;
+    if(ui.rec_armed){ui.rec_armed=0;return 1;}
+    if(tu_chapter()){if(dp_deep())dp_leave();else bk_leave();return 1;}   /* (the way out, whatever is being tried) */
+    if(!bk.module||dp_deep())return 0;
+    if(bk.module==2 && bh.draft){bh_close();bh_open();if(bk_pending())bk_leave();return 1;}   /* (none yet: only a proposal) */
+    if(bk.module==1 && bg.draft && bg_pending()){
+        if(bg.was.rhythm!=BG_EMPTY)bg_close();else bk_leave();
+        return 1;
+    }
+    if(!bk_pending())return 0;
+    if(bk_tries(bk.module))bk_close();
+    else if(bk.module==4)so_close();
+    else if(bk.module==5)lv_close();
+    else bk_leave();
+    return 1;
+}
+static void bk_home(void)
+{
+    ui.msg_until=0;
+    if(bk.pinned){
+        bk.pinned=0;
+        if(bk.module)bk_leave();
+        ta.on=0;                                       /* (REC goes on) */
+        if(bk.page!=BK_OVERVIEW)bk_page(BK_OVERVIEW);
         return;
     }
-    if(bk.menu){bk.menu=0;return;}
-    if(dp_list_back())return;
-    if(ui.rec_armed){ui.rec_armed=0;return;}
-    if(ta_on()){ta.on=0;return;}                   /* (REC goes on, under it is the page) */
-    if(dp_deep()){dp_leave();return;}
-    if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
-    if(bk.module){
-        if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
-        if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}
-        if(bk_tries(bk.module) && bk_pending()){bk_close();return;}
-        if(bk.module==4 && so_pending()){so_close();return;}
-        if(bk.module==5 && lv_pending()){lv_close();return;}
-        bk_leave();return;
-    }
-    if(bk.page==BK_OVERVIEW)bk.pinned^=1;
-    else bk_page(BK_OVERVIEW);
+    if(bk_dismiss())return;
+    bk.pinned=1;bk.since=plat_ms();
 }
 static void tu_start(void);
 static void tu_reset(void);
@@ -430,25 +440,24 @@ static void bk_button(int b)
 {
     int again=bk.save;
     bk.save=0;
-    if(b==B_HOME){bk.since=plat_ms();bk.used=0;return;}
+    if(b==B_HOME){bk_home();return;}
     ui.msg_until=0;
     if(ui.ask){
-        if(ui.btn&HOME_BIT)bk.used=1;
-        if(b==B_SEL && !(ui.btn&HOME_BIT))bk_select();
+        if(b==B_SEL)bk_select();
         return;
     }
-    if((ui.btn&HOME_BIT)||bk.pinned){
-        bk.used=1;bk.pinned=0;
-        if(b==B_REC||b==B_PLAY)bk_history(b==B_PLAY);
-        else if(b==B_EDIT)bk_page(BK_SOUND);
-        else if(b==B_SEQ)bk_page(BK_GRID);
-        else if(b==B_GLO)bk_page(BK_MIX);
-        else if(b==B_ENV||b==B_LFO||b==B_ARP||b==B_FX){
+    if(bk.pinned){
+        bk.pinned=0;
+        const int step=b==B_REC||b==B_PLAY;                /* (one step back or forth, if there is one: else they are what they are) */
+        if(step&&undo.valid&&!!undo.redo==(b==B_PLAY)&&!recording()){bk_history(b==B_PLAY);return;}
+        if(b==B_SEQ){bk_page(BK_GRID);return;}
+        if(b==B_GLO){bk_page(BK_MIX);return;}
+        if(b==B_ENV||b==B_LFO||b==B_ARP||b==B_FX){
             const int n=b==B_ENV?6:b==B_LFO?7:b==B_ARP?8:9;
             if(bk.module!=n)bk_enter(n);
+            return;
         }
-        else if(b==B_SEL){bk_exit();bk.menu=BK_MODULES;bk.row=0;}
-        return;
+        if(b==B_SEL){bk_exit();bk.menu=BK_MODULES;bk.row=0;return;}
     }
     if(b==B_SEL){bk_select();return;}
     bk.menu=0;
@@ -486,7 +495,7 @@ static void bk_button(int b)
 }
 static void bk_shortcut(int b,int w)
 {
-    bk.used=1;bk.pinned=0;
+    bk.pinned=0;
     if(ui.ask)return;
     bk.menu=0;
     if(b>=0 && b<NTRK){
@@ -778,8 +787,8 @@ static void bk_encoder(int i,int e)
     bk.save=0;
     if(ui.ask)return;
     ui.msg_until=0;
-    if(i>=EN_K1 && (ui.btn&HOME_BIT || bk.pinned)){
-        bk.used=1;bk.pinned=0;
+    if(i>=EN_K1 && bk.pinned){
+        bk.pinned=0;
         if(!bk.menu)bk_turn(i-EN_K1,0,1);
         return;
     }
@@ -821,8 +830,6 @@ static int tu_teaching(void) {return tu.on;}
 static int tu_dancing(void) {return tu.on==TU_FINALE;}
 static int tu_two_now(void) {return tu.on && tu.step==TU_PAIR;}   /* (there K1 goes on, whichever way) */
 static int tu_key_route(int k) {return !tu.on || tu_key_ok(k);}
-/* a child's tap on HOME is longer than 180 ms */
-static int tu_home_tap(void) {return tu.on && ((tu.h.kind==TU_BTN && tu.h.id==B_HOME) || tu_chapter() || tu_either());}
 static void bk_input(void)
 {
     uint32_t buttons=plat_buttons(),keys=tk_keys;
@@ -832,12 +839,11 @@ static void bk_input(void)
     ui.btn=buttons;
     if(change&buttons&HOME_BIT)bk_button(B_HOME);
     /* First consume releases with their original owner, then new buttons
-     * and finally notes. HOME released with its partner is still a chord. */
+     * and finally notes. */
     for(int k=0;k<NKEYS;k++)if((kch&~keys)>>k&1u)bk_key(k,0);
     ui.keys=keys;
     for(int b=0;b<NB;b++)if(b!=B_HOME && ((change&buttons)>>b&1u))bk_button(b);
     for(int k=0;k<NKEYS;k++)if((kch&keys)>>k&1u){bk_key(k,1);tk_settle(k);}
-    if((change&~buttons&HOME_BIT) && !bk.used && (tu_home_tap() || plat_ms()-bk.since<HOME_OPEN_MS))bk_back();
     for(int i=0;i<NE;i++){
         int e=plat_enc(i);
         if(e && !tu_enc_ok(i))tu.nope=plat_ms()|1u;

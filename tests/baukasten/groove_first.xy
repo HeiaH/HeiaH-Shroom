@@ -119,6 +119,7 @@ wait 500
 shot 10-after.png
 # not a second time: now it is a page like the others
 tap HOME
+tap HOME
 expect bkmodule 0
 press HOME
 tap REC

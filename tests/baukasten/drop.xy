@@ -112,6 +112,7 @@ tap SEL
 tap HOME
 expect lvarm 0
 tap HOME
+tap HOME
 expect bkmodule 0
 # STOP ends it as well
 press HOME
@@ -126,6 +127,7 @@ expect rise 0
 expect mlive.mfilt -1
 # with a song: Live has the whole loop, the drop begins it
 tap HOME
+tap HOME
 press HOME
 tapkey w3
 release HOME
@@ -134,6 +136,7 @@ press HOME
 tapkey w3
 release HOME
 tap SEL
+tap HOME
 tap HOME
 tap PLAY
 wait 200

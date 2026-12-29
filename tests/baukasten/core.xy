@@ -50,6 +50,7 @@ tap REC
 release HOME
 expect nsteps 2 2
 tap HOME
+tap HOME
 expect bkpage 1
 tap GLO
 expect bkmode 0
@@ -60,6 +61,7 @@ expect mute 2
 shot 11-mixer.png
 tapkey b1
 expect mute 0
+tap HOME
 tap HOME
 tap HOME
 expect bkmode 5
@@ -76,6 +78,7 @@ tapkey w0
 wait 1500
 expect nsteps 1 2
 shot 12-kit.png
+tap HOME
 tap HOME
 press HOME
 tapkey w2

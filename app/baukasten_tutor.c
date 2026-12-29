@@ -40,7 +40,7 @@ enum { TU_OFF, TU_ON, TU_FINALE };
 #define TU_FINALE_MS 9000u
 #define TU_SHOW_MS 8000u                            /* before the grid: one bar to hear and see, then quiet, so often */
 #define TU_SHOWS 4u
-typedef struct { uint8_t kind, id, hold, n, of; int8_t way; } tu_hint_t;   /* hold: HOME stays down; n of `of` are done; way: a knob
+typedef struct { uint8_t kind, id, hold, n, of; int8_t way; } tu_hint_t;   /* hold: on HOME's card, HOME comes first; n of `of` are done; way: a knob
                                                      * with two ends, up (1) or down (-1) now, n where it stands */
 static struct {
     uint8_t on, step, count, slot, gone;            /* gone: the first take is in the bin */
@@ -50,7 +50,6 @@ static struct {
     uint32_t played;                                /* the last note recorded, or since when one listens (plat_ms | 1) */
     uint32_t block, kblock;                         /* pressed while locked: unseen until released */
     uint32_t party, nope;                           /* plat_ms | 1 */
-    uint32_t slip;                                  /* HOME let go before the other key came (plat_ms | 1) */
     uint32_t show;                                  /* since when the bar is shown (plat_ms | 1) */
     uint8_t shown;                                  /* its beats heard so far */
     tu_hint_t h;
@@ -208,7 +207,9 @@ static int tu_picking(int step)                      /* (this step's knob is a l
            step == TU_IDEA || step == TU_SONGS || step == TU_WAY || step == TU_KINDS;
 }
 static int tu_waits(void) { return tu.h.kind == TU_HEAR && tu.h.of; }
-static int tu_loan_btn(void) { return bk.module ? B_HOME : bk.page == BK_MIX ? B_GLO : bk.page == BK_GRID ? B_SEQ : B_HOME; }
+/* all the way to the front: HOME opens the card, HOME again */
+static tu_hint_t tu_out(void) { return tu_say(TU_BTN, B_HOME, 0, bk.pinned, 2); }
+static int tu_loan_btn(void) { return bk.page == BK_MIX ? B_GLO : bk.page == BK_GRID ? B_SEQ : B_HOME; }
 static int tu_empty_slot(void)                       /* certainly empty: not one it only cannot read */
 {
     for (int s = 0; s < NPROJ; s++)
@@ -221,9 +222,7 @@ static tu_hint_t tu_beat(int sound, unsigned steps)
 {
     if (sel_trk())
         return TU_HOME(BLACK_K[0]);
-    if (bk.module)
-        return TU_TAP(B_HOME);
-    if (bk.page != BK_GRID)
+    if (bk.module || bk.page != BK_GRID)
         return tu_say(TU_BTN, B_SEQ, 0, 0, 2);
     if (!bk.loan)
         return tu_say(TU_BTN, B_SEQ, 0, 1, 2);
@@ -239,11 +238,9 @@ static tu_hint_t tu_line_in(void)
 {
     if (sel_trk() != 1)
         return TU_HOME(BLACK_K[1]);
-    if (bk.module)
-        return TU_TAP(B_HOME);
     if (!playing())
         return TU_TAP(B_PLAY);
-    if (bk.page != BK_GRID)
+    if (bk.module || bk.page != BK_GRID)
         return tu_say(TU_BTN, B_SEQ, 0, 0, 2);
     if (!bk.loan)
         return tu_say(TU_BTN, B_SEQ, 0, 1, 2);
@@ -275,9 +272,9 @@ static tu_hint_t tu_take(int trk)
     if (sel_trk() != trk)
         return seq_writing() ? TU_TAP(B_REC) : TU_HOME(BLACK_K[trk]);
     if (seq_writing() && bk.loan)                    /* (the keys lent out: they play nothing to record) */
-        return TU_TAP(tu_loan_btn());
+        return bk.module ? tu_out() : TU_TAP(tu_loan_btn());
     if (!seq_writing())
-        return tu.count ? TU_DONE : bk.loan && bk.module ? TU_TAP(B_HOME) : TU_TAP(B_REC);
+        return tu.count ? TU_DONE : bk.loan && bk.module ? tu_out() : TU_TAP(B_REC);
     return tu.count && !ui.keys && tu_since(tu.played) > (int)TU_PAUSE_MS ? TU_TAP(B_REC) : tu_say(TU_WHITE, 0, 0, tu.count, 0);
 }
 /* a second melody beside the first, then both by turns: the grid's K1, a click, and a click more */
@@ -285,8 +282,6 @@ static tu_hint_t tu_two(void)
 {
     if (sel_trk() != 4 || seq_writing())
         return tu_take(4);
-    if (bk.module)
-        return TU_TAP(B_HOME);
     if (bk_pair(4)) {                                /* (once the first, once the second) */
         if (!playing())
             return TU_TAP(B_PLAY);
@@ -300,7 +295,7 @@ static tu_hint_t tu_two(void)
         if (!tu.count)
             return tu_take(4);
     }
-    if (bk.page != BK_GRID || bk.loan)
+    if (bk.module || bk.page != BK_GRID || bk.loan)
         return TU_TAP(B_SEQ);
     return tu_say(TU_ENC, EN_K1, 0, 0, 1);
 }
@@ -430,7 +425,7 @@ static tu_hint_t tu_next_ml(int step)                /* Melody's */
         return tu_pick(EN_K1, TU_PICKS, tu_ear());
     return step == TU_IDKEEP ? TU_TAP(B_SEL) : step > TU_IDKEEP ? TU_DONE : tu_sweep(EN_K1 + step - TU_IDEA);
 }
-/* behind a page there is more: SELECT to the right twice, HOME is the way back. Nothing is changed by it. */
+/* behind a page there is more: SELECT to the right twice, HOME twice is the way out. Nothing is changed by it. */
 enum { TU_DEEP_CLICKS = 2 };
 static tu_hint_t tu_deeper(void)
 {
@@ -440,7 +435,7 @@ static tu_hint_t tu_deeper(void)
     if (at >= TU_DEEP_CLICKS)
         tu.count = 1;
     if (tu.count)
-        return dp_deep() ? TU_TAP(B_HOME) : TU_DONE;
+        return dp_deep() ? tu_out() : TU_DONE;
     if (!dp_deep() && (bk.module || bk.page != BK_SOUND))
         return TU_TAP(B_EDIT);
     return tu_say(TU_ENC, EN_SELECT, 0, 16 * at / TU_DEEP_CLICKS, 16);
@@ -513,7 +508,7 @@ static tu_hint_t tu_next(void)
     case TU_KIT: return tu_pick(EN_PRESET, 3, tu_ear());
     case TU_TEMPO:
         if (bk.module || bk.page != BK_OVERVIEW)
-            return TU_TAP(B_HOME);
+            return tu_out();
         return tu_sweep(EN_K1);
     case TU_BASS: return tu_line_in();
     case TU_FOLLOW: return tu_follow();
@@ -558,7 +553,7 @@ static tu_hint_t tu_next(void)
             return TU_DONE;
         if (playing())
             return TU_TAP(B_PLAY);
-        if (bk.module)                               /* (chords being tried out: SAVE waits for them) */
+        if (bk_pending())                            /* (chords being tried out: SAVE waits for them) */
             return TU_TAP(B_HOME);
         if ( bk.page != BK_PROJECT)
             return TU_TAP(B_SAVE);
@@ -638,11 +633,11 @@ static int tu_btn_ok(int b)
 {
     if (tu.on == TU_FINALE)
         return 0;
-    if (ui.btn & HOME_BIT)                           /* HOME down: its keys, and once learnt one step back, forth */
+    if (b == B_HOME)
+        return tu.h.hold ? !bk.pinned : (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
+    if (bk.pinned)                                   /* HOME's card: its keys, and once learnt one step back, forth */
         return (tu.h.kind == TU_BTN && tu.h.hold && tu.h.id == b) ||
                (tu.step > TU_AGAIN && tu.step < TU_SAVE && undo.valid && b == (undo.redo ? B_PLAY : B_REC));
-    if (b == B_HOME)
-        return tu.h.hold || (tu.h.kind == TU_BTN && tu.h.id == b) || tu_free_btn(b);
     if (b == B_REC && seq_writing() && tu.count)     /* (done whenever one says so) */
         return 1;
     return (tu.h.kind == TU_BTN && tu.h.id == b && !tu.h.hold) || tu_free_btn(b);
@@ -651,11 +646,11 @@ static int tu_key_ok(int k)
 {
     if (tu.on == TU_FINALE)
         return 0;
-    if (tu.h.kind == TU_KEY && tu.h.id == k && tu.h.hold == !!(ui.btn & HOME_BIT))
+    if (tu.h.kind == TU_KEY && tu.h.id == k && tu.h.hold == bk.pinned)
         return 1;
     if (tu_lesson() == TU_JOIN && k == WHITE_K[SK_CLIMAX])   /* (held, let go, once more) */
         return 1;
-    if (tu.h.kind == TU_WHITE && !(ui.btn & HOME_BIT) && bk_mode() == BK_PLAY && bk_free(sel_trk(), k))
+    if (tu.h.kind == TU_WHITE && bk_mode() == BK_PLAY && bk_free(sel_trk(), k))
         return 1;
     return tu_free_key(k);
 }
@@ -663,7 +658,7 @@ static int tu_enc_ok(int i)
 {
     if (!tu.on)
         return 1;
-    if (tu.on == TU_FINALE || (ui.btn & HOME_BIT) || tu_waits())
+    if (tu.on == TU_FINALE || bk.pinned || tu_waits())
         return 0;
     return (tu.h.kind == TU_ENC && tu.h.id == i) || tu_free_enc(i);
 }
@@ -764,6 +759,7 @@ static void tu_open(void)                            /* a module is open, and wh
 static void tu_leave(void)
 {
     tu.on = TU_OFF;
+    bk.pinned = 0;
     ui.msg_until = 0;
     ui_redraw();
 }
@@ -802,24 +798,13 @@ static void tu_filter(uint32_t *buttons, uint32_t *keys)
             tu.block = b;
             tu.kblock = k;
         } else {
-            const uint32_t nb = b & ~tu.block & ~ui.btn, nk = k & ~tu.kblock & ~ui.keys, was = ui.btn;
-            /* HOME first, as bk_input takes it: what goes down in the same pass is already HOME's */
-            if (nb & HOME_BIT && !tu_btn_ok(B_HOME))
-                tu.block |= HOME_BIT, tu.nope = now;
-            ui.btn = (was & ~HOME_BIT) | (b & ~tu.block & HOME_BIT);
+            const uint32_t nb = b & ~tu.block & ~ui.btn, nk = k & ~tu.kblock & ~ui.keys;
             for (int i = 0; i < NB; i++)
-                if (i != B_HOME && nb >> i & 1u && !tu_btn_ok(i))
+                if (nb >> i & 1u && !tu_btn_ok(i))
                     tu.block |= 1u << i, tu.nope = now;
             for (int i = 0; i < NKEYS; i++)
                 if (nk >> i & 1u && !tu_key_ok(i))
                     tu.kblock |= 1u << i, tu.nope = now;
-            ui.btn = was;
-            if (tu_chapter() && b & HOME_BIT && ((nb & ~HOME_BIT) | nk))
-                bk.used = 1;                         /* (HOME with something else: not the way out) */
-            if (was & HOME_BIT && !(b & HOME_BIT) && tu.h.hold && !bk.used)
-                tu.slip = tu.nope = now;             /* let go too early: it has to stay down */
-            if (b & HOME_BIT)
-                tu.slip = 0;
             if (tu.on == TU_FINALE && (nb || nk) && tu_since(tu.party) > 1200)
                 tu_leave();
         }
@@ -984,7 +969,9 @@ static void tu_tick(void)
         tu_tick_chapter();
         return;
     }
-    bk.pinned = 0;                                   /* (HOME's card shows more than is unlocked) */
+    /* the card shows more than is unlocked: open only where it is the way on, else it goes by itself */
+    if (!tu.h.hold && !(tu.h.kind == TU_BTN && tu.h.id == B_HOME) && plat_ms() - bk.since > 1500u)
+        bk.pinned = 0;
     if (ui.ask)
         ask_end(0);
     if (tu.step == TU_FOLLOW && bh_along() == (tu.count & 1) && tu.count < 2)

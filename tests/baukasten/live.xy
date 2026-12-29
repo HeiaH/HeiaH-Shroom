@@ -17,25 +17,27 @@ expect bkroot 36
 wait 2000
 expect bkroot 43
 tap HOME
+tap HOME
 wait 200
 expect bktrial 0
 expect bkvoices 1
 expect bkroot 43
 expect bkdegree 1
 expect bkband 2
-expect bkpage 3
+expect bkpage 1
 tap PLAY
 wait 800
 expect keysheld 0
 press HOME
 tapkey w1
 release HOME
-turn K1 12
-turn K2 1
-turn K3 1
+# the keys first, then the knobs: HOME would let a preview go
 press HOME
 tapkey w1
 release HOME
+turn K1 12
+turn K2 1
+turn K3 1
 key w7 down
 tapkey w15
 key w7 up

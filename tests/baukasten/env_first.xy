@@ -74,6 +74,7 @@ expect bkmodule 6
 wait 200
 shot 07-after.png
 tap HOME
+tap HOME
 expect bkmodule 0
 tap ENV
 expect tutor 0

@@ -1,0 +1,106 @@
+# HOME is only ever tapped: its card stays open over the page, the next thing is taken from it, HOME again leads to the front.
+wait 350
+tap SEL
+# on every page: the card opens and nothing else changes; HOME again: the front
+tap SEQ
+expect bkpage 2
+tap HOME
+expect homecard 1
+expect bkpage 2
+# no time runs out
+wait 9000
+expect homecard 1
+tap HOME
+expect homecard 0
+expect bkpage 1
+# a long press is a short one: letting go does nothing
+tap SEQ
+press HOME
+wait 2500
+expect homecard 1
+release HOME
+expect homecard 1
+tapkey b2
+expect homecard 0
+expect trk 3
+expect bkpage 2
+# button, module, mixer from the card
+tap EDIT
+tap HOME
+tap GLO
+expect bkpage 4
+expect homecard 0
+tap HOME
+tapkey w1
+expect bkmodule 2
+# a preview: the first HOME lets it go and nothing more, the second opens the card, the third leads to the front
+expect bktrial 1
+tap HOME
+expect homecard 0
+expect bkmodule 0
+expect bkpage 4
+tap HOME
+tapkey w1
+tap SEL
+tap HOME
+wait 1500
+turn K1 1
+expect bktrial 1
+tap HOME
+expect bktrial 0
+expect homecard 0
+expect bkmodule 2
+tap HOME
+expect homecard 1
+expect bkmodule 2
+tap HOME
+expect bkmodule 0
+expect bkpage 1
+# a knob from the card goes to its start, one knob for one HOME; the page stays
+tap EDIT
+turn K1 -3
+tap HOME
+turn K1 1
+expect homecard 0
+expect bkpage 3
+expect bkcut 110
+turn K1 -3
+expect bkcut 107
+# one step back and forth: HOME, REC and HOME, PLAY
+tap HOME
+tap REC
+expect rec 0
+expect bkcut 110
+tap HOME
+tap PLAY
+expect playing 0
+expect bkcut 107
+# nothing to do again: PLAY is PLAY
+tap HOME
+tap PLAY
+expect playing 1
+tap PLAY
+expect playing 0
+# in the steps: copy, paste
+tap HOME
+tapkey b0
+hits 1 1 1 x...x...x...x...
+tap SEQ
+tap HOME
+tapkey b8
+expect homecard 0
+wait 1500
+tap HOME
+tapkey b9
+expect homecard 0
+expect ask 1
+tap HOME
+expect ask 0
+expect bkpage 2
+wait 1500
+tap HOME
+tap HOME
+expect bkpage 1
+wait 850
+expect keysheld 0
+expect tkmiss 0

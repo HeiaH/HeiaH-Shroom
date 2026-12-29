@@ -75,6 +75,7 @@ wait 2000
 expect tutor 0
 expect bkmodule 4
 tap HOME
+tap HOME
 expect bkmodule 0
 tap PLAY
 wait 3000

@@ -33,6 +33,7 @@ shot 03-list.png
 tap HOME
 expect dplist 0
 tap HOME
+tap HOME
 expect bkmodule 0
 turn SELECT 1
 expect tutor 0
