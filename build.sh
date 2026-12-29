@@ -92,7 +92,7 @@ case "${LOOM_CARD:-0}$SHROOM_BAUKASTEN $* " in
 esac
 case " $* " in
     *" --web "*)                            # the emulator: fm1-base's page with LOOM-8's bits (tools/emu_page.py)
-        "$PY" base/tools/build.py app "$@"
+        run_builder "$@"
         exec "$PY" tools/emu_page.py;;
 esac
 run_builder "$@"
