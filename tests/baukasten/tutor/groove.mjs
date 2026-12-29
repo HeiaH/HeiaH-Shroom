@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 const [file, first = '1', count = '20', which = 'groove'] = process.argv.slice(2)
 const mod = await WebAssembly.compile(fs.readFileSync(file))
-const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 27, fx: 33, arp: 39, env: 45, lfo: 51, melody: 57, song: 63, live: 69 })[which]   // (six steps, the last one is over at once)
+const HOME = 1 << 6, SKIP = 1 << 12 | 1 << 13 | 1 << 5 | 1 << 4, STEP = ({ groove: 28, fx: 34, arp: 40, env: 46, lfo: 52, melody: 58, song: 64, live: 70 })[which]   // (six steps, the last one is over at once)
 const KEY = { groove: 1, melody: 1 << 4, song: 1 << 6, live: 1 << 7 }   // (HOME's: W1, W3, W4, W5)
 const OPEN = { fx: 0, env: 2, lfo: 3, arp: 8 }
 const fail = (t) => { console.log('FAIL', t); process.exit(1) }

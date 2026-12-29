@@ -13,7 +13,7 @@ static int dp_sign(const char *n)                          /* a knob's sign, by 
         {"rel",SG_TAIL},{"dec",SG_TAIL},{"tail",SG_TAIL},{"attack",SG_TAIL},{"sus",SG_TAIL},{"hold",SG_GATE},{"gate",SG_GATE},{"length",SG_LENGTH},{"len",SG_LENGTH},{"step len",SG_LENGTH},{"pat len",SG_LENGTH},{"bars",SG_LENGTH},{"count",SG_LENGTH},{"time",SG_DIVIDE},{"rate",SG_DIVIDE},{"speed",SG_DIVIDE},{"scale",SG_SCALE},{"div",SG_DIVIDE},
         {"level",SG_LEVEL},{"vol",SG_LEVEL},{"audio",SG_LEVEL},{"gain",SG_LEVEL},{"mix",SG_LEVEL},{"amount",SG_FORCE},{"depth",SG_FORCE},{"drive",SG_FORCE},{"vel",SG_FORCE},{"force",SG_FORCE},{"punch",SG_FORCE},
         {"pan",SG_PAN},{"width",SG_PAN},{"spread",SG_PAN},{"pitch",SG_PITCH},{"tune",SG_PITCH},{"detune",SG_PITCH},{"oct",SG_PITCH},{"semi",SG_PITCH},{"glide",SG_PITCH},{"bend",SG_PITCH},{"trans",SG_PITCH},{"coarse",SG_PITCH},{"fine",SG_PITCH},{"rotate",SG_PATTERN},{"nudge",SG_SWING},{"swing",SG_SWING},{"groove",SG_SWING},{"quant",SG_SWING},{"tempo",SG_TEMPO},
-        {"chance",SG_CHANCE},{"cond",SG_CHANCE},{"rand",SG_CHANCE},{"scene",SG_PATTERN},{"pat",SG_PATTERN},{"mod pat",SG_PATTERN},{"slot",SG_PATTERN},{"key",SG_KEY},{"root",SG_KEY},{"space",SG_SPACE},{"rev",SG_SPACE},{"size",SG_SPACE},{"fx1",SG_ECHO},{"fx2",SG_SPACE},{"fx ii",SG_SPACE},{"fx i",SG_ECHO},{"send",SG_ECHO},{"feedback",SG_ECHO},{"delay",SG_ECHO},{"echo",SG_ECHO},{"bass",SG_BASS},{"move",SG_SONG},{"style",SG_GROOVE},{"rhythm",SG_GROOVE}};
+        {"chance",SG_CHANCE},{"cond",SG_CHANCE},{"rand",SG_CHANCE},{"scene",SG_PATTERN},{"pat",SG_PATTERN},{"mod pat",SG_PATTERN},{"slot",SG_PATTERN},{"keys",SG_LEVEL},{"load",SG_TEMPO},{"key",SG_KEY},{"root",SG_KEY},{"space",SG_SPACE},{"rev",SG_SPACE},{"size",SG_SPACE},{"fx1",SG_ECHO},{"fx2",SG_SPACE},{"fx ii",SG_SPACE},{"fx i",SG_ECHO},{"send",SG_ECHO},{"feedback",SG_ECHO},{"delay",SG_ECHO},{"echo",SG_ECHO},{"bass",SG_BASS},{"move",SG_SONG},{"style",SG_GROOVE},{"rhythm",SG_GROOVE}};
     for(unsigned i=0;i<sizeof by/sizeof *by;i++)if(dp_starts(n,by[i].a))return by[i].sign==SG_ARP&&dp.front!=DF_ARP?SG_WAVE:by[i].sign;
     return SG_WAVE;
 }
@@ -156,7 +156,7 @@ static void dp_song_view(void)                             /* the order of the p
 }
 static const char *dp_title(char *t)
 {
-    static const char *const own[]={"Solo","Chain","Record","MYCEL"};
+    static const char *const own[]={"Solo","Chain","Record","MYCEL","FM-1"};
     const dp_page_t p=dp_now();
     int lock;
     if(learn.track)return "Learn a chord";

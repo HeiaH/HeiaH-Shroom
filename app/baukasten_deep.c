@@ -6,7 +6,7 @@
  * dp_out), so what the rest of MYCEL knows about where it is never changes. */
 enum { DF_SOUND, DF_MIX, DF_ENV, DF_LFO, DF_ARP, DF_FX, DF_GROOVE, DF_HARMONY, DF_SONG, DF_LIVE, DF_WORK, DF_NONE };
 enum { DK_NOTES, DK_PAGE, DK_SOLO, DK_CHAIN };             /* what the keys do there: play, the page's own, ... */
-enum { DP_SOLO = NPAGES, DP_CHAIN, DP_REC, DP_LOOK };      /* pages the classic doesn't have */
+enum { DP_SOLO = NPAGES, DP_CHAIN, DP_REC, DP_LOOK, DP_STATE };      /* pages the classic doesn't have */
 enum { DP_OWN = 0xFF };                                    /* (its track: the one chosen) */
 typedef struct { uint8_t page, trk, keys, only; } dp_page_t;   /* only: which knobs, a bit each */
 enum { DH_STEP, DH_NUDGE, DH_TRICKS, DH_CHORD, DH_LOCKS }; /* a held step's pages */
@@ -18,6 +18,7 @@ static struct {
     uint8_t step;                                          /* the list open is the held step's */
     uint8_t turns;                                         /* (its knob's own picture) */
     uint8_t bright;                                        /* a throw's name: its key + 1 */
+    uint32_t load,looked;                                  /* the FM-1's load, and when it was looked at */
 } dp;
 #ifndef MYCEL_TONE
 #define MYCEL_TONE 2
@@ -110,7 +111,8 @@ static int dp_pages(int front,dp_page_t *o)
     case DF_WORK:
         n=dp_add(o,n,DP_REC,DP_OWN,DK_NOTES,15);
         n=dp_add(o,n,P_SETUP,DP_OWN,DK_NOTES,7);
-        n=dp_add(o,n,DP_LOOK,DP_OWN,DK_NOTES,3);
+        n=dp_add(o,n,DP_LOOK,DP_OWN,DK_NOTES,7);
+        n=dp_add(o,n,DP_STATE,DP_OWN,DK_NOTES,15);
         break;
     }
 #undef DP
@@ -246,6 +248,13 @@ static void dp_knobs(knob_t *k)
             static const char *const tone[]={"grey","blue","green"};
             kv(k,"TONE",tone[ls_look-1],ls_look-1,2);
             kv(k+1,"AUTOSAVE",dp_autosave()?"on":"off",dp_autosave(),1);
+            kv(k+2,"KEYS",proj.rsv[9]>>6==1?"bright":"soft",proj.rsv[9]>>6==1,1);
+        }else if(p.page==DP_STATE){                        /* nothing to set: how the FM-1 is doing, and which MYCEL this is */
+            static char a[3][12];
+            kv(k,"VOICES",(num_s((uint32_t)eng_voices,a[0]),a[0]),eng_voices,eng_voices_max);
+            kv(k+1,"LOAD",(s_chr(num_s(dp.load,a[1]),'%'),a[1]),dp.load,100);
+            kv(k+2,"LOST",(num_s(plat_xruns(),a[2]),a[2]),clampi((int)plat_xruns(),0,99),99);
+            kv(k+3,"VERSION",APP_VERSION,0,0);
         }
         return;
     }
@@ -280,6 +289,8 @@ static void dp_turn(int k,int e,int reset)
         }
         if(p.page==DP_LOOK){
             const int tone=reset&&!k?MYCEL_TONE:!k?clampi(ls_look+d,1,3):ls_look,save=k?!reset&&d>0:dp_autosave();
+            if(k==2){proj.rsv[9]=(uint8_t)((proj.rsv[9]&63u)|(!reset&&d>0?64u:0u));mark_dirty();return;}
+            if(k==3)return;
             if(save)proj.rsv[2]&=(uint8_t)~AUTOSAVE_OFF;
             dp_dev_set(tone|save<<2);
         }
@@ -611,6 +622,7 @@ static void dp_tick(void)
         if(!n)dp_leave();
         else if(dp.at>=n)dp.at=(uint8_t)(n-1);
     }
+    if(dp_deep()&&dp_now().page==DP_STATE&&plat_ms()-dp.looked>500u){dp.looked=plat_ms();dp.load=plat_cpu_pct();}
     dp_in();
 #if LOOM_CARD
     card_pick_tick();

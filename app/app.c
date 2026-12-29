@@ -72,7 +72,7 @@ void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, i
     } else if (buttons & play) {
         buttons = (buttons & ~play) | LED_PLAY_GREEN;
     }
-    plat_lights(buttons, keys, dim, dim_keys & ~keys, glow || dim_keys || dim ? 1 : 0);
+    plat_lights(buttons, keys, dim, dim_keys & ~keys, glow || dim_keys || dim ? SHROOM_BAUKASTEN && proj.rsv[9] >> 6 == 1 ? 2 : 1 : 0);
 }
 
 /* what the resource region holds (res.c), found again: before app_init, and by app_ui_init (the installer may have

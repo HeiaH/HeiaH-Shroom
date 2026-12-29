@@ -22,6 +22,13 @@ expect dplook 2
 turn K1 1
 expect dplook 3
 shot 01-green.png
+turn K3 1
+turn SELECT 1
+wait 700
+expect dpat 3
+shot 03-state.png
+turn K1 5
+turn SELECT -1
 turn K2 1
 expect dpval2 1
 tap HOME

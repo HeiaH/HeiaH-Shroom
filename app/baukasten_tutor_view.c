@@ -938,7 +938,7 @@ static void tu_draw(void)
         dbtn = (dbtn & ~(1u << B_PLAY)) | (on ? 0u : LED_PLAY_GREEN);
     }
     mkey &= ~key;
-    plat_lights(btn, key, dbtn & ~btn, dkey & ~key & ~mkey, 1);
+    plat_lights(btn, key, dbtn & ~btn, dkey & ~key & ~mkey, proj.rsv[9] >> 6 == 1 ? 2 : 1);
     plat_lights_mid(0, mkey);
     bk_stage();
     /* one quarter of the screen a frame: it moves all the time, and the sound comes first */

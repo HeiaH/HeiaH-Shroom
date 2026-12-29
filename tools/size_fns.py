@@ -51,7 +51,7 @@ UI_FILES = ["app/ui.c", "app/pages.c", "app/throws_view.c", "app/shroom_bass.c",
             "app/shroom_nav.c", "app/shroom_rhythm.c", "app/shroom_song.c", "app/shroom_start.c"]
 # MYCEL's pages (./build.sh --mycel; not in the classic build): size and outlining as the UI's, their text not packed
 # into .data (that would cost RAM). 1.9 KB of flash (2026-12-29)
-KIT_FILES = ["app/baukasten.c", "app/baukasten_arp.c", "app/baukasten_arp_view.c", "app/baukasten_env.c",
+KIT_FILES = ["app/baukasten.c", "app/baukasten_arp.c", "app/baukasten_arp_view.c", "app/baukasten_deep.c", "app/baukasten_deep_view.c", "app/baukasten_env.c",
              "app/baukasten_env_view.c", "app/baukasten_fx.c", "app/baukasten_fx_view.c",
              "app/baukasten_groove.c", "app/baukasten_groove_view.c", "app/baukasten_harmony.c",
              "app/baukasten_live.c", "app/baukasten_live_view.c", "app/baukasten_melody.c",

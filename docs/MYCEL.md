@@ -741,6 +741,57 @@ Herkunft und was weggelassen wurde: [LOOM-045-MYCEL.md](LOOM-045-MYCEL.md).
   verspäteter Takt nach einem MIDI-Sprung mitten im Takt.
 - Zeigt der FM-1 einen Fehler, dieselbe Stelle mit 0.11.1 prüfen: Tritt er dort auch auf, kommt er nicht aus 0.11.2.
 
+## 0.12.0: hinter jeder Seite geht es weiter
+
+Testversion, aufgesetzt auf 0.11.2. HeiaH am 29.12.2026: „ne mach jetzt schon. inklusive tutorial update“. Alles, was MYCEL
+aus SHROOM/LOOM noch fehlte, hat jetzt seinen Platz ([Funktionsplan](https://claude.ai/artifact/NHSSoDK61ntfPHRV5RnJyQ)).
+**„SELECT drehen geht tiefer“ ist eine Annahme aus dem Plan, von HeiaH noch nicht bestätigt.**
+
+Bedienung:
+
+- SELECT nach rechts blättert tiefer, nach links zurück, HOME führt sofort nach vorn. Striche unter der Kopfzeile zeigen, dass
+  es weitergeht und wo man ist. Die vorderen Seiten sind geblieben, wie sie waren.
+- SEL öffnet, wenn kein Vorschlag offen ist, die Liste der Seite (kopieren, speichern, Klangerzeuger, Samples …).
+- Ein Schritt im Raster gehalten: SELECT blättert durch Verschieben, Tricks, Bedingung, Akkord und Reglerwerte nur für diesen
+  Schritt; SEL öffnet seine Liste.
+- In der Übersicht wählt SELECT weiter die Spur, im Raster die Takte.
+
+| Von hier | geht es tiefer zu |
+|---|---|
+| Sound | alle Seiten des Klangerzeugers, Filter, Trommel-Filter und -Hüllkurve; Liste: eigene Klänge und Sets, Zufall, Samples |
+| Mixer | Solo und nur Hall, Klangregler, Effekt der Mischung, DJ-Filter, Kompressor und Pump |
+| ENV, LFO | Filter- und freie Hüllkurven; Drift, Pump, gemeinsamer LFO |
+| ARP | Akkordquelle, Akkord lernen, Hold, Rhythmus, Stil, Zufallsspieler |
+| FX | Effekt 2, Feineinstellungen, FX I und FX II |
+| Groove | Muster als Ganzes; Liste: Einzelrhythmen, Groove-Arten, drehen |
+| Harmony | Kette aus acht Folgen, Lage, Akkordspur, wer folgt, Akkorde je Schritt |
+| Song | Patterns und Stummschaltung je Teil, freie Reihenfolge der Teile |
+| Live | 24 Throws auf den Tasten, Weave, beides aufgenommen, Automation (MOD) |
+| Übersicht, SEL, Schraubenschlüssel | Werkstatt: Aufnahme, Einstellungen (MIDI, Bluetooth, USB), Farbton, Autosave, Tastenhelligkeit, Zustand und Version; Liste: neues Projekt |
+
+Anders als in 0.11.2:
+
+- Das Feld in Harmony und Groove (mitlaufender Bass, Ausblenden) öffnet SEL, nicht mehr SELECT.
+- Regler, die während der Aufnahme gedreht werden, nehmen die Bewegung auf (ein Wert je Schritt).
+- Nach der letzten Auswahl im SEL-Menü kommt ein sechstes Feld, der Schraubenschlüssel.
+
+Tutorial: ein Schritt mehr nach den vier Klangreglern (jetzt 27): SELECT zweimal nach rechts, dann HOME zurück. Beim ersten
+Öffnen einer tieferen Seite kommt ein kurzes eigenes Kapitel: SELECT noch einmal, dann SEL, und die Liste bleibt offen.
+
+Noch nicht drin: große Schrift, Ansage für Screenreader, Farbthemen über die drei Töne hinaus, mehrfaches Rückgängig und was in
+LOOM v0.45 neu ist (euklidischer Arp, Stereo-Einzelspuren). LOOMs Diagnoseseite ist auf vier Werte gekürzt; Absturzberichte liest
+weiter der Browser.
+
+- Dateien: `app/baukasten_deep.c` (Logik), `app/baukasten_deep_view.c` (Bild). Die klassischen Seiten werden geliehen:
+  `dp_in()`/`dp_out()` stellen `ui.page` und die Spur nur für die Dauer eines Aufrufs um.
+- MYCELs eigene Einstellungen: `rsv[0]` (0x40: Einzählen, Art der Aufnahme), `rsv[1]` (ab 0x30: Ton, Autosave).
+- Tests: `deep.xy`, `deep_first.xy`, `deep_play.xy`, `deep_work.xy`, `tutor/walk.xy`, `tutor/nosave.xy`.
+- `build.sh --mycel --web` legt den Base-Patch jetzt auch an (seit 0.11.2 ging der Browser-Bau nicht).
+- Frei danach: SPEICHER
+
+Geprüft: Simulator Standard und m-card, Zufallsdrücken mit Speicherprüfung (ASAN), WASM mit Kind-Test, Stapeltiefe,
+Firmware-Bau. **Auf dem FM-1 noch nicht gelaufen**, auch 0.11.1 und 0.11.2 nicht.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
