@@ -385,6 +385,10 @@ typedef struct {
 } settings_t;
 enum { LIVE_TENSION = 114, LIVE_RESOLVE, LIVE_DESTS, LIVE_SOURCES = 52 };
 enum { MIX_ON, MIX_MUTE, MIX_WET };
+#define BK_KEYS 24u                     /* proj.rsv[3], MYCEL, what the keys play: 0 every note, */
+#define BK_KEYS_SCALE 8u                /* the song's key, */
+#define BK_KEYS_FIVE 16u                /* its five notes that go with everything (every new project) */
+#define BK_PAIR 128u                    /* trk_t rsv[2], MYCEL: the track's pattern and its neighbour take turns */
 #define RSV_SCENES 8                    /* proj.rsv[RSV_SCENES]: the scenes used when saved (0: saved before 0.15) */
 
 typedef struct {
@@ -444,6 +448,7 @@ int project_load(int slot);             /* 0 = loaded; else defaults are in plac
 int project_save(int slot);             /* 0 = saved and verified; -1 = full / failed */
 void project_apply(void);               /* every value to the engine (boot, load) */
 int project_exists(int slot);
+int project_slot_empty(int slot);        /* certainly nothing there: no other format, no read error (project.c) */
 int project_slot_info(int slot, uint16_t *tempo_x10, uint8_t *scenes);   /* a slot's tempo and scenes (as saved):
                                                                            * 1, or 0 for an empty slot */
 int project_last_slot(void);            /* the slot saved or loaded last (0 when none holds a project) */

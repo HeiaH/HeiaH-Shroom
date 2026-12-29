@@ -1,0 +1,20 @@
+# The bar before the first SEQ: heard once, rests, comes back, four times at most; it writes nothing. MYCEL_TUTOR=1.
+wait 700
+tapkey b0
+tapkey b1
+tapkey b2
+wait 1650
+expect drumhits 4
+wait 1900
+expect drumhits 7
+wait 4000
+expect drumhits 7
+wait 4000
+expect drumhits 11
+wait 40000
+expect drumhits 19
+tap SEQ
+tap SEQ
+expect nsteps 1 0
+expect playing 0
+expect openslot 0

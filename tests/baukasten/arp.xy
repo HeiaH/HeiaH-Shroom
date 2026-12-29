@@ -1,0 +1,170 @@
+# ARP: trying changes nothing in the project, SEL keeps, HOME lets go, HOME + REC brings back. One key is a chord.
+wait 350
+tap SEL
+press HOME
+wait 300
+shot 01-home.png
+tapkey b4
+release HOME
+expect trk 5
+tap ARP
+expect tutor 1
+tap HOME
+tap ARP
+expect tutor 0
+expect arkind 0
+turn K2 1
+wait 100
+shot 02-hint.png
+wait 2100
+turn K1 1
+expect arkind 1
+expect arpending 1
+expect arheard 1
+expect arkept 0
+expect argrip 3
+wait 100
+shot 03-up.png
+wait 2200
+expect fxphrase 0
+expect arnotes 14
+turn K3 3
+expect arrange 4
+turn K2 2
+expect arspeed 5
+turn K4 60
+wait 100
+shot 04-high.png
+turn K1 1
+expect arkind 2
+expect arrange 4
+wait 100
+shot 05-down.png
+turn K1 1
+wait 100
+shot 06-hill.png
+turn K1 1
+expect arkind 4
+wait 100
+shot 07-dice.png
+turn K1 1
+expect arkind 5
+expect arheard 2
+wait 100
+shot 08-strum.png
+turn K2 -20
+turn K3 2
+turn K4 3
+wait 100
+shot 09-strum.png
+turn K1 1
+expect arkind 5
+# HOME: all of it gone
+tap HOME
+expect bkmodule 8
+expect arkind 0
+expect arheard 0
+expect argrip 0
+expect arpending 0
+# kept, taken back, there again
+turn K1 1
+tap SEL
+expect arkept 1
+expect arpending 0
+tap HOME
+expect bkmodule 0
+expect arheard 1
+press HOME
+tap REC
+release HOME
+expect arkept 0
+expect arheard 0
+expect argrip 0
+press HOME
+tap PLAY
+release HOME
+expect arkept 1
+expect argrip 3
+# another sound keeps it
+turn PRESET 1
+expect arkept 1
+expect argrip 3
+# one key held: many notes, and none stays
+wait 2500
+key w4 down
+wait 1000
+key w4 up
+wait 300
+expect keysheld 0
+# a key right after the notes it plays by itself: the same note, and it is heard
+tap ARP
+turn K1 1
+wait 200
+key w4 down
+wait 100
+expect fxphrase 0
+wait 900
+expect arnotes 118
+key w4 up
+wait 300
+expect keysheld 0
+tap HOME
+tap HOME
+# the drums have none: there it closes
+tap ARP
+press HOME
+tapkey b0
+release HOME
+expect bkmodule 0
+expect trk 1
+# the scene's chords run through it: the chord track, and the bass that follows them
+press HOME
+tapkey w1
+release HOME
+expect bkmodule 2
+turn K2 1
+tap SEL
+tap HOME
+press HOME
+tapkey b2
+release HOME
+expect trk 3
+tap PLAY
+wait 1000
+expect bkvoices 1
+tap ARP
+turn K1 1
+wait 1000
+expect arheard 1
+expect fxphrase 0
+expect bkvoices 1
+shot 10-chords.png
+turn K1 4
+wait 1000
+expect arkind 5
+tap HOME
+expect arheard 0
+wait 500
+expect bkvoices 1
+turn K1 1
+tap SEL
+wait 2500
+tap PLAY
+wait 1200
+expect keysheld 0
+expect tkmiss 0
+# short steps are keys too: each runs for four notes at least (here 1/16), the next one cuts in
+press HOME
+tapkey b5
+release HOME
+expect trk 6
+notes 6 1 1 1 100 60
+notes 6 1 9 1 100 64
+tap ARP
+turn K1 1
+tap SEL
+tap PLAY
+wait 2100
+tap PLAY
+wait 1200
+expect keysheld 0

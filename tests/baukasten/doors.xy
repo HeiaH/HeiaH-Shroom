@@ -8,6 +8,7 @@ tap SEL
 wait 1500
 expect bkdegree 1
 tap SEL
+turn SELECT 1
 tap SEL
 expect bkmodule 0
 expect bkpage 3
@@ -34,12 +35,14 @@ tapkey w1
 release HOME
 turn K3 1
 press HOME
-tapkey w0
+tapkey w2
 release HOME
+# not built yet: its key is dark, the open preview stays
+expect bkmenu 0
+expect bkmodule 2
+tap HOME
 expect bktrial 0
-expect bkmenu 3
-tap SEL
-expect bkmodule 1
+expect bkmodule 2
 tap HOME
 expect bkpage 3
 expect bkmodule 0

@@ -176,6 +176,14 @@ void app_panic(void)
 #define CARD_CACHE_NB 2                             /* pool blocks lent to the card's sector cache while it starts (4 KB:
                                                      * 7 sectors and their tags; its start's reads 3,008 -> ~700 with
                                                      * 8, 2026-12-11) */
+static int tutor_on(void)                           /* MYCEL's tutorial plays: its project stays (baukasten_tutor.c) */
+{
+#if SHROOM_BAUKASTEN
+    return tu.on && !tu_chapter();                  /* (a module's own chapter plays in the open one) */
+#else
+    return 0;
+#endif
+}
 static void card_up(void)                           /* the card (or the USB drive) started: its files read, as at boot */
 {
     uint32_t f = plat_lock();
@@ -191,7 +199,7 @@ static void card_up(void)                           /* the card (or the USB driv
             plat_sd_stop();
             goto done;
         }
-        if (mounted && boot_none && !ui_dirty()) {   /* the flash held no project (an install of the other build
+        if (mounted && boot_none && !ui_dirty() && !tutor_on()) {   /* the flash held no project (an install of the other build
                                                      * erases its data), the card does: the one saved last, as at
                                                      * power-on, while nothing has been changed since */
             engine_transport(0);
@@ -767,8 +775,14 @@ void app_splash(void)
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     /* Scripted fixtures start on their normal page unless testing the guide. */
     start_pending = getenv("SHROOM_START") != NULL;
+#if SHROOM_BAUKASTEN
+    tu_pending = getenv("MYCEL_TUTOR") != NULL;
+#endif
 #else
     start_pending = 1;
+#if SHROOM_BAUKASTEN
+    tu_pending = 1;
+#endif
 #endif
 }
 
@@ -813,6 +827,14 @@ void app_backup_restored(void)
 #endif
     memset(stored_known, 0, sizeof stored_known);  /* (what project.c knew of the flash is stale) */
     slot_known = 0;
+#if SHROOM_BAUKASTEN
+    if (tu_chapter())
+        tu_leave();
+    if (tu.on) {                                    /* the tutorial gives way: the project that would open at power-on */
+        tu_leave();
+        proj_slot = project_last_slot();
+    }
+#endif
 #if LOOM_CARD
     project_load(proj_slot);                     /* keep NPROJ on a failed transfer */
 #else

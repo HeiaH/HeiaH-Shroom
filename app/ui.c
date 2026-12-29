@@ -561,6 +561,9 @@ static void swap_bytes(void *a, void *b, size_t n)
         *y++ = c;
     }
 }
+#if SHROOM_BAUKASTEN
+static uint8_t bg_swung;                         /* this undo takes the tracks' swing along (baukasten_groove.c) */
+#endif
 static int undo_run(int kind, int trk, int n, int pt, uint32_t ms)   /* 1: the stage there goes on (kept as it is) */
 {
     uint32_t now = plat_ms();
@@ -572,6 +575,9 @@ static int undo_run(int kind, int trk, int n, int pt, uint32_t ms)   /* 1: the s
     }
     for (int q = 0; q < NQUART; q++)
         pat_held[q] = 0;                         /* (the last stage's pages of steps 64..255 free again) */
+#if SHROOM_BAUKASTEN
+    bg_swung = 0;
+#endif
     undo.kind = (uint8_t)kind;
     undo.trk = (uint8_t)trk;
     undo.n = (uint8_t)n;
@@ -878,8 +884,9 @@ static void build_write(int n,hm_block_t phrase)
 }
 #include "shroom_song.c"
 #if SHROOM_BAUKASTEN
-enum { U_BK = U_SONG_BUILD + 1 };
-static uint8_t bh_old_out, bh_old_bass;
+enum { U_BK = U_SONG_BUILD + 1, U_LEAN };         /* (U_LEAN: MYCEL's Groove, the tracks' swing alone) */
+static void bg_swap(void);
+static uint8_t bh_old_out, bh_old_bass, bh_old_keys;
 #endif
 static void do_undo(int redo)
 {
@@ -901,6 +908,11 @@ static void do_undo(int redo)
     case U_BK:
         swap_bytes(&proj.hm_out,&bh_old_out,1);
         swap_bytes(&proj.band.bass,&bh_old_bass,1);
+        {                                                 /* (its other bits are not this step's) */
+            const uint8_t was=proj.rsv[3];
+            proj.rsv[3]=(uint8_t)((was&~BK_KEYS)|(bh_old_keys&BK_KEYS));
+            bh_old_keys=was;
+        }
         harmony_publish();
         /* fall through: the scene and routing share one undo */
 #endif
@@ -941,6 +953,11 @@ static void do_undo(int redo)
         s_cat(t,undo.trk ? "melody" : "groove");
         break;
     }
+#if SHROOM_BAUKASTEN
+    case U_LEAN:
+        s_cat(t,"swing");
+        break;
+#endif
     case U_RHYTHM: {   /* Keep both patterns, swap only this scene's selection. */
         if (cur_scene()!=undo.n || pat_none(undo.trk)) {
             say_no("RHYTHM","return to scene");
@@ -1051,6 +1068,10 @@ static void do_undo(int redo)
     }
     }
     smv.on = 0;
+#if SHROOM_BAUKASTEN
+    if (bg_swung)
+        bg_swap();
+#endif
     undo.redo = (uint8_t)!redo;
     undo.t = 0;
     mark_dirty();
@@ -6030,7 +6051,7 @@ static void act_save_slot(int slot)
         return;
     }
     ui.ask_arg = (uint8_t)slot;
-    if (project_exists(slot) && slot != proj_slot) {
+    if ((project_exists(slot) || !project_slot_empty(slot)) && slot != proj_slot) {   /* (or one it cannot read) */
         char q[32];
         num_s((uint32_t)slot + 1u, s_cat(q, "REPLACE PROJECT "));
         s_chr(q + s_len(q), '?');

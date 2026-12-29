@@ -1,0 +1,49 @@
+# K1..K4: slow is one step a click, a quick flick crosses the range, the chance stops before its list.
+wait 350
+tap SEL
+wait 300
+expect bkpage 1
+turn K1 1 5
+wait 300
+expect bktempo 1210
+turn K1 -12 15
+wait 300
+expect bktempo 400
+turn K1 30 20
+wait 300
+expect bktempo 2200
+hits 1 1 1 x...............
+tap SEQ
+tap SEQ
+tapkey b0
+key w0 down
+wait 100
+turn K3 1
+wait 300
+turn K3 20 10
+expect bkstep3 99
+wait 300
+turn K3 1
+expect bkstep3 100
+key w0 up
+tap HOME
+tap HOME
+wait 300
+press HOME
+tapkey b4
+release HOME
+expect trk 5
+tap EDIT
+wait 300
+turn K1 -127 5
+expect bkval1 0
+wait 300
+turn K1 10 120
+expect bkval1 10
+wait 300
+turn K1 16 20
+expect bkval1 127
+wait 300
+# the first click the other way is one step
+turn K1 -1
+expect bkval1 126

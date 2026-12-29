@@ -372,6 +372,19 @@ static int lproj_head(int slot, void *dst, uint32_t n)
     char p[LP_NAME];
     return lp_file_load(lp_name(p, slot, 0, 0), dst, n);
 }
+static int lproj_clear(int slot)                      /* no file of the slot's on the card (nor an error looking) */
+{
+    char p[LP_NAME];
+    FILINFO fi;
+    if (!lp_card)
+        return 0;
+    for (int k = 0; k < PROJ_NOBJ; k++) {
+        const FRESULT r = f_stat(lp_name(p, slot, k, 0), &fi);
+        if (r != FR_NO_FILE && r != FR_NO_PATH)
+            return 0;
+    }
+    return 1;
+}
 int project_away(int slot)                            /* a project out of reach: the card out, the slot not in the flash */
 {
     return !lp_card && slot != proj_slot && !lp_in_flash(slot);

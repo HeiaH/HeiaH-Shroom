@@ -1,0 +1,106 @@
+# FX opened for the first time: its own short chapter. One knob after the other, heard at once, then SEL.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+tap FX
+expect bkmodule 9
+expect tuchapter 1
+expect tustep 29
+expect tuhint 1
+expect tuid 10
+wait 300
+shot 01-play.png
+turn K2 3
+turn PRESET 1
+tap SEL
+tap REC
+expect rec 0
+expect fxpending 0
+tap PLAY
+wait 200
+expect tuhint 4
+expect tuid 3
+wait 300
+shot 02-which.png
+turn K1 1
+expect fxkind 1
+# heard for a bar before the next one
+wait 300
+expect tuhint 5
+turn K1 1
+expect fxkind 1
+wait 2000
+turn K1 1
+wait 500
+shot 03-which.png
+turn K1 1
+expect fxkind 2
+wait 1700
+expect tustep 30
+expect fxmix 20
+wait 1700
+expect tuid 4
+turn K1 1
+expect fxkind 3
+expect fxmix 20
+shot 04-much.png
+turn K2 14
+expect fxmix 127
+wait 2200
+expect tuleg 2
+turn K2 -8
+wait 100
+shot 05-much.png
+expect tuleg 2
+turn K2 -8
+expect fxmix 4
+wait 2200
+# (both ends heard: back to what the effect begins with, enough of it to hear the next knob)
+expect fxmix 76
+wait 1700
+expect tustep 31
+expect tuid 5
+expect fxa 45
+turn K3 1
+wait 100
+shot 06-this.png
+turn K3 3
+expect fxa 118
+wait 2200
+turn K3 -4
+expect fxa 45
+wait 2200
+expect fxa 84
+wait 1700
+expect tustep 32
+expect tuid 6
+expect fxb 10
+turn K4 16
+expect fxb 112
+wait 2200
+turn K4 -16
+expect fxb 0
+wait 3900
+expect fxb 70
+expect tustep 33
+expect tuid 1
+expect fxkept 0
+wait 200
+shot 07-keep.png
+tap SEL
+wait 200
+expect fxkept 16
+expect fxpending 0
+wait 1700
+expect tutor 0
+expect bkmodule 9
+wait 300
+shot 08-after.png
+# on an empty track it plays a few notes by itself, stopped or not; HOME is always the way out
+tap HOME
+tap PLAY
+tap FX
+expect tutor 0
+wait 1000
+expect keysheld 0

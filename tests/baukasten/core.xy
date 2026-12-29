@@ -80,10 +80,9 @@ tap HOME
 press HOME
 tapkey w2
 release HOME
-expect bkmenu 3
-shot 13-add.png
-tap HOME
 expect bkmenu 0
+expect bkmodule 0
+shot 13-sleeps.png
 tap SEL
 tap SEL
 expect bkmenu 4

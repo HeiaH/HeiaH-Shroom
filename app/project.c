@@ -514,6 +514,9 @@ void project_defaults(void)
     proj.usb_full = 0;
     if (keep)
         project_device_put();
+#if SHROOM_BAUKASTEN
+    proj.rsv[3] |= BK_KEYS_FIVE;                          /* (a project saved before it has no such bits: every key plays) */
+#endif
     proj.scene = 0;
     proj.trk_sel = 0;
     for (t = 0; t < NTRK; t++) {
@@ -537,6 +540,12 @@ void project_defaults(void)
         }
         if (!tr->name[0])
             set_name(tr, ui_label(EG_NAME, ORDER[t]));
+#if SHROOM_BAUKASTEN
+        if (t == 1) {                                     /* (the bass was lost beside the drums on the FM-1: */
+            tr->par[TP_LEVEL] = 114;                      /* +3.4 dB, and open enough for its small speaker) */
+            tr->par[TP_CUT] = (uint8_t)(tr->par[TP_CUT] < 87 ? tr->par[TP_CUT] + 40 : 127);
+        }
+#endif
         tr->par[TP_ENGINE] = ORDER[t];                    /* (a preset carries its engine; the kit keeps its own) */
         tr->par[TP_BRAIN] = t ? 1 : 0;                    /* the melodic tracks follow the brain from the start
                                                            * (the notebook: "several tracks are routed by default") */
@@ -1643,6 +1652,20 @@ int project_exists(int slot)
     slot_have = (uint8_t)(n ? slot_have | 1u << slot : slot_have & ~(1u << slot));
     return n;
 }
+/* project_exists says 0 too for a format it does not know and for a read error: this one only when nothing is stored */
+int project_slot_empty(int slot)
+{
+    if (slot < 0 || slot >= NPROJ || project_away(slot) || project_exists(slot))
+        return 0;
+#if LOOM_CARD
+    if (!lproj_clear(slot))
+        return 0;
+#endif
+    for (int k = 0; k < PROJ_NOBJ; k++)
+        if (plat_store_load(OBJ_PROJ(slot, k), io_buf, SLOT_HEAD) > 0)
+            return 0;
+    return 1;
+}
 int project_slot_info(int slot, uint16_t *tempo_x10, uint8_t *scenes)
 {
     if (!project_exists(slot))
@@ -2018,7 +2041,9 @@ void project_apply(void)
         engine_set_all(t);
     for (k = 0; k < NMS; k++)
         engine_master(k, proj.master[k]);
+#if !SHROOM_BAUKASTEN                                     /* (app.h BK_KEYS there) */
     proj.rsv[3] &= (uint8_t)~(3u << 3);                   /* (LACE MODES's bits, an evening's experiment) */
+#endif
     seq.bpm = (float)proj.tempo_x10 * 0.1f;               /* at once (a save right after reads it back) */
     engine_tempo(proj.tempo_x10);
     engine_groove(proj.groove);

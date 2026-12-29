@@ -1695,7 +1695,7 @@ static void metro_tick(uint32_t n)
 {
     uint32_t i;
     for (i = 0; i < n && metro_left; i++, metro_left--) {
-        float env = (float)metro_left * (1.0f / 1800.0f), v = fm_sin_turns(metro_ph) * env * env * 0.5f;
+        float env = (float)metro_left * (1.0f / 1800.0f), v = fm_sin_turns(metro_ph) * env * env * (SHROOM_BAUKASTEN ? 0.25f : 0.5f);
         metro_ph += metro_inc;
         if (metro_ph >= 1.0f)
             metro_ph -= 1.0f;

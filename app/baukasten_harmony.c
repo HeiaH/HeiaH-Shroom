@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/* The draft and held keys are volatile. SEL and a K4 change commit together with routing.
+/* The draft and held keys are volatile. SEL and the bass box commit together with routing.
  * Dedicated preview tags, distinct from pattern, manual and Band notes. */
 static const uint32_t bh_phrases[]={0x4651,0x6152,0x5261,0x5654,0x52465141};
 static const char *const bh_names[]={"Pop","Soul","Turn","Rise","Loop","Own"};
@@ -7,11 +7,12 @@ static const char *const bh_colors[]={"Triad","Triad","7th","9th","Sus4","9/13"}
 static struct {
     hm_block_t edit;
     uint8_t scene, degree, held, slot, bass, phrase, draft, root;
+    uint8_t keys, run;                              /* which keys fit (BK_KEYS); the scale's next note heard, + 1 */
     uint32_t heard, until;
 } bh;
 static int bh_pending(void)
 {
-    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass ||
+    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass || (proj.rsv[3]&BK_KEYS)!=bh.keys ||
            memcmp(&proj.local[bh.scene],&bh.edit,sizeof bh.edit);
 }
 static unsigned bh_at(int i) {return bh.edit.degrees>>(4*i)&15;}
@@ -26,6 +27,27 @@ static void bh_off(void)
     for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,0);
     if(bh.root)seq_preview(&seq,1,bh.root,0);
     bh.root=bh.heard=0;
+    bh.run=0;
+}
+/* The scale itself, from home to home: five steps, seven, or all twelve */
+static int bk_scale_has(int note);
+static void bh_run(int from)
+{
+    bh_off();
+    int k=from;
+    while(k<=12 && !bk_scale_has(60+bh.edit.root%12+k))k++;
+    if(k>12)return;
+    bh.heard=(uint32_t)(60+bh.edit.root%12+k);
+    if(!(seq.mute&4))seq_preview(&seq,2,(int)bh.heard,1);
+    bh.run=(uint8_t)(k+1);
+    bh.until=plat_ms()+110;
+}
+/* What was heard for a while ends, or the scale goes on */
+static void bh_tick(void)
+{
+    if(bh.held || !bh.heard || (int32_t)(plat_ms()-bh.until)<0)return;
+    if(bh.run)bh_run(bh.run);
+    else bh_off();
 }
 static void bh_hear(void)
 {
@@ -41,7 +63,7 @@ static void bh_hear(void)
     bh.heard=same ? 0 : d==8 ? hm_upper(notes) : notes;
     if(!(seq.mute&4))
         for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,1);
-    if(bh.bass && !(seq.mute&2) && !(same && seq.hm.bass_note)){
+    if(bh.bass && !(playing() && seq_bk_line(&seq)) && !(seq.mute&2) && !(same && seq.hm.bass_note)){
         bh.root=36+(c&15);
         seq_preview(&seq,1,bh.root,1);
     }
@@ -77,6 +99,7 @@ static int bh_open(void)
     memset(&bh,0,sizeof bh);
     bh.scene=cur_scene();
     bh.edit=scene_harmony(bh.scene);
+    bh.keys=proj.rsv[3]&BK_KEYS;
     if(!bh.edit.degrees)bh.edit.degrees=bh_phrases[0];
     while(bh.slot<7 && !bh_at(bh.slot))bh.slot++;
     while(bh.phrase<5 && bh.edit.degrees!=bh_phrases[bh.phrase])bh.phrase++;
@@ -85,6 +108,7 @@ static int bh_open(void)
     bh_hear();
     return 1;
 }
+static void set_tp(int trk,int p,int v);
 static void bh_accept(void);
 static void bh_change(int k,int delta,int reset)
 {
@@ -100,21 +124,32 @@ static void bh_change(int k,int delta,int reset)
         bh.slot=0;
     }else if(k==2){
         b->color=reset ? 1 : clampi((b->color?b->color:1)+delta,1,HM_COLORS-1);
-    }else{
-        if(delta>0&&!harmony_voice(1)){say_no("T2 NEEDS SYNTH",0);return;}
-        int bass=!reset && delta>0 ? 2 : 0;
-        if(bass==bh.bass)return;
-        if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
-        bh.bass=bass;
-        bh.draft=1; /* HOME can still cancel a routing question. */
-        bh_accept();
-        if(ui.ask)return;
+    }else{                                          /* the keys that fit: five, the whole key, every one */
+        static const uint8_t keys[]={BK_KEYS_FIVE,BK_KEYS_SCALE,0};
+        int at=reset?0:clampi((bh.keys==BK_KEYS_FIVE?0:bh.keys?1:2)+(delta>0?1:-1),0,2);
+        if(keys[at]==bh.keys)return;
+        bh.keys=keys[at];
     }
-    if(k!=3){
-        bh.draft=1;
-        bh_publish(1);
+    bh.draft=1;
+    bh_publish(1);
+    if(k==3)bh_run(0);
+    else bh_hear();
+}
+/* T2 goes with the chords, or stays where it is: a line of its own moves along, an empty one plays their lowest notes */
+static int bh_along(void) {return seq_bk_line(&seq) ? proj.trk[1].par[TP_BRAIN]!=0 : bh.bass==2;}
+static void bh_bass(void)                                   /* (SEL's first box) */
+{
+    if(seq_bk_line(&seq)){
+        if(recording()){say_no("STOP REC",0);return;}
+        set_tp(1,TP_BRAIN,!bh_along());
+        return;
     }
-    bh_hear();
+    if(!bh.bass&&!harmony_voice(1)){say_no("T2 NEEDS SYNTH",0);return;}
+    if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
+    bh.bass=bh.bass?0:2;
+    bh.draft=1; /* HOME can still cancel a routing question. */
+    bh_accept();
+    if(!ui.ask)bh_hear();
 }
 static void bh_key(int w,int on)
 {
@@ -141,13 +176,14 @@ static void bh_snapshot(void)
 {
     undo_run(U_BK,0,bh.scene,0,0);
     undo.u.a.local[0]=proj.local[bh.scene];
-    bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;
+    bh_old_out=proj.hm_out;bh_old_bass=proj.band.bass;bh_old_keys=proj.rsv[3];
 }
 static void bh_take(void)
 {
     if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
     bh_snapshot();
     proj.hm_out=3;proj.band.bass=bh.bass;
+    proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|bh.keys);
     build_write(bh.scene,bh.edit);
     bh_publish(0);
     mark_dirty();bh.draft=0;
@@ -164,7 +200,7 @@ static void bh_accept(void)
     /* HC02 is local. The output and bass of the existing Band are global.
      * Never silently redirect a different part or a preconfigured bass. */
     if(proj.hm_out!=3 || proj.band.bass!=bh.bass){
-        if(bh_other() || (proj.band.bass && proj.band.bass!=bh.bass)){
+        if(bh_other() || (proj.band.bass && proj.band.bass!=2)){
             ask(bh.bass?"ALL PARTS: T3 + T2?":"ALL PARTS: T3, BASS OFF?",bh_take);
             return;
         }

@@ -1201,7 +1201,7 @@ static int arp_rhythm(int t)
     return r < RH_PULL23 ? r : 0;
 }
 static int wv_pat(int t) { return proj.trk[t].rsv[1] % NPATT; }
-static int wv_rule(int t) { return proj.trk[t].rsv[2] % NWV; }
+static int wv_rule(int t) { return (proj.trk[t].rsv[2] & 0x7fu) % NWV; }   /* (bit 7: BK_PAIR) */
 static int wv_cued(int t) { return proj.trk[t].rsv[3] & 1u; }   /* PLAYS: 0 always, 1 only on the WEAVE track */
 /* a track's group, drums or melodic: the throws it takes, its fills, the master filter it goes through. A kit's always
  * drums; a synth track's Play 2 GROUP (proj.trk[t].rsv[3] bits 1-2: 0 its engine's, a slice track drums and the rest
