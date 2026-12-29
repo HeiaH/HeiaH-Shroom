@@ -55,3 +55,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.11.0 | FM-1_1090001100 | B67ADADD | bf6464eeba36e931aed189ec80abdb2dae224b20 | Standard | Teststand · Gerätetest offen |
 | 0.11.1 | FM-1_1690001101 | B3DD7B1A | fb65d0de628da756857914964cb9071c3bbdf6a1 | m-card | Teststand · 0.11.1 wie 0.11.0, 11 KB mehr frei · Gerätetest offen |
 | 0.11.1 | FM-1_1090001101 | B3DD7B1A | fb65d0de628da756857914964cb9071c3bbdf6a1 | Standard | Teststand · Gerätetest offen |
+| 0.11.2 | FM-1_1690001102 | 74B43307 | e6769fc8f61ef653f5c525b36daf53a9130d4f88 | m-card | Teststand · 0.11.2 mehr Platz, weniger Last, vier Korrekturen aus LOOM-8 v0.45 · Gerätetest offen |
+| 0.11.2 | FM-1_1090001102 | 74B43307 | e6769fc8f61ef653f5c525b36daf53a9130d4f88 | Standard | Teststand · Gerätetest offen |
