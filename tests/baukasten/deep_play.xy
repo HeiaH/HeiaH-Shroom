@@ -73,6 +73,9 @@ tap ARP
 tap HOME
 tap ARP
 turn SELECT 1
+expect tutor 1
+tap HOME
+turn SELECT 1
 tap SEL
 expect dplist 3
 turn SELECT 1

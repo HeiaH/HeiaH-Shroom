@@ -450,6 +450,26 @@ turn K4 -48
 wait 4200
 wait 1700
 expect tustep 19
+expect bkpage 3
+wait 300
+# behind the page there is more: SELECT twice, then HOME back
+expect tuhint 4
+expect tuid 0
+shot 26da-deeper.png
+turn SELECT 1
+expect bkmodule 10
+expect tuhint 4
+wait 200
+shot 26db-deeper.png
+turn SELECT 1
+wait 200
+expect tuhint 1
+expect tuid 6
+shot 26dc-back.png
+tap HOME
+expect bkmodule 0
+wait 1700
+expect tustep 20
 expect bkpage 1
 wait 300
 shot 26e-env.png
@@ -479,7 +499,7 @@ tap SEL
 expect envstart 58
 wait 1700
 expect bkmodule 0
-expect tustep 20
+expect tustep 21
 wait 300
 shot 26i-lfo.png
 expect tuid 3
@@ -509,7 +529,7 @@ tap SEL
 expect lfotype 1
 wait 1700
 expect bkmodule 0
-expect tustep 21
+expect tustep 22
 expect bkpage 1
 wait 300
 shot 26m-fx.png
@@ -560,7 +580,7 @@ shot 26p-keep.png
 tap SEL
 wait 1700
 expect bkmodule 0
-expect tustep 22
+expect tustep 23
 wait 300
 shot 26q-arp.png
 expect tuhint 1
@@ -604,7 +624,7 @@ tap SEL
 expect arkept 1
 wait 1700
 expect bkmodule 0
-expect tustep 23
+expect tustep 24
 shot 27-glo.png
 tap GLO
 tap GLO
@@ -619,7 +639,7 @@ shot 29-unmute.png
 tapkey b0
 expect mute 0
 wait 1700
-expect tustep 24
+expect tustep 25
 expect bkmode 0
 expect openslot 0
 shot 29a-song.png
@@ -643,7 +663,7 @@ shot 29c-intro.png
 wait 3000
 expect sgat 2
 shot 29d-build.png
-wait 3000
+wait 3300
 expect sgat 3
 shot 29e-drop.png
 wait 4600
@@ -653,7 +673,7 @@ shot 29f-keep.png
 tap SEL
 expect sgkept 4
 wait 1700
-expect tustep 25
+expect tustep 26
 expect bkmodule 0
 expect bkmode 0
 expect openslot 0
@@ -673,7 +693,7 @@ expect dirty 0
 wait 1700
 # the finale: pull it tight, let it fall, and all of it dances
 expect tutor 1
-expect tustep 26
+expect tustep 27
 expect tuid 10
 wait 200
 shot 34a-play.png
@@ -725,7 +745,7 @@ tapkey b4
 release HOME
 tap ENV
 expect tuchapter 1
-expect tustep 47
+expect tustep 48
 expect tuid 4
 expect moat2 40
 wait 200
@@ -735,7 +755,7 @@ expect tutor 0
 expect bkmodule 0
 tap LFO
 expect tuchapter 1
-expect tustep 54
+expect tustep 55
 expect tuid 5
 expect moat3 0
 wait 200

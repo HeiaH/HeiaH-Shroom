@@ -17,7 +17,7 @@
  * mushroom for all of it. Whoever had it there is not told again. To hang in another module: its TU_ step in the order
  * below, its own steps after TU_N, a line in tu_mods, and its part in tu_next_lesson, tu_low and tu_middle_lesson. */
 enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_GROOVE, TU_CHORD, TU_FOLLOW, TU_TUNE,
-       TU_AGAIN, TU_MORE, TU_PAIR, TU_SOUND, TU_TAIL, TU_SHAPE, TU_SPACE, TU_ENV, TU_LFO, TU_FX, TU_ARP, TU_MUTE,
+       TU_AGAIN, TU_MORE, TU_PAIR, TU_SOUND, TU_TAIL, TU_SHAPE, TU_SPACE, TU_DEEPER, TU_ENV, TU_LFO, TU_FX, TU_ARP, TU_MUTE,
        TU_SONG, TU_SAVE, TU_LIVE, TU_N,
        TU_RHYTHM, TU_HITS, TU_LEAN, TU_FILL, TU_KEEP, TU_END,     /* Groove's lesson: K1..K4, SEL, over */
        TU_WHICH, TU_MUCH, TU_THIS, TU_THAT, TU_FXKEEP, TU_FXEND,
@@ -26,7 +26,8 @@ enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_GROOVE,
        TU_MOVED, TU_HARD, TU_QUICK, TU_FORM, TU_LFKEEP, TU_LFEND,     /* ENV's, LFO's */
        TU_IDEA, TU_LONGER, TU_NEW, TU_BEAT, TU_IDKEEP, TU_IDEND,   /* Melody's */
        TU_SONGS, TU_PLACE, TU_WAY, TU_JOIN, TU_SGKEEP, TU_SGEND,   /* Song's: another one, a part of it, another way, one more put in */
-       TU_TENSE, TU_KINDS, TU_WHEN, TU_REST, TU_DROP, TU_LVEND };   /* Live's (SEL there is the drop) */
+       TU_TENSE, TU_KINDS, TU_WHEN, TU_REST, TU_DROP, TU_LVEND,   /* Live's (SEL there is the drop) */
+       TU_FURTHER, TU_TOOLS, TU_DPEND };                          /* the pages behind a page: SELECT, SEL's list */
 enum { TU_NONE, TU_BTN, TU_KEY, TU_WHITE, TU_ENC, TU_HEAR };   /* TU_HEAR: nothing to press, it goes round once to be heard;
                                                      * with `of` it is a knob's: what was just turned to, the knob waits */
 enum { TU_OFF, TU_ON, TU_FINALE };
@@ -61,9 +62,10 @@ static const struct { uint8_t step, first, end, module, knobs; } tu_mods[] = {
     {TU_GROOVE, TU_RHYTHM, TU_END, 1, 4}, {TU_FX, TU_WHICH, TU_FXEND, 9, 4}, {TU_ARP, TU_SHAPED, TU_AREND, 8, 4},
     {TU_ENV, TU_SOFT, TU_ENEND, 6, 1}, {TU_LFO, TU_MOVED, TU_LFEND, 7, 2},
     {TU_MORE, TU_IDEA, TU_IDEND, 3, 1},             /* (Melody: only heard there, its chapter has all four) */
-    {TU_SONG, TU_SONGS, TU_SGEND, 4, 1}, {TU_LIVE, TU_TENSE, TU_LVEND, 5, 1}};
+    {TU_SONG, TU_SONGS, TU_SGEND, 4, 1}, {TU_LIVE, TU_TENSE, TU_LVEND, 5, 1},
+    {TU_N, TU_FURTHER, TU_DPEND, BKM_DEEP, 0}};      /* (no step of the big one: that has TU_DEEPER) */
 enum { TU_NMODS = sizeof tu_mods / sizeof *tu_mods };
-static uint8_t tu_known, tu_half;                    /* a bit each: that lesson has been given, given in part */
+static uint16_t tu_known, tu_half;                    /* a bit each: that lesson has been given, given in part */
 static int tu_chapter(void) { return tu.on == TU_ON && tu.step >= TU_RHYTHM; }   /* on its own */
 static int tu_mod(void)                              /* the module the big tutorial is at, or -1 */
 {
@@ -428,8 +430,31 @@ static tu_hint_t tu_next_ml(int step)                /* Melody's */
         return tu_pick(EN_K1, TU_PICKS, tu_ear());
     return step == TU_IDKEEP ? TU_TAP(B_SEL) : step > TU_IDKEEP ? TU_DONE : tu_sweep(EN_K1 + step - TU_IDEA);
 }
+/* behind a page there is more: SELECT to the right twice, HOME is the way back. Nothing is changed by it. */
+enum { TU_DEEP_CLICKS = 2 };
+static tu_hint_t tu_deeper(void)
+{
+    const int at = dp_deep() ? dp.at + 1 : 0;
+    if (sel_trk() != 4)
+        return TU_HOME(BLACK_K[4]);
+    if (at >= TU_DEEP_CLICKS)
+        tu.count = 1;
+    if (tu.count)
+        return dp_deep() ? TU_TAP(B_HOME) : TU_DONE;
+    if (!dp_deep() && (bk.module || bk.page != BK_SOUND))
+        return TU_TAP(B_EDIT);
+    return tu_say(TU_ENC, EN_SELECT, 0, 16 * at / TU_DEEP_CLICKS, 16);
+}
+static tu_hint_t tu_next_dp(int step)                /* one page more; then SEL opens what else there is, and that is it */
+{
+    if (step == TU_FURTHER)
+        return dp.at || dp_count() < 2 ? TU_DONE : tu_say(TU_ENC, EN_SELECT, 0, 0, 1);
+    return step == TU_TOOLS && !lst.open ? TU_TAP(B_SEL) : TU_DONE;
+}
 static tu_hint_t tu_next_lesson(void)
 {
+    if (tu_lesson() >= TU_FURTHER)
+        return tu_next_dp(tu_lesson());
     if (tu_lesson() >= TU_TENSE)
         return tu_next_live(tu_lesson());
     if (tu_lesson() >= TU_SONGS)
@@ -519,6 +544,7 @@ static tu_hint_t tu_next(void)
         if (bk.module || bk.page != BK_SOUND)
             return TU_TAP(B_EDIT);
         return tu_sweep(EN_K1 + step - TU_SOUND);
+    case TU_DEEPER: return tu_deeper();
     case TU_MUTE:                                    /* the drums off, and on again */
         if (tu.count == 2)
             return TU_DONE;
@@ -587,6 +613,8 @@ static int tu_free_enc(int i)
 {
     if (tu_lesson()) {
         const int line = tu_line(tu_lesson()), k = i - EN_K1, m = bk.module;
+        if (m == BKM_DEEP)
+            return i == EN_SELECT;                   /* (on and back; what a knob does there is heard after it) */
         if (k > 0 && !tu_chapter() && k >= tu_mods[line].knobs)
             return 0;                                /* (its own chapter's) */
         return !k || (k > 0 && k <= tu_lesson() - tu_mods[line].first &&
@@ -716,7 +744,8 @@ static void tu_open(void)                            /* a module is open, and wh
         line++;
     const int kind = lf_kind(mo.was), rest = tu_half >> line & 1u && (line == 3 || line == 7 || (line == 6 && so_had()) || (line == 4 && kind != LF_NONE && kind != LF_OWN));
     if (tu.on || tu_known >> line & 1u || 
-        (line == 7 ? 0 : line == 6 ? so_had() && !rest : line == 5 ? !mel.kind : line == 4 ? kind != LF_NONE && !rest : line == 3 ? 0 : line == 2 ? ar_kind(ar.was) != AR_NONE : line ? fx_kind(fx.was) != FX_NONE : bg.was.rhythm >= 0))
+        ui.held ||                                       /* (a step held: not now) */
+        (line > 6 ? 0 : line == 6 ? so_had() && !rest : line == 5 ? !mel.kind : line == 4 ? kind != LF_NONE && !rest : line == 3 ? 0 : line == 2 ? ar_kind(ar.was) != AR_NONE : line ? fx_kind(fx.was) != FX_NONE : bg.was.rhythm >= 0))
         return;
     const uint32_t block = tu.block, kblock = tu.kblock;
     memset(&tu, 0, sizeof tu);
@@ -729,7 +758,7 @@ static void tu_open(void)                            /* a module is open, and wh
         tu.step += tu_mods[line].knobs;
         tu_low(tu.step);
     }
-    tu_known |= (uint8_t)(1u << line);
+    tu_known |= (uint16_t)(1u << line);
     tu.h = tu_next();
 }
 static void tu_leave(void)
@@ -998,12 +1027,12 @@ static void tu_tick(void)
         }
     }
     if (m >= 0 && tu_mods[m].knobs < 4)
-        tu_half |= (uint8_t)(1u << m);
+        tu_half |= (uint16_t)(1u << m);
     else if (m >= 0)
-        tu_known |= (uint8_t)(1u << m);
+        tu_known |= (uint16_t)(1u << m);
     tu.sub = 0;
     tu.party = plat_ms() | 1u;                       /* a mushroom more */
-    if (tu.step == TU_DRUM || (tu.step >= TU_HAT && tu.step != TU_CHORD && (tu.step < TU_SOUND || tu.step >= TU_SPACE)))
+    if (tu.step == TU_DRUM || (tu.step >= TU_HAT && tu.step != TU_CHORD && (tu.step < TU_SOUND || tu.step >= TU_DEEPER)))
         bk_page(BK_OVERVIEW);                        /* (the way back out of a page is no lesson; the bass goes on in Harmony) */
     if (++tu.step >= TU_SOUND && tu.step <= TU_SPACE) {   /* dull, short, plain, dry: so that turning it up is heard */
         static const uint8_t low[4] = {36, 16, 0, 0};

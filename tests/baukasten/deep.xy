@@ -14,6 +14,12 @@ expect trk 2
 tap EDIT
 expect dpcount 7
 turn SELECT 1
+# (its own short chapter: HOME is the way out, and it does not come again)
+expect tutor 1
+tap HOME
+expect tutor 0
+turn SELECT 1
+expect tutor 0
 expect dpfront 1
 expect dpat 0
 expect uipage 4

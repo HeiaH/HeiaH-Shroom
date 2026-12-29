@@ -14,7 +14,7 @@ release HOME
 expect bkmodule 3
 expect trk 5
 expect tuchapter 1
-expect tustep 58
+expect tustep 59
 expect mlkind 1
 expect mlpending 1
 # (it stands still: PLAY first)
@@ -34,28 +34,28 @@ expect tuhint 4
 turn K1 1
 expect mlkind 3
 wait 12000
-expect tustep 59
+expect tustep 60
 expect tuid 4
 shot 02-longer.png
 turn K2 5
 wait 12000
 turn K2 -9
 wait 12000
-expect tustep 60
+expect tustep 61
 expect tuid 5
 shot 03-new.png
 turn K3 5
 wait 12000
 turn K3 -5
 wait 12000
-expect tustep 61
+expect tustep 62
 expect tuid 6
 shot 04-beat.png
 turn K4 5
 wait 12000
 turn K4 -5
 wait 12000
-expect tustep 62
+expect tustep 63
 expect mlpending 1
 wait 100
 shot 05-keep.png

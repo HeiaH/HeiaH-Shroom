@@ -393,6 +393,7 @@ static int dp_open(int front)
     dp.front=(uint8_t)front;dp.back=(uint8_t)from;dp.groove=(uint8_t)(from==1?groove:0);
     bk.module=BKM_DEEP;
     harmony_init();
+    if(front!=DF_WORK)tu_open();                           /* (the first time: its own short chapter) */
     return 1;
 }
 static void dp_leave(void)

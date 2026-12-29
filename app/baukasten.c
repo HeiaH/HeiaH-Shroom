@@ -17,6 +17,7 @@ static struct {
 static const uint8_t bk_entry[]={0,1,4,2};
 static uint8_t tu_pending;                          /* this power-on starts the tutorial (app_splash) */
 
+static void tu_open(void);
 #include "baukasten_harmony.c"
 #include "baukasten_groove.c"
 #include "baukasten_fx.c"
@@ -202,7 +203,6 @@ static void bk_leave(void)
     if(back)bk_track(back,0);
     bk_exit();
 }
-static void tu_open(void);
 static int tu_chapter(void);
 static int tu_lesson(void);
 static int bk_saying(void);
@@ -250,8 +250,8 @@ static void bk_back(void)
     if(dp_list_back())return;
     if(ui.rec_armed){ui.rec_armed=0;return;}
     if(ta_on()){ta.on=0;return;}                   /* (REC goes on, under it is the page) */
-    if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
     if(dp_deep()){dp_leave();return;}
+    if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
     if(bk.module){
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
         if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}

@@ -140,6 +140,25 @@ static void tu_picture(int step, int x, int y)
     }
 }
 
+/* the pages one behind the other, the one that is open in front; the dashes as they are under the header, and what its knobs are */
+static void tu_pages(int x, int y)
+{
+    const int at = dp_deep() ? dp.at + 1 : 0;
+    for (int i = 3; i >= 0; i--) {
+        cv_round(x - 24 + 7 * i, y - 22 - 5 * i, 44, 38, 3, LS_BED);
+        cv_round(x - 23 + 7 * i, y - 21 - 5 * i, 42, 36, 3, i ? BK_EDGE : TU_PINK);
+    }
+    if (at) {
+        knob_t k[4];
+        dp_knobs(k);
+        for (int i = 0; i < 4; i++)
+            if (k[i].name && k[i].name[0] && k[i].name[0] != '-')
+                cv_round(x - 19 + 9 * i, y + 8 - 24 * clampi(k[i].num, 0, k[i].max) / (k[i].max > 0 ? k[i].max : 1), 7, 5, 1, BK_BLACK);
+    } else
+        sg_role(sg_role_of(sel_trk()), x - 2, y - 3, 24, BK_BLACK, TU_PINK);
+    for (int i = 0; i < 5; i++)
+        cv_rect(x - 24 + 13 * i, y + 22, 10, 4, i == at ? TU_PINK : LS_LIP);
+}
 static int tu_turns(const tu_hint_t *h) { return h->kind == TU_ENC || (h->kind == TU_HEAR && h->of); }   /* a knob, turned or heard */
 static void tu_word(int x, int y, const char *s) { text_c(x, y, &FONT_XS, s, BK_LIGHT); }
 /* ---- Groove's chapter */
@@ -305,6 +324,21 @@ static void tu_middle_live(void)
 static void tu_middle_lesson(void)
 {
     const tu_hint_t *h = &tu.h;
+    if (tu_lesson() >= TU_FURTHER) {
+        tu_pages(38, 76);
+        if (h->kind == TU_BTN) {                     /* what SEL opens: a list */
+            tu_button(128, 58, h->id, tu_down());
+            tu_poke(128, 82);
+            for (int i = 0; i < 3; i++) {
+                cv_round(186, 52 + 18 * i, 9, 9, 4, i == 1 ? TU_PINK : BK_MID);
+                cv_rect(200, 55 + 18 * i, 30, 4, i == 1 ? TU_PINK : BK_MID);
+            }
+        } else if (tu_turns(h)) {
+            tu_knob(146, TU_MID - 6, h);
+            text_c(210, 28, &FONT_XS, "SELECT", BK_INK);
+        }
+        return;
+    }
     if (tu_lesson() >= TU_SONGS) {
         if (tu_lesson() >= TU_TENSE)
             tu_middle_live();
@@ -698,7 +732,10 @@ static void tu_middle(void)
         tu_hold(h);
         return;
     }
-    tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_TUNE : tu.step, 29, TU_MID - 4);
+    if (tu.step == TU_DEEPER && !h->hold)
+        tu_pages(38, TU_MID - 4);
+    else
+        tu_picture(tu.step == TU_AGAIN && tu.gone ? TU_TUNE : tu.step, 29, TU_MID - 4);
     if (tu.step == TU_CHORD && bk.module == 2 && !h->hold) {   /* the eight chords by their colours, the one that sounds */
         for (int i = 0, at = bk_slot(); i < 8; i++)
             round_box(8 + 29 * i, i == at ? 26 : 28, 24, i == at ? 17 : 13, 4, bk_degree[clampi((int)bh_at(i), 0, 8)]);
@@ -816,7 +853,7 @@ static void tu_map(void)
 static void tu_garden(void)                          /* what is learnt, along the thread they grow from */
 {
     const int from = tu_chapter() ? tu_mods[tu_line(tu.step)].first : 0;
-    const int n = from ? TU_END - TU_RHYTHM : TU_N;
+    const int n = from ? tu_mods[tu_line(tu.step)].end - from : TU_N;
     cv_rect(0, 4, 240, 20, LS_PANEL);                /* a tape as well: a hole for each thing to learn, and what grows from it */
     cv_rect(0, 23, 240, 1, LS_RAIL);
     for (int i = 0; i < n; i++) {
@@ -920,7 +957,7 @@ static void tu_draw(void)
         sig = hash_u(sig, ml_sig() + ml_live());
     if (tu_lesson() >= TU_WHICH || (tu.step >= TU_ENV && tu.step <= TU_ARP))
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest() + tu_now / 800u * 64u,
-                     hash_u(fx_sig(), so_sig() + lv_sig() + (bk.module == 4 ? so_live() : bk.module == 5 ? lv_live() : 0u) + ar_sig() + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));
+                     hash_u(fx_sig(), so_sig() + lv_sig() + (bk.module == 4 ? so_live() : bk.module == 5 ? lv_live() : 0u) + ar_sig() + (dp_deep() ? dp.at + 1u : 0u) + (bk.module == 6 || bk.module == 7 ? mo_sig() + mo_live() : 0u)));
     else if (tu_lesson())
         sig = hash_u(sig + (uint32_t)tu.sub + 32u * (uint32_t)tu_rest(), (uint32_t)(uint8_t)bg.set.rhythm | bg.set.more << 8 | bg.set.fill << 12 | (uint32_t)(uint8_t)bg.set.swing << 16);
     if (ui.sig[y / CV_ROWS] == sig)

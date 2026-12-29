@@ -1,0 +1,39 @@
+# A page behind a page for the first time: SELECT once more, then SEL, and its list stays open. Nothing in the project changes.
+wait 350
+tap SEL
+press HOME
+tapkey b1
+release HOME
+expect trk 2
+tap EDIT
+turn SELECT 1
+expect bkmodule 10
+expect tuchapter 1
+expect tustep 77
+expect tuhint 4
+expect tuid 0
+wait 300
+shot 01-select.png
+# the knobs wait
+turn K1 5
+expect dpat 0
+turn SELECT 1
+expect tustep 78
+wait 1700
+expect tuhint 1
+expect tuid 1
+wait 300
+shot 02-sel.png
+tap SEL
+wait 1700
+expect tutor 0
+expect dplist 1
+wait 200
+shot 03-list.png
+tap HOME
+expect dplist 0
+tap HOME
+expect bkmodule 0
+turn SELECT 1
+expect tutor 0
+tap HOME

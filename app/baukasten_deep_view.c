@@ -195,7 +195,6 @@ static int dp_choice(char *t)                              /* what PRESETS turns
 }
 static void dp_dashes(void)                                /* under the header, wherever there is more behind: how far one is */
 {
-    if(tu_teaching()&&!tu_chapter())return;
     int n=dp_count(),at=dp_deep()?dp.at+1:0;
     if(ui.held&&bk_mode()==BK_STEPS){n=dp_hold_count()-1;at=dp.hold;}
     if(!n)return;
