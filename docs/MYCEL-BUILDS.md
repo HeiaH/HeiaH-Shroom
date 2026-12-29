@@ -53,3 +53,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.10.0 | FM-1_1090001000 | 8DDB46CE | e4d690534f42ce61d73ae2a98c5393ceb44bd4e5 | Standard | Teststand · Gerätetest offen |
 | 0.11.0 | FM-1_1690001100 | B67ADADD | bf6464eeba36e931aed189ec80abdb2dae224b20 | m-card | Teststand · 0.11.0 Song aus Teilen · Gerätetest offen |
 | 0.11.0 | FM-1_1090001100 | B67ADADD | bf6464eeba36e931aed189ec80abdb2dae224b20 | Standard | Teststand · Gerätetest offen |
+| 0.11.1 | FM-1_1690001101 | B3DD7B1A | fb65d0de628da756857914964cb9071c3bbdf6a1 | m-card | Teststand · 0.11.1 wie 0.11.0, 11 KB mehr frei · Gerätetest offen |
+| 0.11.1 | FM-1_1090001101 | B3DD7B1A | fb65d0de628da756857914964cb9071c3bbdf6a1 | Standard | Teststand · Gerätetest offen |
