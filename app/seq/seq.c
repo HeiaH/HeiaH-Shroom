@@ -502,7 +502,7 @@ static void midi_on(seq_t *s, int t, int note, int vel, const seq_sink_t *o)
     for (int i = 0; i < SEQ_PENDING; i++) {      /* the same note's off pending: it no longer ends the new one */
         seq_off_t *e = &s->t[t].off[i];
         if (e->used && e->kind == OFF_NOTE && e->note == note)
-            e->note = 0;                         /* (its off still ends the voice; no MIDI off from it) */
+            e->note = OFF_NO_MIDI;               /* (its off still ends the voice; no MIDI off from it) */
     }
     w = &s->player[t].sent[note >> 5 & 3];
     if (*w & b)                                  /* still on out there (a key, a step, a ratchet): off first, so a
@@ -543,7 +543,7 @@ static void fire_off(seq_t *s, int t, seq_off_t *e, const seq_sink_t *o)
     default:
         if (o->note_off)
             o->note_off(o->ctx, t, e->tag);
-        if (e->note)
+        if (e->note != OFF_NO_MIDI)
             midi_off(s, t, e->note, o);
         break;
     }
@@ -3017,7 +3017,8 @@ static void arp_off(seq_t *s, int t, const seq_sink_t *o)
 {
     player_t *pl = &s->player[t];
     if (pl->arp_note) {
-        player_note_off(s, t, pl->arp_note, TAG_ARP | pl->arp_note, o);
+        const int note = pl->arp_note - 1;
+        player_note_off(s, t, note, TAG_ARP | (uint32_t)note, o);
         pl->arp_note = 0;
     }
     pl->arp_to_off = NEVER;
@@ -3205,7 +3206,7 @@ static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
             pl->arp_i++;
     }
     note = clamp_note(list[idx % n] + 12 * (idx / n));
-    if (again && note == pl->arp_note)
+    if (again && note + 1 == pl->arp_note)
         return;
     arp_off(s, t, o);
     if (again) {                      /* (on the side it is on) */
@@ -3216,7 +3217,7 @@ static void arp_fire(seq_t *s, int t, int again, const seq_sink_t *o)
         arp_pan(s, t, 0, o);
     player_note_on(s, t, note, pl->arp_vel ? pl->arp_vel : 100, glide >= 2 ? 120 : glide == 1 ? 30 : 0,
                    TAG_ARP | (uint32_t)note, o);
-    pl->arp_note = (uint8_t)note;
+    pl->arp_note = (uint8_t)(note + 1);
     if (again) {
         pl->arp_to_off = to_off;
         return;
@@ -4207,7 +4208,7 @@ static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
 {
     int t;
     if (from_top) {
-        int at = s->req_at, end = 0, bars_in = 0, spp = s->req_spp - 1, rest = 0;
+        int at = s->req_at, end = 0, bars_in = 0, spp = s->req_spp - 1, rest = 0, spp_six = 0;
         s->req_spp = 0;
         if (spp >= 0 && !s->cl_on) {  /* Song Position Pointer: the song's slot and bars into it, the sixteenths
                                        * after; no song: every track at the step it would be on */
@@ -4231,8 +4232,9 @@ static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
                 }
                 s->song_pos = (uint8_t)k;
                 bars_in = bars;
+                spp_six = spp / bar * bar + rest;
             } else
-                rest = spp;
+                rest = spp_six = spp;
         }
         if (s->cl_on) {               /* looping a change: from its start (the slot, the bars gone in it) */
             int f, n = song_plays(s) ? cl_plan(s, &f, &bars_in) : 0;
@@ -4265,11 +4267,15 @@ static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
                 s->t[t].start_at = (uint16_t)(p + 1);
             }
         }
-        s->bar_six = 0;
-        s->bar16 = 0;
-        s->in_bar = 0;
-        s->step_tick = 0;
-        origins_zero(s);
+        bar_len_update(s);
+        s->meter = s->P->song.meter;
+        s->step_tick = (uint32_t)spp_six;  /* (a Song Position Pointer inside a bar: that far into it, so the next
+                                       * bar line comes on time) */
+        s->in_bar = (uint8_t)(s->step_tick % bar_now(s));
+        s->bar16 = s->in_bar;
+        s->bar_six = s->step_tick % s->bar_len;
+        for (t = 0; t < NSEQT; t++)
+            s->t[t].origin_h8 = s->step_tick << 9;   /* (now_h8's count) */
     }
     bar_len_update(s);
     for (t = 0; t < NSEQT; t++)

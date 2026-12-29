@@ -8549,7 +8549,7 @@ static void draw_players(void)
                 down |= n < 128 && (pr->phys[n >> 5] >> (n & 31) & 1u);
                 for (int i = 0; i < pr->nsounding && i < 16; i++)
                     snd |= pr->sounding[i] == n;
-                snd |= pr->arp_note == n;
+                snd |= pr->arp_note == n + 1;
                 for (int i=0;i<count;i++) ch |= shown[i]==n;
                 uint16_t c = snd ? K_TEXT : down ? ink : blk ? K_BG : K_PANEL2;
                 if (blk) {

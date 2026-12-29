@@ -117,6 +117,81 @@ index 887061314c9ddfe3cb957414f314bf22c1c0a121..cad5277eacd86c24142bced8bad6e960
          own_bta_attach();
          if (bta.mode == BTA_OFF)
              bta_start(BTA_MAN);
+diff --git a/device/storage.c b/device/storage.c
+index e157809646447853677d2511e85704d62c31b565..42f3ac37b173b5269d33ff952383d717fecba539 100644
+--- a/device/storage.c
++++ b/device/storage.c
+@@ -315,9 +315,12 @@ static void st_pool_read(void)
+                 st_ps[i].st = ST_PS_BROKEN;
+     }
+ }
++/* the pooled objects saved since st_pool_room was last asked (a bit each, the first 32): the app asks before a save of
++ * several objects, and until all are written the copies they replace are the ones it would fall back to */
++static uint32_t st_pool_saved;
+ /* how good a sector is to write object obj's next copy into (st_pool_read first): 0 erased or broken, 1 an older
+- * copy of obj's own, 2 another object's with two newer, 3 another's previous copy; 0xFF none (a current copy, unread,
+- * or past the pool's end) */
++ * copy of obj's own, 2 another object's with two newer, 3 another's previous copy, 4 one replaced in this same save
++ * (st_pool_saved); 0xFF none (a current copy, unread, or past the pool's end) */
+ static uint32_t st_pool_rank(uint32_t obj, uint32_t i)
+ {
+     const st_ps_t *t = &st_ps[i];
+@@ -330,7 +333,12 @@ static uint32_t st_pool_rank(uint32_t obj, uint32_t i)
+         newer += st_ps[j].st == ST_PS_COPY && st_ps[j].type == t->type && st_ps[j].seq > t->seq;
+     if (!newer)
+         return 0xFFu;
+-    return t->type == obj ? 1u : newer >= 2u ? 2u : 3u;
++    if (t->type == obj)
++        return 1u;
++    if (newer >= 2u)
++        return 2u;
++    newer = t->type - APP_STORE_POOL_OBJ0;
++    return newer < 32u && st_pool_saved >> newer & 1u ? 4u : 3u;
+ }
+ static int st_pool_pick(uint32_t obj)               /* the best sector for obj's next copy, -1 none */
+ {
+@@ -349,6 +357,7 @@ static int st_pool_pick(uint32_t obj)               /* the best sector for obj's
+ static int st_pool_room(void)
+ {
+     int n = 0;
++    st_pool_saved = 0;
+     st_pool_read();
+     for (uint32_t i = 0; i < APP_STORE_POOL_N; i++)
+         n += st_pool_rank(0xFFFFu, i) != 0xFFu;
+@@ -440,9 +449,33 @@ static int st_save(uint32_t obj, const void *src, uint32_t len)
+         if (st_head(obj, c, &chk) || chk.seq != h.seq || st_body(obj, c, &chk))
+             return -7;
+     }
++#ifdef APP_STORE_POOL
++    if (st_pooled(obj) && obj - APP_STORE_POOL_OBJ0 < 32u)
++        st_pool_saved |= 1u << (obj - APP_STORE_POOL_OBJ0);
++#endif
+     return 0;
+ }
+ 
++/* the current copy taken away, so the one before it is the current one again: a save of several objects was cut off or
++ * failed, and the app goes back to its last whole save (else the next save could overwrite those copies, and one cut
++ * off too would leave no whole save). Nothing without a copy before it. 0 = done or nothing to do */
++static int st_revert(uint32_t obj)
++{
++    st_hdr_t h;
++    int cur = st_current(obj, &h), prev = !cur;
++    if (cur < 0)
++        return 0;
++#ifdef APP_STORE_POOL
++    if (st_pooled(obj)) {
++        if (st_pool_find(obj, &h, h.seq) < 0)
++            return 0;
++    } else
++#endif
++    if (st_head(obj, (uint32_t)prev, &h) || st_body(obj, (uint32_t)prev, &h))
++        return 0;
++    return st_erase(st_sector(obj, (uint32_t)cur));
++}
++
+ /* the copy before the current one (A/B: the other; the pool: the next older valid one): a stream torn across objects
+  * falls back to the save before (LOOM-8's project.c). Its length, -1 none */
+ static int st_load_prev(uint32_t obj, void *dst, uint32_t max)
 diff --git a/device/unity.c b/device/unity.c
 index 7660473e3bd40d78bdfb2c582f2091d12e280e65..913e5e4130f18059560c12a11a0af9a283da6f4a 100644
 --- a/device/unity.c
@@ -131,6 +206,183 @@ index 7660473e3bd40d78bdfb2c582f2091d12e280e65..913e5e4130f18059560c12a11a0af9a2
  #if FM1B_BLE || FM1B_WIFI
  #include "radio.c"                /* the shim's platform, a radio's start; Bluetooth MIDI (FM1B_BLE, ble/: the shim, the
                                     * MIDI service) */
+diff --git a/include/fastmath.h b/include/fastmath.h
+index 8a6aded93b9263f052f2b927bf3cb6450322d015..6481d0acbd6def5e9539ed9c995243804db767e6 100644
+--- a/include/fastmath.h
++++ b/include/fastmath.h
+@@ -27,6 +27,15 @@
+ 
+ typedef union { float f; uint32_t u; int32_t i; } fm_bits_t;
+ 
++/* FM_COPEX (a build flag, FM-1 only): exp, log, sine, tan and square root by the CPU's own instruction (bsp chip/fm1_copex.h).
++ * Not bit for bit what the host computes. */
++#if defined(FM_COPEX) && defined(__PI32V2__)
++#include "../bsp/chip/fm1_copex.h"
++#define FM_CX 1
++#else
++#define FM_CX 0
++#endif
++
+ static inline float fm_fabsf(float x) { fm_bits_t b; b.f = x; b.u &= 0x7FFFFFFFu; return b.f; }
+ static inline float fm_minf(float a, float b) { return a < b ? a : b; }
+ static inline float fm_maxf(float a, float b) { return a > b ? a : b; }
+@@ -61,6 +70,20 @@ static inline float fm_exp2_nf(int32_t n, float f)
+ 
+ /* 2^x. Split x = n + f, f in [-0.5, 0.5]; fitted polynomial for 2^f. */
+ static inline float fm_exp2f(float x)
++#if FM_CX
++{
++    fm_bits_t b;
++    int32_t n;
++    if (x < -126.0f)
++        return 0.0f;
++    if (x > 127.0f)
++        x = 127.0f;
++    n = (int32_t)x;
++    b.f = fm1_cx_exp((x - (float)n) * FM_LN2);
++    b.i += n * (1 << 23);
++    return b.f;
++}
++#else
+ {
+     float fl;
+     if (x < -126.0f)
+@@ -70,9 +93,26 @@ static inline float fm_exp2f(float x)
+     fl = fm_floorf(x + 0.5f);
+     return fm_exp2_nf((int32_t)fl, x - fl);
+ }
++#endif
+ 
+ /* e^x with Cody-Waite reduction: x = n ln2 + r, so |x| * eps never reaches the result */
+ static inline float fm_expf(float x)
++#if FM_CX
++{
++    fm_bits_t b;
++    int32_t n;
++    float k;
++    if (x < -87.3f)
++        return 0.0f;
++    if (x > 88.7f)
++        x = 88.7f;
++    n = (int32_t)(x * FM_LOG2E);
++    k = (float)n;
++    b.f = fm1_cx_exp((x - k * 0.693145752f) - k * 1.42860677e-6f);
++    b.i += n * (1 << 23);
++    return b.f;
++}
++#else
+ {
+     float n;
+     if (x < -87.3f)
+@@ -83,9 +123,22 @@ static inline float fm_expf(float x)
+     x = (x - n * 0.693145752f) - n * 1.42860677e-6f;      /* ln2 split: hi has 16 bits */
+     return fm_exp2_nf((int32_t)n, x * FM_LOG2E);            /* |x log2e| <= 0.5 */
+ }
++#endif
+ 
+ /* log2(x), x > 0 (denormals and 0 return -126 / -127-ish, never NaN) */
+ static inline float fm_log2f(float x)
++#if FM_CX
++{
++    fm_bits_t b;
++    int32_t e;
++    b.f = x;
++    if (b.i <= 0)
++        return -127.0f;
++    e = (b.i >> 23) - 127;
++    b.i = (b.i & 0x007FFFFF) | 0x3F800000;
++    return (float)e + fm1_cx_ln(b.f) * FM_LOG2E;
++}
++#else
+ {
+     fm_bits_t b;
+     float m, t, t2, p;
+@@ -110,6 +163,7 @@ static inline float fm_log2f(float x)
+     p = p * t2 + 2.885390082e+00f;
+     return (float)e + p * t;
+ }
++#endif
+ 
+ static inline float fm_logf(float x) { return fm_log2f(x) * FM_LN2; }
+ 
+@@ -143,6 +197,11 @@ static inline float fm_tanhf(float x)
+ 
+ /* sin on [-pi, pi]: odd polynomial, degree 13 */
+ static inline float fm_sin_pi(float x)
++#if FM_CX
++{
++    return fm1_cx_sincos(x * (1.0f / FM_PI)).f.hi;
++}
++#else
+ {
+     float x2 = x * x, p;
+     p = 1.345176048e-10f;                      /* degree 13, fitted */
+@@ -154,6 +213,7 @@ static inline float fm_sin_pi(float x)
+     p = p * x2 + 9.999999946e-01f;
+     return p * x;
+ }
++#endif
+ 
+ static inline float fm_wrap_pi(float x)                /* to [-pi, pi), 2pi in three parts */
+ {
+@@ -164,27 +224,49 @@ static inline float fm_wrap_pi(float x)                /* to [-pi, pi), 2pi in t
+ static inline float fm_sinf(float x) { return fm_sin_pi(fm_wrap_pi(x)); }
+ static inline float fm_cosf(float x)
+ {
++#if FM_CX
++    return fm1_cx_sincos(x * (1.0f / FM_PI)).f.lo;
++#else
+     float r = fm_wrap_pi(x) + 0.5f * FM_PI;          /* reduce first: adding pi/2 to a big x loses bits */
+     if (r >= FM_PI)
+         r -= FM_TWO_PI;
+     return fm_sin_pi(r);
++#endif
+ }
+ /* tan on (-pi/2, pi/2), the filter-coefficient range: cos(x) = sin(pi/2 - |x|), which keeps
+  * its relative accuracy next to the pole where cos is small */
+ static inline float fm_tanf(float x)
++#if FM_CX
++{
++    fm1_cx_t p = fm1_cx_sincos(x * (1.0f / FM_PI));
++    return p.f.hi / p.f.lo;
++}
++#else
+ {
+     float a = fm_fabsf(x), c = (1.57079637f - a) - 4.37113883e-8f;
+     return fm_sin_pi(x) / fm_sin_pi(c);
+ }
++#endif
+ 
+ /* sine of a phase in turns (0..1 = one cycle): the cheap oscillator form */
+ static inline float fm_sin_turns(float ph)
++#if FM_CX
++{
++    return fm1_cx_sincos(ph + ph).f.hi;
++}
++#else
+ {
+     float x = ph - fm_floorf(ph + 0.5f);          /* [-0.5, 0.5) */
+     return fm_sin_pi(x * FM_TWO_PI);
+ }
++#endif
+ 
+ static inline float fm_sqrtf(float x)
++#if FM_CX
++{
++    return x <= 0.0f ? 0.0f : fm1_cx_sqrt(x);
++}
++#else
+ {
+     fm_bits_t b;
+     float y;
+@@ -198,6 +280,7 @@ static inline float fm_sqrtf(float x)
+     y = y * (1.5f - 0.5f * x * y * y);
+     return x * y;
+ }
++#endif
+ 
+ /* 1 / sqrt(x), x > 0: the seed and two Newton steps (rel 5e-6). For gains, not for values that are
+  * shown or compared: fm_sqrtf keeps three. */
 diff --git a/tests/boot_pack_test.sh b/tests/boot_pack_test.sh
 index e221a76355a0dd2df9f7fa419c877971b58b1bb9..04d70ff49aeaa62aa8d77329eb1badbfaa133a35 100644
 --- a/tests/boot_pack_test.sh
@@ -216,9 +468,18 @@ index 1c39a8d400f14dce02b3c1a999d574c368034b40..388e258fd3438aeb4e32e89b86bdcfa8
  t bt_crypto bt_crypto_test.c
  t bt_ssp bt_ssp_test.c
 diff --git a/tools/build.py b/tools/build.py
-index ddb127b9a4b3787fd91863c6f2743f33461884ec..f6b75a89f0ee0f48c6a8e4caf14da4986955f6a1 100755
+index ddb127b9a4b3787fd91863c6f2743f33461884ec..13c9cbe87f571aea7bd84b407d495e56e0c2df92 100755
 --- a/tools/build.py
 +++ b/tools/build.py
+@@ -1371,7 +1371,7 @@ def cache_ram_ways():
+     environment over it)"""
+     v = os.environ.get("FM1B_CACHE_RAM")
+     n = int(v) if v is not None and v.isdigit() else CONF.get("cache_ram_ways", 0)
+-    if not isinstance(n, int) or isinstance(n, bool) or n not in (0, 2, 4, 7):
++    if not isinstance(n, int) or isinstance(n, bool) or n not in (0, 2, 4, 6, 7):
+         raise SystemExit(f"fm1.toml cache_ram_ways {n!r}: 0, 2, 4 or 7 (of the data cache's 8 ways)")
+     return n
+ 
 @@ -1399,6 +1399,37 @@ def write_sizes(img, syms):
      (OUT / "sizes.json").write_text(json.dumps(sizes, indent=1) + "\n")
  

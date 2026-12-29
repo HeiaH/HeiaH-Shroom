@@ -13,6 +13,10 @@ import os
 # MYCEL (./build.sh --mycel, docs/MYCEL.md): its own file names, and identities that start as SHROOM's (the backup
 # pages find both) but never equal one of them: 90 before the version
 MYCEL = os.environ.get("SHROOM_BAUKASTEN") == "1"
+if MYCEL:
+    # 24 KB of the data cache as RAM instead of 8: the project and the sequencer (app.h MYCEL_CR), which leaves the SRAM to
+    # the hot code (tools/ram_far.py). LOOM-8 has it since 0.43; 6 needs tools/base_patches
+    print("cache_ram_ways = 6")
 if MYCEL and os.environ.get("LOOM_CARD") != "1":
     print('name = "mycel"')
     print('id_prefix = "FM-1_1090"')

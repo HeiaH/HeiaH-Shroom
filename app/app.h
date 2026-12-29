@@ -35,8 +35,7 @@
                                          * each rendered as two 256-frame calls, which is what the simulator always did */
 #define FM1B_UAC_DEEP 1                 /* the USB audio input a half deeper: a song's busy blocks take most of their
                                          * time, which ran fm1-base's ring dry (holds in a recording; base/device/unity.c) */
-#define APP_CANVAS_PX (240u * 60u)      /* half the main band (240 x 120): taller bands draw in strips (pages.c
-                                         * strip_begin), 28.8 KB of RAM back (2026-11-23) */
+#define APP_CANVAS_PX (240u * 60u)      /* half the main band (MYCEL trial: kept) */
 #define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in LOOM-8's faces:
                                          * gfx_loom.c app_sys_*; fm1-base's are then not linked (18 KB) */
 
@@ -187,13 +186,19 @@ const char *card_pick_name(int trk, int p);      /* the file the sample knob sho
 #define APP_BACKUP_WHAT "replaces projects, presets"
 #define APP_BACKUP_BUF loom_io_buf      /* project.c's object buffer, lent to a restore (fm1-base's own: 3.8 KB of the pool) */
 extern uint8_t loom_io_buf[];
-/* the cache RAM (fm1.toml cache_ram_ways; plat.h plat_cache_ram): buffers only the main loop's code reads (no DMA, not
- * the second core): project.c's object buffer, the undo, the SEL list. app_init stops when its test failed. The host:
+/* the cache RAM (fm1.toml cache_ram_ways; plat.h plat_cache_ram): what only the first core's code reads, the main loop's
+ * and the audio interrupt's (no DMA, nothing the second core's jobs read, no audio buffer): the project, the
+ * sequencer, project.c's object buffer, the undo, the SEL list. app_init stops when its test failed. The host:
  * plain memory */
 #ifdef PLAT_HOST
 #define LOOM_CR
 #else
 #define LOOM_CR __attribute__((section(".cache_ram")))
+#endif
+#if SHROOM_BAUKASTEN
+#define MYCEL_CR LOOM_CR                /* the project and the sequencer (MYCEL's cache RAM is bigger: tools/card_conf.py) */
+#else
+#define MYCEL_CR
 #endif
 int app_backup_playing(void);
 void app_backup_flush(void);
@@ -251,6 +256,7 @@ void app_host_ms(void);
 uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
 uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one (a torn stream) */
+int plat_store_revert(uint32_t obj);    /* the current copy taken away, the one before it current again (none: nothing) */
 int loom_store_save(uint32_t obj, const void *src, uint32_t len);  /* plat_store_save, the host keeping the copy before */
 int plat_vdc14_mv(void);                /* VDC14 as set at start, mV (the Status page) */
 int plat_sysvdd_mv(void);

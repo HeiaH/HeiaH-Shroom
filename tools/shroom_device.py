@@ -10,17 +10,31 @@ import shroom_budget
 import shroom_version
 
 
-BASE_PATCH = Path("tools/base_patches/ble_rf_pack.patch")
+BASE_PATCH = Path("tools/base_patches/mycel.patch")
+BSP_PATCH = Path("tools/base_patches/mycel_bsp.patch")   # (one new file)
+BSP_NEW = "chip/fm1_copex.h"
+
+
+def bsp_clean():
+    """base/bsp changed by nothing but build.sh's patch"""
+    def git(*args):
+        return subprocess.check_output(["git", "-C", "base/bsp", *args], text=True)
+    want = BSP_NEW if os.environ.get("SHROOM_BAUKASTEN") == "1" else ""
+    if git("diff", "--no-ext-diff", "HEAD") or git("ls-files", "--others", "--exclude-standard").strip() != want:
+        return False
+    return not want or subprocess.run(["git", "-C", "base/bsp", "apply", "-R", "--check", f"../../{BSP_PATCH}"],
+                                      capture_output=True).returncode == 0
 
 
 def base_clean():
     """base/ at the commit this repository links, changed by nothing but build.sh's patch (MYCEL's builds)"""
     linked = subprocess.check_output(["git", "rev-parse", "HEAD:base"], text=True).strip()
     head = subprocess.check_output(["git", "-C", "base", "rev-parse", "HEAD"], text=True).strip()
-    diff = subprocess.check_output(["git", "-C", "base", "diff", "--no-ext-diff", "--full-index", "HEAD"])
+    diff = subprocess.check_output(["git", "-C", "base", "diff", "--no-ext-diff", "--full-index",
+                                    "--ignore-submodules=dirty", "HEAD"])   # (what is in base/bsp: bsp_clean)
     extra = subprocess.check_output(["git", "-C", "base", "ls-files", "--others", "--exclude-standard"])
     want = BASE_PATCH.read_bytes() if os.environ.get("SHROOM_BAUKASTEN") == "1" else b""
-    return head == linked and diff == want and not extra
+    return head == linked and diff == want and not extra and bsp_clean()
 
 
 def source():

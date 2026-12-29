@@ -469,9 +469,9 @@ void synth_glfo_restart(synth_t *s);              /* the shared LFO from its sta
 float synth_glfo_now(const synth_t *s);            /* its value now, -1..1 (the page's picture) */
 float synth_duck_now(const synth_t *s, int trk);     /* a track's pump: how far it ducks now, 0..1 (its LFO page) */
 #ifdef PLAT_HOST
-#define SYNTH_BYTES 16752             /* (the host's pointers are wider) */
+#define SYNTH_BYTES 16816             /* (the host's pointers are wider) */
 #else
-#define SYNTH_BYTES 16712             /* room for the struct (checked in synth.c: 2026-11-28, the mod envelopes) */
+#define SYNTH_BYTES 16748             /* room for the struct (checked in synth.c: 2026-11-28, the mod envelopes) */
 #endif
 
 extern const uint8_t (*synth_kpar)[NTP];         /* the kits' values as the engine plays them, its locks, MOD lanes and
@@ -554,7 +554,12 @@ int synth_cs_kit(int k, const smp_t *sm, int32_t at, float inc);   /* kit stream
 #endif
 void synth_slots_mark(const synth_t *s, efx_mask_t *m, int skip);   /* the blocks the tracks' slots hold into m, but
                                                  * slot skip's (track * 2 + slot) */
-void synth_bus_join(synth_t *s, float *l, float *r, float *s1, float *s2, uint32_t n);
+/* part -1: every such bus; 0 or 1: every second one, from the first or the second, so the two cores may do a part each at
+ * the same time (their own l, r, s1, s2; without the USB audio input's tracks: synth_tap off). synth_bus_joins: how many */
+void synth_bus_join(synth_t *s, int part, float *l, float *r, float *s1, float *s2, uint32_t n);
+int synth_bus_joins(const synth_t *s, uint32_t n);
+void synth_share(synth_t *s, float ticks);       /* (the FM-1) after a stretch: how long the kits and the voices took, both
+                                                  * cores' time halved, clock ticks a frame: which bus stays whole */
 void synth_bus_reset(synth_t *s, int core);
 /* the same, saying which core renders (0 the first, 1 the second: the profiler's halves) */
 void synth_render_on(synth_t *s, int core, int v0, int v1, float *l, float *r, float *s1, float *s2, uint32_t n);

@@ -299,6 +299,7 @@ typedef struct {
     int8_t mono_voice;
     float last_pitch;                 /* the previous note: poly glide starts here */
     float cost_m;                     /* its voices' measured time (voice_t cost_m): a new note's first guess */
+    float stage_m;                    /* its bus's stage's (bus_out: the slots, the gains, the sends), the same way */
     float lfo_ph, lfo_sh, lfo_sm;     /* the LFO's phase, the drift's target and its slewed value */
     float duck, duck_hold;            /* the pump's level 0..1 and the hold time left, seconds */
     float lf_in, lf_out;              /* the fade envelope: seconds to fade in (or out), 0 = none */
@@ -341,6 +342,7 @@ struct synth {
     uint8_t grp[NVOICE];              /* this block: a voice on its track's bus, its track + 1 (bus_prepare; 0: on its own) */
     int8_t lead[NTRK];                /* each track's bus's first voice this block, which renders them all (-1 none) */
     int8_t split[NTRK];               /* a bus split across the cores this block: its pairs' slot (bus_sp), -1 none */
+    float share;                      /* a core's part of a stretch's voices and kits, clock ticks a frame (synth_share) */
     uint8_t split_on;                 /* splitting allowed (synth_split: its caller joins, synth_bus_join) */
     volatile uint8_t g_reset;         /* restart at the next prepare (the transport started) */
     volatile uint8_t drum_trk;        /* the synth tracks in the drums group (bit t: a slice track's break), the engine's:
@@ -696,6 +698,9 @@ static void rayon_prep(voice_t *v)
  * which rayon calls two or three times a sample */
 static inline float sin_q7(float ph)
 {
+#if FM_CX
+    return fm_sin_turns(ph);
+#else
     float x = ph - fm_floorf(ph + 0.5f), x2;
     if (x > 0.25f)
         x = 0.5f - x;
@@ -703,6 +708,7 @@ static inline float sin_q7(float ph)
         x = -0.5f - x;
     x2 = x * x;
     return x * (((-7.099341583e+01f * x2 + 8.134076691e+01f) * x2 - 4.133714294e+01f) * x2 + 6.283164024e+00f);
+#endif
 }
 /* rayon with its ops 3 and 4 (the Ops page; rayon_run's pair, the tine after it as there) */
 static __attribute__((noinline)) void rayon_ops(voice_t *v, float *xl, int m)
@@ -850,36 +856,40 @@ void organ_bars(const uint8_t *par, float bars[6])
     for (j = 0; j < 6; j++)
         bars[j] /= mx;
 }
-static __attribute__((noinline)) void organ_run(voice_t *v, float *xl, float *xr, int m)
+/* two partials at a time over the sub-block, added in their order (all six in one loop kept their turns, steps and levels
+ * on the stack: 34 loads and stores a sample; 2026-12-24). The first pair starts the sum; the last takes the tremolo's gain,
+ * which ramps across the chunk (organ_chunk aims it) */
+SY_INLINE void organ_pair(voice_t *v, float *x, int m, const int j)
 {
     const cfg_t *c = &v->c;
-    float re[6], im[6];
-    const float *cr = c->ex + 6, *ci = c->ex + 12;
-    int i, j;
-    (void)xr;
-    for (j = 0; j < 6; j++) {
-        re[j] = v->o[j * 2];
-        im[j] = v->o[j * 2 + 1];
-    }
-    {   /* the tremolo: its gain ramps across the chunk (organ_chunk aims it) */
-        float g0 = v->o[13], dg = v->o[14];
-        for (i = 0; i < m; i++) {
-            float s = 0.0f;
-            for (j = 0; j < 6; j++) {
-                float nr = re[j] * cr[j] - im[j] * ci[j];
-                im[j] = re[j] * ci[j] + im[j] * cr[j];
-                re[j] = nr;
-                s += im[j] * c->ex[j];
-            }
-            g0 += dg;
-            xl[i] = s * g0;
+    const float cr0 = c->ex[6 + j], ci0 = c->ex[12 + j], g0 = c->ex[j], dg = v->o[14];
+    const float cr1 = c->ex[7 + j], ci1 = c->ex[13 + j], g1 = c->ex[j + 1];
+    float *o = v->o + 2 * j;
+    float re0 = o[0], im0 = o[1], re1 = o[2], im1 = o[3], g = v->o[13];
+    for (int i = 0; i < m; i++) {
+        const float n0 = re0 * cr0 - im0 * ci0, n1 = re1 * cr1 - im1 * ci1;
+        float y;
+        im0 = re0 * ci0 + im0 * cr0;
+        im1 = re1 * ci1 + im1 * cr1;
+        re0 = n0;
+        re1 = n1;
+        y = (j ? x[i] : 0.0f) + im0 * g0 + im1 * g1;
+        if (j == 4) {
+            g += dg;
+            y *= g;
         }
-        v->o[13] = g0;
+        x[i] = y;
     }
-    for (j = 0; j < 6; j++) {
-        v->o[j * 2] = re[j];
-        v->o[j * 2 + 1] = im[j];
-    }
+    o[0] = re0, o[1] = im0, o[2] = re1, o[3] = im1;
+    if (j == 4)
+        v->o[13] = g;
+}
+static __attribute__((noinline)) void organ_run(voice_t *v, float *xl, float *xr, int m)
+{
+    (void)xr;
+    organ_pair(v, xl, m, 0);
+    organ_pair(v, xl, m, 2);
+    organ_pair(v, xl, m, 4);
 }
 static void organ_chunk(voice_t *v)              /* the drawbars' glide, the tremolo's phase and the chunk's gain ramp */
 {
@@ -1001,6 +1011,17 @@ static void knit_chunk(voice_t *v)                 /* the drift at one voice: to
  * edges goes without the edge tests and residuals (a pad's note at 110 Hz: 2 such samples in 400), and the samples
  * near an edge take the full path. The same samples as knit_osc's: a residual of 0 changes nothing, and a run is
  * found one sample short, so rounding never puts an edge's sample in it. */
+#ifdef __clang__
+#define KNIT_UNROLL _Pragma("clang loop unroll_count(4)")
+#else
+#define KNIT_UNROLL
+#endif
+#define KNIT_PUT(x)                                                                           \
+    do {                                                                                      \
+        pl[j] = first ? (x) * gl : pl[j] + (x) * gl;                                          \
+        if (stereo)                                                                           \
+            pr[j] = first ? (x) * gr : pr[j] + (x) * gr;                                      \
+    } while (0)
 SY_INLINE void knit_osc_seg(float *ph, float d, float pw, float mix, float gl, float gr, float *xl, float *xr, int m,
                           const int stereo, const int first)
 {
@@ -1014,41 +1035,27 @@ SY_INLINE void knit_osc_seg(float *ph, float d, float pw, float mix, float gl, f
             float lim = pulse && pn < pw ? pw - d : 1.0f - d, fr = (lim - p) * id;
             int run = (fr > (float)(m - i + 1) ? m - i + 1 : (int)fr) - 1, j;
             if (run >= 1) {
+                float *pl = xl + i, *pr = xr + i;
+                /* (the pulse's q less 1 once it has wrapped, less 0 before: the same to the bit) */
+                const float qo = pulse && pn >= pw ? 1.0f : 0.0f;
                 if (!pulse) {
-                    for (j = 0; j < run; j++, i++) {
+                    KNIT_UNROLL
+                    for (j = 0; j < run; j++) {
                         float x;
                         p += d;
-                        x = 2.0f * p - 1.0f;
-                        if (first) {
-                            xl[i] = x * gl;
-                            if (stereo)
-                                xr[i] = x * gr;
-                        } else {
-                            xl[i] += x * gl;
-                            if (stereo)
-                                xr[i] += x * gr;
-                        }
+                        x = p + p - 1.0f;
+                        KNIT_PUT(x);
                     }
                 } else {
-                    const int hi = pn >= pw;             /* (q has wrapped: the run is all past the pulse's edge) */
-                    for (j = 0; j < run; j++, i++) {
-                        float x, q;
+                    KNIT_UNROLL
+                    for (j = 0; j < run; j++) {
+                        float x;
                         p += d;
-                        q = p + k.a;
-                        if (hi)
-                            q = q - 1.0f;
-                        x = 2.0f * p - k.m2 * q + k.c;
-                        if (first) {
-                            xl[i] = x * gl;
-                            if (stereo)
-                                xr[i] = x * gr;
-                        } else {
-                            xl[i] += x * gl;
-                            if (stereo)
-                                xr[i] += x * gr;
-                        }
+                        x = p + p - k.m2 * (p + k.a - qo) + k.c;
+                        KNIT_PUT(x);
                     }
                 }
+                i += run;
                 continue;
             }
         }
@@ -1185,7 +1192,7 @@ static __attribute__((noinline)) void knit_osc_fm(float *ph, float d, float pw, 
     }
     *ph = p;
 }
-/* knit's Mod page, out of line (knit_loop is made twice, mono and stereo): osc 2 alone into x2 (synced, swept), the
+/* knit's Mod page, out of line: osc 2 alone into x2 (synced, swept), the
  * FM depth cross asks for (0: none); osc 2 added at its level; the sub a square an octave or two down or a narrow pulse
  * two down (the SH-101's), with the noise */
 static __attribute__((noinline)) float knit_mod_osc2(voice_t *v, float d0, float mix, float pw, float dr, float *x2,
@@ -1264,6 +1271,16 @@ static __attribute__((noinline)) void knit_osc_add_s(float *ph, float d, float p
 {
     knit_osc_seg(ph, d, pw, mix, gl, gr, xl, xr, m, 1, 0);
 }
+static __attribute__((noinline)) void knit_osc_set_m(float *ph, float d, float pw, float mix, float gl,
+                                                     float *xl, int m)
+{
+    knit_osc_seg(ph, d, pw, mix, gl, gl, xl, xl, m, 0, 1);
+}
+static __attribute__((noinline)) void knit_osc_set_s(float *ph, float d, float pw, float mix, float gl, float gr,
+                                                     float *xl, float *xr, int m)
+{
+    knit_osc_seg(ph, d, pw, mix, gl, gr, xl, xr, m, 1, 1);
+}
 static __attribute__((noinline)) void knit_sub_sine(voice_t *v, float *xl, float *xr, int m, int stereo, float drs)
 {
     const cfg_t *c = &v->c;
@@ -1278,9 +1295,10 @@ static __attribute__((noinline)) void knit_sub_sine(voice_t *v, float *xl, float
     }
     v->o[8] = p;
 }
-SY_INLINE void knit_loop(voice_t *v, float *xl, float *xr, int m, const int stereo)
+static __attribute__((noinline)) void knit_run(voice_t *v, float *xl, float *xr, int m)
 {
     const cfg_t *c = &v->c;
+    const int stereo = c->stereo;                /* (once for both: the loops over the samples are their own functions) */
     const int n = (int)c->ex[2];
     const float *co = KNIT_COEF[n / 2], mix = c->ex[3], dr = c->ex[22];
     const float g = c->ex[12] * (1.0f - (float)v->k1cut * (1.0f / 127.0f));   /* (osc 1's level: its extra) */
@@ -1311,8 +1329,10 @@ SY_INLINE void knit_loop(voice_t *v, float *xl, float *xr, int m, const int ster
                 knit_osc_add_s(&v->o[k], d[k], pw, mix, gg[2 * k], gg[2 * k + 1], xl, xr, m);
             else
                 knit_osc_add_m(&v->o[k], d[k], pw, mix, gg[2 * k], xl, m);
-        } else
-            knit_osc_seg(&v->o[0], d[0], pw, mix, gg[0], gg[1], xl, xr, m, stereo, 1);
+        } else if (stereo)
+            knit_osc_set_s(&v->o[0], d[0], pw, mix, gg[0], gg[1], xl, xr, m);
+        else
+            knit_osc_set_m(&v->o[0], d[0], pw, mix, gg[0], xl, m);
     if (n > 1) {
         knit_hp(xl, &v->o[12], &v->o[13], c->ex[11], m);
         if (stereo)
@@ -1343,13 +1363,6 @@ SY_INLINE void knit_loop(voice_t *v, float *xl, float *xr, int m, const int ster
         knit_sub_sine(v, xl, xr, m, stereo, drs);
     if (v->kanalog)                              /* analog's softer edges and saturation, last */
         knit_analog(v, xl, xr, m, stereo);
-}
-static __attribute__((noinline)) void knit_run(voice_t *v, float *xl, float *xr, int m)
-{
-    if (v->c.stereo)
-        knit_loop(v, xl, xr, m, 1);
-    else
-        knit_loop(v, xl, xr, m, 0);
 }
 static void knit_init(voice_t *v)                  /* the voices from random phases */
 {
@@ -1761,19 +1774,21 @@ static __attribute__((noinline)) void tl_run(voice_t *v, float *xl, float *xr, i
         n = smp_play(&g->c, sm, &g->pos, &g->fr, g->inc, g->dir, 0, end, tmp + s, nb);
         {
             const float rinv = TL_RN(g) ? 1.0f / (float)TL_RN(g) : 0.0f;
-            float rg = TL_RN(g) ? (float)TL_RL(g) * rinv : 1.0f;
+            const float att = g->att, dph = g->dph, gl = g->gl, gr = g->gr;   /* (in registers: xl, xr may be them,
+                                                  * as far as the compiler knows) */
+            float rg = TL_RN(g) ? (float)TL_RL(g) * rinv : 1.0f, ph = g->ph;
             for (i = s; i < s + n; i++) {
-                float w = tl_win(g->ph, g->att) * rg, x;
-                x = tmp[i] * w;
-                xl[i] += x * g->gl;
-                xr[i] += x * g->gr;
+                const float x = tmp[i] * (tl_win(ph, att) * rg);
+                xl[i] += x * gl;
+                xr[i] += x * gr;
                 rg -= rinv;
-                g->ph += g->dph;
-                if (g->ph >= 1.0f) {
+                ph += dph;
+                if (ph >= 1.0f) {
                     g->on = 0;
                     break;
                 }
             }
+            g->ph = ph;
         }
 #if FM1B_SD
         if (g->rn) {
@@ -4993,6 +5008,98 @@ static void voice_pitch(synth_t *s, voice_t *v)
 #define P(s, trk, p) PL(lk, s, trk, p, p)        /* (voice_chunk reads its locks through lk) */
 #define P2(s, trk, p) PL(lk, s, trk, NTP_LOCK + (p) - TP_O2FINE, p)
 #define pf(s, trk, p, dest, off) pfl(lk, s, trk, p, dest, off)
+/* voice_chunk's: the engine's own pages (apart: a voice runs a few of these lines, and voice_chunk is in RAM). Returns
+ * whether something the engine's increments come from moved. lk: voice_chunk's locks (P, P2) */
+static __attribute__((noinline)) int voice_pages(synth_t *s, voice_t *v, const uint8_t *lk)
+{
+    cfg_t *c = &v->c;
+    const int trk = v->trk;
+    int moved = 0, i;
+    if (v->engine == EG_RAYON) {             /* its second page (rayon_prep, rayon_chunk) */
+        int fl = P(s, trk, TP_X1), fo = P(s, trk, TP_X2), ks = P(s, trk, TP_X3);
+        float fall = fl ? fm_expf(-(float)SY_CHUNK / (0.02f * fm_exp2f((float)fl * (7.64f / 127.0f)) * SY_SR)) : 0.0f;
+        float fv = (float)fo * (1.0f / 127.0f), kv = (float)ks * (1.0f / 127.0f);
+        moved |= fall != c->ex[8] || kv != c->ex[10];
+        c->ex[8] = fall;
+        c->ex[9] = fv;
+        c->ex[10] = kv;
+        {   /* its Ops page (rayon_prep, rayon_ops) */
+            float ro = (float)(P2(s, trk, TP_ROPS) % NRO), rr = (float)P2(s, trk, TP_RRATIO);
+            float rd = (float)P2(s, trk, TP_RDEPTH) * (1.0f / 127.0f), rf = (float)P2(s, trk, TP_RFB) * (1.0f / 127.0f);
+            moved |= ro != c->ex[16] || rr != c->ex[12] || rd != c->ex[13];
+            c->ex[16] = ro;
+            c->ex[12] = rr;
+            c->ex[13] = rd;
+            c->ex[15] = rf;
+        }
+    }
+    if (v->engine == EG_LACE || v->engine == EG_TARTAN)   /* their Sub page (lc_prep:
+                                              * exciter, stretch, spread, hardness;
+                                              * tt_prep: waves, shape, width, FM) */
+        for (i = 0; i < 4; i++) {
+            float xv = (float)P(s, trk, TP_X1 + i);
+            if (v->engine == EG_TARTAN && i && !v->fresh)   /* (tartan's shape, width and FM glide as the engine
+                                              * knobs do, ~10 ms: a turn stepped them a chunk at a time, the pulse's
+                                              * width and the saw's blend zippering; the waves are a choice) */
+                xv = glide_to(c->ex[10 + i], xv);
+            moved |= xv != c->ex[10 + i];
+            c->ex[10 + i] = xv;
+        }
+    if (v->engine == EG_TARTAN)              /* its Morph page (knit's Mod page's bytes: tt_prep): the voices'
+                                              * levels and places glide too */
+        for (i = 0; i < 4; i++) {
+            float mv = (float)P2(s, trk, TP_KSYNC + i);
+            if (!v->fresh)
+                mv = glide_to(v->o[8 + i], mv);
+            moved |= mv != v->o[8 + i];
+            v->o[8 + i] = mv;
+        }
+    if (v->engine == EG_TULLE) {             /* its Sub page (tl_prep): size, density, pitch, width; its Grain
+                                              * page (tl_spawn reads them): shape, reverse */
+        for (i = 0; i < 4; i++) {
+            float xv = (float)P(s, trk, TP_X1 + i);
+            moved |= xv != c->ex[10 + i];
+            c->ex[10 + i] = xv;
+        }
+        c->ex[16] = (float)P2(s, trk, TP_KSYNC) * (1.0f / 127.0f);
+        c->ex[17] = (float)P2(s, trk, TP_KSWEEP) * (1.0f / 127.0f);
+    }
+    if (v->engine == EG_SAMPLE) {          /* its loop page (smp_prep) */
+        float a = (float)P(s, trk, TP_X1), b = (float)P(s, trk, TP_X2);
+        moved |= a != c->ex[8] || b != c->ex[9];
+        c->ex[8] = a;
+        c->ex[9] = b;
+    }
+    if (v->engine == EG_KNIT) {            /* its second page (knit_prep) */
+        for (i = 0; i < 4; i++) {
+            float xv = (float)P(s, trk, TP_X1 + i);
+            if (i == 0)                      /* (osc 2's fine, in cents: TP_O2FINE) */
+                xv += (float)(P2(s, trk, TP_O2FINE) - 64) * 0.01f;
+            moved |= xv != c->ex[18 + i];
+            c->ex[18 + i] = xv;
+        }
+        {   /* osc 2's wave (knit_run reads it as it is: no increments move) */
+            int w = P2(s, trk, TP_O2WAVE);
+            v->o2w = (uint8_t)(w >= O2W_TRI && w < NO2W ? w - 2 : o2w_shaped(w));
+            v->o[9] = (float)P2(s, trk, TP_O2SHAPE) * (1.0f / 127.0f);
+        }
+        {   /* the Mod page (knit_run reads them as they are; cross also asks for osc 2's increment) */
+            int sw = P2(s, trk, TP_KSWEEP), cr = P2(s, trk, TP_KCROSS);
+            moved |= (cr != 0) != (v->kcross != 0);
+            v->ksync = (uint8_t)(P2(s, trk, TP_KSYNC) != 0);
+            v->ksweep = (uint8_t)(sw > KSWEEP_MAX ? KSWEEP_MAX : sw);
+            v->kcross = (uint8_t)(cr > 127 ? 127 : cr);
+            v->ksub = (uint8_t)(P2(s, trk, TP_KSUB) % NKS);
+            v->kswto = (uint8_t)(P2(s, trk, TP_KSWTO) != 0);
+            v->k1cut = (uint8_t)(P2(s, trk, TP_K1CUT) > 127 ? 127 : P2(s, trk, TP_K1CUT));
+        }
+        {   /* analog (knit_run, knit_chunk read it; its spread drawn at the note: voice_start) */
+            int an = P2(s, trk, TP_KANALOG);
+            v->kanalog = (uint8_t)(an > 127 ? 127 : an);
+        }
+    }
+    return moved;
+}
 static void voice_chunk(synth_t *s, voice_t *v)
 {
     trk_t *t = &s->t[v->trk];
@@ -5150,89 +5257,7 @@ static void voice_chunk(synth_t *s, voice_t *v)
          * chunk: the organ's pitch wobble and phasor trim); knit's and rayon's second pages: when they moved */
         float pin = v->pitch_cur + c->pitch_off * 0.01f;
         int moved = pin != v->pitch_in || v->fresh || (v->nchunk & 3) == 0;
-        if (v->engine == EG_RAYON) {             /* its second page (rayon_prep, rayon_chunk) */
-            int fl = P(s, trk, TP_X1), fo = P(s, trk, TP_X2), ks = P(s, trk, TP_X3);
-            float fall = fl ? fm_expf(-(float)SY_CHUNK / (0.02f * fm_exp2f((float)fl * (7.64f / 127.0f)) * SY_SR)) : 0.0f;
-            float fv = (float)fo * (1.0f / 127.0f), kv = (float)ks * (1.0f / 127.0f);
-            moved |= fall != c->ex[8] || kv != c->ex[10];
-            c->ex[8] = fall;
-            c->ex[9] = fv;
-            c->ex[10] = kv;
-            {   /* its Ops page (rayon_prep, rayon_ops) */
-                float ro = (float)(P2(s, trk, TP_ROPS) % NRO), rr = (float)P2(s, trk, TP_RRATIO);
-                float rd = (float)P2(s, trk, TP_RDEPTH) * (1.0f / 127.0f), rf = (float)P2(s, trk, TP_RFB) * (1.0f / 127.0f);
-                moved |= ro != c->ex[16] || rr != c->ex[12] || rd != c->ex[13];
-                c->ex[16] = ro;
-                c->ex[12] = rr;
-                c->ex[13] = rd;
-                c->ex[15] = rf;
-            }
-        }
-        if (v->engine == EG_LACE || v->engine == EG_TARTAN)   /* their Sub page (lc_prep:
-                                                  * exciter, stretch, spread, hardness;
-                                                  * tt_prep: waves, shape, width, FM) */
-            for (i = 0; i < 4; i++) {
-                float xv = (float)P(s, trk, TP_X1 + i);
-                if (v->engine == EG_TARTAN && i && !v->fresh)   /* (tartan's shape, width and FM glide as the engine
-                                                  * knobs do, ~10 ms: a turn stepped them a chunk at a time, the pulse's
-                                                  * width and the saw's blend zippering; the waves are a choice) */
-                    xv = glide_to(c->ex[10 + i], xv);
-                moved |= xv != c->ex[10 + i];
-                c->ex[10 + i] = xv;
-            }
-        if (v->engine == EG_TARTAN)              /* its Morph page (knit's Mod page's bytes: tt_prep): the voices'
-                                                  * levels and places glide too */
-            for (i = 0; i < 4; i++) {
-                float mv = (float)P2(s, trk, TP_KSYNC + i);
-                if (!v->fresh)
-                    mv = glide_to(v->o[8 + i], mv);
-                moved |= mv != v->o[8 + i];
-                v->o[8 + i] = mv;
-            }
-        if (v->engine == EG_TULLE) {             /* its Sub page (tl_prep): size, density, pitch, width; its Grain
-                                                  * page (tl_spawn reads them): shape, reverse */
-            for (i = 0; i < 4; i++) {
-                float xv = (float)P(s, trk, TP_X1 + i);
-                moved |= xv != c->ex[10 + i];
-                c->ex[10 + i] = xv;
-            }
-            c->ex[16] = (float)P2(s, trk, TP_KSYNC) * (1.0f / 127.0f);
-            c->ex[17] = (float)P2(s, trk, TP_KSWEEP) * (1.0f / 127.0f);
-        }
-        if (v->engine == EG_SAMPLE) {          /* its loop page (smp_prep) */
-            float a = (float)P(s, trk, TP_X1), b = (float)P(s, trk, TP_X2);
-            moved |= a != c->ex[8] || b != c->ex[9];
-            c->ex[8] = a;
-            c->ex[9] = b;
-        }
-        if (v->engine == EG_KNIT) {            /* its second page (knit_prep) */
-            for (i = 0; i < 4; i++) {
-                float xv = (float)P(s, trk, TP_X1 + i);
-                if (i == 0)                      /* (osc 2's fine, in cents: TP_O2FINE) */
-                    xv += (float)(P2(s, trk, TP_O2FINE) - 64) * 0.01f;
-                moved |= xv != c->ex[18 + i];
-                c->ex[18 + i] = xv;
-            }
-            {   /* osc 2's wave (knit_loop reads it as it is: no increments move) */
-                int w = P2(s, trk, TP_O2WAVE);
-                v->o2w = (uint8_t)(w >= O2W_TRI && w < NO2W ? w - 2 : o2w_shaped(w));
-                v->o[9] = (float)P2(s, trk, TP_O2SHAPE) * (1.0f / 127.0f);
-            }
-            {   /* the Mod page (knit_loop reads them as they are; cross also asks for osc 2's increment) */
-                int sw = P2(s, trk, TP_KSWEEP), cr = P2(s, trk, TP_KCROSS);
-                moved |= (cr != 0) != (v->kcross != 0);
-                v->ksync = (uint8_t)(P2(s, trk, TP_KSYNC) != 0);
-                v->ksweep = (uint8_t)(sw > KSWEEP_MAX ? KSWEEP_MAX : sw);
-                v->kcross = (uint8_t)(cr > 127 ? 127 : cr);
-                v->ksub = (uint8_t)(P2(s, trk, TP_KSUB) % NKS);
-                v->kswto = (uint8_t)(P2(s, trk, TP_KSWTO) != 0);
-                v->k1cut = (uint8_t)(P2(s, trk, TP_K1CUT) > 127 ? 127 : P2(s, trk, TP_K1CUT));
-            }
-            {   /* analog (knit_loop, knit_chunk read it; its spread drawn at the note: voice_start) */
-                int an = P2(s, trk, TP_KANALOG);
-                v->kanalog = (uint8_t)(an > 127 ? 127 : an);
-            }
-        }
+        moved |= voice_pages(s, v, lk);
         for (i = 0; i < 4 && !moved; i++)
             moved = c->e[i] != v->e_in[i];
         if (moved) {
@@ -5349,81 +5374,16 @@ static void voice_subblock(synth_t *s, voice_t *v, int aligned)
     v->gr_step = (gr - v->grc) * (0.35f / (float)SUB);
 }
 
-/* the sample loop for one sub-block: the filter (one of six), the ramps, the outputs. Instantiated
- * for each filter type and for mono / stereo with constant arguments, so the compiler folds the
- * branches away; the generic switch is in voice_samples. chr: the filter only, its output back into
- * xl / xr for the character stage (efx_char_stage), then out_loop does the rest.
+/* one sub-block of a voice, in short passes over it: the filter (one of six: flt_channel), the character stage
+ * (efx_char_stage), then the amplitude, the pan and the sends (out_voice). Each pass's values fit the CPU's 16
+ * registers; one loop with all of them kept 17 of its 22 loads and stores a sample on the stack (2026-12-24).
  *   lp24:    a TPT state-variable low-pass (resonant) into a second, flat one: 24 dB, aggressive
  *   ladder:  four one-poles in series with the last one's output fed back through a soft clip
  *   lp12:    the one resonant TPT stage, 12 dB
  *   hp12:    its high-pass output, 12 dB
  *   bp12:    its band-pass output, scaled by 1 / Q so the peak stays at unity
  *   dynamic: the drum tracks' filter (drumline.c): on a synth voice it is a bypass */
-/* Mono fused filter + output ramp loop for one sub-block (used when !stereo && ctype == EF_OFF). */
-SY_INLINE void sample_loop(voice_t *v, const float *xl, float *l, float *r, float *s1, float *s2,
-                           int k, const int ftype)
-{
-    const cfg_t *c = &v->c;
-    const float a1 = v->a1, a2 = v->a2, a3 = v->a3, b1 = v->b1, b2 = v->b2, b3 = v->b3, kq = c->kq;
-    const float es = v->amp_step, sgs = v->sg_step, gls = v->gl_step, grs = v->gr_step;
-    const float g1 = c->g1, g2 = c->g2;
-    const float lcomp = 1.0f + b2 * 0.25f;       /* the ladder: its passband falls as the feedback rises */
-    const int sends = g1 > 0.0f || g2 > 0.0f;
-    float f0 = v->f[0], f1 = v->f[1], f2 = v->f[2], f3 = v->f[3];
-    float e = v->amp_cur, sg = v->steal_gain, glc = v->glc, grc = v->grc, pk = 0.0f;
-    int j;
-    for (j = 0; j < k; j++) {
-        float yl, ol, or_, a;
-        if (ftype == FT_LADDER) {
-            float x = xl[j] - b2 * soft3(f3);
-            f0 += b1 * (x - f0);
-            f1 += b1 * (f0 - f1);
-            f2 += b1 * (f1 - f2);
-            f3 += b1 * (f2 - f3);
-            yl = f3 * lcomp;
-        } else {
-            float t3 = xl[j] - f1, t1 = a1 * f0 + a2 * t3, t2 = f1 + a2 * f0 + a3 * t3;
-            f0 = 2.0f * t1 - f0;
-            f1 = 2.0f * t2 - f1;
-            yl = ftype == FT_HP12 ? xl[j] - kq * t1 - t2 : ftype == FT_BP12 ? kq * t1 : t2;
-            if (ftype == FT_LP24) {
-                float w3 = yl - f3, w1 = b1 * f2 + b2 * w3, w2 = f3 + b2 * f2 + b3 * w3;
-                f2 = 2.0f * w1 - f2;
-                f3 = 2.0f * w2 - f3;
-                yl = w2;
-            }
-        }
-        e += es;
-        sg += sgs;
-        glc += gls;
-        grc += grs;
-        a = e * sg;
-        ol = yl * a * glc;
-        or_ = yl * a * grc;
-        l[j] += ol;
-        r[j] += or_;
-        if (sends) {
-            float mono = (ol + or_) * 0.5f;
-            s1[j] += mono * g1;
-            s2[j] += mono * g2;
-        }
-        yl = fm_fabsf(yl);
-        if (yl > pk)
-            pk = yl;
-    }
-    v->amp_cur = e;
-    v->steal_gain = sg;
-    v->glc = glc;
-    v->grc = grc;
-    pk *= e * sg * (glc > grc ? glc : grc);   /* the meter: this block's loudest, roughly */
-    if (pk > v->peak)
-        v->peak = pk;
-    v->f[0] = fm_flush(f0); v->f[1] = fm_flush(f1); v->f[2] = fm_flush(f2); v->f[3] = fm_flush(f3);
-}
-
-/* a stereo voice's filter, one channel at a time (ch 0: f[0..3], 1: f[4..7]), its output back into x: the same
- * arithmetic as sample_loop's, with half the state live at once (a fused stereo loop held both channels' states,
- * the coefficients and the ramps, more than the FM-1's registers: it spilled) */
+/* a voice's filter, one channel at a time (ch 0: f[0..3], 1: f[4..7]; a mono voice's: 0), its output back into x */
 SY_INLINE void flt_loop(voice_t *v, float *x, int k, const int ftype, const int ch)
 {
     const float a1 = v->a1, a2 = v->a2, a3 = v->a3, b1 = v->b1, b2 = v->b2, b3 = v->b3, kq = v->c.kq;
@@ -5471,52 +5431,126 @@ static __attribute__((noinline)) void flt_channel(voice_t *v, float *x, int k, i
     }
 }
 
-/* after the character stage: the ramps and the outputs (sample_loop's second half) */
-SY_INLINE void out_loop(voice_t *v, const float *xl, const float *xr, float *l, float *r, float *s1, float *s2,
-                        int k, const int stereo)
+/* out_voice's passes, x a channel's samples. Each does all it can to a sample at once, in registers */
+/* the amplitude while a steal fades the old note: x times the envelope, the fade and the stereo gain; the peak of x
+ * before it, or pk */
+static __attribute__((noinline)) float amp_steal(const voice_t *v, float *x, int k, const float wide, float pk)
 {
-    const cfg_t *c = &v->c;
-    const float es = v->amp_step, sgs = v->sg_step, gls = v->gl_step, grs = v->gr_step;
-    const float g1 = c->g1, g2 = c->g2, wide = stereo ? 1.41421356f : 1.0f;
-    const int sends = g1 > 0.0f || g2 > 0.0f;
-    float e = v->amp_cur, sg = v->steal_gain, glc = v->glc, grc = v->grc, pk = 0.0f;
-    int j;
-    for (j = 0; j < k; j++) {
-        float yl = xl[j], yr = stereo ? xr[j] : yl, ol, or_, a;
+    float e = v->amp_cur, sg = v->steal_gain;
+    for (int j = 0; j < k; j++) {
+        const float y = x[j], a = fm_fabsf(y);
+        e += v->amp_step;
+        sg += v->sg_step;
+        x[j] = y * (e * sg * wide);
+        if (a > pk)
+            pk = a;
+    }
+    return pk;
+}
+/* a voice in the middle, to one send or none: its amplitude, both sides (the same), the send. Returns x's peak */
+SY_INLINE float out_centre(const int sends, const float *x, float *l, float *r, float *s, const float g, int k, float *amp,
+                           float es, float *gain, float gs)
+{
+    float e = *amp, gc = *gain, pk = 0.0f;
+    for (; k > 0; k--) {
+        const float y = *x++, a = fm_fabsf(y);
+        float o;
         e += es;
-        sg += sgs;
+        gc += gs;
+        o = y * e * gc;
+        *l++ += o;
+        *r++ += o;
+        if (sends)
+            *s++ += o * g;
+        if (a > pk)
+            pk = a;
+    }
+    *amp = e;
+    *gain = gc;
+    return pk;
+}
+/* both sides, each with its gain, and their mean to the sends */
+SY_INLINE void out_sides(const int sends, const float *xl, const float *xr, float *l, float *r, float *s1, const float g1, float *s2,
+                         const float g2, int k, float *gl, float gls, float *gr, float grs)
+{
+    float glc = *gl, grc = *gr;
+    for (; k > 0; k--) {
+        float ol, or_, o;
         glc += gls;
         grc += grs;
-        a = e * sg * wide;
-        ol = yl * a * glc;
-        or_ = yr * a * grc;
-        l[j] += ol;
-        r[j] += or_;
-        if (sends) {
-            float mono = (ol + or_) * 0.5f;
-            s1[j] += mono * g1;
-            s2[j] += mono * g2;
+        ol = *xl++ * glc;
+        or_ = *xr++ * grc;
+        *l++ += ol;
+        *r++ += or_;
+        o = (ol + or_) * 0.5f;
+        if (sends)
+            *s1++ += o * g1;
+        if (sends > 1)
+            *s2++ += o * g2;
+    }
+    *gl = glc;
+    *gr = grc;
+}
+/* the outputs of a sub-block: xl (and xr when stereo) through the amplitude, the pan's gains and the sends, added to
+ * the buses. xl and xr are used up. A send at 0 adds only zeros: left out (v_quiet says why that is exact) */
+static __attribute__((noinline)) void out_voice(voice_t *v, float *xl, float *xr, float *l, float *r, float *s1,
+                                                float *s2, int k)
+{
+    const int stereo = v->c.stereo;
+    const float es = v->amp_step, sgs = v->sg_step, gls = v->gl_step, grs = v->gr_step;
+    float g1 = v->c.g1, g2 = v->c.g2, glc = v->glc, grc = v->grc, e = v->amp_cur, sg = v->steal_gain, pk;
+    const int still = sg == 1.0f && sgs == 0.0f;     /* (no steal under way: x 1.0) */
+    if (!(g1 > 0.0f || g2 > 0.0f))
+        g1 = g2 = 0.0f;
+    if (g1 == 0.0f) {                                /* (one send: the first) */
+        g1 = g2;
+        s1 = s2;
+        g2 = 0.0f;
+    }
+    if (still && !stereo && glc == grc && gls == grs && g2 == 0.0f) {
+        pk = g1 != 0.0f ? out_centre(1, xl, l, r, s1, g1, k, &e, es, &glc, gls)
+                        : out_centre(0, xl, l, r, s1, 0.0f, k, &e, es, &glc, gls);
+        grc = glc;
+    } else {
+        const float wide = stereo ? 1.41421356f : 1.0f;
+        pk = 0.0f;
+        if (!still) {
+            pk = amp_steal(v, xl, k, wide, pk);
+            if (stereo)
+                (void)amp_steal(v, xr, k, wide, pk);
+            for (int j = 0; j < k; j++) {
+                e += es;
+                sg += sgs;
+            }
+        } else {
+            float *a = xl, *b = stereo ? xr : xl;
+            for (int j = 0; j < k; j++) {            /* (mono: the same sample twice) */
+                const float y = a[j], z = b[j], m = fm_fabsf(y);
+                float w;
+                e += es;
+                w = e * wide;
+                b[j] = z * w;
+                a[j] = y * w;
+                if (m > pk)
+                    pk = m;
+            }
         }
-        yl = fm_fabsf(yl);
-        if (yl > pk)
-            pk = yl;
+        if (!stereo)
+            xr = xl;
+        if (g2 != 0.0f)
+            out_sides(2, xl, xr, l, r, s1, g1, s2, g2, k, &glc, gls, &grc, grs);
+        else if (g1 != 0.0f)
+            out_sides(1, xl, xr, l, r, s1, g1, s2, 0.0f, k, &glc, gls, &grc, grs);
+        else
+            out_sides(0, xl, xr, l, r, s1, 0.0f, s2, 0.0f, k, &glc, gls, &grc, grs);
     }
     v->amp_cur = e;
     v->steal_gain = sg;
     v->glc = glc;
     v->grc = grc;
-    pk *= e * sg * wide * (glc > grc ? glc : grc);
+    pk *= e * sg * (stereo ? 1.41421356f : 1.0f) * (glc > grc ? glc : grc);   /* the meter: this block's loudest, roughly */
     if (pk > v->peak)
         v->peak = pk;
-}
-static void out_mono(voice_t *v, const float *xl, float *l, float *r, float *s1, float *s2, int k)
-{
-    out_loop(v, xl, xl, l, r, s1, s2, k, 0);
-}
-static void out_stereo(voice_t *v, const float *xl, const float *xr, float *l, float *r, float *s1, float *s2,
-                       int k)
-{
-    out_loop(v, xl, xr, l, r, s1, s2, k, 1);
 }
 
 /* m samples (inside a chunk) of one voice into the buffers */
@@ -5613,32 +5647,17 @@ static void voice_samples(synth_t *s, voice_t *v, float *l, float *r, float *s1,
             if (v->c.stereo)
                 low_cut(v->c.hpk, v->hp + 2, xr, k);
         }
-#define SL(ft) sample_loop(v, xl, l + i, r + i, s1 + i, s2 + i, k, ft)
-        if (v->c.stereo) {                       /* the filter a channel at a time, the character, the outputs */
+        if (v->c.ftype != FT_DYNAMIC && (unsigned)v->c.ftype < NFT) {
             flt_channel(v, xl, k, 0);
-            flt_channel(v, xr, k, 1);
-            if (v->c.ctype != EF_OFF)
-                efx_char_stage(v->c.cx, v->cz, v->c.ctype, v->c.stereo, xl, xr, k);
-            out_stereo(v, xl, xr, l + i, r + i, s1 + i, s2 + i, k);
-        } else if (v->c.ctype == EF_OFF) {
-            switch (v->c.ftype) {
-            case FT_LP24: SL(FT_LP24); break;
-            case FT_LADDER: SL(FT_LADDER); break;
-            case FT_LP12: SL(FT_LP12); break;
-            case FT_HP12: SL(FT_HP12); break;
-            case FT_BP12: SL(FT_BP12); break;
-            default:
-                for (int q = 0; q < 4; q++)
-                    v->f[q] = fm_flush(v->f[q]);
-                out_mono(v, xl, l + i, r + i, s1 + i, s2 + i, k);
-                break;
-            }
-        } else {                                 /* the filter (same arithmetic as flt_channel), character, outputs */
-            flt_channel(v, xl, k, 0);
-            efx_char_stage(v->c.cx, v->cz, v->c.ctype, v->c.stereo, xl, xr, k);
-            out_mono(v, xl, l + i, r + i, s1 + i, s2 + i, k);
+            if (v->c.stereo)
+                flt_channel(v, xr, k, 1);
+        } else if (!v->c.stereo && v->c.ctype == EF_OFF) {
+            for (int q = 0; q < 4; q++)
+                v->f[q] = fm_flush(v->f[q]);
         }
-#undef SL
+        if (v->c.ctype != EF_OFF)
+            efx_char_stage(v->c.cx, v->cz, v->c.ctype, v->c.stereo, xl, xr, k);
+        out_voice(v, xl, xr, l + i, r + i, s1 + i, s2 + i, k);
         i += k;
         v->pos = (uint16_t)(v->pos + k);
     }
@@ -5665,6 +5684,7 @@ int synth_order(const synth_t *s, int8_t *ord)
                 continue;
             for (j = vi + 1; j < NVOICE; j++)
                 ck += s->grp[j] == s->grp[vi] ? synth_voice_cost(s, j) : 0;
+            ck += (int)(s->t[s->grp[vi] - 1].stage_m * (1.0f / COST_TICKS_UNIT) + 0.5f);   /* (and its stage) */
             ck = ck < 1 ? 1 : ck;
         }
         if (!ck)
@@ -6093,10 +6113,13 @@ static void bus_prepare(synth_t *s, uint32_t n)
             }
         }
     }
-    for (i = 0; i < NTRK; i++)
+    uint32_t was_split = 0;
+    for (i = 0; i < NTRK; i++) {
+        was_split |= (uint32_t)(s->split[i] >= 0) << i;
         s->split[i] = -1;
+    }
     if (s->split_on && n <= BUS_N) {             /* the busiest buses of two voices or more: split (by their cost) */
-        int cost[NTRK], cnt[NTRK], k;
+        int cost[NTRK], cnt[NTRK], k, whole = -1;
         for (i = 0; i < NTRK; i++)
             cost[i] = cnt[i] = 0;
         for (i = 0; i < NVOICE; i++)
@@ -6104,10 +6127,22 @@ static void bus_prepare(synth_t *s, uint32_t n)
                 cost[s->grp[i] - 1] += synth_voice_cost(s, i);
                 cnt[s->grp[i] - 1]++;
             }
+#ifndef PLAT_HOST
+        /* a split bus's stage waits for both cores, then runs with the other idle: the bus with the dearest stage stays
+         * whole, on one core beside the rest, when its voices and its stage together fit in a core's share of the
+         * stretch (synth_share). A little less must fit to begin it than to keep it, so it doesn't go to and fro */
+        for (i = 0; i < NTRK; i++) {
+            const float st = s->t[i].stage_m, b = (float)cost[i] * COST_TICKS_UNIT + st;
+            if (cnt[i] >= 2 && st > COST_TICKS_UNIT && (whole < 0 || st > s->t[whole].stage_m) &&
+                b <= (was_split >> i & 1u ? s->share * 0.85f + st * 0.5f : s->share * 0.95f))
+                whole = i;
+        }
+#endif
+        (void)was_split;
         for (k = 0; k < NSPLIT; k++) {
             int best = -1;
             for (i = 0; i < NTRK; i++)
-                if (cnt[i] >= 2 && s->split[i] < 0 && !(s->drum_trk >> i & 1u) && (best < 0 || cost[i] > cost[best]))
+                if (cnt[i] >= 2 && i != whole && s->split[i] < 0 && !(s->drum_trk >> i & 1u) && (best < 0 || cost[i] > cost[best]))
                     best = i;
             if (best < 0)
                 break;
@@ -6181,6 +6216,9 @@ static void bus_out(synth_t *s, int core, int trk, float *bl, float *br, float *
     float g = t->bus_g, dg;
     const float k1 = t->bus_s1, k2 = t->bus_s2;
     uint32_t j;
+#ifndef PLAT_HOST
+    const uint32_t t0 = synth_clock ? synth_clock() : 0u;
+#endif
     slot_run(s, t, &t->sl[0], 0, bl, br, n);
     slot_run(s, t, &t->sl[1], 0, bl, br, n);
     dg = (t->bus_gn - g) / (float)n;             /* (the gain glides across the block) */
@@ -6212,6 +6250,10 @@ static void bus_out(synth_t *s, int core, int trk, float *bl, float *br, float *
         t->wetq = (uint8_t)q1;
     }
     t->bus_g = t->bus_gn;
+#ifndef PLAT_HOST
+    if (n >= 32u && synth_clock)
+        t->stage_m += ((float)(synth_clock() - t0) / (float)n - t->stage_m) * 0.25f;
+#endif
     if (synth_tap[core != 0].p) {                /* the track's share of the USB audio input (tap_voice's, the pair's
                                                   * sum over the centre's gains) */
         const synth_tap_t *tp = &synth_tap[core != 0];
@@ -6278,11 +6320,20 @@ void synth_render(synth_t *s, int v0, int v1, float *l, float *r, float *s1, flo
 {
     synth_render_on(s, v0 == 0 && v1 < NVOICE, v0, v1, l, r, s1, s2, n);   /* (the second core's: [0, k), k < 16) */
 }
-void synth_bus_join(synth_t *s, float *l, float *r, float *s1, float *s2, uint32_t n)
+void synth_share(synth_t *s, float ticks) { s->share += (ticks - s->share) * 0.25f; }
+int synth_bus_joins(const synth_t *s, uint32_t n)
 {
+    int c = 0;
+    for (int trk = 0; n <= BUS_N && trk < NTRK; trk++)
+        c += s->split[trk] >= 0;
+    return c;
+}
+void synth_bus_join(synth_t *s, int part, float *l, float *r, float *s1, float *s2, uint32_t n)
+{
+    int c = 0;
     for (int trk = 0; trk < NTRK; trk++) {
         int k = s->split[trk];
-        if (k < 0 || n > BUS_N)
+        if (k < 0 || n > BUS_N || (part >= 0 && (c++ & 1) != part))
             continue;
         float *bl = bus_sp[0][k][0], *br = bus_sp[0][k][1];
         const float *cl = bus_sp[1][k][0], *cr = bus_sp[1][k][1];
