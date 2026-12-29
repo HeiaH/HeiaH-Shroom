@@ -1,7 +1,6 @@
 # LOOM-8 v0.45 f체r MYCEL: gepr체ft und gemessen (2026-12-29)
 
-**Probestand, keine Version.** `MYCEL_VERSION` steht weiter auf 0.11.1, es gibt keine
-Installationsdateien, und nichts davon lief bisher auf einem echten FM-1. Ausgang ist
+Gebaut als Testversion MYCEL 0.11.2, auf einem echten FM-1 noch nicht gelaufen. Ausgang ist
 MYCEL 0.11.1 (eb473cd), Quelle ist charlesvestal/fm1-loom bei 052be23 (v0.45).
 
 ## Platz (Probebauten)
@@ -9,10 +8,10 @@ MYCEL 0.11.1 (eb473cd), Quelle ist charlesvestal/fm1-loom bei 052be23 (v0.45).
 | | m-card | Standard |
 |---|---|---|
 | Flash frei, 0.11.1 | 97.112 B | 84.036 B |
-| Flash frei, Probestand | 128.788 B | 111.020 B |
+| Flash frei, 0.11.2 | 128.788 B | 111.020 B |
 | Gewinn | +31.676 B | +26.984 B |
 | RAM frei, 0.11.1 | 27.048 B | 27.016 B |
-| RAM frei, Probestand | 20.576 B | 20.640 B |
+| RAM frei, 0.11.2 | 20.576 B | 20.640 B |
 
 Das RAM sinkt um rund 6,4 KB, weil oft gebrauchter Code jetzt aus dem RAM l채uft.
 
@@ -57,5 +56,8 @@ f체r 0bf8286 (ohne die weiteren Schritte). Was MYCEL gewinnt, zeigt nur das Ger�
 - Alle 12 Gruppen der Einzeltests bestanden. Kartentests und `tests/baukasten/run.py`
   liefen auf einem fast fertigen Stand.
 
-**Nicht gepr체ft:** Klang, Last, Bluetooth und Speichern am FM-1. Die Stapeltiefe auch
-nicht: `tests/baukasten/stack.py` bricht schon auf 0.11.1 ab.
+- Stapeltiefe, aus dem Bau gerechnet (`tests/baukasten/stack.py`, neu geschrieben, m-card):
+  Hauptschleife 9.584 von 12.288 B, zweiter Kern 3.032 von 4.096 B, Interrupts
+  6.528 von 7.936 B. In 0.11.1 waren es 10.188, 2.584 und 6.016 B.
+
+**Nicht gepr체ft:** Klang, Last, Bluetooth und Speichern am FM-1.

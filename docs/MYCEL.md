@@ -731,6 +731,16 @@ Testversion auf eigenem Branch. Bedienung, Klang und Projekte sind die von 0.11.
   und seine Compiler-Version bleiben, wie sie sind.
 - Der Simulator nutzt weder den Compiler noch den Patch: Klang, Tempo und Bluetooth zeigt nur der FM-1.
 
+## 0.11.2: mehr Platz, weniger Last und vier Korrekturen aus LOOM-8 v0.45
+
+Testversion auf eigenem Branch, aufgesetzt auf 0.11.1. Bedienung, Ansichten und Projektformat sind unverändert. Messwerte,
+Herkunft und was weggelassen wurde: [LOOM-045-MYCEL.md](LOOM-045-MYCEL.md).
+
+- Rund 31 KB mehr freier Flash (m-card), 26 KB (Standard). Dafür 6,4 KB weniger freies RAM.
+- Behoben: Patterns weg nach zwei abgebrochenen Speichervorgängen, verschluckter Drum-Schlag, hängende MIDI-Note 0,
+  verspäteter Takt nach einem MIDI-Sprung mitten im Takt.
+- Zeigt der FM-1 einen Fehler, dieselbe Stelle mit 0.11.1 prüfen: Tritt er dort auch auf, kommt er nicht aus 0.11.2.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

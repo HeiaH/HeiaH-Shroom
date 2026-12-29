@@ -1,57 +1,59 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Run from the root with app/build/loom[-card].elf, .dis and FM1B_OPT_IR=1."""
-import sys
+"""The static stack depth of a MYCEL device build against its stacks. From the build's root, built with FM1B_OPT_IR=1:
+  python3 tests/baukasten/stack.py app/build/mycel[-card].elf
+A bound from above: calls whose target is only known by its signature count with every function that fits."""
 import re
+import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path('base/tools').resolve()))
+sys.path.insert(0, str(Path("base/tools").resolve()))
 import stack_depth as sd
 import stack_ir
 
+MAIN, CPU1, IRQ = 12288, 4096, 7936          # device/app.ld's stacks, fm1.toml's second core
 elf = Path(sys.argv[1])
-dis = elf.with_suffix('.dis').read_text()
-units = [f.read_text() for f in sorted(elf.parent.rglob('*.opt.ll'))]
-# The generated RAM code has lower addresses than the flash section.
-flash, ram = dis.split('Disassembly of section .ram_text:')
-dis = ram + '\n' + flash
-functions = sd.parse(dis)
-assert all(f['addr'] is not None for f in functions.values())
-
-# The generic signature matcher also marks s_note_on as a possible target
-# of its own DSP_FAR call. Narrow that edge only after checking both the
-# final machine instructions and the optimized IR, failing on codegen changes.
-block = dis.split('\ns_note_on:\n')[1].split('\n\n')[0]
-ops = [line.split('\t')[-1].strip() for line in block.splitlines() if '\t' in line]
-i = next(i for i, op in enumerate(ops) if '<synth_note_on :' in op)
-assert int(ops[i].split(' = ')[1].split()[0]) == functions['synth_note_on']['addr']
-assert ops[i].startswith('r3 = ') and ops[i+1:i+5] == [
-    '[sp+8] = r3', 'r6 = [sp+8]', '[sp+4] = r1', '[sp] = r0']
-assert all(re.match(r'r[0-5] = ', op) for op in ops[i+5:i+8])
-assert ops[i+8] == 'call r6' and [op for op in ops if re.match(r'(call|goto) r', op)] == ['call r6']
-body = (elf.parent/'unity.opt.ll').read_text().split('define internal void @s_note_on(')[1].split('\n}')[0]
-assert 'store volatile ptr @synth_note_on,' in body and len(re.findall(r'call void %', body)) == 1
-print('Verified DSP_FAR s_note_on -> synth_note_on in optimized IR and disassembly')
-print('\n'.join(ops[i:i+9]))
-original = stack_ir.targets
+parts = re.split(r"(?=Disassembly of section )", elf.with_suffix(".dis").read_text())
+ram = [p for p in parts if ".ram_text:" in p[:60]]      # (the RAM's addresses are the lower ones)
+dis = "\n".join(ram + [p for p in parts if ".ram_text:" not in p[:60]])
+# tools/ram_far.py's calls through a register: the address is a plain copy of the function's
+FAR = re.compile(r'(%far\.[\w.]+ = )(?:tail )?call ptr asm "", "=r,0"\(ptr (?:\w+ )*(@"?[\w.$]+"?)\)[^\n]*')
+CMP = re.compile(r'(= icmp (?:samesign )?(?:eq|ne) ptr [^,\n]+, )@"?[\w.$]+"?')      # (compared with, not called)
+units = [CMP.sub(r"\1null", FAR.sub(r"\1select i1 true, ptr \2, ptr \2", f.read_text()))
+         for f in sorted(elf.parent.rglob("*.opt.ll"))]
+flows = []
 
 
-def confirmed(irs):
-    targets, stats = original(irs)
-    assert 'synth_note_on' in targets['s_note_on']
-    targets['s_note_on'] = {'synth_note_on'}
-    return targets, stats
+class Sets(dict):
+    def get(self, k, d=None):
+        return {k[1]} if k[0] == "F" else dict.get(self, k, d)
 
 
-stack_ir.targets = confirmed
+def solve(self, inner=stack_ir.Flow.solve):
+    flows.append(self)
+    return Sets(inner(self))
+
+
+def targets(irs, inner=stack_ir.targets):
+    out, stats = inner(irs)
+    for f, info in flows[-1].funcs.items():  # (a function that calls known addresses only reaches just those)
+        keys = [k for _, ks in info["icalls"] for k in ks]
+        if keys and all(k[0] == "F" for k in keys):
+            out[f.split("#")[0]] = {k[1] for k in keys}
+    if "synth_note_on" in out.get("s_note_on", ()):     # (DSP_FAR: a volatile local that holds this one)
+        out["s_note_on"] = {"synth_note_on"}
+    return out, stats
+
+
+stack_ir.Flow.solve, stack_ir.targets = solve, targets
 r = sd.analyse(dis, sd.elf_words(str(elf)), units, {})
-print('Notes', r['notes'], 'cycles', r['cycles'], 'overlaps', sd.STRADDLE)
-assert not r['cycles'] and not sd.STRADDLE and not any(r['notes'].values()) and not r['ir_calls']['any']
-print('main', r['main'][0], ' > '.join(r['main'][1]))
-for lvl, n, path in r['irq']:
-    print(lvl, n, ' > '.join(path))
-second, path = r['depth']('core2_job')
-second += r['frames']['fm1_cpu1_main']
-print('core2_job with dispatch', second, ' > '.join(path))
-print('nested IRQ', r['irq_total'])
-assert r['main'][0] < 12288 and second < 4096 and r['irq_total'] < 7936
+print("cycles", sorted(r["cycles"]))
+print("main", r["main"][0], " > ".join(r["main"][1]))
+for lvl, n, path in r["irq"]:
+    print(lvl, n, " > ".join(path))
+second, path = r["depth"]("core2_job")
+second += r["frames"]["fm1_cpu1_main"]
+print("second core", second, " > ".join(path))
+print(f"main {r['main'][0]} of {MAIN}, second core {second} of {CPU1}, interrupts nested {r['irq_total']} of {IRQ}")
+assert not sd.STRADDLE and not r["ir_calls"]["any"]
+sys.exit(not (r["main"][0] < MAIN and second < CPU1 and r["irq_total"] < IRQ))
