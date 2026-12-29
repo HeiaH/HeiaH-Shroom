@@ -1,0 +1,268 @@
+diff --git a/bt/ble/ble_hw_wl82.c b/bt/ble/ble_hw_wl82.c
+index b51d3cd8c0f2945ecc411ef859a5e8ef1d992bb2..36f1e866d2c163736c2b95e5cb693f233994e42b 100644
+--- a/bt/ble/ble_hw_wl82.c
++++ b/bt/ble/ble_hw_wl82.c
+@@ -1222,16 +1222,17 @@ static void ble_hw_wl82_attach(void)
+ 
+ /* the first time BLUETOOTH is ON (at boot when ON was saved, else when the menu switches it ON; midi_ble.c), and only
+  * with the stored trims (VM or Optimist's copy, ble_vm.c; HW §15.4): the radio, the baseband, the block. The two
+- * interrupts stay masked: the caller lets them go. */
+-static void ble_hw_wl82_start(const struct ble_rf_trims *t)
++ * interrupts stay masked: the caller lets them go. -> 1, or 0: the radio did not start (rf_share.h), no register written */
++static int ble_hw_wl82_start(const struct ble_rf_trims *t)
+ {
+     uint8_t *p = (uint8_t *)&bb.sw;
+     uint32_t i;
+     hwd.base = fm1_ticks();                                /* (blell's clock: 0 at the first BLUETOOTH ON) */
+     hwd.us = 0;
+     fm1_ble_step(FM1_BLE_STEP_RF_INIT);
+-    (void)rfs_rf_up(t->x106, t->x107, t->x108, t->x187);   /* (Bluetooth audio started the radio first: up already,
+-                                                         * not started again under its link; rf_share.h) */
++    if (rfs_rf_up(t->x106, t->x107, t->x108, t->x187) < 0) /* (0: Bluetooth audio started the radio first, not started
++                                                         * again under its link; rf_share.h) */
++        return 0;
+     fm1_ble_step(FM1_BLE_STEP_BB_INIT);
+     for (i = 0; i < sizeof bb.inst / 2u; i++)
+         bb.inst[i] = 0;
+@@ -1239,4 +1240,5 @@ static void ble_hw_wl82_start(const struct ble_rf_trims *t)
+         p[i] = 0;
+     rfs_le_ble((uint32_t)(uintptr_t)&bb, sizeof bb);   /* (BR/EDR's stand-in window, if any, replaced: no link in it) */
+     drv.state = HW_OFF;
++    return 1;
+ }
+diff --git a/bt/ble/rf_share.h b/bt/ble/rf_share.h
+index 24e44b9d9f4f7ba05805bab53aeb2cd14e2b3de7..b003321090469e06d5706832232add4331038747 100644
+--- a/bt/ble/rf_share.h
++++ b/bt/ble/rf_share.h
+@@ -1,7 +1,8 @@
+ /* SPDX-License-Identifier: GPL-3.0-only OR MPL-2.0 */
+ /* The one radio, BLE's and BR/EDR's (Bluetooth MIDI and Bluetooth audio at the same time; docs/BT-CLASSIC.md §9.1).
+  * Both stacks start it the first time they need it; whichever comes first runs the start-up, the other finds it up:
+- *   rfs_rf_up(trims)   the radio's start-up (hal/fm1_ble.h fm1_ble_rf_init), once per boot -> 1 run now, 0 up already.
++ *   rfs_rf_up(trims)   the radio's start-up (hal/fm1_ble.h fm1_ble_rf_init), once per boot -> 1 run now, 0 up already,
++ *                      -1 its program did not unpack (boot_pack = "upkr"): the radio not started, nothing written to it.
+  *                      BLE (ble_hw_wl82.c ble_hw_wl82_start) and BR/EDR (bt/bt_inq.c bti_radio_up) both call it: a
+  *                      second start-up under a live link would retune the radio under it
+  *   rfs_le_ble(b, n)   BLE's baseband window (fm1_ble_bb_init with the driver's RAM): always, it is the LE block's owner;
+@@ -20,6 +21,16 @@ static int rfs_rf_up(const uint8_t *x106, const uint8_t *x107, const uint8_t *x1
+ {
+     if (rfs & RFS_RF)
+         return 0;
++#ifdef BLE_RF_PROG_PACKED
++    _Static_assert(sizeof cv_px >= BLE_RF_PROG_RAW_LEN + BOOT_UPKR_PROBS,
++                   "gfx canvas cv_px must hold unpacked ble_rf_prog + UPKR probs");
++    lcd_sync();                                         /* (the last strip may still be going out of cv_px by DMA) */
++    ble_rf_prog_ptr = (uint8_t (*)[BLE_RF_PROG_RAW_LEN])(void *)cv_px;
++    if (!boot_upkr((uint8_t *)cv_px, BLE_RF_PROG_RAW_LEN,
++                   ble_rf_prog_pk, sizeof ble_rf_prog_pk,
++                   (uint8_t *)cv_px + BLE_RF_PROG_RAW_LEN, BLE_RF_PROG_CRC16))
++        return -1;
++#endif
+     fm1_ble_rf_init(x106, x107, x108, x187);
+     rfs |= RFS_RF;
+     return 1;
+diff --git a/bt/br/bt_inq.c b/bt/br/bt_inq.c
+index ff176f5981187c0d0d3c692bd4aba87f67435983..3e9f70e150a55209cd6b0ed63349fdcd39b7eff0 100644
+--- a/bt/br/bt_inq.c
++++ b/bt/br/bt_inq.c
+@@ -200,6 +200,7 @@ static int bti_vm_rd(void *ctx, uint32_t off, uint8_t *dst, uint32_t n)   /* SPI
+ 
+ static int bti_radio_up(void)                      /* the radio's start-up, once (the stored trims: VM only) */
+ {
++    int up;
+     struct ble_vm_info info;
+     struct ble_rf_trims t;
+     if (bti_st.rf_up)
+@@ -222,10 +223,12 @@ static int bti_radio_up(void)                      /* the radio's start-up, once
+     dual_radio_hold();                             /* (CPU1 not running while the radio's start-up program runs, as BLE's:
+                                                     * system/dual.c; unheld, CPU1 did not come back, 2026-10-20) */
+ #endif
+-    (void)rfs_rf_up(t.x106, t.x107, t.x108, t.x187);
++    up = rfs_rf_up(t.x106, t.x107, t.x108, t.x187);
+ #if FELUCCA_DUAL >= 2
+     dual_radio_release();
+ #endif
++    if (up < 0)
++        return 0;
+     bti_st.rf_up = 1;
+     return 1;
+ }
+diff --git a/device/bt_own.c b/device/bt_own.c
+index 9d9d8cc34d1c2631dd68cf3dade26fc27caf4979..a3f45a25f9f1498d88ef0a6728c224ca5dcbabb0 100644
+--- a/device/bt_own.c
++++ b/device/bt_own.c
+@@ -282,7 +282,11 @@ static void ble_start(void)
+     fm1_guard_lock_top();
+     irq_restore(f);
+     fm1_rf_cal_on = 1;                            /* (our own measurement, not a stored 187) */
+-    ble_hw_wl82_start(&OWN_TRIMS);                /* the radio's start-up, its calibration (crystal ramp from RAM) */
++    if (!ble_hw_wl82_start(&OWN_TRIMS)) {         /* (its program damaged: no Bluetooth or Wi-Fi until the next boot) */
++        shim_log("BT: the radio did not start");
++        ble_state = BLE_FAILED;
++        return;
++    }                                             /* the radio's start-up, its calibration (crystal ramp from RAM) */
+     own_cal_log();
+     radio_cal_log();
+     {
+diff --git a/device/bt_own_audio.c b/device/bt_own_audio.c
+index 887061314c9ddfe3cb957414f314bf22c1c0a121..cad5277eacd86c24142bced8bad6e9603159eb96 100644
+--- a/device/bt_own_audio.c
++++ b/device/bt_own_audio.c
+@@ -246,6 +246,8 @@ void plat_bta_on(int on)
+     if (on) {
+         if (ble_state == BLE_OFF)
+             ble_start();                          /* (the radio's start-up and calibration are BLE's: rf_share.h) */
++        if (ble_state == BLE_FAILED)
++            return;
+         own_bta_attach();
+         if (bta.mode == BTA_OFF)
+             bta_start(BTA_MAN);
+diff --git a/device/unity.c b/device/unity.c
+index 7660473e3bd40d78bdfb2c582f2091d12e280e65..913e5e4130f18059560c12a11a0af9a283da6f4a 100644
+--- a/device/unity.c
++++ b/device/unity.c
+@@ -501,6 +501,9 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room
+     return ota_wire_send(p, n);
+ }
+ #include "panel.c"
++#if FM1B_BOOT_UPKR && (FM1B_BLE || FM1B_WIFI)
++#include "boot_upkr.h"            /* shared UPKR decoder (also unpacks ble_rf_prog once at radio start) */
++#endif
+ #if FM1B_BLE || FM1B_WIFI
+ #include "radio.c"                /* the shim's platform, a radio's start; Bluetooth MIDI (FM1B_BLE, ble/: the shim, the
+                                    * MIDI service) */
+diff --git a/tests/boot_pack_test.sh b/tests/boot_pack_test.sh
+index e221a76355a0dd2df9f7fa419c877971b58b1bb9..04d70ff49aeaa62aa8d77329eb1badbfaa133a35 100644
+--- a/tests/boot_pack_test.sh
++++ b/tests/boot_pack_test.sh
+@@ -33,6 +33,24 @@ PYTHON
+ test_codec 0
+ if [ -n "${UPKR:-}" ] || command -v upkr >/dev/null 2>&1; then
+     test_codec 1
++    if [ -f bsp/chip/ble_rf_tables_v15.h ]; then
++        "$PY" - "$T" <<'PYTHON'
++import re, sys
++from pathlib import Path
++sys.path.insert(0, 'tools')
++import boot_pack
++d = Path(sys.argv[1])
++text = Path('bsp/chip/ble_rf_tables_v15.h').read_text()
++m = re.search(r'static const uint8_t ble_rf_prog\[(\d+)\]\s*=\s*\{([^}]+)\};', text, re.S)
++assert m, 'ble_rf_prog not found'
++raw = bytes(int(x, 0) for x in re.findall(r'0x[0-9a-fA-F]+|\d+', m.group(2)))
++assert len(raw) == int(m.group(1))
++(d / 'ble_rf_raw.bin').write_bytes(raw)
++(d / 'ble_rf_packed.bin').write_bytes(boot_pack.pack_images([raw], upkr=True))
++print(f"ble_rf_prog UPKR round-trip input: {len(raw)} B -> {len((d / 'ble_rf_packed.bin').read_bytes())} B (incl. 16 B header)")
++PYTHON
++        "$T/boot_pack_test" "$T/ble_rf_packed.bin" "$T/ble_rf_raw.bin"
++    fi
+ else
+     echo "skip UPKR (install upkr or set UPKR to its path)"
+ fi
+diff --git a/tests/bt/bt_coex_test.c b/tests/bt/bt_coex_test.c
+index e8c1452fb39e22f1a4a07567b0fbf468f09b7b89..1013de6b423a51d1783381834d71497cc8a22c6b 100644
+--- a/tests/bt/bt_coex_test.c
++++ b/tests/bt/bt_coex_test.c
+@@ -26,6 +26,25 @@ static void fm1_ble_bb_init(uint32_t base, uint32_t size)
+     hw.bb++;
+     hw.base = base, hw.size = size;
+ }
++#ifdef COEX_PACKED                              /* the start-up program packed (tools/build.py pack_ble_rf_tables): unpacked into cv_px */
++#define BLE_RF_PROG_PACKED 1
++#define BLE_RF_PROG_RAW_LEN 8u
++#define BLE_RF_PROG_CRC16 0u
++#define BOOT_UPKR_PROBS 8u
++static uint16_t cv_px[16];
++static const uint8_t ble_rf_prog_pk[4] = {1, 2, 3, 4};
++static uint8_t (*ble_rf_prog_ptr)[BLE_RF_PROG_RAW_LEN];
++static uint32_t synced, unpacked_unsynced;
++static int unpacks = 1;
++static void lcd_sync(void) { synced = 1; }
++static int boot_upkr(uint8_t *out, uint32_t size, const uint8_t *in, uint32_t n, uint8_t *probs, uint32_t crc)
++{
++    (void)out, (void)size, (void)in, (void)n, (void)probs, (void)crc;
++    unpacked_unsynced += !synced;
++    synced = 0;
++    return unpacks;
++}
++#endif
+ #include "../../bt/ble/rf_share.h"
+ #include "../../bt/ble/rf_share.h"              /* (twice, as the unity build may: the guard) */
+ 
+@@ -94,6 +113,12 @@ int main(void)
+     boot();
+     check("rfs_le_br with BLE's window set: refused (0), rfs_rf_up a second time: 0",
+           (rfs_le_ble(BLE_BASE, BLE_SIZE), rfs_le_br(BR_BASE, BR_SIZE) == 0) && rfs_rf_up(T, T, T, T) == 1 && rfs_rf_up(T, T, T, T) == 0);
++#ifdef COEX_PACKED
++    boot();
++    unpacks = 0;
++    check("the program damaged: -1, the radio not started and not called up", rfs_rf_up(T, T, T, T) == -1 && !hw.rf && !rfs_is_up());
++    check("the screen's transfer waited for before every unpacking", !unpacked_unsynced);
++#endif
+     printf(fails ? "bt_coex test FAILED (%d)\n" : "bt_coex test passed\n", fails);
+     return fails != 0;
+ }
+diff --git a/tests/bt/run.sh b/tests/bt/run.sh
+index 1c39a8d400f14dce02b3c1a999d574c368034b40..388e258fd3438aeb4e32e89b86bdcfa8dbbeea3f 100644
+--- a/tests/bt/run.sh
++++ b/tests/bt/run.sh
+@@ -58,6 +58,7 @@ t ble_central_driver ble_central_driver_test.c -I$T/ble_fake
+ t ble_central_driver_nodiag ble_central_driver_test.c -I$T/ble_fake -DBLE_DIAG=0
+ t ble_midi ble_midi_test.c
+ t bt_coex bt_coex_test.c
++t bt_coex_packed bt_coex_test.c -DCOEX_PACKED   # the start-up program unpacked first (boot_pack = "upkr")
+ t bt_inq bt_inq_test.c
+ t bt_crypto bt_crypto_test.c
+ t bt_ssp bt_ssp_test.c
+diff --git a/tools/build.py b/tools/build.py
+index ddb127b9a4b3787fd91863c6f2743f33461884ec..f6b75a89f0ee0f48c6a8e4caf14da4986955f6a1 100755
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -1399,6 +1399,37 @@ def write_sizes(img, syms):
+     (OUT / "sizes.json").write_text(json.dumps(sizes, indent=1) + "\n")
+ 
+ 
++def pack_ble_rf_tables(tables_bytes):
++    """UPKR-pack ble_rf_prog inside generated ble_rf_tables.h (reuses boot_upkr + cv_px at radio start)."""
++    import binascii
++    text = tables_bytes.decode("utf-8")
++    m = re.search(r"static const uint8_t ble_rf_prog\[(\d+)\]\s*=\s*\{([^}]+)\};", text, re.S)
++    if not m:
++        return tables_bytes
++    raw = bytes(int(x, 0) for x in re.findall(r"0x[0-9a-fA-F]+|\d+", m.group(2)))
++    if len(raw) != int(m.group(1)):
++        raise SystemExit(f"build: ble_rf_prog length mismatch ({len(raw)} vs {m.group(1)})")
++    packed = boot_pack.pack_upkr(raw)
++    if len(packed) >= len(raw):
++        return tables_bytes
++    crc = binascii.crc_hqx(raw, 0)
++    rows = [
++        "    " + ", ".join(f"0x{b:02X}" for b in packed[i:i + 24])
++        for i in range(0, len(packed), 24)
++    ]
++    repl = (
++        "#define BLE_RF_PROG_PACKED 1\n"
++        f"#define BLE_RF_PROG_RAW_LEN {len(raw)}u\n"
++        f"#define BLE_RF_PROG_CRC16 0x{crc:04x}u\n"
++        f"static const uint8_t ble_rf_prog_pk[{len(packed)}] = {{\n"
++        + ",\n".join(rows)
++        + "\n};\n"
++        "static uint8_t (*ble_rf_prog_ptr)[BLE_RF_PROG_RAW_LEN];\n"
++        "#define ble_rf_prog (*ble_rf_prog_ptr)"
++    )
++    return (text[:m.start()] + repl + text[m.end():]).encode("utf-8")
++
++
+ def wifi_own_flags(host=False):
+     """the own Wi-Fi stack's switches and include directories (the host's: its simulated radio, host/wifi_air.c)"""
+     if not WIFI_OWN:
+@@ -1452,6 +1483,8 @@ def build_app():
+             flags.append("-DBLE_DIAG=0")
+         GEN.mkdir(parents=True, exist_ok=True)    # the radio's start-up program (fm1_ble_rf.h includes it)
+         tables = (BSP / "chip" / "ble_rf_tables_v15.h").read_bytes()   # (Apache-2.0: JieLi's rf_init, from V15)
++        if CONF.get("boot_pack") == "upkr" and CONF.get("ble_rf_pack", True):
++            tables = pack_ble_rf_tables(tables)
+         if not (GEN / "ble_rf_tables.h").exists() or (GEN / "ble_rf_tables.h").read_bytes() != tables:
+             (GEN / "ble_rf_tables.h").write_bytes(tables)
+     elif BLE:

@@ -713,6 +713,24 @@ Geprüft: Simulator Standard und m-card, WASM mit Kind-Test, Firmware-Bau. Auf d
 - einen Teil dazwischenschieben oder verschieben (setzen ersetzt)
 - mehr als acht Teile, andere Patterns je Teil
 
+## 0.11.1: gleicher Inhalt, mehr freier Platz
+
+Testversion auf eigenem Branch. Bedienung, Klang und Projekte sind die von 0.11.0, geändert ist nur der Bau. Drei Schritte:
+
+| Schritt | m-card | Standard |
+|---|---|---|
+| Compiler pi32v2-llvm 23.1.8-6 statt 23.1.8-1 | +6.248 Byte | +5.312 Byte |
+| `app/baukasten*.c` in `tools/size_fns.py` (die Liste kannte MYCELs Dateien nicht) | +1.904 | +1.792 |
+| Bluetooth-Starttabelle gepackt (`tools/base_patches/`) | +3.136 | +3.140 |
+
+- Den Compiler gibt es jetzt unter
+  `https://github.com/tidelands/pi32v2-llvm/releases/download/pi32v2-23.1.8-6/pi32v2-llvm-23.1.8-6-linux-x64.tar.xz`,
+  SHA-256 `18573c12d80b9c94d69b5a977e6a1f971d8c79729eec958a7bf882fe6d35a983`. Er gehört nach `~/.pi32v2-llvm`, `current`
+  zeigt darauf (oder `FM1B_OPEN_TC=…/bin`). Mit dem alten baut MYCEL weiter, nur größer.
+- `build.sh --mycel` legt den Patch für Geräte-Builds über `base/` und nimmt ihn wieder weg. Das klassische SHROOM, sein CI
+  und seine Compiler-Version bleiben, wie sie sind.
+- Der Simulator nutzt weder den Compiler noch den Patch: Klang, Tempo und Bluetooth zeigt nur der FM-1.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

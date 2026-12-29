@@ -10,13 +10,26 @@ import shroom_budget
 import shroom_version
 
 
+BASE_PATCH = Path("tools/base_patches/ble_rf_pack.patch")
+
+
+def base_clean():
+    """base/ at the commit this repository links, changed by nothing but build.sh's patch (MYCEL's builds)"""
+    linked = subprocess.check_output(["git", "rev-parse", "HEAD:base"], text=True).strip()
+    head = subprocess.check_output(["git", "-C", "base", "rev-parse", "HEAD"], text=True).strip()
+    diff = subprocess.check_output(["git", "-C", "base", "diff", "--no-ext-diff", "--full-index", "HEAD"])
+    extra = subprocess.check_output(["git", "-C", "base", "ls-files", "--others", "--exclude-standard"])
+    want = BASE_PATCH.read_bytes() if os.environ.get("SHROOM_BAUKASTEN") == "1" else b""
+    return head == linked and diff == want and not extra
+
+
 def source():
     try:
         # firmware.json and the card builder's temporary copy are generated.
         status = subprocess.check_output(
             ["git", "status", "--porcelain", "--untracked-files=normal", "--", ".",
-             ":(exclude)firmware.json", ":(exclude)build-card-firmware.json.keep"])
-        if not status:
+             ":(exclude)firmware.json", ":(exclude)build-card-firmware.json.keep", ":(exclude)base"])
+        if not status and base_clean():
             return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         pass

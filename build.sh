@@ -34,11 +34,30 @@ run_builder() {
         *" --host "*|*" --web "*|*" --rfm1 "*|*" --no-ble "*) ;;
         *" --release "*)
             if [ "$LOOM_RELEASE" = 1 ]; then
-                "$PY" tools/shroom_device.py "$@"
+                with_base_patch "$PY" tools/shroom_device.py "$@"
                 return $?
             fi;;
     esac
-    "$PY" base/tools/build.py app "$@"
+    case " $* " in
+        *" --host "*|*" --web "*) "$PY" base/tools/build.py app "$@";;
+        *) with_base_patch "$PY" base/tools/build.py app "$@";;
+    esac
+}
+# MYCEL's device builds: two fm1-base commits (tools/base_patches/README.md) laid over the submodule while they build
+# and taken off again, so base/ stays at the commit this repository links
+BASE_PATCH=tools/base_patches/ble_rf_pack.patch
+base_patch_off() { git -C base apply -R "../$BASE_PATCH"; }
+with_base_patch() {
+    if [ "$SHROOM_BAUKASTEN" != 1 ]; then "$@"; return $?; fi
+    # (left over from a build that was killed: off first)
+    if git -C base apply -R --check "../$BASE_PATCH" 2>/dev/null; then base_patch_off; fi
+    git -C base apply "../$BASE_PATCH" || { echo "build.sh: $BASE_PATCH does not fit base/"; return 1; }
+    trap 'base_patch_off' EXIT
+    trap 'exit 130' INT TERM
+    wbp=0; "$@" || wbp=$?
+    trap - EXIT INT TERM
+    base_patch_off || return 1
+    return $wbp
 }
 [ -f base/tools/build.py ] || { echo "build.sh: no fm1-base in base/ (git submodule update --init --recursive)"; exit 1; }
 "$PY" -c 'import PIL' 2>/dev/null || { echo "build.sh: $PY has no Pillow (pip3 install Pillow)"; exit 1; }
