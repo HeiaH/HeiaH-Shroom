@@ -1,0 +1,164 @@
+# The grid's, the arpeggiator's, Harmony's and Live's deeper things: what they write, and that they let go again.
+wait 350
+tap SEL
+press HOME
+tapkey b1
+release HOME
+# step by step: SEL's tools in the grid; each key is a step, SELECT a rest, HOME the end
+tap SEQ
+tap SEL
+turn SELECT -1
+tap SEL
+expect dplist 16
+turn SELECT -1
+expect dpsel 1
+turn SELECT 1
+tap HOME
+expect dplist 0
+tap SEL
+turn SELECT -1
+tap SEL
+turn SELECT 30
+tap SEL
+expect dpsteps 1
+tapkey w0
+tapkey w2
+turn SELECT 1
+tapkey w4
+expect dpnotes1 1
+expect dpnotes2 1
+expect dpnotes3 0
+expect dpnotes4 1
+tap HOME
+expect dpsteps 0
+expect bkpage 2
+# a held step: its place in time, its tricks, its chord, a knob's value for it alone
+tap SEQ
+expect bkmode 1
+key w0 down
+wait 40
+turn SELECT 1
+expect dphold 1
+turn K1 1
+turn K1 1
+expect dpmicro 2
+turn SELECT 1
+expect dphold 2
+turn SELECT 1
+expect dphold 3
+tapkey w4
+expect dpnotes1 2
+tapkey w4
+expect dpnotes1 1
+tapkey w6
+expect dpnotes1 2
+shot 01-chord.png
+turn SELECT 1
+turn SELECT 1
+turn K1 3
+shot 02-lock.png
+tap SEL
+expect dplist 7
+key w0 up
+expect dplist 0
+expect dphold 0
+expect dpnotes1 2
+expect dpnotes2 1
+wait 500
+expect keysheld 0
+tap SEQ
+expect bkmode 0
+# keys that stay down, and a chord learnt
+tap ARP
+tap HOME
+tap ARP
+turn SELECT 1
+tap SEL
+expect dplist 3
+turn SELECT 1
+turn K1 1
+tap HOME
+expect dplatch 2
+tapkey w0
+tapkey w2
+expect keysheld 7
+tapkey w0
+expect keysheld 4
+press HOME
+tapkey b2
+release HOME
+wait 60
+expect dplatch 0
+expect keysheld 0
+press HOME
+tapkey b1
+release HOME
+tap SEL
+turn SELECT -1
+turn SELECT -1
+tap SEL
+expect dplearn 2
+tapkey w0
+turn SELECT 1
+shot 03-learn.png
+tap SEL
+expect dplearn 0
+expect argrip 1
+tap HOME
+tap HOME
+# the chain: a part plays it, or its own chords again
+press HOME
+tapkey w1
+release HOME
+tap SEL
+wait 200
+tap HOME
+turn SELECT 1
+expect dpfront 8
+expect dpchain 0
+tapkey w0
+expect dpchain 1
+turn K1 1
+turn K2 1
+tapkey w1
+expect dpchain 2
+tap SEL
+turn K1 1
+expect dpchain 18
+tap HOME
+tap PLAY
+wait 2600
+shot 04-chain.png
+tap SEL
+turn K1 -1
+expect dpchain 2
+tap HOME
+tap PLAY
+wait 200
+tap HOME
+tap HOME
+expect bkmodule 0
+# Live's throws go away with their page; REC keeps them
+press HOME
+tapkey w4
+release HOME
+tap HOME
+press HOME
+tapkey w4
+release HOME
+turn SELECT 1
+expect dpfront 10
+tap PLAY
+wait 300
+tap REC
+key w3 down
+wait 400
+key w3 up
+tap REC
+tap PLAY
+expect dpthrows 1
+shot 05-throws.png
+tap HOME
+tap HOME
+expect deepin 0
+expect keysheld 0

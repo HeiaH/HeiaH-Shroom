@@ -44,7 +44,7 @@ static int bk_in_use(void)
 enum { MS_NO, MS_YES, MS_WAY, MS_BOX, MS_HAND, MS_REC, MS_UNDO, MS_REDO, MS_TRASH, MS_COPY, MS_SOUND,
        MS_KNOB, MS_EMPTY, MS_CARD };
 static const struct { const char *text; uint8_t sign, button; } bk_msgs[]={
-    {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"TURN EFFECT",MS_KNOB,EN_K1},{"TURN SHAPE",MS_KNOB,EN_K1},{"TURN SONG",MS_KNOB,EN_K1},{"TURN IDEA",MS_KNOB,EN_K1},{"LENGTH",MS_KNOB,EN_K2},{"PRESS PLAY",MS_WAY,B_PLAY},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
+    {"STOP REC",MS_WAY,B_REC},{"TURN RHYTHM",MS_KNOB,EN_K1},{"TURN EFFECT",MS_KNOB,EN_K1},{"TURN SHAPE",MS_KNOB,EN_K1},{"TURN SONG",MS_KNOB,EN_K1},{"TURN IDEA",MS_KNOB,EN_K1},{"LENGTH",MS_KNOB,EN_K2},{"PRESS PLAY",MS_WAY,B_PLAY},{"DIVIDE",MS_KNOB,EN_K3},{"NO PATTERN",MS_KNOB,EN_K1},{"NO LANE",MS_KNOB,EN_K1},{"NO HOME",MS_KNOB,EN_K1},{"ADD NOTES",MS_HAND,NB},{"TAP ROOT",MS_HAND,NB},{"PAST END",MS_KNOB,EN_K2},{"EMPTY SLOT",MS_EMPTY,NB},
     {"CARD NEEDED",MS_CARD,NB},{"NOT SAVED",MS_NO,NB},{"STOP /",MS_WAY,B_PLAY},{"CHECK",MS_WAY,B_REC},{"OPEN GRID",MS_WAY,B_SEQ},
     {"USE GRID",MS_WAY,B_SEQ},{"PREVIEW",MS_WAY,B_SEL},{"RETURN KEYS",MS_WAY,B_HOME},{"RELEASE",MS_HAND,NB},
     {"HOLD W1",MS_HAND,NB},{"LAST ONE",MS_NO,NB},{"PLAY FIRST",MS_REC,NB},{"REC ON",MS_REC,NB},{"SAVED",MS_BOX,NB},{"PRESET SAVED",MS_BOX,NB},
@@ -100,6 +100,12 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
     if(mode==BK_PARTS)return so_light(w,b);
     if(mode==BK_MUTES)return b<0||b>=NTRK?0:(seq.mute>>b&1u)?1:3;
     if(mode==BK_PLACES)return w<0||w>=NPROJ?0:w==bk.place?3:project_exists(w)?2:1;
+    if(mode==BK_STEPS&&dp_chording()){                     /* (the held step's own notes) */
+        const step_t *st=chord_step(sel_trk(),__builtin_ctz(ui.chord_held?ui.chord_held:1u));
+        const int note=bk_note(sel_trk(),k);
+        for(int i=0;i<SN;i++)if(st->note[i]&&st->note[i]==note&&note==key_note(k))return 3;
+        return bk_fits(sel_trk(),k);
+    }
     if(mode==BK_STEPS){
         if(pat_none(sel_trk()))return 0;
         if(b>=0)return sel_drum()?(b==sel_dsound()?3:1):0;
@@ -587,7 +593,7 @@ static void bk_grid_view(void)
         const int on=i==(ui.bar&7);
         if(on)cv_round(5+12*i,35,10,7,1,TU_PINK);else ls_hole(5+12*i,35,10,7,LS_QUIET);
     }
-    if(kit)text_r(235,32,&FONT_XS,sel_dsound_name(),BK_INK);
+    if(kit)text_r(bk_pair(t)?184:235,32,&FONT_XS,sel_dsound_name(),BK_INK);
     if(bk_second){bk_steps_view();return;}
     const int head=playing()?eng_step[t]:ui.rec_armed?ui.cursor:-1;   /* (step by step: the next one to be written) */
     if(kit){                                               /* a line for each sound: its sign, its sixteen holes */
@@ -635,11 +641,12 @@ static void bk_grid_view(void)
         }
     }
 }
-static void sg_wrench(int x,int y,uint16_t c,uint16_t on)
+static void sg_wrench(int x,int y,int big,uint16_t c,uint16_t on)
 {
-    cv_linef(x-9,y+9,x+4,y-4,c,5.0f);
-    tu_oval(x+6,y-6,7,7,0,c);
-    for(int i=0;i<7;i++)cv_rect(x+5+i,y-7-i,8,3,on);       /* (its mouth) */
+    const int r=big?7:5,l=big?9:6;
+    cv_linef(x-l,y+l,x+l/2,y-l/2,c,big?5.0f:3.5f);
+    tu_oval(x+r-1,y-r+1,r,r,0,c);
+    for(int i=0;i<r;i++)cv_rect(x+r-2+i,y-r-i,r+1,3,on);   /* (its mouth) */
 }
 static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thing to choose, on its card */
 {
@@ -664,7 +671,7 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thin
     case 1:sg_button(x,y,B_SEQ,on);break;
     case 2:sg_button(x,y,B_EDIT,on);break;
     case 3:sg_button(x,y,B_GLO,on);break;
-    case 5:sg_wrench(x,y,c,on);break;                      /* the tools of this page; the workshop */
+    case 5:sg_wrench(x,y,1,c,on);break;                      /* the tools of this page; the workshop */
     default:                                               /* this bar swept empty */
         cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
         for(int j=0;j<4;j++)cv_linef(x-3,y+2,x-13+4*j,y+11,c,2.0f);
@@ -789,7 +796,7 @@ static void bk_head(void)                                  /* who plays, where o
             cv_rect(44,25,36,2,LS_LINE);cv_rect(78,8,2,18,LS_LINE);cv_rect(76,10,2,15,LS_HOLE);cv_rect(44,24,33,1,LS_HOLE);
             sg_button(57,13,b,LS_LINE);
         }else sg_button(57,14,b,LS_LINE);
-        if(!map&&dp.front==DF_WORK&&dp_deep())sg_wrench(94,14,BK_INK,LS_PANEL);
+        if(!map&&dp.front==DF_WORK&&dp_deep())sg_wrench(92,15,0,BK_INK,LS_PANEL);
         else if(!map&&mod==2)sg_role(SG_HARMONY,94,14,15,BK_INK,LS_PANEL);
         else if(!map&&mod==1)bg_icon(94,14,BK_INK);
         else if(!map&&mod==3)ml_icon(94,14,1,TU_PINK,BK_INK);

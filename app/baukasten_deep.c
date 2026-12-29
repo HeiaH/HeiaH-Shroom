@@ -15,6 +15,7 @@ static struct {
     uint8_t front, at, back, groove;                       /* where it hangs, how deep, the module it came from */
     uint8_t in, page, trk, reload, opening;
     uint8_t hold, block, top, punch;                       /* a held step's page; the chain's block; the list's first row */
+    uint8_t step;                                          /* the list open is the held step's */
     uint8_t turns;                                         /* (its knob's own picture) */
     uint8_t bright;                                        /* a throw's name: its key + 1 */
 } dp;
@@ -251,7 +252,7 @@ static void dp_knobs(knob_t *k)
     dp_in();
     page_knobs(k);
     dp_out();
-    if(!learn.track)for(int i=0;i<4;i++)if(!(p.only>>i&1))k[i].name=0;
+    for(int i=0;i<4;i++)if(!((learn.track?7:p.only)>>i&1))k[i].name=0;   /* (learning: HOME is the way out) */
 }
 static void dp_quiet(void)                                 /* the picture says it already; only a no is worth the page */
 {
@@ -261,7 +262,7 @@ static void dp_turn(int k,int e,int reset)
 {
     const dp_page_t p=dp_now();
     const int d=e>0?1:-1;
-    if(!learn.track&&!(p.only>>k&1))return;
+    if(!((learn.track?7:p.only)>>k&1))return;
     if(!learn.track&&p.page>=NPAGES){
         if(p.page==DP_CHAIN)dp_chain_turn(k,e,reset);
         if(p.page==DP_SOLO&&!is_midi(sel_trk())){
@@ -373,7 +374,7 @@ static void dp_list_shut(void)
 #if LOOM_CARD
     if(cfb.on)fb_done();
 #endif
-    lst.open=lst.bt=lst.sub=0;
+    lst.open=lst.bt=lst.sub=dp.step=0;
 }
 static void dp_close(void)
 {
@@ -419,19 +420,18 @@ static void dp_step(int d)
 }
 /* ---- the tools: SEL's list */
 static void dp_row(const char *name,const char *val,int id) {list_add(name,val,LK_PICK,id);}
-static int dp_row_gone(int kind,int id)                    /* not here: it has a place of its own, or nothing to do in MYCEL */
+static int dp_row_gone(int kind,int id,int bar)            /* not here: it has a place of its own, or nothing to do in MYCEL */
 {
     const int front=dp_deep()?dp.front:DF_NONE;
-    if(kind==LK_MENU)return id>=SM_PAGE||(front!=DF_WORK&&(id==SM_PROJECTS||id==SM_SETTINGS));
+    if(kind==LK_MENU)return id>=SM_PAGE||id==SM_PROJECTS||id==SM_SCREEN||(front!=DF_WORK&&id==SM_SETTINGS);   /* (projects: SAVE twice) */
     if(kind==LK_KNOB){
         const int pg=id>>2,p=pg==P_ENGINE&&!(id&3)&&!is_aux(sel_trk())?tp_page_param(pg,0,sel_trk()):-1;
         const int kd=p>=0?tp_info_par(p,selected_track()->par)->kind:-1;
-        if(pg==P_SETUP)return (id&3)==3;                   /* (THEME; MYCEL's tones are on a page) */
-        return kd!=PK_SAMPLE&&kd!=PK_INST;
+        return kd!=PK_SAMPLE&&kd!=PK_INST;                 /* (every other knob is on a page) */
     }
-    if(kind!=LK_PICK&&kind!=LK_ACTION)return 0;
-    if(id==A_CLEAR_SCENE)return front!=DF_SONG;
-    return id==A_THEME||id==A_LARGE_TYPE||id==A_GLOW||id==A_MOD_VIEW||id==A_AUTOSAVE||(id==A_SONG_BUILD&&kind==LK_PICK&&front!=DF_SONG);
+    if(bar&&(id==A_COPY_BAR||id==A_PASTE||id==A_CLEAR_BAR||id==A_DUP_BAR))return 1;   /* (HOME with the last upper keys, SEL's broom) */
+    if(id==A_FOLLOW)return front!=DF_HARMONY;
+    return id==A_THEME||id==A_LARGE_TYPE||id==A_GLOW||id==A_MOD_VIEW||id==A_AUTOSAVE||id==A_SONG_BUILD;
 }
 static void dp_trim(void)                                  /* (list_tidy) */
 {
@@ -444,12 +444,16 @@ static void dp_trim(void)                                  /* (list_tidy) */
         return;
     }
     if(dp_deep()&&p.page==DP_SOLO){lst.n=0;return;}
-    for(int i=0;i<lst.n;i++)if(!dp_row_gone(lst.row[i].kind,lst.row[i].id))lst.row[j++]=lst.row[i];
+    for(int i=0,bar=0;i<lst.n;i++){
+        if(lst.row[i].kind==LK_HEAD)bar=lst.row[i].name[0]=='b'&&lst.row[i].name[1]=='a';
+        if(!dp_row_gone(lst.row[i].kind,lst.row[i].id,bar))lst.row[j++]=lst.row[i];
+    }
     lst.n=(uint8_t)j;
     if(lst.sub||lst.bt)return;
+    if(dp_deep()&&dp.front==DF_WORK)list_add("NEW PROJECT",0,LK_ACTION,A_NEW_PROJ);
     if(dp_deep()&&dp.front==DF_ARP&&!is_midi(sel_trk())){
         list_add("LEARN A CHORD",0,LK_ACTION,DR_LEARN);
-        dp_row("HOLD KEYS",latch_track?"on":"off",DR_HOLD);
+        dp_row("KEYS STAY DOWN",latch_track?"on":"off",DR_HOLD);
     }
     if(!dp_deep()&&bk.page==BK_GRID)list_add("STEP BY STEP",0,LK_ACTION,DR_STEPS);
 }
@@ -496,7 +500,8 @@ static int dp_own_row(int d)                               /* 1: it was one of t
 static void dp_list_open(void)
 {
     if(learn.track){learn_knob(0,1);return;}
-    dp_release();
+    if(dp_deep())dp_release();
+    dp.step=ui.held!=0;ui.held_used=1;
     dp.opening=1;
     dp_in();
     list_open();

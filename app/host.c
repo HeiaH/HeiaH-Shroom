@@ -574,6 +574,27 @@ int app_expect(const char *what, int *got)
     BK_EXPECT(dpsteps,ui.rec_armed)
     BK_EXPECT(dpchain,proj.harmony.count+16*dp_chained())
     BK_EXPECT(dplook,ls_look)
+    BK_EXPECT(dpsolo,ui.solo)
+    BK_EXPECT(dpcount_in,seq.count_in)
+    BK_EXPECT(dpfiltertype,proj.trk[sel_trk()].par[TP_FTYPE])
+    BK_EXPECT(dpinsert,proj.trk[sel_trk()].par[TP_ITYPE])
+    BK_EXPECT(dpmaster,proj.master[MS_LEVEL])
+    BK_EXPECT(dplanes,mod_lanes_now((uint8_t[NMODL]){0}))
+    BK_EXPECT(dpsong,pats.song.len+100*seq.song_on)
+    BK_EXPECT(dpscene,cur_scene()+1)
+    BK_EXPECT(dpmicro,ui_step(tpat(sel_trk()),0)->nudge)
+    if(!strncmp(what,"dpnotes",7)&&what[7]>='1'&&what[7]<='9'&&!what[8]){   /* how many notes the step has */
+        const step_t *st=ui_step(tpat(sel_trk()),what[7]-'1');
+        int n=0;
+        while(n<SN&&st->note[n])n++;
+        *got=n;return 1;
+    }
+    BK_EXPECT(dpthrows,({int n=0;for(int i=0;i<16;i++)n+=!step_empty(ui_step(tpat(AUX_PUNCH),i));n;}))
+    if(!strncmp(what,"dpval",5)&&what[5]>='1'&&what[5]<='4'&&!what[6]){     /* K1..K4 as shown there */
+        knob_t k[4];
+        dp_knobs(k);
+        *got=k[what[5]-'1'].name?(int)k[what[5]-'1'].num:-1;return 1;
+    }
     BK_EXPECT(uipage,ui.page)
     BK_EXPECT(deepin,dp.in)
     if(!strncmp(what,"sgkind",6) && what[6]>='1' && what[6]<='8' && !what[7]){   /* the part there + 1, 0 none; its way; its bars */

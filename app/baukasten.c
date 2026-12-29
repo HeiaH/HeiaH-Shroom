@@ -152,7 +152,7 @@ static void bk_predict(void)
 }
 static void bk_drop_step(void)
 {
-    if(ui.held&&lst.open)dp_list_shut();               /* (the list was that step's) */
+    if(dp.step&&lst.open)dp_list_shut();               /* (the list was that step's) */
     if(dp.hold)dp_hold_off();
     ui.held=ui.held_used=ui.held_multi=0;
     bk.writing=0;
@@ -181,6 +181,7 @@ static void bk_track(int t,int browse)
     if(recording()){say_no("STOP REC",0);return;}
     int p=bk.page,was=sel_trk();
     if(was!=t){
+        latch_end();learn_close();                         /* (before the notes they hold are forgotten) */
         bk_drop_step();
         proj.trk_sel=ui.last_inst=(uint8_t)t;
         ui.bar=ui.oct=ui.dsound=ui.nchord=0;

@@ -1,0 +1,64 @@
+# The workshop (overview, SEL, the wrench): how a take starts, the picture's tone, saving by itself, a new project.
+wait 350
+tap SEL
+press HOME
+tapkey b1
+release HOME
+tap SEQ
+tap SEQ
+tapkey w0
+tap HOME
+expect bkpage 1
+tap SEL
+turn SELECT -1
+tap SEL
+expect dpfront 11
+expect dpval2 0
+turn K2 1
+expect dpval2 1
+turn SELECT 1
+turn SELECT 1
+expect dplook 2
+turn K1 1
+expect dplook 3
+shot 01-green.png
+turn K2 1
+expect dpval2 1
+tap HOME
+expect bkpage 1
+# one bar's count, then it records
+tap REC
+expect dpcount_in 1
+expect bkwait 0
+tap REC
+tap PLAY
+# saved by itself, once it is quiet
+tap SAVE
+expect dirty 0
+turn K4 1
+expect dirty 1
+wait 6000
+expect dirty 0
+reboot
+wait 500
+expect dplook 3
+tap SEL
+press HOME
+tapkey b1
+release HOME
+expect nsteps 2 1
+tap SEL
+turn SELECT -1
+tap SEL
+tap SEL
+turn SELECT 1
+tap SEL
+expect dpask 1
+shot 02-new.png
+tap SEL
+expect bkpage 1
+expect bkmodule 0
+expect nsteps 2 0
+expect deepin 0
+expect openslot 2
+expect keysheld 0

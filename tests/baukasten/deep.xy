@@ -1,0 +1,110 @@
+# The pages behind a page: SELECT right goes deeper, left comes back, HOME is out at once. What is under them stays as it was.
+wait 350
+tap SEL
+press HOME
+tapkey b1
+release HOME
+expect trk 2
+# the overview has nothing behind it: SELECT is the track there
+turn SELECT 1
+expect trk 3
+turn SELECT -1
+expect trk 2
+# Sound: engine, filter, ... each knob is heard, HOME + knob puts it back
+tap EDIT
+expect dpcount 7
+turn SELECT 1
+expect dpfront 1
+expect dpat 0
+expect uipage 4
+turn SELECT 1
+expect dpat 1
+turn PRESET 1
+expect dpfiltertype 1
+turn PRESET -1
+expect dpfiltertype 0
+shot 01-filter.png
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+expect dpat 5
+# another track, another number of pages
+turn ALGO -1
+expect trk 1
+expect dpfront 1
+turn ALGO 1
+turn SELECT -1
+turn SELECT -1
+turn SELECT -1
+turn SELECT -1
+turn SELECT -1
+expect dpat 0
+turn SELECT -1
+expect dpfront 0
+expect bkpage 3
+turn SELECT 1
+turn SELECT 1
+tap HOME
+expect dpfront 0
+expect bkpage 3
+# the mixer: solo ends with its page
+tap GLO
+turn SELECT 1
+expect dpfront 2
+tapkey b0
+tapkey b1
+expect dpsolo 3
+tapkey b0
+expect dpsolo 2
+shot 02-solo.png
+turn SELECT 1
+expect dpsolo 0
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+expect dpat 4
+turn SELECT 1
+expect dpat 4
+tap HOME
+# the effects: all of them, both places
+tap FX
+tap HOME
+tap FX
+expect bkmodule 9
+turn SELECT 1
+expect dpfront 6
+turn SELECT 1
+turn PRESET 2
+expect dpinsert 2
+shot 03-insert.png
+tap SEL
+expect dplist 24
+shot 04-effects.png
+tap HOME
+expect dplist 0
+expect dpfront 6
+press HOME
+tap REC
+release HOME
+tap FX
+expect bkmodule 9
+tap HOME
+expect deepin 0
+# something tried is decided on first
+tap ENV
+tap HOME
+tap ENV
+turn K1 5
+expect mopending 1
+turn SELECT 1
+expect bkmodule 6
+tap HOME
+expect mopending 0
+wait 1000
+turn SELECT 1
+expect dpfront 3
+tap HOME
+tap HOME
+expect bkmodule 0
+expect keysheld 0

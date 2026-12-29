@@ -3,7 +3,7 @@
  * turned, or a ladder of so many places with the chosen one lit. Where the keys do something else they are the picture. */
 static int dp_starts(const char *s,const char *a)
 {
-    while(*a&&((*s|32)==(*a|32)))s++,a++;
+    while(*a&&*s&&(*s|32)==(*a|32))s++,a++;
     return !*a;
 }
 static int dp_sign(const char *n)                          /* a knob's sign, by how its name begins (the first that fits) */
@@ -13,8 +13,8 @@ static int dp_sign(const char *n)                          /* a knob's sign, by 
         {"rel",SG_TAIL},{"dec",SG_TAIL},{"tail",SG_TAIL},{"attack",SG_TAIL},{"sus",SG_TAIL},{"hold",SG_GATE},{"gate",SG_GATE},{"length",SG_LENGTH},{"len",SG_LENGTH},{"step len",SG_LENGTH},{"pat len",SG_LENGTH},{"bars",SG_LENGTH},{"count",SG_LENGTH},{"time",SG_DIVIDE},{"rate",SG_DIVIDE},{"speed",SG_DIVIDE},{"scale",SG_SCALE},{"div",SG_DIVIDE},
         {"level",SG_LEVEL},{"vol",SG_LEVEL},{"audio",SG_LEVEL},{"gain",SG_LEVEL},{"mix",SG_LEVEL},{"amount",SG_FORCE},{"depth",SG_FORCE},{"drive",SG_FORCE},{"vel",SG_FORCE},{"force",SG_FORCE},{"punch",SG_FORCE},
         {"pan",SG_PAN},{"width",SG_PAN},{"spread",SG_PAN},{"pitch",SG_PITCH},{"tune",SG_PITCH},{"detune",SG_PITCH},{"oct",SG_PITCH},{"semi",SG_PITCH},{"glide",SG_PITCH},{"bend",SG_PITCH},{"trans",SG_PITCH},{"coarse",SG_PITCH},{"fine",SG_PITCH},{"rotate",SG_PATTERN},{"nudge",SG_SWING},{"swing",SG_SWING},{"groove",SG_SWING},{"quant",SG_SWING},{"tempo",SG_TEMPO},
-        {"chance",SG_CHANCE},{"cond",SG_CHANCE},{"rand",SG_CHANCE},{"scene",SG_PATTERN},{"pat",SG_PATTERN},{"mod pat",SG_PATTERN},{"slot",SG_PATTERN},{"key",SG_KEY},{"root",SG_KEY},{"space",SG_SPACE},{"rev",SG_SPACE},{"size",SG_SPACE},{"fx1",SG_SPACE},{"fx2",SG_ECHO},{"send",SG_ECHO},{"feedback",SG_ECHO},{"delay",SG_ECHO},{"echo",SG_ECHO},{"bass",SG_BASS},{"move",SG_SONG},{"style",SG_GROOVE},{"rhythm",SG_GROOVE}};
-    for(unsigned i=0;i<sizeof by/sizeof *by;i++)if(dp_starts(n,by[i].a))return by[i].sign;
+        {"chance",SG_CHANCE},{"cond",SG_CHANCE},{"rand",SG_CHANCE},{"scene",SG_PATTERN},{"pat",SG_PATTERN},{"mod pat",SG_PATTERN},{"slot",SG_PATTERN},{"key",SG_KEY},{"root",SG_KEY},{"space",SG_SPACE},{"rev",SG_SPACE},{"size",SG_SPACE},{"fx1",SG_ECHO},{"fx2",SG_SPACE},{"fx ii",SG_SPACE},{"fx i",SG_ECHO},{"send",SG_ECHO},{"feedback",SG_ECHO},{"delay",SG_ECHO},{"echo",SG_ECHO},{"bass",SG_BASS},{"move",SG_SONG},{"style",SG_GROOVE},{"rhythm",SG_GROOVE}};
+    for(unsigned i=0;i<sizeof by/sizeof *by;i++)if(dp_starts(n,by[i].a))return by[i].sign==SG_ARP&&dp.front!=DF_ARP?SG_WAVE:by[i].sign;
     return SG_WAVE;
 }
 static void dp_glyph(int id,int x,int y,int v,int max,uint16_t c)   /* (those the modules draw themselves) */
@@ -252,7 +252,8 @@ static void dp_row_sign(int i,int x,int y,uint16_t c)
     if(dp_starts(n,"save")){sg_box(x,y+7,7,c);sg_arrow(x,y-3,1,c);return;}
     if(dp_starts(n,"copy")){cv_frame(x-7,y-7,10,12,2,LS_CASE,c);cv_round(x-3,y-4,10,12,2,c);return;}
     if(dp_starts(n,"paste")){cv_frame(x-7,y-7,14,14,2,LS_CASE,c);cv_round(x-3,y-3,7,8,1,c);return;}
-    if(dp_starts(n,"rand")||dp_starts(n,"new")){cv_round(x-7,y-7,14,14,3,c);for(int j=0;j<3;j++)cv_rect(x-5+4*j,y-5+4*j,2,2,LS_HOLE);return;}
+    if(dp_starts(n,"rand")){cv_round(x-7,y-7,14,14,3,c);for(int j=0;j<3;j++)cv_rect(x-5+4*j,y-5+4*j,2,2,LS_HOLE);return;}
+    if(dp_starts(n,"new")){cv_rect(x-6,y-1,13,3,c);cv_rect(x-1,y-6,3,13,c);return;}
     if(kind==LK_ACTION){tu_oval(x,y,5,5,0,c);return;}
     tu_oval(x,y,7,7,0,c);cv_rect(x-1,y-6,2,6,LS_HOLE);     /* a knob: it is turned */
 }
@@ -310,7 +311,7 @@ static void dp_list_view(void)
         for(int i=dp.top;i<lst.n;i++){
             const int h=dp_row_h(i),on=i==lst.sel,off=lst.row[i].off;
             if(y+h>DP_LIST_Y+DP_LIST_H)break;
-            if(lst.row[i].kind==LK_HEAD){cv_text(26,y+3,&FONT_XS,lst.row[i].name,LS_QUIET);cv_rect(3,y+9,18,1,LS_LIP);y+=h;continue;}
+            if(lst.row[i].kind==LK_HEAD){cv_text(26,y+1,&FONT_XS,lst.row[i].name,LS_QUIET);cv_rect(3,y+9,18,1,LS_LIP);y+=h;continue;}
             dp_list_row(y,h,on,lst.row[i].name,lst.row[i].val,off?LS_LIP:on?BK_LIGHT:LS_LINE);
             if(lst.row[i].kind!=LK_NOTE)dp_row_sign(i,15,y+11,off?LS_LIP:on?TU_PINK:LS_QUIET);
             y+=h;
@@ -328,8 +329,8 @@ static void dp_list_view(void)
 }
 static void dp_ask_view(void)                              /* what is lost if yes */
 {
-    sg_trash(120,66,4,BK_NO);
-    bk_fit(120,104,ui.ask_q,226,BK_INK);
+    sg_trash(120,44,4,BK_NO);
+    bk_fit(120,82,ui.ask_q,226,BK_INK);
 }
 static uint32_t dp_sig(void)
 {
