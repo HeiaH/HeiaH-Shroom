@@ -36,7 +36,7 @@ expect bkline 45
 wait 2000
 expect bkline 53
 # off, in the open box: it stays
-turn SELECT 1
+tap SEL
 tap SEL
 expect ask 0
 expect bkalong 0
@@ -69,7 +69,7 @@ expect bkalong 0
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
+tap SEL
 tap SEL
 expect ask 0
 expect bkband 2

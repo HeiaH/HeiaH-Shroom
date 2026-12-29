@@ -21,11 +21,13 @@ expect bkmode 0
 expect bkchord 1
 expect bkbass 0
 shot 04-chord.png
-turn SELECT 1
+# taken; then, in SEL's box, the bass along with it
 tap SEL
 # as long as the chords? HOME: it stays as it is (the offer: tape.xy)
 expect tapeask 1
 tap HOME
+tap SEL
+tap SEL
 expect bkbass 36
 tap HOME
 expect bkband 2
@@ -95,7 +97,7 @@ expect bkcut 107
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
+tap SEL
 tap SEL
 expect ask 0
 expect bkband 0

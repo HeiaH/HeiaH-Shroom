@@ -14,20 +14,23 @@ expect bkdegree 0
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
-tap SEL
-expect ask 1
-tap HOME
-expect ask 0
-expect bkdegree 0
-expect bkband 0
-turn SELECT 1
-tap SEL
-expect ask 1
+# the chords are this part's own; the bass along with them is for all parts: asked first
 tap SEL
 # as long as the chords? HOME: it stays as it is (the offer: tape.xy)
 expect tapeask 1
 tap HOME
+expect bkdegree 1
+expect bkband 0
+tap SEL
+tap SEL
+expect ask 1
+tap HOME
+expect ask 0
+expect bkband 0
+tap SEL
+tap SEL
+expect ask 1
+tap SEL
 expect bkdegree 1
 expect bkband 2
 tap SEL

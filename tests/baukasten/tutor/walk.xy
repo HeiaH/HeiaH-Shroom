@@ -255,10 +255,10 @@ expect bkalong 1
 expect tuhint 5
 shot 23a-along.png
 wait 6000
-expect tuid 0
-expect tuhint 4
+expect tuid 1
+expect tuhint 1
 shot 23b-select.png
-turn SELECT 1
+tap SEL
 wait 200
 expect tuid 1
 shot 23c-off.png

@@ -6,15 +6,12 @@
 /* The look: punched tape at night, drawn by ChatGPT (rounds 1b, 1c), chosen by HeiaH. One rule for every colour:
  *   lilac = chosen, your sound; the four knob colours = those four knobs; the seven chord colours = chords;
  *   green = plays, yes; red = records, no; cream = signs, words, steps that are set. All the rest is the paper's one tone.
- * That tone is this table alone, MYCEL_TONE picks it: 1 anthracite, 2 blue-grey, 3 fir green. */
-#ifndef MYCEL_TONE
-#define MYCEL_TONE 2
-#endif
+ * That tone is this table alone, ls_look picks it (the workshop's TONE): 1 anthracite, 2 blue-grey, 3 fir green. */
 static const uint16_t ls_tone[3][10] = {
     {RGB(8,8,8), RGB(24,24,24), RGB(40,40,40), RGB(56,56,56), RGB(72,72,72), RGB(96,96,96), RGB(128,128,128), RGB(152,152,152), RGB(192,192,192), RGB(54,40,72)},
     {RGB(6,10,16), RGB(14,20,30), RGB(24,34,48), RGB(36,50,66), RGB(50,67,86), RGB(68,88,110), RGB(104,128,152), RGB(134,156,178), RGB(176,196,214), RGB(54,42,82)},
     {RGB(5,12,10), RGB(12,24,20), RGB(20,38,32), RGB(30,54,46), RGB(42,72,62), RGB(58,94,82), RGB(98,134,120), RGB(128,160,146), RGB(172,200,186), RGB(54,42,72)}};
-#define LS(n) (ls_tone[MYCEL_TONE - 1][n])
+#define LS(n) (ls_tone[ls_look - 1][n])
 #define LS_HOLE LS(0)                                 /* punched out; black keys, buttons */
 #define LS_CASE LS(1)                                 /* behind everything */
 #define LS_PANEL LS(2)                                /* the header, a knob's field */

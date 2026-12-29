@@ -57,9 +57,10 @@ turn K4 1
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
 tap SEL
 tap HOME
+tap SEL
+tap SEL
 tap HOME
 expect bkdegree 1
 expect bkband 2
@@ -72,9 +73,10 @@ turn K4 1
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
 tap SEL
 tap HOME
+tap SEL
+tap SEL
 tap HOME
 tap SAVE
 wait 5000

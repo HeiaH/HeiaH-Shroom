@@ -4574,6 +4574,9 @@ static void list_knit_extras(void)                /* knit's Mod page extras (the
     list_pick(A_KSWTO, par[TP_KSWTO] ? "osc 1 width" : "osc 2 pitch");
 }
 static void list_tidy(void);
+#if SHROOM_BAUKASTEN
+static void dp_trim(void);                           /* (baukasten_deep.c: what a list doesn't need there) */
+#endif
 static void list_build(void)
 {
     int keep = ui.page, g = page_group(keep), trk = sel_trk(), b = PAGE_BTN[g].btn, knobs = 1;
@@ -4736,6 +4739,9 @@ static void list_build(void)
 static void list_tidy(void)
 {
     int i, j;
+#if SHROOM_BAUKASTEN
+    dp_trim();
+#endif
     for (i = j = 0; i < lst.n; i++)
         if (lst.row[i].kind != LK_HEAD || (i + 1 < lst.n && lst.row[i + 1].kind != LK_HEAD))
             lst.row[j++] = lst.row[i];

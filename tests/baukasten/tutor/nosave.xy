@@ -109,7 +109,7 @@ tap SEL
 wait 1700
 expect tustep 10
 wait 6000
-turn SELECT 1
+tap SEL
 tap SEL
 wait 6200
 tap SEL

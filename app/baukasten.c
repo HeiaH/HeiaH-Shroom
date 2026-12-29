@@ -2,7 +2,8 @@
 /* MYCEL (the kit of SHROOM 012), Standard and card. One instrument, one underlying core page.
  * No second sequencer, project copy or framebuffer. */
 enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
-enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS };
+enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS, BK_DEEP };
+#define BKM_DEEP 10                                 /* bk.module: the pages behind a page (baukasten_deep.c) */
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
@@ -25,15 +26,16 @@ static uint8_t tu_pending;                          /* this power-on starts the 
 #include "baukasten_live.c"
 #include "baukasten_tape.c"
 #include "baukasten_melody.c"
+#include "baukasten_deep.c"
 /* something is being tried out: SEL keeps it, HOME lets it go */
 static int bk_pending(void)
 {
-    return bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
+    return bk.module==BKM_DEEP ? 0 : bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
            bk.module==3 ? ml_pending() : bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
 }
 /* ENV, LFO, ARP and FX (6..9): a button of their own, a place on every track that has notes, a sound */
 static const uint8_t bk_buttons[4]={B_ENV,B_LFO,B_ARP,B_FX};
-static int bk_tries(int n) {return n==3||n>5;}             /* Melody and those four: opened on a track, all of it tried */
+static int bk_tries(int n) {return n==3||(n>5&&n<BKM_DEEP);}             /* Melody and those four: opened on a track, all of it tried */
 static int bk_can(int n) {return n==3 ? ml_open() : n==9 ? fx_open() : n==8 ? ar_open() : mo_open();}
 static int bk_open(void)
 {
@@ -41,7 +43,7 @@ static int bk_open(void)
     if(bk.module==6||bk.module==7)mo_begin();
     return 1;
 }
-static void bk_close(void) {if(bk.module==9)fx_close();else if(bk.module==8)ar_close();else if(bk.module>5)mo_close();else if(bk.module==3)ml_close();}
+static void bk_close(void) {if(bk.module==BKM_DEEP)dp_close();else if(bk.module==9)fx_close();else if(bk.module==8)ar_close();else if(bk.module>5)mo_close();else if(bk.module==3)ml_close();}
 static int bk_open_on(void) {return bk.module==9 ? fx.trk : bk.module==8 ? ar.trk : bk.module==3 ? mel.trk : mo.trk;}   /* the track it is on */
 
 static int bk_map(void)
@@ -55,6 +57,7 @@ static int bk_held(void) {return ui.btn&HOME_BIT && plat_ms()-bk.since>=HOME_OPE
 static int bk_mode(void)
 {
     if (bk.pinned || ui.btn & HOME_BIT) return BK_HOME;
+    if (!ui.ask && !bk.menu && !lst.open && dp_keys_own()) return BK_DEEP;
     if (bk.module==4 && !ui.ask && !bk.menu) return BK_PARTS;
     if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
     if (bk.module) return bk.module==2 ? BK_DEGREES : BK_PLAY;
@@ -144,11 +147,13 @@ static int tu_two_now(void);
 static int bk_step_value(int i,int *max,char *name);
 static void bk_predict(void)
 {
-    int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait;
+    int t=sel_trk(), ok=bk_mode()==BK_PLAY && !seq.rec_wait && !latch_track;
     for(int i=0;i<NKEYS;i++) tk_route[i]=ok && tu_key_route(i) ? TK_PACK(t,bk_note(t,i)) : 0;
 }
 static void bk_drop_step(void)
 {
+    if(ui.held&&lst.open)dp_list_shut();               /* (the list was that step's) */
+    if(dp.hold)dp_hold_off();
     ui.held=ui.held_used=ui.held_multi=0;
     bk.writing=0;
 }
@@ -159,6 +164,7 @@ static void bk_exit(void)
     if(bk.module==4) so_close();
     if(bk.module==5) lv_close();
     bk_close();
+    dp_list_shut();learn_close();
     bk.module=bk.loan=bk.menu=bk.pinned=0;
     ta.on=0;
     bk_drop_step();
@@ -234,13 +240,17 @@ static void bk_back(void)
 {
     ui.msg_until=0;
     if(ui.ask){
+        if(dp_deep()){dp_ask_end(0);return;}
         ask_end(0);
         if(bk.module==2 && bh.draft){bh_close();bh_open();}
         return;
     }
     if(bk.menu){bk.menu=0;return;}
+    if(dp_list_back())return;
+    if(ui.rec_armed){ui.rec_armed=0;return;}
     if(ta_on()){ta.on=0;return;}                   /* (REC goes on, under it is the page) */
     if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
+    if(dp_deep()){dp_leave();return;}
     if(bk.module){
         if(bk.module==2 && bh.draft){bh_close();bh_open();return;}
         if(bk.module==1 && bg.draft && bg_pending() && bg.was.rhythm!=BG_EMPTY){bg_close();return;}
@@ -272,6 +282,14 @@ static void bk_init(void)
     bk_predict();
 }
 
+static void bk_loaded(void)                                /* another project, opened from a list */
+{
+    so_begin();
+    bk_exit();
+    memset(bk.last,0,sizeof bk.last);
+    if(sel_trk()>=NTRK)proj.trk_sel=0;
+    bk_page(BK_OVERVIEW);
+}
 static void bk_load(void)
 {
     if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
@@ -296,13 +314,15 @@ static int bk_rows(void)
     case BK_MODULES:return 2;
     case BK_DETAILS:return bk.module==2 ? proj.local[bh.scene].degrees ? 4 : 3 : 1;
     case BK_ADD:return 1;
-    default:return 5;
+    default:return 6;
     }
 }
 static void bk_select(void)
 {
-    if(ui.ask){ask_end(1);return;}
+    if(ui.ask){if(dp_deep())dp_ask_end(1);else ask_end(1);return;}
+    if(lst.open){dp_list_sel();return;}
     if(ta_on())return;                             /* (nothing to choose on it) */
+    if(dp_deep()||learn.track||(ui.held&&bk_mode()==BK_STEPS)){dp_list_open();return;}   /* (the page's tools; the held step's) */
     int m=bk.menu,i=bk.row;
     bk.menu=bk.row=0;
     if(m==BK_ADD){
@@ -339,6 +359,10 @@ static void bk_select(void)
         if(i==1)bk_page(BK_GRID);
         if(i==2)bk_page(BK_SOUND);
         if(i==3)bk_page(BK_MIX);
+        if(i==5){                                  /* the tools: this page's, or the workshop */
+            if(bk.page==BK_GRID||bk.page==BK_SOUND)dp_list_open();
+            else dp_open(bk.page==BK_MIX?DF_MIX:DF_WORK);
+        }
         if(i==4){
             if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
             else quick_edit(QE_CLEAR);
@@ -363,21 +387,26 @@ static void bk_record(void)
         if(wait)engine_transport(0);
         say("REC OFF",0);return;
     }
-    if(pat_none(sel_trk())){say_no("NO PATTERN",0);return;}
+    if(ui.rec_armed){ui.rec_armed=0;return;}
+    dp_list_shut();
+    const int throws=dp_deep()&&dp_now().page==P_THROWS;   /* (their own track takes them, whatever the instrument does) */
+    if(!throws&&pat_none(sel_trk())){say_no("NO PATTERN",0);return;}
     if(bk.module && bk.loan){say_no("RETURN KEYS",0);return;}
     if(bk.module!=2 && bk_pending()){say_no("PREVIEW","SEL TAKE / HOME BACK");return;}
     if(bk.page==BK_START)bk_page(BK_OVERVIEW);
     bk.loan=0;bk_drop_step();
     if(!playing() && ui.keys){say_no("RELEASE KEYS",0);return;}
     seq.rec_target=(uint8_t)sel_trk();
-    undo_pat(sel_trk(),sel_pat(),0);
+    if(throws)undo_pat(AUX_PUNCH,cur_pat(AUX_PUNCH),0);
+    else undo_pat(sel_trk(),sel_pat(),0);
     if(!undo.valid){say_no("NO UNDO SPACE",0);return;}
     int start=!playing();
     ta_begin(sel_trk());
-    seq_rec(&seq,start?2:1);
+    if(throws||(start&&tu_teaching())){seq_rec(&seq,start&&!throws?2:1);seq.count_in=0;}
+    else dp_record(start);
     ui.rec_latched=1;
-    if(start){seq.count_in=0;seq.song_on=0;engine_transport(3);}
-    ta.on=!tu_teaching();                          /* (the tape itself says it: how long, and where it starts) */
+    if(start){seq.song_on=0;engine_transport(3);}
+    ta.on=!tu_teaching()&&!throws;                       /* (the tape itself says it: how long, and where it starts) */
     if(ta.on)ui.msg_until=plat_ms();
     else say(start?"PLAY FIRST NOTE":"REC ON",0);
 }
@@ -422,9 +451,11 @@ static void bk_button(int b)
     }
     if(b==B_SEL){bk_select();return;}
     bk.menu=0;
+    if(b!=B_PLAY&&b!=B_OCTUP&&b!=B_OCTDN)dp_list_shut();
     if(b==B_PLAY){
         if(bk.module==2)bh_off();
         if(playing()){engine_transport(0);rec_off();}
+        else if(dp_deep()&&dp_now().page==P_SONG){dp_in();play_press();dp_out();}
         else{seq.song_on=0;engine_transport(3);}
     }else if(b==B_REC)bk_record();
     else if(b==B_SAVE){
@@ -440,6 +471,11 @@ static void bk_button(int b)
     else if(b==B_OCTUP||b==B_OCTDN){
         int d=b==B_OCTUP?1:-1;
         if(bk.module==2)bh_place(d);               /* (its keys, its picture: the chords) */
+        else if(dp_deep()&&dp_now().page<NPAGES&&(dp_now().page==P_ARRANGE||dp_now().page==P_SONG)&&dp_now().keys==DK_PAGE)ui.scene_pg=(uint8_t)clampi(ui.scene_pg+d,0,NSCENE/16-1);
+        else if(dp_deep()&&(dp_now().page==P_MOD||(dp_now().page==P_STEPS&&dp_now().trk!=DP_OWN))){
+            dp_release();dp_in();ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());dp_out();
+        }
+        else if(dp_chording())ui.oct=(int8_t)clampi(ui.oct+d,-3,3);
         else if(bk_mode()==BK_STEPS){
             bk_drop_step();
             ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());
@@ -479,11 +515,13 @@ static void bk_key(int k,int down)
         int kind=bk.hand[k];
         bk.hand[k]=0;
         if(bk.aud_key==k+1)bk_hush();
+        if(kind==BK_DEEP){dp_key(k,w,b,0);return;}
         if(ui.kmode[k]==KM_PLAY){
             if(tk_mine>>k&1u)tk_mine&=~(1u<<k);
             else engine_key(ui.owner[k],ui.knote[k],0,0);
             ui.kmode[k]=KM_NONE;
             if(ui.owner[k]==t&&!is_drum(t))chord_del(ui.knote[k]);
+            if(ui.srec_down)step_rec_key_up();
         }else if(kind==BK_DEGREES && bk.module==2)bh_key(w,0);
         else if(kind==BK_PARTS)so_key(w,b,0);
         else if(kind==BK_STEPS && w>=0 && (ui.held>>w&1u)){
@@ -491,15 +529,24 @@ static void bk_key(int k,int down)
                 step_toggle(w);
             ui.held&=~(1u<<w);
             if(!ui.held)bk_drop_step();
-            else ui.held_first=__builtin_ctz(ui.held);
+            else{
+                ui.held_first=__builtin_ctz(ui.held);
+                if(ui.chordmode)ui.chord_held=ui.held;
+            }
         }
         return;
     }
     int mode=bk_mode();
     bk.save=0;bk.hand[k]=mode;
     if(mode==BK_HOME){bk_shortcut(b,w);return;}
+    if(mode==BK_DEEP){dp_key(k,w,b,1);return;}
     if(mode==BK_DEGREES){bh_key(w,1);return;}
     if(mode==BK_PARTS){so_key(w,b,1);return;}
+    if(mode==BK_STEPS&&dp_chording()){                     /* a step held, its chord's page: the other keys are its notes */
+        bk.hand[k]=BK_HOME;
+        step_chord_toggle(bk_note(t,k));
+        return;
+    }
     if(mode==BK_STEPS){
         if(!pat_none(t) && w>=0 && step_shown(w)>=tp_len(tpat(t))){say_no("PAST END","K2 LENGTH");return;}
         if(recording()||pat_none(t)){say_no("CHECK REC / PAT",0);return;}
@@ -526,11 +573,13 @@ static void bk_key(int k,int down)
     }
     if(bk.page==BK_START)bk_page(BK_OVERVIEW);
     int note=bk_note(t,k);
+    if(latch_track==t+1){latch_toggle(note);return;}       /* (it stays until it is pressed again) */
     ui.kmode[k]=KM_PLAY;
     ui.owner[k]=(uint8_t)t;ui.knote[k]=(uint8_t)note;
     if(!tk_take(k,t,note))engine_key(t,note,1,127);
     if(is_drum(t))ui.dsound=note-1;
     else chord_remember(note);
+    if(ui.rec_armed&&!playing())step_rec_key(note);
 }
 static void bk_preset_step(int d)
 {
@@ -558,7 +607,7 @@ static void bk_preset_step(int d)
 }
 static void bk_preset(int d)
 {
-    const int t=sel_trk(),in=bk.module>5;
+    const int t=sel_trk(),in=bk.module>5&&!dp_deep();
     uint8_t v[SL_N];
     const int keep=fx_keep(t,v);
     if(in)bk_close();
@@ -606,6 +655,12 @@ static int bk_span(int k)
 {
     const int t=sel_trk();
     if(ta_on())return ta_span(k);
+    if(dp_deep()||learn.track||(ui.held&&dp.hold)){
+        knob_t kn[4];
+        if(ui.held&&dp.hold)return 1;                      /* (a held step's: each has a feel of its own) */
+        dp_knobs(kn);
+        return kn[k].max>24?kn[k].max:1;
+    }
     if(bk.module==9)return fx_span(k);
     if(bk.module==8)return ar_span(k);
     if(bk.module>5)return mo_span(k);
@@ -664,6 +719,7 @@ static void bk_turn(int k,int delta,int reset)
     }
     bk.turned=k+1;bk.turned_at=plat_ms();
     if(ta_on()){ta_turn(k,delta,reset);return;}
+    if(dp_deep()||learn.track){dp_turn(k,delta,reset);return;}
     if(bk.module){
         if(bk.module==2)bh_change(k,delta,reset);
         if(bk.module==1)bg_change(k,delta,reset);
@@ -686,7 +742,8 @@ static void bk_turn(int k,int delta,int reset)
         if(!recording() && !pat_none(t) && bk.writing==cur_pat(t)+1){
             int s=step_shown(ui.held_first);
             if(step_empty(ui_step(tpat(t),s))) step_toggle(ui.held_first);
-            step_knob(k,delta);
+            if(dp.hold)dp_hold_turn(k,delta);
+            else step_knob(k,delta);
         }
         return;
     }
@@ -709,6 +766,7 @@ static void bk_turn(int k,int delta,int reset)
     if(reset&&is_drum(t)&&bk.page==BK_SOUND)
         value=DM_DEFAULT[par[TP_DRUM(sel_dsound(),DP_MODEL)]%NDM][k];
     if(tu_teaching()&&p==TP_CUT&&value<BK_DULL)value=BK_DULL;
+    if(seq.rec&&playing()&&!tu_teaching())seq_rec_knob(&seq,t,p,value);   /* (a take writes the knob down, step by step) */
     cc_hand=1;
     set_tp(t,p,value);
     cc_hand=0;
@@ -724,6 +782,8 @@ static void bk_encoder(int i,int e)
         if(!bk.menu)bk_turn(i-EN_K1,0,1);
         return;
     }
+    if(lst.open){dp_list_turn(i,e);return;}
+    if(learn.track&&i<EN_K1){if(i==EN_SELECT){dp_in();learn_template(d);dp_out();}return;}
     if(bk.menu){
         int n=bk_rows();
         if(i==EN_SELECT)bk.row=(bk.row+n+d)%n;
@@ -732,16 +792,22 @@ static void bk_encoder(int i,int e)
     if(ta_on()&&(i==EN_SELECT||i==EN_ALGO))return;
     if(i==EN_SELECT){
         if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
-        else if(bk.module>2)return;
-        else if(bk.module){if(!(bk.module==2 ? bh.draft : bg_pending()))bk.menu=BK_DETAILS;}
+        else if(dp_deep())dp_step(d);
+        else if(bk.module){
+            if(bk.module==3||d<0)return;
+            if(bk_pending()){say_no("PREVIEW","SEL TAKE / HOME BACK");return;}
+            dp_step(d);
+        }
+        else if(ui.rec_armed){step_rec_move(d);}
+        else if(bk.page==BK_GRID&&ui.held&&bk_mode()==BK_STEPS){if(!recording()&&!pat_none(sel_trk()))dp_hold(d);}
         else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
         else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
-        else if(bk.page==BK_SOUND&&sel_drum())ui.dsound=(ui.dsound+NDRUM+d)%NDRUM;
+        else if(bk.page==BK_SOUND||bk.page==BK_MIX)dp_step(d);
         else bk_track((sel_trk()+NTRK+d)%NTRK,1);
     }else if(i==EN_ALGO){
         if(bk.module==2 && bh_pending())bh_change(1,d,0);
         else bk_track((sel_trk()+NTRK+d)%NTRK,1);
-    }else if(i==EN_PRESET)bk_preset(d);
+    }else if(i==EN_PRESET){if(!dp_deep()||!dp_preset(d))bk_preset(d);}
     else{
         int k=i-EN_K1;
         if(bk.guard==k+1 && plat_ms()-bk.turn_at<380){bk.turn_at=plat_ms();return;}
@@ -792,6 +858,7 @@ static void bk_input(void)
     bk_turns_send();
     lv_tick();
     so_tick();
+    dp_tick();
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
     tu_show();

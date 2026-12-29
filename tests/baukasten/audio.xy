@@ -8,7 +8,9 @@ press HOME
 tapkey w1
 release HOME
 wait 1550
-turn SELECT 1
+tap SEL
+tap HOME
+tap SEL
 tap SEL
 wait 1400
 tap HOME

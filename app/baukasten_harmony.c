@@ -11,9 +11,15 @@ static struct {
     uint8_t voice;                                  /* where the chords lie (harmony.h HP_LOW): OCT- OCT+, SEL's second box */
     uint32_t heard, until;
 } bh;
+static int bh_trk(void)                                    /* the track that plays the chords: T3, or, once there are some, the one Band picked */
+{
+    int used=proj.harmony.count;
+    for(int i=0;i<NSCENE&&!used;i++)used=proj.local[i].degrees!=0;
+    return used&&proj.hm_out?proj.hm_out-1:2;
+}
 static int bh_pending(void)
 {
-    return bh.draft || proj.hm_out!=3 || proj.band.bass!=bh.bass || proj.band.voice!=bh.voice || (proj.rsv[3]&BK_KEYS)!=bh.keys ||
+    return bh.draft || proj.hm_out!=bh_trk()+1 || proj.band.bass!=bh.bass || proj.band.voice!=bh.voice || (proj.rsv[3]&BK_KEYS)!=bh.keys ||
            memcmp(&proj.local[bh.scene],&bh.edit,sizeof bh.edit);
 }
 static unsigned bh_at(int i) {return bh.edit.degrees>>(4*i)&15;}
@@ -25,7 +31,7 @@ static uint8_t bh_chord(int d)
 }
 static void bh_off(void)
 {
-    for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,0);
+    for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,bh_trk(),p&255,0);
     if(bh.root)seq_preview(&seq,1,bh.root,0);
     bh.root=bh.heard=0;
     bh.run=0;
@@ -39,7 +45,7 @@ static void bh_run(int from)
     while(k<=12 && !bk_scale_has(60+bh.edit.root%12+k))k++;
     if(k>12)return;
     bh.heard=(uint32_t)(60+bh.edit.root%12+k);
-    if(!(seq.mute&4))seq_preview(&seq,2,(int)bh.heard,1);
+    if(!(seq.mute>>bh_trk()&1))seq_preview(&seq,bh_trk(),(int)bh.heard,1);
     bh.run=(uint8_t)(k+1);
     bh.until=plat_ms()+110;
 }
@@ -60,10 +66,10 @@ static void bh_hear(void)
     uint8_t c=bh_chord(d);
     uint32_t notes=hm_placed(c,bh.edit,bh.voice);
     /* Do not stack an identical monitor chord over the running Band. */
-    int same=!bh.held && playing() && seq.hm.sounding && seq.hm.track==2 && seq.hm.chord==c;
+    int same=!bh.held && playing() && seq.hm.sounding && seq.hm.track==bh_trk() && seq.hm.chord==c;
     bh.heard=same ? 0 : d==8 ? hm_upper(notes) : notes;
-    if(!(seq.mute&4))
-        for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,2,p&255,1);
+    if(!(seq.mute>>bh_trk()&1))
+        for(uint32_t p=bh.heard;p;p>>=8)seq_preview(&seq,bh_trk(),p&255,1);
     if(bh.bass && !(playing() && seq_bk_line(&seq)) && !(seq.mute&2) && !(same && seq.hm.bass_note)){
         bh.root=36+(c&15);
         seq_preview(&seq,1,bh.root,1);
@@ -77,7 +83,7 @@ static void bh_publish(int trial)
     h->trial=bh.edit;
     h->try_scene=trial ? bh.scene+1 : 0;
     h->try_steps=0;
-    h->out=trial ? 3 : proj.hm_out;
+    h->out=trial ? bh_trk()+1 : proj.hm_out;
     h->band.bass=trial ? bh.bass : proj.band.bass;
     h->band.voice=trial ? bh.voice : proj.band.voice;
     if(playing() && cur_scene()==bh.scene){
@@ -97,7 +103,7 @@ static void bh_close(void)
 }
 static int bh_open(void)
 {
-    if(!harmony_voice(2)){say_no("T3 NEEDS SYNTH",0);return 0;}
+    if(!harmony_voice(bh_trk())){say_no("T3 NEEDS SYNTH",0);return 0;}
     memset(&bh,0,sizeof bh);
     bh.scene=cur_scene();
     bh.edit=scene_harmony(bh.scene);
@@ -210,7 +216,7 @@ static void bh_take(void)
     if(recording()||cur_scene()!=bh.scene){say_no("CHECK SCENE / REC",0);return;}
     const int before=ta_round(proj.local[bh.scene]);
     bh_snapshot();
-    proj.hm_out=3;proj.band.bass=bh.bass;proj.band.voice=bh.voice;
+    proj.hm_out=(uint8_t)(bh_trk()+1);proj.band.bass=bh.bass;proj.band.voice=bh.voice;
     proj.rsv[3]=(uint8_t)((proj.rsv[3]&~BK_KEYS)|bh.keys);
     build_write(bh.scene,bh.edit);
     bh_publish(0);
@@ -228,7 +234,7 @@ static void bh_accept(void)
 {
     /* HC02 is local. The output and bass of the existing Band are global.
      * Never silently redirect a different part or a preconfigured bass. */
-    if(proj.hm_out!=3 || proj.band.bass!=bh.bass){
+    if(proj.hm_out!=bh_trk()+1 || proj.band.bass!=bh.bass){
         if(bh_other() || (proj.band.bass && proj.band.bass!=2)){
             ask(bh.bass?"ALL PARTS: T3 + T2?":"ALL PARTS: T3, BASS OFF?",bh_take);
             return;
@@ -247,7 +253,7 @@ static void bh_remove(void)
     }
     bh_close();
     bh_snapshot();
-    if(!bh_other() && proj.band.bass==2 && proj.hm_out==3)proj.band.bass=0;
+    if(!bh_other() && proj.band.bass==2 && proj.hm_out)proj.band.bass=0;
     build_write(bh.scene,(hm_block_t){0});
     bh_publish(0);
     mark_dirty();

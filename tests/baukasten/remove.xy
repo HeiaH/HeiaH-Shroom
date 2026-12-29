@@ -3,9 +3,10 @@ turn K4 1
 press HOME
 tapkey w1
 release HOME
-turn SELECT 1
 tap SEL
 tap HOME
+tap SEL
+tap SEL
 tap HOME
 tap SAVE
 expect dirty 0

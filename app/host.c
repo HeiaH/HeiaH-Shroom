@@ -561,6 +561,21 @@ int app_expect(const char *what, int *got)
         *got=proj.trk[sel_trk()].par[bk_param(what[5]-'1')];return 1;
     }
     BK_EXPECT(tutor,tu.on)
+    BK_EXPECT(dpfront,dp_deep()?dp.front+1:0)       /* the pages behind a page: which, how deep, the classic page */
+    BK_EXPECT(dpat,dp.at)
+    BK_EXPECT(dppage,dp_now().page)
+    BK_EXPECT(dpcount,dp_count())
+    BK_EXPECT(dphold,dp.hold)
+    BK_EXPECT(dplist,lst.open?lst.n:0)
+    BK_EXPECT(dpsel,lst.sel)
+    BK_EXPECT(dpask,ui.ask)
+    BK_EXPECT(dplatch,latch_track)
+    BK_EXPECT(dplearn,learn.track)
+    BK_EXPECT(dpsteps,ui.rec_armed)
+    BK_EXPECT(dpchain,proj.harmony.count+16*dp_chained())
+    BK_EXPECT(dplook,ls_look)
+    BK_EXPECT(uipage,ui.page)
+    BK_EXPECT(deepin,dp.in)
     if(!strncmp(what,"sgkind",6) && what[6]>='1' && what[6]<='8' && !what[7]){   /* the part there + 1, 0 none; its way; its bars */
         *got=so_on(so.v.p[what[6]-'1'])?so_kind(so.v.p[what[6]-'1'])+1:0;return 1;
     }

@@ -265,7 +265,7 @@ static tu_hint_t tu_follow(void)
         return TU_LISTEN;
     if (bh_pending())
         return bk.menu ? TU_TAP(B_HOME) : TU_TAP(B_SEL);
-    return bk.menu != BK_DETAILS || bk.row ? tu_say(TU_ENC, EN_SELECT, 0, 0, 1) : TU_TAP(B_SEL);
+    return bk.menu == BK_DETAILS && bk.row ? tu_say(TU_ENC, EN_SELECT, 0, 0, 1) : TU_TAP(B_SEL);   /* (SEL opens the box, SEL picks its first) */
 }
 /* record on a track, as much as one likes: once it is quiet for a moment, REC offers the end */
 static tu_hint_t tu_take(int trk)

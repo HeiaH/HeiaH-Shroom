@@ -6082,8 +6082,14 @@ static void reset_chord_input(int boot)
     }
     chord_source = latch_track = 0;
 }
+#if SHROOM_BAUKASTEN
+static void dp_project(void);
+#endif
 static void after_load(void)
 {
+#if SHROOM_BAUKASTEN
+    dp_project();
+#endif
     reset_chord_input(0);
     bass.on=0;
     ear.track=0;
@@ -7032,6 +7038,9 @@ static void scale_lights(uint32_t *dim, uint32_t *mid)
         else if (mask & (1u << pc)) *dim |= 1u << i;
     }
 }
+#if SHROOM_BAUKASTEN
+static uint32_t *led_grab;                       /* set: how bright the keys would be, instead of lighting them */
+#endif
 static void leds(void)
 {
     uint32_t b = 0, k = 0, dim = 0, mid = 0, i;
@@ -7309,6 +7318,9 @@ static void leds(void)
             if (harmony.cue && pulse) k|=1u<<WHITE_K[harmony.cue-1];
         }
     }
+#if SHROOM_BAUKASTEN
+    if (led_grab) { led_grab[0]=k; led_grab[1]=mid; led_grab[2]=dim; return; }
+#endif
     uint32_t half=level==2 ? 1u<<B_SEQ : 0u;
     uint32_t guides=0;
     int glow=proj.lights==1;
@@ -8290,9 +8302,10 @@ void ui_frame(void)
     }
     seq.rec_target = (uint8_t)(sel_trk() == AUX_BRAIN ? AUX_BRAIN : inst_trk());   /* where live recording writes */
 #if SHROOM_BAUKASTEN
-    /* Always overdub. A classic project's hidden REPLACE preference must
-     * not erase an existing take. Leave the preference itself untouched. */
-    seq.rec_auto=seq.rec_replace=seq.rec_extend=0;
+    /* Overdub unless the workshop says otherwise. A classic project's hidden REPLACE preference must
+     * not erase an existing take: MYCEL's own choice has a byte of its own. */
+    const int take=tu_teaching()?0:dp_rec_mode();
+    seq.rec_replace=take==1;seq.rec_extend=take==2;seq.rec_auto=take==3;
     bk_draw();
     ++ui.frame;
     return;
