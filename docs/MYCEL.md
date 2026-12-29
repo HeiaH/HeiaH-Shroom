@@ -787,7 +787,7 @@ weiter der Browser.
 - MYCELs eigene Einstellungen: `rsv[0]` (0x40: Einzählen, Art der Aufnahme), `rsv[1]` (ab 0x30: Ton, Autosave).
 - Tests: `deep.xy`, `deep_first.xy`, `deep_play.xy`, `deep_work.xy`, `tutor/walk.xy`, `tutor/nosave.xy`.
 - `build.sh --mycel --web` legt den Base-Patch jetzt auch an (seit 0.11.2 ging der Browser-Bau nicht).
-- Frei danach: SPEICHER
+- Frei danach: m-card 50.848 Byte Flash und 9.904 Byte RAM, Standard 38.012 und 10.544.
 
 Geprüft: Simulator Standard und m-card, Zufallsdrücken mit Speicherprüfung (ASAN), WASM mit Kind-Test, Stapeltiefe,
 Firmware-Bau. **Auf dem FM-1 noch nicht gelaufen**, auch 0.11.1 und 0.11.2 nicht.
