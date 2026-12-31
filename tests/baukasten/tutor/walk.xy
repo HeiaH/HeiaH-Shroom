@@ -323,6 +323,19 @@ expect tuid 26
 shot 23j-bin2.png
 tapkey w15
 wait 60
+# in the hand: now the clip's own key
+expect nsteps 5 4
+expect binhand 1
+expect tuhint 2
+wait 300
+shot 23jj-bin3.png
+# (nothing else goes)
+tapkey b0
+tap SEL
+expect nsteps 5 4
+tapkey b4
+wait 60
+expect binhand 0
 expect nsteps 5 0
 expect homecard 0
 wait 300

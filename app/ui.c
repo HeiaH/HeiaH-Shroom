@@ -884,9 +884,10 @@ static void build_write(int n,hm_block_t phrase)
 }
 #include "shroom_song.c"
 #if SHROOM_BAUKASTEN
-enum { U_BK = U_SONG_BUILD + 1, U_LEAN, U_PARTS };   /* (U_LEAN: MYCEL's Groove, the tracks' swing alone; U_PARTS: its Song) */
+enum { U_BK = U_SONG_BUILD + 1, U_LEAN, U_PARTS, U_CHAIN, U_LANE };   /* (U_LEAN: MYCEL's Groove, the tracks' swing alone; U_PARTS: its Song) */
 static void bg_swap(void);
 static void so_swap(void);
+static void bin_swap(void);
 static uint8_t bh_old_out, bh_old_bass, bh_old_keys, bh_old_voice;
 static uint8_t ta_lens[NTRK][NPATT], ta_grown[NTRK];   /* patterns made as long as the chords with them: the lengths before (a bit each) */
 #endif
@@ -968,6 +969,10 @@ static void do_undo(int redo)
     case U_PARTS:
         so_swap();
         s_cat(t,"song");
+        break;
+    case U_CHAIN: case U_LANE:                    /* (its bin: the chords' chain, a movement's values) */
+        bin_swap();
+        s_cat(t,undo.kind==U_CHAIN ? "chain" : "movement");
         break;
 #endif
     case U_RHYTHM: {   /* Keep both patterns, swap only this scene's selection. */

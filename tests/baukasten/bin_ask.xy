@@ -1,0 +1,67 @@
+# More recorded movement than one step back holds (25 pages): the bin asks first, and only then. HOME keeps everything.
+wait 350
+tap SEL
+tap HOME
+tapkey b4
+turn K2 300
+notes 5 1 1 0 100 60
+notes 5 1 200 0 100 62
+lock 5 1 1 cut 33
+lock 5 1 65 cut 33
+lock 5 1 129 cut 33
+lock 5 1 193 cut 33
+lock 5 1 1 res 33
+lock 5 1 65 res 33
+lock 5 1 129 res 33
+lock 5 1 193 res 33
+lock 5 1 1 e1 33
+lock 5 1 65 e1 33
+lock 5 1 129 e1 33
+lock 5 1 193 e1 33
+lock 5 1 1 pan 33
+lock 5 1 65 pan 33
+lock 5 1 129 pan 33
+lock 5 1 193 pan 33
+lock 5 1 1 send1 33
+lock 5 1 65 send1 33
+lock 5 1 129 send1 33
+lock 5 1 193 send1 33
+lock 5 1 1 send2 33
+lock 5 1 65 send2 33
+lock 5 1 129 send2 33
+lock 5 1 193 send2 33
+lock 5 1 1 level 33
+expect lanes 25
+tap HOME
+tapkey w15
+tapkey b4
+expect nsteps 5 0
+expect lanes 0
+wait 1500
+tap HOME
+tap REC
+expect nsteps 5 2
+expect lanes 25
+lock 5 1 65 level 33
+expect lanes 26
+tap HOME
+tapkey w15
+tapkey b4
+expect nsteps 5 2
+wait 100
+shot 1-ask.png
+tap HOME
+expect lanes 26
+expect nsteps 5 2
+expect binhand 1
+tap SEL
+expect nsteps 5 2
+tap SEL
+expect nsteps 5 0
+expect lanes 0
+expect binhand 0
+# nothing half brought back
+wait 1500
+tap PLAY
+wait 300
+expect keysheld 0

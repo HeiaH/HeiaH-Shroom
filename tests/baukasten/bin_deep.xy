@@ -1,0 +1,180 @@
+# The bin on the pages behind a page: progressions, parts, the order of the parts, weaves, throws.
+wait 350
+tap SEL
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 64
+# the chain: a progression, a key each
+tap HOME
+tapkey w1
+tap SEL
+wait 1500
+tap HOME
+turn SELECT 1
+tap HOME
+wait 200
+turn SELECT 1
+expect dpfront 8
+expect bkbin 0
+tapkey w0
+tapkey w1
+tapkey w2
+expect chainn 3
+turn K1 1
+tap HOME
+expect bkbin 9
+tapkey w15
+wait 200
+shot 1-chain.png
+tapkey w1
+expect chainn 2
+tapkey w0
+expect chainn 1
+tap HOME
+expect dpfront 8
+tap HOME
+tap REC
+expect chainn 3
+tap HOME
+tapkey w15
+tap SEL
+expect chainn 0
+wait 1500
+tap HOME
+tap REC
+expect chainn 3
+# the parts themselves
+tap HOME
+tap HOME
+tap HOME
+tapkey w3
+wait 300
+tap HOME
+tap HOME
+tapkey w3
+tap SEL
+wait 1500
+turn SELECT 1
+expect dppage 0
+tapkey w1
+tapkey w2
+expect scenesn 3
+tap HOME
+expect bkbin 11
+tapkey w15
+wait 200
+shot 2-scenes.png
+tapkey w1
+expect scenesn 2
+tap HOME
+tap HOME
+tap REC
+expect scenesn 3
+# their order
+turn SELECT 1
+expect dppage 1
+tapkey w0
+tapkey w1
+tapkey w2
+expect songlen 3
+tap HOME
+expect bkbin 10
+tapkey w15
+wait 200
+shot 3-order.png
+tapkey w0
+expect songlen 2
+tapkey w1
+expect songlen 1
+tap HOME
+tap HOME
+tap REC
+expect songlen 3
+tap HOME
+tapkey w15
+tap SEL
+expect songlen 0
+# weaves, throws
+tap HOME
+tap HOME
+tap HOME
+tapkey w4
+wait 300
+tap HOME
+tap HOME
+tapkey w4
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+tapkey w1
+tapkey w5
+expect weaven 2
+tap HOME
+expect bkbin 13
+tapkey w15
+wait 200
+shot 4-weave.png
+tapkey w1
+expect weaven 1
+tap SEL
+expect weaven 0
+wait 1500
+tap HOME
+tap REC
+expect weaven 2
+turn SELECT 1
+hits 10 1 1 x...x...........
+expect dptrk 9
+expect thrown 2
+tap HOME
+expect bkbin 12
+tapkey w15
+wait 200
+shot 5-throws.png
+tapkey w0
+expect thrown 1
+tapkey w4
+expect thrown 0
+expect binhand 0
+wait 1500
+tap HOME
+tap REC
+expect thrown 2
+# what moves by itself: a lane's values
+turn SELECT 1
+expect dppage 37
+expect bkbin 0
+turn K1 1
+tap SEL
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+tap SEL
+wait 100
+tapkey w0
+tapkey w5
+tapkey w9
+expect modn 3
+tap HOME
+expect bkbin 14
+tapkey w15
+wait 200
+shot 6-moves.png
+tapkey w5
+expect modn 2
+tap SEL
+expect modn 0
+wait 1500
+tap HOME
+tap REC
+expect modn 3
+tap HOME
+tap PLAY
+expect modn 0
+tap HOME
+tap REC
+expect modn 3
+tap PLAY
+wait 850
+tap PLAY
+expect keysheld 0
+expect tkmiss 0

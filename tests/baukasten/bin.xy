@@ -1,72 +1,111 @@
-# The bin: HOME, then the last white key. On every page the same: what one is at goes away; HOME, REC brings it back.
+# The bin: HOME, then the last white key. It is in the hand: each thing on the page is on a key, a press throws that one
+# away, SEL all of it, HOME puts it down. HOME, REC brings back what went.
 wait 350
 tap SEL
-# an empty track: nothing to throw away, the key is dark
+# nothing there: the key is dark
 tap HOME
 expect bkbin 0
 tapkey w15
 expect homecard 0
+expect binhand 0
 wait 1500
-# a track's notes
+# clips: from the overview the black keys are the tracks
 notes 5 1 1 0 100 60
 notes 5 1 5 0 100 64
 notes 5 1 9 0 100 67
-tap HOME
-tapkey b4
-expect trk 5
-expect nsteps 5 3
-tap HOME
-expect bkbin 1
-wait 200
-shot 1-notes.png
-tapkey w15
-expect nsteps 5 0
-expect homecard 0
-wait 200
-shot 2-gone.png
-wait 1500
-tap HOME
-tap REC
-expect nsteps 5 3
-expect rec 0
-tap HOME
-tap PLAY
-expect nsteps 5 0
-tap HOME
-tap REC
-expect nsteps 5 3
-# the kit: from the overview all of it, in the grid the one drum it shows
+notes 6 1 1 0 100 60
 hits 1 1 1 x...x...x...x...
 hits 1 1 2 .x.......x......
 tap HOME
+expect bkbin 1
+wait 200
+shot 1-card.png
+tapkey w15
+expect binhand 1
+wait 200
+shot 2-clips.png
+tapkey b5
+expect nsteps 6 0
+expect nsteps 5 3
+expect binhand 2
+# a key with nothing on it does nothing
+tapkey b6
+tapkey w3
+expect nsteps 5 3
+tap HOME
+expect binhand 0
+expect homecard 0
+tap HOME
+tap REC
+expect nsteps 6 1
+expect rec 0
+# SEL: the track chosen
+tap HOME
+tapkey b4
+tap HOME
+tapkey w15
+tap SEL
+expect nsteps 5 0
+expect nsteps 6 1
+expect binhand 0
+wait 1500
+tap HOME
+tap REC
+expect nsteps 5 3
+# the grid: every step
+tap SEQ
+tap HOME
+expect bkbin 8
+tapkey w15
+wait 200
+shot 3-steps.png
+tapkey w4
+expect nsteps 5 2
+wait 1500
+tapkey w8
+expect nsteps 5 1
+tapkey w8
+expect nsteps 5 1
+tap HOME
+expect bkpage 2
+# both come back: it was one go
+tap HOME
+tap REC
+expect nsteps 5 3
+# the last one: the bin goes by itself
+tap HOME
+tapkey w15
+tapkey w0
+tapkey w4
+tapkey w8
+expect nsteps 5 0
+expect binhand 0
+wait 1500
+tap HOME
+tap REC
+expect nsteps 5 3
+# the kit: steps of the drum shown, a black key shows another one, SEL is the drum
+tap HOME
 tapkey b0
 tap SEQ
-tap SEQ
-tapkey b1
-expect nsteps 1 6
 tap HOME
+expect bkbin 2
+tapkey w15
 wait 200
-expect bkbin 2
-shot 3-snare.png
-tapkey w15
+shot 4-kit.png
+tapkey w0
+expect nsteps 1 5
+tapkey b1
+tapkey w1
 expect nsteps 1 4
-expect bkbin 0
-expect bkpage 2
-wait 1500
-tap HOME
-tap REC
-expect bkbin 2
-tap HOME
-tap HOME
-tap HOME
-expect bkbin 1
-tapkey w15
-expect nsteps 1 0
+tapkey b0
+tap SEL
+expect nsteps 1 1
 wait 1500
 tap HOME
 tap REC
 expect nsteps 1 6
-# chords
+# chords: one of them, then all
 tap HOME
 tapkey w1
 tap SEL
@@ -75,16 +114,22 @@ expect bkdegree 1
 wait 1500
 tap HOME
 expect bkbin 3
-wait 200
-shot 4-chords.png
 tapkey w15
+wait 200
+shot 5-chords.png
+tapkey w8
+expect bkmodule 2
+expect binhand 2
+wait 200
+shot 5b-chords.png
+tap SEL
 expect bkdegree 0
 expect bkmodule 0
 wait 1500
 tap HOME
 tap REC
 expect bkdegree 1
-# an effect, an arpeggio, what moves
+# an effect, an arpeggio, what moves: there is one, it goes at once
 tap HOME
 tapkey b4
 tap FX
@@ -97,18 +142,14 @@ wait 1500
 expect fxkind 2
 tap HOME
 expect bkbin 4
-wait 200
-shot 5-fx.png
 tapkey w15
 expect fxkind 0
-expect bktrial 0
-expect bkbin 0
+expect binhand 0
 wait 1500
 tap HOME
 tap REC
 expect fxkind 2
 tap ARP
-# (its chapter: HOME leaves it)
 tap HOME
 tap ARP
 turn K1 2
@@ -118,10 +159,8 @@ tap HOME
 expect bkbin 5
 tapkey w15
 expect arkind 0
-expect bkbin 0
 wait 1500
 tap LFO
-# (its chapter: HOME leaves it)
 tap HOME
 tap LFO
 turn K1 2
@@ -131,9 +170,8 @@ tap HOME
 expect bkbin 6
 tapkey w15
 expect bkbin 0
-expect bktrial 0
 wait 1500
-# a song
+# a song: one part, the others move up; all of it
 tap HOME
 tapkey w3
 tap HOME
@@ -142,21 +180,33 @@ tapkey w3
 turn K1 1
 tap SEL
 wait 1500
+expect sgkept 4
 tap HOME
 expect bkbin 7
+tapkey w15
 wait 200
 shot 6-song.png
+tapkey w9
+expect sgkept 3
+tapkey w8
+expect sgkept 2
+tap HOME
+tap HOME
+tap REC
+expect sgkept 4
+tap HOME
 tapkey w15
-expect bkbin 0
+tap SEL
+expect sgkept 0
 wait 1500
 tap HOME
 tap REC
-expect bkbin 7
+expect sgkept 4
 tap HOME
 tap HOME
-# while it is recorded: it ends, and what was played is gone
+# while it is recorded: the take ends, then what was played can go
 tap HOME
-tapkey b5
+tapkey b6
 tap REC
 tapkey w4
 wait 200
@@ -164,10 +214,21 @@ tapkey w6
 wait 200
 expect rec 1
 tap HOME
-expect bkbin 1
 tapkey w15
 expect rec 0
-expect nsteps 6 0
+expect binhand 1
+tapkey b6
+expect nsteps 7 0
+tap HOME
+# a page's button puts it down as well, and a knob does nothing with a hand full
+tap HOME
+tapkey w15
+turn K4 3
+tap EDIT
+expect binhand 0
+expect bkpage 3
+tap HOME
+tap HOME
 tap PLAY
 wait 850
 expect keysheld 0

@@ -2,13 +2,13 @@
 /* MYCEL (the kit of SHROOM 012), Standard and card. One instrument, one underlying core page.
  * No second sequencer, project copy or framebuffer. */
 enum { BK_START, BK_OVERVIEW, BK_GRID, BK_SOUND, BK_MIX, BK_PROJECT };
-enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS, BK_DEEP };
+enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS, BK_DEEP, BK_BIN };
 #define BKM_DEEP 10                                 /* bk.module: the pages behind a page (baukasten_deep.c) */
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, menu, row, place;
     uint8_t hidden, save, guard, writing;
-    uint8_t hand[NKEYS], focus, pending, turned;    /* turned: the knob whose number shows, 1..4 */
+    uint8_t hand[NKEYS], focus, pending, turned, bin;    /* bin: in the hand, 2 once something went in (baukasten_bin.c); turned: the knob whose number shows, 1..4 */
     uint32_t since, turn_at, turned_at;
     uint8_t aud_key, aud_trk, aud_n, aud[8];        /* a grid key heard while it is down: its key + 1, its notes */
 } bk;
@@ -54,6 +54,7 @@ static int bk_map(void) {return bk.pinned;}
 static int bk_mode(void)
 {
     if (bk.pinned) return BK_HOME;
+    if (bk.bin && !ui.ask && !bk.menu && !lst.open) return BK_BIN;
     if (!ui.ask && !bk.menu && !lst.open && dp_keys_own()) return BK_DEEP;
     if (bk.module==4 && !ui.ask && !bk.menu) return BK_PARTS;
     if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
@@ -162,7 +163,7 @@ static void bk_exit(void)
     if(bk.module==5) lv_close();
     bk_close();
     dp_list_shut();learn_close();
-    bk.module=bk.loan=bk.menu=bk.pinned=0;
+    bk.module=bk.loan=bk.menu=bk.pinned=bk.bin=0;
     ta.on=0;
     bk_drop_step();
 }
@@ -244,6 +245,7 @@ static int bk_dismiss(void)
         return 1;
     }
     if(bk.menu){bk.menu=0;return 1;}
+    if(bk.bin){bk.bin=0;return 1;}
     if(dp_list_back())return 1;
     if(ui.rec_armed){ui.rec_armed=0;return 1;}
     if(tu_chapter()){if(dp_deep())dp_leave();else bk_leave();return 1;}   /* (the way out, whatever is being tried) */
@@ -328,55 +330,12 @@ static int bk_rows(void)
     default:return 6;
     }
 }
-/* The bin: HOME's last white key. One key, on every page the same: what one is at goes away, and one step back (HOME, REC)
- * brings it again, so nothing is asked. */
-enum { BIN_NO, BIN_NOTES, BIN_SOUND, BIN_CHORDS, BIN_FX, BIN_ARP, BIN_LFO, BIN_SONG };
-static void act_clear_notes(void);
-static void act_clear_locks(void);
-static void bk_record(void);
-static int bk_bin(void)                                    /* what goes in now: nothing there, the key stays dark */
-{
-    const int t=sel_trk(),m=bk.module;
-    if(ui.ask||bk.page==BK_PROJECT||lst.open)return BIN_NO;
-    if(m==2)return !seq_writing()&&cur_scene()==bh.scene&&proj.local[bh.scene].degrees?BIN_CHORDS:BIN_NO;
-    if(m>3){
-        if(seq_writing())return BIN_NO;
-        return m==9&&fx_kind(fx.was)?BIN_FX:m==8&&ar_kind(ar.was)?BIN_ARP:m==7&&lf_kind(mo.was)?BIN_LFO:m==4&&so_had()?BIN_SONG:BIN_NO;
-    }
-    if(pat_none(t))return BIN_NO;
-    const tpat_t *tp=sel_tpat();
-    const int one=!m&&bk.page==BK_GRID&&is_drum(t);        /* (the grid shows one drum at a time) */
-    for(int s=0;s<tp_len(tp);s++){
-        const step_t *st=ui_step(tp,s);
-        if(one?kit_has(st,sel_dsound()+1):!step_empty(st))return one?BIN_SOUND:BIN_NOTES;
-    }
-    return BIN_NO;
-}
-static void bk_bin_it(void)
-{
-    const int what=bk_bin();
-    if(!what){say("EMPTY",0);return;}
-    if(what==BIN_CHORDS){bh_remove();return;}
-    if(what>BIN_CHORDS){                                   /* their first knob all the way back, and kept so */
-        if(what==BIN_FX){fx_change(0,0,1);fx_take();}
-        else if(what==BIN_ARP){ar_change(0,0,1);ar_take();}
-        else if(what==BIN_LFO){mo_change(0,0,1);mo_take();}
-        else{so_change(0,0,1);so_take();}
-        say("REMOVED",0);
-        return;
-    }
-    if(seq_writing())bk_record();                          /* (a take that is still going: it ends here) */
-    if(bk.module)bk_exit();
-    bk_drop_step();
-    undo.valid=0;                                          /* (a step of its own, whatever was changed just before) */
-    if(what==BIN_SOUND)dp_in(),action_run(A_CLEAR_SOUND),dp_out();
-    else{act_clear_notes();act_clear_locks();}
-    say("REMOVED",0);
-}
+#include "baukasten_bin.c"
 static void bk_select(void)
 {
     if(ui.ask){if(dp_deep())dp_ask_end(1);else ask_end(1);return;}
     if(lst.open){dp_list_sel();return;}
+    if(bk.bin&&!bk.menu){bin_all();return;}
     if(ta_on())return;                             /* (nothing to choose on it) */
     if(dp_deep()||learn.track||(ui.held&&bk_mode()==BK_STEPS)){dp_list_open();return;}   /* (the page's tools; the held step's) */
     int m=bk.menu,i=bk.row;
@@ -505,6 +464,10 @@ static void bk_button(int b)
     }
     if(b==B_SEL){bk_select();return;}
     bk.menu=0;
+    if(b!=B_PLAY&&b!=B_OCTUP&&b!=B_OCTDN&&b!=B_SAVE&&bk.bin){   /* (its own page's button: only the bin goes) */
+        bk.bin=0;
+        if(!bk.module&&((b==B_SEQ&&bk.page==BK_GRID)||(b==B_GLO&&bk.page==BK_MIX)))return;
+    }
     if(b!=B_PLAY&&b!=B_OCTUP&&b!=B_OCTDN)dp_list_shut();
     if(b==B_PLAY){
         if(bk.module==2)bh_off();
@@ -530,7 +493,7 @@ static void bk_button(int b)
             dp_release();dp_in();ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());dp_out();
         }
         else if(dp_chording())ui.oct=(int8_t)clampi(ui.oct+d,-3,3);
-        else if(bk_mode()==BK_STEPS){
+        else if(bk_mode()==BK_STEPS||(bk.bin&&!bk.module&&bk.page==BK_GRID)){
             bk_drop_step();
             ui.bar=(uint8_t)clampi(ui.bar+d,0,bar_last());
         }else ui.oct=(int8_t)clampi(ui.oct+d,-3,3);
@@ -594,6 +557,7 @@ static void bk_key(int k,int down)
     int mode=bk_mode();
     bk.save=0;bk.hand[k]=mode;
     if(mode==BK_HOME){bk_shortcut(b,w);return;}
+    if(mode==BK_BIN){bin_key(w,b);return;}
     if(mode==BK_DEEP){dp_key(k,w,b,1);return;}
     if(mode==BK_DEGREES){bh_key(w,1);return;}
     if(mode==BK_PARTS){so_key(w,b,1);return;}
@@ -837,6 +801,7 @@ static void bk_encoder(int i,int e)
         if(!bk.menu)bk_turn(i-EN_K1,0,1);
         return;
     }
+    if(bk_mode()==BK_BIN&&i!=EN_ALGO&&!(i==EN_SELECT&&!bk.module&&bk.page==BK_GRID))return;   /* (a hand full: another track, another bar, no more) */
     if(lst.open){dp_list_turn(i,e);return;}
     if(learn.track&&i<EN_K1){if(i==EN_SELECT){dp_in();learn_template(d);dp_out();}return;}
     if(bk.menu){
@@ -911,6 +876,7 @@ static void bk_input(void)
     lv_tick();
     so_tick();
     dp_tick();
+    if(bk.bin&&!ui.ask&&!lst.open&&!bk_bin())bk.bin=0;                         /* (nothing left to throw away) */
     if(seq.rec && !seq.rec_wait && !ui.dirty)mark_dirty();
     tu_tick();
     tu_show();
@@ -924,5 +890,6 @@ static void bk_input(void)
 #include "baukasten_melody_view.c"
 #include "baukasten_song_view.c"
 #include "baukasten_live_view.c"
+#include "baukasten_bin_view.c"
 #include "baukasten_view.c"
 #include "baukasten_tutor_view.c"

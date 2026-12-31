@@ -516,7 +516,7 @@ static tu_hint_t tu_next(void)
     case TU_AGAIN:                                   /* what was just played into the bin, then another one */
         if (tu.gone)
             return tu_take(4);
-        return TU_HOME(WHITE_K[15]);
+        return bk.bin ? TU_AT(BLACK_K[4]) : TU_HOME(WHITE_K[15]);   /* (then its own key: that one goes) */
     case TU_TUNE: return tu_take(4);
     case TU_CHORD:
         if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
@@ -978,8 +978,8 @@ static void tu_tick(void)
         bk.menu = 0;
     if (tu.step == TU_MUTE && ((tu.count == 0 && seq.mute & 1u) || (tu.count == 1 && !(seq.mute & 1u))))
         tu.count++, tu.played = 0;
-    if (tu.step == TU_AGAIN && !tu.gone && !bk_bin())
-        tu.gone = 1, tu.count = 0;
+    if (tu.step == TU_AGAIN && !tu.gone && !bin_clip(4))
+        tu.gone = 1, tu.count = 0, bk.bin = 0;
     if (tu_party()) {
         tu.h = TU_DONE;
         return;

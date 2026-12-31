@@ -99,6 +99,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         return w-8==pos?3:bh_at(w-8)?2:1;
     }
     if(mode==BK_PARTS)return so_light(w,b);
+    if(mode==BK_BIN)return bin_has(w,b)?3:b>=0&&bin_kind()==BIN_SOUND?b==sel_dsound()?2:1:0;
     if(mode==BK_MUTES)return b<0||b>=NTRK?0:(seq.mute>>b&1u)?1:3;
     if(mode==BK_PLACES)return w<0||w>=NPROJ?0:w==bk.place?3:project_exists(w)?2:1;
     if(mode==BK_STEPS&&dp_chording()){                     /* (the held step's own notes) */
@@ -151,6 +152,7 @@ static void bk_lights(uint8_t *level)
     }
     if(bk.module==3&&!bk_pending())guide&=~(1u<<B_SEL);
     if(bk_map())bright|=HOME_BIT;
+    else if(bk_mode()==BK_BIN)bright|=HOME_BIT|(bin_all_has()?1u<<B_SEL:0);
     else if(ui.ask||bk.menu||bk_pending())bright|=1u<<B_SEL;
     else if(!bk.module){
         if(bk.page==BK_SOUND)bright|=1u<<B_EDIT;
@@ -176,7 +178,7 @@ static void bk_lights(uint8_t *level)
 static void bk_stage(void)
 {
     const int loan=bk.loan&&!ui.ask&&!bk.menu&&!(ui.held&&dp.hold);             /* (a tap on HOME: not yet) */
-    bk_second=bk_map()||bk_mode()==BK_PARTS||(bk_mode()==BK_DEEP)||(loan&&(bk.module?bk.module==2:bk.page==BK_GRID||bk.page==BK_MIX||bk.page==BK_PROJECT));
+    bk_second=bk_map()||bk_mode()==BK_BIN||bk_mode()==BK_PARTS||(bk_mode()==BK_DEEP)||(loan&&(bk.module?bk.module==2:bk.page==BK_GRID||bk.page==BK_MIX||bk.page==BK_PROJECT));
 }
 static int bk_wide(void) {return bk_second||ui.ask||bk.menu||lst.open;}   /* (no room for the small keyboard) */
 static int bk_showing(int i) {return bk.turned==i+1&&plat_ms()-bk.turned_at<1200;}
@@ -378,7 +380,7 @@ static void bk_tiles(void)
         {SG_REC,SG_REC,SG_REC,SG_LEVEL},{SG_MOVE,SG_MOVE,SG_MOVE,SG_MOVE},
         {SG_TUNE,SG_TUNE,SG_TUNE,SG_TUNE},{SG_SONG,SG_SONG,SG_SONG,SG_SONG},{SG_LIVE,SG_LIVE,SG_LIVE,SG_LIVE}
     };
-    if(lst.open)return;
+    if(lst.open||bk_mode()==BK_BIN)return;
     if(!ui.ask&&!bk.menu&&!bk_map()&&!ta_on()&&(dp_deep()||learn.track||(ui.held&&dp.hold))){dp_tiles();return;}
     int t=sel_trk(),row=ta_on()?11:bk.module==2?6:bk.module==9?9:bk.module==8?10:bk.module>5?12:bk.module==3?13:bk.module==4?14:bk.module==5?15:bk.module?8:ui.held?7:bk.page;
     static const uint8_t roles[]={ROLE_KIT,ROLE_BASS,ROLE_LEAD,ROLE_CHORD};
@@ -533,20 +535,14 @@ static void ls_beat(int x,int y,int p,uint16_t c)          /* Groove's sign on a
 }
 static void bk_bin_view(int x,int w,int all)               /* the last white key: the bin, and over it what goes in */
 {
-    const int what=bk_bin(),t=sel_trk(),m=x+w/2+(all?0:1);
+    const int what=bk_bin(),m=x+w/2+(all?0:1);
     if(!all){                                              /* (the keys between are left out: it stands apart) */
         cv_rect(192,76,26,160,LS_CASE);
         for(int i=0;i<3;i++)cv_rect(199+5*i,196,3,3,LS_LIP);
     }
     if(!what){sg_trash(m,204,1,LS_LIP);return;}
     ls_key(x,76,w,236,LS_KEY);
-    if(what==BIN_NOTES)sg_role(sg_role_of(t),m,170,15,BK_LIGHT,LS_KEY);
-    else if(what==BIN_SOUND)sg_kit(sel_dsound(),m,170,1,BK_LIGHT);
-    else if(what==BIN_CHORDS)sg_role(SG_HARMONY,m,170,15,BK_LIGHT,LS_KEY);
-    else if(what==BIN_FX)fx_glyph(FX_SWIRL,m,170,1,BK_LIGHT);
-    else if(what==BIN_ARP)ar_glyph(AR_UP,m,170,1,BK_LIGHT);
-    else if(what==BIN_LFO)lf_glyph(LF_WAVE,m,170,1,BK_LIGHT);
-    else sg_song(m,170,BK_LIGHT);
+    bin_sign(what,m,170,LS_KEY);
     for(int i=0;i<4;i++)cv_rect(m-3+i,182+i,7-2*i,1,BK_LIGHT);
     sg_trash(m,204,1,BK_NO);
 }
@@ -715,6 +711,8 @@ static void bk_menu_view(void)
         }else if(ui.ask_yes==bk_load){                     /* what isn't saved is lost */
             sg_box(120,92,20,BK_INK);tu_shroom(120,80,11,TU_PINK,TU_CREAM);sg_arrow(160,62,1,BK_NO);
             tu_shroom(192,90,9,TU_PINK_DIM,BK_EDGE);
+        }else if(ui.ask_yes==bin_yes){                     /* no step back this time */
+            sg_trash(92,72,4,BK_NO);sg_back(160,72,1,BK_INK);sg_cross(182,84,7,BK_NO);
         }else if(ui.ask_yes==ta_yes){
             ta_ask_view();
         }else if(dp_deep()){
@@ -807,7 +805,8 @@ static void bk_head(void)                                  /* who plays, where o
             cv_rect(44,25,36,2,LS_LINE);cv_rect(78,8,2,18,LS_LINE);cv_rect(76,10,2,15,LS_HOLE);cv_rect(44,24,33,1,LS_HOLE);
             sg_button(57,13,b,LS_LINE);
         }else sg_button(57,14,b,LS_LINE);
-        if(!map&&dp.front==DF_WORK&&dp_deep())sg_wrench(92,15,0,BK_INK,LS_PANEL);
+        if(bk_mode()==BK_BIN)sg_trash(94,14,1,BK_NO);
+        else if(!map&&dp.front==DF_WORK&&dp_deep())sg_wrench(92,15,0,BK_INK,LS_PANEL);
         else if(!map&&mod==2)sg_role(SG_HARMONY,94,14,15,BK_INK,LS_PANEL);
         else if(!map&&mod==1)bg_icon(94,14,BK_INK);
         else if(!map&&mod==3)ml_icon(94,14,1,TU_PINK,BK_INK);
@@ -884,6 +883,7 @@ static void bk_main(const uint8_t *level)
     if(bk_map())bk_map_view();
     else if(ui.ask||(bk.menu&&!bk_saying())){cv_oy+=26;bk_menu_view();cv_oy-=26;}
     else if(bk_saying()&&!lst.open){const int o=bk_wide()?26:8;cv_oy+=o;bk_say_view();cv_oy-=o;}
+    else if(bk_mode()==BK_BIN)bin_view();
     else if(ta_on())ta_view();
     else if(lst.open)dp_list_view();
     else if(dp_deep()||learn.track||(ui.held&&dp.hold))dp_view(level);
@@ -944,6 +944,7 @@ static void bk_draw(void)
     sig=hash_u(sig,bk_keys_now());
     if(bk.module==2)sig=hash_u(sig,bh.voice|bh.edit.root<<8|bh.edit.move<<16|bh.edit.color<<24);
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
+    key=hash_u(key,(uint32_t)bk.bin);
     if(dp_deep()||lst.open||learn.track||(ui.held&&dp.hold)){
         const uint32_t deep=dp_sig();
         if(dp_deep()&&dp_now().page<NPAGES&&slot_pg(dp_now().page)>=0)sig=hash_u(sig,plat_ms()/200u);

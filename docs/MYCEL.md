@@ -870,13 +870,43 @@ etwas anderes ändert, kann das Gelöschte nicht mehr holen.
 
 Test: `tests/baukasten/bin.xy`. Nur Simulator und Browser, kein echter FM-1.
 
-## Für den nächsten Build (gesammelt, noch nicht gebaut)
+## Nach 0.14.0, noch ohne Versionsnummer: der Papierkorb in der Hand
 
-- **Hinweisplatz (nur Entwurf).** HeiaH am 31.12.2026: das Löschen sei „schwer zu finden“, „langfristig“ brauche es „so einen
-  kleinen hinweis space welche kombos was bewirken … mit den symbolen also was plus was ergibt was“. Entwurf: Der Streifen der
-  kleinen Klaviatur zeigt nach ein paar Sekunden Ruhe eine Kombination, die auf dieser Seite gerade etwas tut (Zeichen + Zeichen
-  = Ergebnis), dann die nächste. Bei jeder Berührung ist die Klaviatur wieder da, bei einem offenen Vorschlag stehen dort weiter
-  Ja und Nein. Ein Strich unter dem ersten Zeichen heißt: gedrückt halten; sonst nacheinander antippen.
+HeiaH am 31.12.2026 zu 0.14.0: „ja aber auch clips i meditor seq und so weiter. also das man jedes platzierbare element von
+mycel auch direkt löschen kann“.
+
+**HOME, letzte weiße Taste: Der Papierkorb liegt in der Hand.** Jedes Ding der Seite liegt auf seiner Taste, mit einem kleinen
+roten Papierkorb. Die Taste antippen, und dieses eine ist weg. SEL wirft alles auf einmal weg, HOME hört auf.
+
+| Seite | Was auf den Tasten liegt | SEL |
+|---|---|---|
+| Übersicht, Klang, Mixer, Groove, Melody, ENV | die Clips der acht Spuren (schwarze Tasten) | der Clip der gewählten Spur |
+| Raster | die Schritte, OCT- und OCT+ blättern | der ganze Clip |
+| Raster beim Schlagzeug | die Schritte der gezeigten Trommel, schwarze Tasten zeigen eine andere | diese Trommel |
+| Harmony | die Akkorde auf ihren acht Plätzen; ein leerer Platz wird übersprungen | alle Akkorde |
+| Harmony, tiefer: Kette | die Akkordfolgen | alle |
+| Song | die Teile, die übrigen rücken auf | der Song |
+| Song, tiefer: Szenen | die Szenen und die Clips der jetzigen | der Clip der gewählten Spur |
+| Song, tiefer: Reihenfolge | die Plätze | alle |
+| Live, tiefer | Schritte von Weave, Throws und Bewegungen | alle |
+| FX, ARP, LFO | nur eines da: Es geht sofort weg | |
+
+- HOME, REC holt zurück, was in einem Zug wegkam, solange es eine Sorte war. Bei Clips verschiedener Spuren ist es der letzte.
+- Passt mehr als 25 Seiten Automation nicht in den einen Schritt zurück, fragt der Papierkorb vorher (`bin_ask.xy`). In 0.14.0
+  ging sie still verloren; gefunden im Review vom 31.12.2026, nachgestellt.
+- Dunkel bleibt die Taste in Live und in der Werkstatt. Gespeicherte Projekte auf ihren Plätzen löscht der Papierkorb nicht.
+- Ein weiteres Ding dazu: eine Zeile in `bin_kind`, `bin_has`, `bin_key`, `bin_all` (`app/baukasten_bin.c`).
+
+Tests: `bin.xy`, `bin_deep.xy`, `bin_ask.xy`.
+
+## Review von 0.14.0 (31.12.2026), nachgestellt
+
+1. Automation ab 26 belegten Seiten nach Löschen und Zurück weg: stimmt, oben behoben.
+2. Geänderter Song-Vorschlag nach EDIT oder SEQ weg: stimmt, offen.
+3. Der erste Druck auf SAVE speichert sofort in den offenen Platz: stimmt, so gebaut, offen.
+4. HOME, REC startet die Aufnahme, wenn es nichts zurückzunehmen gibt: stimmt, offen.
+
+## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.

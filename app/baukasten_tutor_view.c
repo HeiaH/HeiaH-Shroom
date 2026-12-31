@@ -654,6 +654,13 @@ static void tu_middle(void)
         return;
     }
     if (h->kind == TU_KEY && !h->hold) {             /* what the key does, big; the hand is on the key itself, below */
+        if (tu.step == TU_AGAIN) {                   /* (the bin is in the hand: this one goes in) */
+            sg_role(sg_role_of(4), 58, 72, 60, TU_PINK, BK_BG);
+            for (int i = 0; i < 12; i++)
+                cv_rect(112 + i, 61 + i, 1, 23 - 2 * i, BK_INK);
+            sg_trash(176, 72, 5, BK_NO);
+            return;
+        }
         if (tu.step == TU_MUTE) {                    /* what the next press makes of it: silent, then heard again */
             tu_bigdrum(120, 76, 0, tu.count);
             if (!tu.count)

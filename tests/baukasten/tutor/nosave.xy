@@ -129,6 +129,8 @@ expect tustep 12
 tap HOME
 wait 200
 tapkey w15
+wait 60
+tapkey b4
 tap REC
 wait 200
 tapkey w4
