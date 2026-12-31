@@ -1,0 +1,67 @@
+Stock analysis (FAIL)
+Verified DSP_FAR s_note_on -> synth_note_on in optimized IR and disassembly
+r3 = 29371644 <synth_note_on : 1c02cfc >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29478272 <synth_mem : 1c1cd80 >
+r1 = r5
+r3 = r4
+call r6
+Notes {'recursion': ['OUTLINED_FUNCTION_276', 'fl_erase4k_sliced', 'fls_erase', 'pe_finish', 'st_prog'], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {'OUTLINED_FUNCTION_276': ['OUTLINED_FUNCTION_276', 'st_prog', 'fl_write_sliced', 'fls_erase', 'bk_load', 'project_load', 'plat_store_save', 'st_save', 'OUTLINED_FUNCTION_276'], 'fl_erase4k_sliced': ['fl_erase4k_sliced', 'fls_erase', 'bk_load', 'project_load', 'plat_store_save', 'st_save', 'st_erase', 'data_erase', 'fl_erase4k_sliced'], 'pe_finish': ['pe_finish', 'plat_data_erase_more', 'fl_erase4k_sliced', 'fls_erase', 'bk_load', 'project_load', 'plat_store_save', 'st_save', 'st_prog', 'pe_finish'], 'st_prog': ['st_prog', 'fl_write_sliced', 'fls_erase', 'bk_load', 'project_load', 'plat_store_save', 'st_save', 'st_prog'], 'fls_erase': ['fls_erase', 'bk_load', 'project_load', 'plat_store_save', 'st_save', 'st_prog', 'fl_write_sliced', 'fls_erase']} overlaps []
+Traceback (most recent call last):
+  File "./tests/baukasten/stack.py", line 49, in <module>
+    assert not r['cycles'] and not sd.STRADDLE and not any(r['notes'].values()) and not r['ir_calls']['any']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Supplement: stack_card.py against linked image (PASS)
+a50dbf37cff3adbb3ddbbd820b42f26b2d973fedb5cfc3c4ac846414ed081390  app/build/mycel-card.elf
+ELF + IR: only app_loop writes erase_gap_fn; plat_erase_gap is absent after linking.
+0201708a c0ffc0840102 r0 = 33653952 <card_gap_pump : 20184c0 >
+02017090 c1ffb08ac101 r1 = 29461168 <erase_gap_fn : 1c18ab0 >
+02017096 9060         [r1+0] = r0
+02021ea6 c4ffb08ac101 r4 = 29461168 <erase_gap_fn : 1c18ab0 >
+02021ec0 4060         r0 = [r4+0]
+02021ec2 004c         if (r0 == 0) goto 24 <fls_erase+0x50 : 2021edc >
+02021ec4 4a44         r2 = b[r4+4] (u)
+02021ec6 52e80902     if ((r2 & 1) != 0) goto 18 <fls_erase+0x50 : 2021edc >
+02021eca 4262         r2 = [r4+8]
+02021ecc 911e         r1 = r1 - r2
+02021ece 8ae90510     if (r1 < r10) goto 10 <fls_erase+0x50 : 2021edc >
+02021ed2 cd44         b[r4+4] = r5
+02021ed4 c000         call r0
+02021ed6 7060         r0 = [r7+0]
+02021ed8 ce44         b[r4+4] = r6
+ELF + IR: only null own_stream, no linked plat_ble_stream.
+020205a4 c0ff1489c101 r0 = 29460756 <own_stream : 1c18914 >
+020205aa 0160         r1 = [r0+0]
+020205ac 0a4c         r2 = b[r0+12] (u)
+020205ae 0246         if (r2 == 0) goto 12 <ble_app_midi_pop+0x1A : 20205bc >
+020205b0 4220         r2 = 0
+020205b2 8a4c         b[r0+12] = r2
+020205b4 0149         if (r1 == 0) goto 18 <ble_app_midi_pop+0x26 : 20205c8 >
+020205b6 1061         r0 = [r1+4]
+020205b8 c000         call r0
+Verified DSP_FAR s_note_on -> synth_note_on in optimized IR and disassembly
+r3 = 29371644 <synth_note_on : 1c02cfc >
+[sp+8] = r3
+r6 = [sp+8]
+[sp+4] = r1
+[sp] = r0
+r0 = 29478272 <synth_mem : 1c1cd80 >
+r1 = r5
+r3 = r4
+call r6
+Generic fls_erase candidates: ['bh_take', 'bk_load', 'card_gap_pump', 'quick_apply', 'ta_yes']
+Generic ble_app_midi_pop candidates: ['bh_take', 'bk_load', 'quick_apply', 'ta_yes']
+Notes {'recursion': [], 'unknown': [], 'var': [], 'indirect, all taken': [], 'indirect, a jump table': []} cycles {} overlaps []
+main 8468 _start > fm1_cstart > fm1_main > app_frame > ui_frame > bk_input > bk_button > bk_select > ask_end > bk_load > lcard_project > ms_project > ms_balance > csm_give_up_all > csm_drop > kill > OUTLINED_FUNCTION_160 > plat_data_write > pe_finish > plat_data_erase_more > fl_erase4k_sliced > fls_erase > card_gap_pump > cs_pump > plat_sd_read > ud_io > ud_result > ud_sense_read > ud_cmd > ud_csw > usb_msc_reset > usb_msc_clear > uh_ctl > uh_csr0 > fm1_wdt_feed > fm1_p33_or > fm1__p33_op
+BLE (2) 708 isr_ble_rx > ble_wl82_rx_irq > hw_rx_service > ll_rx_ctrl > ble_host_encrypted > smp_init_keys_if_done > smp_own_irk > ble_aes128
+audio (3) 4056 isr_alnk0 > fm1_alnk0_irq > app_render > engine_render > seq_advance > fire_step > kit_step > kit_group > kit_emit > emit_drum > add_off > fire_off > r_note_off > s_note_off > synth_note_off > r_note_on > s_note_on > eng_master_key > mst_finish > master_process > efx_slot_run > slot_moving > efx_insert > ins_one > big_run > do_spu > spu_tick_m > lu_rdm
+TIMER5 (4) 192 isr_timer5 > fm1_timer5_irq > app_tick > cq_put > plat_unlock
+Classic radio (2 / 5 / 1..6) 0
+fault (7) 1240 fm1_fatal_stubs > fm1_fatal_common > fm1_fault_c > sys_box > cv_begin > app_blit_gap > cs_pump > plat_sd_read > ud_io > ud_result > ud_sense_read > ud_cmd > ud_csw > usb_msc_reset > usb_msc_clear > uh_ctl > uh_csr0 > fm1_wdt_feed > fm1_p33_or > fm1__p33_op
+core2_job with dispatch 2708 core2_job > synth_render_on > bus_out > efx_slot_run > slot_moving > efx_insert > ins_one > big_run > do_spu > spu_tick_m > lu_rdm
+nested IRQ 6196

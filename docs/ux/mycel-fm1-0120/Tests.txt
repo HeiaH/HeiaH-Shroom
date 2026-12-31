@@ -1,0 +1,339 @@
+MYCEL m-card host
+arp: 54 checks OK
+arp_first: 39 checks OK
+audio: 5 checks OK
+bass: 40 checks OK
+core: 37 checks OK
+doors: 21 checks OK
+drop: 52 checks OK
+drop_first: 23 checks OK
+env: 23 checks OK
+env_first: 34 checks OK
+faden: 12 checks OK
+fx: 60 checks OK
+fx_first: 44 checks OK
+grips: 46 checks OK
+groove: 42 checks OK
+groove_first: 55 checks OK
+groove_out: 14 checks OK
+groove_own: 33 checks OK
+harmony: 50 checks OK
+in_key: 41 checks OK
+lfo: 24 checks OK
+lfo_first: 33 checks OK
+live: 22 checks OK
+melody: 51 checks OK
+melody_first: 26 checks OK
+melody_more: 81 checks OK
+midi: 1 checks OK
+midi_out: 3 checks OK
+pair: 27 checks OK
+record: 15 checks OK
+remove: 15 checks OK
+save_failed: 14 checks OK
+save_slots: 23 checks OK
+scenes: 18 checks OK
+signs: 11 checks OK
+song: 110 checks OK
+song_first: 30 checks OK
+speed: 13 checks OK
+step_values: 13 checks OK
+tape: 36 checks OK
+tape_bass: 10 checks OK
+tape_early: 8 checks OK
+tape_grid: 84 checks OK
+tape_no: 19 checks OK
+tape_phase: 6 checks OK
+save-gate: 6 checks OK
+SAVE twice and cancel leaves storage byte-identical. SEL writes the change.
+Panel: turn direction indicator moves, key modes and confirmed save differ.
+f2: 2 checks OK
+Sound page before and after preview: identical but for the keys that fit
+degree-slot-64: 199 checks OK
+play-8x4x27: 139 checks OK
+chord-labels-24x5x8: 4 checks OK
+PASS 36 seeds x 180 panel events, stopped without stuck voices, keys or MIDI
+save-twice: 4 checks OK
+confirm: 8 checks OK
+cancel: 7 checks OK
+without-card: 6 checks OK
+reopen: 5 checks OK
+PASS explicit SAVE/SEL, two MYCL projects, no writes on cancel or absent card, clean re-open
+
+Tutorial on a temporary card image
+  ok tutor == 1
+  ok openslot == 0
+  ok playing == 0
+  ok bkpage == 1
+  ok bktempo == 1200
+  ok tustep == 2
+  ok bkmode == 1
+  ok nsteps == 0
+  ok nsteps == 1
+  ok playing == 1
+  ok nsteps == 4
+  ok tustep == 3
+  ok tustep == 4
+  ok tustep == 5
+  ok nsteps == 8
+  ok tustep == 5
+  ok bkpage == 1
+  ok bkmode == 0
+  ok tuhint == 5
+  ok tucount == 1
+  ok tucount == 1
+  ok tuhint == 4
+  ok tustep == 6
+  ok tuleg == 0
+  ok bktempo == 1240
+  ok bktempo == 1610
+  ok tuleg == 1
+  ok tuhint == 5
+  ok bktempo == 1610
+  ok tuleg == 2
+  ok tuhint == 4
+  ok tuleg == 3
+  ok bktempo == 1200
+  ok tustep == 7
+  ok trk == 1
+  ok tustep == 7
+  ok trk == 2
+  ok bkgiven == 48
+  ok tuid == 9
+  ok rec == 0
+  ok bkmode == 1
+  ok nsteps == 0
+  ok nsteps == 4
+  ok tuhint == 5
+  ok tustep == 8
+  ok bkmodule == 1
+  ok tuchapter == 0
+  ok tustep == 8
+  ok tuid == 3
+  ok tuhint == 0
+  ok tuid == 4
+  ok tuid == 5
+  ok bkmodule == 0
+  ok tuhint == 2
+  ok bkmodule == 1
+  ok tuid == 5
+  ok bgswing == 66
+  ok tuid == 6
+  ok tuid == 1
+  ok tustep == 8
+  ok tustep == 9
+  ok bkmodule == 0
+  ok bgpat == 2
+  ok bkmodule == 2
+  ok tuhint == 5
+  ok tucount == 0
+  ok tuhint == 4
+  ok tuhint == 5
+  ok tuhint == 4
+  ok tuhint == 1
+  ok tuid == 1
+  ok bkmodule == 2
+  ok tustep == 10
+  ok bkalong == 1
+  ok tuhint == 5
+  ok tuid == 0
+  ok tuhint == 4
+  ok tuid == 1
+  ok bkalong == 0
+  ok tuhint == 5
+  ok bkline == 48
+  ok tuid == 1
+  ok bkalong == 1
+  ok bkmodule == 0
+  ok tustep == 11
+  ok trk == 5
+  ok nsteps == 0
+  ok tuhint == 3
+  ok tuhint == 1
+  ok tuid == 11
+  ok tuhint == 3
+  ok rec == 0
+  ok tustep == 12
+  ok tapesteps == 64
+  ok nsteps == 4
+  ok nsteps == 0
+  ok rec == 0
+  ok tustep == 13
+  ok nsteps == 8
+  ok tuid == 4
+  ok tuhint == 2
+  ok bkmodule == 3
+  ok tuchapter == 0
+  ok mlkind == 1
+  ok mltotal == 4
+  ok tuhint == 5
+  ok mltotal == 4
+  ok tuhint == 1
+  ok tuid == 1
+  ok mlpending == 1
+  ok mlpending == 0
+  ok bkmodule == 0
+  ok tustep == 14
+  ok tuid == 9
+  ok bkpage == 2
+  ok bkpair == 0
+  ok bkpat == 2
+  ok tuid == 11
+  ok nsteps == 8
+  ok tuid == 3
+  ok bkpair == 1
+  ok tuhint == 5
+  ok tustep == 15
+  ok bkpair == 1
+  ok tuleg == 0
+  ok tuleg == 1
+  ok tuleg == 2
+  ok tuleg == 3
+  ok tustep == 16
+  ok bkpage == 3
+  ok tustep == 17
+  ok tustep == 18
+  ok tustep == 19
+  ok bkpage == 1
+  ok tuhint == 1
+  ok tuid == 2
+  ok bkmodule == 6
+  ok tuchapter == 0
+  ok trk == 5
+  ok mopending == 0
+  ok moat1 == 78
+  ok moat1 == 0
+  ok moat1 == 58
+  ok tuid == 1
+  ok envstart == 58
+  ok bkmodule == 0
+  ok tustep == 20
+  ok tuid == 3
+  ok bkmodule == 7
+  ok tuchapter == 0
+  ok moat1 == 2
+  ok tuid == 4
+  ok moat2 == 0
+  ok moat2 == 24
+  ok moat2 == 0
+  ok moat2 == 3
+  ok tuid == 1
+  ok lfotype == 1
+  ok bkmodule == 0
+  ok tustep == 21
+  ok bkpage == 1
+  ok tuhint == 1
+  ok tuid == 0
+  ok bkmodule == 9
+  ok tuchapter == 0
+  ok trk == 5
+  ok tuid == 4
+  ok fxmix == 20
+  ok fxmix == 127
+  ok fxmix == 4
+  ok tuid == 5
+  ok bkmodule == 0
+  ok tuid == 0
+  ok bkmodule == 9
+  ok tuid == 5
+  ok tuid == 6
+  ok tuid == 1
+  ok bkmodule == 0
+  ok tustep == 22
+  ok tuhint == 1
+  ok tuid == 8
+  ok bkmodule == 8
+  ok tuchapter == 0
+  ok arkind == 2
+  ok tuid == 4
+  ok arspeed == 0
+  ok arspeed == 5
+  ok tuid == 5
+  ok arrange == 4
+  ok tuid == 6
+  ok argate == 12
+  ok argate == 127
+  ok argate == 64
+  ok tuid == 1
+  ok arkept == 1
+  ok bkmodule == 0
+  ok tustep == 23
+  ok mute == 1
+  ok mute == 0
+  ok tustep == 24
+  ok bkmode == 0
+  ok openslot == 0
+  ok bkmodule == 4
+  ok tuchapter == 0
+  ok sgn == 4
+  ok sgkind1 == 1
+  ok sgkind2 == 3
+  ok sgkind3 == 4
+  ok sgkind4 == 8
+  ok sgbars1 == 2
+  ok tuhint == 5
+  ok sgat == 2
+  ok sgat == 3
+  ok tuid == 1
+  ok sgkept == 4
+  ok tustep == 25
+  ok bkmodule == 0
+  ok bkmode == 0
+  ok openslot == 0
+  ok openslot == 1
+  ok dirty == 0
+  ok tutor == 1
+  ok tustep == 26
+  ok tuid == 10
+  ok bkmodule == 5
+  ok tuid == 3
+  ok tuhint == 4
+  ok lvtense == 100
+  ok tuhint == 1
+  ok tuid == 1
+  ok tuhint == 5
+  ok lvarm == 1
+  ok tutor == 2
+  ok lvtense == 0
+  ok lvdrops == 1
+  ok playing == 1
+  ok dirty == 0
+  ok tutor == 0
+  ok nsteps == 50
+  ok bkpage == 1
+  ok tkmiss == 0
+  ok tuchapter == 1
+  ok tustep == 47
+  ok tuid == 4
+  ok moat2 == 40
+  ok tutor == 0
+  ok bkmodule == 0
+  ok tuchapter == 1
+  ok tustep == 54
+  ok tuid == 5
+  ok moat3 == 0
+  ok tutor == 0
+  ok bkmodule == 0
+  ok dirty == 0
+  ok keysheld == 0
+host: 426445 ms simulated, 23561 blits, render 2.3% of real time (host CPU)
+
+mycel-card-0.12.0.fwsc FM-1_1690001200 743700 bytes
+   0 flash.bin 0x0 712704 CRC OK
+   100 ota.bin 0x0 13526 CRC OK
+   101 res.bin 0xb3000 16384 CRC OK
+  PASS firmware and resources within FM-1 slot, no overlap, no region left out
+http {
+  version: '0.12.0',
+  product: 'FM-1_1690001200',
+  safe: true,
+  ready: true,
+  title: 'Install · MYCEL',
+  status: 'MYCEL 0.12.0',
+  resources: 16272,
+  hash: '51a418eb9a06666529a8ae36a9a8af4c206016763d6c56c47dbb218df66fee46',
+  fwsc: 'mycel-card-0.12.0.fwsc',
+  secure: true,
+  webMidi: true
+}
+PASS Chrome installer, embedded firmware, resources and FWSC. Install was not pressed.

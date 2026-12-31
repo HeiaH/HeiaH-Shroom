@@ -1,5 +1,10 @@
 # MYCEL
 
+**0.12.0 · m-card · Testzweig `codex/mycel-griffe-r3`**
+[Chrome-Installer, FWSC, 28 Displaybilder und Prüfprotokolle](ux/mycel-fm1-0120/README.md)
+gehören zum Faden-Entwurf mit den Griffen aus Runde 3. SAVE öffnet die Plätze und SEL bestätigt.
+Drehpfeile laufen im Tempo um den abgebildeten Regler. Der Gerätetest und die Entscheidung über SAVE stehen aus.
+
 MYCEL ist der Baukasten (Kern, HOME-Ebene, Harmony) als eigene Linie neben dem klassischen SHROOM. Der letzte Stand
 unter altem Namen war „SHROOM 0.4.66“. HeiaH hat am 23.12.2026 entschieden: SHROOM bleibt erst einmal, wie es ist, der
 Baukasten geht unter eigenem Namen weiter und wird später die Vorlage für SHROOM 0.5.
