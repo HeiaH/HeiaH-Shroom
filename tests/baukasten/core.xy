@@ -96,6 +96,10 @@ tap SAVE
 expect bkpage 5
 expect bkmode 3
 shot 15-project.png
+expect dirty 1
+tap SEL
+expect dirty 0
+expect openslot 1
 tapkey w0
 tap SEL
 expect bkpage 1

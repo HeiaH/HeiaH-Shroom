@@ -9,6 +9,7 @@ tap SEL
 tap SEL
 tap HOME
 tap SAVE
+tap SEL
 expect dirty 0
 reboot
 wait 500
@@ -37,6 +38,7 @@ release HOME
 expect bkdegree 0
 expect bkband 0
 tap SAVE
+tap SEL
 reboot
 wait 500
 expect bkdegree 0

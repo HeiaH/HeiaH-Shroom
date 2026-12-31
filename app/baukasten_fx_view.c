@@ -113,7 +113,7 @@ static void fx_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
     const uint8_t *v=fx.v;
     const int kind=fx_kind(v);
     if(!i){
-        if(!fx.learnt)sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);
+        if(!fx.learnt)sg_turn(x,y,15,0,1);
         else fx_glyph(kind,x,y,2,c);
         return;
     }
@@ -160,8 +160,8 @@ static void fx_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 static const char *fx_word(int i)
 {
     static const char *const a[FX_OWN+1]={"-","Size","Dots","Time","Speed","Beat","Speed","Speed","Heat","A"},
-                      *const b[FX_OWN+1]={"-","Tail","Grit","Again","Sides","Open","Force","Many","Bright","B"};
-    return !i?"Effect":i==1?"Much":(i==2?a:b)[fx_kind(fx.v)];
+                      *const b[FX_OWN+1]={"-","Decay","Grit","Feedback","Sides","Open","Force","Many","Bright","B"};
+    return !i?"Effect":i==1?"Mix":(i==2?a:b)[fx_kind(fx.v)];
 }
 static int fx_number(int i) {const int k=fx_kind(fx.v);return !k?0:fx.v[i==1?SL_MIX:i==2?fx_kinds[k].a:fx_kinds[k].b];}
 static uint16_t fx_ink(void) {return cap_ink[bk.turned>1&&bk.turned<5?bk.turned-1:0];}
@@ -177,7 +177,7 @@ static void fx_view(void)
     fx_row(kind,42);
     if(!kind){                                             /* the plain sound: turn the blue one */
         sg_track(fx.trk,60,96,BK_MID);
-        sg_knob(130,96,24,cap_ink[0],(int)(plat_ms()/200u%16u),16);
+        sg_turn(130,96,24,0,1);
         return;
     }
     fx_wave(6,56,228,84,fx_ink());

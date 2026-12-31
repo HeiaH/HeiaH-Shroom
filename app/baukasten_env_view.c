@@ -129,7 +129,7 @@ static void mo_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
     }
     const int kind=lf_kind(mo.v);
     if(!i){
-        if(!mo.learnt)sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);
+        if(!mo.learnt)sg_turn(x,y,15,0,1);
         else lf_glyph(kind,x,y,2,c);
         return;
     }
@@ -181,7 +181,7 @@ static void mo_view(void)
     lf_row(kind,42);
     if(!kind){                                             /* it stays as it is: turn the blue one */
         sg_track(mo.trk,60,96,BK_MID);
-        sg_knob(130,96,24,cap_ink[0],(int)(plat_ms()/200u%16u),16);
+        sg_turn(130,96,24,0,1);
         return;
     }
     lf_wave(6,56,228,84,mo_ink());

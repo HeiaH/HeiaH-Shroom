@@ -88,8 +88,8 @@ tap PLAY
 wait 300
 expect playing 0
 tap SAVE
+tap SEL
 expect dirty 0
-tap SAVE
 tapkey w0
 tap SEL
 expect bkpage 1

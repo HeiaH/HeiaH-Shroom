@@ -1,0 +1,58 @@
+# The first SAVE never writes. A second SAVE never bypasses SEL or a replace dialog.
+wait 350
+tap SEL
+turn K1 2
+expect dirty 1
+tap SAVE
+expect bkpage 5
+expect dirty 1
+tap SAVE
+expect dirty 1
+tap SEL
+expect dirty 0
+expect openslot 1
+tap HOME
+turn K1 2
+# Fixture: both projects are in simulated flash, even on a card host without media.
+wait 250
+projsave 2
+projload 1
+wait 300
+turn K1 2
+tap SAVE
+tapkey w1
+expect bkmenu 2
+turn SELECT 1
+tap SEL
+expect ask 1
+tap SEL
+expect dirty 0
+expect openslot 2
+tap HOME
+turn K1 2
+tap SAVE
+tapkey w0
+expect bkmenu 2
+turn SELECT 1
+tap SEL
+expect ask 1
+expect dirty 1
+tap SAVE
+expect ask 1
+expect openslot 2
+tap HOME
+expect ask 0
+expect dirty 1
+tapkey w0
+tap SEL
+expect ask 1
+tap HOME
+expect dirty 1
+expect openslot 2
+tapkey w0
+turn SELECT 1
+tap SEL
+expect ask 1
+tap SEL
+expect dirty 0
+expect openslot 1

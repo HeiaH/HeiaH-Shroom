@@ -1,0 +1,111 @@
+# An edited song survives other page buttons and track, sound and page changes.
+wait 350
+tap SEL
+hits 1 1 1 x...x...x...x...
+notes 5 1 1 2 100 72
+tap HOME
+tapkey w3
+expect tuchapter 1
+tap HOME
+tap HOME
+tapkey w3
+expect sgkind2 3
+key w4 down
+tapkey w9
+key w4 up
+expect sgkind2 5
+expect sgpending 1
+tap EDIT
+expect bkmodule 4
+expect sgkind2 5
+tap SEQ
+expect bkmodule 4
+expect sgkind2 5
+tap GLO
+tap FX
+tap ARP
+tap ENV
+tap LFO
+tap SAVE
+tap REC
+expect rec 0
+turn ALGO 1
+turn PRESET 1
+turn SELECT 1
+expect trk 1
+expect bkmodule 4
+expect sgkind2 5
+expect sgpending 1
+expect sgkept 0
+tap PLAY
+expect playing 1
+tap PLAY
+expect playing 0
+tap SEL
+expect sgpending 0
+tap EDIT
+expect bkpage 3
+tap HOME
+tapkey w3
+expect sgkind2 5
+# Cancellation goes back to the last accepted version.
+key w2 down
+tapkey w9
+key w2 up
+expect sgkind2 3
+tap HOME
+expect sgkind2 5
+expect sgpending 0
+# A preset turn must not close and recreate the current FX preview.
+tap FX
+tap HOME
+tap FX
+turn K1 2
+expect fxpending 1
+turn PRESET 1
+turn ALGO 1
+tap FX
+expect trk 1
+expect bkmodule 9
+expect fxkind 2
+expect fxpending 1
+tap HOME
+expect fxpending 0
+expect fxkind 0
+wait 1500
+expect keysheld 0
+expect wireon 0
+# Accept the initial phrase, then edit a home-made chord on Track 3.
+tap EDIT
+tap HOME
+tapkey b2
+expect trk 3
+tap HOME
+tapkey w1
+tap SEL
+tap HOME
+tap HOME
+tapkey w1
+expect bkmode 4
+key w1 down
+tapkey w8
+key w1 up
+expect bkpos1 2
+expect bktrial 1
+turn ALGO 1
+turn PRESET 1
+turn SELECT 1
+tap SEQ
+expect bktrial 1
+expect bkdegree 1
+expect bkpos1 2
+expect trk 3
+tap SEL
+expect bkdegree 2
+expect bktrial 0
+# Deep navigation stays available after accepting the draft.
+turn SELECT 1
+expect dpfront 8
+tap HOME
+wait 1600
+expect keysheld 0

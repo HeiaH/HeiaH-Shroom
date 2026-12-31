@@ -435,7 +435,7 @@ static void dp_row(const char *name,const char *val,int id) {list_add(name,val,L
 static int dp_row_gone(int kind,int id,int bar)            /* not here: it has a place of its own, or nothing to do in MYCEL */
 {
     const int front=dp_deep()?dp.front:DF_NONE;
-    if(kind==LK_MENU)return id>=SM_PAGE||id==SM_PROJECTS||id==SM_SCREEN||(front!=DF_WORK&&id==SM_SETTINGS);   /* (projects: SAVE twice) */
+    if(kind==LK_MENU)return id>=SM_PAGE||id==SM_PROJECTS||id==SM_SCREEN||(front!=DF_WORK&&id==SM_SETTINGS);   /* (projects: SAVE opens the chooser) */
     if(kind==LK_KNOB){
         const int pg=id>>2,p=pg==P_ENGINE&&!(id&3)&&!is_aux(sel_trk())?tp_page_param(pg,0,sel_trk()):-1;
         const int kd=p>=0?tp_info_par(p,selected_track()->par)->kind:-1;
@@ -644,7 +644,7 @@ static void dp_tick(void)
     if(latch_track&&(latch_track!=sel_trk()+1||recording()||pl_type(sel_trk())>PL_STRUM))latch_end();
     if(ui.rec_armed&&(playing()||bk.page!=BK_GRID||bk.module||pat_none(sel_trk())))ui.rec_armed=0;
     if(dp.hold)step_chord_listen();
-    if(dp_autosave()&&!tu_teaching()&&!bk_pending()&&!bk.menu)autosave();
+    if(dp_autosave()&&!tu_teaching()&&!bk_pending()&&!bk.menu&&bk.page!=BK_PROJECT)autosave();
 }
 /* what a knob's click is worth on the list or a deep page: the classic's own feel (accel) */
 static void dp_record(int start)                           /* how a take begins, as the workshop says */

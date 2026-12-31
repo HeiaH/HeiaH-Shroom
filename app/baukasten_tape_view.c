@@ -72,7 +72,7 @@ static void ta_view(void)
             if(in&&rows==1&&w>24)ta_name(i,x+w/2,y+2,w-6);
         }else ls_feed(x+3,y+2,w-6);
         if(!in){                                           /* chords go on, the tape doesn't: K3 makes it longer */
-            if(i==bars&&rows==1)sg_knob(x+w/2,y+55,w>50?17:13,cap_ink[2],(int)(plat_ms()/200u%16u),16);
+            if(i==bars&&rows==1)sg_turn(x+w/2,y+55,w>50?17:13,2,1);
             continue;
         }
         for(int j=1;j<4;j++)cv_rect(x+w*j/4,top,1,end-top,on?TU_PINK_DIM:LS_KEY);   /* its beats */

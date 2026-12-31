@@ -149,6 +149,10 @@ wait 300
 expect fxphrase 0
 shot 14-drums.png
 tap SEQ
+expect bkmodule 9
+expect fxpending 1
+tap HOME
+tap SEQ
 expect bkmodule 0
 expect fxheard 0
 tap FX

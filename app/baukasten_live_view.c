@@ -61,7 +61,7 @@ static void lv_choice(void)                                /* where the small ke
 static void lv_sign(int i,int x,int y,uint16_t c)
 {
     if(!i){
-        if(!lv.learnt){sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);return;}
+        if(!lv.learnt){sg_turn(x,y,15,0,1);return;}
         for(int j=0;j<6;j++){const int h=4+j*j*15/25;cv_rect(x-17+6*j,y+9-h,4,h,j*20<seq.lv_tense?c:BK_DIM);}
     }else if(i==1)lv_glyph(seq.lv_kind,x,y,2,c);
     else if(i==2){                                         /* so many bars, then it falls */

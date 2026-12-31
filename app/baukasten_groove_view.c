@@ -28,7 +28,7 @@ static void bg_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 {
     const bg_set_t *s=&bg.set;
     if(!i){
-        if(!bg.learnt)sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);
+        if(!bg.learnt)sg_turn(x,y,15,0,1);
         else bg_glyph(s->rhythm<0?BG_N:s->rhythm,x,y,2,c);
     }else if(i==1){                                        /* few, or many */
         for(int j=0;j<15;j++)

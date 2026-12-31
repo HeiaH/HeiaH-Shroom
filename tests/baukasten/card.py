@@ -79,6 +79,7 @@ tap SEL
 tap SEL
 tap HOME
 tap SAVE
+tap SEL
 wait 5000
 expect dirty 0
 storesave mycel.bin

@@ -46,6 +46,7 @@ tap SEL
 expect bklast 8
 tap HOME
 tap SAVE
+tap SEL
 reboot
 wait 400
 expect bklast 8

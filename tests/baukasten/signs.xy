@@ -171,13 +171,15 @@ shot 22-places.png
 tapkey w1
 wait 200
 shot 23-place.png
-tap SEL
+turn SELECT 1
 wait 200
 shot 23a-save-or-open.png
+turn SELECT -1
 tap SEL
 wait 200
 shot 24-saved.png
 wait 1600
+tap HOME
 press HOME
 tapkey b2
 release HOME

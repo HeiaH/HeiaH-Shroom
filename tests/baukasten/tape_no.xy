@@ -38,6 +38,7 @@ release HOME
 expect trk 6
 expect tapebars 1
 tap SAVE
+tap SEL
 expect dirty 0
 reboot
 wait 450

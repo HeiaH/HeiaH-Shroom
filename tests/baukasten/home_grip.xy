@@ -1,6 +1,15 @@
 # HOME is only ever tapped: its card stays open over the page, the next thing is taken from it, HOME again leads to the front.
 wait 350
 tap SEL
+# Empty history never starts recording or playback.
+tap HOME
+tap REC
+expect rec 0
+expect playing 0
+tap HOME
+tap PLAY
+expect rec 0
+expect playing 0
 # on every page: the card opens and nothing else changes; HOME again: the front
 tap SEQ
 expect bkpage 2
@@ -75,7 +84,13 @@ tap HOME
 tap PLAY
 expect playing 0
 expect bkcut 107
-# nothing to do again: PLAY is PLAY
+# Nothing left to redo: HOME, PLAY leaves transport alone. A plain PLAY still works.
+tap HOME
+tap PLAY
+expect playing 0
+expect rec 0
+tap PLAY
+expect playing 1
 tap HOME
 tap PLAY
 expect playing 1

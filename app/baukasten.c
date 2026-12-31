@@ -7,9 +7,9 @@ enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS, BK
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, menu, row, place;
-    uint8_t hidden, save, guard, writing;
+    uint8_t hidden, empty_place, guard, writing;
     uint8_t hand[NKEYS], focus, pending, turned;    /* turned: the knob whose number shows, 1..4 */
-    uint32_t since, turn_at, turned_at;
+    uint32_t since, turn_at, turned_at, saved_at;
     uint8_t aud_key, aud_trk, aud_n, aud[8];        /* a grid key heard while it is down: its key + 1, its notes */
 } bk;
 
@@ -34,6 +34,10 @@ static int bk_pending(void)
     return bk.module==BKM_DEEP ? 0 : bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
            bk.module==3 ? ml_pending() : bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
 }
+/* The preview has one owner. Only HOME/SEL may abandon or keep a draft.
+ * Live's build-up is a transient performance gesture, not a project edit. */
+static int bk_locked(void) {return bk.module!=5 && bk_pending();}
+static void bk_preview_hint(void) {say_no("PREVIEW","SEL TAKE / HOME BACK");}
 /* ENV, LFO, ARP and FX (6..9): a button of their own, a place on every track that has notes, a sound */
 static const uint8_t bk_buttons[4]={B_ENV,B_LFO,B_ARP,B_FX};
 static int bk_tries(int n) {return n==3||(n>5&&n<BKM_DEEP);}             /* Melody and those four: opened on a track, all of it tried */
@@ -244,6 +248,7 @@ static int bk_dismiss(void)
         return 1;
     }
     if(bk.menu){bk.menu=0;return 1;}
+    if(!bk.module&&bk.page==BK_PROJECT){bk_page(BK_OVERVIEW);return 1;}
     if(dp_list_back())return 1;
     if(ui.rec_armed){ui.rec_armed=0;return 1;}
     if(tu_chapter()){if(dp_deep())dp_leave();else bk_leave();return 1;}   /* (the way out, whatever is being tried) */
@@ -311,12 +316,53 @@ static void bk_load(void)
     if(sel_trk()>=NTRK)proj.trk_sel=0;
     bk_page(BK_OVERVIEW);
 }
+/* SAVE opens the chooser. Only SEL can commit. A slot check may touch the
+ * card, so cache its hint for drawing but check again before writing. */
+static void bk_choose_slot(int slot)
+{
+    bk.place=(uint8_t)slot;
+    bk.empty_place=(uint8_t)project_slot_empty(slot);
+}
+static int bk_direct_save(void)
+{
+    return bk.place==proj_slot || (proj_slot>=NPROJ && bk.empty_place);
+}
 static void bk_save(void)
 {
     if(seq_writing()){say_no("STOP REC",0);return;}
     if(bk_pending()){say_no("PREVIEW","SEL TAKE / HOME BACK");return;}
-    if(proj_slot>=NPROJ){bk_page(BK_PROJECT);bk.loan=1;return;}
-    if(!save_project(proj_slot))say("SAVED",0);
+    bk_page(BK_PROJECT);
+    bk.loan=1;
+    bk.saved_at=0;
+    bk_choose_slot(proj_slot<NPROJ?proj_slot:0);
+    if(proj_slot>=NPROJ)for(int j=1;j<NPROJ&&!bk.empty_place;j++)bk_choose_slot(j);
+}
+static void bk_write_slot(void)
+{
+    const uint8_t before=proj_slot;
+    bk.saved_at=0;
+    if(!save_project(ui.ask_arg)){
+        bk.saved_at=plat_ms()|1u;
+        bk.empty_place=0;
+        say("SAVED",0);
+    }else if(proj_slot!=before){
+        /* project_save switched slots before the write failed. Neither
+         * autosave nor another SEL may overwrite either occupied project. */
+        proj_slot=PROJ_NOSLOT;
+        bk.empty_place=0;
+        ui.dirty=1;
+    }
+}
+static void bk_write(int slot)
+{
+    if(project_away(slot)){say_card_needed();return;}
+    ui.ask_arg=(uint8_t)slot;
+    if(slot!=proj_slot && !project_slot_empty(slot)){
+        char q[32];
+        num_s((uint32_t)slot+1u,s_cat(q,"REPLACE PROJECT "));
+        s_chr(q+s_len(q),'?');
+        ask(q,bk_write_slot);
+    }else bk_write_slot();
 }
 static int bk_rows(void)
 {
@@ -331,8 +377,6 @@ static int bk_rows(void)
 /* The bin: HOME's last white key. One key, on every page the same: what one is at goes away, and one step back (HOME, REC)
  * brings it again, so nothing is asked. */
 enum { BIN_NO, BIN_NOTES, BIN_SOUND, BIN_CHORDS, BIN_FX, BIN_ARP, BIN_LFO, BIN_SONG };
-static void act_clear_notes(void);
-static void act_clear_locks(void);
 static void bk_record(void);
 static int bk_bin(void)                                    /* what goes in now: nothing there, the key stays dark */
 {
@@ -343,7 +387,7 @@ static int bk_bin(void)                                    /* what goes in now: 
         if(seq_writing())return BIN_NO;
         return m==9&&fx_kind(fx.was)?BIN_FX:m==8&&ar_kind(ar.was)?BIN_ARP:m==7&&lf_kind(mo.was)?BIN_LFO:m==4&&so_had()?BIN_SONG:BIN_NO;
     }
-    if(pat_none(t))return BIN_NO;
+    if(t<0||t>=NTRK||pat_none(t))return BIN_NO;
     const tpat_t *tp=sel_tpat();
     const int one=!m&&bk.page==BK_GRID&&is_drum(t);        /* (the grid shows one drum at a time) */
     for(int s=0;s<tp_len(tp);s++){
@@ -352,9 +396,23 @@ static int bk_bin(void)                                    /* what goes in now: 
     }
     return BIN_NO;
 }
+/* Trashing promises a complete undo. Check before replacing the previous
+ * history, including pages that undo_run will release. The first 64 steps
+ * have dedicated storage, later pages and each automation page need room. */
+static int bk_bin_room(int t,int pt)
+{
+    const tpat_t *tp=&pats.pat[t][pt];
+    int lanes=0,need=0;
+    for(int k=0;k<NLANE;k++){
+        const lane_t *l=&pats.lane[k];
+        if(l->used&&l->trk==t&&l->pat==pt&&++lanes>UNDO_LANES)return 0;
+    }
+    for(int q=1;q<NQUART;q++)need+=!!tp->pg[q]-!!pat_held[q];
+    return need<=0||pat_pages_free(&pats)>=need;
+}
 static void bk_bin_it(void)
 {
-    const int what=bk_bin();
+    const int t=sel_trk(),pt=sel_pat(),what=bk_bin();
     if(!what){say("EMPTY",0);return;}
     if(what==BIN_CHORDS){bh_remove();return;}
     if(what>BIN_CHORDS){                                   /* their first knob all the way back, and kept so */
@@ -365,12 +423,21 @@ static void bk_bin_it(void)
         say("REMOVED",0);
         return;
     }
+    if(pt<0||pt>=NPATT||!bk_bin_room(t,pt)){say_no("NO UNDO SPACE",0);return;}
     if(seq_writing())bk_record();                          /* (a take that is still going: it ends here) */
+    if(sel_pat()!=pt||pat_none(t)){say_no("TARGET CHANGED",0);return;}
+    undo_pat(t,pt,0);                                      /* always a separate step, even right after recording */
+    if(!undo.valid||undo.nl>UNDO_LANES){                   /* a last recorded event may have filled the pool */
+        undo.valid=0;
+        say_no("NO UNDO SPACE",0);
+        return;
+    }
     if(bk.module)bk_exit();
     bk_drop_step();
-    undo.valid=0;                                          /* (a step of its own, whatever was changed just before) */
-    if(what==BIN_SOUND)dp_in(),action_run(A_CLEAR_SOUND),dp_out();
-    else{act_clear_notes();act_clear_locks();}
+    /* Keep using the snapshotted target even if the song advances. */
+    if(what==BIN_SOUND)clear_sound_hits(t,pt,sel_dsound());
+    else{pat_free(&pats.pat[t][pt]);lanes_set(t,pt,0,0);}
+    mark_dirty();
     say("REMOVED",0);
 }
 static void bk_select(void)
@@ -387,6 +454,7 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
+        if(bk_locked()){bk_preview_hint();return;}
         if(bk.module==2 && i<2){                   /* (on, off: the box stays open, one hears which it is) */
             if(i)bh_spread();else bh_bass();
             if(!ui.ask||ta_asked()){bk.menu=BK_DETAILS;bk.row=(uint8_t)i;}
@@ -399,7 +467,7 @@ static void bk_select(void)
     if(m==BK_SLOT){
         if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
         ui.ask_arg=bk.place;
-        if(i)act_save_slot(bk.place);
+        if(i)bk_write(bk.place);
         else if(project_away(bk.place))say_card_needed();
         else if(!project_exists(bk.place))say_no("EMPTY SLOT","SEL > SAVE HERE");
         else if(ui.dirty)ask("DISCARD EDITS?",bk_load);
@@ -430,7 +498,10 @@ static void bk_select(void)
     }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else if(bk.module==3)ml_take();else if(bk.module==4)so_take();else if(bk.module==5)lv_drop();else bg_take();}
     else if(bk.module>2)return;                    /* (all of it is there already) */
     else if(bk.module)bk.menu=BK_DETAILS;
-    else if(bk.page==BK_PROJECT)bk.menu=BK_SLOT;
+    else if(bk.page==BK_PROJECT){
+        if(bk_direct_save())bk_write(bk.place);
+        else{bk.menu=BK_SLOT;bk.row=bk.empty_place;}
+    }
     else bk.menu=BK_MENU;
 }
 static void bk_record(void)
@@ -468,7 +539,7 @@ static void bk_record(void)
 static void bk_history(int redo)
 {
     if(recording()){say_no("STOP REC",0);return;}
-    if(!undo.valid || !!undo.redo!=redo){say("EMPTY",0);return;}
+    if(!undo.valid || !!undo.redo!=redo){say_no(redo?"NOTHING TO REDO":"NOTHING TO UNDO",0);return;}
     if(bk.module==2)bh_close();
     if(bk.module==1)bg_close();
     if(bk.module==4)so_close();
@@ -482,18 +553,20 @@ static void bk_history(int redo)
 }
 static void bk_button(int b)
 {
-    int again=bk.save;
-    bk.save=0;
     if(b==B_HOME){bk_home();return;}
     ui.msg_until=0;
     if(ui.ask){
         if(b==B_SEL)bk_select();
         return;
     }
+    if(b!=B_SEL && b!=B_PLAY && b!=B_OCTDN && b!=B_OCTUP &&
+       !(b==B_REC&&seq_writing()) && bk_locked()){
+        bk_preview_hint();return;
+    }
     if(bk.pinned){
         bk.pinned=0;
-        const int step=b==B_REC||b==B_PLAY;                /* (one step back or forth, if there is one: else they are what they are) */
-        if(step&&undo.valid&&!!undo.redo==(b==B_PLAY)&&!recording()){bk_history(b==B_PLAY);return;}
+        /* An empty undo or redo must never trigger transport or recording. */
+        if(b==B_REC||b==B_PLAY){bk_history(b==B_PLAY);return;}
         if(b==B_SEQ){bk_page(BK_GRID);return;}
         if(b==B_GLO){bk_page(BK_MIX);return;}
         if(b==B_ENV||b==B_LFO||b==B_ARP||b==B_FX){
@@ -504,6 +577,7 @@ static void bk_button(int b)
         if(b==B_SEL){bk_exit();bk.menu=BK_MODULES;bk.row=0;return;}
     }
     if(b==B_SEL){bk_select();return;}
+    if(b==B_SAVE&&!bk.module&&bk.page==BK_PROJECT)return;
     bk.menu=0;
     if(b!=B_PLAY&&b!=B_OCTUP&&b!=B_OCTDN)dp_list_shut();
     if(b==B_PLAY){
@@ -512,12 +586,8 @@ static void bk_button(int b)
         else if(dp_deep()&&dp_now().page==P_SONG){dp_in();play_press();dp_out();}
         else{seq.song_on=0;engine_transport(3);}
     }else if(b==B_REC)bk_record();
-    else if(b==B_SAVE){
-        if(again){
-            bk_page(BK_PROJECT);bk.loan=1;
-            bk.place=proj_slot<NPROJ ? proj_slot : 0;
-        }else{bk_save();bk.save=!seq_writing() && !bk_pending();}
-    }else if(b==B_SEQ||b==B_GLO){
+    else if(b==B_SAVE)bk_save();
+    else if(b==B_SEQ||b==B_GLO){
         int p=b==B_SEQ?BK_GRID:BK_MIX;
         if(!bk.module&&p==bk.page&&!ta_on()){bk_drop_step();bk.loan^=1;}
         else bk_page(p);
@@ -592,7 +662,7 @@ static void bk_key(int k,int down)
         return;
     }
     int mode=bk_mode();
-    bk.save=0;bk.hand[k]=mode;
+    bk.hand[k]=mode;
     if(mode==BK_HOME){bk_shortcut(b,w);return;}
     if(mode==BK_DEEP){dp_key(k,w,b,1);return;}
     if(mode==BK_DEGREES){bh_key(w,1);return;}
@@ -623,7 +693,7 @@ static void bk_key(int k,int down)
     }
     if(mode==BK_MUTES){if(b>=0&&b<NTRK)set_mute(b,!(seq.mute>>b&1));return;}
     if(mode==BK_PLACES){
-        if(w>=0&&w<NPROJ){bk.place=w;bk.menu=BK_SLOT;bk.row=project_slot_empty(w);}   /* (nothing to open: save) */
+        if(w>=0&&w<NPROJ){bk_choose_slot(w);bk.menu=BK_SLOT;bk.row=bk.empty_place;}   /* (nothing to open: save) */
         return;
     }
     if(bk.page==BK_START)bk_page(BK_OVERVIEW);
@@ -829,9 +899,11 @@ static void bk_turn(int k,int delta,int reset)
 static void bk_encoder(int i,int e)
 {
     int d=e>0?1:-1;
-    bk.save=0;
     if(ui.ask)return;
     ui.msg_until=0;
+    if((i==EN_ALGO || i==EN_PRESET) && bk_locked()){
+        bk_preview_hint();return;
+    }
     if(i>=EN_K1 && bk.pinned){
         bk.pinned=0;
         if(!bk.menu)bk_turn(i-EN_K1,0,1);
@@ -856,12 +928,11 @@ static void bk_encoder(int i,int e)
         else if(ui.rec_armed){step_rec_move(d);}
         else if(bk.page==BK_GRID&&ui.held&&bk_mode()==BK_STEPS){if(!recording()&&!pat_none(sel_trk()))dp_hold(d);}
         else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
-        else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
+        else if(bk.page==BK_PROJECT)bk_choose_slot((bk.place+NPROJ+d)%NPROJ);
         else if(bk.page==BK_SOUND||bk.page==BK_MIX)dp_step(d);
         else bk_track((sel_trk()+NTRK+d)%NTRK,1);
     }else if(i==EN_ALGO){
-        if(bk.module==2 && bh_pending())bh_change(1,d,0);
-        else bk_track((sel_trk()+NTRK+d)%NTRK,1);
+        bk_track((sel_trk()+NTRK+d)%NTRK,1);
     }else if(i==EN_PRESET){if(!dp_deep()||!dp_preset(d))bk_preset(d);}
     else{
         int k=i-EN_K1;

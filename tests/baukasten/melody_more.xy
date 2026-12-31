@@ -158,12 +158,20 @@ expect mltotal 8
 expect tapebars 8
 wait 200
 shot 14-longer.png
-# out by another button: dropped
+# Changing pages or tracks cannot discard the proposed answer. HOME can.
+tap SEQ
+turn ALGO 1
+turn PRESET 1
+expect trk 5
+expect bkmodule 3
+expect mlpending 1
+expect tapebars 8
+tap HOME
 tap SEQ
 expect bkmodule 0
 expect tapebars 4
 expect nsteps 5 16
-# another track while it is tried: dropped here, nothing there
+# After explicit cancellation the next track can be selected.
 press HOME
 tapkey w2
 release HOME

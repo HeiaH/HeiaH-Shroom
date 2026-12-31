@@ -58,7 +58,7 @@ static void ml_tape(int x,int y,int w,int h)               /* all its bars, the 
 static void ml_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 {
     if(!i){
-        if(!mel.learnt)sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);
+        if(!mel.learnt)sg_turn(x,y,15,0,1);
         else ml_glyph(mel.kind,x,y,2,c,BK_LIGHT);
     }else if(i==1){                                        /* its bars, mine and the new ones */
         const int n=mel.total,cols=n>8?8:n,w=36/cols;

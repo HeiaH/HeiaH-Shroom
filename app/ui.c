@@ -6306,6 +6306,22 @@ static void bt_poll(void)
 
 #include "shroom_harmonize.c"
 #include "shroom_rhythm.c"
+/* Use the exact pattern the caller has put in undo, even across a scene boundary. */
+static int clear_sound_hits(int trk, int pt, int snd)
+{
+    tpat_t *tp = &pats.pat[trk][pt];
+    int n = 0;
+    for (int s = 0; s < tp_len(tp); s++) {
+        if (!kit_has(ui_step(tp, s), snd + 1))
+            continue;
+        step_t *st = pat_stw(&pats, tp, s);
+        kit_toggle(st, snd + 1);
+        hit_sound_off(trk, pt, s, snd);
+        step_fresh_if_empty(st);
+        n++;
+    }
+    return n;
+}
 static void action_run(int a)
 {
     song_t *sg = &pats.song;
@@ -6370,20 +6386,11 @@ static void action_run(int a)
     case A_CLEAR_SOUND: {                        /* a kit: the key shown off every step of the pattern, its settings
                                                   * and pitch on them with it */
         const int trk = sel_trk(), snd = sel_dsound();
-        tpat_t *tp = tpat(trk);
-        int n = 0;
         if (!is_drum(trk))
             break;
-        undo_keep();
-        for (int s = 0; s < tp_len(tp); s++) {
-            if (!kit_has(ui_step(tp, s), snd + 1))
-                continue;
-            step_t *st = pat_stw(&pats, tp, s);
-            kit_toggle(st, snd + 1);
-            hit_sound_off(trk, cur_pat(trk), s, snd);
-            step_fresh_if_empty(st);
-            n++;
-        }
+        const int pt = sel_pat();
+        undo_pat(trk, pt, UNDO_RUN_MS);
+        int n = clear_sound_hits(trk, pt, snd);
         if (n)
             mark_dirty();
         say(n ? "CLEARED" : "NOTHING TO CLEAR", DL_SOUND_NAME[snd % DL_NSOUND]);
