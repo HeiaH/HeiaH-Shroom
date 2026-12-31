@@ -1,0 +1,114 @@
+# PR44 gestures. The host scenario uses zero-based physical key names.
+wait 350
+tap SEL
+tap GLO
+expect bkmode 0
+expect mute 0
+tap GLO
+expect bkmode 2
+expect mute 0
+tapkey b0
+expect mute 1
+tapkey b0
+expect mute 0
+tap GLO
+expect bkmode 0
+tap HOME
+expect bkpage 1
+press HOME
+wait 400
+release HOME
+expect bkmode 5
+tapkey b1
+expect trk 2
+expect bkmode 0
+tap SEQ
+expect bkmode 0
+expect nsteps 2 0
+tap SEQ
+expect bkmode 1
+expect nsteps 2 0
+tapkey w0
+expect nsteps 2 1
+tap SEL
+expect bkmenu 1
+tap SEL
+expect bkmenu 0
+tap SEL
+turn SELECT 1
+turn SELECT 1
+tap SEL
+expect bkmenu 0
+tap SEL
+expect tapesteps 32
+press HOME
+tap REC
+release HOME
+expect tapesteps 16
+press HOME
+tap PLAY
+release HOME
+expect tapesteps 32
+tap EDIT
+expect bkpage 3
+tap EDIT
+expect bkpage 3
+press HOME
+tapkey w1
+release HOME
+expect bkmodule 2
+expect bktrial 1
+expect bkmode 0
+press HOME
+tapkey w1
+release HOME
+expect bkmode 4
+key w1 down
+tapkey w8
+key w1 up
+expect bkpos1 2
+tap GLO
+tap EDIT
+tap SEQ
+tap SAVE
+tap REC
+tap FX
+tap ENV
+tap ARP
+tap LFO
+press HOME
+tapkey b1
+release HOME
+press HOME
+tapkey w0
+release HOME
+expect trk 2
+expect bkmodule 2
+expect bkpos1 2
+expect bktrial 1
+tap SEL
+expect bkdegree 2
+tap HOME
+tap HOME
+tap HOME
+expect bkpage 1
+expect dirty 1
+tap SAVE
+expect bkpage 5
+expect bkmode 3
+expect dirty 1
+tap SAVE
+expect dirty 1
+tap SEL
+expect dirty 0
+expect openslot 1
+tap HOME
+expect bkpage 1
+tap SEQ
+turn K3 5
+expect bglean2 5
+tap HOME
+tap SEL
+expect bkmenu 1
+tap HOME
+expect bkmenu 0

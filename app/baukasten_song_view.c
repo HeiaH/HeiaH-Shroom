@@ -2,12 +2,16 @@
 /* Song's pictures (baukasten_song.c). A part has a sign, the same one everywhere, and a height: the more is going on, the
  * higher. The page is the keys themselves: left the eight parts there are, right the song, a place each, and on top the
  * instruments that play in this one. */
-/* the upper keys' middles where all of them have to fit: fanned out a little, same order, same groups */
-static const uint8_t bk_fan[11]={11,31,51,75,95,119,139,159,183,203,227};
+/* The position over the corresponding black key, shared with HOME and GLO. */
+static int ls_wide_tab(int i) {return (BLACK_K[i]-i)*240/11;}
 static void bk_yes_no(int y);
 static void lv_glyph(int kind,int x,int y,int k,uint16_t c);
-static void ls_key(int x,int y,int w,int bottom,uint16_t c);
-static void ls_tab(int x,int y,int h,uint16_t c);
+static void bk_halves(int y)
+{
+    text_center_hint(57,y,"HOLD W1-8",BK_INK);
+    for(int j=0;j<5;j++)cv_rect(118+j,y+3+j,1,9-2*j,TU_PINK);
+    text_center_hint(180,y,"TAP W9-16",BK_INK);
+}
 static void so_glyph(int kind,int x,int y,int k,uint16_t c)   /* 13 x 13: steps up, round and round, a ramp, a fall, a pause, a tune, a star, the flag */
 {
     static const uint16_t rows[SK_KINDS][13]={
@@ -68,56 +72,67 @@ static void so_sky(int x,int y,int w,int h,int signs)
         if(room)so_glyph(kind,(a+b)/2,y+h-10,1,i==cur?TU_PINK:BK_LIGHT);
     }
 }
-enum { SO_TOP = 66, SO_LOW = 160 };                        /* the white keys, from under the black ones to their end */
+/* First press: the keyboard is playable. Second press: B1–8 are the instruments,
+ * W1–8 the parts and W9–16 the destinations. Keep the song visible in both. */
 static void so_view(void)
 {
-    const int n=so_n(),cur=so_cur(),beat=(int)(plat_ms()/250u&1u);
-    for(int i=0;i<NTRK;i++){                               /* who plays in this part: a key each takes it out, or in */
-        const int x=bk_fan[i],here=n&&so_notes[0]>>i&1u,plays=here?so_plays(cur,i):0;
-        ls_tab(x,33,31,!here?LS_CASE:plays?LS_HOLE:LS_PANEL);
-        if(here)cv_rect(x-8,33,17,3,plays?TU_PINK:LS_LIP);
-        sg_role(sg_role_of(i),x,46,15,!here?LS_RAIL:plays?BK_LIGHT:LS_QUIET,plays?LS_HOLE:LS_PANEL);
-        if(here&&!plays)sg_slash(x,46,9,LS_PANEL);
-    }
-    for(int i=0;i<16;i++){
-        const int x=15*i,in=i-8;
-        if(i<8){                                           /* to choose from */
-            const int down=so.held==i+1,on=down||(!so.held&&n&&so_kind(so.v.p[cur])==i);
-            ls_key(x,SO_TOP,15,SO_LOW+4,on?LS_BED:LS_KEY);
-            if(down)round_box(x,SO_TOP,15,SO_LOW-SO_TOP,2,TU_PINK);
-            so_hill(i,x+2,138,11,62,down?LS_HOLE:on?TU_PINK:LS_LINE);
-            so_glyph(i,x+7,148,1,down?LS_HOLE:BK_LIGHT);
-            continue;
-        }
-        const int on=in==cur&&in<n;
-        ls_key(x,SO_TOP,15,SO_LOW+4,on?LS_BED:in<n?LS_TAPE:LS_PANEL);
-        if(so.held&&in<=n)                                 /* (where does it go?) */
-            for(int j=0;j<5;j++)cv_rect(x+3+j,SO_TOP+3+j+3*beat,9-2*j,1,BK_LIGHT);
-        if(in>=n){
-            if(in==n)ls_hole(x+3,143,9,10,so.held&&beat?BK_LIGHT:LS_LIP);
-            continue;
-        }
-        const so_part_t p=so.v.p[in];
-        const int at=so_place(in,11);
-        if(on)cv_rect(x,SO_LOW-1,15,3,TU_PINK);
-        so_hill(so_kind(p),x+2,138,11,62,on?TU_PINK:LS_QUIET);
-        if(at>=0)cv_rect(x+2+at,76,2,62,BK_LIGHT);
-        so_glyph(so_kind(p),x+7,148,1,BK_LIGHT);
-    }
-    cv_rect(118,SO_TOP,3,SO_LOW+4-SO_TOP,LS_CASE);
-    if(so_pending())bk_yes_no(172);
-    else if(n)so_sky(4,165,232,17,0);
-    if(!n)return;
     static const char *const names[SK_KINDS]={"Intro","Loop","Build","Drop","Break","Interlude","Climax","Outro"};
-    const int bars=so_bars(so.v.p[cur]),w=60/bars<12?60/bars:12;   /* its name, small, and its bars */
-    text_center_xs(204,37,names[so.held?so.held-1:so_kind(so.v.p[cur])],BK_INK);
-    for(int i=0;i<bars&&!so.held;i++)cv_rect(204-w*bars/2+w*i,53,w>4?w-2:w-1,7,playing()&&seq.sg_at==cur&&i==bars-seq.sg_left?BK_LIGHT:TU_PINK_DIM);
+    const int n=so_n(),cur=so_cur(),loan=bk_second,beat=(int)(plat_ms()/250u&1u);
+    const int y=loan?56:33;
+    if(loan)for(int i=0;i<NTRK;i++){
+        const int x=ls_wide_tab(i),here=n&&(so_notes[0]>>i&1u),plays=here?so_plays(cur,i):0;
+        const uint16_t paper=plays?TU_PINK:LS_PANEL;
+        cv_round(x-10,32,20,20,3,paper);
+        sg_role(sg_role_of(i),x,42,15,plays?BK_BLACK:here?BK_LIGHT:LS_LIP,paper);
+        if(here&&!plays)sg_slash(x,42,6,LS_PANEL);
+        if(plays==1)cv_rect(x-7,50,14,2,LS_HOLE);
+    }
+    const int sky=loan?30:64;
+    if(n){
+        so_sky(4,y,232,sky,1);
+        text_center_hint(61,y+sky+1,names[so.held?so.held-1:so_kind(so.v.p[cur])],BK_INK);
+        if(!so.held){
+            const int bars=so_bars(so.v.p[cur]),w=clampi(100/bars,1,12);
+            for(int i=0;i<bars;i++)cv_rect(174-w*bars/2+w*i,y+sky+5,w>2?w-2:1,7,
+                playing()&&seq.sg_at==cur&&i==bars-seq.sg_left?BK_LIGHT:TU_PINK);
+        }
+    }else{
+        if(so_loop())sg_turn(65,y+sky/2,15,0,1);
+        text_center_hint(144,y+sky/2-7,so_loop()?"K1  SONG":"PLAY FIRST",BK_INK);
+    }
+    if(!loan){
+        text_center_hint(120,122,"HOME + W4",TU_PINK);
+        return;
+    }
+    bk_halves(102);
+    for(int i=0;i<16;i++){
+        const int x=5+14*i+(i>=8?6:0),in=i-8,choice=i<8;
+        const int full=choice||in<n,on=choice?(so.held?so.held==i+1:n&&so_kind(so.v.p[cur])==i):in==cur&&full;
+        const uint16_t paper=on?TU_PINK:choice?BK_LIGHT:full?LS_RAIL:LS_PANEL;
+        const uint16_t ink=choice||on?BK_BLACK:BK_LIGHT;
+        cv_frame(x,119,13,39,2,full?paper:in==n?LS_LINE:LS_RAIL,paper);
+        if(full){
+            const int kind=choice?i:so_kind(so.v.p[in]);
+            so_hill(kind,x+1,140,11,15,ink);
+            so_glyph(kind,x+6,149,1,ink);
+            if(!choice){
+                const int at=so_place(in,11);
+                if(at>=0)cv_rect(x+1+at,125,1,15,on?BK_LIGHT:TU_PINK);
+            }
+        }else if(in==n){
+            cv_rect(x+3,141,7,1,BK_LIGHT);cv_rect(x+6,138,1,7,BK_LIGHT);
+        }
+        if(!choice&&so.held&&in<=n)
+            for(int j=0;j<4;j++)cv_rect(x+3+j,120+j+beat,7-2*j,1,ink);
+    }
+    if(so_pending())bk_yes_no(169);
+    else if(n)so_sky(4,162,232,17,0);
 }
 static void so_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 {
     if(!i){                                                /* the song's line */
         const int n=so_n();
-        if(!so.learnt&&!n){sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);return;}
+        if(!so.learnt&&!n&&so_loop()){sg_turn(x,y,15,0,1);return;}
         if(!n){so_glyph(SK_LOOP,x,y,1,c);return;}
         if(so.song==SN_DICE){                              /* (the dice) */
             cv_round(x-10,y-10,21,21,4,c);

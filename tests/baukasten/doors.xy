@@ -11,8 +11,10 @@ tap HOME
 wait 1500
 expect bkdegree 1
 tap SEL
-turn SELECT 2
-tap SEL
+expect bkmenu 5
+tap HOME
+expect bkmodule 2
+tap HOME
 expect bkmodule 0
 expect bkpage 3
 tap PLAY
@@ -22,8 +24,7 @@ tap PLAY
 press HOME
 tapkey w1
 release HOME
-expect bkmenu 3
-tap SEL
+expect bkmenu 0
 expect bkmodule 2
 turn K1 1
 tap HOME

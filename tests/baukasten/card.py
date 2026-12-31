@@ -63,10 +63,13 @@ tap HOME
 tap HOME
 expect bkdegree 1
 expect bkband 2
+tap SAVE
+expect bkpage 5
+tap SAVE
 wait 6100
 expect dirty 1''')
     assert slot('MYCEL',1)[4:] == before[0][4:] and shroom() == before
-    print('PASS first start opens a copy of SHROOM\'s project, no automatic write')
+    print('PASS first start opens a copy of SHROOM\'s project, even two SAVE taps do not write')
     play(kit, over('shroom.bin')+'''bpm 130
 turn K4 1
 press HOME
@@ -77,6 +80,8 @@ tap SEL
 tap HOME
 tap HOME
 tap SAVE
+expect dirty 1
+tap SEL
 wait 5000
 expect dirty 0
 storesave mycel.bin
@@ -116,8 +121,23 @@ wait 800
 expect sd_present 0
 expect bkdegree 1
 expect bkband 2
-expect nsteps 4 4''')
-    print('PASS no card, internal project still loads')
+expect nsteps 4 4
+expect openslot 1
+storesave offline-before.bin
+turn K4 1
+turn K1 2
+expect dirty 1
+tap SAVE
+tapkey w1
+expect bkmenu 2
+turn SELECT 1
+tap SEL
+expect ask 0
+expect dirty 1
+expect openslot 1
+storesave offline-after.bin''')
+    assert Path('offline-before.bin').read_bytes() == Path('offline-after.bin').read_bytes()
+    print('PASS no card, internal project still loads, unavailable slot cannot be overwritten')
     factory = (root/'tests/card/factory.xy').read_text().split('wavstop')[0]+'wavstop\n'
     play(kit, factory.replace('build/gen/card.img','card.img').replace('cardcheck','cardin').replace('spin ALGO 2',
               'press HOME\ntapkey b2\nrelease HOME').replace('cardin\n','cardin\nprojnew\n'))

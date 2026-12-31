@@ -87,6 +87,11 @@ expect songpreview 0
 expect rise 2
 wait 100
 shot 05-drop.png
+expect bkmode 0
+press HOME
+tapkey w3
+release HOME
+expect bkmode 6
 # a part held down is heard over the song, and goes to the place pressed with it
 key w4 down
 expect sgheld 5
@@ -215,6 +220,9 @@ press HOME
 tapkey w3
 release HOME
 expect sgsong 1
+press HOME
+tapkey w3
+release HOME
 tapkey w13
 expect sgcur 6
 tap PLAY

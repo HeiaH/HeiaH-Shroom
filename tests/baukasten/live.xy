@@ -43,6 +43,8 @@ tap SEL
 expect bklast 8
 tap HOME
 tap SAVE
+expect dirty 1
+tap SEL
 reboot
 wait 400
 expect bklast 8

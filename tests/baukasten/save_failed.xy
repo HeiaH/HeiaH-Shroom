@@ -1,0 +1,39 @@
+# A failed Save As must not promote another occupied slot to the quick-save target.
+wait 350
+tap SEL
+turn K1 2
+tap SAVE
+tap SEL
+expect openslot 1
+expect dirty 0
+tap HOME
+turn K1 2
+# Fixture: both projects are in simulated flash, even on a card host without media.
+wait 250
+projsave 2
+expect openslot 2
+expect dirty 0
+turn K1 2
+tap SAVE
+tapkey w0
+turn SELECT 1
+tap SEL
+expect ask 1
+flash_fail 1
+tap SEL
+expect ask 0
+expect dirty 1
+expect openslot 0
+# The error has cleared. SEL alone still cannot overwrite the other project.
+flash_fail 0
+tap SEL
+expect bkmenu 2
+expect dirty 1
+expect openslot 0
+tap HOME
+tap HOME
+expect bkpage 1
+reboot
+wait 500
+expect openslot 2
+expect bktempo 1240

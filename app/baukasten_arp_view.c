@@ -57,7 +57,7 @@ static void ar_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 {
     const int kind=ar_kind(ar.v);
     if(!i){
-        if(!ar.learnt)sg_knob(x,y,15,c,(int)(plat_ms()/200u%16u),16);
+        if(!ar.learnt)sg_turn(x,y,15,0,1);
         else ar_glyph(kind,x,y,2,c);
         return;
     }
@@ -81,7 +81,7 @@ static void ar_sign(int i,int x,int y,uint16_t c)          /* a knob's tile */
 }
 static const char *ar_word(int i)
 {
-    static const char *const w[4]={"Shape","Speed","High","Long"};
+    static const char *const w[4]={"Shape","Speed","Octaves","Gate"};
     return ar_kind(ar.v)==AR_STRUM&&i>1?i==2?"Way":"-":w[i];
 }
 static const char *ar_value(int i)                         /* in words; 0: ar_number */
@@ -108,7 +108,7 @@ static void ar_view(void)
     ar_row(kind,42);
     if(!kind){                                             /* plain keys: turn the blue one */
         sg_track(ar.trk,60,96,BK_MID);
-        sg_knob(130,96,24,cap_ink[0],(int)(plat_ms()/200u%16u),16);
+        sg_turn(130,96,24,0,1);
         return;
     }
     ar_wave(6,56,228,84,ar_ink());

@@ -157,17 +157,28 @@ expect mltotal 8
 expect tapebars 8
 wait 200
 shot 14-longer.png
-# out by another button: dropped
+# A page change leaves the offer untouched until HOME lets it go.
+tap SEQ
+expect bkmodule 3
+expect mlpending 1
+expect tapebars 8
+tap HOME
 tap SEQ
 expect bkmodule 0
 expect tapebars 4
 expect nsteps 5 16
-# another track while it is tried: dropped here, nothing there
+# A track change also waits for HOME.
 press HOME
 tapkey w2
 release HOME
 expect tapebars 8
 notes 6 1 1 0 100 72
+press HOME
+tapkey b5
+release HOME
+expect trk 5
+expect mlpending 1
+tap HOME
 press HOME
 tapkey b5
 release HOME

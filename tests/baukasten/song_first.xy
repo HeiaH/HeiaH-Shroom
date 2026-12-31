@@ -24,6 +24,12 @@ wait 200
 shot 02-another.png
 wait 5700
 expect tustep 65
+expect bkmode 0
+expect tuhold 1
+press HOME
+tapkey w3
+release HOME
+expect bkmode 6
 expect tuhint 2
 expect tuid 18
 wait 200

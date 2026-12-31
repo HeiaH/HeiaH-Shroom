@@ -38,6 +38,50 @@ def run(name, steps, exe=host):
 
 for path in sorted(Path(__file__).parent.glob('*.xy')):
     run(path.stem, path.read_text())
+with tempfile.TemporaryDirectory() as temp:
+    dest = Path(temp)
+    run('save-gate', f'''wait 350
+tap SEL
+turn K1 2
+tap SAVE
+tap SEL
+expect openslot 1
+expect dirty 0
+storesave {dest}/before
+tap HOME
+turn K1 2
+tap SAVE
+tap SAVE
+expect dirty 1
+tap HOME
+wait 6100
+expect dirty 1
+storesave {dest}/cancel
+tap SAVE
+tap SEL
+expect dirty 0
+storesave {dest}/kept
+reboot
+wait 500
+expect bktempo 1240''')
+    before = (dest/'before').read_bytes()
+    assert before == (dest/'cancel').read_bytes() and before != (dest/'kept').read_bytes()
+    print('SAVE twice and cancel leaves storage byte-identical. SEL writes the change.')
+
+# Catch a frozen prompt or invisible second level independently of the mode flags.
+def changed_panel(first, second, box):
+    left, right = (Image.open(out/'faden'/name).convert('RGB') for name in (first,second))
+    assert left.size == right.size == (240,240)
+    assert ImageChops.difference(left.crop(box),right.crop(box)).getbbox(), (first,second,box)
+
+
+changed_panel('21-arrow-a.png','21-arrow-b.png',(91,57,170,134))
+for first,second in [('05-seq.png','06-beat.png'),('07-seq.png','08-steps.png'),('09-glo.png','10-mute.png')]:
+    changed_panel(first,second,(48,3,155,25))
+    changed_panel(first,second,(5,145,235,176))
+changed_panel('25-save.png','25-saved.png',(20,137,224,175))
+print('Panel: turn direction indicator moves, key modes and confirmed save differ.')
+
 run('f2', (ROOT/'docs/auftraege/012-probe/haengende-note.xy').read_text())
 sound = out/'harmony'
 before, after = (Image.open(sound/n).convert('RGB') for n in ('03-sound.png', '06-back.png'))
@@ -144,6 +188,8 @@ key w1 up
 tap SEL
 tap HOME
 tap SAVE
+expect dirty 1
+tap SEL
 expect dirty 0
 storesave {dest}/new
 reboot

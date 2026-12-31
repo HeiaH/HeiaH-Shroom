@@ -84,8 +84,7 @@ expect bkmenu 0
 expect bkmodule 0
 shot 13-sleeps.png
 tap SEL
-tap SEL
-expect bkmenu 4
+expect bkmenu 1
 shot 14-modules.png
 tap HOME
 tap SAVE
@@ -93,8 +92,8 @@ tap SAVE
 expect bkpage 5
 expect bkmode 3
 shot 15-project.png
-tapkey w0
 tap SEL
+tap HOME
 expect bkpage 1
 expect nsteps 1 2
 expect nsteps 2 2

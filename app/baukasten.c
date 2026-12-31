@@ -6,13 +6,22 @@ enum { BK_PLAY, BK_STEPS, BK_MUTES, BK_PLACES, BK_DEGREES, BK_HOME, BK_PARTS };
 enum { BK_MENU=1, BK_SLOT, BK_ADD, BK_MODULES, BK_DETAILS };
 static struct {
     uint8_t page, last[NTRK], module, loan, pinned, used, menu, row, place;
-    uint8_t hidden, save, guard, writing;
+    uint8_t hidden, save, guard, writing, alt;
+    uint8_t flash_key, flash_no;
+    uint32_t flash_at, saved_at;
     uint8_t hand[NKEYS], focus, pending, turned;    /* turned: the knob whose number shows, 1..4 */
     uint32_t since, turn_at, turned_at;
     uint8_t aud_key, aud_trk, aud_n, aud[8];        /* a grid key heard while it is down: its key + 1, its notes */
 } bk;
 
 
+/* Keep the indication apart from the selection. */
+static void bk_flash(int id,int no)
+{
+    bk.flash_at=plat_ms()|1u;
+    bk.flash_key=(uint8_t)id;
+    bk.flash_no=(uint8_t)no;
+}
 static const uint8_t bk_entry[]={0,1,4,2};
 static uint8_t tu_pending;                          /* this power-on starts the tutorial (app_splash) */
 
@@ -30,6 +39,13 @@ static int bk_pending(void)
 {
     return bk.module==2 ? bh_pending() : bk.module==9 ? fx_pending() : bk.module==8 ? ar_pending() : bk.module>5 ? mo_pending() :
            bk.module==3 ? ml_pending() : bk.module==4 ? so_pending() : bk.module==5 ? lv_pending() : bg_pending();
+}
+/* The same module's key loan does not leave a preview. Live is momentary. */
+static int bk_locked(void) {return bk.module!=5 && bk_pending();}
+static void bk_block(int key)
+{
+    bk_flash(key,1);
+    if(bk_locked())say_no("PREVIEW","SEL TAKE / HOME BACK");
 }
 /* ENV, LFO, ARP and FX (6..9): a button of their own, a place on every track that has notes, a sound */
 static const uint8_t bk_buttons[4]={B_ENV,B_LFO,B_ARP,B_FX};
@@ -55,7 +71,7 @@ static int bk_held(void) {return ui.btn&HOME_BIT && plat_ms()-bk.since>=HOME_OPE
 static int bk_mode(void)
 {
     if (bk.pinned || ui.btn & HOME_BIT) return BK_HOME;
-    if (bk.module==4 && !ui.ask && !bk.menu) return BK_PARTS;
+    if (bk.module==4 && bk.loan && !ui.ask && !bk.menu) return BK_PARTS;
     if (!bk.loan || ui.ask || bk.menu) return BK_PLAY;
     if (bk.module) return bk.module==2 ? BK_DEGREES : BK_PLAY;
     return bk.page==BK_GRID ? BK_STEPS : bk.page==BK_MIX ? BK_MUTES :
@@ -159,7 +175,7 @@ static void bk_exit(void)
     if(bk.module==4) so_close();
     if(bk.module==5) lv_close();
     bk_close();
-    bk.module=bk.loan=bk.menu=bk.pinned=0;
+    bk.module=bk.loan=bk.menu=bk.pinned=bk.alt=0;
     ta.on=0;
     bk_drop_step();
 }
@@ -175,6 +191,7 @@ static void bk_track(int t,int browse)
     if(recording()){say_no("STOP REC",0);return;}
     int p=bk.page,was=sel_trk();
     if(was!=t){
+        bk.alt=0;
         bk_drop_step();
         proj.trk_sel=ui.last_inst=(uint8_t)t;
         ui.bar=ui.oct=ui.dsound=ui.nchord=0;
@@ -203,11 +220,15 @@ static void bk_enter(int n)
 {
     if(bk.page==BK_START) bk_page(BK_OVERVIEW);
     if(n==bk.module){
-        if(n==2){
+        if(n==4){
+            so_let();
+            bk.loan^=1;
+        }
+        else if(n==2){
             if(bh.held){bh.held=0;bh_off();}
             bk.loan^=1;
         }
-        else bk_leave();
+        else bk_block(n<=5?NB+WHITE_K[n-1]:bk_buttons[n-6]);
         return;
     }
     bk_exit();
@@ -233,12 +254,17 @@ static void bk_enter(int n)
 static void bk_back(void)
 {
     ui.msg_until=0;
+    if(bk.pinned){bk.pinned=0;return;}
     if(ui.ask){
         ask_end(0);
         if(bk.module==2 && bh.draft){bh_close();bh_open();}
         return;
     }
-    if(bk.menu){bk.menu=0;return;}
+    if(bk.menu){
+        bk.menu=0;
+        if(!bk.module&&bk.page==BK_PROJECT&&proj_slot<NPROJ)bk.place=(uint8_t)proj_slot;
+        return;
+    }
     if(ta_on()){ta.on=0;return;}                   /* (REC goes on, under it is the page) */
     if(tu_chapter()){bk_leave();return;}           /* (the way out, whatever is being tried) */
     if(bk.module){
@@ -282,21 +308,60 @@ static void bk_load(void)
     if(sel_trk()>=NTRK)proj.trk_sel=0;
     bk_page(BK_OVERVIEW);
 }
+static void bk_history(int redo);
+static void bk_turn(int k,int delta,int reset);
 static void bk_save(void)
 {
-    if(seq_writing()){say_no("STOP REC",0);return;}
-    if(bk_pending()){say_no("PREVIEW","SEL TAKE / HOME BACK");return;}
-    if(proj_slot>=NPROJ){bk_page(BK_PROJECT);bk.loan=1;return;}
-    if(!save_project(proj_slot))say("SAVED",0);
+    if(seq_writing()){say_no("STOP REC",0);bk_flash(B_SAVE,1);return;}
+    if(!bk.module && bk.page==BK_PROJECT){bk_block(B_SAVE);return;}
+    bk_page(BK_PROJECT);
+    bk.loan=1;
+    bk.place=(uint8_t)(proj_slot<NPROJ?proj_slot:0);
+    if(proj_slot>=NPROJ)for(int j=0;j<NPROJ;j++)
+        if(project_slot_empty(j)){bk.place=(uint8_t)j;break;}
+    bk.saved_at=0;
+}
+/* Record success only after the actual slot writer returned successfully. */
+static void bk_write_slot(void)
+{
+    const uint8_t before=proj_slot;
+    bk.saved_at=0;
+    if(!save_project(ui.ask_arg)){
+        bk.saved_at=plat_ms()|1u;
+        bk_flash(B_SEL,0);
+        say("SAVED",0);
+    }else{
+        /* project_save selects the destination before packing. A failed
+         * Save As must not promote it to a confirmed quick-save target. */
+        if(proj_slot!=before)proj_slot=PROJ_NOSLOT;
+        bk_flash(B_SEL,1);
+    }
+}
+static void bk_write(int slot)
+{
+    if(project_away(slot)){say_card_needed();bk_flash(B_SEL,1);return;}
+    ui.ask_arg=(uint8_t)slot;
+    if(slot!=proj_slot && (project_exists(slot)||!project_slot_empty(slot))){
+        char q[32];
+        num_s((uint32_t)slot + 1u,s_cat(q,"REPLACE PROJECT "));
+        s_chr(q+s_len(q),'?');
+        ask(q,bk_write_slot);
+    }else bk_write_slot();
+}
+static void bk_reset_sound(void)
+{
+    if(ui.keys||recording()){say_no("STOP / RELEASE",0);return;}
+    for(int k=0;k<4;k++)bk_turn(k,0,1);
+    say("RESET SOUND",0);
 }
 static int bk_rows(void)
 {
     switch(bk.menu){
     case BK_SLOT:return 2;
     case BK_MODULES:return 2;
-    case BK_DETAILS:return bk.module==2 ? proj.local[bh.scene].degrees ? 4 : 3 : 1;
+    case BK_DETAILS:return 4;
     case BK_ADD:return 1;
-    default:return 5;
+    default:return bk.module ? 1 : bk.page==BK_SOUND?3:bk.page==BK_MIX?2:bk.page==BK_GRID?5:6;
     }
 }
 static void bk_select(void)
@@ -311,37 +376,36 @@ static void bk_select(void)
         bk_enter(n);return;
     }
     if(m==BK_DETAILS){
-        if(bk.module==2 && i<2){                   /* (on, off: the box stays open, one hears which it is) */
+        if(bk.module!=2)return;
+        if(i>=2 && bh_pending()){bk_block(B_SEL);return;}
+        if(i<2){
             if(i)bh_spread();else bh_bass();
             if(!ui.ask||ta_asked()){bk.menu=BK_DETAILS;bk.row=(uint8_t)i;}
-            return;
-        }
-        if(bk.module==2 && i==3){bh_remove();return;}
-        bk.hidden|=1u<<(bk.module>5?5:bk.module-1);
-        bk_exit();return;
+        }else if(i==2)bh_remove();
+        else bk_history(undo.redo!=0);
+        return;
     }
     if(m==BK_SLOT){
         if(recording()||playing()||ui.keys){say_no("STOP / RELEASE",0);return;}
         ui.ask_arg=bk.place;
-        if(i)act_save_slot(bk.place);
+        if(i)bk_write(bk.place);
         else if(project_away(bk.place))say_card_needed();
         else if(!project_exists(bk.place))say_no("EMPTY SLOT","SEL > SAVE HERE");
         else if(ui.dirty)ask("DISCARD EDITS?",bk_load);
         else bk_load();
         return;
     }
-    if(m==BK_MODULES){
-        bk.hidden^=1u<<i;                          /* (the two there are) */
-        return;
-    }
     if(m==BK_MENU){
-        if(i==0)bk.menu=BK_MODULES;
-        if(i==1)bk_page(BK_GRID);
-        if(i==2)bk_page(BK_SOUND);
-        if(i==3)bk_page(BK_MIX);
-        if(i==4){
-            if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
-            else quick_edit(QE_CLEAR);
+        if(i==bk_rows()-1){bk_history(undo.redo!=0);return;}
+        if(bk.module)return;
+        if(bk.page==BK_OVERVIEW)bk_enter(i+1);
+        else if(bk.page==BK_GRID)quick_edit(i);
+        else if(bk.page==BK_SOUND){
+            if(i)ask("RESET SOUND?",bk_reset_sound);
+            else if(sel_drum())say_no("KIT PRESETS",0);
+            else{bk.alt^=1;say(bk.alt?"ENGINE PRESETS":"ROLE PRESETS",0);}
+        }else if(bk.page==BK_MIX){
+            for(int t=0;t<NTRK;t++)if(seq.mute>>t&1u)set_mute(t,0);
         }
         return;
     }
@@ -349,10 +413,11 @@ static void bk_select(void)
         if(bk.focus<4)bk_track(bk_entry[bk.focus],0);
         else bk_page(BK_OVERVIEW);
     }else if(bk_pending()){if(bk.module==2)bh_accept();else if(bk.module==9)fx_take();else if(bk.module==8)ar_take();else if(bk.module>5)mo_take();else if(bk.module==3)ml_take();else if(bk.module==4)so_take();else if(bk.module==5)lv_drop();else bg_take();}
-    else if(bk.module>2)return;                    /* (all of it is there already) */
-    else if(bk.module)bk.menu=BK_DETAILS;
-    else if(bk.page==BK_PROJECT)bk.menu=BK_SLOT;
-    else bk.menu=BK_MENU;
+    else if(bk.module==2)bk.menu=BK_DETAILS;
+    else if(!bk.module && bk.page==BK_PROJECT){
+        if(bk.place==proj_slot || (proj_slot>=NPROJ && project_slot_empty(bk.place)))bk_write(bk.place);
+        else {bk.menu=BK_SLOT;bk.row=project_slot_empty(bk.place);}
+    }else if(bk.module!=5)bk.menu=BK_MENU;
 }
 static void bk_record(void)
 {
@@ -398,7 +463,6 @@ static void bk_history(int redo)
 }
 static void bk_button(int b)
 {
-    int again=bk.save;
     bk.save=0;
     if(b==B_HOME){bk.since=plat_ms();bk.used=0;return;}
     ui.msg_until=0;
@@ -407,20 +471,20 @@ static void bk_button(int b)
         if(b==B_SEL && !(ui.btn&HOME_BIT))bk_select();
         return;
     }
-    if((ui.btn&HOME_BIT)||bk.pinned){
-        bk.used=1;bk.pinned=0;
-        if(b==B_REC||b==B_PLAY)bk_history(b==B_PLAY);
-        else if(b==B_EDIT)bk_page(BK_SOUND);
-        else if(b==B_SEQ)bk_page(BK_GRID);
-        else if(b==B_GLO)bk_page(BK_MIX);
-        else if(b==B_ENV||b==B_LFO||b==B_ARP||b==B_FX){
-            const int n=b==B_ENV?6:b==B_LFO?7:b==B_ARP?8:9;
-            if(bk.module!=n)bk_enter(n);
-        }
-        else if(b==B_SEL){bk_exit();bk.menu=BK_MODULES;bk.row=0;}
+    int shortkey=(ui.btn&HOME_BIT)||bk.pinned;
+    if(shortkey){bk.used=1;bk.pinned=0;}
+    if(bk_locked() && (shortkey || (b!=B_SEL && b!=B_OCTDN && b!=B_OCTUP && b!=B_PLAY))){
+        bk_block(b);return;
+    }
+    if(shortkey && (b==B_REC||b==B_PLAY)){bk_history(b==B_PLAY);return;}
+    if(shortkey && b==B_SEL){bk_block(b);return;}
+    if(b==B_SAVE&&!bk.module&&bk.page==BK_PROJECT){bk_block(B_SAVE);return;}
+    if(b==B_SEL){
+        const int offered=bk_pending()&&bk.module!=5&&!bk.menu;
+        bk_select();
+        if(offered&&!bk_pending()&&!ui.ask&&!(ui.msg_no&&bk_saying()))bk_flash(B_SEL,0);
         return;
     }
-    if(b==B_SEL){bk_select();return;}
     bk.menu=0;
     if(b==B_PLAY){
         if(bk.module==2)bh_off();
@@ -428,15 +492,15 @@ static void bk_button(int b)
         else{seq.song_on=0;engine_transport(3);}
     }else if(b==B_REC)bk_record();
     else if(b==B_SAVE){
-        if(again){
-            bk_page(BK_PROJECT);bk.loan=1;
-            bk.place=proj_slot<NPROJ ? proj_slot : 0;
-        }else{bk_save();bk.save=!seq_writing() && !bk_pending();}
+        bk_save();
     }else if(b==B_SEQ||b==B_GLO){
         int p=b==B_SEQ?BK_GRID:BK_MIX;
         if(!bk.module&&p==bk.page&&!ta_on()){bk_drop_step();bk.loan^=1;}
         else bk_page(p);
-    }else if(b==B_EDIT)bk_page(BK_SOUND);
+    }else if(b==B_EDIT){
+        if(!bk.module && bk.page==BK_SOUND && !ta_on())bk_block(B_EDIT);
+        else bk_page(BK_SOUND);
+    }
     else if(b==B_OCTUP||b==B_OCTDN){
         int d=b==B_OCTUP?1:-1;
         if(bk.module==2)bh_place(d);               /* (its keys, its picture: the chords) */
@@ -451,6 +515,9 @@ static void bk_shortcut(int b,int w)
 {
     bk.used=1;bk.pinned=0;
     if(ui.ask)return;
+    if(bk_locked() && !(w+1==bk.module&&(bk.module==2||bk.module==4))){
+        bk_block(NB+(b>=0?BLACK_K[b]:WHITE_K[w]));return;
+    }
     bk.menu=0;
     if(b>=0 && b<NTRK){
         bk_track(b,0);
@@ -463,11 +530,13 @@ static void bk_shortcut(int b,int w)
     }
     else if(w>=0 && w<5)bk_enter(w+1);
     else if(b>=8){
-        if(bk.module || bk.page!=BK_GRID){say("USE GRID",0);return;}
+        if(bk.module || bk.page!=BK_GRID){bk_flash(NB+BLACK_K[b],1);say("USE GRID",0);return;}
         if(ui.keys & ~(1u<<BLACK_K[b]) && !ui.held){say_no("RELEASE KEYS",0);return;}
         uint32_t keys=ui.keys;
         ui.keys=0; /* the shortcut itself isn't a sounding key */
         quick_edit(b-8);
+        if(ui.msg_no&&bk_saying())bk_flash(NB+BLACK_K[b],1);
+        else if(b==8)bk_flash(NB+BLACK_K[b],0);
         ui.keys=keys;
     }
 }
@@ -521,7 +590,10 @@ static void bk_key(int k,int down)
     }
     if(mode==BK_MUTES){if(b>=0&&b<NTRK)set_mute(b,!(seq.mute>>b&1));return;}
     if(mode==BK_PLACES){
-        if(w>=0&&w<NPROJ){bk.place=w;bk.menu=BK_SLOT;bk.row=project_slot_empty(w);}   /* (nothing to open: save) */
+        if(w>=0&&w<NPROJ){
+            bk.place=w;
+            if(w!=proj_slot || tu_teaching()){bk.menu=BK_SLOT;bk.row=project_slot_empty(w);}
+        }   /* (nothing to open: save) */
         return;
     }
     if(bk.page==BK_START)bk_page(BK_OVERVIEW);
@@ -537,7 +609,7 @@ static void bk_preset_step(int d)
     int t=sel_trk();
     if(recording()||ui.keys){say_no("RELEASE KEYS / REC",0);return;}
     if(bk.module==2 && (t==1||t==2))bh_off();
-    if(ui.btn&(1u<<B_EDIT) && !is_drum(t)){preset_step(t,d);return;}
+    if(bk.alt && !is_drum(t)){preset_step(t,d);return;}
     bass.role=role_at(t);bass.engine=0;
     int n=bass_count(),at=-1;
     if(!n)return;
@@ -572,13 +644,13 @@ static void bk_preset(int d)
 static int bk_param(int k)
 {
     int t=sel_trk();
-    static const uint8_t mix[]={TP_PAN,TP_SEND2,TP_SEND1,TP_LEVEL};
-    static const uint8_t synth[]={TP_CUT,TP_R,TP_E1,TP_SEND2};
+    static const uint8_t mix[]={TP_PAN,TP_SEND1,TP_SEND2,TP_LEVEL};
+    static const uint8_t synth[]={TP_CUT,TP_R,TP_SEND2,TP_E1};
     if(bk.page==BK_MIX)return mix[k];
     if(is_drum(t))return TP_DRUM(sel_dsound(),DP_K1+k);
     if(is_midi(t))return TP_E1+k;
     if(is_acid(t)&&k==1)return TP_KTRK;
-    if(k==2 && (ui_engine(t)==EG_SAMPLE || ui_engine(t)==EG_MULTI || ui_engine(t)==EG_SLICE))
+    if(k==3 && (ui_engine(t)==EG_SAMPLE || ui_engine(t)==EG_MULTI || ui_engine(t)==EG_SLICE))
         return TP_RES;
     return synth[k];
 }
@@ -614,7 +686,7 @@ static int bk_span(int k)
     if(bk.module||bk.page==BK_START||bk.page==BK_PROJECT)return 1;
     if(bk.page==BK_GRID&&ui.held)return k==3?1:k==1?60:127;
     if(bk.page==BK_OVERVIEW&&k<3)return k==1?60:k?99:200;
-    if(bk.page==BK_GRID)return k==1?60:k==3?99:1;
+    if(bk.page==BK_GRID)return k==1?60:k==2?99:1;
     return tp_info_par(bk.page==BK_OVERVIEW?TP_LEVEL:bk_param(k),proj.trk[t].par)->hi;
 }
 /* The grid's K1: 1, 2, both by turns, 3, 4, both by turns ... -1: no pattern */
@@ -693,7 +765,7 @@ static void bk_turn(int k,int delta,int reset)
     if(bk.page==BK_OVERVIEW && !k){set_tempo_x10(reset?1200:proj.tempo_x10+delta*10);return;}
     if(bk.page==BK_GRID || (bk.page==BK_OVERVIEW && k!=3)){
         if(recording())return;
-        if(bk.page==BK_OVERVIEW&&k==2)k=3;
+        if(k>=2)k=5-k;  /* K3 swing, K4 speed. steps_knob has them the other way round. */
         if(reset){
             tpat_t *tp=tpat(t);
             if(!k){bk_pattern(t,0);return;}
@@ -719,6 +791,11 @@ static void bk_encoder(int i,int e)
     bk.save=0;
     if(ui.ask)return;
     ui.msg_until=0;
+    if(bk_locked() && (i==EN_ALGO || i==EN_PRESET || ui.btn&HOME_BIT || bk.pinned)){
+        if(ui.btn&HOME_BIT)bk.used=1;
+        bk.pinned=0;
+        bk_block(NB+NKEYS);return;
+    }
     if(i>=EN_K1 && (ui.btn&HOME_BIT || bk.pinned)){
         bk.used=1;bk.pinned=0;
         if(!bk.menu)bk_turn(i-EN_K1,0,1);
@@ -733,14 +810,17 @@ static void bk_encoder(int i,int e)
     if(i==EN_SELECT){
         if(bk.page==BK_START)bk.focus=(bk.focus+5+d)%5;
         else if(bk.module>2)return;
-        else if(bk.module){if(!(bk.module==2 ? bh.draft : bg_pending()))bk.menu=BK_DETAILS;}
+        else if(bk.module){
+            /* The initial Harmony offer can be taken together with Bass Follows.
+             * Once notes have changed, SEL or HOME must resolve the draft first. */
+            if(bk.module==2 ? !bh.draft : !bk_pending()){bk.row=0;bk.menu=bk.module==2?BK_DETAILS:BK_MENU;}
+        }
         else if(bk.page==BK_GRID){bk_drop_step();ui.bar=clampi(ui.bar+d,0,bar_last());}
         else if(bk.page==BK_PROJECT)bk.place=(bk.place+NPROJ+d)%NPROJ;
         else if(bk.page==BK_SOUND&&sel_drum())ui.dsound=(ui.dsound+NDRUM+d)%NDRUM;
         else bk_track((sel_trk()+NTRK+d)%NTRK,1);
     }else if(i==EN_ALGO){
-        if(bk.module==2 && bh_pending())bh_change(1,d,0);
-        else bk_track((sel_trk()+NTRK+d)%NTRK,1);
+        bk_track((sel_trk()+NTRK+d)%NTRK,1);
     }else if(i==EN_PRESET)bk_preset(d);
     else{
         int k=i-EN_K1;
@@ -770,7 +850,11 @@ static void bk_input(void)
     ui.keys=keys;
     for(int b=0;b<NB;b++)if(b!=B_HOME && ((change&buttons)>>b&1u))bk_button(b);
     for(int k=0;k<NKEYS;k++)if((kch&keys)>>k&1u){bk_key(k,1);tk_settle(k);}
-    if((change&~buttons&HOME_BIT) && !bk.used && (tu_home_tap() || plat_ms()-bk.since<HOME_OPEN_MS))bk_back();
+    if((change&~buttons&HOME_BIT) && !bk.used){
+        if(!tu_teaching() && !bk.pinned && !ui.ask && !bk.menu &&
+           plat_ms()-bk.since>=HOME_OPEN_MS)bk.pinned=1;
+        else if(tu_home_tap() || !tu_teaching() || plat_ms()-bk.since<HOME_OPEN_MS)bk_back();
+    }
     for(int i=0;i<NE;i++){
         int e=plat_enc(i);
         if(e && !tu_enc_ok(i))tu.nope=plat_ms()|1u;

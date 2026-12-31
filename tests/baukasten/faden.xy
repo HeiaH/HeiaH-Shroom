@@ -1,0 +1,95 @@
+# Real LCD, 240x240. Start from disposable storage. The second press changes
+# what the keys do, not the current pattern, track or transport.
+wait 450
+shot 01-start.png
+tap SEL
+shot 02-home.png
+tap HOME
+shot 03-map.png
+tapkey b0
+wait 400
+tap SEQ
+expect bkmode 0
+shot 05-seq.png
+tap SEQ
+expect bkmode 1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tapkey b1
+tapkey w4
+tapkey w12
+tapkey b2
+tapkey w2
+tapkey w6
+tapkey w10
+tapkey w14
+wait 1500
+shot 06-beat.png
+tap SEL
+expect bkmenu 1
+shot 23-tools.png
+tap HOME
+press HOME
+wait 400
+release HOME
+shot 04-map.png
+tapkey b2
+wait 400
+expect trk 3
+tap GLO
+expect bkmode 0
+shot 09-glo.png
+tap GLO
+expect bkmode 2
+tapkey b4
+shot 10-mute.png
+tapkey b4
+tap EDIT
+expect bkpage 3
+shot 11-sound.png
+turn K2 3
+shot 12-release.png
+turn PRESET 1
+wait 100
+shot 13-preset.png
+wait 2000
+tap SEQ
+shot 07-seq.png
+tap SEQ
+expect bkmode 1
+shot 08-steps.png
+tap HOME
+tap SAVE
+expect bkpage 5
+expect dirty 1
+shot 25-save.png
+tap SAVE
+expect dirty 1
+tap SEL
+wait 2200
+expect dirty 0
+shot 25-saved.png
+tapkey w1
+shot 26-slot.png
+tap HOME
+tap HOME
+tap ARP
+tap HOME
+tap ARP
+wait 250
+shot 21-arrow-a.png
+wait 500
+shot 21-arrow-b.png
+turn K1 1
+shot 22-arp.png
+tap HOME
+tap FX
+tap HOME
+tap FX
+wait 300
+shot 19-arrow.png
+turn K1 1
+shot 20-fx.png
+tap HOME

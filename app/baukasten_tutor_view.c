@@ -102,7 +102,7 @@ static void tu_picture(int step, int x, int y)
             const int j = i % 44 - 22, a = j < 0 ? j + 22 : j;   /* a hill of 22, a dale of 22 */
             const int soft = 20 * 4 * a * (22 - a) / (22 * 22), edge = 26 * a / 22, h = (soft * (16 - q) + edge * q) / 16;
             const int at = 78 + (j < 0 ? -h : h), top = i && was < at ? was : at, end = i && was > at ? was : at;
-            cv_rect(6 + i, top - 2, 1, end - top + 5, cap_ink[2]);
+            cv_rect(6 + i, top - 2, 1, end - top + 5, cap_ink[3]);
             was = at;
         }
         break;
@@ -112,7 +112,7 @@ static void tu_picture(int step, int x, int y)
             for (int a = -r; a <= r; a++) {
                 const int hgt = (int)f_sqrt1((float)(r * r - a * a) + 1.0f);
                 if (hgt < 78)
-                    cv_rect(49 + a, 104 - hgt, 1, 3, i * 40 <= q ? cap_ink[3] : TU_OFFC);
+                    cv_rect(49 + a, 104 - hgt, 1, 3, i * 40 <= q ? cap_ink[2] : TU_OFFC);
             }
         }
         tu_shroom(49, 106, 9, TU_PINK, TU_CREAM);
@@ -849,6 +849,9 @@ static void tu_draw(void)
         tu_now = now;
         mo_watch();
         tu_dance = playing() ? eng_step[0] / 2 & 1 : now / 400u & 1u;
+        /* Eight sixteenths per sweep. Follow the actual transport (including
+         * external clock), or keep moving at the project tempo while stopped. */
+        tu_turn_phase = (playing() ? seq.bar16 : now / ((unsigned)tu_bars() / 16u)) & 7u;
     }
     tu_ph = tu_now / 100u & 15u;
     /* the lights: the next control blinks, what is unlocked glows, the rest is dark */
@@ -914,6 +917,8 @@ static void tu_draw(void)
     if (tu_party())
         sig = hash_u(sig, tu_now);
     sig = hash_u(sig, (uint32_t)bk_second | (uint32_t)h->of << 16 | (uint32_t)(h->way + 1) << 24 | (uint32_t)tu.leg << 26);
+    if (h->kind == TU_ENC)
+        sig = hash_u(sig, tu_turn_phase | (uint32_t)bk.row << 8);
     if (tu.step == TU_CHORD)
         sig = hash_u(sig, (uint32_t)bk_slot());
     if (bk.module == 3)

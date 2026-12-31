@@ -83,10 +83,10 @@ tap PLAY
 wait 300
 expect playing 0
 tap SAVE
-expect dirty 0
-tap SAVE
-tapkey w0
+expect dirty 1
 tap SEL
+expect dirty 0
+tap HOME
 expect bkpage 1
 expect bkdegree 2
 expect bkband 2

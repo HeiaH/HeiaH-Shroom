@@ -8,6 +8,8 @@ tap SEL
 tap HOME
 tap HOME
 tap SAVE
+expect dirty 1
+tap SEL
 expect dirty 0
 reboot
 wait 500
@@ -19,7 +21,7 @@ tapkey w1
 release HOME
 tap SEL
 expect bkmenu 5
-turn SELECT 3
+turn SELECT 2
 shot remove.png
 tap SEL
 expect bkdegree 0
@@ -36,6 +38,8 @@ release HOME
 expect bkdegree 0
 expect bkband 0
 tap SAVE
+expect dirty 1
+tap SEL
 reboot
 wait 500
 expect bkdegree 0

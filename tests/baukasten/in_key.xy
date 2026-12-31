@@ -41,12 +41,17 @@ press HOME
 tap REC
 release HOME
 expect bkinkey 2
+# Undo leaves Harmony offering the first progression again. Protect that offer until HOME.
+press HOME
+tap PLAY
+release HOME
+expect bkinkey 2
+tap HOME
+expect bkmodule 0
 press HOME
 tap PLAY
 release HOME
 expect bkinkey 1
-tap HOME
-expect bkmodule 0
 wait 100
 expect bkinkey 1
 key w0 down

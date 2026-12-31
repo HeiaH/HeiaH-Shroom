@@ -19,6 +19,9 @@ press HOME
 wait 300
 shot 05-home-grid.png
 release HOME
+expect bkmode 5
+tap HOME
+expect bkmode 1
 wait 100
 key w0 down
 wait 200

@@ -96,6 +96,8 @@ expect fxkept 16
 wait 1700
 shot 13-kept.png
 tap SEL
+expect bkmenu 1
+tap HOME
 expect bkmenu 0
 # HOME + knob: as it began
 press HOME
@@ -133,6 +135,12 @@ expect fxkind 2
 press HOME
 tapkey b4
 release HOME
+expect trk 1
+expect fxpending 1
+tap HOME
+press HOME
+tapkey b4
+release HOME
 expect fxkind 3
 press HOME
 tapkey b0
@@ -146,10 +154,16 @@ wait 300
 expect fxphrase 0
 shot 14-drums.png
 tap SEQ
+expect bkmodule 9
+expect fxpending 1
+tap HOME
+tap SEQ
 expect bkmodule 0
 expect fxheard 0
 tap FX
 tap FX
+expect bkmodule 9
+tap HOME
 expect bkmodule 0
 tap PLAY
 wait 1500

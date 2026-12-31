@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 /* Fixed left-to-right hardware cues. Keep the same caps across themes. */
 static const uint16_t cap_ink[4] = {
+#if SHROOM_BAUKASTEN
+    RGB(147,217,255), RGB(119,241,180), RGB(255,218,87), RGB(255,130,62)
+#else
     RGB(144,212,255), RGB(115,240,162), RGB(255,209,42), RGB(255,109,40)
+#endif
 };
 static const uint16_t cap_well[4] = {
     RGB(16,36,55), RGB(11,43,35), RGB(48,39,14), RGB(54,26,17)

@@ -17,7 +17,7 @@
  * mushroom for all of it. Whoever had it there is not told again. To hang in another module: its TU_ step in the order
  * below, its own steps after TU_N, a line in tu_mods, and its part in tu_next_lesson, tu_low and tu_middle_lesson. */
 enum { TU_DRUM, TU_KICK, TU_SNARE, TU_HAT, TU_KIT, TU_TEMPO, TU_BASS, TU_GROOVE, TU_CHORD, TU_FOLLOW, TU_TUNE,
-       TU_AGAIN, TU_MORE, TU_PAIR, TU_SOUND, TU_TAIL, TU_SHAPE, TU_SPACE, TU_ENV, TU_LFO, TU_FX, TU_ARP, TU_MUTE,
+       TU_AGAIN, TU_MORE, TU_PAIR, TU_SOUND, TU_TAIL, TU_SPACE, TU_SHAPE, TU_ENV, TU_LFO, TU_FX, TU_ARP, TU_MUTE,
        TU_SONG, TU_SAVE, TU_LIVE, TU_N,
        TU_RHYTHM, TU_HITS, TU_LEAN, TU_FILL, TU_KEEP, TU_END,     /* Groove's lesson: K1..K4, SEL, over */
        TU_WHICH, TU_MUCH, TU_THIS, TU_THAT, TU_FXKEEP, TU_FXEND,
@@ -162,7 +162,7 @@ static int tu_ear(void)                              /* a bar, as long as an ear
         return 2 * tu_bars();
     if (tu_lesson() >= TU_IDEA && tu_lesson() <= TU_IDEND)                      /* (call and answer, the longest: half of it) */
         return clampi(tu_bars(), 1800, 4000) * clampi(mel.total, 2, 4);
-    const int part = tu_part(), tune = (part >= TU_SOUND && part <= TU_SPACE) || part >= TU_WHICH;
+    const int part = tu_part(), tune = (part >= TU_SOUND && part <= TU_SHAPE) || part >= TU_WHICH;
     const int two = tune && !pat_none(sel_trk()) && tp_len(sel_tpat()) > 16;
     return clampi(tu_bars(), 1800, 4000) << two;
 }
@@ -364,6 +364,7 @@ static tu_hint_t tu_next_song(int step)
     if (!so_n())
         return tu_say(TU_ENC, EN_K1, 0, 0, 1);
     if (step == TU_PLACE || step == TU_JOIN) {       /* its key; the star held down, and that key with it. Then hear it */
+        if (!bk.loan) return TU_HOME(WHITE_K[3]);
         if (so.put)
             return tu_heard(tu_ear()) < 16 ? TU_LISTEN : TU_DONE;
         tu.played = 0;
@@ -1003,9 +1004,9 @@ static void tu_tick(void)
         tu_known |= (uint8_t)(1u << m);
     tu.sub = 0;
     tu.party = plat_ms() | 1u;                       /* a mushroom more */
-    if (tu.step == TU_DRUM || (tu.step >= TU_HAT && tu.step != TU_CHORD && (tu.step < TU_SOUND || tu.step >= TU_SPACE)))
+    if (tu.step == TU_DRUM || (tu.step >= TU_HAT && tu.step != TU_CHORD && (tu.step < TU_SOUND || tu.step >= TU_SHAPE)))
         bk_page(BK_OVERVIEW);                        /* (the way back out of a page is no lesson; the bass goes on in Harmony) */
-    if (++tu.step >= TU_SOUND && tu.step <= TU_SPACE) {   /* dull, short, plain, dry: so that turning it up is heard */
+    if (++tu.step >= TU_SOUND && tu.step <= TU_SHAPE) {   /* dull, short, plain, dry: so that turning it up is heard */
         static const uint8_t low[4] = {36, 16, 0, 0};
         const int k = tu.step - TU_SOUND, t = sel_trk(), p = bk_param(k);
         tu.keep = proj.trk[t].par[p];
