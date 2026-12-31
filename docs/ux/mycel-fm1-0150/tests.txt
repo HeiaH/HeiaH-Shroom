@@ -1,0 +1,110 @@
+### Bedienung · frische FAT32-Testkarte pro Szenario
+arp: 54 checks OK
+arp_first: 39 checks OK
+audio: 5 checks OK
+bass: 40 checks OK
+bin: 46 checks OK
+core: 40 checks OK
+deep: 41 checks OK
+deep_first: 15 checks OK
+deep_play: 46 checks OK
+deep_work: 25 checks OK
+doors: 18 checks OK
+draft_guard: 43 checks OK
+drop: 52 checks OK
+drop_first: 23 checks OK
+env: 23 checks OK
+env_first: 34 checks OK
+faden: 17 checks OK
+fx: 56 checks OK
+fx_first: 44 checks OK
+groove: 42 checks OK
+groove_first: 55 checks OK
+groove_out: 12 checks OK
+groove_own: 33 checks OK
+harmony: 49 checks OK
+home_grip: 51 checks OK
+in_key: 40 checks OK
+lfo: 24 checks OK
+lfo_first: 33 checks OK
+live: 21 checks OK
+melody: 51 checks OK
+melody_first: 26 checks OK
+melody_more: 80 checks OK
+midi: 1 checks OK
+midi_out: 3 checks OK
+pair: 27 checks OK
+record: 15 checks OK
+remove: 13 checks OK
+save_failed: 13 checks OK
+save_slots: 23 checks OK
+scenes: 19 checks OK
+signs: 9 checks OK
+song: 108 checks OK
+song_first: 27 checks OK
+speed: 13 checks OK
+step_values: 13 checks OK
+tape: 38 checks OK
+tape_bass: 10 checks OK
+tape_early: 8 checks OK
+tape_grid: 85 checks OK
+tape_no: 18 checks OK
+tape_phase: 6 checks OK
+save-gate: 6 checks OK
+SAVE twice and cancel leaves storage byte-identical. SEL writes the change.
+f2: 2 checks OK
+Sound page before and after preview: identical but for the keys that fit
+Faden strip, rotation, input, pending preview, directional arrows and second-level headers OK
+degree-slot-64: 199 checks OK
+play-8x4x27: 203 checks OK
+chord-labels-24x5x8: 4 checks OK
+bin-locks-25: 89 checks OK
+bin-locks-26: 88 checks OK
+bin-pages-full: 10 checks OK
+
+### Save · nur Testkopien
+save-twice: 4 checks OK
+confirm: 8 checks OK
+cancel: 7 checks OK
+without-card: 6 checks OK
+failed-internal: 14 checks OK
+reopen: 5 checks OK
+PASS explicit SAVE/SEL, two MYCL projects, no writes on cancel or absent card, clean re-open
+
+### Wechsel zwischen SHROOM und MYCEL · SHROOM-Host aus a93c300
+PASS first start opens a copy of SHROOM's project, no automatic write
+PASS SAVE goes to /FM1/MYCEL alone
+PASS back to SHROOM from the browser: its own projects, MYCEL's not written over them
+PASS back to MYCEL, from the browser and by Slots, then SHROOM by Slots
+PASS no card, internal project still loads
+PASS factory piano on T3 from /FM1/SHROOM/FACTORY, audible WAV
+
+### Tastenstress
+PASS 36 seeds x 180 panel events, stopped without stuck voices, keys or MIDI
+
+### Tutorial walk.xy · erste Zeile zählt bestandene Prüfungen
+272
+host: 435387 ms simulated, 23833 blits, render 1.7% of real time (host CPU)
+
+### Paket für Slots
+mycel-card-0.15.0.fwsc FM-1_1690001500 743956 bytes
+   0 flash.bin 0x0 712704 CRC OK
+   100 ota.bin 0x0 13595 CRC OK
+   101 res.bin 0xb3000 16384 CRC OK
+  PASS firmware and resources within FM-1 slot, no overlap, no region left out
+
+### Chromium auf dem lokalen Vorschau-Server · ohne USB-Installation
+http {
+  version: '0.15.0',
+  product: 'FM-1_1690001500',
+  safe: true,
+  ready: true,
+  title: 'Install · MYCEL',
+  status: 'MYCEL 0.15.0',
+  resources: 16272,
+  hash: '4dac22d7f284e2b004a79b88cb685a85bf4720eb2dc6dce1d36ccea8dce02db4',
+  fwsc: 'mycel-card-0.15.0.fwsc',
+  secure: true,
+  webMidi: true
+}
+PASS Chrome installer, embedded firmware, resources and FWSC. Install was not pressed.

@@ -870,13 +870,28 @@ etwas anderes ändert, kann das Gelöschte nicht mehr holen.
 
 Test: `tests/baukasten/bin.xy`. Nur Simulator und Browser, kein echter FM-1.
 
-## Für den nächsten Build (gesammelt, noch nicht gebaut)
+## 0.15.0 · Faden und Hinweise für die m-card
 
-- **Hinweisplatz (nur Entwurf).** HeiaH am 31.12.2026: das Löschen sei „schwer zu finden“, „langfristig“ brauche es „so einen
-  kleinen hinweis space welche kombos was bewirken … mit den symbolen also was plus was ergibt was“. Entwurf: Der Streifen der
-  kleinen Klaviatur zeigt nach ein paar Sekunden Ruhe eine Kombination, die auf dieser Seite gerade etwas tut (Zeichen + Zeichen
-  = Ergebnis), dann die nächste. Bei jeder Berührung ist die Klaviatur wieder da, bei einem offenen Vorschlag stehen dort weiter
-  Ja und Nein. Ein Strich unter dem ersten Zeichen heißt: gedrückt halten; sonst nacheinander antippen.
+[Übergabe, 28 Displaybilder, Tutorial, Prüfungen und Downloads](ux/mycel-fm1-0150/README.md).
+Der Quellstand `4425644` setzt auf Claudes 0.14.0 mit Entwurf des Hinweisbereichs (`a93c300`) auf.
+Diese Regeln ersetzen die älteren Beschreibungen zu SAVE und zu unbestätigten Vorschlägen in diesem Dokument.
+
+- Ein Doppelpfeil und der Name der neuen Ebene markieren den zweiten Tastendruck. SEQ wechselt zu STEPS, GLO zu MUTE.
+  Die Farben der vier Regler bleiben Blau, Grün, Gelb und Orange. Laufende Pfeile um den Drehregler zeigen die Richtung.
+- Nach zwei ruhigen Takten im Projekttempo leiht die kleine Klaviatur ihren Platz einem Griff. Der nächste kommt zwei Takte später.
+  `>` zeigt die Reihenfolge. Eine unterstrichene erste Taste bleibt gedrückt, etwa bei STEP + SELECT.
+  Berühren bringt die Klaviatur zurück. Aufnahme, Rückfragen und Vorschläge haben Vorrang. Ein eigener Tastenmodus wie STEPS hat sein eigenes Bild.
+- Auf einer Spur mit Noten führt HOME → W16 direkt zum Löschen. Im Schlagzeugraster betrifft das die gezeigte Trommel.
+  Der rote Hinweis nennt das Ziel. Bei zu vielen Automationsseiten oder zu wenig Platz für eine vollständige Rücknahme bleibt das Pattern stehen.
+  HOME → REC nimmt zurück, HOME → PLAY stellt wieder her. Fehlt der passende Schritt, bleiben Aufnahme und Wiedergabe in Ruhe.
+- Ein offener Entwurf bleibt bei einem versuchten Seitenwechsel erhalten. SEL übernimmt, HOME verwirft den Versuch.
+  Die vorübergehende Live-Spannung gehört weiter zur Performance.
+- SAVE zeigt die Plätze. Erst SEL schreibt auf den aktuellen Platz. Ein zweites SAVE löst keinen Schreibvorgang aus.
+  Einen anderen Platz über W1–W3 auswählen, SAVE HERE wählen und mit SEL bestätigen. Vor dem Ersetzen eines fremden belegten Platzes fragt MYCEL nach.
+  Nach einem fehlgeschlagenen Platzwechsel wird das Speicherziel ungültig. Eine separat aktivierte automatische Sicherung bleibt außerhalb der Platzwahl möglich.
+
+## Für den nächsten Build
+
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.

@@ -63,3 +63,4 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.13.0 | FM-1_1090001300 | 5F78F357 | 5287d9ed535a92e8df8ec3c07b0aef864ce024c7 | Standard | Teststand · Gerätetest offen |
 | 0.14.0 | FM-1_1690001400 | 0A1000EA | a6c4ff0bfad1c4624ee48339fab99f50263470ed | m-card | Teststand · 0.14.0 ein Papierkorb für alles · Gerätetest offen |
 | 0.14.0 | FM-1_1090001400 | 0A1000EA | a6c4ff0bfad1c4624ee48339fab99f50263470ed | Standard | Teststand · Gerätetest offen |
+| 0.15.0 | FM-1_1690001500 | CA1BFDE2 | 4425644003aa560e4b50153f60adf6f30291d553 | m-card | Faden · Griffe, Projektschutz und SAVE mit SEL · Gerätetest offen |
