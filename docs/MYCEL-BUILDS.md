@@ -61,3 +61,5 @@ Die Kennung beginnt wie bei SHROOM, danach steht immer 90: `FM-1_1090…` (Stand
 | 0.12.0 | FM-1_1090001200 | BEC1A3CC | f935ef0cb41d354e3474b1a9127628844a98ccc0 | Standard | Teststand · Gerätetest offen |
 | 0.13.0 | FM-1_1690001300 | 5F78F357 | 5287d9ed535a92e8df8ec3c07b0aef864ce024c7 | m-card | Teststand · 0.13.0 HOME nur noch tippen, wachsender Pfeil im Tutorial · Gerätetest offen |
 | 0.13.0 | FM-1_1090001300 | 5F78F357 | 5287d9ed535a92e8df8ec3c07b0aef864ce024c7 | Standard | Teststand · Gerätetest offen |
+| 0.14.0 | FM-1_1690001400 | 0A1000EA | a6c4ff0bfad1c4624ee48339fab99f50263470ed | m-card | Teststand · 0.14.0 ein Papierkorb für alles · Gerätetest offen |
+| 0.14.0 | FM-1_1090001400 | 0A1000EA | a6c4ff0bfad1c4624ee48339fab99f50263470ed | Standard | Teststand · Gerätetest offen |
