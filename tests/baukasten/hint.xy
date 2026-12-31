@@ -1,0 +1,87 @@
+# The hint space: a few quiet seconds, and the small keyboard's place says what plus what makes what; a touch, and it is the
+# keyboard again. Only what does something here and now.
+wait 350
+tap SEL
+expect hint 0
+wait 3500
+# an empty overview: another instrument, the boxes; nothing to throw away yet
+expect hint 4
+wait 3500
+expect hint 9
+wait 200
+shot 1-boxes.png
+tapkey w3
+expect hint 0
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 64
+tapkey w3
+wait 3500
+expect hint 1
+shot 2-bin.png
+wait 3500
+expect hint 4
+shot 3-track.png
+# it does what it says
+tap HOME
+expect hint 0
+tapkey w15
+wait 5000
+expect hint 0
+tap SEL
+expect nsteps 1 0
+tap HOME
+tap HOME
+tapkey b4
+tap SEQ
+wait 3500
+expect hint 1
+wait 3500
+expect hint 5
+shot 4-front.png
+wait 3500
+expect hint 8
+shot 5-steps.png
+tap SEQ
+wait 5000
+# (the keys are the steps: no room)
+expect hint 0
+tap EDIT
+wait 3500
+expect hint 1
+wait 7000
+expect hint 7
+shot 6-reset.png
+tap HOME
+tapkey w1
+tap SEL
+wait 5000
+# (a question is open: as long as the chords?)
+expect hint 0
+tap HOME
+wait 3500
+expect hint 1
+shot 7-chords.png
+wait 3500
+expect hint 2
+shot 8-back.png
+wait 7000
+expect hint 6
+shot 9-degrees.png
+press HOME
+release HOME
+tapkey w1
+expect bkmode 4
+# while it plays as well, not while it records
+tap HOME
+tap HOME
+tap PLAY
+wait 3500
+expect hint 1
+tap REC
+wait 4500
+expect hint 0
+tap REC
+tap PLAY
+wait 300
+expect keysheld 0
+expect tkmiss 0

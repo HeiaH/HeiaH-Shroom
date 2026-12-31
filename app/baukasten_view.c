@@ -217,6 +217,8 @@ static void bk_keys(const uint8_t *level)
         bk_yes_no(164);
         return;
     }
+    const int hint=hn_now();
+    if(hint){hn_view(hint);return;}
     sg_role(ROLE_LEAD,14,163,15,BK_INK,BK_BG);             /* they play notes */
     for(int i=0;i<16;i++){
         const uint16_t c=led[0][level[WHITE_K[i]]];
@@ -944,7 +946,7 @@ static void bk_draw(void)
     sig=hash_u(sig,bk_keys_now());
     if(bk.module==2)sig=hash_u(sig,bh.voice|bh.edit.root<<8|bh.edit.move<<16|bh.edit.color<<24);
     for(int i=0;i<NKEYS;i++)key=hash_u(key,levels[i]);
-    key=hash_u(key,(uint32_t)bk.bin);
+    key=hash_u(key,(uint32_t)hn_now()|(uint32_t)bk.bin<<8);
     if(dp_deep()||lst.open||learn.track||(ui.held&&dp.hold)){
         const uint32_t deep=dp_sig();
         if(dp_deep()&&dp_now().page<NPAGES&&slot_pg(dp_now().page)>=0)sig=hash_u(sig,plat_ms()/200u);

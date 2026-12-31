@@ -899,6 +899,17 @@ roten Papierkorb. Die Taste antippen, und dieses eine ist weg. SEL wirft alles a
 
 Tests: `bin.xy`, `bin_deep.xy`, `bin_ask.xy`.
 
+## Nach 0.14.0, noch ohne Versionsnummer: der Hinweisplatz
+
+HeiaH: das Löschen sei „schwer zu finden“, es brauche „so einen kleinen hinweis space welche kombos was bewirken … mit den
+symbolen also was plus was ergibt was“. Nach drei ruhigen Sekunden zeigt der Streifen der kleinen Klaviatur, was auf dieser
+Seite gerade geht, alle 3,5 Sekunden etwas anderes, einmal pro Runde wieder die Klaviatur. Eine Berührung holt sie zurück. Nie
+beim Aufnehmen, bei einer Frage oder einem offenen Vorschlag. Alle Griffe werden nacheinander getippt.
+
+Bis jetzt: HOME + letzte weiße Taste (Papierkorb), HOME + REC und HOME + PLAY (zurück, wieder vor), HOME + schwarze Taste
+(Instrument), HOME + HOME (Übersicht), HOME + zweite weiße Taste (Akkordtasten), HOME + Regler (Anfangswert), SEQ + SEQ
+(Schritte), SAVE + SAVE (Plätze). Code: `app/baukasten_hint_view.c`, Test: `hint.xy`.
+
 ## Review von 0.14.0 (31.12.2026), nachgestellt
 
 1. Automation ab 26 belegten Seiten nach Löschen und Zurück weg: stimmt, oben behoben.

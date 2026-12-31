@@ -891,5 +891,6 @@ static void bk_input(void)
 #include "baukasten_song_view.c"
 #include "baukasten_live_view.c"
 #include "baukasten_bin_view.c"
+#include "baukasten_hint_view.c"
 #include "baukasten_view.c"
 #include "baukasten_tutor_view.c"
