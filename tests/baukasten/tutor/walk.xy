@@ -312,13 +312,19 @@ expect tustep 12
 expect tapesteps 64
 expect nsteps 5 4
 shot 23i-bin.png
-press HOME
-wait 1000
-shot 23j-bin2.png
+# (REC does nothing here: what throws away is the bin's key)
 tap REC
+expect rec 0
+expect nsteps 5 4
+tap HOME
+wait 1000
+expect tuhint 2
+expect tuid 26
+shot 23j-bin2.png
+tapkey w15
 wait 60
 expect nsteps 5 0
-release HOME
+expect homecard 0
 wait 300
 shot 23k-again.png
 tap REC

@@ -1,0 +1,174 @@
+# The bin: HOME, then the last white key. On every page the same: what one is at goes away; HOME, REC brings it back.
+wait 350
+tap SEL
+# an empty track: nothing to throw away, the key is dark
+tap HOME
+expect bkbin 0
+tapkey w15
+expect homecard 0
+wait 1500
+# a track's notes
+notes 5 1 1 0 100 60
+notes 5 1 5 0 100 64
+notes 5 1 9 0 100 67
+tap HOME
+tapkey b4
+expect trk 5
+expect nsteps 5 3
+tap HOME
+expect bkbin 1
+wait 200
+shot 1-notes.png
+tapkey w15
+expect nsteps 5 0
+expect homecard 0
+wait 200
+shot 2-gone.png
+wait 1500
+tap HOME
+tap REC
+expect nsteps 5 3
+expect rec 0
+tap HOME
+tap PLAY
+expect nsteps 5 0
+tap HOME
+tap REC
+expect nsteps 5 3
+# the kit: from the overview all of it, in the grid the one drum it shows
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 .x.......x......
+tap HOME
+tapkey b0
+tap SEQ
+tap SEQ
+tapkey b1
+expect nsteps 1 6
+tap HOME
+wait 200
+expect bkbin 2
+shot 3-snare.png
+tapkey w15
+expect nsteps 1 4
+expect bkbin 0
+expect bkpage 2
+wait 1500
+tap HOME
+tap REC
+expect bkbin 2
+tap HOME
+tap HOME
+tap HOME
+expect bkbin 1
+tapkey w15
+expect nsteps 1 0
+wait 1500
+tap HOME
+tap REC
+expect nsteps 1 6
+# chords
+tap HOME
+tapkey w1
+tap SEL
+tap HOME
+expect bkdegree 1
+wait 1500
+tap HOME
+expect bkbin 3
+wait 200
+shot 4-chords.png
+tapkey w15
+expect bkdegree 0
+expect bkmodule 0
+wait 1500
+tap HOME
+tap REC
+expect bkdegree 1
+# an effect, an arpeggio, what moves
+tap HOME
+tapkey b4
+tap FX
+# (its chapter: HOME leaves it)
+tap HOME
+tap FX
+turn K1 2
+tap SEL
+wait 1500
+expect fxkind 2
+tap HOME
+expect bkbin 4
+wait 200
+shot 5-fx.png
+tapkey w15
+expect fxkind 0
+expect bktrial 0
+expect bkbin 0
+wait 1500
+tap HOME
+tap REC
+expect fxkind 2
+tap ARP
+# (its chapter: HOME leaves it)
+tap HOME
+tap ARP
+turn K1 2
+tap SEL
+wait 1500
+tap HOME
+expect bkbin 5
+tapkey w15
+expect arkind 0
+expect bkbin 0
+wait 1500
+tap LFO
+# (its chapter: HOME leaves it)
+tap HOME
+tap LFO
+turn K1 2
+tap SEL
+wait 1500
+tap HOME
+expect bkbin 6
+tapkey w15
+expect bkbin 0
+expect bktrial 0
+wait 1500
+# a song
+tap HOME
+tapkey w3
+tap HOME
+tap HOME
+tapkey w3
+turn K1 1
+tap SEL
+wait 1500
+tap HOME
+expect bkbin 7
+wait 200
+shot 6-song.png
+tapkey w15
+expect bkbin 0
+wait 1500
+tap HOME
+tap REC
+expect bkbin 7
+tap HOME
+tap HOME
+# while it is recorded: it ends, and what was played is gone
+tap HOME
+tapkey b5
+tap REC
+tapkey w4
+wait 200
+tapkey w6
+wait 200
+expect rec 1
+tap HOME
+expect bkbin 1
+tapkey w15
+expect rec 0
+expect nsteps 6 0
+tap PLAY
+wait 850
+expect keysheld 0
+expect tkmiss 0

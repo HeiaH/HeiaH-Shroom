@@ -126,10 +126,9 @@ wait 200
 tap REC
 wait 1700
 expect tustep 12
-press HOME
+tap HOME
 wait 200
-tap REC
-release HOME
+tapkey w15
 tap REC
 wait 200
 tapkey w4

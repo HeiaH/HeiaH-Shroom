@@ -587,6 +587,8 @@ static void tu_then(const tu_hint_t *h)
             sg_role(SG_HARMONY, 112, 98, 15, BK_LIGHT, LS_BED);
         else if (tu.step == TU_GROOVE)
             bg_icon(112, 98, BK_LIGHT);
+        else if (tu.step == TU_AGAIN)
+            sg_trash(112, 98, 2, BK_LIGHT);
         else if (tu.step == TU_MORE)
             ml_icon(112, 98, 1, TU_PINK, BK_LIGHT);
         else if (tu.step == TU_SONG)

@@ -328,6 +328,51 @@ static int bk_rows(void)
     default:return 6;
     }
 }
+/* The bin: HOME's last white key. One key, on every page the same: what one is at goes away, and one step back (HOME, REC)
+ * brings it again, so nothing is asked. */
+enum { BIN_NO, BIN_NOTES, BIN_SOUND, BIN_CHORDS, BIN_FX, BIN_ARP, BIN_LFO, BIN_SONG };
+static void act_clear_notes(void);
+static void act_clear_locks(void);
+static void bk_record(void);
+static int bk_bin(void)                                    /* what goes in now: nothing there, the key stays dark */
+{
+    const int t=sel_trk(),m=bk.module;
+    if(ui.ask||bk.page==BK_PROJECT||lst.open)return BIN_NO;
+    if(m==2)return !seq_writing()&&cur_scene()==bh.scene&&proj.local[bh.scene].degrees?BIN_CHORDS:BIN_NO;
+    if(m>3){
+        if(seq_writing())return BIN_NO;
+        return m==9&&fx_kind(fx.was)?BIN_FX:m==8&&ar_kind(ar.was)?BIN_ARP:m==7&&lf_kind(mo.was)?BIN_LFO:m==4&&so_had()?BIN_SONG:BIN_NO;
+    }
+    if(pat_none(t))return BIN_NO;
+    const tpat_t *tp=sel_tpat();
+    const int one=!m&&bk.page==BK_GRID&&is_drum(t);        /* (the grid shows one drum at a time) */
+    for(int s=0;s<tp_len(tp);s++){
+        const step_t *st=ui_step(tp,s);
+        if(one?kit_has(st,sel_dsound()+1):!step_empty(st))return one?BIN_SOUND:BIN_NOTES;
+    }
+    return BIN_NO;
+}
+static void bk_bin_it(void)
+{
+    const int what=bk_bin();
+    if(!what){say("EMPTY",0);return;}
+    if(what==BIN_CHORDS){bh_remove();return;}
+    if(what>BIN_CHORDS){                                   /* their first knob all the way back, and kept so */
+        if(what==BIN_FX){fx_change(0,0,1);fx_take();}
+        else if(what==BIN_ARP){ar_change(0,0,1);ar_take();}
+        else if(what==BIN_LFO){mo_change(0,0,1);mo_take();}
+        else{so_change(0,0,1);so_take();}
+        say("REMOVED",0);
+        return;
+    }
+    if(seq_writing())bk_record();                          /* (a take that is still going: it ends here) */
+    if(bk.module)bk_exit();
+    bk_drop_step();
+    undo.valid=0;                                          /* (a step of its own, whatever was changed just before) */
+    if(what==BIN_SOUND)dp_in(),action_run(A_CLEAR_SOUND),dp_out();
+    else{act_clear_notes();act_clear_locks();}
+    say("REMOVED",0);
+}
 static void bk_select(void)
 {
     if(ui.ask){if(dp_deep())dp_ask_end(1);else ask_end(1);return;}
@@ -375,8 +420,7 @@ static void bk_select(void)
             else dp_open(bk.page==BK_MIX?DF_MIX:DF_WORK);
         }
         if(i==4){
-            if(bk.page!=BK_GRID||pat_none(sel_trk()))say_no("OPEN GRID",0);
-            else quick_edit(QE_CLEAR);
+            bk_bin_it();
         }
         return;
     }
@@ -508,6 +552,7 @@ static void bk_shortcut(int b,int w)
         }
     }
     else if(w>=0 && w<5)bk_enter(w+1);
+    else if(w==15)bk_bin_it();
     else if(b>=8){
         if(bk.module || bk.page!=BK_GRID){say("USE GRID",0);return;}
         if(ui.keys & ~(1u<<BLACK_K[b]) && !ui.held){say_no("RELEASE KEYS",0);return;}

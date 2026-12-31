@@ -838,6 +838,38 @@ Folgen:
 Tests: `tests/baukasten/home_grip.xy` (neuer Griff), alle anderen Abläufe auf Tippen umgestellt. Nur im Simulator und im Browser
 geprüft, auf keinem echten FM-1.
 
+## 0.14.0: ein Papierkorb für alles
+
+Testversion, aufgesetzt auf 0.13.0. HeiaH am 31.12.2026 über das Löschen: „achso und ich fand den shorcut zum löschrn cheiße“.
+Welches Löschen gemeint war, stand nicht dabei. Gelesen als: der Griff, den das Tutorial mit dem Papierkorb zeigt (HOME, dann
+REC). REC heißt aufnehmen, nicht löschen, und der Griff nahm in Wahrheit nur den letzten Schritt zurück. Der Ersatz ist ein
+Vorschlag und noch nicht bestätigt.
+
+**HOME antippen, dann die letzte weiße Taste: der Papierkorb.** Er steht auf der HOME-Karte immer an derselben Stelle. Über ihm
+steht, was hineinfällt. Ist nichts da, bleibt die Taste dunkel.
+
+| Wo man ist | Was wegkommt |
+|---|---|
+| Übersicht, Klang, Mixer, Groove, Melody | alle Töne der Spur (ihr Pattern in diesem Teil, auch aufgenommene Reglerbewegungen) |
+| Raster beim Schlagzeug | die eine Trommel, die das Raster gerade zeigt |
+| Harmony | die Akkorde dieses Teils |
+| FX, ARP, LFO | der Effekt, das Arpeggio, die Bewegung |
+| Song | die Songteile |
+| während der Aufnahme | die Aufnahme endet, die Spur ist leer |
+
+- Keine Rückfrage: HOME, REC holt es zurück. REC mit dem Pfeil auf der Karte heißt jetzt nur noch „ein Schritt zurück“.
+- Ein einzelner Schritt geht wie bisher durch Antippen im Raster weg, ein Vorschlag durch HOME.
+- Das Tutorial zeigt den Papierkorb statt HOME, REC.
+- SEL in der Übersicht: das fünfte Feld ist derselbe Papierkorb. Vorher stand dort ein Besen, der nur auf das Raster verwies.
+- Unverändert: „Entfernen“ in der Liste von Harmony und die Löschpunkte in den Listen der tieferen Seiten. Auf den tieferen
+  Seiten, in Live und bei der Hüllkurve (ENV) ist die Taste dunkel.
+
+Abgleich mit den Griffregeln: Die Karte füllt das Bild und zeigt, was die Taste tut; eine Taste, überall dieselbe Bedeutung;
+dunkel heißt „nichts da“; gefragt wird nur, wo es kein Zurück gibt. Reibung: Es bleibt bei einem Schritt zurück. Wer danach
+etwas anderes ändert, kann das Gelöschte nicht mehr holen.
+
+Test: `tests/baukasten/bin.xy`. Nur Simulator und Browser, kein echter FM-1.
+
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4

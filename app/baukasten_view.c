@@ -88,6 +88,7 @@ static int bk_light(int k,unsigned mode,unsigned filled,unsigned heard)
         if(w==2)return bk.module==3?3:1;
         if(w==3)return bk.module==4?3:so_had()?2:1;
         if(w==4)return bk.module==5?3:1;
+        if(w==15)return bk_bin()?1:0;                      /* the bin */
         if(w!=1)return 0;                                /* (the others aren't built yet) */
         return bk.module==2?3:bk_in_use()?2:1;
     }
@@ -530,11 +531,31 @@ static void ls_beat(int x,int y,int p,uint16_t c)          /* Groove's sign on a
         else cv_rect(x-1+(i-1)*p,y-1+(r-1)*p,3,3,c);
     }
 }
+static void bk_bin_view(int x,int w,int all)               /* the last white key: the bin, and over it what goes in */
+{
+    const int what=bk_bin(),t=sel_trk(),m=x+w/2+(all?0:1);
+    if(!all){                                              /* (the keys between are left out: it stands apart) */
+        cv_rect(192,76,26,160,LS_CASE);
+        for(int i=0;i<3;i++)cv_rect(199+5*i,196,3,3,LS_LIP);
+    }
+    if(!what){sg_trash(m,204,1,LS_LIP);return;}
+    ls_key(x,76,w,236,LS_KEY);
+    if(what==BIN_NOTES)sg_role(sg_role_of(t),m,170,15,BK_LIGHT,LS_KEY);
+    else if(what==BIN_SOUND)sg_kit(sel_dsound(),m,170,1,BK_LIGHT);
+    else if(what==BIN_CHORDS)sg_role(SG_HARMONY,m,170,15,BK_LIGHT,LS_KEY);
+    else if(what==BIN_FX)fx_glyph(FX_SWIRL,m,170,1,BK_LIGHT);
+    else if(what==BIN_ARP)ar_glyph(AR_UP,m,170,1,BK_LIGHT);
+    else if(what==BIN_LFO)lf_glyph(LF_WAVE,m,170,1,BK_LIGHT);
+    else sg_song(m,170,BK_LIGHT);
+    for(int i=0;i<4;i++)cv_rect(m-3+i,182+i,7-2*i,1,BK_LIGHT);
+    sg_trash(m,204,1,BK_NO);
+}
 static void bk_map_view(void)                              /* HOME: what each key opens */
 {
     const int all=bk.page==BK_GRID&&!bk.module;            /* (in the grid the last upper keys do something as well) */
     if(all)for(int i=0;i<16;i++)ls_key(15*i,76,15,236,i<5?LS_KEY:LS_TAPE);
     else ls_long_keys(76,236,0x1f);
+    bk_bin_view(all?225:218,all?15:22,all);
     for(int i=0;i<5;i++){
         const int w=all?15:21,x=all?15*i:i*240/11,on=bk.module==i+1;
         if(on)cv_round(x+1,180,w-1,32,2,TU_PINK);
@@ -674,9 +695,7 @@ static void bk_menu_sign(int i,int x,int y,uint16_t c,uint16_t on)   /* one thin
     case 2:sg_button(x,y,B_EDIT,on);break;
     case 3:sg_button(x,y,B_GLO,on);break;
     case 5:sg_wrench(x,y,1,c,on);break;                      /* the tools of this page; the workshop */
-    default:                                               /* this bar swept empty */
-        cv_linef(x+9,y-12,x-2,y+2,c,3.0f);
-        for(int j=0;j<4;j++)cv_linef(x-3,y+2,x-13+4*j,y+11,c,2.0f);
+    default:sg_trash(x,y,2,c);                             /* away with the track's notes */
     }
 }
 static void sg_song(int x,int y,uint16_t c);

@@ -516,9 +516,7 @@ static tu_hint_t tu_next(void)
     case TU_AGAIN:                                   /* what was just played into the bin, then another one */
         if (tu.gone)
             return tu_take(4);
-        if (!undo.valid || undo.redo)
-            return TU_DONE;
-        return tu_say(TU_BTN, B_REC, 1, 0, 1);
+        return TU_HOME(WHITE_K[15]);
     case TU_TUNE: return tu_take(4);
     case TU_CHORD:
         if (proj.local[cur_scene()].degrees && !(bk.module == 2 && bh_pending()))
@@ -572,7 +570,7 @@ static int tu_free_btn(int b)
     case B_SEQ: return tu.step > TU_KICK && tu.step < TU_SAVE && tu.step != TU_PAIR;   /* (there it would take K1's page away) */
     case B_PLAY: return tu.step > TU_KICK;
     case B_HOME: return tu.step > TU_BASS && tu.step < TU_SAVE;
-    case B_REC: return tu.step > TU_AGAIN && tu.step < TU_SAVE;   /* (REC alone would record over what is to be undone) */
+    case B_REC: return tu.step > TU_AGAIN && tu.step < TU_SAVE;   /* (REC alone would record over what is to go) */
     case B_SEL: return (tu.step > TU_CHORD && bk.module == 2 && bh_pending()) || (tu.step > TU_GROOVE && bg_pending()) ||
                        (tu.step > TU_ENV && bk.module > 5 && !tu_lesson() && bk_pending()) || (tu.step > TU_MORE && ml_pending());
     case B_ENV: return tu.step > TU_ENV && tu.step < TU_SAVE;
@@ -980,7 +978,7 @@ static void tu_tick(void)
         bk.menu = 0;
     if (tu.step == TU_MUTE && ((tu.count == 0 && seq.mute & 1u) || (tu.count == 1 && !(seq.mute & 1u))))
         tu.count++, tu.played = 0;
-    if (tu.step == TU_AGAIN && !tu.gone && undo.valid && undo.redo)
+    if (tu.step == TU_AGAIN && !tu.gone && !bk_bin())
         tu.gone = 1, tu.count = 0;
     if (tu_party()) {
         tu.h = TU_DONE;
