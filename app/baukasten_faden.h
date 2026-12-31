@@ -183,6 +183,15 @@ static const uint8_t r3_letters[96][7]={
     [58]={0x1f,0x1,0x2,0x4,0x8,0x10,0x1f}, /* Z */
     [63]={0x0,0x0,0x0,0x0,0x0,0x0,0x1f}, /* _ */
     [92]={0x1,0x1,0x1,0x1,0x1,0x1,0x1}, /* | */
+    /* Case matters in chords, in particular Bb, Am and m7b5. */
+    ['a'-32]={0,0,14,1,15,17,15},
+    ['b'-32]={16,16,30,17,17,17,30},
+    ['d'-32]={1,1,15,17,17,17,15},
+    ['i'-32]={4,0,12,4,4,4,14},
+    ['j'-32]={2,0,6,2,2,18,12},
+    ['m'-32]={0,0,26,21,21,21,21},
+    ['s'-32]={0,0,15,16,14,1,30},
+    ['u'-32]={0,0,17,17,17,17,15},
 };
 
 static void r3_icon(int id,int x,int y,uint16_t c)
@@ -190,13 +199,13 @@ static void r3_icon(int id,int x,int y,uint16_t c)
     sg_bits(r3_signs[id],15,15,x,y,1,c);
 }
 /* Fixed-width captions. Scale 2 only for the current value and prompts. */
-static void r3_text(int cx,int y,const char *s,int k,int limit,uint16_t c)
+static void r3_print(int cx,int y,const char *s,int k,int limit,uint16_t c,int exact)
 {
     int n=0;
     while(n<limit&&s[n])n++;
     for(int j=0;j<n;j++){
         unsigned ch=(uint8_t)s[j];
-        if(ch>='a'&&ch<='z')ch-='a'-'A';
+        if(!exact&&ch>='a'&&ch<='z')ch-='a'-'A';
         if(ch<32||ch>126)continue;
         int x=cx+(6*j-3*n)*k;
         for(int r=0;r<7;r++){
@@ -204,6 +213,10 @@ static void r3_text(int cx,int y,const char *s,int k,int limit,uint16_t c)
             for(int i=0;i<5;i++)if(m&(16u>>i))cv_rect(x+k*i,y+k*r,k,k,c);
         }
     }
+}
+static void r3_text(int cx,int y,const char *s,int k,int limit,uint16_t c)
+{
+    r3_print(cx,y,s,k,limit,c,0);
 }
 static void r3_label(int cx,int y,const char *s,uint16_t c)
 {

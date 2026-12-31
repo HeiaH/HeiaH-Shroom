@@ -284,18 +284,19 @@ static void bk_chord_strip(int second)
     for(int i=0;i<8;i++){
         const int x=5+29*i,on=i==pos,d=clampi((int)bh_at(i),0,8);
         const uint16_t ink=on?LS_HOLE:BK_LIGHT;
-        cv_frame(x,49,26,45,3,on?TU_PINK:LS_QUIET,on?TU_PINK:LS_PANEL);
+        cv_frame(x,49,27,45,3,on?TU_PINK:LS_QUIET,on?TU_PINK:LS_PANEL);
         if(on)for(int j=0;j<4;j++)cv_rect(x+10+j,95+j,7-2*j,1,TU_PINK);
         if(!d){cv_round(x+11,69,4,4,1,on?ink:LS_QUIET);continue;}
         const uint8_t ch=hm_chord(bh.edit,i);
         const char *root=NOTE_NAME[(ch&15)%12],*suffix=ui_label(hm_suffix,ch>>4);
         char a[24];
         s_cat(s_cat(a,root),suffix);
-        /* Keep the case of Am and Cm. The all-caps pixel font is for actions. */
-        if(text_w(&LFONT_XS,a)<=24)text_c(x+13,51,&LFONT_XS,a,ink);
-        else {
-            text_c(x+13,49,&LFONT_XS,root,ink);
-            text_c(x+13,61,&LFONT_XS,suffix,ink);
+        /* Even the longest suffix takes 4*6-1 = 23 pixels inside
+         * a 25 pixel field. No truncation or contact with the rim. */
+        if(s_len(a)<=4)r3_print(x+14,55,a,1,4,ink,1);
+        else{
+            r3_print(x+14,53,root,1,2,ink,1);
+            r3_print(x+14,64,suffix,1,4,ink,1);
         }
         const uint32_t notes=bk_placed(i);
         for(uint32_t w=notes;w;w>>=8){
