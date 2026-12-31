@@ -872,6 +872,12 @@ Test: `tests/baukasten/bin.xy`. Nur Simulator und Browser, kein echter FM-1.
 
 ## Für den nächsten Build (gesammelt, noch nicht gebaut)
 
+- **Hinweisplatz (nur Entwurf).** HeiaH am 31.12.2026: das Löschen sei „schwer zu finden“, „langfristig“ brauche es „so einen
+  kleinen hinweis space welche kombos was bewirken … mit den symbolen also was plus was ergibt was“. Entwurf: Der Streifen der
+  kleinen Klaviatur zeigt nach ein paar Sekunden Ruhe eine Kombination, die auf dieser Seite gerade etwas tut (Zeichen + Zeichen
+  = Ergebnis), dann die nächste. Bei jeder Berührung ist die Klaviatur wieder da, bei einem offenen Vorschlag stehen dort weiter
+  Ja und Nein. Ein Strich unter dem ersten Zeichen heißt: gedrückt halten; sonst nacheinander antippen.
+
 - Raster, Klang auswählen: Der pulsierende Ring um die Taste wurde als langes Drücken gelesen (GPT und Gemini, Runde 4
   mit 0.2.4). Im Raster fehlt das kleine PRESS noch.
 - Rückgängig mit mehr als einem Schritt.
