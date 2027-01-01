@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYCEL · Faden – Papierkorb</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><svg viewBox="0 0 42 39" width="39" height="37" aria-hidden="true"><path fill="#302b3b" d="M17 16h9l3 15q1 6-8 6t-7-6Z"/><path fill="#8258df" d="M1 18C2 8 10 2 21 2S40 8 41 18Q41 22 21 22T1 18Z"/><g fill="#f3f0fa"><circle cx="11" cy="14" r="3.3"/><circle cx="22" cy="9" r="3.4"/><circle cx="31" cy="15" r="2.6"/></g></svg>MYCEL<span class="brandline"></span><span class="version">Faden <b>0.16</b></span></div>
+<nav id="modes" aria-label="Bereich wählen"></nav>
+<div class="actions"><button id="restart" title="Alle Beispiele zurücksetzen" aria-label="Alle Beispiele zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.8 7M4 4v6h6"/></svg><span>Neu starten</span></button><button id="help" aria-label="Hilfe" title="Bedienung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3q-1.4.7-1.4 2.2M12 17v.1"/></svg></button></div>
+</div></header>
+<main>
+<div id="intro"><div class="eyebrow"><span class="dot"></span> FM-1 &nbsp; / &nbsp; BEDIENPROBE</div>
+<h1 id="heading"></h1><p id="subtitle"></p></div>
+<div class="bench">
+<section id="machine" aria-label="FM-1">
+<div class="housing">
+<div id="knobs"></div>
+<div class="bezel"><button id="zoom" aria-label="Display vergrößern" title="Display vergrößern"><canvas width="240" height="240" id="lcd" aria-label="FM-1 Display" lang="en"></canvas></button><small>M-VAVE</small></div>
+<div id="controls"></div><div id="octaves"></div>
+<div id="keybed"></div>
+</div>
+</section>
+<aside aria-label="Vergrößertes Display und aktuelle Aufgabe">
+<div class="sidehead"><span class="eyebrow">DISPLAY</span><div id="tones" aria-label="Displayfarbe"></div></div>
+<button id="zoom2" aria-label="Display vergrößern" class="screen"><canvas width="240" height="240" id="mirror"></canvas></button>
+<div class="assist"><div id="path" aria-label="Tastenfolge"></div>
+<div id="guide" aria-live="polite"></div></div>
+</aside>
+</div>
+<div class="bottom"><div class="lights"><span><i></i>Verfügbar</span><span><i></i>Aktiv</span><span><i></i>Nächster Griff</span></div><button id="allHints" aria-haspopup="dialog">17 Symbolhinweise <span aria-hidden="true">↗</span></button><div id="scope">Nur im Modell üben · Auf 0.15.1 löscht HOME → W16 direkt</div></div>
+</main>
+<dialog id="modal"><button id="close" aria-label="Schließen">×</button><article id="catalog" hidden><h2>17 Symbolhinweise</h2><p>Die Kappen zeigen, was du drückst. Ein Pfeil trennt zwei Tastendrücke. Am Regler zeigt er die Drehrichtung. Rechts siehst du das Ziel.</p><div id="cards"></div><p>Die Karten zeigen die Griffe ihrer jeweiligen Seite. In der Probe kannst du den Papierkorb, die Spurwahl sowie Rückgängig und Wiederholen ausprobieren.</p></article><article id="details"></article><canvas width="240" height="240" id="big"></canvas></dialog>
+<script>
+'use strict';
+// MYCEL Faden design study. SPDX-License-Identifier: MPL-2.0
+const ART=/*ART*/;
+/*RENDER*/
+/*LOGIC*/
+</script>
+</body></html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYCEL · Faden – Papierkorb</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#221f2d;--purple:#6b47bf;--pale:#e8e1f8;--edge:#dbd8e2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f6f5f8;background-image:radial-gradient(ellipse at 32% 38%,#eee9fc,transparent 58%);min-height:100vh}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #8257eb;outline-offset:3px;z-index:5}
+button:disabled{cursor:default}
+header{border-bottom:1px solid var(--edge);background:#faf9fcd9}
+.top,main{width:min(1210px,93%);margin:0 auto}
+.top,.brand,nav,.actions,.actions button,.mode,.bottom,.lights,.lights span,.sidehead,#tones,#path,aside,.eyebrow{display:flex;align-items:center}
+.top{height:82px;justify-content:space-between;gap:12px}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.055em;gap:9px}
+.brandline{height:23px;width:1px;background:var(--edge);margin:0 6px}
+.version{font-size:15px;letter-spacing:-.02em;color:#686475;font-weight:550}
+.version b{font:12px var(--mono);letter-spacing:-.04em;margin-left:4px;padding:4px 6px;border:1px solid var(--edge);border-radius:5px}
+nav{background:#eae8ef;border:1px solid #e4e0ea;border-radius:14px;padding:4px;gap:3px}
+.mode{padding:10px 20px;gap:9px;font-size:15px;font-weight:600;letter-spacing:-.03em;color:#605b6d;border-radius:10px}
+.mode:hover{color:#2c1f46;background:#f9f8fd}
+.mode[aria-pressed=true]{color:white;background:#2c2639;box-shadow:0 2px 6px #23193a20}
+.mode canvas{width:18px;height:18px}
+.actions{gap:17px}
+.actions button{gap:7px;color:#494454;font-size:14px;font-weight:550}
+.actions button:hover{color:var(--purple)}
+.actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#intro{margin:clamp(23px,4.4vh,58px) 0 clamp(20px,3.8vh,38px)}
+.eyebrow{font:bold 12px var(--mono);letter-spacing:.105em;gap:9px;color:#6b6081}
+.dot{width:8px;height:8px;border-radius:50%;background:#885ed5}
+h1{font-size:clamp(34px,3.25vw,48px);line-height:1.06;font-weight:720;letter-spacing:-.055em;margin:12px 0 8px}
+p{margin:0;font-size:clamp(15px,1.3vw,18px);line-height:1.45;color:#655f71;letter-spacing:-.012em}
+.bench{display:grid;grid-template-columns: minmax(0,1fr) clamp(278px,26vw,348px);gap:clamp(26px,3.6vw,58px);align-items:center}
+#machine{container-type:inline-size;user-select:none;isolation:isolate}
+.housing{border-radius:4cqw;border:1px solid #202026;height:64.3cqw;position:relative;background:linear-gradient(165deg,#48464c 0,#38383e 38%,#302f34 100%);box-shadow:inset 0 .24cqw .15cqw #ffffff3a,inset .12cqw 0 .33cqw #ffffff33,inset 0 -.3cqw .26cqw #101114b0,0 .69cqw 0 #202025,0 .89cqw 0 #19191d,0 1.4cqw 1cqw -.55cqw #1d142759,0 3.2cqw 4cqw -1cqw #2b20363e}
+.housing:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0H180V180H0z' opacity='.07'/%3E%3C/svg%3E");pointer-events:none}
+#knobs{position:absolute;inset:0;pointer-events:none}
+.knob{position:absolute;width:6.7cqw;height:6.7cqw;transform:translate(-50%,-50%);border-radius:50%;background:#161619;box-shadow:0 .14cqw .08cqw #fff4}
+.knob:before{content:attr(data-label);position:absolute;white-space:nowrap;bottom:calc(100% + .81cqw);font-size:1.48cqw;font-weight:650;letter-spacing:.025em;left:50%;transform:translateX(-50%);color:#e1dfe4}
+.knob i{position:absolute;inset:.28cqw;border-radius:50%;box-shadow:0 .4cqw .36cqw #0009,.3cqw .68cqw 1.1cqw #0007,inset .24cqw .24cqw .53cqw #fff5,inset -.22cqw -.5cqw .44cqw #0004;background:repeating-conic-gradient(#fff1 0 4deg,#0002 5deg 10deg),var(--cap)}
+.knob i:before{content:'';position:absolute;inset:.51cqw;border-radius:50%;background:linear-gradient(130deg,#fff3,#0001),var(--cap);box-shadow:0 0 .2cqw .02cqw #0004,inset .1cqw .1cqw .19cqw #fff3}
+.knob i:after{content:'';position:absolute;top:.47cqw;left:calc(50% - .19cqw);width:.38cqw;height:1.37cqw;background:var(--tick);border-radius:.5cqw;transform-origin:center 2.59cqw;transform:rotate(var(--at))}
+.bezel{position:absolute;top:3.72cqw;left:29cqw;width:26.3cqw;height:26.3cqw;border-radius:2.55cqw;background:linear-gradient(125deg,#22222a,#101115 75%);box-shadow:inset 0 .26cqw .31cqw #000e,0 .11cqw .11cqw #fff4;display:grid;place-items:center}
+#zoom{width:22.3cqw;aspect-ratio:1;cursor:zoom-in}
+canvas{image-rendering:pixelated;display:block;width:100%;aspect-ratio:1}
+.bezel canvas{border-radius:.44cqw}
+.bezel small{position:absolute;top:calc(100% + .5cqw);font:bold italic 1.7cqw Arial;letter-spacing:-.05em;color:#d4d3d8}
+#controls,#octaves,#keybed{position:absolute;background:linear-gradient(155deg,#1d1d22,#2a292e);box-shadow:inset 0 .2cqw .45cqw #111116cc,0 .14cqw .14cqw #fff2;border-radius:1.5cqw}
+#controls,#octaves{display:grid;gap:1cqw;padding:1.22cqw}
+#controls{top:15.8cqw;left:56.9cqw;width:40cqw;height:14.4cqw;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}
+#octaves{top:25.85cqw;left:5cqw;width:21.9cqw;height:6.2cqw;grid-template-columns:1fr 1fr}
+.hw{position:relative;display:grid;place-items:center;line-height:1;letter-spacing:-.035em;font-weight:700;font-size:1.44cqw;color:#e3e3ed;border-radius:.85cqw;box-shadow:inset 0 .13cqw .15cqw #fff2,0 .27cqw .1cqw #101014,0 .4cqw .4cqw #0007;background:linear-gradient(145deg,#494950,#36373f);border:1px solid #151519}
+.hw[data-k=PLAY]{color:#87dbb2;font-size:1.26cqw}
+.hw[data-k=REC]{color:#ff858c}
+#keybed{top:34cqw;width:93.3cqw;height:27cqw;left:3.15cqw;border-radius:2cqw}
+.key{position:absolute;width:4.44cqw;transform:translateX(-50%);border-radius:4cqw;box-shadow:inset .1cqw .2cqw .3cqw #fff4,inset -.05cqw -.3cqw .33cqw #0002,0 .29cqw .26cqw #0007,0 0 0 .25cqw #141417;display:flex;justify-content:center;align-items:flex-end;padding-bottom:1.44cqw;font:600 1.42cqw var(--mono)}
+.key.white{background:linear-gradient(125deg,#fcfaf3,#d5d4ce);height:13.6cqw;top:11.73cqw;color:#55535a}
+.key.black{background:linear-gradient(140deg,#44434a,#212128);height:8.7cqw;top:1.4cqw;color:#b8b6c1;padding-bottom:1.05cqw}
+.key:before{content:'';width:1.67cqw;height:.4cqw;top:1.14cqw;position:absolute;left:50%;transform:translateX(-50%);background:#28283033;border-radius:2cqw}
+.key.black:before{background:#111117}
+.key.avail:before,.key.current:before,.key.next:before{background:white;box-shadow:0 0 .6cqw .17cqw #fff}
+.hw.avail{color:white;background:#555660}
+#machine .current{background:linear-gradient(#fff,#e3e4ef);color:#23212a;box-shadow:0 0 1cqw #fff9}
+#machine .next{color:#23162e;background:#fdfaff;outline:.29cqw solid #c8a9ff;outline-offset:.26cqw;box-shadow:0 0 1.6cqw .3cqw #c69aff88}
+.key.avail,.key.next{font-weight:bold}
+.key.avail.black{background:linear-gradient(#727282,#585866);color:#fff}
+.key.avail.white{background:#fffef4}
+.key.avail:after{position:absolute;content:'';top:2.1cqw;background:currentColor;width:.6cqw;height:.6cqw;border-radius:50%}
+.next:after{content:'';position:absolute;inset:-.74cqw;border:.19cqw solid #e2d5ff;border-radius:inherit;animation:beat var(--period) ease-out infinite}
+.hw:not(:disabled):hover,.key:not(:disabled):hover{filter:brightness(1.15);outline:.2cqw solid #f0e2ff}
+.hw:not(:disabled):active{transform:translateY(.19cqw)}.key:not(:disabled):active{transform:translate(-50%,.19cqw)}
+@keyframes beat{0%,100%{opacity:1}55%{opacity:.16}}
+aside{padding:17px 22px 20px;flex-direction:column;border:1px solid #dedbe6;border-radius:23px;background:#ffffffb8;box-shadow:0 5px 16px -11px #19103233;min-width:0}
+.sidehead{justify-content:space-between;width:100%;margin-bottom:13px}
+#tones{gap:7px}
+#tones button{width:17px;height:17px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #cec9d6}
+#tones button[aria-pressed=true]{box-shadow:0 0 0 2px #8664cd}
+.screen{width:100%;max-width:295px;cursor:zoom-in;border-radius:10px;overflow:hidden}
+.assist{width:100%}
+#path{margin:18px auto 10px;gap:7px;color:#877b97;min-height:32px;flex-wrap:wrap}
+.cap{font:700 13px var(--mono);line-height:28px;display:inline-block;text-align:center;min-width:42px;padding:0 9px;border:1px solid #dedbe6;border-bottom-width:3px;background:#f3f1f7;border-radius:7px;color:#5a5367}
+.cap.now{background:#6e46ba;border-color:#523398;color:white}
+.cap.done{background:#eae1fa;border-color:#d4c6ef;color:#624296}
+#guide{font-size:16px;line-height:1.35;min-height:3.99em;letter-spacing:-.012em;color:#403947}
+#guide b{color:#211631}
+.bottom{justify-content:space-between;margin:33px 0 22px;gap:12px;color:#706b7a;font-size:13px}
+.lights{gap:21px;flex-wrap:wrap}
+.lights i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c9c4d2;margin-right:8px}
+.lights span:nth-child(2) i{background:#655a78}.lights span:nth-child(3) i{background:#9e79eb;box-shadow:0 0 0 3px #ded2fc}
+dialog{background:#faf9ff;color:var(--ink);padding:30px;border:0;border-radius:20px;max-width:min(94vw,570px);max-height:92dvh;box-shadow:0 14px 80px #1f122d33}
+dialog::backdrop{background:#17131dc4}
+dialog h2{margin:0 0 17px;font-size:28px;letter-spacing:-.045em}
+dialog p{font-size:16px;margin:12px 0}
+#close{position:absolute;right:9px;top:7px;font:26px Arial;width:32px;line-height:32px}
+#big{width:min(480px,76vw,76vh);margin-top:7px}
+[hidden]{display:none!important}
+@media(min-width:1000px) and (max-height:800px){.top{height:65px}#intro{margin:19px 0}h1{margin-top:7px;font-size:37px}.bench{grid-template-columns:minmax(0,1fr) clamp(275px,25vw,324px)}.top,main{max-width:1130px}.screen{max-width:256px}aside{padding:13px 20px}.bottom{margin-top:24px}}
+@media(max-width:940px){.top,main{width:94%}.mode{padding:10px 12px;gap:6px}.version,.brandline{display:none}.bench{gap:18px}.bottom{font-size:12px}#scope{text-align:right}#guide{font-size:15px}aside{padding:13px 15px}.actions span{display:none}.brand{font-size:19px;gap:5px}}
+@media(max-width:780px){.top{flex-wrap:wrap;height:auto;padding:12px 0;gap:10px}.brandline,.version{display:block}.brand svg{width:30px;height:30px}nav{width:100%;order:3;gap:2px}.mode{flex:1;justify-content:center;padding:9px 5px;font-size:14px}.bench{display:flex;flex-direction:column;gap:25px}aside{width:100%;display:grid;grid-template-columns:min(44vw,250px) 1fr;gap:8px 15px;padding:12px 13px;align-items:start}#machine{width:100%}.screen{grid-column:1;grid-row:1/3}.sidehead{grid-column:2;margin:5px 0}.sidehead .eyebrow{font-size:10px}.assist{grid-area:2/2;align-self:start}#path{margin:0 0 7px;gap:4px;min-height:23px}.cap{font-size:11px;line-height:21px;min-width:29px;padding:0 5px}#guide{font-size:14px;min-height:5.4em}#intro{margin:21px 0 15px}h1{font-size:30px;margin:6px 0}p{font-size:15px}.bottom{margin:18px 0;flex-wrap:wrap;justify-content:center}.lights{gap:13px}.key{font-size:1.75cqw}.hw{font-size:1.56cqw}#tones{gap:6px}#tones button{width:14px;height:14px}}
+@media(max-width:390px){.sidehead .eyebrow{display:none}aside{padding:9px;gap:7px 10px}.brandline,.version{display:none}.mode{font-size:13px}.cap{padding:0 3px}#path{gap:2px}#guide{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.next:after{animation:none}}
+
+
+#allHints{font-weight:650;color:#603dae;white-space:nowrap;padding:.45em .7em;background:#ede8fa;border-radius:.65em}
+#allHints:hover{background:#e2d9fe}
+#scope{text-align:center}
+dialog.catalog{width:min(94vw,1090px);max-width:94vw;padding:26px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:18px 22px;margin:22px 0}
+#cards canvas{aspect-ratio:232/29;border-radius:6px}
+#cards strong{display:block;color:#544d63;font-size:14px;margin:0 0 6px}
+#catalog p{color:#655f71;font-size:14px;max-width:820px}
+body[data-phase="bin"] .key.next:after,body[data-phase="map"] [data-k="W16"].next:after{animation:none}
+@media(max-width:940px){.bottom{flex-wrap:wrap;justify-content:center}#scope{width:100%}}</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><svg viewBox="0 0 42 39" width="39" height="37" aria-hidden="true"><path fill="#302b3b" d="M17 16h9l3 15q1 6-8 6t-7-6Z"/><path fill="#8258df" d="M1 18C2 8 10 2 21 2S40 8 41 18Q41 22 21 22T1 18Z"/><g fill="#f3f0fa"><circle cx="11" cy="14" r="3.3"/><circle cx="22" cy="9" r="3.4"/><circle cx="31" cy="15" r="2.6"/></g></svg>MYCEL<span class="brandline"></span><span class="version">Faden <b>0.16</b></span></div>
+<nav id="modes" aria-label="Bereich wählen"></nav>
+<div class="actions"><button id="restart" title="Alle Beispiele zurücksetzen" aria-label="Alle Beispiele zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.8 7M4 4v6h6"/></svg><span>Neu starten</span></button><button id="help" aria-label="Hilfe" title="Bedienung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3q-1.4.7-1.4 2.2M12 17v.1"/></svg></button></div>
+</div></header>
+<main>
+<div id="intro"><div class="eyebrow"><span class="dot"></span> FM-1 &nbsp; / &nbsp; BEDIENPROBE</div>
+<h1 id="heading"></h1><p id="subtitle"></p></div>
+<div class="bench">
+<section id="machine" aria-label="FM-1">
+<div class="housing">
+<div id="knobs"></div>
+<div class="bezel"><button id="zoom" aria-label="Display vergrößern" title="Display vergrößern"><canvas width="240" height="240" id="lcd" aria-label="FM-1 Display" lang="en"></canvas></button><small>M-VAVE</small></div>
+<div id="controls"></div><div id="octaves"></div>
+<div id="keybed"></div>
+</div>
+</section>
+<aside aria-label="Vergrößertes Display und aktuelle Aufgabe">
+<div class="sidehead"><span class="eyebrow">DISPLAY</span><div id="tones" aria-label="Displayfarbe"></div></div>
+<button id="zoom2" aria-label="Display vergrößern" class="screen"><canvas width="240" height="240" id="mirror"></canvas></button>
+<div class="assist"><div id="path" aria-label="Tastenfolge"></div>
+<div id="guide" aria-live="polite"></div></div>
+</aside>
+</div>
+<div class="bottom"><div class="lights"><span><i></i>Verfügbar</span><span><i></i>Aktiv</span><span><i></i>Nächster Griff</span></div><button id="allHints" aria-haspopup="dialog">17 Symbolhinweise <span aria-hidden="true">↗</span></button><div id="scope">Nur im Modell üben · Auf 0.15.1 löscht HOME → W16 direkt</div></div>
+</main>
+<dialog id="modal"><button id="close" aria-label="Schließen">×</button><article id="catalog" hidden><h2>17 Symbolhinweise</h2><p>Die Kappen zeigen, was du drückst. Ein Pfeil trennt zwei Tastendrücke. Am Regler zeigt er die Drehrichtung. Rechts siehst du das Ziel.</p><div id="cards"></div><p>Die Karten zeigen die Griffe ihrer jeweiligen Seite. In der Probe kannst du den Papierkorb, die Spurwahl sowie Rückgängig und Wiederholen ausprobieren.</p></article><article id="details"></article><canvas width="240" height="240" id="big"></canvas></dialog>
+<script>
+'use strict';
+// MYCEL Faden design study. SPDX-License-Identifier: MPL-2.0
+const ART={"hints":{"SEQ":["SEQ","SEQ","STEPS","LOAN"],"MUTE":["GLO","","MUTE","MUTE"],"KEYS":["HOME","W2","CHORDS","HARMONY"],"GROOVE":["HOME","W1","GROOVE","GROOVE"],"SONG":["HOME","W4","SONG","SONG"],"LIVE":["HOME","W5","LIVE","LIVE"],"BACK":["SELECT","<","BACK","UNDO"],"UNDO":["HOME","REC","UNDO","UNDO"],"REDO":["HOME","PLAY","REDO","REDO"],"TRASH":["HOME","W16","CLEAR","CLEAR"],"TRACKS":["HOME","B1-B8","TRACK","BANK"],"MORE":["SELECT",">","MORE","LOAN"],"PRESET":["PRESETS",">","SOUND","NOTE"],"STEP":["SEQ","","STEPS","LOAN"],"COPY":["HOME","B9","COPY","COPY"],"PASTE":["HOME","B10","PASTE","PASTE"],"LIST":["SEL","","LIST","BANK"]},"icons":{"KIT":[8194,28679,12302,3120,704,32767,32767,0,14198,14198,14198,14198,16382,8188,0],"BASS":[0,6144,7168,15360,15872,32256,32512,32766,254,126,124,60,56,24,0],"CHORDS":[1008,2032,4080,2032,560,1008,2032,4080,2032,560,1008,2032,4080,1984,512],"PAD":[0,896,1984,3808,7292,6190,14407,28675,24583,28686,15356,8184,0,8188,0],"MELODY":[0,30,254,2046,2046,1990,1542,1542,1558,1598,5758,15928,32272,14336,4096],"KEYS":[0,29127,29127,29127,29127,29127,29127,29127,31727,31727,31727,31727,31727,31727,0],"PLUCK":[0,8194,12292,7196,6136,5264,3216,3232,3264,1216,1152,1280,768,512,0],"SPARK":[4,4,4,63,1796,3972,8132,16352,32752,16352,8128,3968,1792,0,0],"KICK":[0,448,2032,3640,7196,6284,12742,13286,12742,6284,7196,7740,10226,8642,16385],"SNARE":[0,4096,3072,768,192,32767,32767,4368,2184,2184,1092,32767,32767,0,0],"HAT":[0,384,384,384,384,16380,16380,384,32766,32766,384,384,320,1584,2056],"OPEN":[0,384,16380,16380,384,384,384,384,32766,32766,384,384,320,1584,2056],"CLAP":[0,0,192,1752,1755,9947,22235,11995,6143,4095,2047,2047,504,504,0],"TOM":[0,0,0,16382,16382,0,8188,4100,4100,4100,4100,4100,8188,0,0],"RIM":[0,0,4,14,31,62,196,768,3072,12288,16384,8190,8190,0,0],"CONGA":[8188,8188,0,4088,2440,2440,1424,1424,1424,1424,1424,928,544,992,0],"SHAKE":[56,124,254,511,415,511,254,508,696,1280,2560,5120,10240,4096,0],"STRING":[4100,4100,4103,4156,4548,7684,28676,4103,4156,4548,7684,28676,4100,4100,4100],"BELL":[0,0,448,544,1040,1040,2056,2056,4100,4100,8194,16382,128,448,128],"GROOVE":[128,448,4224,14340,31758,14340,4096,0,4,4110,14367,4110,132,448,128],"HARMONY":[448,992,1904,1584,1904,992,448,0,7196,15934,30583,25443,30583,15934,7196],"IDEA":[0,7,7,7,1792,1792,1793,114,372,29432,29776,30752,4096,8192,0],"SONG":[0,960,960,960,990,990,990,31710,31710,31710,31710,31710,31710,0,32767],"LIVE":[0,256,256,768,896,1408,1408,31119,392,144,80,96,96,64,0],"INTRO":[0,0,14336,14336,14336,15232,15232,15232,15288,15288,15288,16382,16382,0,0],"LOOP":[0,128,896,2040,3004,6284,12294,12294,12294,6156,7740,4088,992,0,0],"BUILD":[0,12288,14336,15360,15872,16128,16256,16320,16352,16368,16376,16380,16382,0,0],"DROP":[0,992,992,992,992,992,8188,4088,2032,992,448,128,16382,16382,0],"BREAK":[0,0,3960,3960,3960,3960,3960,3960,3960,3960,3960,3960,3960,0,0],"INTERLUDE":[0,0,1920,8064,7552,6528,2432,384,384,504,508,508,248,0,0],"CLIMAX":[0,128,128,448,448,16382,8188,4088,2032,2032,4088,3960,7196,4100,0],"OUTRO":[0,6,14750,13926,13926,14750,14750,13926,13926,14750,6,6,6,6,0],"COPY":[0,16352,8224,8224,8192,9214,8706,8706,8706,8706,14850,514,514,514,1022],"PASTE":[992,992,8188,5092,4100,4100,4100,5092,4100,4100,5060,4100,4100,4100,8188],"DOUBLE":[0,0,32382,16962,16962,23130,23130,16962,16962,23130,23130,16962,32382,0,0],"CLEAR":[992,992,16382,16382,0,4088,2056,2376,2376,2376,2376,2376,2056,4088,0],"UNDO":[0,512,1024,2048,4096,16368,4104,2052,1026,514,2,4,8,240,0],"REDO":[0,32,16,8,4,2046,2052,4104,8208,8224,8192,4096,2048,1920,0],"BANK":[0,28672,29695,28672,0,0,28672,29695,28672,0,0,28672,29695,28672,0],"RESET":[0,8416,10000,10248,10244,12290,16130,130,450,130,2,4,1816,224,0],"UNMUTE":[4,132,415,908,1924,32674,32658,32649,32658,32674,1924,904,384,128,0],"FOLLOW":[0,16380,16380,16380,0,0,4128,4112,4104,8188,8,16,32,2040,2040],"WIDE":[0,448,448,448,2056,4100,8194,32767,8194,4100,2056,448,448,448,0],"REMOVE":[0,448,2032,3640,7196,6156,14326,14326,12294,6156,7196,3640,2032,448,0],"SAVE":[0,448,448,448,448,2504,1488,992,448,12742,12294,12294,16382,16382,0],"LOAD":[0,448,448,992,1488,2504,448,448,448,12742,12294,12294,16382,16382,0],"TAP":[768,0,0,13104,768,768,768,768,1016,9208,5112,3064,2040,1016,256],"HOLD":[0,768,768,768,768,768,1016,9208,5112,3064,2040,1016,256,32767,32767],"LOAN":[0,8256,12384,6192,3096,1548,774,774,1548,3096,6192,12384,8256,0,0],"YES":[0,0,2,6,12,24,48,8224,12384,6336,3456,1792,512,0,0],"NO":[0,0,6156,3096,1584,864,448,448,864,1584,3096,6156,12294,0,0],"VOL":[0,128,384,904,1924,32674,32658,32649,32658,32674,1924,904,384,128,0],"MUTE":[0,131,390,908,1944,32560,32352,31936,31104,29568,1920,3968,6528,12416,24576],"LOCK":[0,2032,1040,1040,1040,1040,8188,8188,7804,7804,7804,8188,8188,8188,0],"PLAY":[0,6144,7680,7936,8128,8160,8184,8184,8184,8160,8128,7936,7680,6144,0],"NOTE":[0,252,252,252,192,192,192,192,1984,4032,8128,8128,8128,3968,1792],"OFF":[0,450,2036,3640,7196,6188,12358,12422,12550,6668,7196,3640,6128,8640,0],"ECHO":[0,24576,26112,26208,26214,26214,26214,26214,26214,26214,26214,26208,26112,24576,0],"ROOM":[0,128,864,1040,6156,8322,9058,9234,9234,9234,9234,9234,9234,16382,0],"ARP":[0,30,30,30,0,0,960,960,960,0,0,30720,30720,30720,0]},"chars":{" ":[0,0,0,0,0,0,0],"!":[4,4,4,4,4,0,4],"#":[10,10,31,10,31,10,10],"%":[25,25,2,4,8,19,19],"'":[4,4,0,0,0,0,0],"(":[2,4,8,8,8,4,2],")":[8,4,2,2,2,4,8],"+":[0,4,4,31,4,4,0],",":[0,0,0,0,4,4,8],"-":[0,0,0,15,0,0,0],".":[0,0,0,0,0,3,3],"/":[1,1,2,4,8,16,16],"0":[14,17,17,17,17,17,14],"1":[2,6,2,2,2,2,7],"2":[14,17,1,2,4,8,31],"3":[30,1,1,6,1,1,30],"4":[2,6,10,18,31,2,2],"5":[31,16,16,30,1,1,30],"6":[14,16,16,30,17,17,14],"7":[31,1,2,2,4,8,8],"8":[14,17,17,14,17,17,14],"9":[14,17,17,15,1,1,14],":":[0,3,3,0,3,3,0],"<":[1,2,4,8,4,2,1],"=":[0,0,31,0,31,0,0],">":[0,4,2,1,2,4,0],"?":[14,17,1,2,4,0,4],"A":[14,17,17,31,17,17,17],"B":[30,17,17,30,17,17,30],"C":[15,16,16,16,16,16,15],"D":[30,17,17,17,17,17,30],"E":[31,16,16,30,16,16,31],"F":[31,16,16,30,16,16,16],"G":[15,16,16,19,17,17,15],"H":[17,17,17,31,17,17,17],"I":[7,2,2,2,2,2,7],"J":[7,1,1,1,17,17,14],"K":[17,18,20,24,20,18,17],"L":[16,16,16,16,16,16,31],"M":[17,27,21,21,17,17,17],"N":[17,25,25,21,19,19,17],"O":[14,17,17,17,17,17,14],"P":[30,17,17,30,16,16,16],"Q":[14,17,17,17,21,18,13],"R":[30,17,17,30,20,18,17],"S":[15,16,16,14,1,1,30],"T":[31,4,4,4,4,4,4],"U":[17,17,17,17,17,17,14],"V":[17,17,17,17,17,10,4],"W":[17,17,17,21,21,21,10],"X":[17,17,10,4,10,17,17],"Y":[17,17,10,4,4,4,4],"Z":[31,1,2,4,8,16,31],"_":[0,0,0,0,0,0,31],"|":[1,1,1,1,1,1,1],"a":[0,0,14,1,15,17,15],"b":[16,16,30,17,17,17,30],"d":[1,1,15,17,17,17,15],"i":[4,0,12,4,4,4,14],"j":[2,0,6,2,2,18,12],"m":[0,0,26,21,21,21,21],"s":[0,0,15,16,14,1,30],"u":[0,0,17,17,17,17,15]},"tones":["#080808","#181818","#282828","#383838","#484848","#606060","#808080","#989898","#c0c0c0","#362848","#060a10","#0e141e","#182230","#243242","#324356","#44586e","#688098","#869cb2","#b0c4d6","#362a52","#050c0a","#0c1814","#142620","#1e362e","#2a483e","#3a5e52","#628678","#80a092","#acc8ba","#362a48"],"degree":["#324356","#ff9684","#ffbe73","#efeb84","#addb63","#42d7ce","#739aff","#ff92bd","#ff9684"]};
+// SPDX-License-Identifier: MPL-2.0
+// The LCD is a 240 × 240 design drawing. Masks and bitmap text come from MYCEL.
+const $=id=>document.getElementById(id);
+let ctx=$('lcd').getContext('2d',{alpha:false});
+const cream='#fff5da',purple='#cbb2ff',red='#ff6952',green='#7ef3ae',yellow='#ffd12a';
+let hole,bg,panel,tape,rail,key,lip,quiet,line,bed;
+function palette(tone){[hole,bg,panel,tape,rail,key,lip,quiet,line,bed]=ART.tones.slice(tone*10,tone*10+10)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function box(x,y,w,h,c,r=3,stroke){
+  ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.beginPath();ctx.roundRect(x+.5,y+.5,w-1,h-1,r);ctx.stroke()}
+}
+function stamp(target,rows,w,x,y,k,c){
+  target.fillStyle=c;
+  rows.forEach((v,r)=>{for(let i=0;i<w;i++)if(v&(1<<(w-1-i)))target.fillRect(x+i*k,y+r*k,k,k)})
+}
+function icon(name,x,y,c=cream,k=1){
+  stamp(ctx,ART.icons[name],15,Math.round(x-7*k),Math.round(y-7*k),k,c)
+}
+function label(t,x,y,c=cream,k=1){
+  const s=String(t);
+  for(let i=0;i<s.length;i++){
+    const m=ART.chars[s[i]];
+    if(!m)throw Error('Glyph '+s[i]);
+    stamp(ctx,m,5,Math.round(x-(s.length*3-i*6)*k),y,k,c);
+  }
+}
+function cap(t,x,y,w,c=cream,on=false){
+  box(x-w/2,y,w,21,on?c:hole,4,c);label(t,x,y+7,on?hole:c)
+}
+function topLCD(){
+  const alert=inBin()||phase==='confirm'||phase==='blocked',col=alert?red:purple;
+  const title=phase==='map'?'HOME':phase==='blocked'?'LOCKED':phase==='confirm'?'CHECK':alert?'BIN':spec().title;
+  box(0,0,240,26,panel,0);box(5,3,41,20,col);
+  icon(alert?'CLEAR':spec().sign,16,13,hole);label('T'+(track+1),35,10,hole);
+  if(phase!=='base')icon('LOAN',59,13,col);
+  label(title,(phase==='base'?55:74)+3*title.length,10,phase==='base'?cream:col);
+  for(let i=0;i<4;i++)box(144+i*8,10,5,6,i===beat?purple:rail,1);
+  icon('NOTE',185,13,quiet);label(bpm,205,10,line);
+  rect(222,9,10,8,line);rect(223,10,8,6,panel);rect(224,11,6,4,cream);rect(232,11,2,4,line)
+}
+function miniKeys(x,y,w,h,whites,blacks,focus){
+  const pitch=w/16;
+  for(let i=0;i<16;i++){
+    const id='W'+(i+1),on=whites.includes(id);
+    box(x+i*pitch,y,pitch-1,h,id===focus?purple:on?cream:rail,2);
+    if(on&&inBin())rect(x+pitch*i+pitch/2-2,y+h-7,3,4,red)
+  }
+  blackAfter.forEach((a,i)=>{
+    const id='B'+(i+1),on=blacks.includes(id);
+    box(x+(a+1)*pitch-4,y,7,Math.round(.59*h),id===focus?purple:on?cream:hole,1);
+    if(on&&inBin())rect(x+(a+1)*pitch-2,y+4,3,3,red)
+  })
+}
+function objectSign(obj,x,y,c){
+  if(mode===0){
+    // miniature chord, with a different voicing for each scale degree
+    const n=obj.d;for(let i=0;i<3;i++)rect(x-7+i*5,y+4-4*i-(n%3)+1,5,3,c);
+  }else icon(obj.sign,x,y,c)
+}
+function rowLCD(){
+  const row=items(),bin=inBin(),last=recent();
+  icon(spec().sign,14,39,bin?red:purple);
+  label(bin?spec().target:spec().part,29+(bin?spec().target:spec().part).length*3,36,line);
+  label((mode===2?'B1 - B8':'W9 - W16'),195,36,cream);
+  for(let i=0;i<8;i++){
+    const x=5+29*i,mid=x+13,item=row[i],picked=mode===2&&track===i;
+    const mark=!!item&&bin,lit=!!item&&nextKey()===keyAt(i),fresh=last&&last.at===i;
+    box(x,53,27,79,picked?bed:item?panel:hole,4,lit?purple:picked?purple:item?key:rail);
+    if(item){
+      const tint=mode===0?ART.degree[item.d]:mode===1?purple:cream;
+      if(mode===0){
+        label(item.name,mid,62,tint);objectSign(item,mid,86,cream);
+        rect(x+5,99,17,3,tint)
+      }else if(mode===1){
+        icon(item.sign,mid,69,tint);
+        for(let j=0;j<8;j++){
+          const h=3+Math.round(item.shape[j]*1.8);
+          rect(x+5+2*j,104-h,2,h,tint)
+        }
+        label(item.name,mid,84,cream);
+      }else{
+        objectSign(item,mid,68,picked?purple:cream);label('P'+item.p,mid,83,cream);
+        for(let j=0;j<8;j++)rect(x+5+2*j,96,1,item.bits[j]?7:2,item.bits[j]?purple:quiet)
+      }
+      if(item.locked)icon('LOCK',mid,117,yellow);
+      else if(item.shared)icon('FOLLOW',mid,117,yellow);
+      else if(mark)icon('CLEAR',mid,117,red);
+      else label(mode===0?(''+item.d):mode===1?item.bars+'B':'T'+(i+1),mid,114,quiet);
+    }else if(fresh)icon('NO',mid,91,red);
+    else rect(x+10,92,7,2,rail);
+    const lbl=keyAt(i);
+    label(lbl,mid,139,lit?purple:item?cream:lip);
+    if(lit)rect(mid-9,148,18,2,purple)
+  }
+  const ids=row.map((o,i)=>o?keyAt(i):'').filter(Boolean);
+  if(!bin&&showCue()){
+    box(4,153,232,29,panel,4);cue(167,false)
+  }else miniKeys(8,156,224,24,mode===2?[]:ids,mode===2?ids:[],bin?nextKey():null)
+}
+function mapLCD(){
+  icon('BANK',15,40,purple);label('TRACK',47,37);
+  for(let i=0;i<8;i++){
+    const x=5+29*i;
+    box(x,53,27,44,i===track?purple:panel,4,i===track?purple:rail);
+    const c=i===track?hole:cream;icon(roles[i],x+13,67,c);label('B'+(i+1),x+13,84,c)
+  }
+  const names=['GROOVE','HARMONY','IDEA','SONG','LIVE'];
+  for(let i=0;i<5;i++){
+    const x=6+34*i;
+    box(x,106,30,44,panel,4,rail);icon(names[i],x+15,120,i===activeModule()?purple:line);label('W'+(i+1),x+15,136,cream)
+  }
+  const c=any()?red:lip;
+  box(188,106,46,44,hole,4,c);icon('CLEAR',211,120,c);label('W16',211,136,c);
+  if(history){
+    icon('UNDO',25,169,redo?lip:green);label('REC',49,166,redo?lip:cream);
+    icon('REDO',105,169,redo?green:lip);label('PLAY',134,166,redo?cream:lip)
+  }
+  if(any()){rect(209,156,4,5,red);rect(207,163,8,3,red);icon(spec().sign,211,175,cream)}
+}
+function alertLCD(){
+  const locked=phase==='blocked',c=locked?yellow:red,who=request?.index,clip=mode===2?items()[who]:null;
+  icon(locked?'LOCK':'CLEAR',120,62,c,2);
+  const title=locked?'UNDO FULL':clip?'T'+(who+1)+' / P'+clip.p:mode===0?'ALL CHORDS':'ALL PARTS';
+  label(title,120,93,cream,2);
+  if(locked){label('NOTHING DELETED',120,128,yellow);label('NO UNDO SPACE',120,153,line)}
+  else if(clip){
+    if(clip.shared){icon('FOLLOW',68,132,yellow);label('2 SCENES',127,129,yellow)}
+    else if(request.replace)label('LAST CLIP UNDO LOST',120,129,yellow);
+    else label('1 SCENE',120,129,line);
+    label(request.replace?'REPLACE UNDO?':'CLEAR CLIP?',120,154,cream)
+  }else{
+    label(items().filter(Boolean).length+' / 8',120,126,line);
+    label('CLEAR ALL?',120,151,c)
+  }
+  cap('HOME',locked?120:60,198,66,line);
+  if(!locked){cap('SEL',160,198,45,red);icon('CLEAR',203,208,red)}
+}
+function cue(y,choosing){
+  const past=localHistory(),code=past?(redo?'PLAY':'REC'):'W16',tint=past?green:any()?red:lip;
+  cap('HOME',33,y-10,45,purple,past&&!choosing&&beat%2===0);
+  label('>',66,y-3,quiet);cap(code,100,y-10,44,choosing?purple:cream,past&&choosing&&beat%2===0);
+  label('=',135,y-3,line);icon(past?(redo?'REDO':'UNDO'):'CLEAR',159,y,tint);
+  if(past)label(redo?'REDO':'UNDO',202,y-3,tint);
+  else{icon(spec().sign,184,y,cream);label('BIN',214,y-3,tint)}
+}
+function hintStrip(){
+  box(4,187,232,49,panel,5);
+  const b=inBin(),x1=29;
+  if(b){
+    cap('HOME',x1,195,42,line);icon('YES',66,205,green);label('DONE',40,222,line);
+    if(canSel()){
+      cap('SEL',139,195,37,line);icon('LOAN',172,205,quiet);icon('CLEAR',203,205,red);
+      label(mode===2?'T'+(track+1)+' / P'+items()[track].p:'ALL',176,222,red)
+    }else label('EMPTY',176,204,quiet);
+  }else if(phase==='map'){
+    cue(211,true)
+  }else{
+    for(let i=0;i<4;i++){
+      const c=['#90d4ff','#73f0a2','#ffd12a','#ff6d28'][i],x=33+i*58;
+      icon(spec().params[i][0],x,203,c);label(spec().params[i][1],x,220,cream)
+    }
+  }
+}
+function draw(){
+  palette(theme);rect(0,0,240,240,bg);topLCD();
+  if(phase==='blocked'||phase==='confirm')alertLCD();
+  else{
+    if(phase==='map')mapLCD();else rowLCD();
+    hintStrip();
+    const event=recent();
+    if(event&&phase!=='map'){
+      box(4,28,232,23,hole,3);
+      icon(event.sign,16,39,event.color);
+      label(event.text,124,36,event.color)
+    }
+  }
+  if($('modal').open&&!$('catalog').hidden)drawCards();
+  for(const name of ['mirror','big'])$(name).getContext('2d').drawImage($('lcd'),0,0)
+}
+
+// The review sheet is read-only. Actions and signs are packed from bk_hint_strip().
+const cards=[
+  ['TRACKS','Spur wählen'],['TRASH','Papierkorb öffnen'],['UNDO','Rückgängig'],
+  ['REDO','Wiederholen'],['COPY','Im Raster kopieren'],['PASTE','Im Raster einsetzen'],
+  ['SEQ','Von der Übersicht zu den Steps'],['STEP','Im Raster die Belegung wechseln'],['MUTE','Im Mixer die Belegung wechseln'],
+  ['BACK','Eine Ebene zurück'],['MORE','Eine Ebene weiter'],['PRESET','Nächster Klang'],
+  ['GROOVE','Groove öffnen'],['KEYS','Akkorde öffnen'],['SONG','Song öffnen'],
+  ['LIVE','Live öffnen'],['LIST','Liste zeigen']
+];
+function initCards(){
+  for(const [name,title] of cards){
+    const row=document.createElement('div'),c=document.createElement('canvas'),s=document.createElement('strong');
+    s.textContent=title;c.width=232;c.height=29;c.id='tip'+name;
+    c.setAttribute('aria-label',ART.hints[name].slice(0,2).join(' '));
+    row.append(s,c);$('cards').append(row)
+  }
+}
+function turn(x,dir){
+  // Ring around a knob with a moving tick. The arrow head remains legible at rest.
+  ctx.save();ctx.translate(x,14);ctx.scale(dir,1);
+  ctx.strokeStyle=cream;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.stroke();
+  const t=(matchMedia('(prefers-reduced-motion: reduce)').matches?3:beat)*.6-2.6;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(5*Math.cos(t),5*Math.sin(t));ctx.stroke();
+  ctx.strokeStyle=purple;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,10.5,-2.8,-.25);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(6,-5);ctx.lineTo(11,-1);ctx.lineTo(14,-6);ctx.stroke();ctx.restore()
+}
+function drawCards(){
+  const lcd=ctx;
+  try{
+    for(const [name] of cards){
+      ctx=$('tip'+name).getContext('2d');rect(0,0,232,29,panel);
+      const [a,b,result,sign]=ART.hints[name],rotation=b==='<'||b==='>',bin=name==='TRASH';
+      const tint=bin?red:name==='UNDO'||name==='REDO'?green:purple;
+      if(!b)icon('TAP',33,14,cream);
+      cap(a,b?32:88,4,52,cream);
+      if(rotation)turn(94,b==='>'?1:-1);
+      else if(b){label('>',66,11,line);cap(b,96,4,42,cream)}
+      label('=',130,11,line);icon(sign,151,14,tint);
+      if(bin){icon(spec().sign,175,14,cream);label('BIN',207,11,red)}
+      else if(name==='TRACKS'){
+        for(let i=0;i<8;i++)rect(167+i*7,8,5,13,i===track?purple:quiet)
+      }else label(result,195,11,tint)
+    }
+  }finally{ctx=lcd}
+}
+// SPDX-License-Identifier: MPL-2.0
+const specs=[
+  {name:'Akkorde',title:'HARMONY',target:'CHORDS',part:'C MAJOR',sign:'HARMONY',
+    head:'Einen Akkord löschen',sub:'Entferne G auf W10. Der Platz bleibt frei, die anderen Akkorde bleiben stehen.',
+    targetKey:'W10',params:[['NOTE','KEY'],['BANK','PHRASE'],['CHORDS','NOTES'],['KEYS','SCALE']]},
+  {name:'Songteile',title:'SONG',target:'PARTS',part:'SONG',sign:'SONG',
+    head:'Einen Songteil löschen',sub:'Entferne den Aufbau auf W10. Der Drop rückt vom dritten auf den zweiten Platz.',
+    targetKey:'W10',params:[['SONG','SONG'],['BANK','WHO'],['WIDE','BARS'],['LOAN','INTO IT']]},
+  {name:'Clips',title:'HOME',target:'CLIPS',part:'SCENE 1',sign:'BANK',
+    head:'Einen Clip löschen',sub:'Entferne den Melodieclip mit B5. T3 bleibt ausgewählt, der Klang von T5 bleibt erhalten.',
+    targetKey:'B5',params:[['NOTE','TEMPO'],['WIDE','LENGTH'],['ECHO','SWING'],['VOL','LEVEL']]}
+];
+const roles=['KIT','BASS','CHORDS','PLUCK','MELODY','PAD','KEYS','SPARK'];
+const blackAfter=[0,1,2,4,5,7,8,9,11,12,14];
+const tones=['Graphit','Blaugrau','Tanne'];
+const bpm=120, period=60000/bpm,bar=period*4;
+document.documentElement.style.setProperty('--period',period+'ms');
+function examples(){
+  // Untimed examples only. A clip refers to a pattern, not a sound.
+  return [
+    ['C','G','Am','F','Dm','Em','F','G'].map((name,i)=>({name,d:[1,5,6,4,2,3,4,5][i],id:i})),
+    [['IN','INTRO','Intro',4,'11223344'],['BLD','BUILD','Aufbau',8,'12334567'],['DRP','DROP','Drop',8,'77555556'],['BRK','BREAK','Break',4,'32222223'],['MAX','CLIMAX','Höhepunkt',8,'56778788'],['END','OUTRO','Outro',4,'76543211']].map(([name,sign,de,bars,shape],i)=>({name,sign,de,bars,shape,id:i})).concat([null,null]),
+    [1,3,1,0,2,1,4,0].map((p,i)=>p?{id:i,sign:roles[i],p,shared:i===2,locked:i===6,bits:Array.from('1011110011010010'.slice(i,i+8),Number)}:null)
+  ]
+}
+let data=examples(),mode=0,phase='base',track=2,theme=1,beat=0,history=null,redo=false,session=0,last=null,request=null,info='',idle=Date.now();
+const items=()=>data[mode],spec=()=>specs[mode],any=()=>items().some(Boolean),inBin=()=>phase==='bin';
+const keyAt=i=>(mode===2?'B'+(i+1):'W'+(i+9));
+const activeModule=()=>[1,3,-1][mode];
+const recent=()=>last&&Date.now()-last.time<bar?last:null;
+const localHistory=()=>history?.mode===mode;
+const showCue=()=>localHistory()||any()&&Math.floor((Date.now()-idle)/(2*bar))%2===1;
+const canSel=()=>any()&&(mode!==2||!!items()[track]);
+const hw={},userInterface=$('machine');
+function flash(text,sign='YES',color=green,at=-1){last={text,sign,color,at,time:Date.now()}}
+function reset(){
+  data=examples();history=null;redo=false;last=request=null;phase='base';track=2;idle=Date.now();session++;
+  info='Die drei Beispiele sind zurückgesetzt. Beginne mit <b>HOME</b>.';render()
+}
+function choose(n,title=''){
+  mode=n;phase='base';last=request=null;idle=Date.now();info=title;session++;render()
+}
+function suggested(){
+  const target=spec().targetKey;
+  if(items().some((x,i)=>x&&!x.locked&&keyAt(i)===target))return target;
+  const i=items().findIndex(x=>x&&!x.locked);
+  return i<0?'HOME':keyAt(i)
+}
+function nextKey(){
+  if(phase==='confirm'||phase==='blocked')return 'HOME';
+  if(phase==='map'){
+    if(localHistory())return redo?'PLAY':'REC';
+    return any()?'W16':'HOME'
+  }
+  if(inBin()){
+    if(history&&history.session===session&&!redo)return 'HOME';
+    return suggested()
+  }
+  return 'HOME'
+}
+function pathKeys(){
+  if(phase==='blocked'||phase==='confirm')return {keys:['HOME'],idx:0};
+  if(inBin())return nextKey()==='HOME'?{keys:['HOME'],idx:0}:{keys:['HOME','W16',nextKey()],idx:2};
+  if(localHistory())return {keys:['HOME',redo?'PLAY':'REC'],idx:phase==='map'?1:0};
+  if(!any())return{keys:['HOME'],idx:0};
+  return {keys:['HOME','W16',suggested()],idx:phase==='map'?1:0}
+}
+function guidance(){
+  if(info)return info;
+  if(phase==='map')return localHistory()?'Tippe <b>'+(redo?'PLAY':'REC')+'</b> für '+(redo?'Wiederholen':'Rückgängig')+'. W16 öffnet wieder den Papierkorb.':'Drücke die <b>letzte weiße Taste W16</b>. Sie öffnet die Auswahl.';
+  if(inBin()&&nextKey()==='HOME')return 'Mit <b>HOME</b> verlässt du die Auswahl.';
+  if(inBin())return mode===2?'Mit <b>B1–B8</b> wählst du einen belegten Clip. Die Kette markiert mehrere Szenen, das Schloss schützt vor Datenverlust.':'Tippe <b>'+nextKey()+'</b> oder einen anderen belegten Platz. HOME beendet die Auswahl.';
+  return 'Tippe im Modell auf <b>HOME</b>. Folge dann der leuchtenden Taste.'
+}
+function act(k){
+  if($('modal').open)return;
+  info='';last=null;idle=Date.now();
+  if(phase==='blocked'||phase==='confirm'){
+    if(k==='HOME'){
+      phase='bin';request=null;flash('UNCHANGED','YES',green);
+      info='Alles bleibt erhalten. Du bist wieder in der Auswahl.'
+    }else if(k==='SEL'&&phase==='confirm'){
+      const {index,all}=request;request=null;phase='bin';remove(index,all)
+    }
+  }else if(k==='HOME'){
+    if(inBin()){
+      phase='base';
+      info=localHistory()&&!redo?'Auswahl beendet. Jetzt <b>HOME → REC</b> für Rückgängig.':'Auswahl beendet. HOME öffnet die Karte erneut.'
+    }else if(phase==='map'){mode=2;phase='base';info='Zurück in der Übersicht. Deine Beispiele bleiben erhalten.'}
+    else phase='map';
+  }else if(phase==='map'){
+    if(k==='W16'){
+      if(any()){phase='bin';session++}
+      else{phase='base';flash('EMPTY','OFF',line);info='Der Bereich ist bereits leer.'}
+    }else if(k==='REC'||k==='PLAY'){
+      if(history&&redo===(k==='PLAY')){
+        const h=history;mode=h.mode;const current=items();data[mode]=h.snapshot;h.snapshot=current;
+        redo=!redo;phase='base';session++;
+        flash(redo?'RESTORED':'REMOVED',redo?'UNDO':'REDO',green);
+        info=redo?'Zurückgeholt. <b>HOME → PLAY</b> wiederholt den Schritt.':'Wieder gelöscht. <b>HOME → REC</b> macht den Schritt rückgängig.'
+      }else{phase='base';flash(k==='REC'?'NO UNDO':'NO REDO','OFF',yellow);info='Kein passender Schritt im Speicher. Aufnahme und Wiedergabe bleiben aus.'}
+    }else if(k==='W2'||k==='W4'){choose(k==='W2'?0:1);return}
+    else if(/^B[1-8]$/.test(k)){track=Number(k.slice(1))-1;choose(2,'Spur <b>T'+(track+1)+'</b> gewählt. Hier wechselt die schwarze Taste nur die Spur.');return}
+    else info='Diese Funktion gehört nicht zur Probe. Mit <b>W16</b> öffnest du die Auswahl.'
+  }else if(inBin()){
+    if(k==='SEL'){
+      if(canSel())consider(mode===2?track:-1,true);
+      else{flash('EMPTY','OFF',quiet);info='Die aktuelle Spur hat keinen Clip. Andere Clips bleiben erhalten.'}
+    }else{
+      const i=items().findIndex((o,n)=>keyAt(n)===k);
+      if(i>=0&&items()[i])consider(i,false);
+      else if(i>=0){flash('EMPTY '+k,'OFF',line);info='Dieser Platz ist leer. Der letzte Schritt lässt sich weiter zurückholen.'}
+      else info=mode===2?'Nur <b>B1–B8</b> löschen hier Clips. HOME verlässt die Auswahl.':'Nur <b>W9–W16</b> löschen hier einzelne Plätze. HOME verlässt die Auswahl.'
+    }
+  }else {
+    info='Die Probe zeigt nur das Löschen. Tippe erst <b>HOME</b> und dann <b>W16</b>.';
+  }
+  render()
+}
+function consider(i,all){
+  const obj=items()[i];
+  const replace=mode===2&&localHistory()&&!redo;
+  request={index:i,all,replace};
+  if(obj?.locked){
+    phase='blocked';info='Dieses Beispiel hat 26 Automationsseiten. Undo fasst nur 25. <b>HOME</b> geht zurück, der Clip bleibt erhalten.'
+  }else if(all||obj?.shared||replace){
+    phase='confirm';
+    info=(obj?.shared?'T'+(i+1)+' / P'+obj.p+' betrifft <b>zwei Szenen</b>. ':all&&mode!==2?'Die ganze Folge löschen? ':'Clip T'+(i+1)+' / P'+obj.p+' leeren? ')+(replace?'Der vorige Clip verliert sein Undo. ':'')+'<b>HOME</b> bricht ab, <b>SEL</b> löscht.'
+  }else{request=null;remove(i,all)}
+}
+function remove(i,all){
+  // One undo record per series on the same target. Another clip gets its own last record.
+  const row=items(),obj=row[i];
+  if(!history||redo||history.session!==session||history.mode!==mode||mode===2){
+    history={mode,session,snapshot:row.slice()};redo=false
+  }
+  let text;
+  if(i<0){row.fill(null);text=mode===0?'CHORDS CLEARED':'PARTS CLEARED';info='Die Folge ist leer.'}
+  else if(mode===0){
+    row[i]=null;text=keyAt(i)+' EMPTY';
+    info='<b>'+obj.name+'</b> entfernt. '+keyAt(i)+' bleibt frei.'
+  }else if(mode===1){
+    row.splice(i,1);row.push(null);
+    text=row[i]?keyAt(i)+' > '+row[i].name:keyAt(i)+' EMPTY';
+    info='<b>'+obj.de+'</b> entfernt. '+(row[i]?row[i].de+' liegt jetzt auf '+keyAt(i)+'.':'Der letzte Platz wird frei.')
+  }else{
+    row[i]=null;text='T'+(i+1)+' / P'+obj.p+' CLEARED';
+    info='Clip <b>T'+(i+1)+' / P'+obj.p+'</b> geleert. Der Klang bleibt.'
+  }
+  flash(text,'CLEAR',red,i);
+  if(!any()||all){phase='base';info+=' <b>HOME → REC</b> holt den Schritt zurück.'}
+  else{phase='bin';info+=' <b>HOME</b> beendet die Auswahl.'}
+}
+function createKey(parent,k,cls,x){
+  const b=document.createElement('button');b.type='button';b.dataset.k=k;b.className=cls;b.textContent=k;
+  if(x!=null)b.style.left=x+'%';
+  b.setAttribute('aria-label',k);
+  if(k==='PLAY')b.innerHTML='PLAY<br>STOP';
+  b.addEventListener('click',e=>{
+    // A double-click must never accept a warning or remove two successive parts.
+    if(e.detail>1&&(k==='SEL'||/^[WB]/.test(k)))return;
+    act(k)
+  });
+  b.addEventListener('keydown',e=>{if(e.repeat)e.preventDefault()});
+  $(parent).appendChild(b);hw[k]=b
+}
+function panelInit(){
+  for(const [i,n] of ['MASTER','SELECT','PRESETS','ALGORITHM','K1','K2','K3','K4'].entries()){
+    const x=i<4?10.3+(i%2)*11:61+10.4*(i-4),y=i===2||i===3?20.5:10;
+    const knob=document.createElement('span');knob.className='knob';knob.dataset.label=n;
+    knob.style.cssText='left:'+x+'cqw;top:'+y+'cqw;--at:'+[-26,18,-50,0,-38,30,-15,53][i]+'deg;--cap:'+(['#90d4ff','#73f0a2','#ffd12a','#ff6d28'][i-4]||'#48484e')+';--tick:'+(i<4?'#edeaf6':'#342f38');
+    knob.innerHTML='<i></i>';$('knobs').append(knob)
+  }
+  for(const k of ['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'])createKey('controls',k,'hw');
+  for(const k of ['OCT-','OCT+'])createKey('octaves',k,'hw');
+  for(let i=0;i<16;i++)createKey('keybed','W'+(i+1),'key white',100*(1.2+(i+.5)*(90.9/16))/93.3);
+  blackAfter.forEach((v,i)=>createKey('keybed','B'+(i+1),'key black',100*(1.2+(v+1)*(90.9/16))/93.3));
+  specs.forEach((v,i)=>{
+    const b=document.createElement('button');b.className='mode';b.dataset.mode=i;
+    b.innerHTML='<canvas width="15" height="15"></canvas>'+v.name;b.onclick=()=>choose(i);$('modes').appendChild(b)
+  });
+  tones.forEach((s,i)=>{
+    const b=document.createElement('button');b.title=s;b.setAttribute('aria-label',s);b.style.background=['#49464c','#405a78','#366456'][i];b.onclick=()=>{theme=i;render()};$('tones').append(b)
+  });
+}
+function render(){
+  const cues=pathKeys(),next=nextKey();
+  document.body.dataset.phase=phase;
+  for(const [k,b] of Object.entries(hw)){
+    const map=phase==='map',num=Number(k.slice(1))-1;
+    const object=items().some((x,i)=>x&&keyAt(i)===k);
+    const valid=map?(['W2','W4'].includes(k)||/^B[1-8]$/.test(k)||k==='W16'&&any()||history&&k===(redo?'PLAY':'REC')):
+                inBin()?(object||k==='SEL'&&canSel()):phase==='confirm'&&k==='SEL';
+    b.classList.toggle('current',map&&k==='HOME');
+    b.classList.toggle('avail',!!valid&&k!==next);
+    b.classList.toggle('next',k===next);
+    b.disabled=!(k==='HOME'||map&&(/^(REC|PLAY|W2|W4|W16|B[1-8])$/.test(k))||inBin()&&(/^[BW]/.test(k)||k==='SEL')||phase==='confirm'&&k==='SEL')
+  }
+  $('heading').textContent=spec().head;const original=mode===2?items()[4]&&track===2:items()[1]?.id===1;
+  $('subtitle').textContent=original?spec().sub:[
+    'Freie Plätze bleiben offen. Die übrigen Akkorde behalten ihre Position.',
+    'Wenn du einen Teil entfernst, rückt der Rest des Songs nach links.',
+    'B1 bis B8 wählen die Clips. T'+(track+1)+' bleibt aktiv, die Klänge bleiben erhalten.'
+  ][mode];
+  Array.from($('modes').children).forEach((b,i)=>{
+    b.setAttribute('aria-pressed',mode===i);
+    const c=b.firstChild.getContext('2d');c.clearRect(0,0,15,15);stamp(c,ART.icons[specs[i].sign],15,0,0,1,mode===i?'#ddcaff':'#736984')
+  });
+  Array.from($('tones').children).forEach((b,i)=>b.setAttribute('aria-pressed',theme===i));
+  $('path').innerHTML=cues.keys.map((k,i)=>'<span class="cap '+(i===cues.idx?'now':i<cues.idx?'done':'')+'">'+k+'</span>').join(' → ');
+  $('guide').innerHTML=guidance();
+  draw()
+}
+function openDialog(isScreen){
+  $('catalog').hidden=true;$('modal').classList.remove('catalog');
+  $('big').hidden=!isScreen;$('details').hidden=isScreen;
+  $('details').innerHTML='<h2>So probierst du es aus</h2><p>Wähle oben den Bereich. Tippe <b>HOME</b>, dann <b>W16</b>. Die rechte Hälfte der unteren Reihe steht für acht Akkorde oder Parts. Oben stehen B1–B8 für die Clips.</p><p><b>Eine Taste löscht sofort.</b> Bei einem geteilten Clip oder einer ganzen Folge erscheint im Entwurf eine Rückfrage. Auf der Clip-Seite meint SEL nur den gewählten Clip.</p><p><b>Rückgängig</b> · Verlasse die Auswahl mit HOME. Tippe dann HOME und REC. HOME und PLAY wiederholen die Änderung. Pro Runde werden Änderungen derselben Folge gemeinsam zurückgeholt. Bei mehreren Clips gilt das nur für den letzten Clip.</p><p><b>Ausprobieren</b> · B3 teilt sein Pattern mit einer zweiten Szene. B7 zeigt einen vollen Undo-Speicher. Tippe aufs Display, um es zu vergrößern.</p><p>Nur die für diese Probe benötigten Tasten sind aktiv. Alle Beispiele sind lokal und flüchtig. Achtung, auf 0.15.1 löscht HOME → W16 direkt im jeweiligen Bereich.</p>';
+  $('modal').showModal();draw()
+}
+$('zoom').onclick=$('zoom2').onclick=()=>openDialog(true);
+$('help').onclick=()=>openDialog(false);
+$('close').onclick=()=>$('modal').close();
+$('restart').onclick=reset;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').close()});
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('modal').open)return;
+  const k={h:'HOME',r:'REC',p:'PLAY',s:'SEL',Escape:'HOME'}[e.key];
+  if(k&&!hw[k].disabled){e.preventDefault();act(k)}
+});
+$('allHints').onclick=()=>{
+  $('details').hidden=$('big').hidden=true;
+  $('catalog').hidden=false;$('modal').classList.add('catalog');
+  $('modal').showModal();$('modal').scrollTop=0;draw()
+};
+panelInit();initCards();render();
+setInterval(()=>{beat=(beat+1)%4;draw()},period);
+</script>
+</body></html>

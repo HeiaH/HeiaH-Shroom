@@ -1,0 +1,10 @@
+Chromium 156.0.8078.79 · embedded HTML, network off
+PASS · rotating hint, K1..4 stay pixel-identical, W16 and SEL double-click guards
+PASS · double click removes one part, undo across tabs, clip warning after reopening
+PASS · all 17 key hints from 0.15.1, narrow hint sheet, no page errors
+PASS · chord gaps, part shifts, clips, SEL, shared patterns, full undo, history, 7 widths, 3 tones and zoom
+Chromium 156.0.8078.79 · HTTP
+PASS · rotating hint, K1..4 stay pixel-identical, W16 and SEL double-click guards
+PASS · double click removes one part, undo across tabs, clip warning after reopening
+PASS · all 17 key hints from 0.15.1, narrow hint sheet, no page errors
+PASS · chord gaps, part shifts, clips, SEL, shared patterns, full undo, history, 7 widths, 3 tones and zoom
